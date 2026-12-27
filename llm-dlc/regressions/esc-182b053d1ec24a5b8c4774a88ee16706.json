@@ -1,0 +1,28 @@
+{
+  "id": "esc-182b053d1ec24a5b8c4774a88ee16706",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Java example guide",
+  "paths": [
+    "README.md",
+    "examples/README.md"
+  ],
+  "head": "282648f60bb03c3c707c0a2cf1281e8e3279b18c",
+  "submitted": "282648f60bb03c3c707c0a2cf1281e8e3279b18c",
+  "firstFailure": "282648f60bb03c3c707c0a2cf1281e8e3279b18c",
+  "symptom": "The B8 row repeated the introductory guide's description of 586's control as an empty container. The control returns an empty stream. Only the challenge builds the empty container.",
+  "evidence": "examples/586-junit-dynamic-suite-leaves/caller/PublicCaller.java",
+  "invariant": "Each observed outcome must stay paired with the caller that produced it.",
+  "cause": "Two calls with no leaves gave identical suite failures despite different factory outputs.",
+  "miss": "weak assertion",
+  "whyMissed": "Checking the outcome table alone could not distinguish the two calls.",
+  "lesson": "Trace the container and empty arguments in observe before identifying the control.",
+  "owner": "Java guide maintainers",
+  "gap": "The caller and wording comparison is a manual documentation check.",
+  "next": "Compare the three registered arguments with both deployments whenever the account changes.",
+  "settledBy": "A check distinguishes run(false, true) from run(true, true) even though both report no tests.",
+  "integrated": "282648f60bb03c3c707c0a2cf1281e8e3279b18c",
+  "landedAtDetection": "yes",
+  "landingEvidence": "itl/changes/2026/12/java-guide-controls-4ed45f660e2ee126.md"
+}

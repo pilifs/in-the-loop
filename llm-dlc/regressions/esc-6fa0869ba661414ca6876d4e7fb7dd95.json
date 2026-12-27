@@ -1,0 +1,45 @@
+{
+  "id": "esc-6fa0869ba661414ca6876d4e7fb7dd95",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "6600d03d9d56df566fc473f280379bf35dbcb372",
+  "submitted": "452b433a9d3c0b8e4f5cfdb575ce3d1cf627edf9",
+  "firstFailure": "6600d03d9d56df566fc473f280379bf35dbcb372",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "A separately approved successor with unchanged bytes and a policy hold on the earlier occurrence blocked the whole selection.",
+  "expected": "Withhold the shared address without applying one approval to the other occurrence or losing independent history.",
+  "invariant": "Withhold the shared address without applying one approval to the other occurrence or losing independent history.",
+  "cause": "The projection submitted a positive object and a held equivalent address to a reader that vetoes the pair.",
+  "miss": "missing scenario",
+  "whyMissed": "The approved neighbor used a different session while the successor was still pending.",
+  "lesson": "Cross a policy hold with an approved same-byte successor and keep earlier approvals separate.",
+  "next": "Cross a policy hold with an approved same-byte successor and keep earlier approvals separate.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Local.test_a_shared_address_keeps_the_old_and_new_decisions_separate",
+      "claim": "Withhold the shared address without applying one approval to the other occurrence or losing independent history.",
+      "control": "A same-byte successor retains its approval without releasing the older hold. Another session stays readable and the two original links stay fixed.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A separately approved successor with unchanged bytes and a policy hold on the earlier occurrence blocked the whole selection.",
+    "fixed": "A same-byte successor retains its approval without releasing the older hold. Another session stays readable and the two original links stay fixed.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  },
+  "fix": "1cb2be9047b3949b35dfe23f0507dccd5b9d97bf"
+}

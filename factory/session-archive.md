@@ -58,6 +58,16 @@ alongside this store. A bucket alone cannot recreate permissions.
 
 ## Transfer and recovery
 
+For a [disposable session commit](session-commits.md), use the
+[protected writer](services/session_archive_source.py) with the same constructor as
+the directory writer. Open
+`book.archive_source(request, authority, layout.sessions)` as a context manager
+for one `writer.perform` call. It binds a seekable cursor to that
+writer’s exact grant and checks the owner again before a conditional write. Close the
+source before recording the resulting facts. Use the same writer with `None` for a
+source-free retry. The [measurements and limits](../llm-dlc/loops/age-q175-results.md)
+cover packed v1 segments, memory, inherited proofs and independent restore.
+
 1. Read one pinned journal prefix. Take a current service lease outside the commit path.
    Give `Writer.perform` the request ID, a seekable stream of the exact approved rendered cut,
    the lease and fresh attempt and receipt IDs and UTC time. A seekable stream can read
@@ -105,4 +115,5 @@ prove atomic conditional creation and replacement, durable owner fencing and rol
 detection across restarts, reliable inventory, private credentials, independent closure
 availability and adherence to the host transfer budget. The fixture lock, versions and
 principals model these properties in one process only. Without guarded replacement the
-writer refuses to start. No live adapter, provisioning, activation or cleanup is included.
+writer refuses to start. The [R2 adapter](session-r2.md) is off and names what is still unproven.
+No provisioning, activation or cleanup is included.

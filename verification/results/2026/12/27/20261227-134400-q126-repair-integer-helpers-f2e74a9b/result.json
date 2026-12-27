@@ -1,0 +1,560 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261227-134400-q126-repair-integer-helpers-f2e74a9b",
+  "title": "Check VF-216 on integer-helpers with jbmc",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 26.7s, peak 90.8 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/27/20261227-134400-q126-repair-integer-helpers-f2e74a9b.json",
+    "sha256": "463bc683f6b9723ccda46c5217a1c4c70e8571177c246092fa8b88e5d874f3e3",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261227-134400-q126-repair-integer-helpers-f2e74a9b",
+      "title": "Check VF-216 on integer-helpers with jbmc",
+      "description": "One of 24 authorized repair jobs. Never resubmit it, whatever its result. Compare new JVM observations for exc-overflow, shared-division, shared-loop against 3 distinct checker requests. Each request is isolated except for the explicit cache control. A primary case requires a refutation, and neighboring cases must refuse or refute. Inspect explicit refusals and control outcomes in each index and evidence bundle before drawing conclusions. No existing proof or example is an input.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:jbmc"
+        ],
+        "project": [
+          "java-shortcuts"
+        ]
+      },
+      "case": "integer-helpers",
+      "batch": {
+        "id": "q126-repair",
+        "row": "integer-helpers",
+        "work": "f2e74a9b3fe66f57508bd23602cc054b18088c85f82abb08b9fea9f1e58956de"
+      },
+      "submitted": {
+        "by": "set-q126",
+        "at": "2026-12-27T13:44:00+00:00"
+      },
+      "source": {
+        "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196"
+      },
+      "requires": [
+        "python3",
+        "timeout",
+        "java",
+        "javac",
+        "javap",
+        "jvmcontract",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "3G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m",
+        "disk": "1G",
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "compare",
+          "phase": "proof",
+          "timeout": "9m",
+          "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/repair.py --job integer-helpers"
+        }
+      ],
+      "outputs": [
+        "verification/java-shortcuts/records/integer-helpers/exc-overflow/index.json",
+        "verification/java-shortcuts/records/integer-helpers/exc-overflow/evidence.tar.gz",
+        "verification/java-shortcuts/records/integer-helpers/shared-division/index.json",
+        "verification/java-shortcuts/records/integer-helpers/shared-division/evidence.tar.gz",
+        "verification/java-shortcuts/records/integer-helpers/shared-loop/index.json",
+        "verification/java-shortcuts/records/integer-helpers/shared-loop/evidence.tar.gz"
+      ]
+    }
+  },
+  "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "runnerRoles": {
+    "source": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4e211b6fcf30f49c8af1292d61b5f271b08814aa",
+        "digest": "3e343cac9a713156376f02542001fbe8d31f785c3e68cc91892ed205d9bddd64",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4e211b6fcf30f49c8af1292d61b5f271b08814aa",
+        "digest": "3e343cac9a713156376f02542001fbe8d31f785c3e68cc91892ed205d9bddd64",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T14:25:08+00:00",
+  "finishedAt": "2026-12-27T14:33:29+00:00",
+  "wallSeconds": 501.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "aa346b731777469585ba904d74982b86",
+      "sequence": 8,
+      "active": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 2,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 3,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 4,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 5,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 6,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 7,
+          "cpus": 1.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 58740211712
+        }
+      ]
+    },
+    "code": {
+      "digest": "3e343cac9a713156376f02542001fbe8d31f785c3e68cc91892ed205d9bddd64",
+      "commit": "4e211b6fcf30f49c8af1292d61b5f271b08814aa",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 180.0,
+    "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+  },
+  "usage": {
+    "peakMemoryBytes": 95236096,
+    "wallSeconds": 26.7,
+    "cpuSeconds": 21.5,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "compare",
+      "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/repair.py --job integer-helpers",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 26.527179165976122,
+        "truncated": false
+      },
+      "timeoutSeconds": 540.0,
+      "cancelled": false,
+      "wallSeconds": 26.728,
+      "cpuSeconds": 21.524,
+      "cpuThrottledSeconds": 1.211,
+      "peakMemoryBytes": 95236096,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare.log",
+        "lines": 3,
+        "bytes": 79,
+        "sha256": "e44f7f642fd9cd3e98da5787f9be9d2f50b930a15403a9850a2a49e91aa73e3f",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ordinary exit 1 unverifiable",
+        "ordinary exit 0 verified",
+        "ordinary exit 0 verified"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/exc-overflow/index.json",
+      "change": "added",
+      "bytes": 5807,
+      "sha256": "da52f03006c869ce8bba634b99347ebceebf8f500abdfd41ae2acb701d48dbda",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/exc-overflow/evidence.tar.gz",
+      "change": "added",
+      "bytes": 30096,
+      "sha256": "51be32b1cf065ad17f489512c2685ca3b612b013473a57f79649f091bcb2121b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-division/index.json",
+      "change": "added",
+      "bytes": 5929,
+      "sha256": "375d2284263ea5d4a4535aab158b89b580f7ab682667359b3df1c7a2bcbd25b5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-division/evidence.tar.gz",
+      "change": "added",
+      "bytes": 28440,
+      "sha256": "174cb1b2f9bdbb1d48621146add89c5b73645e3d2f483f08d42d42f2bd3138ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-loop/index.json",
+      "change": "added",
+      "bytes": 5902,
+      "sha256": "aae440ead5af357c72c9fc124b12476de30ab47a5b477e59877349acea2e67fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-loop/evidence.tar.gz",
+      "change": "added",
+      "bytes": 26952,
+      "sha256": "92d79db70398350e859f2a2a942496d5a5b211d1e7bf17e599c6914074c564ee",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T15:29:23+00:00",
+    "applied": [
+      "verification/java-shortcuts/records/integer-helpers/exc-overflow/index.json",
+      "verification/java-shortcuts/records/integer-helpers/exc-overflow/evidence.tar.gz",
+      "verification/java-shortcuts/records/integer-helpers/shared-division/index.json",
+      "verification/java-shortcuts/records/integer-helpers/shared-division/evidence.tar.gz",
+      "verification/java-shortcuts/records/integer-helpers/shared-loop/index.json",
+      "verification/java-shortcuts/records/integer-helpers/shared-loop/evidence.tar.gz"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/java-shortcuts/records/integer-helpers/exc-overflow/index.json": null,
+      "verification/java-shortcuts/records/integer-helpers/exc-overflow/evidence.tar.gz": null,
+      "verification/java-shortcuts/records/integer-helpers/shared-division/index.json": null,
+      "verification/java-shortcuts/records/integer-helpers/shared-division/evidence.tar.gz": null,
+      "verification/java-shortcuts/records/integer-helpers/shared-loop/index.json": null,
+      "verification/java-shortcuts/records/integer-helpers/shared-loop/evidence.tar.gz": null
+    },
+    "why": null,
+    "staged": "17a9b363995607c3d15fa99f4ba88180eeefb126db255498d9ab7eb7694db333",
+    "disk": {
+      "resultBytes": 53248,
+      "retainedBytes": 4314931200
+    }
+  },
+  "attempt": {
+    "id": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261227-134400-q126-repair-integer-helpers-f2e74a9b/001-3d344d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c1b4348c84af468c6a860d7e3c00b3d821c0aa8c/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 473.0,
+  "declared": [
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/exc-overflow/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d"
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/exc-overflow/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d"
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-division/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d"
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-division/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d"
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-loop/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d"
+    },
+    {
+      "path": "verification/java-shortcuts/records/integer-helpers/shared-loop/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2468.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 501.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 473.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 26.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 21.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 26.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T14:23:27+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T14:25:06+00:00",
+      "admittedAt": "2026-12-27T14:25:08+00:00",
+      "startedAt": "2026-12-27T14:25:08+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 101.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T143329Z-4071478172d69d13",
+      "outputs": "20261227T143329Z-9625580201f37646",
+      "diff": "20261227T143330Z-38152788b6029dfc"
+    }
+  },
+  "storage": {
+    "allocation": "20261227-134400-q126-repair-integer-helpers-f2e74a9b.001.3d344d",
+    "generation": "7c44681158b5f897f5c322983b73218c",
+    "access": "ordinary",
+    "review": {
+      "members": 193,
+      "bytes": 1128188,
+      "allocation": "6f0a06448d5ca2af2715776ecd02f2a2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 191017209856,
+    "peakBytes": 4314914816,
+    "endBytes": 4314914816,
+    "retainedBytes": 4314914816,
+    "samples": 23,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4314894336,
+        "bytes": 4314894336,
+        "inodes": 161361
+      }
+    }
+  }
+}

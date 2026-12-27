@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-27T12:36:27.053Z",
-  "duration_seconds": 237019,
+  "ended": "2026-12-27T15:26:47.860Z",
+  "duration_seconds": 247240,
   "stats": {
-    "turns": 109,
-    "api_calls": 1069,
-    "tool_calls": 1440,
-    "tool_errors": 16,
-    "compactions": 11,
+    "turns": 117,
+    "api_calls": 1169,
+    "tool_calls": 1553,
+    "tool_errors": 19,
+    "compactions": 12,
     "peak_context_tokens": 566945,
     "usage": {
-      "input_tokens": 2388,
-      "output_tokens": 1301513,
-      "cache_read_input_tokens": 305038640,
-      "cache_creation_input_tokens": 6342985
+      "input_tokens": 2612,
+      "output_tokens": 1459874,
+      "cache_read_input_tokens": 339921968,
+      "cache_creation_input_tokens": 7506474
     }
   },
   "tools": {
-    "Bash": 1422,
-    "ToolSearch": 4,
+    "Bash": 1532,
+    "TaskStop": 5,
+    "ToolSearch": 5,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
-    "TaskStop": 3,
     "Skill": 1,
     "Write": 1
   },
@@ -199,24 +199,38 @@
     {
       "index": 11,
       "started": "2026-12-27T09:07:35.088Z",
-      "ended": "2026-12-27T12:36:27.053Z",
-      "turns": 9,
-      "api_calls": 99,
+      "ended": "2026-12-27T13:51:57.495Z",
+      "turns": 13,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 224,
-        "output_tokens": 118014,
-        "cache_read_input_tokens": 31586476,
-        "cache_creation_input_tokens": 805349
+        "input_tokens": 292,
+        "output_tokens": 165615,
+        "cache_read_input_tokens": 46560530,
+        "cache_creation_input_tokens": 913001
       },
-      "peak_context_tokens": 459111
+      "peak_context_tokens": 566763
+    },
+    {
+      "index": 12,
+      "started": "2026-12-27T13:51:59.725Z",
+      "ended": "2026-12-27T15:26:47.860Z",
+      "turns": 4,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 156,
+        "output_tokens": 110760,
+        "cache_read_input_tokens": 19909274,
+        "cache_creation_input_tokens": 1055837
+      },
+      "peak_context_tokens": 413183
     }
   ],
   "log": {
-    "sha256": "6960914e4db08af2f2342d98559fe09e2e8a6182c2c2ffe24aad635cb5471968",
-    "bytes": 13355208,
-    "lines": 11568,
+    "sha256": "bd19e62da7eff53f045f70971de88b6360fec91b3779f80e3efd1145d6fbaabe",
+    "bytes": 14549018,
+    "lines": 12523,
     "gzip_bytes": null,
-    "cutId": "1d96ae2cac7f76c1092d80f8885ec94ec7985c25dbb7a812c1bfbcb4892ac316",
+    "cutId": "58bf92c2fef1d95a6245f3642280a78b9158840df6dcf40bce42ad6ba9ff7ee6",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -829,6 +843,14 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "6960914e4db08af2f2342d98559fe09e2e8a6182c2c2ffe24aad635cb5471968"
+    },
+    {
+      "change_id": "uokvzykpzzpvsmsvnozknunuwlzrwwqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "q126-repair · 23 passed, 1 failed",
+      "body": "Outputs applied for 23 of the 24 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261227-134400-q126-repair-accessors-18f58807: passed: 1 passed step(s) in 31.0s, peak 78.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-arguments-23ec77e1: passed: 1 passed step(s) in 27.4s, peak 109.4 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-bad-96f3eac8: passed: 1 passed step(s) in 17.5s, peak 73.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-cache-c1b0e62f: passed: 1 passed step(s) in 23.0s, peak 74.1 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261227-134400-q126-repair-classes-f757cf33: passed: 1 passed step(s) in 52.0s, peak 1.0 GiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-exceptions-0105a5c0: passed: 1 passed step(s) in 30.5s, peak 78.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-init-dfcefbe0: passed: 1 passed step(s) in 15.0s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-integer-helpers-f2e74a9b: passed: 1 passed step(s) in 26.7s, peak 90.8 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-interfaces-3461fe39: passed: 1 passed step(s) in 35.0s, peak 81.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-inverse-de468cf4: passed: 1 passed step(s) in 20.1s, peak 85.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-jdk-e382686c: passed: 1 passed step(s) in 18.6s, peak 73.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-native-helpers-16e8f594: passed: 1 passed step(s) in 22.9s, peak 73.5 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261227-134400-q126-repair-native-sharing-1ae2ce51: passed: 1 passed step(s) in 32.0s, peak 77.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-objects-15b269bf: failed: 1 failed step(s) in 34.9s, peak 77.9 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed 20261227-134400-q126-repair-other-writes-bfb72f0e: passed: 1 passed step(s) in 19.7s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-price-76a3c832: passed: 1 passed step(s) in 15.3s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-receivers-bcc19a1b: passed: 1 passed step(s) in 20.3s, peak 73.3 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-repeat-bad-09ce4e9f: passed: 1 passed step(s) in 14.2s, peak 72.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-init-ec47a6fe: passed: 1 passed step(s) in 16.1s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-inverse-bcf56ae3: passed: 1 passed step(s) in 13.0s, peak 72.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-price-ca19aab2: passed: 1 passed step(s) in 11.8s, peak 72.5 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-setter-74485e07: passed: 1 passed step(s) in 4.5s, peak 83.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-setter-9cfd4dd8: passed: 1 passed step(s) in 5.0s, peak 83.2 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-values-b1c17b74: passed: 1 passed step(s) in 25.2s, peak 84.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "bd19e62da7eff53f045f70971de88b6360fec91b3779f80e3efd1145d6fbaabe"
     }
   ],
   "logs": {
@@ -1387,6 +1409,15 @@
       "lines": 11568,
       "gzip_bytes": null,
       "cutId": "1d96ae2cac7f76c1092d80f8885ec94ec7985c25dbb7a812c1bfbcb4892ac316",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "bd19e62da7eff53f045f70971de88b6360fec91b3779f80e3efd1145d6fbaabe": {
+      "url": null,
+      "bytes": 14549018,
+      "lines": 12523,
+      "gzip_bytes": null,
+      "cutId": "58bf92c2fef1d95a6245f3642280a78b9158840df6dcf40bce42ad6ba9ff7ee6",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

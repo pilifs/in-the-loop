@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T12:39:17.849Z",
-  "duration_seconds": 242533,
+  "ended": "2026-12-27T14:18:24.607Z",
+  "duration_seconds": 248480,
   "stats": {
-    "turns": 32,
-    "api_calls": 1739,
-    "tool_calls": 3517,
-    "tool_errors": 27,
-    "compactions": 3,
+    "turns": 35,
+    "api_calls": 2060,
+    "tool_calls": 4099,
+    "tool_errors": 29,
+    "compactions": 4,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 2831613,
-      "output_tokens": 567911,
-      "cache_read_input_tokens": 488838977,
+      "input_tokens": 3168400,
+      "output_tokens": 684000,
+      "cache_read_input_tokens": 589879571,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1805,
-    "exec": 1605,
+    "Bash": 2069,
+    "exec": 1922,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
-    "request_user_input_async": 4,
+    "request_user_input_async": 5,
     "apply_patch": 2
   },
   "files_touched": [
@@ -87,24 +87,38 @@
     {
       "index": 3,
       "started": "2026-12-26T15:55:19.475Z",
-      "ended": "2026-12-27T12:39:17.849Z",
-      "turns": 9,
-      "api_calls": 424,
+      "ended": "2026-12-27T13:53:15.036Z",
+      "turns": 12,
+      "api_calls": 602,
       "usage": {
-        "input_tokens": 493359,
-        "output_tokens": 123448,
-        "cache_read_input_tokens": 98484524,
+        "input_tokens": 661475,
+        "output_tokens": 196063,
+        "cache_read_input_tokens": 182810999,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 383863
+      "peak_context_tokens": 550266
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T13:53:15.102Z",
+      "ended": "2026-12-27T14:18:24.607Z",
+      "turns": 0,
+      "api_calls": 143,
+      "usage": {
+        "input_tokens": 168671,
+        "output_tokens": 43474,
+        "cache_read_input_tokens": 16714119,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 166851
     }
   ],
   "log": {
-    "sha256": "78d219c0e02c23b36387a30f220a7265cd6edf319b838f8acf2410eb087ba229",
-    "bytes": 16611851,
-    "lines": 14235,
+    "sha256": "7cfffafe0c50185e88d1d195fd06c6aaf9179e772172a2ef8068e8278530f93c",
+    "bytes": 19533711,
+    "lines": 16861,
     "gzip_bytes": null,
-    "cutId": "444152178e930be68942ca88b3c5e770ddc72e64d632844be477b8f64bc43a4a",
+    "cutId": "00b09bf4cbc576b92cd6f5b711913780a5da398286575d12d05c2b5a530f0ff4",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -485,6 +499,54 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "78d219c0e02c23b36387a30f220a7265cd6edf319b838f8acf2410eb087ba229"
+    },
+    {
+      "change_id": "mqsysrmxmkwnxpsxnmqnxxxlpruxnvro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep watcher exceptions open across notices and restarts",
+      "body": "Pin the assignment and revision, preserve each question independently and queue a bounded notice only when the decision changes. Acknowledging a notice leaves its blocker in place, as do unrelated refreshes. Only affected revisions and their descendants are deferred. The isolated quick selection passed 34 tests and 228 saved replays.",
+      "log_sha256": "45fabd899bc3f52e384354ee936bd899b3d0dbcb402e5268f9cb7c27f2144559"
+    },
+    {
+      "change_id": "yslrvtotlmnxzuoyuvxmrszotupzptyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare pinned watcher repairs without entering admission",
+      "body": "Recheck the current line, writer control, outstanding effects and scoped owner before opening a resolution workspace. Keep edited work and return committed deltas for fresh review and gates. Reject stale verdicts and preserve terminal receipts. An isolated jj rehearsal kept both pinned workspaces and later edits with zero admissions. The isolated quick series passed 172 tests and 229 replays after dry selection.",
+      "log_sha256": "0f24054335d42679ce2cea8256c060852bb241c2b99e2af56ac4462f941e7e94"
+    },
+    {
+      "change_id": "tmqruowxwnsxttxsvwlvkopvmwrqywyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse incomplete watcher history and reconcile indirect landings",
+      "body": "Require explicit creation of a private history. Reconcile prior attempts and indirect inclusion even when the watcher already has a repair workspace. Clear stale generated tasks on committed resolutions and release only the probe created for a clean preview. The real disposable rehearsal preserved both workspaces without admission. After isolated dry selection 172 tests passed with 229 saved replays.",
+      "log_sha256": "e480c3677a3e22da2f7bc01076f5903004c0cbe7c8980b95133364e7229cba7d"
+    },
+    {
+      "change_id": "svvpkxkzuzxsuwqkwzvzrlskqvszmtor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the restored occurrence against the original seal",
+      "body": "Close the disposable archive source after transfer. Compare the restored length and digest with the independent seal so the test no longer needs retained source bytes. The changed dry selection would start a recorded slow case, so the file quick selection left all 20 slow cases out. All 35 selected checks and 229 replays passed. A separate isolated admission and recovery experiment restored both invented records.",
+      "log_sha256": "d20260ad476cae0854d3e3346e5febf646697afaff880917a61da546da3083ff"
+    },
+    {
+      "change_id": "tzxvkqpuqtqttokwrrztzppksquwznpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream pinned session cuts into the disposable archive writer",
+      "body": "Verify the packed cut in order and page through SQLite blobs with a private metadata index. Match the writer grant, custody and policy again after waits. Keep Q101 readback and seek over the verified blocks. Share one fresh probe for duplicate immutable versions within a single attempt. Nothing enables a production caller. The isolated quick file run passed 37 checks, all 229 replays agreed and the bounded fixture restored all 100 versions. The series dry run selected a rewritten slow test, so all 20 measured slow checks stayed out via quick file selection.",
+      "log_sha256": "25f4721275d2fc365f7854953b4dd08e9e48aa64f24ff5f9e8a8ae5659355a64"
+    },
+    {
+      "change_id": "wpuzmkyyuuqounylvmnkqonnmyxwzxzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report archive costs and refuse damaged local evidence as a gap",
+      "body": "Validate each chain link before growing scratch and normalize unreadable local metadata, bindings and SQLite bodies to a gap. Distinguish every large payload part and assert byte totals so alignment cannot hide verification costs. Document the bounded handoff, directory measurements, remaining quadratic checks and integration limits. All 38 isolated quick checks passed with 20 slow cases omitted. All 229 replays agreed. Inventory, guide links, regression coverage and retirement checks passed.",
+      "log_sha256": "7cfffafe0c50185e88d1d195fd06c6aaf9179e772172a2ef8068e8278530f93c"
     }
   ],
   "logs": {
@@ -890,6 +952,60 @@
       "lines": 14235,
       "gzip_bytes": null,
       "cutId": "444152178e930be68942ca88b3c5e770ddc72e64d632844be477b8f64bc43a4a",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "45fabd899bc3f52e384354ee936bd899b3d0dbcb402e5268f9cb7c27f2144559": {
+      "url": null,
+      "bytes": 17198918,
+      "lines": 14644,
+      "gzip_bytes": null,
+      "cutId": "b843153435d44bc7adba5e7c37b2bcc37e2aaeb2749cb5eeccc56b5f72416225",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "0f24054335d42679ce2cea8256c060852bb241c2b99e2af56ac4462f941e7e94": {
+      "url": null,
+      "bytes": 17470739,
+      "lines": 14972,
+      "gzip_bytes": null,
+      "cutId": "fb88b127dce1b245c842d041e463251f7337945a6529989a0f1571c4e6adfac5",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "e480c3677a3e22da2f7bc01076f5903004c0cbe7c8980b95133364e7229cba7d": {
+      "url": null,
+      "bytes": 17706260,
+      "lines": 15278,
+      "gzip_bytes": null,
+      "cutId": "b37c81863f309aa7bd4cce5fc8d9cd91df913a22d4c0de5f141f2a912e484dbb",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "d20260ad476cae0854d3e3346e5febf646697afaff880917a61da546da3083ff": {
+      "url": null,
+      "bytes": 19039884,
+      "lines": 16205,
+      "gzip_bytes": null,
+      "cutId": "ac011c7f09f4e1b1c6062a4efccc050bc1c38bfe6692390c4ac91f36ec3d4d3f",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "25f4721275d2fc365f7854953b4dd08e9e48aa64f24ff5f9e8a8ae5659355a64": {
+      "url": null,
+      "bytes": 19267850,
+      "lines": 16498,
+      "gzip_bytes": null,
+      "cutId": "01f7b77e05e619752a68b817bcea9c0807bac9f7d44c0402ee6217e873fe9c89",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "7cfffafe0c50185e88d1d195fd06c6aaf9179e772172a2ef8068e8278530f93c": {
+      "url": null,
+      "bytes": 19533711,
+      "lines": 16861,
+      "gzip_bytes": null,
+      "cutId": "00b09bf4cbc576b92cd6f5b711913780a5da398286575d12d05c2b5a530f0ff4",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

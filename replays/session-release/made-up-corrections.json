@@ -1,0 +1,20 @@
+{
+  "id": "made-up/corrections",
+  "why": "A denial of either alias reaches every subsequent prefix containing that cut. A separate occurrence sharing a part is still readable.",
+  "input": {
+    "representations": [
+      [["first"], "masked"],
+      [["second", "first"], "next"],
+      [["third", "second"], "third"],
+      [["neighbor"], "neighbor"]
+    ],
+    "withdrawals": ["masked", "first", "next", "neighbor", "unknown"]
+  },
+  "answer": [
+    ["first", "masked", "next", "second", "third"],
+    ["first", "masked", "next", "second", "third"],
+    ["next", "second", "third"],
+    ["neighbor"],
+    ["unknown"]
+  ]
+}

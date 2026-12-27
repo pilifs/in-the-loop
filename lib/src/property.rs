@@ -848,6 +848,10 @@ fn run_check(options: &Options, mut original_pair: Option<&mut crate::pairing::r
                 if proved.verdict != Verdict::Verified {
                     return refuse(&mut out, line, format!("the effect contract of {} in {} is not proved ({}), and the check would rest on it", declaration.target, file.display(), proved.problem.unwrap_or_else(|| "it is refuted: see above".into())));
                 }
+                if !crate::summary::direct_stores(&cp, &signature, &written) {
+                    let _ = writeln!(out, "note: {} was checked on constructed inputs only. Its writes on other states are not established, so calls run as written.", declaration.target);
+                    continue;
+                }
                 rested.extend(rested_on(&proved, &format!("the effect contract of {}", declaration.target)));
                 effects.push((declaration, signature, written, bound, seconds));
                 continue;

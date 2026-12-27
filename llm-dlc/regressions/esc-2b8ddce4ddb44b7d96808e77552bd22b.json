@@ -1,0 +1,42 @@
+{
+  "id": "esc-2b8ddce4ddb44b7d96808e77552bd22b",
+  "paths": ["lib/tools/quick_tests.py"],
+  "stage": "review",
+  "date": "2026-12-27",
+  "head": "8a2c07b0f7e85faa7387f019fcb72fa062c83a1f",
+  "firstFailure": "8a2c07b0f7e85faa7387f019fcb72fa062c83a1f",
+  "fix": "fbdb75d6cf0ba3154fec5b47d48ca46f993d4e2a",
+  "submitted": "8a2c07b0f7e85faa7387f019fcb72fa062c83a1f",
+  "classification": "escape",
+  "component": "Quick test selection",
+  "strategy": "quick-history",
+  "originalRun": "eff-q159",
+  "detectingRun": "eff-q159 review",
+  "symptom": "A change reaching 280 suites stopped for all eight methods of one newly committed file that had only been run in another cache.",
+  "evidence": "llm-dlc/loops/quick-history-results.md#first-run-after-a-commit",
+  "expected": "A file unseen in this cache can make its first run beside an established suite with timings.",
+  "invariant": "A test file introduced in another workspace must remain discoverable after the change becomes the base.",
+  "cause": "The selector required a recorded time per file, including files introduced after the available baseline.",
+  "miss": "missing scenario",
+  "whyMissed": "The original control ran a newly added file before it became part of the base.",
+  "lesson": "Preview the following change with the new file present in the base and absent from the timing cache.",
+  "next": "Keep the opposite case where the only duration belongs to a file added by the current change.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite",
+      "strategy": "unit",
+      "claim": "A never-timed suite joins a selection that already has usable established timings.",
+      "control": "Naming that file alone, timing only a new file or damaging the untimed file's entry still stops.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/quick-history-results.md#first-run-after-a-commit"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "One unseen suite beside an established timed file stopped a two-file preview.",
+    "fixed": "The preview includes both suites and preserves the exclusion in the established file.",
+    "evidence": "llm-dlc/loops/quick-history-results.md#first-run-after-a-commit"
+  }
+}

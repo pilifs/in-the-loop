@@ -19,6 +19,36 @@ def test_commands():
     return Answer(listing(entries), [item.use for item in entries])
 
 
+def _attempts(parts):
+    def describe(part):
+        profile = part["profile"]
+        tier = profile.get("TEST_COST", "?")
+        if profile.get("JVMCONTRACT_TEST_TIER", tier) != tier:
+            tier += " / JVM " + profile["JVMCONTRACT_TEST_TIER"]
+        heard = " (observed " + ", ".join(part["observed"]) + ")" if part.get("observed") else ""
+        return f"#{part['number']} {part['status']}{heard} [{tier}]"
+    return ", ".join(map(describe, parts))
+
+
+def _gaps(data, *sides):
+    return [*(["check run order"] if data["chronology"] != "later" else []), *(f"{side} · {issue}" for side in sides for issue in data[side]["issues"])]
+
+
+def _two_runs(data, before, after, changed):
+    """What a reader needs to know about both runs of a comparison, with the number of CHANGED profiles."""
+    order = "as given" if data["chronology"] == "later" else data["chronology"]
+    lines = [f"Run order {order} · recorded trees {data['trees']} · changed profiles {changed}"]
+    for side in (before, after):
+        run = data[side]
+        tree = run.get("tree") or "unknown"
+        if run.get("endTree") != run.get("tree"):
+            tree += " → " + (run.get("endTree") or "unknown")
+        lines.append(f"{side}  {run['id']}  tree {tree}" + ("" if run.get("verified") else " (unverified)"))
+    if unsupported := sorted(set(data[before]["unsupported"] + data[after]["unsupported"])):
+        lines.append("Outside Python comparison  " + ", ".join(unsupported))
+    return lines
+
+
 @command("test failures")
 def failures(original: "ORIGINAL", later: "LATER"):
     """Follow each first-attempt Python failure or error into a second saved run.
@@ -33,43 +63,61 @@ def failures(original: "ORIGINAL", later: "LATER"):
         raise Refused(str(error), WRONG) from None
     rows = data["failures"]
     totals = Counter(r["outcome"] for r in rows)
-    gaps = [f"{side} · {issue}" for side in ("original", "later") for issue in data[side]["issues"]]
-    unsupported = sorted(set(data["original"]["unsupported"] + data["later"]["unsupported"]))
-    if data["chronology"] != "later":
-        gaps.insert(0, "check run order")
+    gaps = _gaps(data, "original", "later")
     if "conflicting" in totals:
         gaps.append("conflicting attempts")
     counts = " · ".join(f"{n} {status}" for status, n in totals.items())
-    order = "as given" if data["chronology"] == "later" else data["chronology"]
     lines = [f"Python failures and errors identified on attempt 1  {len(rows)} · evidence gaps {len(gaps)}",
-             f"Run order {order} · recorded trees {data['trees']} · changed profiles {sum(r['profiles'] == 'different' for r in rows)}"]
-    for side in ("original", "later"):
-        run = data[side]
-        tree = run.get("tree") or "unknown"
-        if run.get("endTree") != run.get("tree"):
-            tree += " → " + (run.get("endTree") or "unknown")
-        lines.append(f"{side}  {run['id']}  tree {tree}" + ("" if run.get("verified") else " (unverified)"))
-    if unsupported:
-        lines.append("Outside Python comparison  " + ", ".join(unsupported))
+             *_two_runs(data, "original", "later", sum(r["profiles"] == "different" for r in rows))]
     if counts:
         lines.append("Second run  " + counts)
     if rows:
         lines.append("Names and results alone cannot establish unchanged assertions, conditions or a repair.")
     lines.extend(gaps)
 
-    def attempts(parts):
-        def describe(part):
-            profile = part["profile"]
-            tier = profile.get("TEST_COST", "?")
-            if profile.get("JVMCONTRACT_TEST_TIER", tier) != tier:
-                tier += " / JVM " + profile["JVMCONTRACT_TEST_TIER"]
-            heard = " (observed " + ", ".join(part["observed"]) + ")" if part.get("observed") else ""
-            return f"#{part['number']} {part['status']}{heard} [{tier}]"
-        return ", ".join(map(describe, parts))
-
     for row in rows:
-        lines.append(f"{row['target']}::{row['name']}  {attempts(row['original'])} → {attempts(row['later'])}")
+        lines.append(f"{row['target']}::{row['name']}  {_attempts(row['original'])} → {_attempts(row['later'])}")
     return Answer(lines, data, code=NO if gaps else 0)
+
+
+@command("test added")
+def added(first: "FIRST", second: "SECOND"):
+    """Compare the Python tests that two saved runs exercised, also if everything passed.
+
+    Give two distinct run IDs, earlier first. A test counts once per run, by its file and full name, if an attempt gave
+    it another result than a skip. The answer starts with the second run's new failures, also those that passed on retry,
+    and with gaps. Where one record is missing, incomplete or contradictory, a test of the other run is open and never
+    called its own, and its failure is only maybe new. --full adds the tests of both runs and the skipped ones. It reads every Python attempt of both runs, so use test failures to follow known failures. Exit 1 flags
+    gaps or an uncertain order, not a failure. This starts nothing and can't tell whether a review was worth it."""
+    try:
+        data = load("failed_again").added(first, second)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    cases = data["cases"]
+    by = Counter(c["by"] for c in cases)
+    why = {"newly exercised": "new failure, only the second run exercised it", "passed before": "new failure, it passed in the first run",
+           "unclear": "failure, maybe new"}
+    fails = sorted((c for c in cases if c["failure"]), key=lambda c: [*why].index(c["failure"]))  # the certain ones first
+    unclear = sum(c["failure"] == "unclear" for c in fails)
+    gaps = _gaps(data, "first", "second")
+    ran = {side: sum(c[side]["state"] == "ran" for c in cases) for side in ("first", "second")}
+    lines = [f"Python tests exercised  first {ran['first']} · second {ran['second']} · both {by['both']}",
+             f"Only the first {by['first']} · only the second {by['second']} · open {by['open']} · skipped or absent in both {by['neither']}",
+             f"New failures {len(fails) - unclear} · maybe new {unclear} · evidence gaps {len(gaps)}",
+             *_two_runs(data, "first", "second", sum(c["profiles"] == "different" for c in cases))]
+
+    def shown(label, case):
+        return f"{label}  {case['target']}::{case['name']}  {_attempts(case['first']['attempts'])} → {_attempts(case['second']['attempts'])}"
+
+    def group(which, label):
+        return [shown(label, c) for c in cases if c["by"] == which and not c["failure"]]
+
+    fails, lost = [shown(why[c["failure"]], c) for c in fails], ["gap  " + gap for gap in gaps]
+    # Both kinds have a place in the short answer, whatever the other one's length.
+    lines += [*fails[:3], *lost[:3], *fails[3:], *lost[3:], *group("second", "only second"), *group("first", "only first"), *group("open", "open")]
+    if by["first"] or by["second"]:
+        lines.append("A name can't show that a test checked the same in both runs, or who found something.")
+    return Answer(lines, data, details=(*group("both", "both"), *group("neither", "skipped or absent in both")), code=NO if gaps else 0)
 
 
 @command("test escapes")
@@ -181,6 +229,30 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     return Answer(lines, data, code=0 if matched else NO)
 
 
+@command("test named")
+def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
+    """See what one saved run shows about Python tests that you name.
+
+    They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
+    pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
+    what is missing. Exit 0 needs a first pass of every test. It is the evidence of somebody else's run. It can't
+    say why a test is absent or which lines ran. --json has the details. No log or other run is read, and nothing runs."""
+    if not tests:
+        raise Refused("name at least one test as FILE.py::Class.test", WRONG)
+    try:
+        data = load("named_tests").read(ROOT, run, rev, tests)
+    except (OSError, ValueError) as error:
+        raise Refused(str(error)) from None
+    rows = data["tests"]
+    totals = " · ".join(f"{n} {evidence}" for evidence, n in Counter(r["evidence"] for r in rows).items())
+    lines = [f"Run {run}  revision {data.get('revision', rev)}", f"Named tests  {totals}"]
+    if data.get("problem"):
+        lines.append(f"  {data['problem']}")
+    for row in rows:
+        lines.append(" · ".join(filter(None, (f"  {row['evidence']}", row.get("tier"), row["selector"], _attempts(row["attempts"]), row.get("problem")))))
+    return Answer(lines, data, code=0 if all(r["evidence"] == "first pass" for r in rows) else NO)
+
+
 def account(text: str) -> dict:
     """The runner's own account of a run, which it prints as data."""
     line = next((row for row in reversed(text.splitlines()) if row.startswith("ITL test evidence ")), None)
@@ -254,10 +326,19 @@ def handoff(files, since, output):
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
+def quick_stop(run: Said) -> list[str]:
+    """The selector refuses before there is a test receipt. Keep the reason and recovery together."""
+    lines = run.text.rstrip().splitlines() if run.code else []
+    for i, line in enumerate(lines):
+        if line.startswith("Quick tests stopped before launch") and not account(run.text):
+            return lines[i:i + 2]
+    return []
+
+
 def said(run: Said, seconds: float, *, failures_first=False) -> list[str]:
     rows, data = run.text.strip().splitlines(), account(run.text)
     if not data:
-        return [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
+        return quick_stop(run) or [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
     total = rows[-1].partition(" tier: ")[2] or rows[-1]
     messages = [row for row in rows if not row.startswith("ITL test evidence ")]
     lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)", *(row for row in messages if " tests that take over " in row)]
@@ -285,7 +366,9 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False):
     """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
-    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out."""
+    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out.
+    Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
+    See lib/README.md for recovery."""
     if files and (from_ or slow):
         raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
     began = time.monotonic()

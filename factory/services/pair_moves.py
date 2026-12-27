@@ -75,6 +75,9 @@ class Line:
         """Whether something other than this workspace holds a revision that isn't on the line, so a clean one may leave it."""
         return False
 
+    def report(self, revision):
+        """The owner names a revision as theirs. On the canonical line it needs nobody to keep it."""
+
     def follow(self, partner, revision):
         """Refuse a partner's revision that this round can't take. On the canonical line the partner's own report is enough."""
 

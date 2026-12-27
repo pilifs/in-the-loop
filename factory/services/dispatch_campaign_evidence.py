@@ -81,6 +81,9 @@ class Evidence:
     def supply(self, campaign, item, kind, actor, **fields):
         """Simulate a report, private receipt or independent closure, never a real merge."""
         from .dispatch_campaign import CampaignDispatch
+        from .campaign_receipts import connected
+        require(kind == "finding" or not connected(self.work, campaign),
+                "use the recorded campaign reports and private receipts")
         c = CampaignDispatch(self.d)
         view = self.registry.inspect(campaign)
         require(view["eligible"], "campaign inactive or held")

@@ -1,0 +1,65 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "lean-trial-hybrid-cycled/v1",
+  "algorithm": "cycled-input-decomposition",
+  "property": "Signed 64-bit Euclidean decomposition x = 2*(3*c + p) + r under zero effective origin, boundary witnesses, mutated-safeguard emptiness, and hybrid Kani composition",
+  "parameters": {
+    "width": 64,
+    "signedMin": "-9223372036854775808",
+    "signedMax": "9223372036854775807",
+    "divisionConvention": "euclidean",
+    "cycleSize": 3,
+    "unitSize": 2,
+    "unitConstant": 0,
+    "extraWords": 0,
+    "selectedEffectiveOrigin": 0,
+    "cycleFirst": "-1537228672809129302",
+    "cycleLast": "1537228672809129301",
+    "carrierCyclesSignedBits": 62,
+    "carrierPositionUnsignedBits": 2,
+    "carrierUnitUnsignedBits": 1,
+    "sumConstant": 0
+  },
+  "modules": [
+    {
+      "name": "CyclesHybrid",
+      "source": "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
+      "sha256": "994025ea0d53ca58b41d05f8e35d36c8177eaa066e91691ce77fcbbfef3e8133",
+      "imports": [],
+      "open": []
+    }
+  ],
+  "declarations": [
+    {
+      "name": "CyclesHybrid.ediv_vs_tdiv_at_minus_one",
+      "module": "CyclesHybrid",
+      "type": "((-1 : Int) / 2 = -1 ∧ (-1 : Int) % 2 = 1) ∧ ((-1 : Int).tdiv 2 = 0 ∧ (-1 : Int).tmod 2 = -1)"
+    },
+    {
+      "name": "CyclesHybrid.cycled_zero_origin_complete",
+      "module": "CyclesHybrid",
+      "type": "∀ (x : Int), -9223372036854775808 ≤ x → x ≤ 9223372036854775807 → let c := (x / 2) / 3; let p := (x / 2) % 3; let r := x % 2; (-2305843009213693952 ≤ c ∧ c ≤ 2305843009213693951 ∧ 0 ≤ p ∧ p < 4 ∧ 0 ≤ r ∧ r < 2) ∧ (-1537228672809129302 ≤ c ∧ c ≤ 1537228672809129301 ∧ 0 ≤ p ∧ p < 3 ∧ 0 ≤ r ∧ r < 2 ∧ -9223372036854775808 ≤ 6 * c + 2 * p + r ∧ 6 * c + 2 * p + r ≤ 9223372036854775807) ∧ (-9223372036854775808 ≤ 3 * c ∧ 3 * c ≤ 9223372036854775807 ∧ -9223372036854775808 ≤ 3 * c + p ∧ 3 * c + p ≤ 9223372036854775807 ∧ -9223372036854775808 ≤ 2 * (3 * c + p) ∧ 2 * (3 * c + p) ≤ 9223372036854775807) ∧ 2 * (3 * c + p) + r = x ∧ (∀ c' p' r' : Int, 0 ≤ p' → p' < 3 → 0 ≤ r' → r' < 2 → 2 * (3 * c' + p') + r' = x → c' = c ∧ p' = p ∧ r' = r)"
+    },
+    {
+      "name": "CyclesHybrid.boundary_witnesses_64",
+      "module": "CyclesHybrid",
+      "type": "(((-9223372036854775808 : Int) / 2) / 3 = -1537228672809129302 ∧ ((-9223372036854775808 : Int) / 2) % 3 = 2 ∧ (-9223372036854775808 : Int) % 2 = 0 ∧ 2 * (3 * (-1537228672809129302 : Int) + 2) + 0 = -9223372036854775808) ∧ (((-1 : Int) / 2) / 3 = -1 ∧ ((-1 : Int) / 2) % 3 = 2 ∧ (-1 : Int) % 2 = 1 ∧ 2 * (3 * (-1 : Int) + 2) + 1 = -1) ∧ (((0 : Int) / 2) / 3 = 0 ∧ ((0 : Int) / 2) % 3 = 0 ∧ (0 : Int) % 2 = 0 ∧ 2 * (3 * (0 : Int) + 0) + 0 = 0) ∧ (((1 : Int) / 2) / 3 = 0 ∧ ((1 : Int) / 2) % 3 = 0 ∧ (1 : Int) % 2 = 1 ∧ 2 * (3 * (0 : Int) + 0) + 1 = 1) ∧ (((9223372036854775807 : Int) / 2) / 3 = 1537228672809129301 ∧ ((9223372036854775807 : Int) / 2) % 3 = 0 ∧ (9223372036854775807 : Int) % 2 = 1 ∧ 2 * (3 * (1537228672809129301 : Int) + 0) + 1 = 9223372036854775807) ∧ (6 * (-1537228672809129302 : Int) + 2 * 1 + 1 < -9223372036854775808) ∧ (6 * (1537228672809129301 : Int) + 2 * 1 + 0 > 9223372036854775807)"
+    },
+    {
+      "name": "CyclesHybrid.unfallback_max_offset_empty",
+      "module": "CyclesHybrid",
+      "type": "∀ (c p r : Int), ¬ (-4611686018427387904 ≤ c ∧ c ≤ -1537228672809129302 ∧ 0 ≤ p ∧ p < 3 ∧ 0 ≤ r ∧ r < 2 ∧ -9223372036854775808 ≤ -2 + 6 * c + 2 * p + r)"
+    },
+    {
+      "name": "CyclesHybrid.hybrid_target_from_halves",
+      "module": "CyclesHybrid",
+      "type": "∀ (rustCond : Int → Int → Int → Bool) (rustWord : Int → Int → Int → Int) (rustNoWrap : Int → Int → Int → Prop), (∀ c p r : Int, -2305843009213693952 ≤ c → c ≤ 2305843009213693951 → 0 ≤ p → p < 4 → 0 ≤ r → r < 2 → ((rustCond c p r = true ↔ (-1537228672809129302 ≤ c ∧ c ≤ 1537228672809129301 ∧ 0 ≤ p ∧ p < 3 ∧ 0 ≤ r ∧ r < 2 ∧ -9223372036854775808 ≤ 6 * c + 2 * p + r ∧ 6 * c + 2 * p + r ≤ 9223372036854775807)) ∧ (rustCond c p r = true → rustWord c p r = 2 * (3 * c + p) + r ∧ rustNoWrap c p r))) → ∀ (x : Int), -9223372036854775808 ≤ x → x ≤ 9223372036854775807 → ∃ c p r : Int, -2305843009213693952 ≤ c ∧ c ≤ 2305843009213693951 ∧ 0 ≤ p ∧ p < 4 ∧ 0 ≤ r ∧ r < 2 ∧ rustCond c p r = true ∧ rustWord c p r = x ∧ rustNoWrap c p r"
+    }
+  ],
+  "control": {
+    "module": "CyclesHybrid",
+    "proposition": "((-1 : Int) % 2 = 0) ∨ (-9223372036854775808 ≤ -2 + 6 * (-1537228672809129302 : Int) + 2 * 2 + 1)"
+  }
+}

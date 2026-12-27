@@ -115,8 +115,8 @@ snapshot procedure. The fixture only copies a quiescent, unpacked prefix, exclud
 `prefix.export()` is a canonical logical backup of the session events, up to 1,024 events,
 16 KiB per event and 32 elements per list. Pin its digest independently. Restoring to an empty
 fixture preserves the logical answer and creates fresh ITL recording metadata and a new head.
-It is not a replacement for the original audit journal. Larger histories need a separately
-reviewed checkpoint strategy. Append a boundary and predecessor reference, never the old log.
+It is not a replacement for the original audit journal. The [opt-in continuation](session-continuation.md)
+rehearses larger histories in a separate disposable repository. Append a boundary and predecessor reference, never the old log.
 
 ### Fixture recovery
 

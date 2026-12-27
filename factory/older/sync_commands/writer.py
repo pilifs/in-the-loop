@@ -25,13 +25,15 @@ def attributed(services, candidate):
     return sessions[0] if len(sessions) == 1 else None
 
 
-def check_owners(authority, expected, candidate, phase=None):
+def check_owners(authority, expected, candidate, phase=None, returning=None):
     """A fresh submission key or a descendant commit must retain its private ancestors' owners."""
+    from factory.landing.campaign_line import check
     from factory.landing.commit_writer import PREFIX
 
     revisions = authority.call("rev-list", candidate, "--not", expected).decode().splitlines()
     if not revisions:
         return
+    check(authority, authority.mode(), expected, candidate, returning and returning.campaign)
     if (authority.root / ".jj").exists():
         from factory.landing.writer_workspace import jj
 
@@ -89,6 +91,7 @@ def submit(
     replaces=None,
     origin=None,
     integration=None,
+    returning=None,
 ):
     candidate = full_sha(candidate)
     check = Evidence(authority, services, producer_root=producer_root)
@@ -97,7 +100,7 @@ def submit(
     if not attempt and (receipt := authority.receipt(submission)):
         return receipt
     with authority.record.asking(submission, candidate, expected):
-        check_owners(authority, expected, candidate, phase)
+        check_owners(authority, expected, candidate, phase, returning)
     request = authority.request(
         submission,
         expected,
@@ -114,10 +117,10 @@ def submit(
         integration=integration,
     )
     def authorize(frozen):
-        check_owners(authority, expected, candidate, phase)
+        check_owners(authority, expected, candidate, phase, returning)
         return fence(frozen) if fence else None
 
-    return authority.admit(request["attempt"], check.evaluate, fence=authorize)
+    return authority.admit(request["attempt"], check.evaluate, fence=authorize, returning=returning)
 
 
 def _log_serve(stream, scope, message):

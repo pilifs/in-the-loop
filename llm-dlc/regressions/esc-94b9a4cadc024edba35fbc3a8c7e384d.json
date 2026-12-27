@@ -1,0 +1,47 @@
+{
+  "id": "esc-94b9a4cadc024edba35fbc3a8c7e384d",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session release rehearsal",
+  "head": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "submitted": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "firstFailure": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "originalRun": "sha-q105",
+  "detectingRun": "sha-q105 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-release.md",
+  "paths": [
+    "llm-dlc/infra/cdn/src/worker.js"
+  ],
+  "symptom": "The offline Worker tried to purge a cache without a selected generation and failed.",
+  "evidence": "factory/session-release.md#review-controls",
+  "next": "Allow purging a denied key while the rehearsal has no selected origin.",
+  "strategy": "session-release",
+  "invariant": "A denied cache key can be purged in the absence of a serving generation.",
+  "cause": "Purge assumed a selected route after selection had explicitly invalidated it.",
+  "miss": "missing scenario",
+  "whyMissed": "The purge control always started with a warm selected cache.",
+  "lesson": "Purge both before initial selection and immediately after a failed selection.",
+  "expected": "A denied cache key can be purged in the absence of a serving generation.",
+  "guards": [
+    {
+      "selector": "factory/test_session_release.py::Promotion.test_actual_worker_including_cache_races_and_rollback",
+      "strategy": "tool",
+      "claim": "A denied cache key can be purged in the absence of a serving generation.",
+      "control": "A denied read still returns 404 after the disconnected purge.",
+      "reason": "The purge control always started with a warm selected cache.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-release.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Purging without a selected generation threw while reading the absent cache.",
+    "fixed": "The disconnected purge succeeds and does not lift the denial.",
+    "evidence": "factory/session-release.md#review-controls"
+  },
+  "fix": "89ca3c5778e9ad32f7fe0b2b4fe7040bbf601bda"
+}

@@ -1,0 +1,123 @@
+{
+  "job": "20261227-134400-q126-repair-other-writes-bfb72f0e",
+  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
+  "tools": {
+    "jvmcontract": {
+      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
+      "version": "jvmcontract 0.1.0"
+    },
+    "JAVA_HOME": {
+      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
+    }
+  },
+  "trial": "a",
+  "jvm": {
+    "case": "setter",
+    "tools": {
+      "java": {
+        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
+      },
+      "javac": {
+        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
+        "version": "javac 25.0.5"
+      }
+    },
+    "builds": {
+      "before": {
+        "command": [
+          "javac",
+          "-J-Xmx192m",
+          "-J-XX:ActiveProcessorCount=1",
+          "-J-XX:ReservedCodeCacheSize=64m",
+          "-g",
+          "-parameters",
+          "-proc:none",
+          "--release",
+          "17",
+          "-encoding",
+          "UTF-8",
+          "-classpath",
+          "classes/before",
+          "-d",
+          "classes/before",
+          "src/before/q/Account.java",
+          "src/before/q/M.java"
+        ],
+        "classes": {
+          "Account.class": "39ec065d048611427a24d2752ae86716690f2c96401c451cb2d5e4f4328698b9",
+          "M.class": "1d9f7ebdfe358f6e395307d33892bc554b00259545ec26a54c7ebe920236763c"
+        },
+        "sources": {
+          "Account.java": "b376ce119abe2c0b39a917c9b83fc3a447fa2063c335e8b81c8e7d768b92842b",
+          "M.java": "b798f020f855977bb9b7e5dce28a8a6f3a88539a24d323a09e55eccf6e89e209"
+        }
+      }
+    },
+    "observations": {
+      "before": {
+        "5": {
+          "command": [
+            "java",
+            "-Xmx192m",
+            "-XX:ActiveProcessorCount=1",
+            "-XX:ReservedCodeCacheSize=64m",
+            "-classpath",
+            "driver:classes/before",
+            "q.Witness",
+            "5"
+          ],
+          "output": "0"
+        }
+      }
+    },
+    "inputs": {
+      "both.contract": "e804927e5d9b84608bae94d940ed2d4b8e76e1803394de32dbe17b2541900575",
+      "classes/before/q/Account.class": "39ec065d048611427a24d2752ae86716690f2c96401c451cb2d5e4f4328698b9",
+      "classes/before/q/M.class": "1d9f7ebdfe358f6e395307d33892bc554b00259545ec26a54c7ebe920236763c",
+      "driver/Witness.java": "c071f467df5c5d0a0d392a0134ad924fd93937fd33f9054408737e219d0cf6da",
+      "driver/q/Witness.class": "4589f0d7006ab94aceeb72b7ed646cde1dcc14722d35d6c5c1afc66006517f02",
+      "level.contract": "9d836021f2ff33e2a0ececd78b91d5ac56129683a55d5efc2583c9c27d57df3b",
+      "src/before/q/Account.java": "b376ce119abe2c0b39a917c9b83fc3a447fa2063c335e8b81c8e7d768b92842b",
+      "src/before/q/M.java": "b798f020f855977bb9b7e5dce28a8a6f3a88539a24d323a09e55eccf6e89e209"
+    }
+  },
+  "checks": {
+    "ordinary": {
+      "command": [
+        "jvmcontract",
+        "prove",
+        "q.M#m",
+        "--classes",
+        "classes/before",
+        "--engine",
+        "native",
+        "--assert",
+        "result == 3",
+        "--lemmas",
+        "level.contract",
+        "--unwind",
+        "16",
+        "--max-array-length",
+        "8",
+        "--gaps",
+        "strict",
+        "--timeout",
+        "75",
+        "--json",
+        "--work",
+        "checks/ordinary/work"
+      ],
+      "exit": 1,
+      "answer": "06e8e2774e2217c22e8fafd63e281924b6ae30ccf88e1dc2d6669410410aa7cf",
+      "outcome": "unverifiable",
+      "target": "q.M#m",
+      "shared": [],
+      "proof": null,
+      "problem": "the effect contract of q.Account#setLevel in level.contract is not proved (outside the fragment: q.Account.setLevel writes a static field, outside its write set: a write set names fields of the receiver and the object parameters, and the method may write nothing else that was there before the call), and the check would rest on it"
+    }
+  },
+  "bundle": "ee09a89e8d8fd44eee699afed3e3e3aae2c1a7cad926f34370bf9c1aa470c941"
+}

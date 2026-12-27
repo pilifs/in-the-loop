@@ -937,3 +937,735 @@ public class Driver {
     let halves: Vec<&str> = with.lines().collect();
     assert_ne!(halves[..42], halves[42..], "the versions differ past the bound");
 }
+
+// Q142: distinguish newly emitted caller bytecode rewrites, a new caller check reusing a cached helper summary proof,
+// and an exact cached caller verdict returning early before `shared::substitute`.
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct VersionCallerSites {
+    sites: [(usize, u32); 2],
+    write: (usize, u32),
+    adapter: MemberRef,
+    selected_sha256: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CallerRewriteReceipt {
+    harness_sha256: String,
+    lifted_sha256: String,
+    before: VersionCallerSites,
+    after: VersionCallerSites,
+}
+
+fn fresh_unused(name: &str) -> PathBuf {
+    let dir = fresh(name);
+    assert!(!dir.exists(), "{} must not exist before invocation", dir.display());
+    dir
+}
+
+/// Runs `a.Bill#<target>` on `rates("before")` vs `rates(after)` in an initially non-existent, distinct `work`
+/// directory and returns `(prepared_claim_key, outcome)` after checking `outcome.work == work`.
+fn rated_in(
+    after: &str,
+    target: &str,
+    cache: &Path,
+    work: &Path,
+) -> (jvmcontract::spec::cache::ClaimKey, jvmcontract::equivalence::Outcome) {
+    assert!(!work.exists(), "work directory {} must be empty and distinct before run", work.display());
+    let mut o = options(&rates("before"), &rates(after), cache, "unused");
+    o.target = format!("a.Bill#{target}");
+    o.shared_callees = true;
+    o.work = Some(work.to_path_buf());
+    let mark = jvmcontract::proof_cache::key_mark();
+    let outcome = jvmcontract::equivalence::run(&o).unwrap();
+    assert_eq!(outcome.work, work, "outcome must report the invocation's own work directory");
+    let key = jvmcontract::proof_cache::key_since(&o.target, mark).expect("cacheable native claim key");
+    (key, outcome)
+}
+
+fn lookup_stored(
+    cache: &Path,
+    key: &jvmcontract::spec::cache::ClaimKey,
+) -> (jvmcontract::spec::cache::ResultRecord, Option<jvmcontract::proof_cache::Stored>) {
+    let (record, detail) = jvmcontract::spec::cache::lookup_detail(cache, key)
+        .unwrap()
+        .unwrap_or_else(|| panic!("expected cached record for {}", key.0));
+    let stored = detail.map(|d| serde_json::from_value::<jvmcontract::proof_cache::Stored>(d).unwrap());
+    (record, stored)
+}
+
+/// Derives the two original `InvokeVirtual <helper>` sites `[(place_0, pc_0), (place_1, pc_1)]`, the single
+/// intervening `iastore` write `(write_place, write_pc)`, and every instruction's original PC directly from compiled
+/// caller bytes.
+fn derive_original_sites(
+    bytes: &[u8],
+    expected_class: &str,
+    method_name: &str,
+    method_desc: &str,
+    helper: &MemberRef,
+) -> Result<([(usize, u32); 2], (usize, u32), Vec<u32>), String> {
+    use jvmcontract::classfile::{ArrayKind, ClassFile, Insn};
+    let class = ClassFile::parse(bytes).map_err(|e| format!("parse {expected_class}: {e}"))?;
+    if class.name != expected_class {
+        return Err(format!("expected class {expected_class}, got {}", class.name));
+    }
+    let insns = class
+        .methods
+        .iter()
+        .find(|m| m.name == method_name && m.descriptor == method_desc)
+        .and_then(|m| m.code.as_ref())
+        .ok_or_else(|| format!("{expected_class} missing code for {method_name}{method_desc}"))?
+        .instructions()
+        .map_err(|e| e.to_string())?;
+    let mut sites = Vec::new();
+    let mut writes = Vec::new();
+    for (place, (pc, insn)) in insns.iter().enumerate() {
+        if let Some(idx) = insn.invoke_index() {
+            let callee = class.pool.member(idx).map_err(|e| e.to_string())?;
+            if callee.owner == helper.owner && callee.name == helper.name && callee.descriptor == helper.descriptor {
+                if !matches!(insn, Insn::InvokeVirtual(_)) || callee.interface {
+                    return Err(format!("unexpected non-virtual original helper call at ({place}, {pc}): {insn:?}"));
+                }
+                sites.push((place, *pc));
+            }
+        } else if matches!(insn, Insn::ArrayStore(ArrayKind::Int)) {
+            writes.push((place, *pc));
+        } else if matches!(insn, Insn::ArrayStore(_) | Insn::PutField(_) | Insn::PutStatic(_)) {
+            return Err(format!("unexpected write at ({place}, {pc}): {insn:?}"));
+        }
+    }
+    let [s0, s1] = sites.as_slice() else {
+        return Err(format!("expected 2 helper sites in {expected_class}.{method_name}, got {sites:?}"));
+    };
+    let [w] = writes.as_slice() else {
+        return Err(format!("expected 1 intervening iastore in {expected_class}.{method_name}, got {writes:?}"));
+    };
+    if !(s0.0 < w.0 && w.0 < s1.0 && s0.1 < w.1 && w.1 < s1.1) {
+        return Err(format!("write {w:?} not strictly between {s0:?} and {s1:?}"));
+    }
+    let pcs = insns.iter().map(|(pc, _)| *pc).collect();
+    Ok(([*s0, *s1], *w, pcs))
+}
+
+fn verify_version_caller_sites(
+    version: &str,
+    cp: &ClassPath,
+    substituted_dir: &Path,
+    shadowed_dir: &Path,
+    unrelocated_bytes: &[u8],
+    version_orig_bytes: &[u8],
+    caller_class: &str,
+    helper_owner: &str,
+    method_name: &str,
+    method_desc: &str,
+    expected_adapter: &MemberRef,
+) -> Result<VersionCallerSites, String> {
+    use jvmcontract::classfile::{ArrayKind, ClassFile, Insn};
+    let (unreloc_sites, unreloc_write, unreloc_pcs) = derive_original_sites(
+        unrelocated_bytes,
+        "a/Bill",
+        method_name,
+        method_desc,
+        &MemberRef::new("a/Rates", "fee", "(I)J"),
+    )?;
+    let version_helper = MemberRef::new(helper_owner, "fee", "(I)J");
+    let (expected_sites, expected_write, orig_pcs) =
+        derive_original_sites(version_orig_bytes, caller_class, method_name, method_desc, &version_helper)?;
+    if (expected_sites, expected_write, &orig_pcs) != (unreloc_sites, unreloc_write, &unreloc_pcs) {
+        return Err(format!("{version}: relocated caller sites differ from unrelocated original"));
+    }
+
+    let binding = cp.bind(caller_class).map_err(|r| format!("{version}: bind {caller_class}: {}", r.reason))?;
+    let [shadowed] = binding.shadowed.as_slice() else {
+        return Err(format!("{version}: expected 1 shadowed caller provider, got {:?}", binding.shadowed));
+    };
+    if binding.index != 1
+        || Path::new(&binding.selected.provider) != substituted_dir
+        || Path::new(&shadowed.provider) != shadowed_dir
+        || binding.selected.sha256 == shadowed.sha256
+    {
+        return Err(format!("{version}: unexpected caller binding {binding:?}"));
+    }
+
+    let adapter_binding = cp
+        .bind(&expected_adapter.owner)
+        .map_err(|r| format!("{version}: bind adapter {}: {}", expected_adapter.owner, r.reason))?;
+    if adapter_binding.index != 1
+        || Path::new(&adapter_binding.selected.provider) != substituted_dir
+        || !adapter_binding.shadowed.is_empty()
+    {
+        return Err(format!("{version}: adapter not bound from substituted-classes: {adapter_binding:?}"));
+    }
+    let adapter_bytes = cp.application_bytes(&expected_adapter.owner).map_err(|e| e.to_string())?.ok_or("no adapter")?;
+    let adapter_class = ClassFile::parse(&adapter_bytes).map_err(|e| e.to_string())?;
+    let has_adapter_method = adapter_class
+        .methods
+        .iter()
+        .any(|m| m.name == expected_adapter.name && m.descriptor == expected_adapter.descriptor && m.is_public() && m.is_static());
+    if !has_adapter_method {
+        return Err(format!("{version}: adapter missing public static {expected_adapter:?}"));
+    }
+
+    let emitted_bytes = cp.application_bytes(caller_class).map_err(|e| e.to_string())?.ok_or("no caller bytes")?;
+    let emitted = ClassFile::parse(&emitted_bytes).map_err(|e| e.to_string())?;
+    let insns = emitted
+        .methods
+        .iter()
+        .find(|m| m.name == method_name && m.descriptor == method_desc)
+        .and_then(|m| m.code.as_ref())
+        .ok_or_else(|| format!("{version}: emitted {caller_class} missing {method_name}{method_desc}"))?
+        .instructions()
+        .map_err(|e| e.to_string())?;
+    if insns.len() != orig_pcs.len() {
+        return Err(format!("{version}: instruction count changed from {} to {}", orig_pcs.len(), insns.len()));
+    }
+
+    let mut observed_sites = Vec::with_capacity(expected_sites.len());
+    for (site_ord, &(expected_place, expected_pc)) in expected_sites.iter().enumerate() {
+        let Some((actual_pc, insn)) = insns.get(expected_place) else {
+            return Err(format!(
+                "{version}: site {site_ord} at ({expected_place}, {expected_pc}) missing from {} emitted instructions",
+                insns.len()
+            ));
+        };
+        if *actual_pc != expected_pc {
+            return Err(format!(
+                "{version}: site {site_ord} at place {expected_place} shifted PC from {expected_pc} to {actual_pc} ({insn:?})"
+            ));
+        }
+        let Insn::InvokeStatic(idx) = insn else {
+            return Err(format!(
+                "{version}: site {site_ord} at ({expected_place}, {actual_pc}) expected invokestatic {expected_adapter:?}, got {insn:?}"
+            ));
+        };
+        let resolved = emitted.pool.member(*idx).map_err(|e| e.to_string())?;
+        if resolved != *expected_adapter {
+            return Err(format!(
+                "{version}: site {site_ord} at ({expected_place}, {actual_pc}) misdirected to {resolved:?}, expected {expected_adapter:?}"
+            ));
+        }
+        observed_sites.push((expected_place, *actual_pc));
+    }
+    if observed_sites.as_slice() != expected_sites.as_slice() {
+        return Err(format!("{version}: observed sites {observed_sites:?} != expected {expected_sites:?}"));
+    }
+
+    let mut writes = Vec::new();
+    for (place, ((pc, insn), &orig_pc)) in insns.iter().zip(&orig_pcs).enumerate() {
+        if *pc != orig_pc {
+            return Err(format!("{version}: place {place} shifted PC from {orig_pc} to {pc}"));
+        }
+        if !expected_sites.iter().any(|&(s_place, _)| s_place == place) {
+            if let Some(idx) = insn.invoke_index() {
+                let callee = emitted.pool.member(idx).map_err(|e| e.to_string())?;
+                if (callee.owner == version_helper.owner && callee.name == "fee") || callee.owner.contains("$Footprint$") {
+                    return Err(format!("{version}: unexpected helper/adapter call at ({place}, {pc}): {callee:?}"));
+                }
+            }
+            if matches!(insn, Insn::ArrayStore(ArrayKind::Int)) {
+                writes.push((place, *pc));
+            }
+        }
+    }
+    let [s0, s1] = observed_sites.as_slice() else {
+        return Err(format!("{version}: expected 2 observed sites, got {observed_sites:?}"));
+    };
+    if writes != [expected_write] {
+        return Err(format!("{version}: intervening write {writes:?} != expected [{expected_write:?}]"));
+    }
+    Ok(VersionCallerSites {
+        sites: [*s0, *s1],
+        write: expected_write,
+        adapter: expected_adapter.clone(),
+        selected_sha256: binding.selected.sha256,
+    })
+}
+
+fn verify_fresh_caller_rewrites(
+    outcome: &jvmcontract::equivalence::Outcome,
+    expected_work: &Path,
+    before_orig_dir: &Path,
+    after_dir: &Path,
+    expected_method: &str,
+    method_desc: &str,
+    expected_helper_key: &str,
+    expected_helper_source: jvmcontract::proof_wire::ProofSource,
+) -> Result<CallerRewriteReceipt, String> {
+    use jvmcontract::classfile::ClassFile;
+    use jvmcontract::proof_wire::{HelperAction, HelperCallee};
+
+    let expected_target = format!("a.Bill#{expected_method}");
+    if outcome.work != expected_work {
+        return Err(format!("outcome work {} != expected {}", outcome.work.display(), expected_work.display()));
+    }
+    if outcome.target != expected_target || outcome.verdict != jvmcontract::Verdict::Verified {
+        return Err(format!("unexpected target/verdict: {} {:?}", outcome.target, outcome.verdict));
+    }
+    if let Some(reuse) = &outcome.reuse {
+        return Err(format!("cached caller verdict ({reuse:?}) returned early without fresh rewrite"));
+    }
+    if !outcome.search.as_ref().is_some_and(|s| s.engine == "native" && s.properties == 1 && !s.runs.is_empty()) {
+        return Err(format!("missing fresh native caller search receipt: {:?}", outcome.search));
+    }
+    let [decision] = outcome.helpers.as_slice() else {
+        return Err(format!("expected 1 helper decision, got {:?}", outcome.helpers));
+    };
+    let want_callee = HelperCallee { class: "a.Rates".into(), method: "fee".into(), descriptor: "(I)J".into() };
+    if decision.callee != want_callee
+        || decision.action != HelperAction::SummaryApplied
+        || decision.key.as_deref() != Some(expected_helper_key)
+        || decision.source != Some(expected_helper_source)
+        || outcome.shared != ["Rates.fee"]
+    {
+        return Err(format!("helper decision/shared mismatch: {decision:?} / {:?}", outcome.shared));
+    }
+    let used = summaries_used(outcome);
+    if used.len() != 1 || used[0].0 != expected_helper_key || carried(&used[0].1).proof != expected_helper_key {
+        return Err(format!("carried summary assumption mismatch: {used:?}"));
+    }
+
+    let (harness_dir, substituted_dir, before_dir) = (
+        expected_work.join("harness"),
+        expected_work.join("substituted-classes"),
+        expected_work.join("before-classes"),
+    );
+    if outcome.statement.as_deref() != Some(harness_dir.join(format!("{}.java", jvmcontract::harness::CLASS)).as_path()) {
+        return Err(format!("statement {:?} does not belong to {}", outcome.statement, expected_work.display()));
+    }
+    if !substituted_dir.is_dir() {
+        return Err(format!("missing substituted-classes in {}", expected_work.display()));
+    }
+
+    let mut cp = ClassPath::new();
+    for entry in [&harness_dir, &substituted_dir, after_dir, &before_dir] {
+        cp.add(entry).map_err(|e| e.to_string())?;
+    }
+    let cp = cp.with_default_jdk();
+
+    let harness_binding = cp.bind(jvmcontract::harness::CLASS).map_err(|r| r.reason)?;
+    if harness_binding.index != 0 || Path::new(&harness_binding.selected.provider) != harness_dir {
+        return Err(format!("unexpected harness provider: {harness_binding:?}"));
+    }
+    let harness_class = ClassFile::parse(&cp.application_bytes(jvmcontract::harness::CLASS).map_err(|e| e.to_string())?.ok_or("no harness")?).map_err(|e| e.to_string())?;
+    let mut bill_calls = std::collections::BTreeSet::new();
+    for m in &harness_class.methods {
+        if let Some(code) = &m.code {
+            for (_, insn) in code.instructions().map_err(|e| e.to_string())? {
+                if let Some(idx) = insn.invoke_index() {
+                    let t = harness_class.pool.member(idx).map_err(|e| e.to_string())?;
+                    if t.owner == "a/Bill" || t.owner == "before/a/Bill" {
+                        bill_calls.insert(t);
+                    }
+                }
+            }
+        }
+    }
+    let expected_calls = std::collections::BTreeSet::from([
+        MemberRef::new("before/a/Bill", expected_method, method_desc),
+        MemberRef::new("a/Bill", expected_method, method_desc),
+    ]);
+    if bill_calls != expected_calls {
+        return Err(format!("work harness calls {bill_calls:?}, expected {expected_calls:?}"));
+    }
+
+    let after_cp = class_path(after_dir);
+    let after_fp = footprint::footprint(&after_cp, &rates_fee()).map_err(|u| u.what)?;
+    let expected_lifted = footprint::lift(&after_cp, &after_fp, &after_fp.fields).map_err(|u| u.what)?;
+    let lifted_binding = cp.bind(&expected_lifted.method.owner).map_err(|r| r.reason)?;
+    let expected_lifted_sha = jvmcontract::digest::sha256_hex(&expected_lifted.bytes);
+    if lifted_binding.index != 1 || lifted_binding.selected.sha256 != expected_lifted_sha {
+        return Err(format!(
+            "lifted helper bytes in substituted-classes ({}) do not belong to {}",
+            lifted_binding.selected.sha256,
+            after_dir.display()
+        ));
+    }
+
+    let before = verify_version_caller_sites(
+        "before",
+        &cp,
+        &substituted_dir,
+        &before_dir,
+        &std::fs::read(before_orig_dir.join("a/Bill.class")).map_err(|e| e.to_string())?,
+        &std::fs::read(before_dir.join("before/a/Bill.class")).map_err(|e| e.to_string())?,
+        "before/a/Bill",
+        "before/a/Rates",
+        expected_method,
+        method_desc,
+        &MemberRef::new("before/a/Rates$Footprint$fee$Call", "before", "(Lbefore/a/Rates;I)J"),
+    )?;
+    let after_orig = std::fs::read(after_dir.join("a/Bill.class")).map_err(|e| e.to_string())?;
+    let after = verify_version_caller_sites(
+        "after",
+        &cp,
+        &substituted_dir,
+        after_dir,
+        &after_orig,
+        &after_orig,
+        "a/Bill",
+        "a/Rates",
+        expected_method,
+        method_desc,
+        &MemberRef::new("a/Rates$Footprint$fee$Call", "after", "(La/Rates;I)J"),
+    )?;
+
+    Ok(CallerRewriteReceipt {
+        harness_sha256: harness_binding.selected.sha256,
+        lifted_sha256: lifted_binding.selected.sha256,
+        before,
+        after,
+    })
+}
+
+fn copy_dir_all(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        let dst = to.join(e.file_name());
+        if e.file_type().unwrap().is_dir() {
+            copy_dir_all(&e.path(), &dst);
+        } else {
+            std::fs::copy(e.path(), &dst).unwrap();
+        }
+    }
+}
+
+/// Distinguishes (1) a cold caller check (`a.Bill#twice`) that proves `Rates.fee`'s summary now and emits rewritten
+/// caller bytecode in both versions around `r.tiers[0]++`, (2) an identical caller rerun (`a.Bill#twice`) that returns
+/// an exact cached verdict before `shared::substitute` while retaining stored `SummaryApplied` (`ProvedNow`) metadata,
+/// and (3) a different caller (`a.Bill#shared`) that reuses the cached helper summary (`ProofSource::Cache`) and runs a
+/// fresh caller search + rewrite around `t[0] = t[0] + 5`.
+///
+/// Unexercised routes in `Rates` + `Bill`: `invokespecial` rewriting of `private` instance helpers, pure `static`
+/// helper sharing (`HelperAction::Shared` / JBMC's `SharedCallees`), witness replay on a refuted caller cache hit, and
+/// out-of-domain adapter fallback execution (covered by `Bill.wide` and `Bill.none` in the array tests above).
+#[test]
+fn fresh_rewritten_caller_sites_are_distinguished_from_a_cached_caller_hit_and_a_reused_helper_proof() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::proof_wire::{HelperAction, ProofSource};
+    use jvmcontract::spec::cache::{ClaimKey, Reuse};
+
+    let (before_dir, after_dir) = (rates("before"), rates("after"));
+    let cache = fresh_unused("q142-call-sites-cache");
+    assert_eq!(entries(&cache), 0);
+
+    // 1. Cold caller `Bill.twice`: fresh helper summary proof + fresh caller search + both sites rewritten per version.
+    let work_twice_cold = fresh_unused("q142-twice-cold");
+    let (twice_key, twice_cold) = rated_in("after", "twice", &cache, &work_twice_cold);
+    assert_eq!(entries(&cache), 2);
+    let helper_key = ClaimKey(twice_cold.helpers[0].key.clone().expect("helper summary proof key"));
+    assert_ne!(twice_key, helper_key);
+    let twice_receipt = verify_fresh_caller_rewrites(
+        &twice_cold,
+        &work_twice_cold,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key.0,
+        ProofSource::ProvedNow,
+    )
+    .expect("fresh Bill#twice caller rewrites must verify");
+
+    let (helper_rec, _) = lookup_stored(&cache, &helper_key);
+    assert!(helper_rec.provenance.contains("summary-a.Rates-fee"), "{}", helper_rec.provenance);
+    let (twice_rec, twice_stored) = lookup_stored(&cache, &twice_key);
+    let twice_stored = twice_stored.expect("stored regression detail");
+    assert_eq!(twice_stored.helpers[0].key.as_deref(), Some(helper_key.0.as_str()));
+    assert_eq!(twice_stored.helpers[0].source, Some(ProofSource::ProvedNow));
+
+    // 2. Identical caller `Bill.twice` in a fresh empty work dir: exact caller hit before `shared::substitute`.
+    let work_twice_hit = fresh_unused("q142-twice-hit");
+    let (twice_hit_key, twice_hit) = rated_in("after", "twice", &cache, &work_twice_hit);
+    assert_eq!(twice_hit_key, twice_key);
+    assert_eq!(entries(&cache), 2);
+    assert_eq!(
+        twice_hit.reuse,
+        Some(Reuse::Exact { key: twice_key.clone(), from: twice_rec.provenance.clone() })
+    );
+    assert!(twice_hit.search.is_none());
+    assert!(
+        work_twice_hit.join("harness").join(format!("{}.class", jvmcontract::harness::CLASS)).is_file()
+            && work_twice_hit.join("before-classes/before/a/Bill.class").is_file()
+            && !work_twice_hit.join("substituted-classes").exists()
+    );
+    assert_eq!(
+        (twice_hit.helpers[0].action, twice_hit.helpers[0].key.as_deref(), twice_hit.helpers[0].source),
+        (HelperAction::SummaryApplied, Some(helper_key.0.as_str()), Some(ProofSource::ProvedNow))
+    );
+    assert!(verify_fresh_caller_rewrites(
+        &twice_hit,
+        &work_twice_hit,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key.0,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("cached caller verdict"));
+
+    // 3. Different caller `Bill.shared` under the same cache: cached helper summary + fresh caller search & rewrites.
+    let work_shared_warm = fresh_unused("q142-shared-warm");
+    let (shared_key, shared_warm) = rated_in("after", "shared", &cache, &work_shared_warm);
+    assert_eq!(entries(&cache), 3);
+    assert!(shared_key != twice_key && shared_key != helper_key);
+    let shared_receipt = verify_fresh_caller_rewrites(
+        &shared_warm,
+        &work_shared_warm,
+        &before_dir,
+        &after_dir,
+        "shared",
+        "([IJI)J",
+        &helper_key.0,
+        ProofSource::Cache,
+    )
+    .expect("Bill#shared must run a fresh caller search and rewrite both fee sites using the cached helper summary");
+    assert_eq!(shared_receipt.lifted_sha256, twice_receipt.lifted_sha256);
+    assert_ne!(shared_receipt.harness_sha256, twice_receipt.harness_sha256);
+    assert_eq!(lookup_stored(&cache, &helper_key).0.provenance, helper_rec.provenance);
+    assert_eq!(lookup_stored(&cache, &shared_key).1.unwrap().helpers[0].source, Some(ProofSource::Cache));
+
+    // Ordinary good caller `Bill.total` continues to verify under the shared cached helper.
+    let work_total = fresh_unused("q142-total-good");
+    let (_, total_good) = rated_in("after", "total", &cache, &work_total);
+    assert_eq!(total_good.verdict, jvmcontract::Verdict::Verified);
+    assert_eq!(summaries_used(&total_good)[0].0, helper_key.0);
+}
+
+// guards: esc-095aacecb9754c8cb27469f30b424021
+/// Negative controls: catches a missing, misdirected, or shifted-PC second `fee` call rewrite despite valid
+/// `SummaryApplied` metadata, and rejects cached-hit, mismatched-work-path, wrong-target-harness, or cross-build
+/// stale artifacts.
+#[test]
+fn caller_site_assertions_reject_a_missing_or_misdirected_second_call_and_stale_or_cached_artifacts() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::classfile::ClassFile;
+    use jvmcontract::proof_wire::ProofSource;
+    use jvmcontract::shared::{redirect_calls_at, Invoke};
+
+    let (before_dir, after_dir) = (rates("before"), rates("after"));
+    let cache = fresh_unused("q142-controls-cache");
+    let work_good = fresh_unused("q142-controls-good");
+    let (_, good) = rated_in("after", "twice", &cache, &work_good);
+    let helper_key = good.helpers[0].key.clone().unwrap();
+    let baseline = verify_fresh_caller_rewrites(
+        &good,
+        &work_good,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .expect("baseline good check must pass");
+
+    let clone_at = |work: &Path| {
+        let mut o = good.clone();
+        o.work = work.to_path_buf();
+        o.statement = Some(work.join("harness").join(format!("{}.java", jvmcontract::harness::CLASS)));
+        o
+    };
+    let after_adapter = MemberRef::new("a/Rates$Footprint$fee$Call", "after", "(La/Rates;I)J");
+    let before_adapter = MemberRef::new("before/a/Rates$Footprint$fee$Call", "before", "(Lbefore/a/Rates;I)J");
+    let (first_after, second_after) = (baseline.after.sites[0].0 as u32, baseline.after.sites[1].0 as u32);
+    let first_before = baseline.before.sites[0].0 as u32;
+    let orig_after_bill = std::fs::read(after_dir.join("a/Bill.class")).unwrap();
+
+    // 1. Missing second call rewrite in `after` and in `before` (adapter class still in constant pool, 5 files intact).
+    let work_missing_after = fresh_unused("q142-controls-missing-after");
+    copy_dir_all(&work_good, &work_missing_after);
+    let partial_after = redirect_calls_at(&orig_after_bill, &|m, place, invoke, callee| {
+        (m.name == "twice" && place == first_after && invoke == Invoke::Virtual && *callee == rates_fee())
+            .then(|| after_adapter.clone())
+    })
+    .unwrap()
+    .unwrap();
+    ClassFile::parse(&partial_after).unwrap();
+    std::fs::write(work_missing_after.join("substituted-classes/a/Bill.class"), &partial_after).unwrap();
+    assert!(verify_fresh_caller_rewrites(
+        &clone_at(&work_missing_after),
+        &work_missing_after,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("after: site 1"));
+
+    let work_missing_before = fresh_unused("q142-controls-missing-before");
+    copy_dir_all(&work_good, &work_missing_before);
+    let orig_reloc_before = std::fs::read(work_good.join("before-classes/before/a/Bill.class")).unwrap();
+    let before_fee = MemberRef::new("before/a/Rates", "fee", "(I)J");
+    let partial_before = redirect_calls_at(&orig_reloc_before, &|m, place, invoke, callee| {
+        (m.name == "twice" && place == first_before && invoke == Invoke::Virtual && *callee == before_fee)
+            .then(|| before_adapter.clone())
+    })
+    .unwrap()
+    .unwrap();
+    ClassFile::parse(&partial_before).unwrap();
+    std::fs::write(work_missing_before.join("substituted-classes/before/a/Bill.class"), &partial_before).unwrap();
+    assert!(verify_fresh_caller_rewrites(
+        &clone_at(&work_missing_before),
+        &work_missing_before,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("before: site 1"));
+
+    // 2. Misdirected second call (`invokestatic` at site 1 pointing to the wrong adapter method).
+    let work_misdirected = fresh_unused("q142-controls-misdirected");
+    copy_dir_all(&work_good, &work_misdirected);
+    let wrong_adapter = MemberRef::new("a/Rates$Footprint$fee$Call", "before", "(La/Rates;I)J");
+    let misdirected_after = redirect_calls_at(&orig_after_bill, &|m, place, invoke, callee| {
+        if m.name == "twice" && invoke == Invoke::Virtual && *callee == rates_fee() {
+            (place == first_after)
+                .then(|| after_adapter.clone())
+                .or_else(|| (place == second_after).then(|| wrong_adapter.clone()))
+        } else {
+            None
+        }
+    })
+    .unwrap()
+    .unwrap();
+    ClassFile::parse(&misdirected_after).unwrap();
+    std::fs::write(work_misdirected.join("substituted-classes/a/Bill.class"), &misdirected_after).unwrap();
+    let err_mis = verify_fresh_caller_rewrites(
+        &clone_at(&work_misdirected),
+        &work_misdirected,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err();
+    assert!(err_mis.contains("after: site 1") && err_mis.contains("misdirected"), "{err_mis}");
+
+    // 2b. Shifted-PC second call: valid compiled Java `Bill.twice` whose first call invokes the summary adapter and
+    // whose second call invokes `Math.max(base, 1L)` at place 25 with a 1-byte shifted PC (43 vs 44) while keeping
+    // total instruction count (28), site 0, and `iastore` unchanged.
+    let shifted_dir = compile_text(
+        "rates-shifted-second-call",
+        &[
+            ("a/Rates.java", RATES_AFTER),
+            (
+                "a/Rates$Footprint$fee$Call.java",
+                "package a;\npublic class Rates$Footprint$fee$Call {\n    public static long after(Rates r, int lines) { return r.fee(lines); }\n}\n",
+            ),
+            (
+                "a/Bill.java",
+                "package a;\npublic class Bill {\n    static long total(int[] t, long base, int lines) { return new Rates(base, t).fee(lines) + 1; }\n    static long twice(int[] t, long base, int lines) { Rates r = new Rates(base, t); long x = Rates$Footprint$fee$Call.after(r, lines); if (r.tiers.length > 0) { r.tiers[0]++; } return x + Math.max(base, 1L); }\n    static long shared(int[] t, long base, int lines) { Rates r = new Rates(base, t); long x = r.fee(lines); if (t.length > 0) { t[0] = t[0] + 5; } return x + r.fee(lines); }\n    static long wide(long base, int lines) { int[] t = new int[10]; for (int i = 0; i < 10; i++) { t[i] = i + 1; } return new Rates(base, t).fee(lines); }\n    static long none(long base, int lines) { return new Rates(base, null).fee(lines); }\n}\n",
+            ),
+        ],
+    );
+    let shifted_bill = std::fs::read(shifted_dir.join("a/Bill.class")).unwrap();
+    let shifted_insns = ClassFile::parse(&shifted_bill)
+        .unwrap()
+        .methods
+        .into_iter()
+        .find(|m| m.name == "twice" && m.descriptor == "([IJI)J")
+        .unwrap()
+        .code
+        .unwrap()
+        .instructions()
+        .unwrap();
+    assert_eq!(shifted_insns[baseline.after.sites[0].0].0, baseline.after.sites[0].1);
+    assert_eq!(shifted_insns[baseline.after.write.0].0, baseline.after.write.1);
+    assert_ne!(shifted_insns[baseline.after.sites[1].0].0, baseline.after.sites[1].1);
+    let work_shifted = fresh_unused("q142-controls-shifted-pc");
+    copy_dir_all(&work_good, &work_shifted);
+    std::fs::write(work_shifted.join("substituted-classes/a/Bill.class"), &shifted_bill).unwrap();
+    let err_shifted = verify_fresh_caller_rewrites(
+        &clone_at(&work_shifted),
+        &work_shifted,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err();
+    assert!(err_shifted.contains("after: site 1") && err_shifted.contains("shifted PC"), "{err_shifted}");
+
+    // 3. Exact caller cache hit on a fresh empty work dir, even after injecting stale `substituted-classes` into it,
+    // plus work-directory mismatch rejection (`outcome.work != expected_work`).
+    let work_hit = fresh_unused("q142-controls-hit");
+    let (_, hit) = rated_in("after", "twice", &cache, &work_hit);
+    assert!(verify_fresh_caller_rewrites(
+        &good,
+        &work_hit,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("outcome work"));
+    copy_dir_all(&work_good.join("substituted-classes"), &work_hit.join("substituted-classes"));
+    assert!(verify_fresh_caller_rewrites(
+        &hit,
+        &work_hit,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("cached caller verdict"));
+
+    // 4. Stale harness from another target (`Bill.total`) and stale lifted helper from another build (`rates("capped")`).
+    let work_total = fresh_unused("q142-controls-total");
+    let (_, _) = rated_in("after", "total", &cache, &work_total);
+    let work_wrong_harness = fresh_unused("q142-controls-wrong-harness");
+    copy_dir_all(&work_good, &work_wrong_harness);
+    copy_dir_all(&work_total.join("harness"), &work_wrong_harness.join("harness"));
+    assert!(verify_fresh_caller_rewrites(
+        &clone_at(&work_wrong_harness),
+        &work_wrong_harness,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("work harness calls"));
+
+    let capped_cp = class_path(&rates("capped"));
+    let capped_fp = footprint::footprint(&capped_cp, &rates_fee()).unwrap();
+    let capped_lifted = footprint::lift(&capped_cp, &capped_fp, &capped_fp.fields).unwrap();
+    let work_cross_build = fresh_unused("q142-controls-cross-build");
+    copy_dir_all(&work_good, &work_cross_build);
+    std::fs::write(work_cross_build.join("substituted-classes/a/Rates$Footprint$fee.class"), &capped_lifted.bytes)
+        .unwrap();
+    assert!(verify_fresh_caller_rewrites(
+        &clone_at(&work_cross_build),
+        &work_cross_build,
+        &before_dir,
+        &after_dir,
+        "twice",
+        "([IJI)J",
+        &helper_key,
+        ProofSource::ProvedNow,
+    )
+    .unwrap_err()
+    .contains("lifted helper bytes in substituted-classes"));
+}

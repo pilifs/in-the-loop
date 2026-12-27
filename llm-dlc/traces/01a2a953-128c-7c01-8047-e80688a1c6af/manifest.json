@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T12:36:22.384Z",
-  "duration_seconds": 237747,
+  "ended": "2026-12-27T15:27:17.940Z",
+  "duration_seconds": 248003,
   "stats": {
-    "turns": 43,
-    "api_calls": 2426,
-    "tool_calls": 5062,
-    "tool_errors": 76,
-    "compactions": 5,
+    "turns": 46,
+    "api_calls": 2836,
+    "tool_calls": 5986,
+    "tool_errors": 86,
+    "compactions": 6,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4854550,
-      "output_tokens": 863990,
-      "cache_read_input_tokens": 697432439,
+      "input_tokens": 5288109,
+      "output_tokens": 1019895,
+      "cache_read_input_tokens": 824617543,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2468,
-    "exec": 2373,
-    "apply_patch": 216,
-    "send_message_to_user_async": 3,
-    "request_user_input_async": 2
+    "Bash": 2953,
+    "exec": 2776,
+    "apply_patch": 249,
+    "request_user_input_async": 5,
+    "send_message_to_user_async": 3
   },
   "files_touched": [
     "~/code/in-the-loop-opencode-pi/docs/opencode-pi-terminal-recording.md",
@@ -71,9 +71,18 @@
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/factory/rules/landings.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_occurrences.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_page_index.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_pages.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_views.py",
+    "~/code/in-the-loop-opencode-pi/factory/session-occurrences.md",
+    "~/code/in-the-loop-opencode-pi/factory/session-pages.md",
     "~/code/in-the-loop-opencode-pi/factory/session-readers.md",
+    "~/code/in-the-loop-opencode-pi/factory/session_occurrence_fixture.py",
+    "~/code/in-the-loop-opencode-pi/factory/session_pages_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_occurrences.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_pages.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_readers.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_views.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
@@ -195,24 +204,38 @@
     {
       "index": 5,
       "started": "2026-12-27T09:01:45.808Z",
-      "ended": "2026-12-27T12:36:22.384Z",
-      "turns": 4,
-      "api_calls": 308,
+      "ended": "2026-12-27T14:32:25.658Z",
+      "turns": 7,
+      "api_calls": 534,
       "usage": {
-        "input_tokens": 336220,
-        "output_tokens": 92284,
-        "cache_read_input_tokens": 65369553,
+        "input_tokens": 549312,
+        "output_tokens": 194833,
+        "cache_read_input_tokens": 164527350,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 339101
+      "peak_context_tokens": 550419
+    },
+    {
+      "index": 6,
+      "started": "2026-12-27T14:32:25.683Z",
+      "ended": "2026-12-27T15:27:17.940Z",
+      "turns": 0,
+      "api_calls": 184,
+      "usage": {
+        "input_tokens": 220467,
+        "output_tokens": 53356,
+        "cache_read_input_tokens": 28027307,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 222974
     }
   ],
   "log": {
-    "sha256": "dd2af95025c683e8fe302713f8f2509e4248fdc4ffd5c1b03cf24514d83fbc6b",
-    "bytes": 36135307,
-    "lines": 20073,
+    "sha256": "68651dfe7a1626e738889804c14d266ed25eb3697b7c1ea04c8e2dfdf3921ac5",
+    "bytes": 42613375,
+    "lines": 23592,
     "gzip_bytes": null,
-    "cutId": "119a77b52bcb951233bf1466a4fad2a5594f53ef6c08e921124d7668e59fc89b",
+    "cutId": "72508dc5ec0fbcc0193a8f3a30ef32463c8854bc6910bdfe0cbe4403caae81bc",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -881,6 +904,78 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "dd2af95025c683e8fe302713f8f2509e4248fdc4ffd5c1b03cf24514d83fbc6b"
+    },
+    {
+      "change_id": "zsxxnpwrrvsoynwyutmzxmzosxsytqmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify paged session history against an independent offline pin",
+      "body": "Stream a private form 2 copy, rebuild its bounded disk index and require exact censuses, cut bindings, grants, editions and release objects before a historical lookup. Reuse the v1 event transitions and whole-session checks. Refuse unsupported approval sizes and keep both the v1 path and production callers unchanged.\n\nIn isolated disposable state 39 quick tests passed and 228 replays agreed. Invented copies cover the three historical layouts, authority changes, missing evidence, corrections, withdrawal and interruption on either side of the checkpoint.",
+      "log_sha256": "624c21ecaa2e1299359eabbeae87f90b88e21b46b4e0ce3140982d17ffeca534"
+    },
+    {
+      "change_id": "zvtmqvxnkoyktrxuutzlwyqpnwmnxtqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve historical links and measure bounded cold reads",
+      "body": "Store the selected releases and eligible helpers once. Verify unchanged predecessor prefixes during the same pass and resolve earlier independently approved links by receipt. Bound release records and whole-session approvals separately. Fail closed if the final selection changes and leave other copies untouched.\n\nThe isolated changed run passed 48 checks and 228 replays. One slower layout comparison stayed out. Generated workloads covered 1023, 1024 and 1025 events, 5510 distinct historical cuts, a multi-record release over 64 MiB and a 4 MiB record. The guide reports resource use, full replay costs and unsupported approvals.",
+      "log_sha256": "f5858cf21c06e47db7c7c30ca55efa71b61982f02f1dc7488e519fc0c0ab46f9"
+    },
+    {
+      "change_id": "swsqmxmooqoptqnyprvvvvttuwotutux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare paged recovery with the original rejection cases",
+      "body": "Add the reviewer’s negative controls for SQL joins, permission state, helper ownership and a copy that changes during approval. Check one representative binding per historical layout in three cold reads. Explain the independent approval record limit. Production readers are unchanged.\n\nThe isolated changed quick run passed 57 tests and 228 replays. All 28 active page checks ran. The previous nine-read comparison was retired. Storage-mode tests simulate both file and directory observations.",
+      "log_sha256": "555e88e268f9efb3cf7baf8f5d703b01cb2fbe2fe81643269455fc0fbbe0452f"
+    },
+    {
+      "change_id": "lytxtwqwuywzwmnlvsnqrmmsrryvvnwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve retained session occurrences across private rewrites",
+      "body": "Verify the original writer request and accepted binding against an independently counted population and a protected supplement. Keep older cuts, children, unbound observations and refused side attempts distinct. Project verified evidence to the existing inventory, history, archive and release consumers. Keep the rehearsal off by default and leave unbound and retained-only transfers unresolved.\n\nThe disposable comparison recovered five members from a rewrite with three primary pins. It checked custody gaps, a merge alias, restart, withdrawal, correction, archive restore and release selection. All 36 changed quick checks and 231 replays passed. No slow tests ran.",
+      "log_sha256": "b85d1577d129f46aec8807c8d54b1c7a268a4dbfcfcea27d188d19ee211c74ef"
+    },
+    {
+      "change_id": "nrkwtouokoolypzsvpvmwyvlvnqropty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep session coverage through interrupted and superseded work",
+      "body": "Distinguish a superseded preparation from a writer refusal, check the local outcome against the journal, and account for pending bytes and unobserved inputs. Withhold a prior approval when its policy changes without losing the independent decisions. Carry retained edge counts and the required supplement digest alongside the primary history copy.\n\nReview found seven gaps in the original handoff. Each linked test failed against that revision and passed after repair. The isolated comparison, 58 quick checks and 231 replays passed. The tests use a disposable store, a local writer model and the journal rules in memory. The separate comparison exercises the actual local programs.",
+      "log_sha256": "84cd8b4c0e7e3244fcf3c8841a42816123f7ce089888615cabc897cded098955"
+    },
+    {
+      "change_id": "wssszytyzykmmnnwpzmyrxvtkqtskmqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link session occurrence review findings to the verified fixes",
+      "body": "Record the exact repair revision for seven failures found in review before integration. Preserve the first handoff, expected behavior and independent checks for each.\n\nThe regression register reports no outstanding work across seven records. All seven checks matched on the repair. The metadata change passed 29 quick checks and 231 replays.",
+      "log_sha256": "297361d1d1c6c6ee73cd1c97678b51a2e5ee12f99e1dc3923e1a6147c7a16c51"
+    },
+    {
+      "change_id": "snrvompukrsyspymoqnvnuykwxlmqmyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve private history when a release address is withheld",
+      "body": "A separately approved successor can share an address with an earlier withheld rendition. Apply the existing address veto before building the history projection so that neither approval changes and unrelated history stays readable. Require both hold and provider evidence in the protected supplement.\n\nBoth new checks reproduced the original failures. The isolated comparison, 57 quick checks and 231 replays passed. Eight linked checks matched and the time filter omitted one of the earlier checks along with three other slower cases.",
+      "log_sha256": "fc811cf68f0b3069e821ccd9af51d616838109ddbff88017a204f57e1810a26e"
+    },
+    {
+      "change_id": "rrkttmqqtnqmlqqunlmtwuvvurssovpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify the session address and supplement repairs in review",
+      "body": "Keep the original observations and link the two follow-up records to the exact revision that repairs them. This completes the repair references for the private occurrence comparison.\n\nAll nine records have linked demonstrations and no outstanding metadata. The two new checks matched on the code change. The record-only change passed 29 quick checks and 231 replays.",
+      "log_sha256": "7b282462c7982742e4454a0719d14b9e47f53e353273a9d5dcb0169871a0cc97"
+    },
+    {
+      "change_id": "uokvzykpzzpvsmsvnozknunuwlzrwwqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "q126-repair · 23 passed, 1 failed",
+      "body": "Outputs applied for 23 of the 24 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261227-134400-q126-repair-accessors-18f58807: passed: 1 passed step(s) in 31.0s, peak 78.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-arguments-23ec77e1: passed: 1 passed step(s) in 27.4s, peak 109.4 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-bad-96f3eac8: passed: 1 passed step(s) in 17.5s, peak 73.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-cache-c1b0e62f: passed: 1 passed step(s) in 23.0s, peak 74.1 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261227-134400-q126-repair-classes-f757cf33: passed: 1 passed step(s) in 52.0s, peak 1.0 GiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-exceptions-0105a5c0: passed: 1 passed step(s) in 30.5s, peak 78.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-init-dfcefbe0: passed: 1 passed step(s) in 15.0s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-integer-helpers-f2e74a9b: passed: 1 passed step(s) in 26.7s, peak 90.8 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-interfaces-3461fe39: passed: 1 passed step(s) in 35.0s, peak 81.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-inverse-de468cf4: passed: 1 passed step(s) in 20.1s, peak 85.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-jdk-e382686c: passed: 1 passed step(s) in 18.6s, peak 73.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-native-helpers-16e8f594: passed: 1 passed step(s) in 22.9s, peak 73.5 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261227-134400-q126-repair-native-sharing-1ae2ce51: passed: 1 passed step(s) in 32.0s, peak 77.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-objects-15b269bf: failed: 1 failed step(s) in 34.9s, peak 77.9 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed 20261227-134400-q126-repair-other-writes-bfb72f0e: passed: 1 passed step(s) in 19.7s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-price-76a3c832: passed: 1 passed step(s) in 15.3s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-receivers-bcc19a1b: passed: 1 passed step(s) in 20.3s, peak 73.3 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-repeat-bad-09ce4e9f: passed: 1 passed step(s) in 14.2s, peak 72.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-init-ec47a6fe: passed: 1 passed step(s) in 16.1s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-inverse-bcf56ae3: passed: 1 passed step(s) in 13.0s, peak 72.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-price-ca19aab2: passed: 1 passed step(s) in 11.8s, peak 72.5 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-setter-74485e07: passed: 1 passed step(s) in 4.5s, peak 83.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-setter-9cfd4dd8: passed: 1 passed step(s) in 5.0s, peak 83.2 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-values-b1c17b74: passed: 1 passed step(s) in 25.2s, peak 84.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "68651dfe7a1626e738889804c14d266ed25eb3697b7c1ea04c8e2dfdf3921ac5"
     }
   ],
   "logs": {
@@ -917,6 +1012,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "297361d1d1c6c6ee73cd1c97678b51a2e5ee12f99e1dc3923e1a6147c7a16c51": {
+      "bytes": 41617714,
+      "lines": 23061,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bf6e4d074ab2921b359f7be612608de7d03f5c4ee82f81e3ae6c23f430bdb8c3",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -1001,6 +1105,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "555e88e268f9efb3cf7baf8f5d703b01cb2fbe2fe81643269455fc0fbbe0452f": {
+      "bytes": 37903357,
+      "lines": 21339,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0d94ed5b5122ab8d6c71e79239691516ee250070484c2945d9f8d05b4ec1d4ee",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "578a495d58e51b89d36acc73ffaffb9b6da4d6a1c2419e06ee3564f22cc83077": {
       "bytes": 29137904,
       "lines": 16257,
@@ -1073,6 +1186,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "624c21ecaa2e1299359eabbeae87f90b88e21b46b4e0ce3140982d17ffeca534": {
+      "bytes": 36847568,
+      "lines": 20531,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "802c1ff4ec50d261338af39acfe6f6825d5c8f22eb5eeb610142ba6d31b3f28d",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "6626342def76dc813c8b7fa6ac30f0a92ae8719b93d028498df57f0125b30b2d": {
       "bytes": 26524836,
       "lines": 14673,
@@ -1097,6 +1219,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ab7ffd2eca0562f1164d0887a93895ecbce4d20fdc40e6a78488699e7a34f8d0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "68651dfe7a1626e738889804c14d266ed25eb3697b7c1ea04c8e2dfdf3921ac5": {
+      "bytes": 42613375,
+      "lines": 23592,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "72508dc5ec0fbcc0193a8f3a30ef32463c8854bc6910bdfe0cbe4403caae81bc",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -1190,12 +1321,30 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "7b282462c7982742e4454a0719d14b9e47f53e353273a9d5dcb0169871a0cc97": {
+      "bytes": 42350958,
+      "lines": 23468,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9ab4d0ff399039530a99f99467bf9cac138da672cf583df20dde0b701ece9aea",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "84bc08c77b84257305a4bf7c3c4ea3df890914b742676bf1ccd0b7038c61fbd1": {
       "bytes": 15877786,
       "lines": 9648,
       "gzip_bytes": null,
       "url": null,
       "cutId": "47acb881fd6f3c69c6f3c08a378c3c134a7c0c64b8960fe7b0382b5d5f30e93e",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "84cd8b4c0e7e3244fcf3c8841a42816123f7ce089888615cabc897cded098955": {
+      "bytes": 41466603,
+      "lines": 22986,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3886bf0d35617df595bd9d953efd8d7bf533dc9c88be05b39422ef0fc3d8db80",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -1388,6 +1537,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "b85d1577d129f46aec8807c8d54b1c7a268a4dbfcfcea27d188d19ee211c74ef": {
+      "bytes": 40426580,
+      "lines": 22453,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2d720bc90a04925b5deecfba22b903309985f18c4f5258cde81665aa53396164",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785": {
       "bytes": 9729668,
       "lines": 6416,
@@ -1448,6 +1606,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "03c365c03b5c4b823569aebc46329367919a3b6bba72d9b19b20f04f72b4d385",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "dd2af95025c683e8fe302713f8f2509e4248fdc4ffd5c1b03cf24514d83fbc6b": {
+      "bytes": 36135307,
+      "lines": 20073,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "119a77b52bcb951233bf1466a4fad2a5594f53ef6c08e921124d7668e59fc89b",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -1514,6 +1681,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "f5858cf21c06e47db7c7c30ca55efa71b61982f02f1dc7488e519fc0c0ab46f9": {
+      "bytes": 37462350,
+      "lines": 20998,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "218cb2f224032dc587d246e1781a3f62e1a8de268fd26888b29faa17d426b9d3",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5": {
       "bytes": 4342251,
       "lines": 3481,
@@ -1550,21 +1726,21 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "fc811cf68f0b3069e821ccd9af51d616838109ddbff88017a204f57e1810a26e": {
+      "bytes": 42216427,
+      "lines": 23388,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4d26ffe627b22ae452a5df79a6e600f812c6175a402006cb875deedeabd90991",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "fef6aee9df4b27e50749439a6fc49300fd7fc50affe57840311daee1dc453e14": {
       "bytes": 36039569,
       "lines": 20035,
       "gzip_bytes": null,
       "url": null,
       "cutId": "a61f59bbcefb2e65bd7172f9aa7ff314763e6bda5f9f997004ed768758008941",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "dd2af95025c683e8fe302713f8f2509e4248fdc4ffd5c1b03cf24514d83fbc6b": {
-      "url": null,
-      "bytes": 36135307,
-      "lines": 20073,
-      "gzip_bytes": null,
-      "cutId": "119a77b52bcb951233bf1466a4fad2a5594f53ef6c08e921124d7668e59fc89b",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

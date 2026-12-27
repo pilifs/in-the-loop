@@ -1,0 +1,46 @@
+{
+  "id": "esc-73c29cd76c24447c95c4a6bb705bd437",
+  "paths": [
+    "factory/landing/prune_workspaces.py"
+  ],
+  "stage": "review",
+  "symptom": "A recovery copy for an unrelated workspace reached a retained folder when the resolved destination was that folder itself.",
+  "evidence": "factory/campaigns.md#work-on-a-private-head",
+  "next": "Check the resolved destination itself as well as its ancestors before copying.",
+  "head": "dc90616fc9974f409f23a4862c5fac2ab5eb219b",
+  "submitted": "dc90616fc9974f409f23a4862c5fac2ab5eb219b",
+  "firstFailure": "dc90616fc9974f409f23a4862c5fac2ab5eb219b",
+  "fix": "0f144ad90bb66ff6e31e4a44a51cec1b9d9145f3",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "tec-q147",
+  "detectingRun": "tec-q147",
+  "component": "Factory campaign retention",
+  "strategy": "campaign-retention",
+  "expected": "Refuse the copy before any write into a reserved workspace.",
+  "invariant": "The recovery destination and every ancestor must be outside retained folders.",
+  "cause": "The ownership check visited only the parent directories of the resolved target.",
+  "miss": "missing case",
+  "whyMissed": "The tests put a recovery directory inside a retained workspace, leaving equality at the final path unchecked.",
+  "lesson": "Check equality and containment separately when a copy can target an existing directory.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_the_recovery_target_itself_can_be_a_reserved_directory",
+      "strategy": "unit",
+      "claim": "A recovery target equal to a retained folder refuses the copy before any write.",
+      "control": "A regular destination under the same recovery directory receives the verified bytes.",
+      "reason": "Checking whether a destination lies below the folder misses equality at the final entry.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/campaigns.md#work-on-a-private-head"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/campaigns.md#work-on-a-private-head",
+    "failure": "The first handoff attempted one copy when the target equaled the reserved directory.",
+    "fixed": "No copy is attempted there. The ordinary control still receives the file."
+  }
+}

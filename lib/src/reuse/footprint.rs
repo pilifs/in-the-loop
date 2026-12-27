@@ -312,13 +312,10 @@ impl Walk<'_> {
             return Err(format!("calls {name}, which is no static method of a class with bytecode"));
         }
         if self.cp.is_application(&class.name) {
-            let mut c = Some(class.name.clone());
-            while let Some(n) = c.filter(|n| self.cp.is_application(n)) {
-                let Ok(Some(file)) = self.cp.application(&n) else { return Err(format!("calls {name}, whose class can't be read")) };
-                if file.method("<clinit>", "()V").is_some() {
-                    return Err(format!("calls {name}, whose class {} has a static initializer", n.replace('/', ".")));
-                }
-                c = file.super_class.clone();
+            let inits = crate::shared::initializers(self.cp, &class.name)
+                .ok_or_else(|| format!("calls {name}, whose class can't be read"))?;
+            if let Some(init) = inits.first() {
+                return Err(format!("calls {name}, whose class {} has a static initializer", init.owner.replace('/', ".")));
             }
         }
         let descriptor = method.parsed_descriptor().map_err(|e| e.to_string())?;

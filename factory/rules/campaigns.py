@@ -141,6 +141,14 @@ def decide(state, actor, action, *, generation, evidence, **fields):
     return after
 
 
+def contained(state, data, teams):
+    """What the dispatcher may still record after a seat of one of these TEAMS has changed. None of it starts work, and a changed
+    team keeps its reservation. First stop the campaign, then reconcile it, then release the others."""
+    action, over = data["action"], state["state"] in TERMINAL
+    return (action in ("pause", "hold", "abandon") or action == "settle" and (over or state["state"] == "paused")
+            or over and (action == "clear" or action == "release" and data["team"] not in teams))
+
+
 def resources(state):
     """Physical and logical names both matter. A closed round still has a home folder."""
     if not state or not state["retained"]:

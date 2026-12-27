@@ -21,6 +21,110 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-217: the Java checker reports differences in unchanged methods
+
+- **Importance**: 1
+- **Status**: open
+- **Raised**: 2026-12-27. Review of the [objects job](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/result.json)
+  on `9f8efd7c8378` found two misleading refutations. The receipt identifies the runner.
+  The reviewer also tried three unchanged synthetic pairs with JBMC and the enum pair
+  with the native engine. Those four checks are outside the repository.
+- An [abstract return type](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-equals/index.json)
+  and an enum can each have a separate class in the previous build. The generated
+  call asks the previous method to return `q.Shape` when it returns `before.q.Shape`.
+  A JVM reproduces the harness's `NoSuchMethodError` even if both builds are identical.
+- A method declared to return [Object](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-object/index.json)
+  can return an application object. The check compares `before.q.Net` and `q.Net`
+  as different classes. This alone can make an unchanged method look different.
+- These paths predate the [shortcut repair](#vf-216-the-java-checker-verified-five-claims-that-a-jvm-contradicts).
+  Removing the identical exit for dynamic observations exposed them on unchanged
+  methods too. Neither symptom establishes a change in the program or a false verification.
+  Treat a reported difference on these paths as inconclusive until its cause is checked.
+- Searches of published loose results and 2,652 packed files and of 842 files from
+  109 earlier recheck jobs found no affected prior result. Private and held results
+  were outside those searches. Missing replay details can hide the cause.
+- **Closes when**: The three unchanged pairs give no false difference. Their changed
+  controls give no false verification or harness error presented as a witness.
+  A linkage error thrown by the program itself remains observable.
+
+### VF-216: the Java checker verified five claims that a JVM contradicts
+
+- **Importance**: 1
+- **Status**: open
+- **Raised**: 2026-12-27. The [12 jobs](batches/q126-java-shortcuts.json) used
+  [made-up programs](java-shortcuts/README.md) at `9c6760cae194`. Their receipts identify the runner.
+  Each comparison ran twice in fresh processes. The two JVM builds used the same binary names,
+  OpenJDK 25.0.5 and javac 25.0.5 with parameter names and Java 17 class files.
+- **Found**: All five ordinary checks reported verification for every Java `int` input.
+  The JVM contradicted each claim within its stated domain. In the four equivalence checks
+  the comparison run changed only `--no-shared-callees` and the work directory.
+  The property check used the native engine with and without the setter lemma.
+
+| Case and first receipt | JVM observation and ordinary proof | Comparison without the shortcut |
+|---|---|---|
+| [1. Returned object](results/2026/12/27/20261227-113435-q126-java-shortcuts-price-a-e69262af/result.json) | The statement compares the returned `Price` through `cents()`. At 5 it gave 5 and 6. Only `Net.cents()` changed. The checker declared the reachable methods identical and ran no solver. | Unverifiable. See the replay issue below. |
+| [2. Setter contract](results/2026/12/27/20261227-113435-q126-java-shortcuts-setter-a-f52af52b/result.json) | The checker proved that `setLevel(v)` changes only `level` on a fresh account, whose `locked` flag starts false. It applied that guarantee after the caller set the flag true and verified that the caller returns true. The setter cleared the flag. The JVM returned false at 5 and 0. | Refuted at 0. Declaring both writes also refuted the claim. The fresh account alone satisfies the lemma. |
+| [3. Application exception](results/2026/12/27/20261227-113435-q126-java-shortcuts-bad-a-1069de42/result.json) | The checker shared `H.square` across the two builds. At −1 the old caller caught its own `Bad` and returned 0. The new one threw `Bad`. The shared helper failed to preserve the old exception's class identity. | Refuted at −1. The [JDK exception control](results/2026/12/27/20261227-113435-q126-java-shortcuts-jdk-a-bc736e3a/result.json) was refuted in both modes. |
+| [4. Signed zero](results/2026/12/27/20261227-113435-q126-java-shortcuts-inverse-a-ab66a212/result.json) | At 0, `H.inverse` received −0.0 and +0.0. The comparison with zero returned false and true. The shared helper treated the arguments as equal. The observed result is boolean. | Refuted at 0. |
+| [5. Class initialization](results/2026/12/27/20261227-113435-q126-java-shortcuts-init-a-2021e050/result.json) | Each JVM first initialized `H` at the call to `H.square`. Its initializer stored 1 or 2 in `M.k`. At 0 the results were 1 and 2. Sharing the helper bypassed initialization. | Refuted at 0. |
+
+- **Case 1 replay**: JBMC found a real difference at 0. The JVM gave 0 and 1 through
+  `cents()`. Replay compared the stored field `Net{c=0}` on both sides and discarded that
+  difference. Disabling the early exit removed the incorrect verification but left this second fault.
+- **Controls**: All unchanged pairs verified. The separate changed controls for cases 3–5
+  were refuted with sharing enabled. The recorded ordinary proofs used JBMC 6.11.0 for
+  those three cases and named the helpers. Both callers were redirected to the generated class.
+- **Scope**: A search of 15,814 loose records and 15,499 packed native records in the
+  examples and verification results at `4177dc809f02` found no established impact on an
+  accepted application result. Example 120 shares integer helpers with a JDK exception.
+  Example 285 uses separate dependency paths. The relevant accepted setters in examples
+  286 and 288 assign the named field directly. Four records could not be parsed.
+  Records without branch evidence, private archives and held results remain outside this conclusion.
+  A follow-up read of the 19 public jobs flagged in a search of 1,829 jobs with original
+  outputs found no affected accepted result. Some routes were visible only in the originals.
+  Jobs without surviving evidence remain unknown.
+- **Evidence**: Collection at `0e98e2281945` applied the first exception trial's
+  [index](../q126/index.json) and [bundle](../q126/evidence.tar.gz) at the repository root.
+  The other 11 pairs are under `outputs/q126/` beside each receipt. Moving the first pair
+  changed the result folder pinned by `jobs/audit.py verify` despite identical file bytes,
+  so the original paths remain.
+- The [repair batch](batches/q126-repair.json) ran on `9f8efd7c8378`. Its 24 receipts
+  at `1374d043dd9c` cover 55 comparisons and 79 requests. **All five false claims
+  were refuted in both trials**, also with the shortcuts disabled. At 0 the
+  [returned price](java-shortcuts/records/price/price/index.json) replay now gives
+  0 and 1 through `cents()`. The [setter](java-shortcuts/records/setter/setter/index.json)
+  runs as written in the caller even though its fresh-account lemma still verifies.
+  The [exception](java-shortcuts/records/bad/bad/index.json),
+  [signed zero](java-shortcuts/records/inverse/inverse/index.json) and
+  [initialization](java-shortcuts/records/init/init/index.json) cases share no helper.
+- The checker reported 55 violations, verified only 13 controls and left 10 requests
+  unverifiable. One request crashed. Of the 55 violations, 53 captured the intended
+  difference. Of 33 neighboring programs, 23 had a refutation
+  for the intended reason. The two additional reports for `ret-equals` and `ret-object`
+  came from [the harness's separate class copies](findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods).
+  For `ret-equals` the native checker could not resolve the previous
+  method on either [cache check](java-shortcuts/records/cache/ret-equals/index.json).
+  Other refusals covered three setter contracts, two recursion limits, one unwinding
+  limit and a missing JDK model.
+- The [failed job](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/result.json)
+  recorded exit 101 for [an array of objects](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-array/index.json).
+  The [unit test](java-shortcuts/README.md#arrays-of-references) reproduced the panic.
+  After `9d02231f5648` it gets an explicit refusal. No job ran that correction.
+- Rebuilding the checker changes the cache key. The native [price control](java-shortcuts/records/cache/price/index.json)
+  bypassed the cache on both calls, verified the unchanged pair and refuted the change.
+  Dynamic observations can cost a full comparison even when an interface field is
+  always null. Conditional setters and recursive helpers can require more solver work.
+  The [integer division](java-shortcuts/records/integer-helpers/shared-division/index.json)
+  and [loop](java-shortcuts/records/integer-helpers/shared-loop/index.json) controls
+  still shared their helpers. The division control covers the shape of example 120.
+  The example itself was not timed again.
+- **Needs**: Replay still discarded the [list counterexample](java-shortcuts/records/values/ret-list/index.json)
+  at 0 because both results rendered as `SingletonList`. This left the comparison
+  unverifiable. Check the equality the harness actually observes. The two standalone
+  JVM observations compare lists within each build and cannot settle cross-version equality.
+- **Closes when**: Neither a fresh nor a cached check verifies any of the five false claims,
+  replay preserves the observed difference and the controls still hold. Record any refusal and its cost.
+
 ### VF-208: L1/66 landing · the proof now reaches the time limit
 
 - **Importance**: 2
@@ -644,6 +748,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **2026-12-25** · 128 of the 299 stored answers were made with Bitwuzla (`JVMCONTRACT_SOLVER=bitwuzla-finite`, two with `bitwuzla-words`): rows 310 and 313 to 331. The queued jobs set no solver. Asked without it, 310's `clock-fix-observed` did not end in 600 seconds on 13 December ([brief 18](../llm-dlc/loops/18-jvmcontract-enhancements-results.md)), against 8 seconds as stored. By the user's decision each task is asked with the solver of its stored answer. `again.py run` reads the setting from the stored attempt, builds once for each setting, and counts the same verdict from another solver as changed. `again.py list` names the tasks. The written batch is the same, so no row gets new work from this.
 - **2026-12-25** · "Everything in the examples" was still incomplete: 71 task answers of 12 examples (49 proved, 22 refuted) are kept neither under `receipts/` nor in a root `result.json`. Twelve are receipts that only a stage folder under `records/` or a job's results keep (360's eight `-observed` tasks and 366's four), named in [`stored.json`](experiments/older-proofs-again/stored.json). The other 59 were decided case by case by the selector tool (341, 345, 347, 354, 359, 363, 369, 370, 371, 372), 6,684 cases in all. The tool of November stopped at a task's first counterexample. Today's proves every admitted value first, so a repeat is 13,614 cases, and one task of 341 needs the tool's limit of cases raised to the 5,578 it was asked with. `again.py stored NNN` asks the first kind through `build.py` as the batch does. `again.py selectors NNN` runs the selector tool, compares the question, the status and every case, and keeps each case as the checker printed it. `again.py outside` writes [their batch](experiments/older-proofs-again/outside.json), `older-answers-outside-receipts`, one job an example, 12 rows. **It isn't submitted.** As written it waits only for `proof-01-arithmetic` and `proof-03-stateful-io`, like the batch of the older layout, so it is to be written again with the revision before it is submitted.
 - **2026-12-25** · Seven examples' pages also rest on what experiment scripts printed outside any task: 71 stored outputs of nine experiments (308, 362, 365, 366, 370 with three, 371, 373), all from an older checker. [`experiments.json`](experiments/older-proofs-again/experiments.json) names each script as its job of November ran it and the folder of its stored outputs. `again.py experiments NNN` runs them and compares the target, the domain, the assumption, the assertion and the verdict of every stored output with the new one. Three of the scripts write where the stored outputs are, so the command moves those aside and puts them back. `ready_parser.py` got `--followup-only`, because its run also asked a checker build of November that nobody should ask again. 308's statement came from the example's own `pilot.py`, which runs again with Bitwuzla as in November. `build.py 308 --tasks score` would not ask the same question: the claim names no adapter, so it resolves to the library's method and not to `score.LcsScore#score`. Both of 308's jars are in the local cache of targets under their pinned digests since 20 November, so the pilot needs no network. `again.py statements` writes [the batch](experiments/older-proofs-again/statements.json), `older-experiment-statements`, 7 rows. **It isn't submitted.** No job has run these scripts since November. They still import and the shared functions they call still take their arguments, which is all that reading can tell. 368 and 374 are left out by the user's decision.
+- **2026-12-27** · **The user decided 22 of the repeat's 29 open answers; seven proofs of row 345 still wait.** The twelve proofs of rows 339 and 347 count, with the charset sentence noted, for that one sentence only. A refutation that a real JVM reproduced may be noted whatever its assumptions and counterexample, which covers the ten refutations of rows 345 and 347. Each case is named on the results page. Row 345's seven proofs state the same sentence and are not named in the decision. The recheck tool follows it (`ADDED`, `refuted_on_a_jvm`) and now holds a refuted selector task against the stored refutation whatever value each stopped at, which repairs `esc-54f6257861de4aa69fc057253bd26ef3` ([what the user decided](../llm-dlc/loops/recheck-portions-results.md#what-the-user-decided)).
 - **2026-12-27** · **Seven rows of the recheck ran once more, on a checker that answers the default-charset tasks again. No verdict turned into its opposite, and no proof is contradicted by a JVM.** Rows 316, 326, 338, 339, 345, 347 and 370 on `8c98ae9397b0`: of 96 answers asked, 94 have the stored verdict and 2 have none (row 316's `rows-fix` and `rows-parent`, still declined for the default charset). Row 326's three slow tasks are proved within its 120 seconds, row 338's receipt is saved, and row 370's statement `decision` is asked and proved. **29 answers wait for the user:** 19 proofs (339: 5, 345: 7, 347: 7) and 10 refutations at another counterexample than the stored one (345: 5, 347: 5) state one assumption that the stored answers don't, that Temurin 21.0.13+9 selects its default charset without an exception or application callback. The tool failed those jobs for it. Three refutations of row 339 carry the sentence too and are noted by the user's rule for refutations. The recheck tool doesn't show a refuted selector task at another value as differing (`esc-54f6257861de4aa69fc057253bd26ef3`, not repaired) ([the repeat](../llm-dlc/loops/recheck-portions-results.md#the-repeat-of-seven-rows)).
 - **2026-12-27** · **The reports of the recheck keep what each new proof assumes, and the proofs already made are in one record.** `again.py` writes the full stated list of every new proof into its report and fails a job on an assumption that differs from the stored one and that nobody has accepted. The lists of the 397 proofs and decided selector tasks of portions 0 to M2 were taken from the jobs' folders into `verification/experiments/older-proofs-again/stated-assumptions.json`: none is missing, and all are the stored ones or an accepted rewording except two. Row 160 cites another proof of its changed helper, which the user accepted under conditions the tool now checks. Row 286-2 beside the route is a refutation with one sentence that says more than the stored one; the user allowed such a case to be noted where both runs have the same counterexample and a JVM reproduced it both times, which the tool checks too ([the full lists](../llm-dlc/loops/recheck-portions-results.md#the-full-lists-taken-from-the-jobs-folders)).
 - **2026-12-27** · **Every released portion of the recheck has run. No verdict turned into its opposite, and no proof is contradicted by a JVM.** Of 437 answers asked again, 396 are the stored ones. 34 tasks got no answer because the checker no longer assumes the JVM's default charset (rows 339, 345, 347 and 316; the stop of [VF-210](#vf-210-l136-landing--the-jvm-default-charset-blocks-the-proof) to [VF-212](#vf-212-l134-landing--the-jvm-default-charset-blocks-the-proof)), and 5 because the checker ran into its time limit (row 287, and row 326, whose three tasks took 3 to 5 seconds in November and were stopped at the same limit of 30 seconds now). One answer came back as stored but its receipt was refused (row 338), and one statement was not asked because the recheck tool ended a script early (row 370; the tool is repaired, the row has not run again). The later portions are 7 (answers outside the receipts), 8 (experiment statements) and M0 to M2, the 11 rows whose commits are in a local mirror, on `ef378de5ff67`: each of their tasks names its mirror and its origin in the report. **What a proof assumes was compared by hand** from portion 8 on, because the tool compared verdicts only. Two sentences are stated in other words than stored, with the same verdicts: the class-path sentence since `eb98793d52` (37 outputs of row 370 and 8 tasks of row 355, all proofs over one class path), and for row 310 the sentence on a class initializer's observed state since `c7e7dedd7d`, which the user accepted for a proof with a single root. For example rows only the engine's own assumed sentences could be compared, since a job's outputs don't keep the full list a new proof states. PRF and pr-r counted every portion apart and agree. Still open: eight rows have to run again once their cause is settled (287, 326, 339, 345, 347, 316, 338, 370), and 13 rows have not run because their inputs are missing. None of that is released. [The portions](../llm-dlc/loops/recheck-portions-results.md#the-later-portions-7-to-m2).

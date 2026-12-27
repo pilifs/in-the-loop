@@ -1,0 +1,45 @@
+{
+  "id": "esc-3917016d1b4d4c589e085056a5fd8561",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "6600d03d9d56df566fc473f280379bf35dbcb372",
+  "submitted": "452b433a9d3c0b8e4f5cfdb575ce3d1cf627edf9",
+  "firstFailure": "6600d03d9d56df566fc473f280379bf35dbcb372",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "A freshly pinned supplement without its hold or provider section looked complete.",
+  "expected": "Require both evidence sections even when they record no holds or provider differences.",
+  "invariant": "Require both evidence sections even when they record no holds or provider differences.",
+  "cause": "Reading missing sections as empty discarded the distinction between absence and a verified empty set.",
+  "miss": "missing scenario",
+  "whyMissed": "Only source, attempt and membership omissions had independent controls.",
+  "lesson": "Omit each required section under a new pin.",
+  "next": "Omit each required section under a new pin.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Occurrences.test_a_supplement_that_agrees_only_with_itself_is_refused",
+      "claim": "Require both evidence sections even when they record no holds or provider differences.",
+      "control": "A well-formed supplement includes explicit empty maps. Dropping either map under an otherwise matching pin is a gap.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A freshly pinned supplement without its hold or provider section looked complete.",
+    "fixed": "A well-formed supplement includes explicit empty maps. Dropping either map under an otherwise matching pin is a gap.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  },
+  "fix": "1cb2be9047b3949b35dfe23f0507dccd5b9d97bf"
+}

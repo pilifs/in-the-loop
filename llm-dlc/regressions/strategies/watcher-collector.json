@@ -1,0 +1,71 @@
+{
+  "id": "watcher-collector",
+  "behavior": "Which handed-over revisions are still outstanding, which of them are proposed next, and who hears of what?",
+  "paths": [
+    "factory/rules/watcher_collector.py",
+    "factory/services/watcher_collector.py",
+    "factory/services/watcher_collector_fixture.py",
+    "factory/services/rehearse_collector.py",
+    "factory/commands/collector.py"
+  ],
+  "blocker": "Nobody has let it look at a real journal, so there is no observed record to save. All facts, the time and the last view come in as plain data. The first shadow run can therefore give a replay.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Nothing that was handed over leaves the view before its revision is on the line. A look without the last view finds the same revisions, and no order is broken.",
+      "tests": ["factory/test_watcher_collector.py::Trouble.test_random_histories_lose_nothing_and_need_no_last_view"],
+      "reason": "The expectations come from the invented events and parents alone and share no code with the rules. Twelve short histories can miss a rare order of events.",
+      "alternative": "factory/test_watcher_collector.py::Standing.test_a_reviewed_revision_stays_when_its_worker_goes_on"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Groups depend on when revisions became ready and never on when somebody looked. A later arrival moves no deadline.",
+      "tests": ["factory/test_watcher_collector.py::Groups.test_two_minutes_or_three_and_a_later_one_moves_nothing"],
+      "reason": "The times are written out by hand. Real gaps between arrivals and landings are not covered.",
+      "alternative": "factory/test_watcher_collector.py::Groups.test_a_burst_a_chain_and_lost_notifications_meet_every_deadline"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A later handoff of the same revision by somebody else changes no group. After a full loss of the view the rest of a group waits two minutes at most.",
+      "tests": [
+        "factory/test_watcher_collector.py::Groups.test_the_same_revision_from_somebody_else_later_on_moves_nothing",
+        "factory/test_watcher_collector.py::Groups.test_a_lost_view_costs_the_rest_of_a_group_two_minutes_at_most"
+      ],
+      "reason": "Both are the cases that the review found, with their times. Groups that also lose a member to a hold are left to the random histories.",
+      "alternative": "factory/test_watcher_collector.py::Groups.test_the_same_revision_twice_is_one_landing"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The writer is asked only about what somebody still follows, and Git once for each pair of commits. A missing object harms its own revision alone.",
+      "tests": ["factory/test_watcher_collector.py::Reading.test_the_writer_is_asked_only_about_what_somebody_follows"],
+      "reason": "The questions themselves are the cost that grew with history. The answers are stand-ins here. The rehearsal asks a real writer.",
+      "shrink": "Three handoffs of one round, one landed round and one unreadable commit are enough to count the questions.",
+      "alternative": "factory/test_watcher_collector.py::Git.test_one_question_gives_the_commits_beyond_the_line_and_a_missing_one_harms_only_its_own"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A source or an answer that is missing, old, broken or of the wrong shape frees nothing, settles nothing and repeats no notice.",
+      "tests": [
+        "factory/test_watcher_collector.py::Trouble.test_an_outage_drops_nothing_settles_nothing_and_repeats_nothing",
+        "factory/test_watcher_collector.py::Trouble.test_an_answer_that_is_missing_old_or_broken_frees_nothing"
+      ],
+      "reason": "The view before the outage is the oracle. Each failure is put in alone, so two at once are left to the random histories.",
+      "alternative": "factory/test_watcher_collector.py::Standing.test_what_cannot_go_holds_up_only_what_contains_it"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "One Git question gives the commits beyond the line, and a missing object harms only the revisions that contain it.",
+      "tests": ["factory/test_watcher_collector.py::Git.test_one_question_gives_the_commits_beyond_the_line_and_a_missing_one_harms_only_its_own"],
+      "reason": "The rules take the ancestry as given. Only Git shows how it answers when an object is missing.",
+      "shrink": "Make four commits with fast-import and delete one loose object.",
+      "alternative": "factory/test_watcher_collector.py::Standing.test_an_unfinished_or_unknown_part_below_is_named"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A reader goes on where it was in the same journal, and reads a restored one from the beginning.",
+      "tests": ["factory/test_watcher_collector.py::Reading.test_it_goes_on_in_the_same_journal_and_reads_a_restored_one_from_the_beginning"],
+      "reason": "A new reader of the same answers is the oracle. The answers of the shared journal are a stand-in. factory/services/rehearse_collector.py goes through a real backup and restore by hand.",
+      "alternative": "factory/test_watcher_collector.py::Trouble.test_a_journal_that_lost_a_handoff_or_belongs_to_somebody_else"
+    }
+  ]
+}

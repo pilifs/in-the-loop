@@ -34,7 +34,11 @@ class Feedback(unittest.TestCase):
         self.addCleanup(self.env.stop)
 
     def runner(self, arguments, extra=None):
-        env = {**os.environ, **(extra or {}), "PYTHONPATH": str(Path(test_costs.__file__).parent)}
+        # The missing-import control selects an established file. Supply its own scheduling hint.
+        timings = self.root / "cache/in-the-loop/python-case-seconds.json"
+        timings.parent.mkdir(parents=True, exist_ok=True)
+        timings.write_text(json.dumps({"test_sample.py": {"Cases.test_once": [0.1]}}))
+        env = {**os.environ, "XDG_CACHE_HOME": str(self.root / "cache"), **(extra or {}), "PYTHONPATH": str(Path(test_costs.__file__).parent)}
         main = (
             "import json,sys; from pathlib import Path; import test_costs as tc;"
             "sys.exit(tc.run_tier('default',Path('inventory.json'),Path.cwd(),**json.loads(sys.argv[1])))"

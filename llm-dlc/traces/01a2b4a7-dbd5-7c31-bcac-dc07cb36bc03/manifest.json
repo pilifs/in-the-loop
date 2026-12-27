@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T12:41:58.159Z",
-  "duration_seconds": 45878,
+  "ended": "2026-12-27T14:45:37.553Z",
+  "duration_seconds": 53298,
   "stats": {
-    "turns": 11,
-    "api_calls": 432,
-    "tool_calls": 765,
-    "tool_errors": 12,
-    "compactions": 0,
-    "peak_context_tokens": 477685,
+    "turns": 15,
+    "api_calls": 690,
+    "tool_calls": 1217,
+    "tool_errors": 16,
+    "compactions": 1,
+    "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 820013,
-      "output_tokens": 145519,
-      "cache_read_input_tokens": 122223270,
+      "input_tokens": 1081650,
+      "output_tokens": 237764,
+      "cache_read_input_tokens": 175871662,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 422,
-    "Bash": 305,
-    "apply_patch": 38
+    "exec": 675,
+    "Bash": 485,
+    "apply_patch": 57
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -43,13 +43,22 @@
     "~/code/in-the-loop-eff/lib/README.md",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/quick_tests.py",
+    "~/code/in-the-loop-eff/lib/tools/test_costs.py",
     "~/code/in-the-loop-eff/lib/tools/test_escapes.py",
     "~/code/in-the-loop-eff/lib/tools/test_failed_again.py",
+    "~/code/in-the-loop-eff/lib/tools/test_feedback.py",
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-2b8ddce4ddb44b7d96808e77552bd22b.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-history.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/quick-parents.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/workspace-recovery.json",
     "~/code/in-the-loop-eff/llm-dlc/tools/test_prune_workspaces.py",
     "~/code/in-the-loop-eff/verification/experiments/checker-builds/compare.py"
@@ -58,24 +67,38 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T12:41:58.159Z",
-      "turns": 11,
-      "api_calls": 432,
+      "ended": "2026-12-27T13:21:28.578Z",
+      "turns": 13,
+      "api_calls": 490,
       "usage": {
-        "input_tokens": 820013,
-        "output_tokens": 145519,
-        "cache_read_input_tokens": 122223270,
+        "input_tokens": 894813,
+        "output_tokens": 185687,
+        "cache_read_input_tokens": 151605115,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 477685
+      "peak_context_tokens": 552066
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T13:21:28.599Z",
+      "ended": "2026-12-27T14:45:37.553Z",
+      "turns": 2,
+      "api_calls": 200,
+      "usage": {
+        "input_tokens": 186837,
+        "output_tokens": 52077,
+        "cache_read_input_tokens": 24266547,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 187661
     }
   ],
   "log": {
-    "sha256": "d2acdb7d6f901cd73874664dde51686d8b1169328215e3015681031e601c8345",
-    "bytes": 3945390,
-    "lines": 3477,
+    "sha256": "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a",
+    "bytes": 6006229,
+    "lines": 5567,
     "gzip_bytes": null,
-    "cutId": "204b69849f22fbfa06fdba77911af024769bb731abb8c5163bbba5211549c33e",
+    "cutId": "c2ccc818161ffc491e765c1527f168dc52b8d14292186ada75d4ba6e55f0fbc0",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -240,6 +263,38 @@
       "summary": "Keep replay refusals and stale tree results on exact guards",
       "body": "A change check collapsed refused replays into unavailable results, hiding which selector had refused. Accept the two additional statuses emitted by a finished comparison. The end-tree check can lose its diff after the runner's initial verification. Continue to withhold matches for planning-only, unknown, duplicate and mismatched rows.\n\nReproduced the collapse on invented inputs, swapped two outcomes at fixed totals and checked short, full and structured answers with both test verdicts. The quick series passed 252 targets and 226 saved cases. Inventory lint and guide links passed. Slower tests stayed out.",
       "log_sha256": "d2acdb7d6f901cd73874664dde51686d8b1169328215e3015681031e601c8345"
+    },
+    {
+      "change_id": "tvsrlkqylurovpsrmzwpoyuotkvtrrxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop quick runs before missing timing history expands them",
+      "body": "Validate the active cache once per quick selection. Stop the whole request before builds, replays or receipts if an established filtered file lacks usable timings or a candidate has a malformed sample. Preserve new tests and ordinary omissions, and show counts and isolated recovery in both Factory commands.\n\nEight isolated controls trap launches and exercise cache loss, damage, discovery, approval boundaries and both command summaries. Quick run 900cb2e29fd1491dbf364e89535a68d6 passed 255 targets with 228 matching replay cases. The preview and run omitted 2,122 slower tests. Inventory lint and guide checks passed.",
+      "log_sha256": "5a4279083c5fbf9d8077369681280849d36d07479b103751d5d9aa4cf2a9450b"
+    },
+    {
+      "change_id": "sklykqmzlmzqzulrutxmzlpuwvullyrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep skipped and newly committed suites in covered quick checks",
+      "body": "A completed opt-in suite can leave an empty timing entry. Recognize simple disabled suites without imports and require coverage again when enabled. Allow a cleanly absent file alongside reached established timings, while retaining damage markers and refusing to use a new file as the only baseline.\n\nBoth review cases failed on the submitted selector. Their isolated controls passed after correction. Quick series bba137ccd12e42f889e0d53c93fde198 passed 255 targets with 228 matching replay cases and four matched guards. It omitted 2,164 slower selections. The inventory, test strategy and guide checks passed.",
+      "log_sha256": "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8"
+    },
+    {
+      "change_id": "mqxnkvyqonqozprlvxtrmtznmsvsmqou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both timing coverage regressions to the verified fix",
+      "body": "Record the prepared correction for skipped and newly committed suites, retaining the first faulty handoff. The six related records now have no outstanding entries. Quick series 22d8c0d90f33471bbb655e9036f5b572 passed 255 targets and 228 replay cases. Both new guards matched. The runner omitted 2,164 slower selections.",
+      "log_sha256": "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983"
+    },
+    {
+      "change_id": "olvztolopwmyqknlptxnzmnnvstmrott",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop quick tests when a parent cannot settle a slow edit",
+      "body": "Keep a method excluded when any parent matches it. Require a successful listing to establish absence after a failed read. Stop before launch when unavailable, undecodable or invalid parent source leaves a slow edit undecided. Both Factory commands name the affected file and comparison without exposing source.\n\nLaunch-trapped fixtures reproduced the old expansion and covered both parent orders, series, new methods and files, current errors, unrestricted previews and sampling. Quick run d83fdf9fdd014f4e9990a5e42f75cfcd passed 263 targets with 231 matching saved cases. The preview and run left out 2,262 slower selections. Register lint and 216 guide checks passed.",
+      "log_sha256": "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a"
     }
   ],
   "logs": {
@@ -375,6 +430,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3772ce0faf62a47d04279280226d18ae441068dc6b5d57b2bc254615bdcd855c",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "5a4279083c5fbf9d8077369681280849d36d07479b103751d5d9aa4cf2a9450b": {
+      "url": null,
+      "bytes": 5156629,
+      "lines": 4412,
+      "gzip_bytes": null,
+      "cutId": "f39743c15a96352ab9aeade63efa705df207efa3ab2e07d34b68c5074e3f2810",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8": {
+      "url": null,
+      "bytes": 5557676,
+      "lines": 4933,
+      "gzip_bytes": null,
+      "cutId": "7299a5c6ed197d4e9ed28727f2e9b1ff65f9072a886e41427a383f23904feec6",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983": {
+      "url": null,
+      "bytes": 5613509,
+      "lines": 5045,
+      "gzip_bytes": null,
+      "cutId": "5e7b203ecf7d7ec31449f38e2a36df3231dc924f8964e935fb667cea265b2c7e",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "23b3f3cbbb1aed6ea3a6189240436bcc884092011d8a6f32328b3f499502f92a": {
+      "url": null,
+      "bytes": 6006229,
+      "lines": 5567,
+      "gzip_bytes": null,
+      "cutId": "c2ccc818161ffc491e765c1527f168dc52b8d14292186ada75d4ba6e55f0fbc0",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

@@ -1,0 +1,730 @@
+--- /dev/null
++++ b/verification/java-shortcuts/records/objects/ret-nested/index.json
+@@ -0,0 +1,192 @@
++{
++  "job": "20261227-134400-q126-repair-objects-15b269bf",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "jbmc": {
++      "sha256": "200f4cbb273d94268cdf933ee1f7c5ea96c8abc95af83836c2ffc082a722ec35",
++      "version": "6.11.0 (cbmc-6.11.0)"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "price",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/Box.java",
++          "src/before/q/M.java",
++          "src/before/q/Net.java",
++          "src/before/q/Price.java"
++        ],
++        "classes": {
++          "Box.class": "2065c70e933e61e222c60ce1a1c3b4a806a87c0ede365e8618fabc6a4c6c878c",
++          "M.class": "532c0a0c057cad27059b0f11c0ccbd2993e83d0869e56f43b32b16e1fd8b3a4f",
++          "Net.class": "58c8c79c568ec6d420200fb2d2b15933a40617aaaa201877823f965c9f4eb745",
++          "Price.class": "f9661ab92449bc3bb6215088fbddb251a2943d333fec8b9ed0d84e8f98c016be"
++        },
++        "sources": {
++          "Box.java": "635e9cb7e9e1a90befc60891078fa10c1440884ee7261deed653b52e417faaae",
++          "M.java": "334b2f8f882b44ea50e9ef8c46eaafc0c149782d843143faf7d5dc9787fb71ca",
++          "Net.java": "06de2054704995190651f348533aa26271d5466171bdba1124eaac3d5464740e",
++          "Price.java": "e897e82b8c8acaa7925663de55c59462c7af556cf941389d9d819637421f437d"
++        }
++      },
++      "after": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/after",
++          "-d",
++          "classes/after",
++          "src/after/q/Box.java",
++          "src/after/q/M.java",
++          "src/after/q/Net.java",
++          "src/after/q/Price.java"
++        ],
++        "classes": {
++          "Box.class": "2065c70e933e61e222c60ce1a1c3b4a806a87c0ede365e8618fabc6a4c6c878c",
++          "M.class": "532c0a0c057cad27059b0f11c0ccbd2993e83d0869e56f43b32b16e1fd8b3a4f",
++          "Net.class": "8414ee409d6f771f49521a24428223b36614873d2e6cbc9619df61eea1fdcc7d",
++          "Price.class": "f9661ab92449bc3bb6215088fbddb251a2943d333fec8b9ed0d84e8f98c016be"
++        },
++        "sources": {
++          "Box.java": "635e9cb7e9e1a90befc60891078fa10c1440884ee7261deed653b52e417faaae",
++          "M.java": "334b2f8f882b44ea50e9ef8c46eaafc0c149782d843143faf7d5dc9787fb71ca",
++          "Net.java": "8015005821309744ac5e4c2b4187768b529dcc540a10f19322188d7d7136cc80",
++          "Price.java": "e897e82b8c8acaa7925663de55c59462c7af556cf941389d9d819637421f437d"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "5"
++        }
++      },
++      "after": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/after",
++            "q.Witness",
++            "5"
++          ],
++          "output": "6"
++        }
++      }
++    },
++    "inputs": {
++      "classes/after/q/Box.class": "2065c70e933e61e222c60ce1a1c3b4a806a87c0ede365e8618fabc6a4c6c878c",
++      "classes/after/q/M.class": "532c0a0c057cad27059b0f11c0ccbd2993e83d0869e56f43b32b16e1fd8b3a4f",
++      "classes/after/q/Net.class": "8414ee409d6f771f49521a24428223b36614873d2e6cbc9619df61eea1fdcc7d",
++      "classes/after/q/Price.class": "f9661ab92449bc3bb6215088fbddb251a2943d333fec8b9ed0d84e8f98c016be",
++      "classes/before/q/Box.class": "2065c70e933e61e222c60ce1a1c3b4a806a87c0ede365e8618fabc6a4c6c878c",
++      "classes/before/q/M.class": "532c0a0c057cad27059b0f11c0ccbd2993e83d0869e56f43b32b16e1fd8b3a4f",
++      "classes/before/q/Net.class": "58c8c79c568ec6d420200fb2d2b15933a40617aaaa201877823f965c9f4eb745",
++      "classes/before/q/Price.class": "f9661ab92449bc3bb6215088fbddb251a2943d333fec8b9ed0d84e8f98c016be",
++      "driver/Witness.java": "61c5a2fac1e5ea92c8cb789c1a05ae03d00af9ae4477f69eee3043b1e6714796",
++      "driver/q/Witness.class": "cf12a299cfbba665dea15cba5dc1f1c338cecabeaad5a4e835e0675a47ed2be4",
++      "src/after/q/Box.java": "635e9cb7e9e1a90befc60891078fa10c1440884ee7261deed653b52e417faaae",
++      "src/after/q/M.java": "334b2f8f882b44ea50e9ef8c46eaafc0c149782d843143faf7d5dc9787fb71ca",
++      "src/after/q/Net.java": "8015005821309744ac5e4c2b4187768b529dcc540a10f19322188d7d7136cc80",
++      "src/after/q/Price.java": "e897e82b8c8acaa7925663de55c59462c7af556cf941389d9d819637421f437d",
++      "src/before/q/Box.java": "635e9cb7e9e1a90befc60891078fa10c1440884ee7261deed653b52e417faaae",
++      "src/before/q/M.java": "334b2f8f882b44ea50e9ef8c46eaafc0c149782d843143faf7d5dc9787fb71ca",
++      "src/before/q/Net.java": "06de2054704995190651f348533aa26271d5466171bdba1124eaac3d5464740e",
++      "src/before/q/Price.java": "e897e82b8c8acaa7925663de55c59462c7af556cf941389d9d819637421f437d"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "equivalence",
++        "--target",
++        "q.M#price",
++        "--engine",
++        "jbmc",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--before",
++        "classes/before",
++        "--after",
++        "classes/after",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 1,
++      "answer": "28a22a981d75381e8e037ae0bd48ff9d264cff60ffa8218b2cab8e9fc0ec8588",
++      "outcome": "violation",
++      "target": "q.M#price",
++      "shared": [],
++      "proof": "found by JBMC 6.11.0 in 0.2 s, replayed in the interpreter and run on a JVM (JDK 25.0.5), where the harness fails on it too; domain c: int",
++      "problem": null
++    }
++  },
++  "bundle": "6acb666cdd299b4cc4d1c3de1950e478703fc207eb593b34107da2b80e2e959b"
++}
+Binary file verification/java-shortcuts/records/objects/ret-nested/evidence.tar.gz changed
+--- /dev/null
++++ b/verification/java-shortcuts/records/objects/ret-equals/index.json
+@@ -0,0 +1,182 @@
++{
++  "job": "20261227-134400-q126-repair-objects-15b269bf",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "jbmc": {
++      "sha256": "200f4cbb273d94268cdf933ee1f7c5ea96c8abc95af83836c2ffc082a722ec35",
++      "version": "6.11.0 (cbmc-6.11.0)"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "price",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/M.java",
++          "src/before/q/Net.java",
++          "src/before/q/Shape.java"
++        ],
++        "classes": {
++          "M.class": "c7dc95e900365f05479442c151955353aca7504282f02f8c3a2211d5e264edda",
++          "Net.class": "78195c963217eb18526abc5a07c12df04ed07206c849eb58285650828be54c78",
++          "Shape.class": "fd140b5c7662f1f421d045cd04d70287f89aa7d86a1247a4ff678e3b1dfa644c"
++        },
++        "sources": {
++          "M.java": "f2c67f0879fb7bd0e5df34273a67c95c73bdb9aca8addda3235c88cd2252cd47",
++          "Net.java": "383df1ef8cb74d8de713051ec526696894f09a3205f9f34518905e575795b9fa",
++          "Shape.java": "141ddd2d3e0340458f1c28eeb61ed49d10ed4c1707e33ae9ee3843ec515e8483"
++        }
++      },
++      "after": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/after",
++          "-d",
++          "classes/after",
++          "src/after/q/M.java",
++          "src/after/q/Net.java",
++          "src/after/q/Shape.java"
++        ],
++        "classes": {
++          "M.class": "c7dc95e900365f05479442c151955353aca7504282f02f8c3a2211d5e264edda",
++          "Net.class": "3c802ad13759857ecd0b21ff2bdbfc32219ae1ee040f424314667b176562a3ab",
++          "Shape.class": "fd140b5c7662f1f421d045cd04d70287f89aa7d86a1247a4ff678e3b1dfa644c"
++        },
++        "sources": {
++          "M.java": "f2c67f0879fb7bd0e5df34273a67c95c73bdb9aca8addda3235c88cd2252cd47",
++          "Net.java": "05bb529458f2123f04712fe27c3790c1a39051c824e5f75f9f6b7a12ecc75448",
++          "Shape.java": "141ddd2d3e0340458f1c28eeb61ed49d10ed4c1707e33ae9ee3843ec515e8483"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "true"
++        }
++      },
++      "after": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/after",
++            "q.Witness",
++            "5"
++          ],
++          "output": "false"
++        }
++      }
++    },
++    "inputs": {
++      "classes/after/q/M.class": "c7dc95e900365f05479442c151955353aca7504282f02f8c3a2211d5e264edda",
++      "classes/after/q/Net.class": "3c802ad13759857ecd0b21ff2bdbfc32219ae1ee040f424314667b176562a3ab",
++      "classes/after/q/Shape.class": "fd140b5c7662f1f421d045cd04d70287f89aa7d86a1247a4ff678e3b1dfa644c",
++      "classes/before/q/M.class": "c7dc95e900365f05479442c151955353aca7504282f02f8c3a2211d5e264edda",
++      "classes/before/q/Net.class": "78195c963217eb18526abc5a07c12df04ed07206c849eb58285650828be54c78",
++      "classes/before/q/Shape.class": "fd140b5c7662f1f421d045cd04d70287f89aa7d86a1247a4ff678e3b1dfa644c",
++      "driver/Witness.java": "b593cc8eeb069796ec9877e0538dfefeeaed2cd8b3c285772c0cc216d29947c8",
++      "driver/q/Witness.class": "8d3e3792c1b6158b9a3ee339cb47b594e5bc1d07d32400c6e3b2e11a58a98b7e",
++      "src/after/q/M.java": "f2c67f0879fb7bd0e5df34273a67c95c73bdb9aca8addda3235c88cd2252cd47",
++      "src/after/q/Net.java": "05bb529458f2123f04712fe27c3790c1a39051c824e5f75f9f6b7a12ecc75448",
++      "src/after/q/Shape.java": "141ddd2d3e0340458f1c28eeb61ed49d10ed4c1707e33ae9ee3843ec515e8483",
++      "src/before/q/M.java": "f2c67f0879fb7bd0e5df34273a67c95c73bdb9aca8addda3235c88cd2252cd47",
++      "src/before/q/Net.java": "383df1ef8cb74d8de713051ec526696894f09a3205f9f34518905e575795b9fa",
++      "src/before/q/Shape.java": "141ddd2d3e0340458f1c28eeb61ed49d10ed4c1707e33ae9ee3843ec515e8483"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "equivalence",
++        "--target",
++        "q.M#price",
++        "--engine",
++        "jbmc",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--before",
++        "classes/before",
++        "--after",
++        "classes/after",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 1,
++      "answer": "17f7126f7bbdc618bae23033186738c3f568e2cc15cd1d3b4014099bc2a9329d",
++      "outcome": "violation",
++      "target": "q.M#price",
++      "shared": [],
++      "proof": "found by JBMC 6.11.0 in 0.3 s, run on a JVM (JDK 25.0.5), since the interpreter cannot run it; domain c: int",
++      "problem": null
++    }
++  },
++  "bundle": "3cf571ede4aef78ab72b29b7d243e860e4f70e1f42feefa89f24c556946227d1"
++}
+Binary file verification/java-shortcuts/records/objects/ret-equals/evidence.tar.gz changed
+--- /dev/null
++++ b/verification/java-shortcuts/records/objects/ret-object/index.json
+@@ -0,0 +1,172 @@
++{
++  "job": "20261227-134400-q126-repair-objects-15b269bf",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "jbmc": {
++      "sha256": "200f4cbb273d94268cdf933ee1f7c5ea96c8abc95af83836c2ffc082a722ec35",
++      "version": "6.11.0 (cbmc-6.11.0)"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "price",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/M.java",
++          "src/before/q/Net.java"
++        ],
++        "classes": {
++          "M.class": "4448ddc64163b6c0981c6dc11c51544015bb45c309c8b61ce71dbdd08b9fc4c0",
++          "Net.class": "ea983869ae99a4525d67af20206f07824aee8b2847e4efa8356458fa7f67addc"
++        },
++        "sources": {
++          "M.java": "1afe2c139af8c74f44efdf741ae39e052ad18c623720ff9112cc679929058711",
++          "Net.java": "1762a569e13b708c3f8c129ddf4d7622e5ab4983b877ee13da46ccd7e49b5eaf"
++        }
++      },
++      "after": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/after",
++          "-d",
++          "classes/after",
++          "src/after/q/M.java",
++          "src/after/q/Net.java"
++        ],
++        "classes": {
++          "M.class": "4448ddc64163b6c0981c6dc11c51544015bb45c309c8b61ce71dbdd08b9fc4c0",
++          "Net.class": "86964ba243373fe8695984a09684b9326b910243d0b2e385fc6abfa95d024dab"
++        },
++        "sources": {
++          "M.java": "1afe2c139af8c74f44efdf741ae39e052ad18c623720ff9112cc679929058711",
++          "Net.java": "f2dc67eff207f5cf72da424798e32d8bd37eba54f229fdff7bd85b183658449c"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "true"
++        }
++      },
++      "after": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/after",
++            "q.Witness",
++            "5"
++          ],
++          "output": "false"
++        }
++      }
++    },
++    "inputs": {
++      "classes/after/q/M.class": "4448ddc64163b6c0981c6dc11c51544015bb45c309c8b61ce71dbdd08b9fc4c0",
++      "classes/after/q/Net.class": "86964ba243373fe8695984a09684b9326b910243d0b2e385fc6abfa95d024dab",
++      "classes/before/q/M.class": "4448ddc64163b6c0981c6dc11c51544015bb45c309c8b61ce71dbdd08b9fc4c0",
++      "classes/before/q/Net.class": "ea983869ae99a4525d67af20206f07824aee8b2847e4efa8356458fa7f67addc",
++      "driver/Witness.java": "b593cc8eeb069796ec9877e0538dfefeeaed2cd8b3c285772c0cc216d29947c8",
++      "driver/q/Witness.class": "d9c8525e5337b9b9d1ca8e3a2435c79ca632d70d26fde9ed5cd54438fa1c2e70",
++      "src/after/q/M.java": "1afe2c139af8c74f44efdf741ae39e052ad18c623720ff9112cc679929058711",
++      "src/after/q/Net.java": "f2dc67eff207f5cf72da424798e32d8bd37eba54f229fdff7bd85b183658449c",
++      "src/before/q/M.java": "1afe2c139af8c74f44efdf741ae39e052ad18c623720ff9112cc679929058711",
++      "src/before/q/Net.java": "1762a569e13b708c3f8c129ddf4d7622e5ab4983b877ee13da46ccd7e49b5eaf"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "equivalence",
++        "--target",
++        "q.M#price",
++        "--engine",
++        "jbmc",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--before",
++        "classes/before",
++        "--after",
++        "classes/after",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 1,
++      "answer": "48615e7e4a3be3a6c16ff3334a47152413fafb5513f6b90b7c0538ae9569bdac",
++      "outcome": "violation",
++      "target": "q.M#price",
++      "shared": [],
++      "proof": "found by JBMC 6.11.0 in 0.2 s, replayed in the interpreter; domain c: int",
++      "problem": null
++    }
++  },
++  "bundle": "9d8670f2559b874e699a3e4f0718230db7e272fa7132f00caad3b270fd956086"
++}
+Binary file verification/java-shortcuts/records/objects/ret-object/evidence.tar.gz changed
+--- /dev/null
++++ b/verification/java-shortcuts/records/objects/ret-array/index.json
+@@ -0,0 +1,168 @@
++{
++  "job": "20261227-134400-q126-repair-objects-15b269bf",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "jbmc": {
++      "sha256": "200f4cbb273d94268cdf933ee1f7c5ea96c8abc95af83836c2ffc082a722ec35",
++      "version": "6.11.0 (cbmc-6.11.0)"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "price",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/M.java",
++          "src/before/q/Net.java"
++        ],
++        "classes": {
++          "M.class": "f8bbcfb2d1cd9058169c2bd961b9012ffd35f4152922d94cf1da01eb78dc2e58",
++          "Net.class": "ea983869ae99a4525d67af20206f07824aee8b2847e4efa8356458fa7f67addc"
++        },
++        "sources": {
++          "M.java": "25d1c1e3141961d0ec8b995ddca095a0e7a8405405992654819a77862893b5d9",
++          "Net.java": "1762a569e13b708c3f8c129ddf4d7622e5ab4983b877ee13da46ccd7e49b5eaf"
++        }
++      },
++      "after": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/after",
++          "-d",
++          "classes/after",
++          "src/after/q/M.java",
++          "src/after/q/Net.java"
++        ],
++        "classes": {
++          "M.class": "f8bbcfb2d1cd9058169c2bd961b9012ffd35f4152922d94cf1da01eb78dc2e58",
++          "Net.class": "86964ba243373fe8695984a09684b9326b910243d0b2e385fc6abfa95d024dab"
++        },
++        "sources": {
++          "M.java": "25d1c1e3141961d0ec8b995ddca095a0e7a8405405992654819a77862893b5d9",
++          "Net.java": "f2dc67eff207f5cf72da424798e32d8bd37eba54f229fdff7bd85b183658449c"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "true"
++        }
++      },
++      "after": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/after",
++            "q.Witness",
++            "5"
++          ],
++          "output": "false"
++        }
++      }
++    },
++    "inputs": {
++      "classes/after/q/M.class": "f8bbcfb2d1cd9058169c2bd961b9012ffd35f4152922d94cf1da01eb78dc2e58",
++      "classes/after/q/Net.class": "86964ba243373fe8695984a09684b9326b910243d0b2e385fc6abfa95d024dab",
++      "classes/before/q/M.class": "f8bbcfb2d1cd9058169c2bd961b9012ffd35f4152922d94cf1da01eb78dc2e58",
++      "classes/before/q/Net.class": "ea983869ae99a4525d67af20206f07824aee8b2847e4efa8356458fa7f67addc",
++      "driver/Witness.java": "0df7f70ae39adc0f6f4369108b21c26f9db90cea93d378623be4f9c1b624f43b",
++      "driver/q/Witness.class": "f608d5f9605c9b7728e8fc3d18f76887fde375f01ece4ed11bec083bccfde115",
++      "src/after/q/M.java": "25d1c1e3141961d0ec8b995ddca095a0e7a8405405992654819a77862893b5d9",
++      "src/after/q/Net.java": "f2dc67eff207f5cf72da424798e32d8bd37eba54f229fdff7bd85b183658449c",
++      "src/before/q/M.java": "25d1c1e3141961d0ec8b995ddca095a0e7a8405405992654819a77862893b5d9",
++      "src/before/q/Net.java": "1762a569e13b708c3f8c129ddf4d7622e5ab4983b877ee13da46ccd7e49b5eaf"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "equivalence",
++        "--target",
++        "q.M#price",
++        "--engine",
++        "jbmc",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--before",
++        "classes/before",
++        "--after",
++        "classes/after",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 101,
++      "answer": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++      "outcome": "invalid answer"
++    }
++  },
++  "bundle": "afde87def2747789dec326a5f6bc2f51edff8a1b61a74eb544db718386d3eeff"
++}
+Binary file verification/java-shortcuts/records/objects/ret-array/evidence.tar.gz changed

@@ -1,0 +1,46 @@
+{
+  "id": "esc-798abc5fbd0147ffb6cadf7311c55484",
+  "strategy": "named-tests",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "test guards",
+  "paths": [
+    "lib/tools/guard_evidence.py"
+  ],
+  "symbols": [
+    "lib/tools/guard_evidence.py::revision"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "round ink-q132, in-r",
+  "head": "324a56b4d3302406cb26d975d87f3f47a87d7867",
+  "firstFailure": "324a56b4d3302406cb26d975d87f3f47a87d7867",
+  "symptom": "A made-up linked test that had passed in the run was called left out, because the reader's folder had an __init__.py that the commit doesn't have.",
+  "expected": "The reader refuses a test whose full name differs between its folder and the commit.",
+  "evidence": "llm-dlc/loops/named-tests-results.md#found-on-the-way",
+  "invariant": "A guard counts by the identity that it had in the commit.",
+  "cause": "identity from the working copy",
+  "miss": "missing scenario",
+  "whyMissed": "The comparison with the commit covered the test file, its record and the register. A test's full name also depends on the packages around it.",
+  "lesson": "Compare everything that a name is made of.",
+  "next": "Compare the packages around a Python test with those of the commit.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_a_limit_of_one_test_leaves_the_others_their_results",
+      "strategy": "unit",
+      "claim": "With an __init__.py too many or too few, both views refuse the test and leave the others their results.",
+      "control": "In a run and a commit with the package the test is a first pass under its longer name.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/named-tests-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "test guards calls the test left out and names no problem.",
+    "fixed": "test guards refuses it and names the packages.",
+    "evidence": "llm-dlc/loops/named-tests-results.md#how-it-was-checked"
+  },
+  "fix": "002e2156de07f7436e9667370d8df8c7b07acc46"
+}

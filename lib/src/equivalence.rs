@@ -1889,7 +1889,7 @@ fn run_check(options: &Options) -> Result<Outcome, Error> {
     // ([`crate::proof_cache::Helpers`]): under `--cache` and `--engine native`, proved first or found in the cache.
     let mut helpers = crate::proof_cache::Helpers::new(options, &work);
     // Between two closures nothing is shared: each version runs on its own libraries, whatever their bytecode.
-    let mut plan = if options.shared_callees && options.before_classpath.is_none() {
+    let mut plan = if options.shared_callees && options.before_classpath.is_none() && !layout.calls_accessors() {
         shared::plan_with(&shared_before_cp, &shared_after_cp, &MemberRef::new(&before_class_internal, &before_method_name, &before_method.descriptor), &MemberRef::new(&class_internal, &method_name, &method.descriptor), plain, &mut |c| helpers.prove(c))
     } else {
         shared::Plan::default()

@@ -64,10 +64,44 @@ Admission checks the latest assignments and their confirmed closures, both direc
 of session and workspace ownership, pending moves, standing start and parent-Q
 reservations, and ordinary delivery commands. Each prior round's worker and reviewer
 still identify its standing reservation if the proposal regroups the seats.
-A non-withdrawn delivery for an owner
-is conservatively unresolved here. A receipt alone cannot show whether work was taken.
-Where an owner changed or the journal disagrees with its claims, stop and reconcile
-the evidence. Never repair a marker by hand or infer release from inactivity.
+Never repair a marker by hand or infer release from inactivity.
+
+### Take in a pair that has done ordinary work
+
+Each ordinary message to a session that has held one of the seats must be [settled](services/campaign_roster.py).
+What a message asked for comes from its signed text, so give the journal the dispatcher's private store
+with `journal.messages = dispatch.vault`. The [dispatch rehearsal](services/dispatch_campaign_lab.py) does that.
+Only the declared category and round count. The words of a message are never interpreted.
+
+| Message | Settled when |
+| --- | --- |
+| Withdrawn before anybody saw it | at once |
+| Not opened yet, in any state from pending to unknown | It is cancelled, or its recipient has gone on to a later assignment. Then nobody can open it any more. |
+| Not opened, a request to close | both partners closed that round |
+| Read, a start | Everybody it addresses joined exactly that round with the same session and role, and both partners closed it. The recipient closed after reading. |
+| Read, an answer, a question or a request to close | the same, for the round it was about |
+| Read, without a category or a round | **never by itself**, a person has to say what became of it |
+| Its text or the record of the reading is missing or doesn't fit | **never by itself** |
+
+An acknowledgment adds nothing to the reading, and its absence takes nothing away. An expiry settles nothing.
+A person can cancel an expired message that nobody opened. Both partners of each earlier round must have closed it too.
+A session that was replaced in the middle of a round has no close of its own, so that round needs a person as well.
+An unsettled message stops only a proposal that includes its pair.
+
+### Contain a campaign whose seat has changed
+
+If an owner, a workspace or an assignment no longer fits the admitted roster, `inspect` and all work of the campaign stop.
+`inspect(campaign, changed=True)` still shows the last verified state and names each difference under `changed`.
+That view is never eligible. With it only the dispatcher can go on, in this order.
+
+1. `pause`, `hold` or `abandon`.
+2. `settle` once the campaign is paused or has ended.
+3. After the end, `clear` holds and `release` the teams that have not changed.
+
+The changed team stays reserved. Neither its old nor its new session can join, no message can go to it
+and no other campaign can take it. When the records agree again, the ordinary release works.
+Otherwise a person has to decide.
+The task queue, the private head and the writer's reply use the strict view and wait until then.
 
 The [ITL transaction](../engine/work/README.md#what-a-caller-can-rely-on) compares the
 journal head read before these observations. It records the event, current pointer and
@@ -123,6 +157,9 @@ with lab.workshop() as journal:
     assert branches.head("atlas") == journal.base
 ```
 
+See [what survives a cold restore](campaign-restore.md) for an isolated example
+that keeps the private head, discarded work and review evidence after the source disappears.
+
 The journal decides where the head is. Each `CampaignBranch` event names the one before it.
 In Git `refs/itl/campaign/v1/KEY/head` pins the head and `KEY/pins/REVISION` everything that was accepted or kept.
 `KEY` is the digest of the campaign's ID, `campaign_workspaces.ref` gives the whole name.
@@ -148,9 +185,33 @@ After release the participant joins an ordinary round and `sync` leads back to t
 A clean workspace may leave a revision there that the branch or a pin holds. Edits, conflicts and unpinned commits stay where they are.
 In an ordinary journal there is only the canonical line.
 
-**Between rounds** the workspaces of retained teams and of the manager count as owned.
-`prune_workspaces.all_owners(root, journal)` shows it for the disposable journal.
-An ordinary client of the same repository can't see them. Whoever makes campaigns operational has to give the cleanup this journal first.
+**Between rounds** each retained team owns both editor workspaces until its explicit
+release. The integration workspace stays reserved until branch retirement, even after
+the last team leaves. A pause, abandonment, interrupted move or closed round frees none of them.
+
+In a disposable `campaign_fixture.workshop()`, enter
+[`campaign_retention.rehearsal(journal)`](services/campaign_retention.py) before admission or cleanup.
+The [ordinary cleanup command](landing/prune_workspaces.py) then checks campaign
+history against the journal head and the reservations for both jj names and canonical
+folders. A marker in the disposable Git directory keeps a missing reader from looking
+like an empty list. If the reader is missing or disagrees with the journal, restore
+it and reconcile through the owning protocol before retrying.
+
+Acquisition and cleanup use the same repository lock. Cleanup checks again inside
+the lock before copying recovery files, before and after preserving recordings and
+after forgetting a listed workspace. It holds the lock through removal. A competing
+allocator retries and verifies the editor homes or vacant integration location
+under that lock. All ordinary ownership, merge and recovery checks still apply.
+
+The [recovery check](../llm-dlc/tools/test_prune_workspaces.py) covers both the
+directory holding a recovery entry and the resolved destination itself. The first
+rehearsal checked ancestors alone and attempted a copy when the destination was
+exactly a retained directory. The check records zero copy attempts there and
+verifies the bytes at an ordinary destination.
+
+This integration is off outside the fixture. Activation requires a durable enrollment
+and a reader in every cleanup process, with all reservation writers sharing the lock.
+The guard does not order an ordinary process or queue owner arriving after its last check.
 
 ## Use the contract in CAM-02 through CAM-07
 
@@ -182,6 +243,7 @@ dispatch, workspace movement, integration or canonical admission.
   candidate, expected canonical base, current included receipt digests, review and
   submission. The canonical writer still checks those facts and records its own
   admission. No example or membership decision establishes ancestry or admission.
+  See [how a finished campaign lands once](campaign-admission.md).
 - **CAM-05.** Use [the tested private head](campaign-integration.md). The underlying CAM-03 fixture checks
   the merge commit and the `local-acceptance`. It checks the receipt's scope, manager
   generation and membership, that the base is a head which the worker's round really had,

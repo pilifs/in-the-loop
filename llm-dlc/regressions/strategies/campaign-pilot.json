@@ -1,0 +1,41 @@
+{
+  "id": "campaign-pilot",
+  "behavior": "Can this evidence support review of one two-pair exercise, and what remains safe after a stop?",
+  "paths": ["factory/campaign_pilot.py", "factory/campaign-pilot"],
+  "blocker": "There is no integrated run to replay. The saved Q113 sequence has no scenario or Q112 build and uses stand-ins. It cannot establish recipient compatibility, an operator decision or independent confirmation on this pin.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The incomplete sequence blocks. A complete synthetic comparison never enables a campaign.",
+      "tests": ["factory/test_campaign_pilot.py::Pilot.test_existing_sequence_is_incomplete_and_a_synthetic_pass_is_only_a_comparison"],
+      "reason": "The actual partial record and the invented complete set are distinct inputs. Neither is a live deployment.",
+      "alternative": "factory/test_campaign_pilot.py::Pilot.test_exact_scope_time_cut_and_files_are_required"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh file digest cannot make a different scope, build, missing check, unverified receipt or lost head current.",
+      "tests": [
+        "factory/test_campaign_pilot.py::Pilot.test_altering_one_observation_changes_the_reason_even_with_a_fresh_file_digest",
+        "factory/test_campaign_pilot.py::Pilot.test_no_placeholder_for_an_owner_commit_or_signed_limit",
+        "factory/test_campaign_pilot.py::Pilot.test_one_receipt_cannot_cover_other_work_or_failed_checks"
+      ],
+      "reason": "Each change has an expected refusal even after recomputing its reference. Only the original providers can authenticate the underlying evidence.",
+      "alternative": "factory/test_campaign_pilot.py::Pilot.test_existing_sequence_is_incomplete_and_a_synthetic_pass_is_only_a_comparison"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Expiry and missing or changed referenced bytes invalidate an observation.",
+      "tests": ["factory/test_campaign_pilot.py::Pilot.test_exact_scope_time_cut_and_files_are_required"],
+      "reason": "An in-memory row cannot distinguish a matching digest from a missing result or redirected packet.",
+      "shrink": "Use only a temporary folder and explicit clock. Change or remove one result at a time.",
+      "alternative": "factory/test_campaign_pilot.py::Pilot.test_altering_one_observation_changes_the_reason_even_with_a_fresh_file_digest"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Uncertainty keeps reservations. A confirmed receipt preserves accepted history.",
+      "tests": ["factory/test_campaign_pilot.py::Pilot.test_stop_before_issue_after_a_lost_response_and_after_the_one_acceptance"],
+      "reason": "The same attempt is checked with no result, a final refusal and matching or contradictory receipts. Only the writer tests take the actual locks.",
+      "alternative": "factory/test_campaign_admission.py::Return.test_a_campaign_lands_once_while_ordinary_work_goes_on"
+    }
+  ]
+}

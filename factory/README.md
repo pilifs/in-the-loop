@@ -37,6 +37,7 @@ For an offline [session-log comparison](session-parity.md), supply frozen invent
 The baseline works before the receiving store exists.
 To look up a commit or rebuild approved pages from a private copy, follow
 [Read a pinned session history offline](session-readers.md).
+[Rehearse a session release and withdrawal on disposable stores](session-release.md).
 
 Use `python3 factory redaction list` for waiting and kept holds, or add `--all` for cleared decisions.
 `python3 factory redaction show H7` explains one number, including sessions another hold still covers.
@@ -132,6 +133,8 @@ Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) fo
 
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
 
+The [collector of outstanding revisions](watcher-collector.md) lists what pairs have handed over and the line doesn't have. It is switched off and has only seen invented pairs.
+
 The [ordinary watcher gate](watcher-gates.md) is an isolated exercise for one reviewed revision.
 It has no live reader or effect on the writer.
 
@@ -163,9 +166,19 @@ If the workspace cannot refresh or list the remaining edits, the receipt include
 `leftProblem` explanation. Inspect the workspace before continuing. If a command ends without a
 readable receipt, check the writer's history before retrying.
 
+`python3 factory test run` and `python3 factory change check` stop the quick tests before launch if lost or damaged
+timings could expand the selection. The answer estimates how many known methods lack usable timings in the affected
+Python files. Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
+with an already permitted timing file. If none is available, report the block and ask for direction.
+
+An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`
+revision named in the answer, then repeat the [same preview](../lib/README.md#how-changed-tests-are-selected).
+
 Use `python3 factory test` to list the test commands. To [follow first-attempt Python failures](../lib/README.md#recover-from-a-failed-check)
 across two saved runs, use `python3 factory test failures ORIGINAL LATER`. It reads the exact cases and
 retries, including failures that a passing file summary can hide. It never starts work or clears an investigation.
+To [see what a second quick run added](../lib/README.md#recover-from-a-failed-check), also when everything passed, use
+`python3 factory test added FIRST SECOND`. It reads every Python attempt of both runs.
 
 `python3 factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
 tests in `lib` or `engine`. It updates the whole register from the working tree with `test_costs.py estimate --reuse`,
@@ -194,6 +207,11 @@ Missing or partial evidence returns 1 for the requested scope. This query starts
 To compare several records with that run, use `python3 factory test compare ID ID --run RUN_ID --rev COMMIT`.
 Give the exact `esc-` IDs. The [comparison](../llm-dlc/regressions/README.md#reconcile-at-handoff) shows
 current obligations beside each guard's past demonstration and result in this run. It never closes a record.
+To ask one run about Python tests that no record links, name them:
+`python3 factory test named FILE.py::Class.test ... --run RUN_ID --rev COMMIT`. The test files here have to be those of the commit.
+It uses the same checks as `test guards` and tells a first pass, a pass on retry, a failure, a skip and an absent case or
+file apart. Anything else is `unknown` with what is missing, and only a first pass of every test returns 0. A test that passed
+in an attempt in which another test of its file failed is `unknown` too. It is the evidence of somebody else's run and replaces no review.
 `python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
 run ID. Broken [guard references](../llm-dlc/regressions/README.md#link-a-guard) fail the metadata check.
 Ordinary replay differences and slower tests left out of the quick selection remain advisory.
@@ -227,6 +245,7 @@ superseded rows and local results still awaiting collection. Check each job's st
 The [session-cut rehearsal](session-events.md) has its own disposable journal and event kinds.
 It can reconstruct a commit's exact pins without changing the landing comparison.
 The [commit rehearsal](session-commits.md) binds these cuts outside Git and recovers the writer's outcome.
+The [occurrence comparison](session-occurrences.md) checks retained cuts, children and silent ends.
 The [session redaction rehearsal](session-redaction.md) checks how those cuts can share
 record scans while keeping corrections, withdrawals and permissions separate.
 

@@ -477,6 +477,26 @@ Agents may use only the dry run. What nobody should read any more is marked, not
 
 With `artifacts.py`, `list` (by run, job, attempt, session, source revision or digest; `--include-attempts` for every attempt of a job; `--captured 20261225T00` to ask the store only for IDs that begin so) and `show` tell pending, verified, restricted and missing apart, from the store's receipts, intents and stubs, and on the capturing machine from the journal. `fetch ID --to DIR` reads the receipt, the manifest and the objects, verifies every object and every member, and lays the members out under `DIR` at the occurrence's logical path; `--prefix` restores a stream as it was at that segment. What it verified stays in a private cache (`~/.cache/in-the-loop/originals-cache/`), so the same read works offline. Evidence that is missing, pending, restricted or damaged gives a specific *unavailable* answer, never other bytes. Reading queues no job, applies no output and changes no verdict.
 
+#### Reading another archive
+
+If `ITL_ORIGINALS_HOME` names a different archive and `ITL_ORIGINALS_CACHE` is unset or empty, the reader
+uses a private `reader-cache/` inside that archive. The machine's own archive, including another name for
+the same folder, keeps its usual cache. An explicit isolated `ITL_ORIGINALS_CACHE` still works, and
+`Reader(cache=...)` takes precedence. An unusable cache or a redirect to the ordinary cache stops the read.
+Selecting a cache does not select a store.
+
+**If you used an alternate archive before**, its new default starts cold. Nothing is copied from the old cache.
+An offline list or a list during a store outage can be empty even with a local journal. Ask for a fresh list
+with the intended store available to populate the new cache. Only receipts known there appear offline.
+The warning about an unavailable store still applies.
+
+A listing alone cannot confirm a read. Earlier withdrawals and closures may have been recorded only in the
+former cache. On the first read, the alternate archive must check the individual withdrawal or closure marks
+with its store and confirm that the corresponding receipt or object exists there. This applies to retained
+copies and the spool too. An empty store cannot clear a refusal. The reader remembers a successful check for
+that item and store for offline use. Known refusals still win, and normal access and byte checks still apply.
+If a read is refused for lack of evidence, retry with the intended store available.
+
 ### Restricted outputs
 
 Only the watcher uses this command. `analyze ID --purpose TEXT` returns lengths, counts and digests of a restricted occurrence, never its bytes or its members' names, and logs the id and the purpose first. With `--verify-snapshot SHA256`, the watcher restores a single restricted `withheld-log` from its remote receipt, inventory and objects, verifies the gzip bytes, decompresses in memory and checks the historical JSONL digest. A successful check is recorded in the local archive journal. Run this check on the machine making the withdrawal. A failed or interrupted repeat requires a fresh successful check. In its ordinary form, analysis reads this machine's journal and spool when they hold the occurrence, and otherwise the store, with the restricted class's reader: the verified receipt and the inventory it names, checked against its digest, held in memory and kept nowhere.
@@ -645,6 +665,7 @@ Each registered producer in a release rehearsal uses its owning checkout's rehea
 
 The machine-local authority has a checked bootstrap SHA and a repository identity. Its Git refs live below
 `refs/itl/writer/v1/`, outside the refspecs for a checkpoint or promotion. The canonical ref is `line`.
+If its control state enrolls a campaign, the writer refuses [that campaign's private work](../factory/campaign-admission.md). None is enrolled today.
 `sync.py writer init --base SHA` installs the integration workspace's selected parent at a paused barrier.
 After reviewing the import, `sync.py writer activate --version 1` enables admission. A private producer freezes
 its candidate with jj. An operator can submit an exact candidate with `sync.py writer submit --submission KEY --expected OLD --rev CANDIDATE`.

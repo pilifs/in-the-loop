@@ -1,0 +1,134 @@
+{
+  "schema": "lean-kernel-recipe/v1",
+  "tool": "tool:lean-4.36.0",
+  "policy": "foundational-v1",
+  "id": "jvmcontract-cycled-64-graph-equiv/v1",
+  "algorithm": "jvmcontract-blaster-cycled",
+  "property": "Universal 2^65 part-bit gate-graph equivalence (two-way CircuitConditionsHold and 64-bit CircuitReconstruct64 agreement, strict zero-default-repair well-formedness, p = 3 and edge-sum rejection, unique witness62 bijection, and interior 42 <-> 43 output-swap / wrong-admission / 3-of-4 condition-omission / restored-graph controls) for Q114's saved Blaster::cycled Boolean gate DAGs",
+  "parameters": {
+    "width": 64,
+    "cycleSize": 3,
+    "unitSize": 2,
+    "unitConstant": 0,
+    "partBitWidths": {
+      "cycleBits": 62,
+      "posBits": 2,
+      "unitBits": 1,
+      "totalInputBits": 65
+    },
+    "offsets": [
+      0,
+      "9223372036854775807"
+    ],
+    "q114LandedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c",
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02"
+  },
+  "modules": [
+    {
+      "name": "CycleEncoding",
+      "source": "verification/experiments/lean-trial-lean/CycleEncoding.lean",
+      "sha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+      "imports": [],
+      "open": [
+        "CycleEncoding"
+      ]
+    },
+    {
+      "name": "ExportedBridge",
+      "source": "verification/experiments/lean-trial-lean/ExportedBridge.lean",
+      "sha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+      "imports": [
+        "CycleEncoding"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge"
+      ]
+    },
+    {
+      "name": "CycleGraphEquiv",
+      "source": "verification/experiments/cycle-graph/CycleGraphEquiv.lean",
+      "sha256": "88c0ab0ad7df1b6f139fd785eb611ad9e935076065d764805b8198c36bff5c33",
+      "imports": [
+        "CycleEncoding",
+        "ExportedBridge"
+      ],
+      "open": [
+        "CycleEncoding",
+        "ExportedBridge",
+        "CycleGraphEquiv"
+      ]
+    }
+  ],
+  "declarations": [
+    {
+      "name": "CycleGraphEquiv.strict_eval_agrees_with_q114_eval",
+      "module": "CycleGraphEquiv",
+      "type": "∀ (defs : List GateOp) (wordLits condLits : List DagLit), wellFormedDag 65 defs wordLits condLits = true → ∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), evalDagStrict 65 defs wordLits condLits (packEnvStrict c p r) = some (condLits.all (readLit (evalDag defs (packInputBits c p r))), evalWord64 (evalDag defs (packInputBits c p r)) wordLits)"
+    },
+    {
+      "name": "CycleGraphEquiv.offset0_and_offsetMax_dags_identical",
+      "module": "CycleGraphEquiv",
+      "type": "rustDagOffsetMaxDefs = rustDagOffset0Defs ∧ rustDagOffsetMaxWordLits = rustDagOffset0WordLits ∧ rustDagOffsetMaxCondLits = rustDagOffset0CondLits ∧ rustExportedOffset0 = zeroOffsetCircuit ∧ rustExportedOffsetMax = zeroOffsetCircuit"
+    },
+    {
+      "name": "CycleGraphEquiv.offset0_dag_well_formed",
+      "module": "CycleGraphEquiv",
+      "type": "wellFormedDag 65 rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits = true ∧ wellFormedCycleInterface rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits = true"
+    },
+    {
+      "name": "CycleGraphEquiv.offsetMax_dag_well_formed",
+      "module": "CycleGraphEquiv",
+      "type": "wellFormedDag 65 rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits = true ∧ wellFormedCycleInterface rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits = true"
+    },
+    {
+      "name": "CycleGraphEquiv.malformed_graphs_rejected_without_default_repair",
+      "module": "CycleGraphEquiv",
+      "type": "wellFormedDag 65 malformedMissingInput65Defs dummy64WordLits [.pos .xH] = false ∧ evalDagStrict 65 malformedMissingInput65Defs dummy64WordLits [.pos .xH] (packEnvStrict 0 0 0) = none ∧ wellFormedDag 65 malformedForwardRefDefs dummy64WordLits [.pos .xH] = false ∧ evalDagStrict 65 malformedForwardRefDefs dummy64WordLits [.pos .xH] (packEnvStrict 0 0 0) = none ∧ wellFormedDag 65 rustDagOffset0Defs (rustDagOffset0WordLits.take 63 ++ [.pos (posOfNat 900)]) rustDagOffset0CondLits = false ∧ wellFormedDag 65 rustDagOffset0Defs rustDagOffset0WordLits [.pos (posOfNat 900)] = false ∧ wellFormedDag 65 rustDagOffset0Defs omittedLastWordLits rustDagOffset0CondLits = false ∧ evalDagStrict 65 rustDagOffset0Defs omittedLastWordLits rustDagOffset0CondLits (packEnvStrict 0 0 0) = none ∧ wellFormedDag 65 rustDagOffset0Defs rustDagOffset0WordLits [] = false ∧ evalDagStrict 65 rustDagOffset0Defs rustDagOffset0WordLits [] (packEnvStrict 0 0 0) = none ∧ wellFormedDag 65 rustDagOffset0Defs rustDagOffset0WordLits omittedFirstCondLits = true ∧ wellFormedCycleInterface rustDagOffset0Defs rustDagOffset0WordLits omittedFirstCondLits = false ∧ omittedFirstCondLits ≠ rustDagOffset0CondLits"
+    },
+    {
+      "name": "CycleGraphEquiv.verifyCycleGraph_sound",
+      "module": "CycleGraphEquiv",
+      "type": "∀ (defs : List GateOp) (wordLits condLits : List DagLit), verifyCycleGraph defs wordLits condLits = true → wellFormedCycleInterface defs wordLits condLits = true ∧ ∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let vals := evalDag defs (packInputBits c p r); condLits.all (readLit vals) = CircuitConditionsHold zeroOffsetCircuit c p r ∧ evalWord64 vals wordLits = CircuitReconstruct64 zeroOffsetCircuit c p r"
+    },
+    {
+      "name": "CycleGraphEquiv.offset0_graph_iff_conditions_and_reconstruct",
+      "module": "CycleGraphEquiv",
+      "type": "∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let vals := evalDag rustDagOffset0Defs (packInputBits c p r); rustDagOffset0CondLits.all (readLit vals) = CircuitConditionsHold rustExportedOffset0 c p r ∧ evalWord64 vals rustDagOffset0WordLits = CircuitReconstruct64 rustExportedOffset0 c p r"
+    },
+    {
+      "name": "CycleGraphEquiv.offsetMax_graph_iff_conditions_and_reconstruct",
+      "module": "CycleGraphEquiv",
+      "type": "∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let vals := evalDag rustDagOffsetMaxDefs (packInputBits c p r); rustDagOffsetMaxCondLits.all (readLit vals) = CircuitConditionsHold rustExportedOffsetMax c p r ∧ evalWord64 vals rustDagOffsetMaxWordLits = CircuitReconstruct64 rustExportedOffsetMax c p r"
+    },
+    {
+      "name": "CycleGraphEquiv.rejected_tuples_p3_and_edge_sums",
+      "module": "CycleGraphEquiv",
+      "type": "(∀ (c : BitVec 62) (r : BitVec 1), dagAdmits rustDagOffset0Defs rustDagOffset0CondLits c (3 : BitVec 2) r = false ∧ dagAdmits rustDagOffsetMaxDefs rustDagOffsetMaxCondLits c (3 : BitVec 2) r = false) ∧ (let cFirst : BitVec 62 := BitVec.ofInt 62 (-1537228672809129302); let cLast : BitVec 62 := BitVec.ofInt 62 1537228672809129301; dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cFirst 0 0 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cFirst 0 1 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cFirst 1 0 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cFirst 1 1 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cLast 1 0 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cLast 1 1 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cLast 2 0 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits cLast 2 1 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits (BitVec.ofInt 62 (-1537228672809129303)) 2 1 = false ∧ dagAdmits rustDagOffset0Defs rustDagOffset0CondLits (BitVec.ofInt 62 1537228672809129302) 0 0 = false)"
+    },
+    {
+      "name": "CycleGraphEquiv.offset0_dag_accepts_every_signed64_uniquely",
+      "module": "CycleGraphEquiv",
+      "type": "∀ (x : BitVec 64), dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits rustDagOffset0CondLits x = true ∧ ∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (let vals := evalDag rustDagOffset0Defs (packInputBits c p r); rustDagOffset0CondLits.all (readLit vals) = true ∧ evalWord64 vals rustDagOffset0WordLits = x) ↔ (c, p, r) = witness62 x"
+    },
+    {
+      "name": "CycleGraphEquiv.offsetMax_dag_accepts_every_signed64_uniquely",
+      "module": "CycleGraphEquiv",
+      "type": "∀ (x : BitVec 64), dagAcceptsWitness rustDagOffsetMaxDefs rustDagOffsetMaxWordLits rustDagOffsetMaxCondLits x = true ∧ ∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), (let vals := evalDag rustDagOffsetMaxDefs (packInputBits c p r); rustDagOffsetMaxCondLits.all (readLit vals) = true ∧ evalWord64 vals rustDagOffsetMaxWordLits = x) ↔ (c, p, r) = witness62 x"
+    },
+    {
+      "name": "CycleGraphEquiv.control_swap_42_43_exposes_interior_permutation",
+      "module": "CycleGraphEquiv",
+      "type": "wellFormedDag 65 swap42And43Defs swap42And43WordLits rustDagOffset0CondLits = true ∧ dagAcceptsWitness swap42And43Defs swap42And43WordLits rustDagOffset0CondLits (BitVec.ofInt 64 I64_MIN) = true ∧ dagAcceptsWitness swap42And43Defs swap42And43WordLits rustDagOffset0CondLits (BitVec.ofInt 64 (-1)) = true ∧ dagAcceptsWitness swap42And43Defs swap42And43WordLits rustDagOffset0CondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness swap42And43Defs swap42And43WordLits rustDagOffset0CondLits (BitVec.ofInt 64 1) = true ∧ dagAcceptsWitness swap42And43Defs swap42And43WordLits rustDagOffset0CondLits (BitVec.ofInt 64 I64_MAX) = true ∧ dagAdmits swap42And43Defs rustDagOffset0CondLits 7 0 0 = true ∧ dagAdmits swap42And43Defs rustDagOffset0CondLits 7 0 1 = true ∧ evalWord64 (evalDag swap42And43Defs (packInputBits 7 0 0)) swap42And43WordLits = (43 : BitVec 64) ∧ evalWord64 (evalDag swap42And43Defs (packInputBits 7 0 1)) swap42And43WordLits = (42 : BitVec 64) ∧ verifyCycleGraph swap42And43Defs swap42And43WordLits rustDagOffset0CondLits = false ∧ ¬ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), dagAdmits swap42And43Defs rustDagOffset0CondLits c p r = true → evalWord64 (evalDag swap42And43Defs (packInputBits c p r)) swap42And43WordLits = CircuitReconstruct64 rustExportedOffset0 c p r)"
+    },
+    {
+      "name": "CycleGraphEquiv.control_wrong_admission_and_restored_graph",
+      "module": "CycleGraphEquiv",
+      "type": "wellFormedDag 65 rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits = true ∧ wellFormedCycleInterface rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits = false ∧ verifyCycleGraph rustDagOffset0Defs rustDagOffset0WordLits omittedFirstCondLits = false ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits (BitVec.ofInt 64 I64_MIN) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits (BitVec.ofInt 64 (-1)) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits (BitVec.ofInt 64 1) = true ∧ dagAcceptsWitness rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits (BitVec.ofInt 64 I64_MAX) = true ∧ dagAdmits rustDagOffset0Defs wrongAdmissionCondLits 0 3 0 = true ∧ verifyCycleGraph rustDagOffset0Defs rustDagOffset0WordLits wrongAdmissionCondLits = false ∧ ¬ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), dagAdmits rustDagOffset0Defs wrongAdmissionCondLits c p r = CircuitConditionsHold rustExportedOffset0 c p r) ∧ restoredOffset0Defs ≠ rustDagOffset0Defs ∧ restoredOffset0CondLits ≠ rustDagOffset0CondLits ∧ verifyCycleGraph restoredOffset0Defs rustDagOffset0WordLits restoredOffset0CondLits = true ∧ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let vals := evalDag restoredOffset0Defs (packInputBits c p r); restoredOffset0CondLits.all (readLit vals) = CircuitConditionsHold rustExportedOffset0 c p r ∧ evalWord64 vals rustDagOffset0WordLits = CircuitReconstruct64 rustExportedOffset0 c p r)"
+    }
+  ],
+  "control": {
+    "module": "CycleGraphEquiv",
+    "proposition": "CycleGraphEquiv.wellFormedDag 65 CycleGraphEquiv.malformedForwardRefDefs CycleGraphEquiv.dummy64WordLits [CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH] = true"
+  }
+}

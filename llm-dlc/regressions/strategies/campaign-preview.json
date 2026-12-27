@@ -1,0 +1,55 @@
+{
+  "id": "campaign-preview",
+  "behavior": "What could the dispatcher actually start from this isolated proposal and observation?",
+  "paths": [
+    "factory/rules/campaign_preview.py",
+    "factory/services/campaign_preview.py"
+  ],
+  "blocker": "No operational campaign or approved snapshot is available. A rendered answer alone cannot show that the original read paths were called, the journal stayed unchanged or the clock and selection were checked again.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "General output contains only counts and categories. Distinguish arithmetic capacity from real starts and debits to other budgets.",
+      "tests": [
+        "factory/test_campaign_preview.py::Display.test_general_output_carries_counts_only",
+        "factory/test_campaign_preview.py::Display.test_starts_consume_shared_and_pair_budget_but_closes_do_not"
+      ],
+      "reason": "Use distinct private strings and hand-count a start, discovery, exchange, close and question. Arithmetic alone cannot establish that a seat is available.",
+      "alternative": "factory/test_campaign_preview.py::Preview.test_two_eligible_pairs_and_an_unsigned_proposal_change_nothing"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The reader compares the exact proposal with the ordinary settlement rules, selected parent, commissioned checks, current permission and clock. Missing or changed evidence cannot establish availability.",
+      "tests": [
+        "factory/test_campaign_preview.py::Preview.test_two_eligible_pairs_and_an_unsigned_proposal_change_nothing",
+        "factory/test_campaign_preview.py::Preview.test_single_owner_phase_edition_goal_and_check_changes",
+        "factory/test_campaign_preview.py::Preview.test_unreadable_owner_or_stale_snapshot_cannot_look_available",
+        "factory/test_campaign_preview.py::Preview.test_ordinary_settlement_and_the_prior_close_are_independent",
+        "factory/test_campaign_preview.py::Preview.test_a_verified_selection_is_not_the_task_map",
+        "factory/test_campaign_preview.py::Preview.test_current_version_proof_and_clock_are_rechecked",
+        "factory/test_campaign_preview.py::Preview.test_no_ordinary_or_live_dispatcher_and_no_answer_past_expiry",
+        "factory/test_campaign_preview.py::Preview.test_unsigned_and_stale_terms_cannot_stand_in_for_an_existing_grant"
+      ],
+      "reason": "Compare against the selection verifier, roster and permission readers at the same journal head. The preview must use reads only even when evidence disappears. The verifier answer is invented and establishes no signature.",
+      "alternative": "factory/test_campaign_preview.py::Display.test_general_output_carries_counts_only",
+      "shrink": "Use memory for journal, verifier and vault. Deny every write. Change one input at a time, including time and a change of head during the read."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A task needs a real queue opening, exact scope, receipts, closure of both editors and sufficient shared and per-pair budget. An unsigned split cannot use discovery authority.",
+      "tests": [
+        "factory/test_campaign_preview.py::Preview.test_pending_receipt_is_independent_of_budget",
+        "factory/test_campaign_preview.py::Preview.test_pending_queue_dependencies_and_an_unclosed_partner",
+        "factory/test_campaign_preview.py::Preview.test_drafting_can_precede_the_exact_private_receipt_required_at_delivery",
+        "factory/test_campaign_preview.py::Preview.test_a_split_does_not_inherit_the_parents_permission",
+        "factory/test_campaign_preview.py::Preview.test_a_finding_needs_the_origin_reads_and_the_exact_discovery_scope",
+        "factory/test_campaign_preview.py::Preview.test_one_finding_funds_one_follow_up_and_preserves_the_next_start",
+        "factory/test_campaign_preview.py::Preview.test_a_correction_does_not_replenish_the_pairs_start_budget",
+        "factory/test_campaign_preview.py::Preview.test_a_shared_limit_is_not_promised_twice_and_a_hold_stops_both"
+      ],
+      "reason": "A pure count assumes the dispatcher would accept the same held item. Independently ask the actual draft, availability, dependency and budget checks using invented evidence.",
+      "alternative": "factory/test_campaign_preview.py::Display.test_starts_consume_shared_and_pair_budget_but_closes_do_not",
+      "shrink": "Use two pairs and one or two tasks. Replay supplied events and credentials represented only by recorded verifier answers. No transport or writer is needed."
+    }
+  ]
+}

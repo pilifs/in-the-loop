@@ -24,11 +24,11 @@ NEW += ("store open",)
 NEW += ("store now",)
 NEW += ("redaction", "redaction list", "redaction show", "redaction impact")
 NEW += ("store pairs", "store pairs-access", "store serve-pairs")
-NEW += ("test", "test failures", "test escapes", "test strategy", "test guards", "test compare")
+NEW += ("test", "test failures", "test escapes", "test strategy", "test guards", "test compare", "test named", "test added")
 NEW += ("memory-limit",)
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
-                 "pairs status", "pairs sync", "pairs close", "pairs briefing")
+                 "pairs status", "pairs sync", "pairs close", "pairs briefing", "pairs collect")
 DISPATCH_COMMANDS = ("dispatch", "dispatch list", "dispatch send", "dispatch group", "dispatch show", "dispatch overview", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
                      "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch example", "dispatch demo")
 DISPATCH_COMMANDS += ("dispatch release", "dispatch holds", "dispatch ready", "dispatch window")

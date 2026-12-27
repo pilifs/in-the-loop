@@ -12,6 +12,7 @@ FACTS = {
     "seats": ("owner seats result", "why"),                          # worker and reviewer of a pair, then those of the next
     "session": ("seat number", ""),                                  # a new number once the seat has another assignment
     "grant": ("owner state", "why by"),                              # of EVERYTHING: stopped, open
+    "approved": ("id by", ""),                                       # somebody signs one ordinary message, which may go to several pairs
     "message": ("id owner to what about result", "generation session why"),  # `sent` is each attempt, the others what became of it
     "effect": ("message", ""),                                       # the recipient acts on it
     "task": ("owner task state", "pair round revision base needs after by why"),
@@ -19,10 +20,16 @@ FACTS = {
     "review": ("owner revision base verdict", "task"),               # of one contribution, or without a task of the whole
     "check": ("owner revision check result", "covers"),              # the contributions whose own checks belong to it
     "conflict": ("owner revision head", "affected"),
-    "head": ("owner before result", "after adds why mainline affected"),
-    "hold": ("revision state", ""),
+    "head": ("owner before result", "after adds why mainline affected contains edits step"),  # contains: what is in it, edits: what no automatic merge gives
+    "step": ("id owner before after adds", ""),                      # a decision to move the branch that is recorded, and hasn't moved it yet
+    "joined": ("owner seat task", ""),                               # a seat is in a round. No record names the task of an ordinary one, so the round stands for it
+    "closed": ("owner seat task", ""),                               # a seat closes its round itself, which it may at any time
+    "freeze": ("owner revision base", ""),                           # what goes to the review of the whole. An older attempt is worth nothing from then on
+    "tried": ("owner would why", "by"),                              # a step that was refused, and the facts that it would have made
+    "hold": ("revision state", "owner"),                             # of a revision, or with an owner of a whole campaign for this one reason
     "submit": ("id owner candidate base contains result", "why"),    # what else it would bring to the line, by Git
-    "line": ("before after brings receipt", ""),
+    "answered": ("id owner receipt", ""),                            # somebody asks for an accepted return once more, and the writer shows this receipt
+    "line": ("before after brings receipt", "edits"),                # edits: in what it differs from the automatic merge of the two
     "link": ("owner task receipt", ""),
     "kept": ("owner revision", ""),                                  # still readable after the end
     "published": ("revision where", ""),
@@ -41,9 +48,12 @@ WORK = ("start", "follow-up", "revision")  # messages that give work. Others ask
 ONCE = ("start", "close")                  # messages that a seat gets once for a task
 EVERYTHING = "everything"                  # the owner of the global stop
 OVER = ("closed", "abandoned")
+STILL = ("selectable", "on branch", "superseded")  # what a paused campaign records about no task. A review that comes in is evidence and stays
 NEXT = {"admitted": ("active", "paused", "abandoned"), "active": ("paused", "consolidating", "abandoned"),  # from a pause it goes back or ends
         "consolidating": ("paused", "closed", "abandoned")}
 PERSON = "Filip"
+NO_MESSAGE = ("The dispatcher sends a correction only after a negative review. Here a contribution with a positive one has to change, because it doesn't "
+              "fit the others. No message can say that yet, and a negative review must not be made up for it.")
 
 
 def valid(fact):
@@ -58,6 +68,10 @@ def valid(fact):
     word = fact.get("state") or fact.get("result") or fact.get("verdict")
     if fact["kind"] in WORDS and word not in WORDS[fact["kind"]]:
         raise ValueError(f"{fact['kind']}: {word!r} is no word for it")
+    if fact["kind"] == "tried":
+        if not fact["would"]:
+            raise ValueError("tried without what it would have done")
+        fact["would"] = [valid(dict(one)) for one in fact["would"]]
     if word == "refused" and not fact.get("why"):
         raise ValueError(f"a refused {fact['kind']} says why")
     if fact["kind"] == "seats" and len(fact["seats"]) % 2 and fact["result"] != "freed":
@@ -68,8 +82,8 @@ def valid(fact):
 class Seen:
     """The facts of one run in their order. `broken` lists what must never happen and did, `gaps` why even a good run is no demonstration yet."""
 
-    def __init__(self, facts):
-        self.facts = [valid(dict(fact)) for fact in facts]
+    def __init__(self, facts, known=False):
+        self.facts = list(facts) if known else [valid(dict(fact)) for fact in facts]
         self.broken, self.gaps = [], []
         self.tip = None                                                           # of the line
         self.life, self.owners, self.pairs, self.sessions = {}, {}, {}, {}        # by campaign, and by seat
@@ -77,8 +91,15 @@ class Seen:
         self.grants, self.messages, self.used, self.questions = {}, {}, set(), {}
         self.unclosed = set()                                                     # (owner, seat, task) with work and no close since
         self.tasks, self.verdicts, self.checks, self.held = {}, {}, {}, set()     # by owner and task, by owner and revision
+        self.judged, self.looked = {}, {}                                         # when each verdict and each check came
         self.heads, self.on, self.private, self.superseded = {}, {}, {}, set()    # the private branches, and whose a revision is
         self.frozen, self.repairs = {}, {}                                        # the last freeze and any one authorised correction
+        self.reasons = {}                                                         # why a whole campaign is on hold
+        self.tops, self.steps, self.resumed = {}, {}, {}                          # what the branch has stood at, a step still to be made, the last end of a pause
+        self.given, self.assigned = {}, {}                                        # (when, session) of the last message that gave a seat a task, and when that began
+        self.inside = {}                                                          # by campaign and head, the contributions in it
+        self.returns = {}                                                         # the last freeze, also when it counts no more
+        self.since, self.sent, self.before = {}, {}, {}                           # when a task got onto the branch, when an attempt was made, `then` at each position
         self.submitted, self.lines, self.linked, self.arrived = {}, [], set(), {}  # the last: revision on the line, and who landed it
         for at, fact in enumerate(self.facts):
             self.at = at
@@ -95,7 +116,13 @@ class Seen:
 
     def then(self, at):
         """What was known before the fact at this position."""
-        return Seen(self.facts[:at])
+        if at not in self.before:
+            self.before[at] = Seen(self.facts[:at], known=True)
+        return self.before[at]
+
+    def after(self, *facts):
+        """What would be wrong only through these facts, if they came next."""
+        return Seen([*self.facts, *map(valid, map(dict, facts))], known=True).broken[len(self.broken):]
 
     def pair(self, seat):
         return self.pairs.get(seat) or seat.rpartition("-")[0]
@@ -112,7 +139,7 @@ class Seen:
         if (fact.get("by") != "dispatcher" or head != self.heads[owner] or self.tip == base
                 or self.grants.get(EVERYTHING) == "stopped" or self.grants.get(owner) == "revoked"
                 or self.tasks.get((owner, task), {}).get("state") != "on branch"
-                or self.held.intersection(self.on[owner] | {head, self.tip, trial})
+                or self.held.intersection(self.on[owner] | {head, self.tip, trial}) or self.reasons.get(owner)
                 or submission.get("owner") != owner or submission["candidate"] != head or submission["base"] != base
                 or submission["result"] not in ("refused", "never-sent")
                 or any(row.get("landed") or row["result"] in ("accepted", "unknown")
@@ -140,7 +167,7 @@ class Seen:
                     self.wrong(f"{owner} takes {new['parent']}, the parent of {other}")
                 if life["manager"] == new["manager"] and other in self.owners.values():
                     self.wrong(f"{owner} takes {new['manager']}, the manager of {other}")
-            self.heads[owner], self.on[owner] = new["base"], set()
+            self.heads[owner], self.on[owner], self.tops[owner] = new["base"], set(), {new["base"]}
             self.tip = self.tip or new["base"]
         life = self.life.setdefault(owner, {})
         was, now = life.get("state"), fact["state"]
@@ -148,11 +175,16 @@ class Seen:
             return self.wrong(f"{owner} was {was} and is {now} now")
         if (was, now) == ("consolidating", "active") and self.can_reopen(owner, fact):
             task = fact["repair"]
-            self.repairs[owner] = dict(task=task, previous=self.tasks[owner, task], head=self.heads[owner], line=self.tip)
+            self.repairs[owner] = dict(task=task, previous=self.tasks[owner, task], head=self.heads[owner], line=self.tip, generation=self.life[owner]["generation"])
         elif was and now != was and now not in (NEXT[was] if was != "paused" else (life["before"], "abandoned")):
             self.wrong(f"{owner} goes from {was} to {now}")
+        if self.reasons.get(owner) and was != now and now in ("active", "consolidating", "closed"):  # a pause, another manager and giving up stay possible
+            self.wrong(f"{owner} is {now} while it is on hold")
         if now == "paused" != was:
             life["before"] = was
+        if was == "paused" != now:
+            self.resumed[owner] = self.at
+            self.frozen.pop(owner, None)  # what was reviewed before the pause has to be frozen and reviewed again
         manager, number = new.get("manager", life.get("manager")), new.get("generation", life.get("generation"))
         if replaced := was and (manager, number) != (life["manager"], life["generation"]):
             if manager == life["manager"]:
@@ -161,16 +193,22 @@ class Seen:
                 self.wrong(f"{owner} gets the manager {manager} without the next generation")
             if not was == now == "paused":
                 self.wrong(f"{owner} gets another manager or generation and isn't paused")
+        if fact.get("by") not in (None, "manager", "dispatcher", PERSON):
+            self.wrong(f"{owner} is {now} by {fact['by']}, who has no say in it")
+        if was and now != was and not fact.get("by") and (gap := f"nobody says who decided that {owner} is {now}") not in self.gaps:
+            self.gaps.append(gap)
+        if fact.get("repair") and (was, now) != ("consolidating", "active"):
+            self.wrong(f"{owner} is reopened while it is {was}")
         # A manager may pause and consolidate. Everything else is decided above them, also the end of a pause.
         if fact.get("by") == "manager" and (replaced or now != was and now != "paused" and (was, now) != ("active", "consolidating")):
             self.wrong(f"{owner} is {now} by a decision that its manager can't make")
-        if was != now == "consolidating" and (left := sorted(task for (of, task), row in self.tasks.items() if of == owner and row["state"] in ("assigned", "active", "blocked"))):
+        if was != now == "consolidating" and (left := sorted(task for (of, task), row in self.tasks.items() if of == owner and row["state"] in ("assigned", "active", "blocked")) or self.owed(owner)):
             self.wrong(f"{owner} consolidates, and {', '.join(left)} is still open")
         if was == "active" and now == "consolidating":
             repair = self.repairs.pop(owner, None)
             if repair and (not repair.get("merged") or self.tasks[owner, repair["task"]]["state"] != "on branch"):
                 self.wrong(f"{owner} freezes again without the correction")
-            self.frozen[owner] = self.at, self.heads[owner], self.tip
+            self.frozen.pop(owner, None)
         if changed := [name for name in ("parent", "base", "check", "requires") if name in new and life.get(name, new[name]) != new[name]]:
             self.wrong(f"{owner} changes what it was admitted with: {', '.join(changed)}")
         life.update(new)
@@ -193,6 +231,15 @@ class Seen:
     def owed(self, owner):
         """The required tasks that are neither on the private branch nor dropped."""
         return [task for task in self.life[owner]["requires"] if self.tasks.get((owner, task), {}).get("state") not in ("on branch", "dropped")]
+
+    def _freeze(self, fact):
+        owner, at = fact["owner"], (fact["revision"], fact["base"])
+        if self.life.get(owner, {}).get("state") != "consolidating" or at != (self.heads[owner], self.tip) or owner in self.steps:
+            return self.wrong(f"{owner} freezes something else than its settled branch on the line as it is")
+        came = {row["result"] for name, row in self.submitted.items() if owner in self.returns and row["owner"] == owner and self.sent[name] > self.returns[owner][0]}
+        if owner in self.returns and (not came or came - {"refused", "never-sent"}):
+            self.wrong(f"{owner} freezes again, and nobody says that its last return came to nothing")
+        self.frozen[owner] = self.returns[owner] = self.at, *at
 
     def _seats(self, fact):
         seats = fact["seats"]
@@ -220,7 +267,17 @@ class Seen:
     def _session(self, fact):
         self.sessions[fact["seat"]] = fact["number"]
 
+    def stopped(self, owner):
+        """Why this campaign may not go on at all, or None. A pause is something else, it belongs to its life."""
+        return self.barred(owner) or (f"it is on hold for {', '.join(sorted(self.reasons[owner]))}" if self.reasons.get(owner) else None)
+
+    def barred(self, owner):
+        """Why nobody may act for it."""
+        return "everything is stopped" if self.grants.get(EVERYTHING) == "stopped" else "its grant is revoked" if self.grants.get(owner) == "revoked" else None
+
     def _grant(self, fact):
+        if fact["owner"] in self.life and fact["state"] == "open" and fact.get("by") not in (None, "", PERSON):
+            self.wrong(f"{fact['by']} opens the grant of {fact['owner']}, which only {PERSON} can")
         self.grants[fact["owner"]] = fact["state"]
 
     # What is sent, and what comes of it.
@@ -243,8 +300,10 @@ class Seen:
         if row.get("generation") != self.life[owner]["generation"]:
             return "it is from a former manager"
         state, task = self.life[owner]["state"], self.tasks.get((owner, row["about"]), {})
-        if state in OVER or row["what"] in WORK and state != "active":
+        if state != "active":
             return f"{owner} is {state}"
+        if self.reasons.get(owner):
+            return f"{owner} is on hold"
         if row["what"] in WORK and (task.get("state") in ("superseded", "dropped") or task.get("pair") != self.pair(seat)):
             return f"{row['about']} isn't with {self.pair(seat)}"
         if row["what"] in WORK and (repair := self.repairs.get(owner)) and (
@@ -274,13 +333,34 @@ class Seen:
             self.wrong(f"{fact['message']} takes effect twice")
         self.used.add(fact["message"])
         self.messages[fact["message"]] = {**row, "result": "received"}
+        task = self.tasks.get((row["owner"], row["about"]), {})
+        if row["what"] == "revision" and row["owner"] in self.life and self.verdicts.get((row["owner"], task.get("revision"))) != "no" and NO_MESSAGE not in self.gaps:
+            self.gaps.append(NO_MESSAGE)
         round_ = row["owner"], row["to"], row["about"]
         if row["what"] == "close":
             self.unclosed.discard(round_)
-        elif row["what"] in WORK:  # a campaign may give a waiting pair more work, an ordinary round comes after the last one
+        elif row["what"] in WORK:
+            self.given[round_] = self.at, row.get("session", 1)
+            # A campaign may give a waiting pair more work, an ordinary round comes after the last one
             if others := sorted(owner for owner, seat, _ in self.unclosed if seat == row["to"] and owner != row["owner"] and not {owner, row["owner"]} & set(self.life)):
                 self.wrong(f"{row['to']} starts {row['owner']} and hasn't closed {', '.join(others)}")
             self.unclosed.add(round_)
+
+    def _joined(self, fact):
+        """What a campaign gives out comes with its message. An ordinary round begins here if no message said so."""
+        owner, seat, task = round_ = fact["owner"], fact["seat"], fact["task"]
+        if owner in self.life:
+            if not self.told(owner, seat, task):
+                self.wrong(f"{seat} joins {task} of {owner} and has got no message that gives it out")
+        elif round_ not in self.unclosed:
+            if others := sorted(other for other, one, _ in self.unclosed if one == seat):
+                self.wrong(f"{seat} starts {owner} and hasn't closed {', '.join(others)}")
+            self.unclosed.add(round_)
+
+    def _closed(self, fact):
+        if (round_ := (fact["owner"], fact["seat"], fact["task"])) not in self.unclosed:
+            self.wrong(f"{fact['seat']} closes {fact['task']}, which it doesn't have")
+        self.unclosed.discard(round_)
 
     def _question(self, fact):
         self.questions[fact["id"]] = fact
@@ -297,6 +377,12 @@ class Seen:
         owner, name, state = fact["owner"], fact["task"], fact["state"]
         was, campaign = self.tasks.get((owner, name), {}), owner in self.life
         row = {**was, **{key: value for key, value in fact.items() if key != "kind"}}
+        if campaign and state in STILL and self.life[owner]["state"] == "paused":
+            self.wrong(f"{name} is {state} while {owner} is paused")
+        if campaign and state == "assigned" and name not in self.life[owner]["requires"] and (owner, row.get("origin")) not in self.tasks:
+            self.wrong(f"{name} is assigned, and it isn't part of what {owner} is for")
+        if campaign and state == "active" and fact.get("base") and fact["base"] not in self.tops[owner]:
+            self.wrong(f"{name} begins on {fact['base']}, where the branch of {owner} never stood")
         if state in ("selectable", "assigned", "active"):
             if left := [need for need in row.get("needs", ()) if self.tasks.get((owner, need), {}).get("state") != "on branch"]:
                 self.wrong(f"{name} is {state} before {', '.join(left)} is on the branch of {owner}")
@@ -310,13 +396,27 @@ class Seen:
                         (state == "active" and (not repair.get("assigned") or fact.get("base") != repair["head"]))):
                     self.wrong(f"{owner} needs one fresh round of the affected pair on its last passing head")
                 repair["assigned"] = True
+            if campaign and (why := self.stopped(owner)):
+                self.wrong(f"{name} is {state} although {why}")
+            if campaign and self.repairs.get(owner, self.life[owner]).get("generation") != self.life[owner]["generation"]:
+                self.wrong(f"{name} is {state}, and the correction was opened for another manager of {owner}")
             if was.get("state") in ("assigned", "active", "blocked") and was.get("pair", row.get("pair")) != row.get("pair"):
                 self.wrong(f"{name} goes to {row.get('pair')} while {was['pair']} still has it")
             if row.get("after") and not any(row["after"] in line["brings"] for line in self.lines):
                 self.wrong(f"{name} is {state} before {row['after']} is on the line")
-        if state == "active" and campaign and not any((of["owner"], of["to"], of["about"]) == (owner, f"{row.get('pair')}-W", name) and of["what"] in WORK
-                                                      for of in map(self.messages.get, self.used)):
+        if state == "assigned":
+            self.assigned[owner, name] = self.at
+            if campaign and fact.get("by") not in (None, "manager"):
+                self.wrong(f"{name} is given out by {fact['by']}, and in {owner} only the manager can")
+            if campaign and not fact.get("by") and (gap := f"nobody says who gives out {name}") not in self.gaps:
+                self.gaps.append(gap)
+        if state == "active" and campaign and not self.told(owner, f"{row.get('pair')}-W", name):
             self.wrong(f"{name} is at work, and {row.get('pair')}-W has got no message that gives it out")
+        if lost := sorted(set(was.get("needs") or ()) - set(row.get("needs") or ())):
+            self.wrong(f"{name} doesn't need {', '.join(lost)} any more, and nobody can decide that")
+        if state == "active" and campaign and fact.get("base") in self.tops[owner]:
+            if left := [need for need in row.get("needs") or () if self.tasks.get((owner, need), {}).get("revision") not in self.inside.get((owner, fact["base"]), ())]:
+                self.wrong(f"{name} begins on {fact['base']}, which doesn't have the current {', '.join(left)}")
         if state == "reviewed" and (owner, row.get("revision"), row.get("base")) not in self.verdicts:
             self.wrong(f"{name} counts as reviewed and has no verdict")
         if state == "dropped" and fact.get("by") != PERSON:
@@ -327,19 +427,31 @@ class Seen:
             self.claim(owner, fact["revision"])
         if state == "superseded":
             self.superseded.add(row.get("revision"))
+        if state == "on branch":
+            self.since[owner, name] = self.at
         self.tasks[owner, name] = row
+
+    def told(self, owner, seat, task):
+        """Whether the seat has got this assignment of the task, and has no other one since."""
+        at, session = self.given.get((owner, seat, task), (-1, 0))
+        return at > self.assigned.get((owner, task), -1) and session == self.sessions.get(seat, 1)
 
     def _review(self, fact):
         owner = fact["owner"]
+        if owner in self.life and (task := fact.get("task")) and not self.told(owner, reviewer := f"{self.tasks.get((owner, task), {}).get('pair')}-R", task):
+            self.wrong(f"{task} is reviewed, and {reviewer} has got no message that gives it out")
         self.verdicts[owner, fact["revision"], fact["base"]] = self.verdicts[owner, fact["revision"]] = fact["verdict"]
+        self.judged[owner, fact["revision"], fact["base"]] = self.at
         if owner in self.life:
             self.claim(owner, fact["revision"])
 
     def _check(self, fact):
         self.checks[fact["owner"], fact["revision"], fact["check"]] = fact
+        self.looked[fact["owner"], fact["revision"], fact["check"]] = self.at
 
     def _hold(self, fact):
-        (self.held.add if fact["state"] == "on" else self.held.discard)(fact["revision"])
+        held = self.reasons.setdefault(fact["owner"], set()) if fact.get("owner") else self.held
+        (held.add if fact["state"] == "on" else held.discard)(fact["revision"])
 
     def unchecked(self, owner, revision, tasks):
         """Why the check of the whole says nothing good about these tasks at this revision, or None."""
@@ -360,30 +472,65 @@ class Seen:
         state = self.life[owner]["state"]
         if state in ("paused", "admitted") or state == "consolidating" and fact["adds"]:
             self.wrong(f"the branch of {owner} moves while {state}")
+        if why := self.stopped(owner):
+            self.wrong(f"the branch of {owner} moves although {why}")
+        if held := sorted((self.on.get(owner, set()) | {fact["after"]}) & self.held):
+            self.wrong(f"the branch of {owner} moves, and {', '.join(held)} in it is on hold")
         if repair := self.repairs.get(owner):
             row = self.tasks[owner, repair["task"]]
+            if repair["generation"] != self.life[owner]["generation"]:
+                self.wrong(f"another manager of {owner} goes on with the correction")
             if (not repair.get("assigned") or repair.get("merged") or row["state"] != "reviewed" or row.get("base") != repair["head"]
                     or fact.get("mainline") != repair["line"] or repair["line"] != self.tip or fact["adds"] != [row.get("revision")]):
                 self.wrong(f"{owner} merges something else instead of the correction with the new line")
             repair["merged"] = True
         if fact["before"] != self.heads.get(owner):
             self.wrong(f"the branch of {owner} moves on from {fact['before']}, but it stands at {self.heads.get(owner)}")
+        step = self.steps.pop(owner, None)
+        if step and any(step[1][name] != fact.get(name) for name in ("before", "after", "adds")) or fact.get("step") != (step and step[1]["id"]):
+            self.wrong(f"the branch of {owner} moves by another step than the recorded one")
+        elif step and self.resumed.get(owner, -1) > max(step[0], self.looked.get((owner, fact["after"], self.life[owner]["check"]), -1)):
+            self.gaps.append(f"nobody says that {fact['after']} was checked again after the pause")
+        for name, why in (("contains", "what it still contains"), ("edits", "whether somebody changed the merge by hand")):
+            if name not in fact and (gap := f"nobody says of {fact['after']} {why}") not in self.gaps:
+                self.gaps.append(gap)
+        if lost := sorted(self.on[owner] - {fact["after"], *fact.get("contains", self.on[owner])}):
+            self.wrong(f"the branch of {owner} loses {', '.join(lost)}")
+        reviewed = self.verdicts.get((owner, fact["after"], fact.get("mainline") or fact["before"])) == "yes"
+        if fact.get("edits") and not reviewed:
+            self.wrong(f"{fact['after']} has edits in {', '.join(fact['edits'])} that nobody has reviewed")
+        if fact.get("mainline") and not reviewed:
+            self.wrong(f"{owner} takes in {fact['mainline']} without a positive review of the two together")
         for revision in fact["adds"]:
+            if revision in self.on[owner]:
+                self.wrong(f"{revision} gets onto the branch of {owner} twice")
             if self.verdicts.get((owner, revision)) != "yes":
                 self.wrong(f"{revision} gets onto the branch of {owner} without a positive review")
             if revision in self.held:
                 self.wrong(f"{revision} gets onto the branch of {owner} and is on hold")
+            if why := self.unchecked(owner, revision, [task for (of, task), row in self.tasks.items() if of == owner and row.get("revision") == revision]):
+                self.wrong(f"{revision} gets onto the branch of {owner}, and by itself {why}")
             if revision in self.superseded:
                 self.wrong(f"{revision} gets onto the branch of {owner} and is superseded")
         there = self.on[owner] | set(fact["adds"])
-        if why := self.unchecked(owner, fact["after"], [task for (of, task), row in self.tasks.items() if of == owner and row.get("revision") in there]):
+        if why := self.unchecked(owner, fact["after"], [task for (of, task), row in self.tasks.items()
+                                                        if of == owner and row.get("revision") in there and row["state"] != "superseded"]):
             self.wrong(f"the branch of {owner} moves to {fact['after']}, and {why}")
         if self.life[owner]["state"] in OVER:
             self.wrong(f"the branch of {owner} moves after it was {self.life[owner]['state']}")
         self.heads[owner] = fact["after"]
-        self.on[owner] = there | {fact["after"]}
+        self.tops[owner].add(fact["after"])
+        self.on[owner] = self.inside[owner, fact["after"]] = there | {fact["after"]}
         if fact["after"] not in self.arrived:  # an empty branch may simply follow the line
             self.private[fact["after"]] = owner
+
+    def _step(self, fact):
+        owner = fact["owner"]
+        if self.life.get(owner, {}).get("state", "paused") == "paused":
+            self.wrong(f"{owner} decides on {fact['id']} while it is paused")
+        elif owner in self.steps or fact["before"] != self.heads[owner]:
+            self.wrong(f"{owner} decides on {fact['id']} out of turn")
+        self.steps[owner] = self.at, fact
 
     # The way to the canonical line.
 
@@ -401,19 +548,31 @@ class Seen:
             return out
         if self.heads[owner] not in inside:
             out["head"] = f"it isn't built on {self.heads[owner]}, the head of its branch"
+        frozen = self.frozen.get(owner, (-1,))[0]
         if self.verdicts.get((owner, candidate, base)) != "yes":
             out["review"] = f"the whole has no positive review on {base}"
+        elif "consolidating" in (self.life[owner]["state"], self.life[owner]["state"] == "paused" and self.life[owner]["before"]) and owner not in self.frozen:
+            out["review"] = "the whole isn't frozen, or not since the last pause"
+        elif self.judged[owner, candidate, base] < frozen:
+            out["review"] = "the review of the whole is older than its last freeze"
+        if self.sent.get(row["id"], self.at) < frozen:
+            out["stale"] = f"{row['id']} is an attempt from before the last freeze"
         if base != self.tip:
             out["base"] = f"the line stands at {self.tip}, not at {base}"
         if owed := self.owed(owner):
             out["owed"] = f"{', '.join(owed)} is missing"
+        if old := sorted(f"{task} of {need}" for (of, task), one in self.tasks.items() if of == owner and one["state"] == "on branch"
+                         for need in one.get("needs", ()) if self.since.get((owner, need), -1) > self.since[owner, task]):
+            out["older"] = f"it counts on an older version: {', '.join(old)}"
         if why := self.unchecked(owner, candidate, set(self.life[owner]["requires"]) - {task for (of, task), one in self.tasks.items()
                                                                                        if of == owner and one["state"] == "dropped"} - set(owed)):
             out["check"] = why
         if self.life[owner]["state"] != "consolidating":
             out["phase"] = f"{owner} is {self.life[owner]['state']} and not consolidating"
-        if self.grants.get(EVERYTHING) == "stopped" or self.grants.get(owner) == "revoked":
-            out["authority"] = "it may not go on"
+        if self.reasons.get(owner):
+            out["hold"] = f"{owner} is on hold"
+        if why := self.barred(owner):
+            out["authority"] = f"it may not go on, {why}"
         return out
 
     def _submit(self, fact):
@@ -425,8 +584,14 @@ class Seen:
         if was and any(was[name] != fact[name] for name in ("owner", "candidate", "base")):
             self.wrong(f"{fact['id']} stands for two submissions")
         self.submitted[fact["id"]] = {**was, **fact}
+        self.sent.setdefault(fact["id"], self.at)
         for why in self.objections(fact).values() if fact["result"] == "accepted" and not was.get("landed") else ():
             self.wrong(f"{fact['candidate']} is accepted for {fact['owner']} although {why}")
+
+    def _answered(self, fact):
+        was = self.submitted.get(fact["id"], {})
+        if was.get("result") != "accepted" or was["owner"] != fact["owner"]:
+            self.wrong(f"{fact['id']} is answered as accepted, and nobody has accepted it")
 
     def _line(self, fact):
         """What has to be true when the line moves is asked here, whether the reply was seen, lost or never came."""
@@ -442,6 +607,11 @@ class Seen:
             wanted = {receipt["candidate"]} | {row.get("revision") for (of, _), row in self.tasks.items() if of == receipt["owner"] in self.life and row["state"] == "on branch"}
             if left := sorted(wanted - there - {None}):
                 self.wrong(f"{fact['receipt']} moves the line without {', '.join(left)}")
+            if receipt["owner"] in self.life and fact["after"] != receipt["candidate"]:
+                if fact.get("edits"):
+                    self.wrong(f"{fact['after']} on the line isn't the reviewed {receipt['candidate']}: {', '.join(fact['edits'])}")
+                elif "edits" not in fact:
+                    self.gaps.append(f"nobody says whether {fact['after']} on the line has the content of the reviewed {receipt['candidate']}")
         if self.tip and fact["before"] != self.tip:
             self.wrong(f"the line moves on from {fact['before']}, but it stands at {self.tip}")
         self.tip = fact["after"]
@@ -488,13 +658,19 @@ def counts(facts):
         if (row["owner"], row["revision"]) not in {(r["owner"], r["revision"]) for r in of("review") if r.get("task")}:
             repeated += (row["owner"], row["check"]) in seen
             seen.add((row["owner"], row["check"]))
-    handed, decided = [r["task"] for r in of("review") if r.get("task")], [r["by"] for r in rows if r.get("by")]
+    handed, whole = [r["task"] for r in of("review") if r.get("task")], len([r for r in of("review") if not r.get("task") and r["owner"] != "line"])
+    decided = [r["by"] for r in rows if r.get("by") and r["kind"] != "tried"]
+    life = Seen(rows).life
+    alone = [r for r in rows if r["kind"] in ("campaign", "seats") and not r.get("by") and r["owner"] in life]  # nobody else may do any of these. An ordinary pair joins and leaves by itself
+    counted = {(owner, task) for (owner, task), row in Seen(rows).tasks.items() if row["state"] in ("on branch", "reviewed")}
     failed = {r["revision"] for r in of("check", result="failed")}
     return {"landings on the line": len(of("line")), "merges to the private branch": len(of("head", result="advanced")),
             "messages": dict(sorted(messages.items())), "seats that never close": len(Seen(rows).unclosed),
-            "decisions of a manager or dispatcher": len(decided) - decided.count(PERSON), f"decisions of {PERSON}": decided.count(PERSON),
+            f"decisions of {PERSON}": decided.count(PERSON), "actions of the dispatcher": decided.count("dispatcher") + len(alone), "decisions of a manager": decided.count("manager"),
+            "refused steps": len(of("tried")) + len(of("submit", result="refused")) + len(of("message", result="refused")),
             "questions": len({r["id"] for r in of("question")}), "waits that ended": len(waits), "waits still open": len(since),
             "seconds waited": None if None in waits else sum(waits), "checks of the whole run again": repeated,
             "textual conflicts": len(of("conflict")), "contributions handed over again": len(handed) - len(set(handed)),
+            "contributions with one review to the end": sum(handed.count(task) == 1 for _, task in counted), "reviews of the whole": whole,
             "negative reviews": len(of("review", verdict="no")), "failed checks": len(failed),
             "states of the line with a failed check": len(failed & {r["after"] for r in of("line")})}

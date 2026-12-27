@@ -1,0 +1,45 @@
+{
+  "id": "esc-6e19cdc2c0b24facbed678f7e8d768f3",
+  "strategy": "pair-verdicts",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Disposable Pairs verdict recording",
+  "paths": [
+    "factory/services/pair_verdicts.py"
+  ],
+  "originalRun": "axe-q164",
+  "detectingRun": "axe-q164-review",
+  "head": "413d671fad4b3ee6f0307ab26432a26007658a4c",
+  "submitted": "413d671fad4b3ee6f0307ab26432a26007658a4c",
+  "firstFailure": "413d671fad4b3ee6f0307ab26432a26007658a4c",
+  "fix": "201edf1ee45d2f676649661b2dc82d0f2192f089",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/pair-verdicts.md#independent-rehearsals",
+  "evidence": "factory/pair-verdicts.md#independent-rehearsals",
+  "symptom": "Recording a decision in a second disposable fixture could fail after the first temporary directory went away.",
+  "expected": "Each rehearsal must stage both validated documents in its own current notes folder.",
+  "invariant": "The current assignment's note store owns all staging regardless of process-wide temporary directory history.",
+  "cause": "The temporary copy used the process default directory cached by Python.",
+  "miss": "missing scenario",
+  "whyMissed": "The initial tests kept the outer scratch directory across fixtures.",
+  "lesson": "Change the cached temporary directory to an earlier fixture and check the actual staging paths as well as the decision.",
+  "guards": [
+    {
+      "selector": "factory/test_pair_verdicts.py::Journal.test_record_uses_the_current_notes_folder_across_rehearsals",
+      "claim": "A previous fixture's temporary directory is never required by a second review.",
+      "control": "Both validated documents are staged beside the current reports, removed after use and readable through the existing note references.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/pair-verdicts.md#independent-rehearsals"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Run 953a88e3e8c9463db6074091791cb7e9 observed both copies outside the expected notes folder and a missing directory on the next decision.",
+    "fixed": "Run cbb18c20f8d9411aa6d584c286b696f7 matched both decisions, all four staging locations and the final readable evidence.",
+    "evidence": "factory/pair-verdicts.md#independent-rehearsals"
+  },
+  "next": "Keep staging local to the notes folder when adding private attachments."
+}

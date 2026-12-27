@@ -1,0 +1,45 @@
+{
+  "id": "esc-7bd39f50e43044cfb88e30f820e23d7b",
+  "strategy": "session-occurrences",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Private session occurrence comparison",
+  "paths": [
+    "factory/services/session_occurrences.py"
+  ],
+  "originalRun": "oco-q172",
+  "detectingRun": "oco-q172-review",
+  "head": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "submitted": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "firstFailure": "4fc84a5214b97d78221f4802147fb14a2f9c6b5d",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-occurrences.md#review-checks",
+  "evidence": "factory/session-occurrences.md#review-checks",
+  "symptom": "An altered local attempt outcome was accepted at a new freeze.",
+  "expected": "The recorded local outcome must agree with the journal even when one is absent.",
+  "invariant": "The recorded local outcome must agree with the journal even when one is absent.",
+  "cause": "The local row was pinned at selection without comparing its outcome to Git observations.",
+  "miss": "weak assertion",
+  "whyMissed": "The attempt checks compared requests and journal evidence but omitted the outcome field.",
+  "lesson": "Substitute and erase the outcome before the first selection.",
+  "next": "Substitute and erase the outcome before the first selection.",
+  "guards": [
+    {
+      "selector": "factory/test_session_occurrences.py::Local.test_a_local_outcome_must_agree_with_the_journal",
+      "claim": "The recorded local outcome must agree with the journal even when one is absent.",
+      "control": "The accepted request opens before a substitution or erasure of its local outcome.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-occurrences.md#review-checks"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "An altered local attempt outcome was accepted at a new freeze.",
+    "fixed": "The accepted request opens before a substitution or erasure of its local outcome.",
+    "evidence": "factory/session-occurrences.md#review-checks"
+  },
+  "fix": "6600d03d9d56df566fc473f280379bf35dbcb372"
+}

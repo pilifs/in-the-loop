@@ -2046,6 +2046,28 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/cycle-graph/check_cycle_graph.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/cycle-graph/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/event-driven-commits-hardening/inputs.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -2162,6 +2184,52 @@
     "llm-dlc/loops/03-event-driven-commits-hardening-setup.md"
    ],
    "recordsCount": 3
+  },
+  {
+   "script": "verification/experiments/evidence-recheck/check_recheck.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/evidence-recheck/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/evidence-recheck/recheck_evidence.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/evidence-recheck/check_recheck.py"
+   ],
+   "pages": [
+    "verification/experiments/evidence-recheck/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/finite-words-and-schedule-checks/baseline_schedule_cover_700fee8a4912.py",
@@ -4151,13 +4219,16 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/evidence-recheck/check_recheck.py",
+    "verification/experiments/evidence-recheck/recheck_evidence.py",
     "verification/experiments/lean-trial-jvm/run_trial.py"
    ],
    "pages": [
+    "verification/experiments/evidence-recheck/results/worked-comparison.json",
     "verification/experiments/lean-trial-jvm/README.md",
     "verification/experiments/lean-trial-jvm/results.json"
    ],
-   "pagesCount": 2,
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -4176,11 +4247,37 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/evidence-recheck/recheck_evidence.py",
     "verification/experiments/lean-trial-jvm/check_trial.py"
    ],
    "pages": [
+    "verification/experiments/evidence-recheck/README.md",
+    "verification/experiments/evidence-recheck/results/worked-comparison.json",
     "verification/experiments/lean-trial-jvm/README.md",
     "verification/experiments/lean-trial-jvm/results.json"
+   ],
+   "pagesCount": 4,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/lean-trial-kani/run_trial.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/lean-trial-kani/README.md",
+    "verification/experiments/lean-trial-kani/trial-evidence.json"
    ],
    "pagesCount": 2,
    "records": [],
@@ -4200,11 +4297,18 @@
     "by": null
    },
    "tests": [],
-   "code": [],
+   "code": [
+    "verification/experiments/cycle-graph/check_cycle_graph.py",
+    "verification/experiments/evidence-recheck/check_recheck.py",
+    "verification/experiments/evidence-recheck/recheck_evidence.py"
+   ],
    "pages": [
+    "verification/experiments/cycle-graph/results.json",
+    "verification/experiments/evidence-recheck/README.md",
+    "verification/experiments/evidence-recheck/results/worked-comparison.json",
     "verification/experiments/lean-trial-lean/README.md"
    ],
-   "pagesCount": 1,
+   "pagesCount": 4,
    "records": [],
    "recordsCount": 0
   },
@@ -4728,13 +4832,13 @@
    ],
    "pages": [
     "lib/tests/costs.json",
+    "llm-dlc/regressions/esc-54f6257861de4aa69fc057253bd26ef3.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
     "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json",
-    "llm-dlc/regressions/strategies/full-assumptions-in-the-reports.json",
-    "llm-dlc/regressions/strategies/job-declared-inputs.json"
+    "llm-dlc/regressions/strategies/full-assumptions-in-the-reports.json"
    ],
-   "pagesCount": 13,
+   "pagesCount": 14,
    "records": [
     "llm-dlc/loops/recheck-experiments-results.md",
     "verification/findings.md"
@@ -4781,12 +4885,12 @@
    "pages": [
     "itl/changes/2026/12/recheck-full-assumptions-9306aafac535f013.md",
     "lib/tests/costs.json",
+    "llm-dlc/regressions/esc-54f6257861de4aa69fc057253bd26ef3.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
-    "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json",
-    "llm-dlc/regressions/strategies/full-assumptions-in-the-reports.json"
+    "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json"
    ],
-   "pagesCount": 8,
+   "pagesCount": 9,
    "records": [],
    "recordsCount": 0
   },
@@ -6942,6 +7046,78 @@
     "llm-dlc/loops/in-the-loop-generated-observers-and-callers-brief-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/java-shortcuts/compare.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "java-shortcuts",
+   "jobs": 12,
+   "lastJob": "20261227-113435-q126-java-shortcuts-setter-b-3f47b742",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "9c6760cae194b68e6d1aa2d19b72f1225c2b7fff",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261227-113435-q126-java-shortcuts-setter-b-3f47b742",
+    "at": "9c6760cae194b68e6d1aa2d19b72f1225c2b7fff"
+   },
+   "tests": [],
+   "code": [
+    "verification/java-shortcuts/repair.py"
+   ],
+   "pages": [
+    "verification/java-shortcuts/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/java-shortcuts/fixtures.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "java-shortcuts",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/java-shortcuts/compare.py",
+    "verification/java-shortcuts/repair.py"
+   ],
+   "pages": [
+    "verification/java-shortcuts/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/java-shortcuts/repair.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "java-shortcuts",
+   "jobs": 24,
+   "lastJob": "20261227-134400-q126-repair-values-b1c17b74",
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/java-shortcuts/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/layout.py",
@@ -12646,12 +12822,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 464,
+  "of": 471,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 20,
-   "supported campaign replay": 307,
+   "supported campaign replay": 314,
    "historical-only tool": 103,
    "orphan candidate": 31
   }

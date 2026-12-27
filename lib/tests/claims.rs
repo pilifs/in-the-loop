@@ -1457,6 +1457,7 @@ fn an_effect_contract_stands_in_for_the_honest_setter_and_the_adversarial_one_is
 /// what the contract's proof did not cover: a name longer than its bound, a field of the receiver a caller set, a
 /// static field, the identity of a literal, a subclass's hook. A `Verified` would be a false proof; each was one with
 /// its rule switched off.
+// guards: esc-33e45205d4394d1fb34cd37ab9b6a890
 #[test]
 fn an_effect_contract_is_not_used_where_the_call_is_outside_what_it_was_proved_of() {
     jvmcontract::tool_tier!();
@@ -1467,14 +1468,18 @@ fn an_effect_contract_is_not_used_where_the_call_is_outside_what_it_was_proved_o
         o.lemmas = Some(effect_contract(bean, more));
         run(&o)
     };
-    // Proved within three units, it is used there, and a longer name runs the setter as written.
+    // The bounded proof does not authorize the conditional write on arbitrary states.
+    // Input search can now find the longer name before the solver needs a JVM replay.
     let lengthy = app("lengthyAdminAfterRename", "Lengthy", "  arrays: 3\n");
     assert_eq!(lengthy.verdict, Verdict::Violation, "{}", lengthy.output);
-    assert_eq!(lengthy.replay.as_ref().map(|r| (r.by.as_str(), r.reproduced)), Some(("jvm", true)), "{}", lengthy.output);
+    assert!(lengthy.output.contains("Lengthy#setDisplayName was checked on constructed inputs only") &&
+        lengthy.output.contains("calls run as written"), "{}", lengthy.output);
+    assert!(lengthy.replay.as_ref().is_some_and(|r| r.reproduced), "{}", lengthy.output);
     // The base's setter, run on a subclass's object, calls the subclass's hook.
     let sneaky = app("sneakyAfterRename", "Base", "");
     assert_eq!(sneaky.verdict, Verdict::Violation, "{}", sneaky.output);
-    assert_eq!(sneaky.replay.as_ref().map(|r| (r.by.as_str(), r.reproduced)), Some(("jvm", true)), "{}", sneaky.output);
+    assert!(sneaky.output.contains("Base#setDisplayName was checked on constructed inputs only"), "{}", sneaky.output);
+    assert!(sneaky.replay.as_ref().is_some_and(|r| r.reproduced), "{}", sneaky.output);
     for (entry, bean, why) in [
         ("promotedAfterRename", "Promoting", "reads the field role of an object that was there before the call"),
         ("trustedAfterRename", "Trusting", "reads the static field claims.Frames$Switch.trusting"),

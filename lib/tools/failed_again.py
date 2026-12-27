@@ -1,4 +1,4 @@
-"""Follow Python failures between two named receipts. Only the receipt reader touches disk."""
+"""Compare the Python cases of two named receipts: the first one's failures, or all that ran. Only the receipt reader touches disk."""
 from collections import Counter, defaultdict
 from datetime import datetime
 import math
@@ -9,6 +9,8 @@ import run_evidence
 
 
 FAILED = ("failed", "error")
+# With one of these a run's record as a whole can lack anything, so nothing is known to be absent from it.
+UNFINISHED = {"unfinished run", "missing attempt list", "unidentifiable attempt", "unidentifiable suite", "invalid suite summary"}
 
 
 def _name(value):
@@ -47,7 +49,8 @@ def _attempt(row):
         problem = "conflicting"
     else:
         problem = None
-    return dict(cases=names, profile=_profile(row), problem=problem)
+    waiting = {n for n in row.get("unexecuted") or () if _name(n)} if isinstance(row.get("unexecuted"), list) else set()
+    return dict(cases=names, profile=_profile(row), problem=problem, waiting=waiting)
 
 
 def _summaries(doc, targets, wanted, attempts, failures, unsupported, issues):
@@ -217,27 +220,102 @@ def _order(before, after):
         return "uncertain"
 
 
-def compare(original, later):
-    for run in (original, later):
+def _distinct(*runs):
+    for run in runs:
         guard_evidence._check_run(run)
-    if original == later:
+    if len(set(runs)) < len(runs):
         raise ValueError("give two distinct run IDs")
+
+
+def _trees(before, after):
+    if not (before.get("verified") and after.get("verified")):
+        return "unverified"
+    return "same" if len({r[k] for r in (before, after) for k in ("tree", "endTree")}) == 1 else "different"
+
+
+def _profiles(parts):
+    tiers = [part["profile"] for part in parts]
+    if any(part["status"] == "target left out" for part in parts) or not all("TEST_COST" in p for p in tiers):
+        return "unverified"
+    return "same" if all(p == tiers[0] for p in tiers) else "different"
+
+
+def compare(original, later):
+    _distinct(original, later)
     before, a, failures = _read(original)
     after, b, _ = _read(later, {target for target, name in failures})
-    trees = "unverified"
-    if before.get("verified") and after.get("verified"):
-        trees = "same" if len({r[k] for r in (before, after) for k in ("tree", "endTree")}) == 1 else "different"
     rows = []
     for target, name in sorted(failures):
         old, new = _case(a, target, name), _case(b, target, name)
-        tiers = [r["profile"] for r in old + new if r["status"] != "target left out"]
-        profiles = "unverified" if not all("TEST_COST" in p for p in tiers) or new[0]["status"] == "target left out" else (
-            "same" if all(p == tiers[0] for p in tiers) else "different")
         outcome = new[0]["status"]
         if len(new) > 1:
             if len(new) == 2 and outcome in FAILED and new[1]["status"] != "case absent":
                 outcome = "retry-only" if new[1]["status"] == "passed" else new[1]["status"]
             else:
                 outcome = "conflicting"
-        rows.append(dict(target=target, name=name, original=old, later=new, outcome=outcome, profiles=profiles))
-    return dict(original=before, later=after, chronology=_order(before, after), trees=trees, failures=rows)
+        rows.append(dict(target=target, name=name, original=old, later=new, outcome=outcome, profiles=_profiles(old + new)))
+    return dict(original=before, later=after, chronology=_order(before, after), trees=_trees(before, after), failures=rows)
+
+
+def _whole(meta, target):
+    """Whether a run's record can show that a case of this file is absent. A lost retry can't hide one: it only repeats failures."""
+    return not any(issue in UNFINISHED or issue.startswith(target + " · ") and " · attempt 2 " not in issue for issue in meta["issues"])
+
+
+def _side(meta, attempts, target, name):
+    """What one run did with a case: the result of its first attempt, those of a retry, and what that comes to."""
+    parts = _case(attempts, target, name)
+    # A case that ended before its attempt was cut off has its result all the same.
+    heard = [p["observed"][0] if p["status"] == "incomplete" and len(p.get("observed", ())) == 1 else p["status"] for p in parts]
+    if any(h in (*FAILED, "passed") for h in heard):
+        state = "ran"
+    else:
+        absent = heard[0] in ("case absent", "target left out") and _whole(meta, target)
+        state = "absent" if absent else "skipped" if heard[0] == "skipped" else "open"
+    return dict(state=state, first=heard[0], retry=heard[1:], attempts=parts)
+
+
+def _failed(side, reported):
+    """Whether a run's record shows that a case failed. None if it contradicts itself. REPORTED is whether a summary names it."""
+    if any(h in FAILED for h in (side["first"], *side["retry"])):
+        return True
+    return reported and (None if side["attempts"][0].get("observed") else True)
+
+
+def _news(before, now, by, first):
+    """Why a failure of the second run counts as new, "unclear" if the records can't tell, or None if there is none."""
+    if now is False or before is True:
+        return None
+    if now is None or before is None:
+        return "unclear"
+    return "newly exercised" if by == "second" else "passed before" if (first["first"], first["retry"]) == ("passed", []) else "unclear"
+
+
+def added(first, second):
+    """Which Python cases each of two runs exercised. Unlike compare() it reads every Python attempt of both, by the caller's choice.
+
+    A case that one run exercised is only its own if the other run's record of that file is whole. Otherwise it is open."""
+    _distinct(first, second)
+    runs = [_read(run) for run in (first, second)]
+    targets = {target for _, attempts, _ in runs for target, number in attempts if attempts[target, number]}
+    for meta, attempts, failures in runs:
+        if left := {target for target in targets if not attempts.get((target, 1))}:
+            # The run has no attempt at these files, so this reads its receipt again and nothing else.
+            again, rows, reported = _read(meta["id"], left)
+            attempts.update(rows)
+            failures.update(reported)
+            meta["issues"].extend(issue for issue in again["issues"] if issue not in meta["issues"])
+    names = {(target, name) for _, attempts, _ in runs for (target, _), rows in attempts.items()
+             for row in rows for name in (*row.get("cases", ()), *row.get("waiting", ()))}
+    cases = []
+    for target, name in sorted(names.union(*(failures for _, _, failures in runs))):
+        a, b = (_side(meta, attempts, target, name) for meta, attempts, _ in runs)
+        states = {a["state"], b["state"]}
+        by = ("both" if states == {"ran"} else "open" if "open" in states else "neither" if "ran" not in states
+              else "first" if a["state"] == "ran" else "second")
+        # A summary can name a failure whose attempt can't be read. It counts as one, while the case itself stays open.
+        before, now = (_failed(side, (target, name) in failures) for side, (_, _, failures) in zip((a, b), runs))
+        cases.append(dict(target=target, name=name, by=by, first=a, second=b, failure=_news(before, now, by, a),
+                          profiles=_profiles(a["attempts"] + b["attempts"])))
+    (before, *_), (after, *_) = runs
+    return dict(first=before, second=after, chronology=_order(before, after), trees=_trees(before, after), cases=cases)

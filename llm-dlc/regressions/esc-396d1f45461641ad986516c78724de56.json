@@ -1,0 +1,40 @@
+{
+  "id": "esc-396d1f45461641ad986516c78724de56",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign receipts",
+  "paths": [
+    "factory/services/campaign_receipts.py"
+  ],
+  "head": "d0f12eb7b6643249302094cf17621553cfbed19f",
+  "submitted": "d0f12eb7b6643249302094cf17621553cfbed19f",
+  "firstFailure": "280d198f5fdd6ab8ca74ff866152ba41a6603b08",
+  "originalRun": "mat-q146",
+  "detectingRun": "mat-q146, ma-r",
+  "symptom": "A changed input or manager before dispatch left an unsent assignment reserved. The connected path could neither start nor reconcile it.",
+  "evidence": "llm-dlc/loops/campaign-receipts-results.md#assignment-without-a-start",
+  "expected": "Allow an authorized manager to account for an attempt with positive evidence of assignment and no start or active round.",
+  "invariant": "An assignment without a dispatch record must have a safe way back to selection.",
+  "cause": "The adapter required a batch to withdraw any attempt even before the first dispatch.",
+  "miss": "missing case",
+  "whyMissed": "Interruption controls started after the dispatch command existed.",
+  "lesson": "Check every boundary between assignment, authorization and dispatch.",
+  "strategy": "campaign-receipts",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_receipts.py::Progress.test_retract_only_the_unissued_attempt_on_one_cut",
+      "strategy": "unit",
+      "claim": "Require a fresh grant, the original queue assignment and never-used dispatch markers before observing a stop without a batch.",
+      "control": "Permit a stale input to stop. Refuse a missing assignment, reused start marker, existing round or competing start. Repeating the stop must not write twice.",
+      "reason": "None of the delivery receipt cases can exercise a missing first batch.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-receipts-results.md#assignment-without-a-start"
+      }
+    }
+  ],
+  "owner": "Factory campaigns",
+  "next": "Keep the start marker and assignment in the same observed transaction.",
+  "fix": "12feafb68d76942978a34565f5d31232b9ebc521"
+}

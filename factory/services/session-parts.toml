@@ -1,0 +1,22 @@
+# Disposable continuation only. Pieces have no binding or permission on their own.
+schema = "itl-events/v1"
+
+[CutBindingPart]
+version = 1
+role = "input"
+says = "One ordered part of a proposed preparation"
+[CutBindingPart.facts]
+repo = "name"
+preparation = "name"
+attempt = "name"
+group = "digest"
+index = "number"
+[CutBindingPart.facts.pins.list]
+facts = { cut = "event", activity = "name", basis = ["unknown", "declared", "confirmed", "ambiguous"], authors = { list = "name" } }
+optional = { childOf = "event" }
+
+[CutBindingManifest]
+version = 1
+role = "decision"
+says = "One preparation commits to its ordered parts and the exact full list of primary pins"
+facts = { repo = "name", revision = "git", change = "name", attempt = "name", count = "number", group = "digest", parts = { list = "event" } }

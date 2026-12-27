@@ -97,6 +97,8 @@ def checks(files: list[str], since: str | None) -> dict[str, tuple]:
 
 def said_check(name: str, run: Said) -> list[str]:
     word = "STOP" if run.code else "ok  "
+    if name == "tests" and (stop := tests.quick_stop(run)):
+        return [f"{word}  {stop[0]}", *stop[1:]]
     if name == "tests" and "guards of earlier defects: not compared," in run.text:
         # Keep the runner's exception out of the summary, even if it contains words such as "differ".
         text = "\n".join(s for s in run.text.splitlines() if not s.startswith("guards of earlier defects: not compared,"))
@@ -111,6 +113,7 @@ def said_check(name: str, run: Said) -> list[str]:
 def check(*, from_: "REV" = None):
     """Check the quick tests, links, retired names and register, and show related defects.
 
+    Lost timings or an uncertain edit that could expand the quick selection stop the tests before launch.
     Guard comparison results appear beside the test verdict. A missing comparison leaves
     execution unknown. These results are advisory and do not change the exit code."""
     # A clean merge can have no resolutions and still bring in tests from both parents.

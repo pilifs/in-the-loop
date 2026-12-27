@@ -393,6 +393,10 @@ impl<'a> Regression<'a> {
         if o.engine != crate::Engine::Native {
             return Err(uncacheable("JBMC may decide it (--engine jbmc or auto), and JBMC's own identity is not yet part of the key; the cache is used with --engine native"));
         }
+        if self.layout.calls_accessors() || crate::shared::result_dispatches(self.before_cp, &self.before_target)
+            || crate::shared::result_dispatches(self.after_cp, &self.target) {
+            return Err(uncacheable("the comparison can dispatch application code outside the cached method closures"));
+        }
         // Each version's roots: the method compared, then every method the harness calls to make its inputs and
         // the receiver's state (`Layout::construction_roots`): each object's constructors, those of the objects it
         // is made from included, and a plan's setup calls (O3), so that an edit of any of them alone is another claim.

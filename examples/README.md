@@ -2,7 +2,15 @@
 
 Use `python3 examples/tools/find.py --tag spring-boot --limit 3 --json` to find related examples.
 A result page records what was checked and, where available, a witness or the reason a question stayed open.
-For a constructed example awaiting its first run, the index links the definition and says **not run**.
+
+When `verdictLabel` begins with **not run**, the entry has no verdict. For a constructed example with neither
+a `target` nor a `result.json`, the index uses this label and links to `example.json` if there is no report.
+Real-world examples use the author's label, which can also say **not run**.
+
+In the [index](index.json) on 27 December 2026, every **not run** entry was real-world. The words “no run”
+also appear in vacuous verifications where no execution reaches the changed rows. Check the full label
+and the report. The `verdict` field is blank for both [338](338-commons-io-bom-reset/README.md), a bounded
+proof, and [586](586-junit-dynamic-suite-leaves/README.md), a JVM observation.
 
 - **Constructed** examples (`origin: constructed`) are code changes written for this repository's five subject
   systems, each chosen to show what one verification approach catches that review and tests miss, or lets through.
@@ -45,10 +53,31 @@ Each example carries tags in three facets, from the vocabulary in [`tags.json`](
 - **technique**: how it is verified beyond the approach (`tla-liveness`, `tla-coverage`, `confined-change`,
   `jml-quantifiers`, `jdk-models`, ...).
 
-Besides those: the approach (B8 to D1, below), the subject system, the verdict, whether the existing tests caught
-it, the categories (functional, security, ...), the severity and the kind of change. [`index.json`](index.json) has
-all of it for every example, with its notes; the sections [All examples](#all-examples) and
-[Examples by tag](#examples-by-tag) below are the same, for reading.
+Browse [all examples](#all-examples) or [examples by tag](#examples-by-tag). The [index](index.json) also
+lists each example’s approach, subject system, categories, severity, change kind and notes.
+
+`--verdict` checks the optional `verdict` for the whole example. `--claim-status` matches if **any task**
+in `target.claims` has the requested status. Neither filter searches `verdictLabel`, the text displayed
+in search results.
+
+| Arguments to `python3 examples/tools/find.py` | Result |
+|---|---|
+| `--id 017 --verdict verified` | Matches 017. The index lists its [recorded result](017-hybrid-logical-clock-refactor-proved-monotonic/result.json) as `verified`. |
+| `--id 338 --verdict verified` | No match. The example verdict is `null`. |
+| `--id 338 --claim-status established` | Matches 338. The [`bytes-fix` receipt](338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/result.json) establishes the byte claim on the fix. |
+| `--id 338 --claim-status refuted` | Also matches 338. The [`bytes-parent` receipt](338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/result.json) refutes the same claim on the parent. |
+
+If a filter finds nothing, try the ID alone. Run `python3 examples/tools/find.py --id 338 --json` to see
+the task IDs and statuses in `target.claims`. Find the task in [`target.json`](338-commons-io-bom-reset/target.json)
+and check `conclusion.status` in its [receipt](#reopen-a-target-task).
+
+An empty search cannot tell you whether an example ran. Try `--id 586` on its own. It leads to
+[recorded JVM observations](586-junit-dynamic-suite-leaves/observations.json) despite a null verdict
+and no target tasks.
+
+The optional `existingTestsPassed` field reports whether the existing tests passed. `--missed` requires
+both a `violation` verdict and passing tests. A missing test result says nothing about whether the tests
+caught the issue.
 
 A few starting points:
 
@@ -97,10 +126,10 @@ and deployments. [Follow the evidence](#follow-the-evidence) for the example you
 
 | Approach | What is checked | How it is checked | Examples |
 |---|---|---|---|
-| [B8 Behavioural contracts](tools/contracts/README.md) | What callers see for given inputs or sequences of calls | [002](002-equality-refactor-changes-null-handling/README.md) checked purity from bytecode, ran all 36 inputs in its domain and found one difference. [586](586-junit-dynamic-suite-leaves/README.md) recorded three JVM histories on both versions, including an empty-container control. | [B8](#approach-b8) |
+| [B8 Behavioural contracts](tools/contracts/README.md) | What callers see for given inputs or sequences of calls | [002](002-equality-refactor-changes-null-handling/README.md) checked purity from bytecode, ran all 36 inputs in its domain and found one difference. [586](586-junit-dynamic-suite-leaves/README.md) recorded three JVM histories on both versions. In the control the factory returned an empty stream with no container. The challenge included an empty container. | [B8](#approach-b8) |
 | [B9 Regression verification](tools/contracts/README.md#regression-verification-methods-with-unbounded-inputs) | A method with unbounded inputs behaves as its previous version, outside the inputs the developer declared as changed | Both versions compiled into one program; JBMC or the tool's own checker proves the statement or finds a counterexample, replayed on both versions (by jvmcontract in its bytecode interpreter, by the Box Office Java verifier on the JVM) | [B9](#approach-b9) |
 | [B10 Capability contracts](tools/contracts/README.md#capability-contracts-what-a-module-can-do) | What a module's bytecode can reach: the clock, the network, randomness, reflection, class loading, threads | Closed-world inspection of every call site in the compiled classes | [B10](#approach-b10) |
-| [B11 Property proofs](../lib/README.md#how-a-property-proof-works) | A property the developer states about a method, on every input: a postcondition, a law, with JML quantifiers over arrays, a throws clause, `\old` | A generated harness assumes, calls and asserts; JBMC proves it or finds an input, which the tool shrinks and replays | [B11](#approach-b11) |
+| [B11 Property proofs](../lib/README.md#how-a-property-proof-works) | Does a method satisfy the stated property for every input in the declared domain, within the given bounds? | Check the [recorded attempt](../lib/README.md#proof-output) for the engine (native checker or JBMC), assumptions and outcome. A check can establish the claim, confirm a counterexample or stop without a verdict. | [B11](#approach-b11) |
 | [B12 Boundary contracts](../lib/README.md#how-a-boundary-contract-is-checked) | Where Spring enters a module (routes, listeners, schedules, bean definitions, configuration keys), the advice on each bean (transactions, security, validation, caching, retries), and the places where an annotation does not do what it says: self-invocation, advice the proxy cannot intercept, a checked exception that commits, a lost `@Async` result, constraints never enforced, a GET with side effects; and under each entry point what it reaches (reads, writes, sends, calls, publishes) | The `RUNTIME` annotations read from the class files, with a closed-world walk over the module's own calls | [B12](#approach-b12) |
 | [D1 Protocol model checking](apps/boxoffice/spec/README.md) | A protocol's safety invariants over every interleaving within bounds, deadlock, liveness under fairness, refinement, action properties, inductive invariants, and what each verdict rests on | TLC explores a TLA+ model whose state machines are generated from the kernels' B8 contracts, under each configuration the model lists | [D1](#approach-d1) |
 

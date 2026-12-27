@@ -12,55 +12,61 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T00:55:58.548Z",
-  "duration_seconds": 3517,
+  "ended": "2026-12-27T14:39:40.717Z",
+  "duration_seconds": 52939,
   "stats": {
-    "turns": 2,
-    "api_calls": 71,
-    "tool_calls": 132,
-    "tool_errors": 2,
+    "turns": 8,
+    "api_calls": 343,
+    "tool_calls": 614,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 191217,
+    "peak_context_tokens": 514034,
     "usage": {
-      "input_tokens": 182572,
-      "output_tokens": 31427,
-      "cache_read_input_tokens": 8262269,
+      "input_tokens": 704536,
+      "output_tokens": 145801,
+      "cache_read_input_tokens": 105904886,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 70,
-    "Bash": 56,
-    "apply_patch": 6
+    "exec": 335,
+    "Bash": 254,
+    "apply_patch": 24,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "factory/README.md",
+    "factory/campaign_pilot.py",
     "factory/commands/memory_limit.py",
     "factory/services/python_limit.py",
-    "factory/test_python_limit.py"
+    "factory/test_campaign_pilot.py",
+    "factory/test_python_limit.py",
+    "llm-dlc/specification.md",
+    "llm-dlc/tools/artifacts.py",
+    "llm-dlc/tools/test_archive_cache.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:21.685Z",
-      "ended": "2026-12-27T00:55:58.548Z",
-      "turns": 2,
-      "api_calls": 71,
+      "ended": "2026-12-27T14:39:40.717Z",
+      "turns": 8,
+      "api_calls": 343,
       "usage": {
-        "input_tokens": 182572,
-        "output_tokens": 31427,
-        "cache_read_input_tokens": 8262269,
+        "input_tokens": 704536,
+        "output_tokens": 145801,
+        "cache_read_input_tokens": 105904886,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 191217
+      "peak_context_tokens": 514034
     }
   ],
   "log": {
-    "sha256": "b3cfc5978b9fa9d66bef97c450c682178fb11d2c4076cf174e1f0cfa66acb3dd",
-    "bytes": 1418775,
-    "lines": 579,
+    "sha256": "eb19a2a31fae13cfd53cae6dbefdc39b3a32219c826c10f2e0ad87448deb2ca0",
+    "bytes": 4290853,
+    "lines": 2818,
     "gzip_bytes": null,
-    "cutId": "104d448747648bb8ca69ed4df2846427ac678dc20536bc7ab41beebe60860a87",
+    "cutId": "3469c2278d66bf65d14ff92ae597ca741d8e4ec074e1bfc93585a72a9652467f",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -73,6 +79,22 @@
       "summary": "Show incomplete client scope checks in the memory limit report",
       "body": "Keep the last recorded start separate from the current count. Check each client scope once and report a lower bound for a partial count, or null when the count is unknown. Qualify withoutNow with scopeCheck and flag unreadable scopes and entries before the short answer clips rows.\n\nSynthetic comparisons reproduced the old ambiguity and verified both text renderings and JSON, including shared and independent scopes and an omitted sixth row. The quick run matched 215 replays and the regression guard. Four unrelated fixtures needed their own isolation and a shorter scratch path. All four passed on the same tree. No enforcement change or live measurement.",
       "log_sha256": "b3cfc5978b9fa9d66bef97c450c682178fb11d2c4076cf174e1f0cfa66acb3dd"
+    },
+    {
+      "change_id": "pnovtxunzytrvsvrzwswrzvzkzxumuwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep alternate archive listings and read checks in their own cache",
+      "body": "Use reader-cache under a named alternate archive when no cache was selected. Keep the ordinary archive and explicit isolated choices working. Check the same location for trace closures and refuse ambiguous or unusable locations.\n\nA prior reader may have learned refusals only in the former cache. Keep local reads and journal-only entries unavailable until the selected archive supplies evidence. Remember item and store checks separately from listings. Document the transition without copying or consulting old data.\n\nIn an isolated fixture alternate listings went from sixteen ordinary-cache operations to zero for a seeded cache. A missing ordinary cache stayed absent. Restart, fallback, closure and withdrawal checks passed. The focused quick selection passed 22 tests. The broad dry run included children that clear the required fake store setting, so it stayed a preview.",
+      "log_sha256": "fc6b27a26163c8770d676d7ae85367c414c71125ba760753ec8a748d455b36b0"
+    },
+    {
+      "change_id": "lpuzmounxmmyxrtvumzlywnkwylqnuls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare an offline decision package for a two-pair campaign pilot",
+      "body": "Pin the source inventory, owner checks and compatibility requirements. Show why the retained rehearsal sequence leaves this pilot blocked and list the decisions the operator still needs. An invented packet can demonstrate consistency only. The checker issues no permission or dispatch.\n\nReuse the campaign contracts to bind the edition, assignments, grant, named outcomes, private head and writer receipt. Exercise six requested negative controls and the stop, uncertain response and accepted return with stand-ins. Six focused quick tests, cost lint and guide links passed. The broader dry run selected eleven slower tests and one without timing evidence and was left unstarted.",
+      "log_sha256": "eb19a2a31fae13cfd53cae6dbefdc39b3a32219c826c10f2e0ad87448deb2ca0"
     }
   ],
   "logs": {
@@ -82,6 +104,24 @@
       "lines": 579,
       "gzip_bytes": null,
       "cutId": "104d448747648bb8ca69ed4df2846427ac678dc20536bc7ab41beebe60860a87",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "fc6b27a26163c8770d676d7ae85367c414c71125ba760753ec8a748d455b36b0": {
+      "url": null,
+      "bytes": 2979385,
+      "lines": 1857,
+      "gzip_bytes": null,
+      "cutId": "4e09c98e27336a92b156ed36300ebf3d5828df3e26d88116d14ab76bd2347a5c",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "eb19a2a31fae13cfd53cae6dbefdc39b3a32219c826c10f2e0ad87448deb2ca0": {
+      "url": null,
+      "bytes": 4290853,
+      "lines": 2818,
+      "gzip_bytes": null,
+      "cutId": "3469c2278d66bf65d14ff92ae597ca741d8e4ec074e1bfc93585a72a9652467f",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }

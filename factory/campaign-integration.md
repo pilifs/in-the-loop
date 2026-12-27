@@ -131,10 +131,9 @@ a fresh start. The queue marker is never an assignment. Preserve all grant, limi
 revocation and delivery checks. A failed combination does not turn a positive review
 into a negative one. The dispatcher files are unchanged.
 
-The ordinary campaign close still needs a CAM-05 reader. In LAB's joint
-fixture, CAM-02 looks for its stand-in `CampaignEvidence` review and receipt
-after `advance` has recorded `CampaignIntegration` instead. The close is refused
-and a second ordinary task cannot start. The reader must match the original
+The dispatcher can select the [campaign receipt adapter](campaign-receipts.md)
+after the signed grant and integration start, before assigning any work.
+For an ordinary close in that workshop the reader must match the original
 delivery and both assigned members to the latest positive verdict, exact item,
 revision, checks and current private acceptance. For a given queue item, find
 the `CampaignIntegration` action `review` with `positive=true` and the exact
@@ -144,7 +143,7 @@ and inclusion on the current head. A second stand-in receipt
 cannot replace this evidence. Preserve all existing grant and close checks.
 Rehearse closure and a second start together before considering operational use.
 
-**CAM-06.** Exclude private rounds, child revisions, trial pins and unapproved descendants
+**CAM-06.** [Admission](campaign-admission.md) does this in the disposable writer and records the answers below. The requirement was: Exclude private rounds, child revisions, trial pins and unapproved descendants
 on every ordinary admission path. Read the exact freeze, current combined answer,
 membership, all included receipt digests and the full trial evidence. Recheck the
 expected canonical base, ownership, holds, coverage, custody and current verdicts at
@@ -156,7 +155,7 @@ exact combined submission and reconcile an uncertain receipt before another atte
 | Refused | The `writer` entry names the frozen return in `subject`, `result=refused` and the evidence digest. The trial must separately show the failure. |
 | Never sent | An explicit `never-sent` observation for the exact freeze. It cannot replace an unknown answer. |
 | Unknown | Keep the submission ID and freeze. Look up the same attempt. Only a definitive `refused` or `accepted` observation can follow. |
-| Accepted | Treat the writer answer as final. No reopening. CAM-06 must supply the real canonical receipt and before and after heads. |
+| Accepted | Treat the writer answer as final. No reopening. The evidence has the canonical receipt and the heads before and after. |
 | Replaced | Follow the `reopen` entry to the earlier freeze, writer observation and failed trial. Follow the new queue attempt, `advance` and next `freeze` for the exact replacement. The new independent verdict binds a new submission ID. Unaffected receipt digests stay identical. |
 
 **LAB and CAM-07.** Use the [scenario](campaign_rehearsal/README.md) and read the

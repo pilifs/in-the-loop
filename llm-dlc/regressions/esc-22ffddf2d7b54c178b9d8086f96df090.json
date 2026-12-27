@@ -1,0 +1,56 @@
+{
+  "id": "esc-22ffddf2d7b54c178b9d8086f96df090",
+  "paths": [
+    "factory/services/campaign_restore.py"
+  ],
+  "stage": "review",
+  "head": "6611bde4a35cfe28ca3ecbdebc0433293b49b1e8",
+  "symptom": "Capture sealed a campaign without one retained workspace in its seats blob. Restore then refused the copy.",
+  "evidence": "llm-dlc/loops/campaign-restore-results.md#refuse-an-incomplete-source",
+  "next": "Check workspace reservations and trial parents before sealing and again before restore.",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "strategy": "campaign-restore",
+  "component": "Private campaign cold restore",
+  "originalRun": "evi-q148",
+  "detectingRun": "evi-q148 review",
+  "firstFailure": "6611bde4a35cfe28ca3ecbdebc0433293b49b1e8",
+  "submitted": "6611bde4a35cfe28ca3ecbdebc0433293b49b1e8",
+  "expected": "Capture refuses a missing retained seat or missing trial parents before issuing a pin.",
+  "invariant": "A checked source must meet the same workspace and parent requirements as the cold destination.",
+  "cause": "Only the destination looked inside the reservation blob and read the Git parents.",
+  "miss": "missing scenario",
+  "whyMissed": "The original cases modified a sealed copy. The source always had complete reservations and parents.",
+  "lesson": "Remove one workspace from a disposable Git blob or withhold the trial parents before capture.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/campaign-restore-results.md#first-review",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_restore.py::Cold.test_capture_needs_all_retained_seats",
+      "strategy": "tool",
+      "claim": "A reservation with one retained workspace missing cannot be sealed.",
+      "control": "Restore the complete reservation ref and require a new capture to succeed.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-restore-results.md#check-both-boundaries-again"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_restore.py::Cold.test_capture_needs_trial_parents",
+      "strategy": "tool",
+      "claim": "Unobserved trial parents prevent capture.",
+      "control": "With the real Git parent list, two independent restores recover the same branch.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-restore-results.md#check-both-boundaries-again"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-restore-results.md#check-both-boundaries-again",
+    "failure": "Capture sealed a campaign without one retained workspace in its seats blob. Restore then refused the copy.",
+    "fixed": "Capture refuses a missing retained seat or missing trial parents before issuing a pin."
+  },
+  "fix": "6fff19a60ea068316e5322736e26e6925be74936"
+}

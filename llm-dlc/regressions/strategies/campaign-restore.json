@@ -1,0 +1,67 @@
+{
+  "id": "campaign-restore",
+  "behavior": "Which private campaign records survive a cold restore with no ability to deliver or retry work?",
+  "paths": [
+    "factory/rules/campaign_restore.py",
+    "factory/services/campaign_restore.py",
+    "factory/services/campaign_restore_read.py",
+    "factory/services/campaign_restore_lab.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Repeated questions about a lost reply can identify a recorded advance but cannot send it again.",
+      "tests": [
+        "replay:campaign-restore:made-up/lost-reply"
+      ],
+      "rule": "factory/rules/campaign_restore.py::reconcile",
+      "origin": "synthetic",
+      "expected": "Only the first trial names a durable receipt. The second remains uncertain. Neither authorizes a retry."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A fresh independent Git store retains the private merge, discarded child, trial objects and off-Git evidence after the source disappears.",
+      "tests": [
+        "factory/test_campaign_restore.py::Cold.test_no_access_to_old_checkout_or_fallback_to_line",
+        "factory/test_campaign_restore.py::Cold.test_exact_prefix_reports_and_custody_without_live_state",
+        "factory/test_campaign_restore.py::Cold.test_ordinary_objects_alone_cannot_replace_the_private_history",
+        "factory/test_campaign_restore.py::Cold.test_campaign_cannot_restore_the_writer"
+      ],
+      "reason": "A replay of object IDs assumes the pack is complete, the old object store is absent and the ordinary writer refuses this format.",
+      "alternative": "factory/test_campaign_restore.py::Cold.test_missing_unmerged_pin",
+      "shrink": "One base, two teams, one rejected child and two small trial merges in a disposable repository."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A journal hold during packing invalidates the capture and a newer independent pin excludes an older copy.",
+      "tests": [
+        "factory/test_campaign_restore.py::Cold.test_capture_refuses_a_hold_during_packing",
+        "factory/test_campaign_restore.py::Cold.test_an_older_complete_copy_cannot_hide_the_later_hold"
+      ],
+      "reason": "A replay assumes the second read saw the intervening Work transaction.",
+      "alternative": "factory/test_campaign_restore.py::Cold.test_tail_shortened_even_with_an_adjusted_count",
+      "shrink": "Append a single hold at the return from packing without a background process."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A second temporary directory works after the source workshop exits.",
+      "tests": [
+        "factory/test_campaign_restore.py::Cold.test_another_temporary_folder_after_source"
+      ],
+      "alternative": "factory/test_campaign_restore.py::Cold.test_no_access_to_old_checkout_or_fallback_to_line",
+      "reason": "Python caches its first default temporary folder separately from the environment. The source restored only the environment.",
+      "shrink": "Start with an empty directory cache and allocate another temporary folder after the first workshop closes."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Capture refuses a missing retained seat or missing trial parents before issuing a pin.",
+      "tests": [
+        "factory/test_campaign_restore.py::Cold.test_capture_needs_all_retained_seats",
+        "factory/test_campaign_restore.py::Cold.test_capture_needs_trial_parents"
+      ],
+      "alternative": "factory/test_campaign_restore.py::Cold.test_exact_prefix_reports_and_custody_without_live_state",
+      "reason": "Only the destination looked inside the reservation blob and read the Git parents.",
+      "shrink": "Remove one workspace from a disposable Git blob or withhold the trial parents before capture."
+    }
+  ]
+}

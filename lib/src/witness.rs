@@ -711,15 +711,6 @@ fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, clas
             }
         }
     }
-    let changed = |m: &Machine| -> Vec<(String, String)> {
-        objects
-            .iter()
-            .filter_map(|(name, v, fields, made)| {
-                let now = object_fields(m, *v, fields);
-                (now != *made).then(|| (name.clone(), now))
-            })
-            .collect()
-    };
     // Every array among the flat parameters: an array argument, or an array leaf of an object's construction (O1),
     // which the caller still holds.
     let arrays: Vec<(u16, Ref)> = layout
@@ -770,7 +761,7 @@ fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, clas
         },
     };
     let after = left(&m);
-    let objects_after = changed(&m);
+    let mut objects_after = Vec::new();
     // The references the identity relations are over, as the call left them.
     let result_value = match &outcome {
         Ok(Some(v)) => *v,
@@ -854,7 +845,19 @@ fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, clas
             };
             let text = match (&array, ret) {
                 (Some(data), Type::Array(element)) => self::array(data, element),
-                (_, Type::Object(_)) if result_fields_of.is_some() => object_fields(&m, v, result_fields_of.as_ref().expect("checked")),
+                (_, Type::Object(_)) if result_fields_of.is_some() => {
+                    let fields = result_fields_of.as_ref().expect("checked");
+                    // A property only displays the object. In equivalence the paired observer
+                    // actually runs its accessors, including those of objects inside the result.
+                    if layout.result_fields.1.is_some() && fields.calls_accessors() {
+                        match observed_fields(&mut m, v, fields) {
+                            Ok(text) => text,
+                            Err(f) => return failed_observation(&m, f),
+                        }
+                    } else {
+                        object_fields(&m, v, fields)
+                    }
+                }
                 _ => render::compared(&mut m, v, ret).unwrap_or_else(|f| render::fault(&m, &f)),
             };
             let returned = (ret.is_primitive() || array.is_some()).then_some(v);
@@ -866,6 +869,23 @@ fn replay_in_untimed(cp: &ClassPath, layout: &Layout, prefix: Option<&str>, clas
     };
     if let (Some(v), Some(fields)) = (result_value, result_fields_of) {
         replayed.result_paths = primitive_paths(&m, v, fields);
+    }
+    for (name, v, fields, made) in &objects {
+        let paired = layout.records().iter().any(|s| matches!(s,
+            Slot::Record { name: n, before: Some(_), record, .. } if n == name && record.given.is_none()));
+        if paired && fields.calls_accessors() {
+            // The constructor could leave different observations on two otherwise equal
+            // objects. Compare both final views, without invoking user code before the calls.
+            match observed_fields(&mut m, *v, fields) {
+                Ok(text) => objects_after.push((name.clone(), text)),
+                Err(f) => return failed_observation(&m, f),
+            }
+        } else {
+            let now = object_fields(&m, *v, fields);
+            if now != *made {
+                objects_after.push((name.clone(), now));
+            }
+        }
     }
     replayed.objects_after = objects_after;
     replayed.references = references;
@@ -1020,12 +1040,46 @@ fn construct(m: &mut Machine, record: &crate::harness::RecordType, prefix: Optio
     m.construct(&owner, &record.constructor_in(prefix), args)
 }
 
+fn failed_observation(m: &Machine, failure: Fault) -> Replayed {
+    Replayed { outcome: format!("<could not replay comparison: {}>", render::fault(m, &failure)), ..Default::default() }
+}
+
+/// The declared observation, independent of the implementing class and its storage. An
+/// exception here belongs to the observer, not to the target. Never substitute backing fields.
+fn observed_fields(m: &mut Machine, v: Value, fields: &harness::Fields) -> Result<String, Fault> {
+    use harness::FieldKind;
+    let Value::Ref(r) = v else { return Ok("null".into()) };
+    let mut shown = Vec::new();
+    for (name, kind) in &fields.fields {
+        let value = if let Some(method) = name.strip_suffix("()") {
+            let ret = match kind {
+                FieldKind::Value(t) => t.descriptor(),
+                FieldKind::String => "Ljava/lang/String;".to_string(),
+                _ => return Err(Fault::Unsupported(format!("unsupported accessor {name}"))),
+            };
+            m.call_virtual(v, &fields.class, method, &format!("(){ret}"), vec![])?
+                .ok_or_else(|| Fault::Unsupported(format!("no value from {name}")))?
+        } else {
+            let Object::Instance { fields, .. } = m.heap.get(r) else {
+                return Err(Fault::Unsupported(format!("cannot read {name}")));
+            };
+            fields.get(name).copied().unwrap_or(Value::Null)
+        };
+        let text = match kind {
+            FieldKind::Object(inner) => observed_fields(m, value, inner)?,
+            _ => field_text(m, value, kind),
+        };
+        shown.push(format!("{name}={text}"));
+    }
+    Ok(format!("{}{{{}}}", crate::classfile::simple_name_of(&fields.class), shown.join(", ")))
+}
+
 /// The fields of the object `v` as `fields` lays them out, followed into the objects they refer to:
 /// `Quote{amount=Money{cents=5}, quantity=3}`, by simple class name, so that both versions' objects read alike.
 pub fn object_fields(m: &Machine, v: Value, fields: &crate::harness::Fields) -> String {
     let Value::Ref(r) = v else { return "null".into() };
     let Object::Instance { fields: values, class, .. } = m.heap.get(r) else { return "<not an object>".into() };
-    // An object read through an interface's accessors (`crate::given`), which only running code calls: shown as
+    // For display alone, an object read through an interface's accessors (`crate::given`) is shown as
     // the object it is, its class and its own primitive and String fields, `ImmutableTag{key="method", value="GET"}`.
     if fields.fields.iter().any(|(name, _)| name.ends_with("()")) {
         let declared = m.cp.load(class).ok().flatten().map(|l| l.class.fields.iter().filter(|f| !f.is_static()).map(|f| (f.name.clone(), f.descriptor.clone())).collect::<Vec<_>>()).unwrap_or_default();
@@ -1047,32 +1101,36 @@ pub fn object_fields(m: &Machine, v: Value, fields: &crate::harness::Fields) -> 
         .iter()
         .map(|(name, kind)| {
             let value = values.get(name).copied().unwrap_or(Value::Null);
-            let text = match kind {
-                crate::harness::FieldKind::Value(t) => render::witness(value, t),
-                crate::harness::FieldKind::Array(t) => match (value, t) {
-                    (Value::Ref(a), Type::Array(element)) => match m.heap.get(a) {
-                        Object::Array { data, .. } => array(data, element),
-                        _ => "<not an array>".into(),
-                    },
-                    _ => "null".into(),
-                },
-                crate::harness::FieldKind::Object(inner) => object_fields(m, value, inner),
-                // By identity alone, as the frame compares it.
-                crate::harness::FieldKind::Reference(t) => match value {
-                    Value::Null => "null".into(),
-                    _ => format!("<a {}>", t.java_name()),
-                },
-                // By content, as the harness compares it.
-                crate::harness::FieldKind::String => match m.units_of(value) {
-                    Some(s) => string_literal(s.units()),
-                    None if value == Value::Null => "null".into(),
-                    None => "<not a String>".into(),
-                },
-            };
+            let text = field_text(m, value, kind);
             format!("{name}={text}")
         })
         .collect();
     format!("{}{{{}}}", crate::classfile::simple_name_of(&fields.class), shown.join(", "))
+}
+
+fn field_text(m: &Machine, value: Value, kind: &harness::FieldKind) -> String {
+    match kind {
+        crate::harness::FieldKind::Value(t) => render::witness(value, t),
+        crate::harness::FieldKind::Array(t) => match (value, t) {
+            (Value::Ref(a), Type::Array(element)) => match m.heap.get(a) {
+                Object::Array { data, .. } => array(data, element),
+                _ => "<not an array>".into(),
+            },
+            _ => "null".into(),
+        },
+        crate::harness::FieldKind::Object(inner) => object_fields(m, value, inner),
+        // By identity alone, as the frame compares it.
+        crate::harness::FieldKind::Reference(t) => match value {
+            Value::Null => "null".into(),
+            _ => format!("<a {}>", t.java_name()),
+        },
+        // By content, as the harness compares it.
+        crate::harness::FieldKind::String => match m.units_of(value) {
+            Some(s) => string_literal(s.units()),
+            None if value == Value::Null => "null".into(),
+            None => "<not a String>".into(),
+        },
+    }
 }
 
 /// Each primitive field path of the object `v` by `fields`, as it reads now, `amount.cents`; a path through null is

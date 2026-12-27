@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T12:49:31.417Z",
-  "duration_seconds": 363226,
+  "ended": "2026-12-27T14:56:19.594Z",
+  "duration_seconds": 370834,
   "stats": {
-    "turns": 95,
-    "api_calls": 1883,
-    "tool_calls": 2531,
+    "turns": 100,
+    "api_calls": 1991,
+    "tool_calls": 2651,
     "tool_errors": 28,
-    "compactions": 20,
+    "compactions": 21,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 4000,
-      "output_tokens": 3274351,
-      "cache_read_input_tokens": 610432095,
-      "cache_creation_input_tokens": 11687650
+      "input_tokens": 4236,
+      "output_tokens": 3547355,
+      "cache_read_input_tokens": 653312696,
+      "cache_creation_input_tokens": 13055722
     }
   },
   "tools": {
-    "Bash": 2455,
+    "Bash": 2573,
     "SendMessage": 17,
+    "Write": 16,
     "Agent": 14,
-    "Write": 14,
     "ToolSearch": 11,
     "ListAgents": 5,
     "TaskStop": 5,
@@ -53,7 +53,9 @@
     "~/.cache/in-the-loop/reports/plan-itl-step-6-2026-12-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/findings-cleanup.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/ink-11-limit-and-stop.md",
-    "~/code/in-the-loop-monitor-fixes/factory/services/python_limit_start.py"
+    "~/code/in-the-loop-monitor-fixes/factory/services/python_limit_start.py",
+    "~/code/in-the-loop-monitor-fixes/factory/services/session_archive_r2.py",
+    "~/code/in-the-loop-monitor-fixes/factory/session_r2_fixture.py"
   ],
   "context_windows": [
     {
@@ -339,24 +341,38 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T12:49:31.417Z",
-      "turns": 3,
-      "api_calls": 64,
+      "ended": "2026-12-27T14:16:44.558Z",
+      "turns": 8,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 99682,
-        "cache_read_input_tokens": 15347101,
-        "cache_creation_input_tokens": 486279
+        "input_tokens": 292,
+        "output_tokens": 225913,
+        "cache_read_input_tokens": 45331456,
+        "cache_creation_input_tokens": 1242723
       },
-      "peak_context_tokens": 344345
+      "peak_context_tokens": 563315
+    },
+    {
+      "index": 21,
+      "started": "2026-12-27T14:16:46.925Z",
+      "ended": "2026-12-27T14:56:19.594Z",
+      "turns": 0,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 146773,
+        "cache_read_input_tokens": 12896246,
+        "cache_creation_input_tokens": 611628
+      },
+      "peak_context_tokens": 397821
     }
   ],
   "log": {
-    "sha256": "0903b7ff9cf1fe569ee562b48b85732419040e4ffa6c0df4dfa8ae4509e75c28",
-    "bytes": 24405122,
-    "lines": 20117,
+    "sha256": "3a44e9ae4199f23a7c0f27bab7615315c9a6084616cbdf4c8a518d3639279f95",
+    "bytes": 25731315,
+    "lines": 21120,
     "gzip_bytes": null,
-    "cutId": "5a2c34d8cf55865308b624da285f420ce6de7e5642b2da2aeb9157b636c04782",
+    "cutId": "c328d4ed7996b4e931da2a4ac8244e29255c8db8332ee473bb022ed0db783cfc",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2304,6 +2320,46 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "0903b7ff9cf1fe569ee562b48b85732419040e4ffa6c0df4dfa8ae4509e75c28"
+    },
+    {
+      "change_id": "rnrtvnmznulkzvtvnrxxtnlnouztzkwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask a saved run about a test by its name",
+      "body": "A reviewer who can't run a test needs to know what the worker's run did with it. factory test guards only takes tests that a defect record links, and a file that passed doesn't say which of its methods ran.\n\nfactory test named takes Python tests, a run and a commit. It tells a first pass, a pass on retry, a failure, a skip and an absent case or file apart. Anything else is unknown, with what is missing. It uses the checks behind test guards, test compare and test failures, so a linked test has the same verdict in all of them. It opens the receipt of that run and the attempts at the named files, no log and no other run.\n\nin-r found that a test's full name came from today's packages. With an __init__.py more or less than in the commit, a test that had passed looked absent, in test guards as well. Both refuse the test now.\n\nThe new tests let the real runner write the receipts of made-up runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b"
+    },
+    {
+      "change_id": "zunszqlookrsxkltolskrupqqwuumozw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the packages",
+      "body": "The defect record now names 002e2156de07 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b"
+    },
+    {
+      "change_id": "qortluvqrysloksqwzloztwmymltzkln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which tests a second saved run exercised",
+      "body": "Two quick runs of one change can draw different tests at equal totals. A reviewer's run once drew a test that the worker's run had left out, and it failed. factory test failures can't show that, since it only follows failures of the first run.\n\nfactory test added compares all Python tests that two saved runs exercised. New failures come first, also those that passed on retry, and each says why it is new. If one side is missing, unfinished or contradicts itself, a test of the other run stays open and is never called its own, and its failure is only maybe new. Skips and tests that were only planned don't count as exercised. The exit code follows the gaps, not the failures.\n\nIt opens the two receipts and their attempts, nothing else. factory test failures has the same answers as before and still reads later attempts only for files with a first failure.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea"
+    },
+    {
+      "change_id": "pysnpyytotysuusstqymkkmwtlolwunk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the test of contradictory summaries in the strategy",
+      "body": "The strategy of the two comparisons lists what each test shows. The test in which a summary contradicts its own attempt was missing there. in-r noticed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd"
+    },
+    {
+      "change_id": "xlpnsktsvrvvpnwqpqlnxuswuotuysqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add a switched-off R2 transport for private session cuts",
+      "body": "The session archive could only be tried against a directory with a lock inside one process. That can't show whether a writer that was replaced is stopped by the store itself, or what a new process can know after a restart.\n\nThe adapter carries out the archive's reads and conditional writes as real S3 requests. It can't open a connection by itself, reads no credential file or environment variable, and nothing selects it. A caller has to supply the routing, two separate keys and the connection.\n\nR2 checks a condition only on the object it writes, so an owner holds one stream and not the whole store. Taking over rewrites the stream's pointer. Its version changes, and the store refuses what the earlier owner still sends. A create-only record of each move lets a new process notice a pointer that was removed or put back. Uncertain writes are looked up before anything is written again, and earlier parts are read again in full, because an opaque version proves no content.\n\nEverything was tried against a local stand-in with invented bytes, with clients and the stand-in in processes of their own where ownership is the question. No request went to R2. The guide says for each case whether it is prevented or only noticed, what R2 has to show first and what a private trial would need. A strict end of a lease needs a check in the store as it writes, or a trusted authority that holds the pointer that counts. That decision is the user's, and writes to R2 stay off until then.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3a44e9ae4199f23a7c0f27bab7615315c9a6084616cbdf4c8a518d3639279f95"
     }
   ],
   "logs": {
@@ -3924,6 +3980,42 @@
       "lines": 20117,
       "gzip_bytes": null,
       "cutId": "5a2c34d8cf55865308b624da285f420ce6de7e5642b2da2aeb9157b636c04782",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b": {
+      "url": null,
+      "bytes": 24702136,
+      "lines": 20333,
+      "gzip_bytes": null,
+      "cutId": "c7a6b0e90ab763549aef6c64d5c97f5cfb4e4e36ba575b8b07a33709caf930eb",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea": {
+      "url": null,
+      "bytes": 24945127,
+      "lines": 20545,
+      "gzip_bytes": null,
+      "cutId": "3300b2e3bbc9e41dbbff99728a53d5a298378936ef03af969983a44d39cf7276",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd": {
+      "url": null,
+      "bytes": 24974117,
+      "lines": 20579,
+      "gzip_bytes": null,
+      "cutId": "dad0ba8f657842323767ee1ad50e84bf910328e97e538c54df98a11ac0059ca2",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "3a44e9ae4199f23a7c0f27bab7615315c9a6084616cbdf4c8a518d3639279f95": {
+      "url": null,
+      "bytes": 25731315,
+      "lines": 21120,
+      "gzip_bytes": null,
+      "cutId": "c328d4ed7996b4e931da2a4ac8244e29255c8db8332ee473bb022ed0db783cfc",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

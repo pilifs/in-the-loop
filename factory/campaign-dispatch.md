@@ -35,6 +35,60 @@ acceptance. Ash's reviewer closes independently and only the worker gets
 the notice. After Orchard's revocation Atlas can still send a summary.
 See the [evidence and limits](../llm-dlc/loops/campaign-dispatch-results.md).
 
+## Preview a proposal without sending
+
+The [preview](services/campaign_preview.py) is for a supplied isolated campaign
+dispatcher and its readers. There is no installed command. The ordinary dispatch
+readiness report is unchanged. Before signing, pass the decoded approval proposal,
+the intended manager actor and the journal head at which the inputs were gathered.
+
+```python
+from factory.services.campaign_preview import preview
+
+print(preview(dispatch, manager, proposed, snapshot=head, parent=selected_reference,
+              checks=required_task_map, names=operator_aliases, private=True))
+```
+
+Use the full [selected reference](planning-selection.md#desk-and-verifier-contract).
+`checks` maps the required task IDs to their check digests. The queue supplies
+its own independent list. `names` maps private display names to observed actors.
+They label matching owners only. Without `private=True` the [summary](rules/campaign_preview.py)
+omits names, references, goals and assignment details.
+
+- Omit `grant` for unsigned terms. The preview compares the proposal to what
+  the dispatcher would prepare now. A fitting assignment still needs a decision.
+  An admitted campaign first needs activation and current protections.
+- For an existing permission pass its exact `grant` reference and unchanged
+  document. The dispatcher verifies it again. Pass any proposed private review
+  conditions as `after={task_id: {"local": review_id}}`. A draft can pass before
+  the private acceptance needed for delivery.
+- Read the task rows in queue priority order. They count the remaining shared
+  budget once. A selectable task still needs an actual assignment. Splitting a
+  task does not extend the grant. A discovery needs an earlier start, reads by
+  both members and a finding within that start's allowed area and phase.
+- Only the first eligible follow-up can use a finding. In the four-pair control
+  the first preview counted two uses and left no message for the table task.
+  The corrected preview counts the first follow-up and the table. If the first
+  follow-up is blocked, the second can use the finding instead.
+- For example, with two pairs and three starts left per pair, Ash can have a
+  ready index assignment while Birch's table waits for the index receipt. That
+  gives six theoretical starts and one dispatchable assignment in the fixture.
+  Without a verified connection to the selected page, zero are established for
+  that parent. See the [invented controls](test_campaign_preview.py).
+
+**Check the two commitments separately.** Intake checks the selected page's
+byte digest and the approved charter. The [commissioned queue](campaign-queue.md)
+checks a digest of the campaign, parent, edition and required task map. Both
+contracts currently use the membership field `frozen`. There is no general
+binding from a selected Markdown page to that map. An absent reader, different
+digest or stale selection leaves the relationship unverified. Do not replace
+one digest with the other. Before activation the two owners must supply a
+verified binding and the receipt reader must cover the actual execution path.
+
+This observation has no authority. Refresh after any change to the journal,
+roster, selection, work, receipts, grant or clock and before every send.
+It cannot reserve capacity, promise transport or predict later acceptance.
+
 ## Proposed operator approval
 
 This is the operator side of the fixture. A separate operator must
@@ -226,8 +280,12 @@ on the private branch. A different settlement does not qualify.
 Both partners must record closure before their next start. Finish
 all closes before the manager asks the queue to finish the campaign.
 
-The queue's observations of delivery, activity and branch inclusion
-are separate fixture inputs. Dispatch does not advance those states.
+After CAM-05 starts and the grant is signed, the workshop dispatcher may call
+`desk.receipts.connect(DISPATCHER, campaign)` before the first assignment.
+This selects [recorded receipts](campaign-receipts.md) for delivery and activity.
+CAM-05 records the
+private acceptance. Both members close independently. In the standalone
+dispatch fixture the queue observations remain separate inputs.
 
 `desk.evidence.supply(campaign, item, kind, actor, **fields)` in the
 [evidence fixture](services/dispatch_campaign_evidence.py) returns a

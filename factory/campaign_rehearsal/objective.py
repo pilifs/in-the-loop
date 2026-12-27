@@ -84,6 +84,7 @@ CAMPAIGN = {
         "check_signpost.py": 'from signpost import sign\n\nassert sign("red") == "red: steep"\n'},
 }
 NEEDS = {"signpost": "legend"}
+FIVE = {"kilometres": "Birch", "time": "Cedar", "title": "Fir", "welcome": "Juniper", "legend": "Oak"}  # who does what when five pairs share the card
 ORDINARY = {
     "opening-hours": {"hours.py": 'OPEN = "8 to 18"\n', "check_hours.py": 'from hours import OPEN\n\nassert OPEN.startswith("8")\n'},
     "pace-in-kilometres": {  # right on the ordinary line, where no card shows a time. It breaks the finished campaign.
@@ -124,12 +125,19 @@ class Repository:
                            for what, value in (("NAME", "Rehearsal"), ("EMAIL", "rehearsal@example.invalid"), ("DATE", "1700000000 +0000"))})
         self.git("init", "-q", "--initial-branch=line")
         self.contents = {}  # of each commit, once known. They never change
+        self.parents, self.merges = {}, {}  # of each commit, and what the automatic merge of two of them gave
         self.revisions, contents, wanted = {}, {"base": BASE}, [("base", BASE, None)]
         for name, files in {**CAMPAIGN, **ORDINARY}.items():
             parent = NEEDS.get(name, "base")
             contents[name] = {**contents[parent], **files}
             wanted.append((name, contents[name], parent))
         self.commit(*wanted)
+        self.first = dict(self.revisions)
+
+    def anew(self):
+        """Another story begins. The base and the contributions keep their names, and every commit stays what it is."""
+        self.revisions = dict(self.first)
+        return self
 
     def git(self, *args, given=None, allowed=(0,)):
         done = subprocess.run(["git", *QUICK, *args], cwd=self.folder, env=self.env, input=given, capture_output=True, timeout=20)
@@ -138,12 +146,13 @@ class Repository:
         return done.stdout if len(allowed) == 1 else (done.returncode, done.stdout)
 
     def commit(self, *wanted):
-        """Each of WANTED, (name, all its files, its parent), as a commit in one call. The name stands for it from then on."""
+        """Each of WANTED, (name, all its files, its parent and perhaps a second one), as a commit in one call. The name stands for it from then on."""
         marks, stream = {}, []
-        for mark, (name, files, parent) in enumerate(wanted, 1):
+        for mark, (name, files, parent, *second) in enumerate(wanted, 1):
             stream += [f"commit refs/rehearsal/{name}", f"mark :{mark}", "committer Rehearsal <rehearsal@example.invalid> 1700000000 +0000",
                        f"data {len(name.encode())}", name]
             stream += [f"from {marks.get(parent) or self.named(parent)}"] if parent else []
+            stream += [f"merge {self.named(one)}" for one in second]
             stream += ["deleteall"]
             for path, text in sorted(files.items()):
                 stream += [f"M 100644 inline {path}", f"data {len(text.encode())}", text]
@@ -152,7 +161,8 @@ class Repository:
             self.git("fast-import", "--quiet", "--force", f"--export-marks={kept.name}", given="\n".join([*stream, "done", ""]).encode())
             ids = dict(line.split() for line in Path(kept.name).read_text().splitlines())
         self.revisions.update({name: ids[mark] for name, mark in marks.items()})
-        self.contents.update({ids[marks[name]]: dict(files) for name, files, _ in wanted})
+        self.parents.update({ids[marks[name]]: [self.named(one) for one in parents if one] for name, _, *parents in wanted})
+        self.contents.update({ids[marks[name]]: dict(files) for name, files, *_ in wanted})
         return self.revisions[wanted[-1][0]]
 
     def named(self, name):
@@ -177,18 +187,34 @@ class Repository:
         self.change(f"{name}-on-{parent}", files, parent)
         return f"{name}-on-{parent}"
 
-    def merge(self, head, revision, message="merge"):
+    def merge(self, head, revision):
         """The merge of both as a commit, or None at a textual conflict. No branch moves."""
-        parents = [self.named(head), self.named(revision)]
-        code, out = self.git("merge-tree", "--write-tree", *parents, allowed=(0, 1))
-        if code:
-            return None
-        return self.git("commit-tree", out.split()[0].decode(), "-p", parents[0], "-p", parents[1], "-m", message).decode().strip()
+        parents = self.named(head), self.named(revision)
+        if parents not in self.merges:
+            code, out = self.git("merge-tree", "--write-tree", *parents, allowed=(0, 1))
+            made = self.merges[parents] = None if code else self.git("commit-tree", out.split()[0].decode(), "-p", parents[0], "-p", parents[1], "-m", "merge").decode().strip()
+            self.parents.update({made: [*parents]} if made else {})
+        return self.merges[parents]
+
+    def edits(self, revision):
+        """The files in which this commit is something else than the automatic merge of its parents, or than its only parent."""
+        parents = self.parents[self.named(revision)]
+        given, here = self.files(self.merge(*parents) or parents[0] if len(parents) == 2 else parents[0]), self.files(revision)
+        return sorted(path for path in {*given, *here} if given.get(path) != here.get(path))
 
     def brings(self, before, after):
         """The names, or IDs, of everything that AFTER has and BEFORE hasn't."""
         names = {revision: name for name, revision in self.revisions.items()}
-        return {names.get(one, one) for one in self.git("rev-list", self.named(after), "--not", self.named(before)).decode().split()}
+        return {names.get(one, one) for one in self.ancestry(self.named(after)) - self.ancestry(self.named(before))}
+
+    def ancestry(self, commit):
+        """The commit and everything that it was made from. They were all made here, so nobody has to ask Git."""
+        found, left = set(), [commit]
+        while left:
+            if (one := left.pop()) not in found:
+                found.add(one)
+                left += self.parents[one]
+        return found
 
     def check(self, revision, *names):
         """{check: passed, failed or unavailable} for this revision, all its checks unless NAMES are given. A check that isn't there has not passed."""

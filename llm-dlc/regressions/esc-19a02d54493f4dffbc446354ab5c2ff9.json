@@ -1,0 +1,45 @@
+{
+  "id": "esc-19a02d54493f4dffbc446354ab5c2ff9",
+  "strategy": "campaign-admission",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "head": "53526d1eb681dba5f8fb28fc475a5eced844293c",
+  "submitted": "53526d1eb681dba5f8fb28fc475a5eced844293c",
+  "firstFailure": "53526d1eb681dba5f8fb28fc475a5eced844293c",
+  "originalRun": "round zip-q112",
+  "detectingRun": "round zip-q112",
+  "component": "canonical writer, campaigns",
+  "paths": [
+    "factory/landing/campaign_line.py"
+  ],
+  "evidence": "llm-dlc/loops/campaign-admission-results.md#a-prepared-commit-that-could-still-land",
+  "symptom": "A commit that the writer had prepared in a reserved workspace could land as ordinary work once the workspace stood somewhere else.",
+  "expected": "The commit stays the campaign's, whatever its workspace does next and also after the release.",
+  "invariant": "What was committed in a workspace while a campaign had reserved it lands only with the campaign.",
+  "cause": "Private work was looked for where the workspaces stand now and in what the campaign had pinned, not in the writer's own record of prepared commits.",
+  "miss": "missing scenario",
+  "whyMissed": "The commits in the tests were made with plain jj, which leaves no such record. A limit that I had only written down covered it.",
+  "lesson": "Before writing down a limit, look whether a record that already exists closes it.",
+  "owner": "ZIP",
+  "next": "Nothing is open. The quick test covers the interval and the decision, the scenario a real prepared commit.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_admission.py::Line.test_what_was_prepared_in_a_reserved_workspace_stays_private_wherever_it_stands_now",
+      "strategy": "unit",
+      "claim": "A commit prepared between the reservation and the release is private, although neither a pin nor a workspace leads to it.",
+      "control": "Commits from before the reservation, from after the release and from another workspace stay ordinary.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-admission-results.md#a-prepared-commit-that-could-still-land"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The same check that had held the commit back let it pass after the workspace had moved.",
+    "fixed": "It is refused before the release, after it and by a new process.",
+    "evidence": "llm-dlc/loops/campaign-admission-results.md#a-prepared-commit-that-could-still-land"
+  },
+  "fix": "4b274aad639135b4eaafcfdf998f7338e69d6775"
+}

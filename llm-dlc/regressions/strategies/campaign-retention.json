@@ -1,0 +1,50 @@
+{
+  "id": "campaign-retention",
+  "behavior": "When may ordinary cleanup copy, forget or remove a campaign workspace?",
+  "blocker": "A saved audit cannot establish which journal cleanup opened or whether a second caller could acquire the lock during a file operation. Exercise those boundaries in a disposable repository with recorded destructive effects.",
+  "paths": [
+    "factory/base/pairing.py",
+    "factory/landing/prune_workspaces.py",
+    "factory/services/campaign_retention.py",
+    "factory/services/campaign_workspaces.py"
+  ],
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The ordinary reader sees the disposable journal and refuses an orphaned workspace reservation.",
+      "tests": [
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignReader.test_the_ordinary_reader_and_the_fixture_read_the_same_journal"
+      ],
+      "reason": "Two stand-ins could agree even when the ordinary ITL client opens another journal.",
+      "alternative": "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_missing_stale_and_inconsistent_ownership_never_means_free",
+      "shrink": "Use one disposable Git and jj repository, a real journal, one invented marker and preview alone."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Either identity keeps an editor through idle periods, interrupted moves, pause and abandonment. Branch retirement and team release have separate effects. Lost evidence blocks cleanup.",
+      "tests": [
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_idle_editors_and_integration_have_different_release_points",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_a_move_and_its_close_do_not_free_the_pair",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_name_or_canonical_folder_alone_prevents_archive_and_removal",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_the_recovery_target_itself_can_be_a_reserved_directory",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_missing_stale_and_inconsistent_ownership_never_means_free"
+      ],
+      "reason": "A direct ownership query bypasses discovery, canonical path resolution and recovery writes.",
+      "alternative": "factory/test_campaign_workspaces.py::Leaving.test_idle_workspaces_are_kept_until_release_and_abandoned_work_stays_recoverable",
+      "shrink": "Drive the command on temporary folders and a symlink. Supply invented journal answers, run the campaign decisions and record jj effects."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Reservation and cleanup exclude each other through the effect. A lost source after preservation or forgetting blocks the next effect.",
+      "tests": [
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_admission_wins_during_confirmation_or_blocks_a_competing_cleanup",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_cleanup_wins_through_copy_preservation_forget_and_removal",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_a_branch_cannot_take_a_forgotten_name_at_removal",
+        "llm-dlc/tools/test_prune_workspaces.py::CampaignRetention.test_source_loss_during_preservation_or_forget_stops_the_next_effect"
+      ],
+      "reason": "Decisions alone assume the lock is still held at copy, preservation, forget and removal.",
+      "alternative": "llm-dlc/tools/test_prune_workspaces.py::OwnersInTheAudit.test_an_owner_that_turns_up_after_the_audit_keeps_its_workspace",
+      "shrink": "Attempt the competing call synchronously at each recorded effect, using independent opens of the same lock file."
+    }
+  ]
+}
