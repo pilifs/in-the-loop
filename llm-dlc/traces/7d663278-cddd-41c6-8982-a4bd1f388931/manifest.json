@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T09:24:25.537Z",
-  "duration_seconds": 473636,
+  "ended": "2026-12-27T09:30:02.156Z",
+  "duration_seconds": 473973,
   "stats": {
-    "turns": 162,
-    "api_calls": 2819,
-    "tool_calls": 4319,
+    "turns": 163,
+    "api_calls": 2822,
+    "tool_calls": 4322,
     "tool_errors": 64,
     "compactions": 43,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5968,
-      "output_tokens": 4935304,
-      "cache_read_input_tokens": 819658854,
-      "cache_creation_input_tokens": 20474886
+      "input_tokens": 5976,
+      "output_tokens": 4938033,
+      "cache_read_input_tokens": 820438454,
+      "cache_creation_input_tokens": 20479721
     }
   },
   "tools": {
-    "Bash": 4206,
+    "Bash": 4209,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -672,24 +672,24 @@
     {
       "index": 43,
       "started": "2026-12-27T09:09:11.684Z",
-      "ended": "2026-12-27T09:24:25.537Z",
-      "turns": 2,
-      "api_calls": 33,
+      "ended": "2026-12-27T09:30:02.156Z",
+      "turns": 3,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 56916,
-        "cache_read_input_tokens": 6705995,
-        "cache_creation_input_tokens": 236231
+        "input_tokens": 78,
+        "output_tokens": 59645,
+        "cache_read_input_tokens": 7485595,
+        "cache_creation_input_tokens": 241066
       },
-      "peak_context_tokens": 257784
+      "peak_context_tokens": 262619
     }
   ],
   "log": {
-    "sha256": "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6",
-    "bytes": 43749482,
-    "lines": 33524,
+    "sha256": "248d7f9553ecd2a3be9bc107dfd451260f9d70902e1bffd3142c4bc80a3a7bb8",
+    "bytes": 43766354,
+    "lines": 33550,
     "gzip_bytes": null,
-    "cutId": "a25d8d7857ce1d1263fec7a8c68c12def8f379134c41ec26e36589151f66d3e3",
+    "cutId": "a1389b6c132cae1e6caac4b47db05625f8ef89a670ec791e45501799a3936cd1",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2344,6 +2344,14 @@
       "summary": "Refuse private campaign refs that point to another branch",
       "body": "git update-ref follows a symbolic ref. A private head that only pointed to another branch would have moved that branch with it, and it looked pinned although the other one could move. Such a ref is refused now, and a move never goes through one. zi-r found this in review.\n\nThe scenarios on a real jj repository are registered as tool tests. Each first checks that it works in the disposable repository.\n\nVerified with the quick tests of the whole round and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6"
+    },
+    {
+      "change_id": "nkmpvvrsxsypkxpnyxsumsuzvokptruq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a private campaign ref by its exact name",
+      "body": "git for-each-ref also lists what lies below a name. A ref below the head could have been taken for the head itself. The name is compared now, and anything else is refused. zi-r found this in review.\n\nVerified with the quick tests of the whole round and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "248d7f9553ecd2a3be9bc107dfd451260f9d70902e1bffd3142c4bc80a3a7bb8"
     }
   ],
   "logs": {
@@ -3685,6 +3693,15 @@
       "lines": 33524,
       "gzip_bytes": null,
       "cutId": "a25d8d7857ce1d1263fec7a8c68c12def8f379134c41ec26e36589151f66d3e3",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "248d7f9553ecd2a3be9bc107dfd451260f9d70902e1bffd3142c4bc80a3a7bb8": {
+      "url": null,
+      "bytes": 43766354,
+      "lines": 33550,
+      "gzip_bytes": null,
+      "cutId": "a1389b6c132cae1e6caac4b47db05625f8ef89a670ec791e45501799a3936cd1",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

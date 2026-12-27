@@ -141,8 +141,9 @@ class Lines(unittest.TestCase):
     def test_a_private_ref_names_its_commit_itself(self):
         branches = spaces.Branches.__new__(spaces.Branches)
         branches.root = Path("/nowhere")
-        for said, code, answer in ((f"commit {A} \n", 0, A), ("", 0, None), (f"commit {A} refs/heads/start\n", 0, Problem),
-                                   (f"tag {A} \n", 0, Problem), ("", 128, Problem)):
+        head = spaces.ref("atlas")
+        for said, code, answer in ((f"{head} commit {A} \n", 0, A), ("", 0, None), (f"{head} commit {A} refs/heads/start\n", 0, Problem),
+                                   (f"{head} tag {A} \n", 0, Problem), (f"{head}/backup commit {A} \n", 0, Problem), ("", 128, Problem)):
             with self.subTest(said=said, code=code), patch.object(spaces, "git", return_value=SimpleNamespace(stdout=said, returncode=code)):
                 if answer is Problem:
                     self.assertRaises(Problem, branches._ref, "atlas")

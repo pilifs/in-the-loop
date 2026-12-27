@@ -60,10 +60,11 @@ class Branches:
 
     def _ref(self, campaign, name="head"):
         """The commit that a private ref names itself. One that points to another ref pins nothing, that one can move."""
-        found = git(self.root, "for-each-ref", "--format=%(objecttype) %(objectname) %(symref)", ref(campaign, name))
-        said = found.stdout.split()
-        require(found.returncode == 0 and (not said or len(said) == 2 and said[0] == "commit"), "a private ref of the campaign is unreadable or a link")
-        return said[1] if said else None
+        found = git(self.root, "for-each-ref", "--format=%(refname) %(objecttype) %(objectname) %(symref)", ref(campaign, name))
+        said = found.stdout.split()  # Git also lists what lies below this name.
+        require(found.returncode == 0 and (not said or len(said) == 3 and said[:2] == [ref(campaign, name), "commit"]),
+                "a private ref of the campaign is unreadable, a link or a folder")
+        return said[2] if said else None
 
     def inspect(self, campaign):
         """The membership, the recorded branch and whether Git agrees with it."""
