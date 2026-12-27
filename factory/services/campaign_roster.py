@@ -25,7 +25,8 @@ class History:
                 self.editing.setdefault((data["team"], data["round"]), {})[data["seat"]] = event
         for row in work.events(kind="PairHandoff"):
             last[row["event"]["data"]["member"]] = row["seq"], row["event"]
-        self.closed = {ref: seq for ref, (seq, end) in last.items() if end["id"] == key(["closed", ref])
+        # Somebody may have joined and closed between the two readings. Whoever decides on this compares the journal's head again.
+        self.closed = {ref: seq for ref, (seq, end) in last.items() if ref in self.known and end["id"] == key(["closed", ref])
                        and end["data"]["state"] == "closed" and end["inputs"] == [ref] and end["actor"] == self.known[ref]["actor"]}
 
     def pair(self, team, round_):
@@ -105,8 +106,9 @@ def observe(work, state, *, since=0):
 
     history, own = History(work), rounds(work, campaign=state["campaign"])
     members = {m["seat"]: m for m in state["members"] if m["team"] in teams}
-    expected = {"pairs/session/" + state["manager"]: (None, None), "dispatch/standing/entry/" + state["parent"]: (None, None)}
-    owners, sources, prior = {state["manager"]: None}, [], {}
+    # Each value belongs to the team that relies on it. Two regrouped teams can rely on the same earlier round.
+    expected = {("pairs/session/" + state["manager"], None): None, ("dispatch/standing/entry/" + state["parent"], None): None}
+    owners, prior = {state["manager"]: None}, {}
     for name, m in members.items():
         team, ref = m["team"], m["assignment"]
         original, latest = history.known.get(ref), history.latest.get(name)
@@ -117,8 +119,7 @@ def observe(work, state, *, since=0):
                     and all(m[k] == original["data"].get(k) for k in ("role", "workspace", "folder")), team,
                     f"{name}: changed assignment or workspace"):
             continue
-        prior.setdefault((original["data"]["team"], original["data"]["round"]), team)
-        fits(ref in history.closed, team, f"{name}: no confirmed close")
+        prior.setdefault((original["data"]["team"], original["data"]["round"]), set()).add(team)
         if latest["id"] != ref:  # Since then only rounds of this campaign, with the same owner, workspace and team.
             fits(latest["id"] in own and latest["actor"] == original["actor"]
                  and all(m[k] == latest["data"].get(k) for k in ("role", "team", "workspace", "folder")), team,
@@ -126,31 +127,32 @@ def observe(work, state, *, since=0):
             if latest["id"] not in history.closed:
                 open_[name] = latest["id"]
         session = "pairs/session/" + m["owner"]
-        expected.update({pairing.active(name): (open_.get(name), team), "pairs/owner/" + name: (session, team), session: (name, team),
-                         "pairs/home/" + name: (m["folder"], team), "pairs/workspace/" + m["workspace"]: (name, team)})
+        fields = {pairing.active(name): open_.get(name), "pairs/owner/" + name: session, session: name,
+                  "pairs/home/" + name: m["folder"], "pairs/workspace/" + m["workspace"]: name}
         if name not in open_:  # In an open round its owner reconciles an interrupted move. The others go on.
-            expected["pairs/moving/" + name] = (None, team)
+            fields["pairs/moving/" + name] = None
+        expected.update({(field, team): value for field, value in fields.items()})
     # An open partner can keep the round busy even after the first seat closed.
     for seat, event in history.latest.items():
         data = event["data"]
-        team = data["team"] if data["team"] in teams else prior.get((data["team"], data["round"]))
-        if team:
-            expected.setdefault(pairing.active(seat), (None, team))
-    # Standing dispatch reserved the original editor IDs, before any regrouping.
-    sources += [({n: m["assignment"] for n, m in members.items() if m["team"] == t}, t) for t in teams]
-    for previous, team in prior.items():
+        for team in {data["team"]} & {*teams} or prior.get((data["team"], data["round"]), ()):
+            expected.setdefault((pairing.active(seat), team), None)
+    # Standing dispatch reserved the original editor IDs, before any regrouping. What an editor did later doesn't close that round.
+    sources = [({n: m["assignment"] for n, m in members.items() if m["team"] == t}, t) for t in teams]
+    for previous, relying in prior.items():
         editors = history.pair(*previous)
-        if fits(editors, team, "/".join(previous) + ": ambiguous previous pair"):
-            for name in editors.keys() - members.keys():
-                fits(editors[name]["id"] in history.closed, team, f"{name}: no confirmed close")
+        for team in sorted(relying):
+            fits(editors, team, "/".join(previous) + ": ambiguous previous pair")
+            for name, event in editors.items():
+                fits(event["id"] in history.closed, team, f"{name}: no confirmed close of " + "/".join(previous))
             sources.append(({name: event["id"] for name, event in editors.items()}, team))
-    expected.update({"dispatch/standing/start/" + key(source): (None, team) for source, team in sources})
+    expected.update({("dispatch/standing/start/" + key(source), team): None for source, team in sources})
     # Approval can outlive a round. The admission settled the members' earlier messages, a later manager may have others.
     for delivery, owner, why in outstanding(work, history, owners, since=since):
         seat = next((m["seat"] for m in members.values() if m["owner"] == owner), owner[:12])
         fits(False, owners[owner], f"{seat} {why}. An outstanding ordinary offer: {delivery[:12]}")
-    current = {row["name"]: row for row in pairing.values(work, *sorted(expected))}
-    for name, (value, team) in expected.items():
+    current = {row["name"]: row for row in pairing.values(work, *sorted({name for name, _ in expected}))}
+    for (name, team), value in expected.items():
         if fits(current[name]["value"] == value, team, f"{name}: assignment, owner, workspace or standing reservation changed"):
             if name.startswith("pairs/active/"):
                 fits(current[name]["generation"] > 0, team, f"{name}: missing assignment history")

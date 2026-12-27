@@ -399,6 +399,18 @@ class Roster(unittest.TestCase):
         book.put(**{pairing.active("Log"): None})
         self.assertEqual(book.blocked()[0], [])
 
+    def test_a_round_that_begins_and_ends_during_the_reading_counts_for_nothing(self):
+        book, read = self.settled(), Book.events
+        def events(kind, **options):
+            found = read(book, kind=kind, **options)
+            if kind == "PairAssigned" and "Yew-W" not in book.refs:
+                book.join("Yew", "one")
+                book.close("Yew", "one")
+            return found
+        with patch.object(book, "events", side_effect=events):
+            self.assertEqual(book.observe(), ({}, []))
+        self.assertIn("Yew-W", book.refs)
+
     def test_after_the_last_release_everybody_is_free(self):
         book = self.settled()
         book.put(**{"pairs/session/" + membership.owner(MANAGER): "Oak-W"})
@@ -413,9 +425,35 @@ class Roster(unittest.TestCase):
         book.rows[-1]["event"]["data"]["round"] = "one"
         self.assertEqual(book.blocked("Yew", **moved)[0], ["Yew"])
         book = Book(("Ash", "Birch", "Yew"))
+        book.put(**{pairing.active("Ash-W"): key("open")})  # The close is recorded and the marker says something else.
+        self.assertIn("active/Ash-W", book.blocked("Yew", **moved)[1])
+        book = Book(("Ash", "Birch", "Yew"))
         book.rows.remove(book.show(key(["closed", book.refs["Ash-W"]])))  # Its marker says closed, and no record of its own does.
         self.assertIn("Ash-W: no confirmed close", book.blocked("Yew", **moved)[1])
         self.assertEqual(book.blocked("Birch")[0], [])
+
+    def test_an_earlier_round_binds_every_team_that_relies_on_it(self):
+        def regrouped(**close):
+            """Ash-W comes from the old round, Ash-R from a newer one with Yew-W. Both are in the proposal, in different teams."""
+            book = Book(("Ash", "Birch", "Yew"))
+            old = book.refs["Ash-R"]
+            book.join("Yew", "two", ["Yew-W", "Ash-R"])
+            book.close("Yew", "two", ["Yew-W", "Ash-R"])
+            book.show(key(["closed", old]))["event"].update(close)
+            teams = dict(Yew_R=dict(book.member("Ash-R"), team="Yew"), Ash_R=dict(book.member("Yew-R"), team="Ash"))
+            return book, teams
+        book, teams = regrouped()
+        self.assertEqual(book.blocked("Ash", "Yew", **teams)[0], [])
+        book, teams = regrouped(actor=lab.agent("substitute"))
+        self.assertEqual(book.blocked("Ash", "Yew", **teams)[0], ["Ash"])  # Only Ash-W still relies on that round.
+        self.assertEqual(book.blocked("Birch")[0], [])
+        # Two teams, each with one of the old partners.
+        book = Book(("Ash", "Birch", "Yew"))
+        split = dict(Ash_R=dict(book.member("Yew-R"), team="Ash"), Yew_R=dict(book.member("Ash-R"), team="Yew"))
+        self.assertEqual(book.blocked("Ash", "Yew", **split)[0], [])
+        source = key({n: book.refs[n] for n in SEATS["Ash"]})
+        book.put(**{"dispatch/standing/start/" + source: key("batch")})
+        self.assertEqual(book.blocked("Ash", "Yew", **split)[0], ["Ash", "Yew"])
 
     def test_the_campaign_itself_can_be_what_changed(self):
         for name in ("pairs/session/" + membership.owner(MANAGER), "dispatch/standing/entry/Q801"):
