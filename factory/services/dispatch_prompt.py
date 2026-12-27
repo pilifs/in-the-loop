@@ -16,7 +16,7 @@ from .dispatch_installation import connect
 from .dispatch_permission import endorse
 from .dispatch_list import NUMBER as LIST
 
-DISPLAY = rf"(?:{groups.NUMBER}|{LIST}|today)"
+DISPLAY = rf"(?:{groups.NUMBER}|{LIST}|today|blanket|B{groups.NUMBER})"
 from .dispatch_routes import offer
 from .pair_dispatch import roster, still_current
 
@@ -48,6 +48,9 @@ def check_sender(d, session, word):
 
 def answer(d, session, command):
     action, word = command
+    if action == "show" and (word == "blanket" or word.startswith("B")):
+        from .dispatch_blanket_audit import report
+        return "\n".join(report(Deliveries(d), itl.agent("claude", session), word))
     if action == "show" and word == "today":
         from .dispatch_history import today
         return "\n".join(today(d, itl.agent("claude", session)))
@@ -58,7 +61,7 @@ def answer(d, session, command):
         require(who == itl.agent("claude", session), "only the actions window can use this command")
         if action == "close":
             permission.close_both(d, guards(snapshot))
-            return "Chat and standing permissions closed. Nothing sent."
+            return "Chat, standing and blanket permissions closed. Nothing sent."
         lines = lists.describe(d, lists.frozen(d, word), full=False)
         lines.append(f"Full frozen pages in your terminal · {executable(d)} show {word}")
         return "\n".join(lines)

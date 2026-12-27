@@ -17,7 +17,7 @@ from .pair_dispatch import roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
           "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed",
-          "handover changed", "round ended", "pair has other work")
+          "handover changed", "round ended", "pair has other work", "source changed", "pair stopped", "blanket stopped")
 AGAIN = "Keep waiting with"
 
 
@@ -266,7 +266,12 @@ def wait(desk, actor, seconds, *, submit=None):
         try:
             pending = list(batches(desk.work, pending=True, since=desk.d.clock() - 2 * 86400))
             from .dispatch_history import updates
+            from .dispatch_blanket_audit import updates as window_updates
             facts, standing, advance = updates(desk.d, actor)
+            window_facts, window_status, changes = window_updates(desk.d, actor)
+            facts += window_facts
+            advance += changes
+            standing |= bool(window_status)
             seen = (pending, line.tip(desk.d), standing)
             if advance or seen != previous or monotonic() >= min(revisit, end):
                 lines, issues, more = drain(desk, actor, pending, submit=submit)
@@ -279,6 +284,8 @@ def wait(desk, actor, seconds, *, submit=None):
                 more |= standing
                 previous, revisit = seen, monotonic() + 60
                 if lines or not more or monotonic() >= end:
+                    if window_status and not any(text.startswith(window_status) for text in lines):
+                        lines.append(window_status)
                     lines.extend(issues)
                     break
         except itl.WorkError:

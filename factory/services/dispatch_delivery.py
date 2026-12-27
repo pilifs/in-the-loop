@@ -14,6 +14,8 @@ from factory.rules.pair_dispatch import identity, instructions, require, verify_
 from .dispatch_clients import NotStarted
 from . import dispatch_line as line, dispatch_history as history, dispatch_standing as standing
 from factory.rules.pair_dispatch import landed
+from factory.rules import blanket as blanket_rules
+from . import dispatch_blanket as blanket, dispatch_blanket_limits as window_limits
 from .pair_dispatch import CONTROL, event, guards, recipient_moving, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
@@ -94,7 +96,8 @@ class Deliveries:
 
     def manifest(self, batch):
         row = self.work.show(identity(batch))
-        require(row and row["event"]["kind"] in ("DispatchApproval", "DispatchChatApproval", history.APPROVAL),
+        require(row and row["event"]["kind"] in ("DispatchApproval", "DispatchChatApproval", history.APPROVAL,
+                                                blanket_rules.APPROVAL),
                 "unknown DispatchApproval record")
         approval = row["event"]
         data = approval["data"]
@@ -102,23 +105,26 @@ class Deliveries:
         require(data["channel"] == expected and batch == key(["approval", data["draft"], data["manifest"]]),
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
-        if approval["kind"] == history.APPROVAL:
+        if approval["kind"] == blanket_rules.APPROVAL:
+            manifest = blanket.verify_message(self.d, payload, proof, data["grant"])
+        elif approval["kind"] == history.APPROVAL:
             manifest = standing.verify(self.d, payload, proof, data["grant"])
         elif proof.startswith(b"{"):
             from .dispatch_groups import verify
             manifest = verify(self.d, payload, proof)
         else:
             manifest = self.d.verifier.verify(payload, proof)
+        require(("blanket" in manifest) == (approval["kind"] == blanket_rules.APPROVAL), "wrong blanket route")
         require(("standing" in manifest) == (approval["kind"] == history.APPROVAL), "wrong standing route")
         require(("chat" in manifest) == (approval["kind"] == "DispatchChatApproval"), "wrong approval route")
         require(manifest["draft"] == data["draft"], "wrong draft")
         require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
         proposal = self.d.proposal(data["draft"])
-        if "standing" in manifest:
+        if "standing" in manifest or "blanket" in manifest:
             origin = proposal["origin"]
             require(manifest["author"] == origin["name"] and
                     pairing.session(approval["actor"]) == "pairs/session/" + origin["owner"],
-                    "standing approval names a different scheduler")
+                    "approval names a different scheduler")
         verify_selection(proposal, manifest)
         return manifest
 
@@ -155,6 +161,14 @@ class Deliveries:
         if "standing" in m:
             checks = standing.gate(self.d, m, batch, seat, command["state"], collecting=actor is not None)
         revisions, extra = line.gate(self.d, m, seat, pending)
+        if "blanket" in m:
+            index, _ = line.section_for(m, seat["name"])
+            part = m["group"]["checked"]["sections"][index - 1]
+            if part["category"] == "close" and part["revision"] not in revisions:
+                revisions = [*revisions, part["revision"]]
+                line.check(self.d, revisions)
+        if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
+            checks = blanket.gate(self.d, m, batch, seat)
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
             require(self.d.clock() < m["chat"]["until"], "chat permission expired")
@@ -184,6 +198,7 @@ class Deliveries:
                 receipt = key(["receipt", ident, result, generation])
             changes.append(itl.put(name, key(destination) if destination else True, generation))
         changes.extend(history.mark(self.d, ticket, result))
+        changes.extend(window_limits.mark(self.d, ticket, result))
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         line.check(self.d, ticket.revisions)
@@ -192,11 +207,14 @@ class Deliveries:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
         if "standing" in ticket.document and (ticket.state == "pending" or result == "attempting"):
             require(self.d.clock() < ticket.document["standing"]["until"], "standing permission expired")
+        if "blanket" in ticket.document and ticket.state == "pending":
+            require(self.d.clock() < ticket.document["blanket"]["until"], blanket.ENDED)
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
         # A direct collection from pending is itself the initial delivery. After an
         # offer, assignment checks cover both seats without blocking on unrelated work.
-        guarded = result == "attempting" or "standing" in ticket.document and ticket.state == "pending"
+        guarded = result == "attempting" or ticket.state == "pending" and (
+            "standing" in ticket.document or "blanket" in ticket.document)
         head = ticket.snapshot["head"] if guarded else None
         return self.work.apply(*changes, expect=head)
 
@@ -296,6 +314,8 @@ class Deliveries:
             approval += line.confirmation(self.d, t.revisions)
             line.check(self.d, t.revisions)
             self.d.expiry(doc["expires"])
+        if "blanket" in doc:
+            return blanket.reader(self.d, doc, t.seat, approval, pages)
         if "standing" in doc:
             return standing.reader(self.d, doc, t.seat, approval, pages)
         return "\n\n".join((f"From {self.d.verifier.sender} · via Pairs\n"
@@ -384,6 +404,7 @@ class Deliveries:
         reason, busy = None, set()
         if "standing" in m and availability == "open":
             reason, busy = standing.blocked(self.d, m, batch)
+        blocked = blanket.status(self.d, m, batch) if "blanket" in m and availability == "open" else {}
         conditions = {}
         sender_changed = False
         if any(landed(s) for s in m["sections"]) and availability == "open":
@@ -413,7 +434,9 @@ class Deliveries:
             if required and state == "withdrawn":
                 valid = last = "withdrawn"
             elif valid == "open" and state in AWAITING_DELIVERY:
-                if required and sender_changed:
+                if seat["name"] in blocked:
+                    valid = blocked[seat["name"]]
+                elif required and sender_changed:
                     valid = "sender changed"
                 elif reason and (reason != "moving" or state == "pending"):
                     valid = reason

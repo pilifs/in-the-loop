@@ -75,7 +75,8 @@ def reservation(d, ref, name, batch):
     old, generation = d.work.value(name)
     if old:
         row = d.work.show(old)
-        require(row and row["event"]["kind"] in (history.APPROVAL, "DispatchApproval", "DispatchChatApproval"),
+        from factory.rules import blanket
+        require(row and row["event"]["kind"] in (history.APPROVAL, blanket.APPROVAL, "DispatchApproval", "DispatchChatApproval"),
                 "entry already assigned")
         m = rules.decode(d.vault.read(row["event"]["data"]["manifest"]))
         states = [r["command"]["state"] for r in d.work.ask(*(
@@ -88,6 +89,12 @@ def reservation(d, ref, name, batch):
         unoffered = all(s in ("pending", "withdrawn") for s in states)
         retired = (expired or revoked or d.work.value(slot(m["draft"]))[0] != old
                    or all(s == "withdrawn" for s in states))
+        if row["event"]["kind"] == blanket.APPROVAL:
+            from .dispatch_blanket import GRANT
+            info = m["blanket"]
+            ended = d.work.value(GRANT)[0] != info["grant"] or d.clock() >= info["until"]
+            require(unoffered and (ended or retired), "blanket work already assigned")
+            return itl.put(name, batch, generation)
         if not retired and standing and unoffered:
             retired = any(r["batch"] == old and r["lapsed"] for r in history.observations(d, ref))
         require(retired and unread and (unoffered or revoked or not standing and expired),

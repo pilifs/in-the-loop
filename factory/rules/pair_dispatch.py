@@ -190,12 +190,41 @@ def select(draft, expiry, *, exclude=(), edit=None):
     return selected
 
 
+def current_rounds(message, updates):
+    """A new personal signature may follow the same recipients across rounds of their team."""
+    require(updates and isinstance(updates, dict) and "group" in message and not message["edited"]
+            and "standing" not in message and "blanket" not in message, "expected an ordinary group approval")
+    seats = {s["name"]: s for s in message["recipients"]}
+    require(updates.keys() <= seats.keys(), "different audience")
+    for section, request in zip(message["sections"], message["group"].get("requests", [])):
+        if request.get("category") in ("answer", "close"):
+            require(updates.keys().isdisjoint(section["members"]), "answer or close belongs to the earlier round")
+    for name, update in updates.items():
+        seat = seats[name]
+        require(isinstance(update, dict) and set(update) == {"round", "assignment", "binding"}
+                and seat["role"] in ("worker", "reviewer") and label(update["round"]) != seat["round"]
+                and update["assignment"] == key(["assignment", name, seat["team"], update["round"]])
+                and identity(update["binding"]), "invalid new assignment")
+        seat.update(update)
+    message["currentRounds"] = updates
+
+
 def verify_selection(draft, manifest):
     """Rebuild every derived field, including the per-seat delivery IDs and the routes."""
     try:
         chosen = names([s["name"] for s in manifest["recipients"]])
         omitted = set(draft["packet"]["seats"]) - set(chosen)
-        expected = select(draft, manifest["expires"], exclude=omitted, edit=manifest["message"])
+        expected = select(draft, manifest.get("renewed", manifest["expires"]), exclude=omitted, edit=manifest["message"])
+        if "currentRounds" in manifest:
+            require(not omitted and "blanket" not in manifest and "standing" not in manifest)
+            current_rounds(expected, manifest["currentRounds"])
+        if "renewed" in manifest:
+            require("group" in draft and "blanket" not in manifest and
+                    manifest["renewed"] == deadline(draft["packet"]) < manifest["expires"])
+            expected.update(expires=manifest["expires"], renewed=manifest["renewed"])
+        if "blanket" in manifest:
+            require("group" in draft and not omitted and "chat" not in manifest)
+            expected["blanket"] = manifest["blanket"]
         if "group" in draft and "chat" in manifest:
             expected["chat"] = manifest["chat"]  # Verified by the signed group and permission.
         require(canonical(expected) == canonical(manifest), "selection no longer matches the draft")

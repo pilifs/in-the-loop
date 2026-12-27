@@ -35,7 +35,8 @@ def work_list(desk, actor, file):
     program = executable(desk.d)
     number = freeze(desk.d, actor, file)
     return Answer([f"Work list {number} frozen. Review with {program} show {number}.",
-                   f"Only the person may sign it in a terminal with {program} open --standing {number}."],
+                   f"Only the person can sign in a terminal. For a standing list use {program} open --standing {number}.",
+                   f"For a blanket window with this queue use {program} open --blanket --list {number}."],
                   dict(list=number))
 
 
@@ -58,12 +59,25 @@ def group(desk, actor, file, *, single=False):
     return Answer(lines, dict(group=number, lines=lines), whole=True)
 
 
+@command("dispatch release", CHANGE)
+@participant
+def release(desk, actor, selection):
+    """Release a checked group selection under the current blanket window, such as 12-all or 12-1,3."""
+    from ..services.dispatch_blanket import release as send_checked
+    lines, batches = send_checked(desk, actor, selection)
+    return Answer(lines, dict(lines=lines, batches=batches), whole=True)
+
+
 @command("dispatch show")
 @participant
 def show(desk, actor, group):
-    """Show a group, work list L1 or today for the last 24 hours."""
+    """Show a group, work list L1, today, blanket or a previous window B1."""
     from ..services.dispatch_groups import frozen, listing
     from ..rules.pair_dispatch import landed
+    if group == "blanket" or group.startswith("B"):
+        from ..services.dispatch_blanket_audit import report
+        lines = report(desk, actor, group)
+        return Answer(lines, lines, whole=True)
     if group == "today":
         from ..services.dispatch_history import today
         lines = today(desk.d, actor)
@@ -78,7 +92,8 @@ def show(desk, actor, group):
         lines = lists.describe(desk.d, book)
         return Answer(lines, lines, whole=True)
     _, docs = frozen(desk.d, group)
-    if any(landed(s) for doc in docs for s in doc["packet"]["sections"]):
+    if any("requests" in doc["group"] for doc in docs) or any(
+            landed(s) for doc in docs for s in doc["packet"]["sections"]):
         if actor.get("kind") == "person":
             from ..services.dispatch_signing import terminal
             terminal()
@@ -116,7 +131,7 @@ def draft(desk, actor, file):
 @command("dispatch withdraw", CHANGE)
 @participant
 def withdraw(desk, actor, draft, *, section=0):
-    """Withdraw an open draft or use GROUP-N or BATCH with --section N for unsent seats."""
+    """Withdraw an open draft or GROUP-N. Use --section N for unsent seats of an approved message."""
     if section:
         from ..services.dispatch_line import withdraw as take_back
         names, unchanged = take_back(desk, draft, section, actor)
@@ -124,6 +139,13 @@ def withdraw(desk, actor, draft, *, section=0):
         if unchanged:
             lines.append("Already attempted or closed · unchanged for " + ", ".join(unchanged))
         return Answer(lines, dict(withdrawn=names, unchanged=unchanged, section=section))
+    if "-" in draft:
+        from ..services import dispatch_groups as groups
+        n, indices = groups.parse(draft)
+        _, docs = groups.frozen(desk.d, n)
+        if len(indices) != 1 or indices[0] > len(docs):
+            raise Refused("name one open message as GROUP-N")
+        draft = docs[indices[0]-1]["draft"]
     desk.d.close(draft, withdraw_by=actor)
     return Answer(["Withdrawn " + draft], dict(withdrawn=draft))
 
@@ -135,6 +157,23 @@ def overview(desk, actor):
     from ..services.dispatch_wait import display, overview as collect
     entries = collect(desk, actor)
     return Answer(display(desk.d, entries), entries, whole=True)
+
+
+@command("dispatch holds")
+@participant
+def holds(desk, actor):
+    """List landing holds for blanket starts. An unavailable answer must stop the landing."""
+    from ..services.dispatch_blanket_audit import holds as pending
+    rows = pending(desk)
+    lines = []
+    for row in rows:
+        text = f"HOLD · {row['window']} · {row['team']} · {row['round']}"
+        if row.get("current") and row["current"] != row["round"]:
+            text += " · check different current round " + row["current"]
+        if row.get("revision"):
+            text += " · " + row["revision"]
+        lines.append(text)
+    return Answer(lines or ["No blanket landing holds."], rows, whole=True)
 
 
 @command("dispatch status")

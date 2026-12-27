@@ -31,6 +31,21 @@ A new report can change the timing. It cannot add work. The sender checks the pe
 at delivery, and the reader reconstructs the approved fields. Otherwise changing a report
 or moving a seat could silently expand the operator's decision.
 
+In a [blanket window](../factory/pairs.md#use-a-time-limited-blanket-approval),
+the operator authorizes a range of work. The advisor writes the message.
+The recipient must know whose words these are, especially when recovering
+after a context change. The signed snapshot fixes the queue, audience, writer
+line and journal position. New evidence needs a verifiable chain to an
+authorized start. Checking a reference only when drafting could send obsolete
+work when a delayed landing fixes its own defect. A landing hold belongs to
+the particular blanket start and survives the window that created it.
+
+An unsigned assignment may outlast a pair's current round. A later personal
+approval can name the same recipients in their new round. It must bind the
+current assignments and recheck them before recording the decision. Otherwise
+the approval could be consumed by an unreachable delivery. An earlier
+signature never follows the pair, and closes and answers stay with their round.
+
 ## Identify the evidence before interpreting it
 
 A path can change contents. Identical bytes can appear in several attempts.

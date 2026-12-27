@@ -1,0 +1,375 @@
+{
+  "id": "dispatch-blanket",
+  "behavior": "Which assignments can the actions advisor release under a user-signed time limit?",
+  "paths": [
+    "factory/rules/blanket.py",
+    "factory/services/dispatch_sources.py",
+    "factory/test_dispatch_blanket.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_blanket_limits.py"
+  ],
+  "blocker": "A successful release omits refused sources, an intervening change of line, caller or slot, and the losing concurrent decision. Synthetic checks supply those observations. Disposable journals and keys cover storage and signature behavior.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A single source and an explicit declaration cover the exact pair.",
+      "reason": "Change the role, team, reference and declaration separately. These fixed inputs do not validate a journal.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_decisions_and_protected_files_wait_even_in_source_material"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Decision wording and sensitive paths wait for the user.",
+      "reason": "Contrast obfuscated decisions with informational mentions. A finite vocabulary cannot establish intent.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_decisions_and_protected_files_wait_even_in_source_material"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_finding_requires_one_bare_open_status"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only one unqualified open finding qualifies.",
+      "reason": "Keep a neighboring closed finding, vary the status and duplicate the heading. Other Markdown formats need review.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_finding_requires_one_bare_open_status"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_defect_must_be_open_and_actionable"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an actionable defect with outstanding work qualifies.",
+      "reason": "Vary the classification, fix, gap and next owner. Actual authorship is a separate check.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_defect_must_be_open_and_actionable"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_later_records_need_a_verified_start_and_a_change_in_the_reviewed_range"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A later record needs a trace to an authorized round and the reviewed change.",
+      "reason": "Hold the new bytes fixed, change their history and remove the signed start. A separate trial checks a real journal and Git line.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_later_records_need_a_verified_start_and_a_change_in_the_reviewed_range"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the user can lower limits. Count a source across messages.",
+      "reason": "Cross each bound independently and reject booleans. A separate race checks atomic admission.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_terminal_screen_states_both_boundaries_without_a_queue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The opening screen distinguishes the approval channels and later evidence.",
+      "reason": "Read the two hold variants with a fixed opening and no queue. Terminal signing is exercised separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_terminal_screen_states_both_boundaries_without_a_queue"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_only_eligible_unsigned_expiry_can_be_extended_by_a_person"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a live, unsigned draft at opening can receive a new personal deadline.",
+      "reason": "Compare expiries on the two sides of the opening using a simulated marker. The operator signature is a separate check.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_only_eligible_unsigned_expiry_can_be_extended_by_a_person"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_unknown_is_durable_and_three_pairs_stop_the_whole_window"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Unknown delivery or replacement stops that pair and a third block stops the window.",
+      "reason": "Vary real ownership answers and durable halt markers under a fixed grant. Late receipts are exercised separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_unknown_is_durable_and_three_pairs_stop_the_whole_window"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_release_refuses_an_invented_or_replaced_source"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The same verified source must still apply when signing.",
+      "reason": "Vary the source key with the draft held fixed. Real source loading is another boundary.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_release_refuses_an_invented_or_replaced_source"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_header_names_the_advisor_and_grants_no_decisions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The recipient header matches the standing instructions and identifies the actual author.",
+      "reason": "Compare the header with the checked-in text and inspect multiline quotation. This cannot prove how a model interprets it.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_header_names_the_advisor_and_grants_no_decisions"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_hold_query_fails_if_the_journal_moves_or_pauses"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A landing check requires a consistent available journal.",
+      "reason": "Interpose a new start and a pause separately. A disposable trial verifies persistence and signed release.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_hold_query_fails_if_the_journal_moves_or_pauses"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_answer_separates_a_pointer_from_a_decision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A factual pointer may answer a question, a choice needs the user.",
+      "reason": "Contrast a path with decision language, and reject a code-fenced finding. Wording checks cannot infer intent.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_answer_separates_a_pointer_from_a_decision"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_only_a_never_offered_expired_blanket_entry_can_be_reused"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A later window can take back only work never offered by the prior blanket window.",
+      "reason": "Vary the command state under a retired grant and compare the exact conditional write. A real journal checks the generation.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_only_a_never_offered_expired_blanket_entry_can_be_reused"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_user_only_lift_names_one_exact_start"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A landing release covers one signed start, pair, round and window.",
+      "reason": "Vary each field independently around a verified decision. The disposable terminal exercise checks signature verification.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_user_only_lift_names_one_exact_start"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_later_review_cannot_be_attributed_to_another_round"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An invented later review or an ambiguous pair fails closed.",
+      "reason": "Compare the expected pair with a missing start and an additional reviewer. Actual signed starts are tested in an isolated journal.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_later_review_cannot_be_attributed_to_another_round"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_context_cannot_start_unchecked_work_or_speak_as_the_user"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close or answer cannot authorize extra work and a round label cannot impersonate the user.",
+      "reason": "Vary only the context and target label. Check the program's fixed instruction independently of the wording tripwires.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_context_cannot_start_unchecked_work_or_speak_as_the_user"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_wait_reports_one_landed_review_then_both_closures_and_questions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A wait reports an assigned pair's question, matching review and landing, closure and notes once each.",
+      "reason": "Change only the landing status between two reads of identical reports. A saved wait cannot show the absence of duplicate wake-ups.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_wait_reports_one_landed_review_then_both_closures_and_questions"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_only_a_known_regular_work_target_can_stand_for_an_unfrozen_name"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a known regular work target can substitute for an unfrozen file name.",
+      "reason": "Git responses distinguish a unique work target from absent, ambiguous, protected and indirect names.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_only_a_known_regular_work_target_can_stand_for_an_unfrozen_name"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_a_waiting_member_needs_the_same_answer_page_at_opening_and_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An answer uses the same line page at opening and release and reports cannot attribute decisions to the user.",
+      "reason": "Keep the waiting report constant while changing the line page, then vary the words attributing a decision in a source.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_a_waiting_member_needs_the_same_answer_page_at_opening_and_release"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Window.test_expiry_does_not_forget_an_offer_or_hold_a_start_that_never_went_out"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A new window remembers unconfirmed offers but an expired wholly unoffered start cannot hold another channel.",
+      "reason": "Vary the command state for the same old approval across replacement. A completed notice omits untouched reservations.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Window.test_expiry_does_not_forget_an_offer_or_hold_a_start_that_never_went_out"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_time_owner_and_both_generations_are_required"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Replacing the sender, stopping or closing the window, or crossing a time boundary invalidates it.",
+      "reason": "Vary one field of the live authority at a time against the same signed window, including a stop followed by restart.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_time_owner_and_both_generations_are_required"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_only_the_terminal_owner_opens_and_lifts_and_only_the_advisor_can_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the foreground operator can open a window or release a hold. Only the operator and named advisor can read the report.",
+      "reason": "Substitute an absent terminal, a new owner and an unrelated reader. Check hours and the distinct signing namespace before any effect.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_only_the_terminal_owner_opens_and_lifts_and_only_the_advisor_can_read"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_only_explicitly_ordinary_work_on_a_matching_unheld_queue_entry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The queue needs an explicit ordinary section, a matching round and a permitted pair.",
+      "reason": "A held entry or a different team changes eligibility even though the page and list number stay identical.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_only_explicitly_ordinary_work_on_a_matching_unheld_queue_entry"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_recheck_the_same_group_on_both_sides_of_signing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the original group can reach signing and its source is checked both before and after the signature.",
+      "reason": "End the source during signing. Record order and the absence of a journal change.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_recheck_the_same_group_on_both_sides_of_signing"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_source_and_final_clock_are_checked_before_an_offer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A closed source or expired grant stops a pending delivery at the last offer.",
+      "reason": "The pending ticket passes the earlier checks then loses its source, or runs out of time at the transition.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_source_and_final_clock_are_checked_before_an_offer"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_pair_stop_unconfirmed_limit_and_only_one_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The same seat cannot receive another unconfirmed message, an unknown attempt stops a pair and a question gets one answer.",
+      "reason": "Compare a normal delay, an uncertain result and both edges of the timeout, and inspect a repeated answer against the original reservation.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_pair_stop_unconfirmed_limit_and_only_one_answer"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_three_misses_count_idle_time_and_latch_at_the_boundary"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Three late messages stop the window after thirty idle minutes each. A later receipt cannot undo the stop.",
+      "reason": "A fixed timeline spans busy and idle intervals. Remove prior misses and verify that the recorded stop still governs the window.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_three_misses_count_idle_time_and_latch_at_the_boundary"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_later_review_needs_a_read_by_both_enrolled_owners_before_joining"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Later reviews need proof that both members read a start from the correct window before joining.",
+      "reason": "Move one receipt across the join and change the grant while keeping the review unchanged.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_later_review_needs_a_read_by_both_enrolled_owners_before_joining"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_close_needs_a_matching_review_and_actual_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Closing requires a worker handoff, a matching review and landing on the writer line.",
+      "reason": "Change the revision, then the ancestry check alone, keeping both enrolled members.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_close_needs_a_matching_review_and_actual_landing"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_read_only_hold_survives_closing_and_refuses_a_paused_journal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A read-only landing check keeps a delivered hold after expiry and refuses during a pause.",
+      "reason": "A disposable response with a read and a pending seat survives closure. Check there were no writes and test paused access separately.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_read_only_hold_survives_closing_and_refuses_a_paused_journal"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_a_closed_window_does_not_wake_again_at_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The first end of a window wakes the advisor once, even when its deadline passes later.",
+      "reason": "Close early, commit the notice, then advance the status to expired without another journal message.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_a_closed_window_does_not_wake_again_at_expiry"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_withdrawal_hint_only_for_a_completely_untouched_conditional_section"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A withdrawal hint names the exact obsolete section only if no member has been offered it.",
+      "reason": "Vary the other recipient and remove the condition while leaving the original seat pending.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_withdrawal_hint_only_for_a_completely_untouched_conditional_section"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_only_a_new_personal_signature_can_follow_the_same_team_to_a_later_round"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A retained personal approval can follow the same team across rounds without changing the text, owners or workspace.",
+      "reason": "Repeat the selection with a new assignment and deadline. Change one bound field, approval route, category or workspace at a time, and inspect the commit checks.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_only_a_new_personal_signature_can_follow_the_same_team_to_a_later_round"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_close_cannot_turn_common_text_into_a_new_assignment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close cannot hide an assignment in its common text, and source refusals identify where the issue occurs.",
+      "reason": "Compare the same close with ordinary and task-bearing common text. The wording helper records which source claimed a user decision.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_close_cannot_turn_common_text_into_a_new_assignment"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_unconfirmed_offer_of_a_previous_window_stops_the_next_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unconfirmed notice from an earlier window still stops the next release.",
+      "reason": "Hold the new window and its counters constant and change only the earlier offer.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_unconfirmed_offer_of_a_previous_window_stops_the_next_release"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_new_activation_can_verify_the_old_report_without_reviving_a_send"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A new activation can display verified older evidence without reactivating a send.",
+      "reason": "Change the live scope, check the old signature in both modes and refuse live access both from the current service and from the historical reader.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_new_activation_can_verify_the_old_report_without_reviving_a_send"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_an_incomplete_hold_report_preserves_known_holds_and_refuses_the_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An incomplete hold list refuses landing even if some starts can be verified.",
+      "reason": "Put a missing record before a known hold and check both results and the absence of writes in the refusal.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_an_incomplete_hold_report_preserves_known_holds_and_refuses_the_landing"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_window_checks_every_roster_page_without_enlarging_one_message"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An opening can name more seats than one message, with every assignment pinned in the activation write.",
+      "reason": "A 34-seat roster must split into bounded reads while preserving every original guard. Reusing it as one message still fails.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_window_checks_every_roster_page_without_enlarging_one_message"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_incomplete_group_names_the_message_section_and_missing_field"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Incomplete group files identify the exact missing key before any draft or journal write.",
+      "reason": "Drop each of the required text and audience fields before the reserved operation check, with a complete request for the direct channel as the control.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Boundaries.test_incomplete_group_names_the_message_section_and_missing_field"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::Sources.test_sections_have_one_declared_source_and_an_exact_pair"
+    }
+  ]
+}
