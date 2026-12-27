@@ -1,0 +1,94 @@
+{
+  "id": "campaign-queue",
+  "behavior": "Can an isolated campaign select internal work without losing its reservations, commitments or review evidence?",
+  "paths": [
+    "factory/rules/campaign_queue.py",
+    "factory/services/campaign_queue.py",
+    "factory/services/campaign-queue-events.toml",
+    "factory/services/campaign_fixture.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "A blocked outcome does not stop independent work and uncertain delivery never frees an assignment.",
+      "tests": [
+        "replay:campaign-queue:made-up/pending"
+      ],
+      "rule": "factory/rules/campaign_queue.py::step",
+      "origin": "synthetic",
+      "expected": "A check holds layout. Only the derived swatch can proceed because chart depends on it. The open effect occupies Birch once. An unknown delivery neither proves withdrawal nor puts swatch on the private branch."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Splits and combinations preserve original criteria. Missing work, changed checks and cyclic dependencies cannot produce a complete return.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_split_combine_reorder_and_credit_follow_the_original_outcome",
+        "factory/test_campaign_queue.py::Selection.test_cycles_and_namespace_fail_atomically",
+        "factory/test_campaign_queue.py::Selection.test_pending_decisions_cannot_drop_a_required_check_or_hide_late_work"
+      ],
+      "reason": "The tiny graph has a known set of leaves and checks after each replacement. It cannot establish whether a real decision changes scope.",
+      "alternative": "factory/test_campaign_queue.py::Recovery.test_one_exact_private_receipt_unblocks_and_only_the_complete_queue_can_finish"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A reconciliation and a new attempt preserve the pair and shared interface until an explicit withdrawal.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_unknown_delivery_keeps_pair_and_shared_scope_until_withdrawn"
+      ],
+      "reason": "A counted pair, parent folder and child path expose an early release. Delivery itself is a fixture fact.",
+      "alternative": "factory/test_campaign_queue.py::Recovery.test_one_parent_three_pairs_reopen_decisions_and_repeat_exactly_once"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only exact current private receipts cover dependencies. Canonical inclusion is a separate condition. Changed evidence reopens affected work.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_a_review_or_foreign_receipt_never_counts_as_inclusion",
+        "factory/test_campaign_queue.py::Selection.test_losing_a_canonical_prerequisite_reopens_the_graph",
+        "factory/test_campaign_queue.py::Selection.test_three_pairs_keep_an_unrelated_decision_and_bind_the_exact_local_cut",
+        "factory/test_campaign_queue.py::Selection.test_a_predicted_receipt_still_needs_a_current_observation_after_review"
+      ],
+      "reason": "Use a known diamond of criteria, one unrelated task and substituted receipt fields. The receipt issuer and Git ancestry are stand-ins.",
+      "alternative": "factory/test_campaign_queue.py::Recovery.test_one_exact_private_receipt_unblocks_and_only_the_complete_queue_can_finish"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An ordinary journal and unrecognized manager operations are refused.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_malformed_actions_or_foreign_backend_cannot_enter_the_queue"
+      ],
+      "reason": "Refusals occur before recording. This cannot exercise an intervening change of membership.",
+      "alternative": "factory/test_campaign_queue.py::Recovery.test_wrong_actor_pause_and_manager_rotation_cannot_move_or_orphan_work"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Replay after a lost acknowledgment and uncertain delivery recovers one assignment and the same pending decision. Inspection never writes.",
+      "tests": [
+        "factory/test_campaign_queue.py::Recovery.test_one_parent_three_pairs_reopen_decisions_and_repeat_exactly_once"
+      ],
+      "reason": "Only the independent Work head, receipt and stored events distinguish a lost acknowledgment from another effect.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_unknown_delivery_keeps_pair_and_shared_scope_until_withdrawn",
+      "shrink": "Discard the client after one write and compare all counts and journal heads across two inspections."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Reservation and queue progress have one winner under contention, and prior owners cannot continue after a replacement.",
+      "tests": [
+        "factory/test_campaign_queue.py::Recovery.test_the_queue_and_open_assignment_have_one_winner_under_a_race",
+        "factory/test_campaign_queue.py::Recovery.test_wrong_actor_pause_and_manager_rotation_cannot_move_or_orphan_work"
+      ],
+      "reason": "The atomic head comparison and manager generation must survive real interleaving and replay.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_malformed_actions_or_foreign_backend_cannot_enter_the_queue",
+      "shrink": "Use two callers at one write barrier or rotate one invented identity under pause."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A complete return settles only internal obligations and hands the campaign to consolidation.",
+      "tests": [
+        "factory/test_campaign_queue.py::Recovery.test_one_exact_private_receipt_unblocks_and_only_the_complete_queue_can_finish"
+      ],
+      "reason": "The rule alone cannot prove that the CAM-01 marker and terminal queue fact commit together.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_split_combine_reorder_and_credit_follow_the_original_outcome",
+      "shrink": "Use two outcomes, omit the second until the first is accepted and check both owners before and after finish."
+    }
+  ]
+}

@@ -34,7 +34,8 @@ def _reservations(state, view):
             work = t["held"]["work"]
             require(view["outstanding"].get(work["item"]) == work["team"], "lost task reservation")
     if state["marker"] and not state["finished"]:
-        require(view["outstanding"].get(state["marker"]) == view["retained"][0], "lost queue reservation")
+        require(view["retained"] and view["outstanding"].get(state["marker"]) == view["retained"][0],
+                "lost queue reservation")
 
 
 def _changes(view, actor, reason, effect, finish):
@@ -113,7 +114,7 @@ class CampaignQueue:
 
     def inspect(self, campaign):
         state, view, history, head = self._read(campaign)
-        return dict({k: view[k] for k in queue.SCOPE}, membership=view["head"], head=head, history=history,
+        return dict({k: view[k] for k in queue.SCOPE}, base=view["base"], membership=view["head"], head=head, history=history,
                     required=state["required"], branch=state["branch"], included=state["included"],
                     line=state["line"], landed=state["landed"], **queue.inspect(state, view))
 
@@ -142,7 +143,11 @@ class CampaignQueue:
         require(view["eligible"], "campaign inactive")
         cut = view["snapshot"]
         if action in queue.MANAGER:
-            team = fields.get("team", view["retained"][0])
+            # A reservation belongs to its actual team. Only queue-wide
+            # decisions with no assigned team use the commission marker's team.
+            task = state["tasks"].get(fields.get("task")) if isinstance(fields.get("task"), str) else None
+            team = (task["held"]["work"]["team"] if task and task["held"]
+                    else fields.get("team", view["retained"][0]))
             require(cut == self.desk.authorize(actor, campaign, view["head"], data["generation"], team),
                     "journal changed during authorization")
         _, changes, linked = _apply(state, dict(view, position=len(view["history"])), actor, data)

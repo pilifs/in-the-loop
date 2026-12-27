@@ -203,6 +203,47 @@ class Selection(Scenario, unittest.TestCase):
         self.assertEqual(self.view()["summary"]["open"], 2)
         self.assertFalse(self.view()["selectable"])
 
+    def test_three_pairs_keep_an_unrelated_decision_and_bind_the_exact_local_cut(self):
+        self.act("plan", specs=[spec(INDEX)])
+        self.assign(A)
+        self.act("block", task=INDEX, issue="check")
+        question = self.view()["tasks"][INDEX]["decision"]
+        self.act("discover", source=INDEX, scope="within", specs=[spec(CHECK)])
+        self.act("plan", specs=[spec(LINKS, needs=[CHECK])])
+        self.assign(B)
+        receipt = self.integrate(CHECK)
+        self.assign(C)
+        self.assertEqual(self.attempt(LINKS)["prerequisites"], {CHECK: key(receipt)})
+        for status in ("sent", "received"):
+            self.update(LINKS, "delivery", status=status)
+        self.update(LINKS, "activity", status="active")
+        report = self.view()
+        self.assertEqual(report["tasks"][INDEX]["decision"], question)
+        self.assertIn("Pairs 1/3 active · 2 reserved for tasks", rules.describe(report))
+        self.assertIn("1 working · 0 in review · 1 on branch · 2 open", rules.describe(report))
+        self.assertIn("Filip on atlas/task/index (check)", rules.describe(report))
+        self.act("input", task=INDEX, content=key("revised"))
+        self.assertRaises(Problem, self.act, "ruling", task=INDEX, decision=question, answer="retain")
+        new = self.view()["tasks"][INDEX]["decision"]
+        self.assertEqual(self.view()["summary"]["decisions"][new]["previous"], question)
+        self.assertEqual(self.view()["tasks"][LINKS]["state"], "active")
+        self.assertEqual(self.view()["tasks"][CHECK]["state"], "on-branch")
+
+    def test_a_predicted_receipt_still_needs_a_current_observation_after_review(self):
+        self.act("plan", specs=[spec(INDEX)])
+        self.assign()
+        work = self.attempt(INDEX)["work"]
+        expected = dict({k: v for k, v in work.items() if k != "item"}, kind="local-acceptance",
+                        revision="a" * 40, review=key("reviewed"), checks=key("checks"))
+        self.act("branch", tip=LINE, included=[key(expected)])
+        self.assertEqual(self.review(INDEX), expected)
+        self.assertRaises(Problem, self.update, INDEX, "accept")
+        self.act("branch", tip=LINE, included=[key(expected)])
+        self.update(INDEX, "accept")
+        self.act("input", task=INDEX, content=key("new"))
+        self.assertEqual(self.view()["tasks"][INDEX]["attempts"][0]["status"], "superseded")
+        self.assertEqual(self.view()["tasks"][INDEX]["state"], "selectable")
+
     def test_malformed_actions_or_foreign_backend_cannot_enter_the_queue(self):
         self.assertRaises(Problem, CampaignQueue, object())
         self.assertRaises(Problem, self.act, "dispatch", message="none")
