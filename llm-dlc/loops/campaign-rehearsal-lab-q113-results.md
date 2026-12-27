@@ -1,0 +1,30 @@
+# The scenarios for the campaign rehearsal
+
+Round `lab-q113`, 27 December 2026, on `9560f0242bc2`. This is the first part of Q113, the scenarios and their fixtures.
+[The guide](../../factory/campaign_rehearsal/README.md) says what is there and what has to happen before the rehearsal. **No scenario has run.**
+
+## Checked
+
+The small repositories are real Git and real Python. The runs that the judge reads are invented, so they show nothing about the Factory.
+Each observation of a scenario and each general rule has at least one spoiled run that it has to notice. A rule without one fails the test.
+While the judge was being built, la-r tried it with other spoiled runs and found several that were still accepted.
+The judge took its expectations from the run, didn't tie a review to its owner, and a lost reply hid a missing review. All of that was repaired before the handoff.
+
+## Found after the handoff
+
+la-r found in `2ac213b02fae` that all 16 new tests were registered as if they stayed in the test process, although all of them start Git and Python
+through their class setup. The record is [esc-9a0f71b9579745b9bf2e10b001edd77b](../regressions/esc-9a0f71b9579745b9bf2e10b001edd77b.json).
+
+The estimate reads the calls in the test file and doesn't follow them into the module under test. That is intended and stays as it is.
+The fixture now asks Git itself whether the new repository is one of its own. That is a useful check, and the estimate sees it.
+
+| Test file | Tests on a repository | Tests without one |
+| --- | --- | --- |
+| At `2ac213b02fae` | 16, all registered as in process | none |
+| Repaired | 15, all registered as tool tests | 2, in process |
+
+With the question to Git taken out again, the guard fails, because the estimate then finds no process in the 15 tests.
+
+## Not run
+
+No slow test, no proof and no job. The stand-in writer `Outage` and the throwaway journal haven't been tried with these files.

@@ -40,6 +40,15 @@
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_command_shows_a_scenario_and_judges_a_file",
       "reason": "One condition is taken away at a time. Whether a reader names the right source can only be checked once there is one."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The tests of this file that work on a repository are seen to start a process.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Words.test_the_tests_on_a_repository_are_seen_to_start_a_process"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Objective.test_a_folder_that_holds_something_is_left_alone",
+      "reason": "The estimate is compared with what the fixtures of this file are known to do. It says nothing about other test files."
     }
   ]
 }

@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,20 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.campaign_rehearsal import __main__ as command, examples, facts, objective, scenarios
 from factory.services import dispatch_lab
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+import cost_inventory  # noqa: E402
+
+
+def fresh(case):
+    """A new small repository until the class ends. Git itself says that it is one of its own and not the checkout."""
+    folder = tempfile.TemporaryDirectory()
+    case.addClassCleanup(folder.cleanup)
+    git = objective.Repository(folder.name)
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=folder.name, env=git.env, check=True, capture_output=True, text=True, timeout=4).stdout
+    if Path(top.strip()) != Path(folder.name).resolve():
+        raise AssertionError(f"{folder.name} isn't a repository of its own")
+    return git
 
 
 class Objective(unittest.TestCase):
@@ -21,16 +36,16 @@ class Objective(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        folder = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(folder.cleanup)
-        cls.git = objective.Repository(folder.name)
+        cls.git = fresh(cls)
 
+    @cost("tool")
     def test_each_contribution_is_right_by_itself(self):
         for name, own in objective.OWN.items():
             with self.subTest(name):
                 self.assertTrue(own)  # or a merge could lose it without anybody noticing
                 self.assertEqual(self.git.accept(name, name), "passed")
 
+    @cost("tool")
     def test_two_right_parts_are_wrong_together_and_git_does_not_say_so(self):
         for one, other, how in (("kilometres", "time", "* 1000"), ("time", "pace-in-kilometres", "/ 1000")):  # inside the campaign, and with the line
             with self.subTest(one=one, other=other):
@@ -38,12 +53,14 @@ class Objective(unittest.TestCase):
                 self.assertEqual(self.git.check(both, "whole"), {"whole": "failed"})
                 self.assertEqual(self.git.accept(examples.repaired(self.git, both, how), one, other), "passed")
 
+    @cost("tool")
     def test_a_repair_that_leaves_a_contribution_out_does_not_pass(self):
         both = self.git.merge("kilometres", "time")
         self.git.change("without-time", {"card.py": self.git.files("kilometres")["card.py"]}, both)
         self.assertEqual(self.git.accept("without-time", "kilometres", "time"), "failed")
         self.assertEqual(self.git.accept("kilometres", "kilometres", "time"), "unavailable")  # it never was there
 
+    @cost("tool")
     def test_two_changes_of_one_line_conflict_and_a_task_needs_the_one_before_it(self):
         self.assertIsNone(self.git.merge("title", "welcome"))
         self.assertEqual(self.git.accept(examples.resolved(self.git, "title"), "title", "welcome"), "passed")
@@ -52,6 +69,7 @@ class Objective(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "both change card.py"):
             self.git.on("welcome", "title")
 
+    @cost("tool")
     def test_a_merge_brings_what_it_has_and_the_same_names_give_the_same_commits(self):
         head = self.git.merge("kilometres", "legend")
         self.assertEqual(self.git.brings("kilometres", head), {"legend", head})
@@ -59,6 +77,7 @@ class Objective(unittest.TestCase):
             again = objective.Repository(folder).revisions
         self.assertEqual(again, {name: self.git.revisions[name] for name in again})
 
+    @cost("tool")
     def test_a_folder_that_holds_something_is_left_alone(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "somebody's.txt").write_text("")
@@ -281,11 +300,9 @@ def first_to(run, seat):
 class Judge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.runs = {}
-        for name in scenarios.SCENARIOS:
-            with tempfile.TemporaryDirectory() as folder:
-                cls.runs[name] = examples.example(name, objective.Repository(folder))
+        cls.runs = {name: examples.example(name, fresh(cls)) for name in scenarios.SCENARIOS}
 
+    @cost("tool")
     def test_the_invented_good_runs_are_shown_and_an_empty_one_never_is(self):
         self.assertEqual(set(self.runs), set(examples.RUNS))
         for name, run in self.runs.items():
@@ -297,6 +314,7 @@ class Judge(unittest.TestCase):
     def spoiled(self, name, spoil):
         return scenarios.judge(name, spoil([dict(fact) for fact in self.runs[name]]))
 
+    @cost("tool")
     def test_every_observation_notices_its_spoiled_run(self):
         for name, spoil, expected in UNSEEN:
             with self.subTest(name, expected=expected):
@@ -304,6 +322,7 @@ class Judge(unittest.TestCase):
         every = {(name, text) for name, one in scenarios.SCENARIOS.items() for text in one.sees if text != scenarios.TAKE_PART}
         self.assertEqual(every - {(name, expected) for name, _, expected in UNSEEN}, set())
 
+    @cost("tool")
     def test_every_general_rule_notices_its_spoiled_run(self):
         rules, words, wrong, objections = set(), set(), facts.Seen.wrong, facts.Seen.objections
 
@@ -324,6 +343,7 @@ class Judge(unittest.TestCase):
         self.assertEqual({f"{at}: {line.strip()}" for at, line in enumerate(source.splitlines(), 1) if "self.wrong(" in line and at not in rules}, set())
         self.assertEqual(set(re.findall(r'out\["(\w+)"\]', source)) - words, set())
 
+    @cost("tool")
     def test_the_scenario_says_who_takes_part_and_not_the_run(self):
         for name, one in scenarios.SCENARIOS.items():
             run = self.runs[name]
@@ -335,6 +355,7 @@ class Judge(unittest.TestCase):
                 with self.subTest(name, number=number):
                     self.assertNotEqual(scenarios.judge(name, spoiled)["sees"][scenarios.TAKE_PART][0], scenarios.SHOWN)
 
+    @cost("tool")
     def test_no_missing_moved_or_repeated_fact_stops_the_judge(self):
         for name in ("interrupted-manager", "closure"):  # both name something that a lost fact would have introduced
             run = self.runs[name]
@@ -342,15 +363,7 @@ class Judge(unittest.TestCase):
                 scenarios.judge(name, run[:at] + run[at + 1:])
                 scenarios.judge(name, [fact, *run[:at], *run[at + 1:]])
 
-    def test_a_fact_that_a_reader_got_wrong_is_refused(self):
-        for fact, why in ((dict(kind="hold", state="on"), "without revision"), (dict(kind="hold", revision="a", state="maybe"), "no word"),
-                          (dict(kind="hold", revision="a", state="on", owner="b"), "unknown owner"),
-                          (dict(kind="review", owner="a", revision="b", base="c", verdict="reviewed"), "no word"),
-                          (dict(kind="seats", owner="a", seats=[], result="refused"), "says why"),
-                          (dict(kind="seats", owner="a", seats=["b"], result="taken"), "come as pairs"), (dict(kind="rumour"), "no fact")):
-            with self.assertRaisesRegex(ValueError, why):
-                facts.Seen([fact])
-
+    @cost("tool")
     def test_only_the_six_real_parts_together_count_as_a_demonstration(self):
         run = [{**fact, "ref": "event"} for fact in self.runs["closure"]]
         real = dict.fromkeys(scenarios.PARTS, "a" * 40)
@@ -365,6 +378,7 @@ class Judge(unittest.TestCase):
         self.assertEqual(said(self.runs["closure"])[0], False)
         self.assertEqual(said(run[:matching(run, "seats", {"owner": "birch-3"})[0]]), (False, []))  # nothing is missing but what has to be seen
 
+    @cost("tool")
     def test_the_comparison_counts_only_what_the_facts_say(self):
         campaign, ordinary = facts.counts(self.runs["five-pairs"]), facts.counts(self.runs["ordinary"])
         for name, both in {"landings on the line": (1, 6), "merges to the private branch": (5, 0), "textual conflicts": (1, 1), "seats that never close": (0, 0),
@@ -377,6 +391,7 @@ class Judge(unittest.TestCase):
         timed = [{**fact, "time": at} for at, fact in enumerate(self.runs["three-pairs"])]
         self.assertGreater(facts.counts(timed)["seconds waited"], 0)
 
+    @cost("tool")
     def test_the_scenarios_fit_the_objective_and_the_existing_rehearsal(self):
         self.assertEqual(set(scenarios.SCENARIOS["five-pairs"].work), set(scenarios.SCENARIOS["ordinary"].work))
         parts = set()
@@ -391,6 +406,7 @@ class Judge(unittest.TestCase):
                 parts |= {part for _, needs in one.steps for part in needs.split()}
         self.assertEqual(parts, {*scenarios.PARTS, "today"})
 
+    @cost("tool")
     def test_the_command_shows_a_scenario_and_judges_a_file(self):
         def said(*words):
             with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -419,6 +435,24 @@ class Judge(unittest.TestCase):
                 self.assertEqual("demonstrated" in line, says != "unusable")
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(said("judge", "closure")[0], 2)
+
+
+class Words(unittest.TestCase):
+    """What needs no repository."""
+
+    def test_a_fact_that_a_reader_got_wrong_is_refused(self):
+        for fact, why in ((dict(kind="hold", state="on"), "without revision"), (dict(kind="hold", revision="a", state="maybe"), "no word"),
+                          (dict(kind="hold", revision="a", state="on", owner="b"), "unknown owner"),
+                          (dict(kind="review", owner="a", revision="b", base="c", verdict="reviewed"), "no word"),
+                          (dict(kind="seats", owner="a", seats=[], result="refused"), "says why"),
+                          (dict(kind="seats", owner="a", seats=["b"], result="taken"), "come as pairs"), (dict(kind="rumour"), "no fact")):
+            with self.assertRaisesRegex(ValueError, why):
+                facts.Seen([fact])
+
+    # guards: esc-9a0f71b9579745b9bf2e10b001edd77b
+    def test_the_tests_on_a_repository_are_seen_to_start_a_process(self):
+        rows = cost_inventory.python_tests(files=[Path(__file__).resolve()])
+        self.assertEqual({(row["name"].split(".")[0], *row["calls"]) for row in rows}, {("Objective", "process"), ("Judge", "process"), ("Words",)})
 
 
 if __name__ == "__main__":
