@@ -1,0 +1,54 @@
+{
+  "id": "setup-reservation",
+  "behavior": "When does an early setup lose its reservation, its place or its permit?",
+  "paths": [
+    "factory/briefs/early_dispatch.py",
+    "factory/briefs/machine_budget.py"
+  ],
+  "blocker": "The saved answers of `runs/early` start after the states were read. None says that a read failed or which one.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A state that can't be read changes nothing but the reason, and the next whole state goes on.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_setup_at_work_keeps_its_reservation_while_its_state_cannot_be_read",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_setup_that_waits_keeps_its_place_while_its_state_cannot_be_read",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_withdrawn_setup_drains_only_once_its_end_can_be_read"
+      ],
+      "reason": "The real reader meets a file that is cut off, empty or denied. The budget and the agent are made up.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_read_that_fails_later_in_one_look_changes_nothing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One look decides from one read.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_read_that_fails_later_in_one_look_changes_nothing"
+      ],
+      "reason": "Each read of a look fails by itself. It can't show a file that changes between two looks.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_setup_at_work_keeps_its_reservation_while_its_state_cannot_be_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unread state starts, repeats, hands over and withdraws nothing.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_launch_with_a_lost_answer_and_an_unread_state_is_neither_released_nor_repeated",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_new_setup_does_not_start_where_nobody_can_say_what_is_there",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_session_that_may_be_at_work_counts_for_a_new_setup",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_no_choice_rests_on_an_unread_state",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_prepared_setup_waits_for_its_turn_while_its_state_cannot_be_read"
+      ],
+      "reason": "The queue, its commands and the handoff are the real ones. No agent starts.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::UnreadState.test_an_unread_state_does_not_hold_up_another_setup"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A missing state and another setup are treated as before.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_missing_state_is_not_an_unread_one",
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_an_unread_state_does_not_hold_up_another_setup"
+      ],
+      "reason": "Without these two, keeping everything for ever would pass as well.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_withdrawn_setup_drains_only_once_its_end_can_be_read"
+    }
+  ]
+}

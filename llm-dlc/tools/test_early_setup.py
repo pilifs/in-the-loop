@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +17,9 @@ from factory.briefs import early_setup
 from factory.briefs import queue_history
 from factory.briefs import queue_state
 from factory.briefs import run_record
+
+
+RUN_STATE = q.run_state
 
 
 class Capacity:
@@ -64,7 +68,7 @@ class Advance(unittest.TestCase):
             path.write_text(f"# {name}\n")
             q.add(self.root, path, name, over={"earlySetup": "no" if name == "active" else "yes", "session": "new"})
 
-    def run_state(self, root, run):
+    def run_state(self, root, run, data=None):
         if run in self.alive:
             return "running"
         return "stopped" if run_record.Run(root, run).read().get("session") else "none"
@@ -832,6 +836,226 @@ class Advance(unittest.TestCase):
         self.assertEqual(json.loads((self.root / "permits.json").read_text())["early"], [permit])
 
 
+class Calls(Capacity):
+    """The made-up budget, and what was asked of it."""
+    def __init__(self):
+        super().__init__()
+        self.calls = []
+
+    def reserve(self, run, phase, **kwargs):
+        self.calls.append(("reserve", run))
+        super().reserve(run, phase, **kwargs)
+
+    def release(self, run):
+        self.calls.append(("release", run))
+        super().release(run)
+
+
+class UnreadState(unittest.TestCase):
+    """The same queue and controllers, with the real reader of a run's state. `Advance` answers for it, so nothing there
+    notices what a failed read does."""
+    poll, entry, prepare, control, permitted = Advance.poll, Advance.entry, Advance.prepare, Advance.control, Advance.permitted
+    run_state, ended = Advance.run_state, Advance.ended
+
+    def setUp(self):
+        Advance.setUp(self)
+        self.enterContext(patch.object(q, "run_state", RUN_STATE))
+        self.budget = Calls()
+
+    def controller(self, root, action, run, *args):
+        out = Advance.controller(self, root, action, run, *args)
+        run_record.Run(root, run).update(loop={"pid": os.getpid()})
+        return out
+
+    @contextlib.contextmanager
+    def unread(self, run, how="cut off", only=None):
+        """The state of RUN is there and can't be read, or just read number ONLY of it. Then it is whole again."""
+        path, real, reads = run_record.Run(self.root, run).path, Path.read_text, []
+        raw = path.read_bytes()
+        left = {"cut off": raw[:len(raw)//2], "empty": b""}.get(how, raw)
+        path.write_bytes(left)
+
+        def read_text(file, *args, **kwargs):
+            if file == path:
+                reads.append(1)
+                if how == "denied" and only in (None, len(reads)):
+                    raise PermissionError(13, "Permission denied")
+            return real(file, *args, **kwargs)
+        with patch.object(Path, "read_text", read_text):
+            yield reads
+        self.assertEqual(path.read_bytes(), left, "the damaged state is left as it is")
+        path.write_bytes(raw)
+
+    def standing(self, run):
+        """What nobody may lose or gain by a look that saw nothing: the setup, its permit, the budget and the starts."""
+        prep = {**self.entry("one")["preparation"], "attention": None}
+        return prep, self.permitted(), sorted(self.budget.active), list(self.budget.calls), len(self.starts)
+
+    def look_in_vain(self, run, faults=(("cut off", True), ("cut off", False), ("empty", False), ("denied", False))):
+        """Whatever keeps the state from being read, and whether or not the writer has an open launch: the look says so and changes
+        nothing else. The next look at a whole state goes on as before."""
+        sound = self.entry("one")["preparation"]
+        for how, launch in faults:
+            with self.subTest(state=sound["state"], how=how, launch=launch):
+                before = self.standing(run)
+                with self.unread(run, how), patch.object(early_dispatch, "_unresolved", return_value=launch):
+                    event, = self.poll()
+                    self.assertIn("its place is kept while the run's state can't be read: llm-dlc/", event["attention"])
+                    self.assertEqual(self.standing(run), before)
+                    if launch:
+                        self.assertEqual(self.poll(), [], "said once")
+                self.poll()
+                self.assertEqual(self.entry("one")["preparation"], sound)
+
+    # guards: esc-42f2b1e2fb27422ab954b01d2f884221
+    def test_a_setup_at_work_keeps_its_reservation_while_its_state_cannot_be_read(self):
+        run = self.prepare()
+        self.poll()
+        self.assertIn(run, self.budget.active)
+        self.look_in_vain(run)
+
+    # guards: esc-42f2b1e2fb27422ab954b01d2f884221
+    def test_a_setup_that_waits_keeps_its_place_while_its_state_cannot_be_read(self):
+        run = self.prepare()
+        self.ended(run)
+        for state, jobs, *faults in (("waiting", {"outstanding": ["job"]}, ("cut off", False), ("denied", True)),
+                                     ("stopped", {"outstanding": [], "returnedSince": ["job"]}, ("empty", False))):
+            self.budget.jobs_by_run[run] = jobs
+            self.poll()
+            self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.active), (state, set()))
+            self.look_in_vain(run, faults)
+
+    # guards: esc-42f2b1e2fb27422ab954b01d2f884221
+    def test_a_withdrawn_setup_drains_only_once_its_end_can_be_read(self):
+        run = self.prepare()
+        (self.root / "one.md").write_text("# New plan")
+        self.poll()
+        before = self.standing(run)
+        self.assertTrue(before[0]["draining"])
+        for how in ("cut off", "empty", "denied"):
+            with self.subTest(how), self.unread(run, how):
+                self.assertIn("can't be read", self.poll()[0]["attention"])
+                self.assertEqual((self.standing(run), self.poll()), (before, []))
+            self.poll()
+            self.assertEqual((self.standing(run), self.entry("one")["preparation"]["attention"]), (before, None))
+        self.ended(run)
+        with self.unread(run):
+            self.poll()
+            self.assertEqual(self.standing(run), before, "also when it has ended meanwhile")
+        self.assertEqual(self.prepare("two"), self.starts[-1][3])
+        self.assertEqual((self.entry("one")["preparation"]["draining"], self.budget.calls.count(("release", run))), (False, 1))
+
+    # guards: esc-42f2b1e2fb27422ab954b01d2f884221
+    def test_a_read_that_fails_later_in_one_look_changes_nothing(self):
+        run = self.prepare()
+        self.poll()
+        for scene in ("running", "waiting"):
+            before = self.standing(run)
+            for number in range(1, 9):
+                with self.subTest(scene=scene, read=number):
+                    with self.unread(run, "denied", only=number) as reads:
+                        self.poll()
+                    if number == 1:
+                        self.assertGreater(len(reads), 1, "a look reads it before the lock and under it")
+                    prep, permits, active, _, starts = self.standing(run)
+                    self.assertEqual((prep, permits, active, starts), (*before[:3], before[4]))
+                    self.poll()
+                    self.assertEqual(self.entry("one")["preparation"], {**before[0], "attention": None})
+            if scene == "running":
+                self.ended(run)
+                self.budget.jobs_by_run[run] = {"outstanding": ["job"]}
+                self.poll()
+
+    # guards: esc-42f2b1e2fb27422ab954b01d2f884221
+    def test_a_launch_with_a_lost_answer_and_an_unread_state_is_neither_released_nor_repeated(self):
+        launch, damage = q.launch_setup, contextlib.ExitStack()
+
+        def lost(root, entry, settings, run, common):
+            launch(root, entry, settings, run, common)
+            damage.enter_context(self.unread(run))
+            raise q.Problem("transport lost")
+        with damage:
+            with patch.object(q, "launch_setup", lost):
+                run = self.poll()[-1]["run"]
+            for _ in range(2):
+                prep, permits, active, calls, starts = self.standing(run)
+                self.assertEqual((prep["state"], permits, active, calls, starts), ("reserved", [run], [run], [("reserve", run)], 1))
+                self.poll()
+        self.poll()
+        self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.calls, len(self.starts)), ("running", [("reserve", run)], 1))
+
+    def test_a_missing_state_is_not_an_unread_one(self):
+        run = self.prepare()
+        run_record.Run(self.root, run).path.unlink()
+        with patch.object(early_dispatch, "_unresolved", return_value=True):
+            self.poll()
+            self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.active), ("reserved", {run}))
+        self.poll()
+        prep = self.entry("one")["preparation"]
+        self.assertEqual((prep["state"], run in self.budget.active), ("blocked", False))
+        self.assertIn("without a controller", prep["reason"])
+        self.control("--skip", "one", "--reason", "its state is gone")
+        self.assertEqual(self.entry("one")["preparation"]["state"], "cancelled")
+
+    def test_an_unread_state_does_not_hold_up_another_setup(self):
+        with q.locked(self.root) as data:
+            queue_state.set_preparation_policy(data, {"maxEarlySetups": 2, "maxPreparedAhead": 3})
+        one, two = self.prepare("one"), self.prepare("two")
+        self.ended(two)
+        self.budget.jobs_by_run[two] = {"outstanding": ["job"]}
+        with self.unread(one):
+            self.poll()
+            self.assertEqual([self.entry(n)["preparation"]["state"] for n in ("one", "two")], ["running", "waiting"])
+            self.assertEqual((self.budget.active, self.permitted(), len(self.starts)), ({one}, [one, two], 2))
+
+    def test_a_session_that_may_be_at_work_counts_for_a_new_setup(self):
+        with q.locked(self.root) as data:
+            data["entries"][0].update(state="domain", done=["domain-start", "review-start"], runs={"domain": "active", "review": "reviewer"})
+        for run in ("active", "reviewer"):
+            run_record.Run(self.root, run).update(session=run, loop={"pid": os.getpid()})
+        for sessions, run in ((2, "reviewer"), (3, "active")):  # of three, one stays free while nobody knows of a domain agent
+            with self.subTest(run), patch.object(self.budget, "limits", lambda n=sessions: {"sessions": n}), self.unread(run):
+                self.assertEqual((self.poll(), self.starts, self.budget.calls), ([], [], []))
+
+    def test_a_new_setup_does_not_start_where_nobody_can_say_what_is_there(self):
+        real = Path.read_text
+
+        def read_text(file, *args, **kwargs):
+            if file.name == "watch.json":
+                raise PermissionError(13, "Permission denied")
+            return real(file, *args, **kwargs)
+        with patch.object(Path, "read_text", read_text):
+            self.assertEqual((self.poll(), self.budget.calls, self.starts), ([], [], []))
+        self.prepare()
+
+    def test_no_choice_rests_on_an_unread_state(self):
+        run = self.prepare()
+        self.ended(run)
+        self.poll()
+        before = self.standing(run)
+        with self.unread(run):
+            for words in (("--skip", "one", "--reason", "unused"), ("--retry", "one")):
+                with self.assertRaisesRegex(q.Problem, "can't be read"):
+                    self.control(*words)
+            with self.assertRaisesRegex(q.Problem, "can't be read"):
+                early_dispatch.accept(q, self.root, run)
+        self.assertEqual(self.standing(run), before)
+
+    def test_a_prepared_setup_waits_for_its_turn_while_its_state_cannot_be_read(self):
+        run = self.prepare()
+        self.ended(run)
+        self.assertEqual(early_dispatch.accept(q, self.root, run)["prepared"], run)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "test finished active")
+        for number in (1, 2):
+            with self.subTest(read=number), self.unread(run, "denied", only=number):
+                out = q.cmd_next(self.root, False)
+                self.assertEqual((out["waitingFor"], self.entry("one")["preparation"]["state"]), (run, "ready"))
+                self.assertIn("can't be read", out["next"])
+        q.cmd_next(self.root, False)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "consumed")
+
+
 class HostBudgetQueueReads(unittest.TestCase):
     def test_host_budget_jobs_does_not_cache_unavailable_view_and_rejects_root_workspace_head(self):
         import subprocess
@@ -884,6 +1108,10 @@ class HostBudgetQueueReads(unittest.TestCase):
                     budget.workspace_heads("prep-test")
             with patch("subprocess.run", return_value=listed(first, name="default")):
                 self.assertEqual(budget.workspace_heads("prep-test"), [])
+                # Without its state nobody knows the workspace, so its jobs can't be told from none.
+                run_record.Run(root, "prep-test").path.write_text("{")
+                with self.assertRaisesRegex(q.machine_budget.QueueReadError, "can't be read"):
+                    budget.workspace_heads("prep-test")
 
     def test_early_setup_workspace_shape_matches_only_32_hex_generations(self):
         valid = "early-setup-" + "0123456789abcdef" * 2

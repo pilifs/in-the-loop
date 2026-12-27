@@ -224,7 +224,10 @@ class HostBudget:
 
     def workspace_heads(self, run):
         """All committed parents in one jj observation. A run without a workspace or a landed one may have none."""
-        workspace = run_record.Run(self.root, run).read().get("workspace")
+        try:
+            workspace = run_record.Run(self.root, run).read(strict=True).get("workspace")
+        except run_common.Problem as exc:
+            raise QueueReadError(str(exc)) from None
         if not workspace or not (self.root / ".jj").exists():
             return []
         try:
