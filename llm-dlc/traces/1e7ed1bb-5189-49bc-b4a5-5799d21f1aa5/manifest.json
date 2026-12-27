@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T18:35:13Z",
-  "duration_seconds": 37420,
+  "ended": "2026-12-27T18:36:55Z",
+  "duration_seconds": 37522,
   "stats": {
     "turns": 2,
-    "api_calls": 349,
-    "tool_calls": 496,
+    "api_calls": 353,
+    "tool_calls": 499,
     "tool_errors": 14,
     "compactions": 3,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 2504051,
-      "output_tokens": 612776,
-      "cache_read_input_tokens": 96612003,
+      "input_tokens": 2514626,
+      "output_tokens": 615520,
+      "cache_read_input_tokens": 97523262,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 215,
-    "Bash": 174,
+    "Bash": 176,
     "update_steps": 37,
     "Write": 25,
-    "Edit": 23,
+    "Edit": 24,
     "manage_task": 22
   },
   "files_touched": [
@@ -102,24 +102,24 @@
     {
       "index": 3,
       "started": "2026-12-27T18:17:10Z",
-      "ended": "2026-12-27T18:35:13Z",
+      "ended": "2026-12-27T18:36:55Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 266876,
-        "output_tokens": 64890,
-        "cache_read_input_tokens": 6874058,
+        "input_tokens": 277451,
+        "output_tokens": 67634,
+        "cache_read_input_tokens": 7785317,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 225518
+      "peak_context_tokens": 233738
     }
   ],
   "log": {
-    "sha256": "7f85f7bdb7213d677c8ce69cff7f257f722e65dd61597d9e4129a8770071d6f1",
-    "bytes": 4798044,
-    "lines": 929,
+    "sha256": "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2",
+    "bytes": 4809094,
+    "lines": 938,
     "gzip_bytes": null,
-    "cutId": "a237649ca17ebbfa3afa7b61d7e9ce5f96eee3eb88c0fffe3e51f8dec66e1bff",
+    "cutId": "697b50cfdadf6adfec426ef4c68674a231ac5c8fb70eb586e021486dc7027ea8",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -244,6 +244,14 @@
       "summary": "Require stored cache provenance and checkout-bound tools in Q180",
       "body": "Tighten verification/experiments/callback-cache/diagnose.py to require a verified Build A cache record with non-empty provenance, an exact non-search Build A repeat hit, matching key/provenance/cache record on warm Build B, stable normalized prove commands and domains/settings across all four stages, separate timeout and non-JSON tool-failure buckets from safe refusals, bind jvmcontract and static_inspector strictly via cargo build --offline --locked --message-format=json on the active checkout, and leave dynamic native routing open when unprobed. Verified with check_callback_cache.py (6/6), test_classify.py (2/2), doc_links.py --changed, test_costs.py lint, and test_costs.py run --changed --from eade98198b2824190c5d5251d51e54ccf634721f.",
       "log_sha256": "7f85f7bdb7213d677c8ce69cff7f257f722e65dd61597d9e4129a8770071d6f1"
+    },
+    {
+      "change_id": "txlpswpxmkytpwmnvtksxvrmtryumsxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link Q180 callback-cache classifier escape to its unit guard",
+      "body": "Record fix 5b149c1bf307bcb2848c7c23748844df843699bc in llm-dlc/regressions/esc-486b482647d84b5a99699a5fc70df708.json and verify guard linkage with test_classify.py::ClassifyRouteGuards.test_stale_proof_requires_stored_a_record_exact_repeat_and_stable_command.",
+      "log_sha256": "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2"
     }
   ],
   "logs": {
@@ -379,6 +387,15 @@
       "lines": 929,
       "gzip_bytes": null,
       "cutId": "a237649ca17ebbfa3afa7b61d7e9ce5f96eee3eb88c0fffe3e51f8dec66e1bff",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2": {
+      "url": null,
+      "bytes": 4809094,
+      "lines": 938,
+      "gzip_bytes": null,
+      "cutId": "697b50cfdadf6adfec426ef4c68674a231ac5c8fb70eb586e021486dc7027ea8",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
