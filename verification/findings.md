@@ -21,15 +21,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-214: U4/15 landing · a proof across the formatting and loop rules
-
-- **Importance**: 1
-- **Status**: open
-- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-u4-65ff409d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u4-65ff409d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: open → proof against [`20261225-023200-proof-03-buffers-law-u4-a7ff402a`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-u4-a7ff402a/result.json). The former stop at `String.format` is gone. The proof also uses a loop summary. All 746 JVM points passed.
-- **Needs**: A reviewer of both rules should check the exception conditions and the loop invariant together, including a control that can throw.
-- **Closes when**: An independent review records whether both rules apply to this proof.
-
 ### VF-213: U4/16 landing · a proof across the formatting and loop rules
 
 - **Importance**: 1
@@ -852,6 +843,22 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 On 13 December `944d0774854` routed strict application calls to `HashMap(int)` with concrete capacities through the JDK image. Merge `ff18b2471eca` brought it onto the line. Both destination maps use capacity 8. The first had exactly the image marker, load factor 0.75 and threshold 8. The old check required no fields, so it rejected the destination before reading the source entries.
 
 The rule now accepts that constructor state for either name index and discards it only after checking every write. The [launch test](../lib/tests/claims.rs) `class_lookup_folds_and_local_resource_order_match_the_launch` failed before the repair and passed after it. The checker now refuses `exportedOrder` at the iteration of the finished inverse map. The JVM gave opposite last writers under forced identity hash collisions when the entries were reversed. The checker refused both orders, a changed destination, a null source value, an identity map for names and a cached view. It refuted a wrong lookup on the supported table. [Escape record](../llm-dlc/regressions/esc-7e8672444dff4391b6a8ec2060fc3ec5.json)
+
+### VF-214: U4/15 landing · a proof across the formatting and loop rules
+
+- **Status**: closed for `U4.content-empties-far` on 27 December 2026. The loop invariant excludes premature end of input. The two decimal conversions are safe. Reading the formatted message would still stop the proof.
+- **Raised**: 2026-12-26, [merged U4](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u4-65ff409d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
+- **Found**: The [earlier job](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-u4-a7ff402a/result.json) stopped on formatted text. The [merged answer](experiments/proof-03-stateful-io/runs/merged/U4/result.json) proves `result` with no throw allowed. Its [stored output](experiments/proof-03-stateful-io/runs/merged/U4/raw.tar.gz) names `Promise.reads` at PC 2, covered from entry at unwind 1. The same [registered question](experiments/proof-03-stateful-io/registration.json) passed 746 sampled JVM points in both jobs.
+
+**Why the loop applies.** [Streams](experiments/proof-03-stateful-io/cases/U4/Streams.java) supplies the entire non-null array to HttpCore 5.3.6. The registered guard gives `0 ≤ most ≤ text.length` and `0 ≤ p ≤ text.length + 1`. The stated HotSpot limit of 2,147,483,645 keeps the addition and loop counter in range. At the head of [reads](experiments/proof-03-stateful-io/shared/Promise.java), after `i` reads, the expected cursor and `ContentLengthInputStream.pos` both equal `min(i, most)`. The recorded relations put the start of the buffered text at both `ByteArrayInputStream.pos − bufferLen` and `OfBytes.at − bufferPos`, with `bufferPos ≤ bufferLen` and the source position within the text.
+
+All positions start at zero. An unread buffered byte is the next expected byte. When the buffer is empty the source position equals the expected cursor, so below `most` a refill gets one or two bytes. Each successful read advances the stream and expected cursors by one. At `most` the stream returns −1 without advancing. Thus each comparison succeeds and `i` rises to `p`. The stream stays open. Its bulk read with length zero returns zero at PC 20 without touching either position, so the final single read obeys the same argument.
+
+In [loops.rs](../lib/src/bmc/loops.rs), `buffered` and `places` track the copied piece. `covered` varies the written state, checks preservation on the back edges and calls `shown` for entry. Weakening the invariant requires another iteration. A gap in the final iteration prevents coverage. The checker carries exits and violations forward.
+
+**Exception boundary.** Only a return of −1 from the buffer below `most` reaches `ConnectionClosedException` in the single read (PC 60). The constant pattern takes two `%d` arguments, the advertised length and position boxed as `Long` in a fresh two-element array. The [strict rule](../lib/src/bmc/formats.rs) checks the constant, indices and every possible argument class in `asked_by`, `format_string` and `Takes::fits`. None of the 20 pinned jars registers a decimal symbols or number format provider. [The dispatcher](../lib/src/bmc/mod.rs) only offers this rule outside purity and frame checks. It gives a fresh string with opaque text. `HttpException.clean` immediately calls `toCharArray`, which `string_method` refuses on that value. The receipt gives no format-call count.
+
+**Throwing control.** [ShortBody](experiments/proof-03-stateful-io/review/ShortBody.java) withholds the last byte only from the source. With `[65,66,67]` and `most = 3`, the JVM returned true for `p = 1` and threw `ConnectionClosedException` on the final read for 2 and inside the loop for 3. The full source passed all three. For `text.length == 3 && most == 3 && p == 3`, the merged native checker left `ShortBody#contentEmpties` open at the formatted-text read (`--gaps strict --assert result --unwind 1 --max-array-length 2147483647`).
 
 ### VF-207: A5.n-from-any parent · a JVM confirms the month control
 
