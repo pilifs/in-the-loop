@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-184000-older-layout-answers-160-b74e1198",
+  "title": "Decide example 160 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs 160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller, which only an older checker has decided, with the current one. The stored answer is: established.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ],
+    "examples": [
+      "160"
+    ]
+  },
+  "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+  "case": "160",
+  "batch": {
+    "id": "older-layout-answers",
+    "row": "160",
+    "work": "b74e11981917ec268b1d3af9df7c9605bce6119ea103920a90ef1ae1dac166e5"
+  },
+  "submitted": {
+    "by": "the recheck of older proofs",
+    "at": "2026-12-25T18:40:00+00:00"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 160"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/160.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller",
+      "required": false
+    }
+  ]
+}

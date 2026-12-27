@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-184000-older-layout-answers-193-57364708",
+  "title": "Decide example 193 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs 193-a-bulk-order-s-quote-event-dropped-in-the-refactor-refuted-on-the-route-s-trace-of-sends, which only an older checker has decided, with the current one. The stored answer is: refuted.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ],
+    "examples": [
+      "193"
+    ]
+  },
+  "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+  "case": "193",
+  "batch": {
+    "id": "older-layout-answers",
+    "row": "193",
+    "work": "573647081497e8d4dbe55f66cfecce2b51a01602b3ced6d543bae4be5f56dc94"
+  },
+  "submitted": {
+    "by": "the recheck of older proofs",
+    "at": "2026-12-25T18:40:00+00:00"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 193"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/193.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/193-a-bulk-order-s-quote-event-dropped-in-the-refactor-refuted-on-the-route-s-trace-of-sends",
+      "required": false
+    }
+  ]
+}
