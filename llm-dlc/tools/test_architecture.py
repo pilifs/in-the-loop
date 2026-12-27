@@ -495,7 +495,7 @@ class TheCheck(unittest.TestCase):
     def test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name(self):
         loops, line = "llm-dlc/loops/", {}
         before = {"verification/findings.md": "### VF-12: A title", loops + "older.md": "[dead](old.md)", loops + "answers.md": "[dead](old.md)\n",
-                  loops + "trial-results.md": "[dead](old.md)\n", loops + 'odd "one".md': "[dead](old.md)", loops + "queue.jsonl": json.dumps({"brief": loops + "03-brief.md"})}
+                  loops + "trial-results.md": "[dead](old.md)\n", loops + 'odd "one"\n.md': "[dead](old.md)", loops + "queue.jsonl": json.dumps({"brief": loops + "03-brief.md"})}
 
         def jj(args, **_):  # each revision is a dictionary of files. The tests below ask the real program
             if "log" in args:
@@ -503,7 +503,7 @@ class TheCheck(unittest.TestCase):
             asked = "diff" not in args and json.loads(args[-1].partition(":")[2])
             files = line[args[args.index("--from" if "diff" in args else "-r") + 1]]
             if "list" in args:
-                return "\n".join(name for name in files if Path(name).match(asked))
+                return "".join(name + "\0" for name in files if Path(name).match(asked))
             if "show" in args:
                 return files[asked]
             now = {p.relative_to(self.root).as_posix(): p.read_text() for p in self.root.rglob("*") if p.is_file()}
@@ -520,7 +520,7 @@ class TheCheck(unittest.TestCase):
                 self.put(loops + name, row.replace("old.md", "fresh.md") if name == "fresh.md" else row)
             for name in ("03-brief.md", "review-agent-template.md", "rounds/deeper.md"):
                 self.put(loops + name, "[another check or none](missing.md)")
-            self.put(loops + 'odd "one".md', "More of [dead](old.md)")
+            self.put(loops + 'odd "one"\n.md', "More of [dead](old.md)")
             alias = self.root / loops / "alias.md"
             alias.symlink_to(self.put("verification/elsewhere.md", "[outside the folder](missing.md)"))
             self.assertEqual(broken_in_reports(self.root, {alias}, "one"), (0, []))
