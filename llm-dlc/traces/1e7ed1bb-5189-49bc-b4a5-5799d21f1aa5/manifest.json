@@ -1,0 +1,95 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are L-C-3, the worker of team lc-3. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-3-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-27T08:11:33Z",
+  "ended": "2026-12-27T12:41:09Z",
+  "duration_seconds": 16176,
+  "stats": {
+    "turns": 1,
+    "api_calls": 61,
+    "tool_calls": 89,
+    "tool_errors": 6,
+    "compactions": 0,
+    "peak_context_tokens": 383303,
+    "usage": {
+      "input_tokens": 621488,
+      "output_tokens": 141434,
+      "cache_read_input_tokens": 12837986,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 41,
+    "Bash": 35,
+    "update_steps": 6,
+    "Write": 5,
+    "Edit": 2
+  },
+  "files_touched": [
+    "verification/experiments/lean-trial-hybrid/README.md",
+    "verification/experiments/lean-trial-hybrid/check.rs",
+    "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
+    "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
+    "verification/experiments/lean-trial-hybrid/lean/recipe.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:11:33Z",
+      "ended": "2026-12-27T12:41:09Z",
+      "turns": 1,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 621488,
+        "output_tokens": 141434,
+        "cache_read_input_tokens": 12837986,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 383303
+    }
+  ],
+  "log": {
+    "sha256": "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211",
+    "bytes": 1010290,
+    "lines": 168,
+    "gzip_bytes": null,
+    "cutId": "4635c895075eafc4fddbcdee4c5bb059bd0ecb4933967a008d3e1ac58b5e2547",
+    "generation": 1,
+    "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "rokplzyzrukorsxwypkqptyloyvnuknm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Lean and Kani hybrid cycled-input trial (Q116)",
+      "body": "Demonstrate how a Lean 4.36.0 integer representation theorem and a Kani 0.69.0 (CBMC 6.11.0) bounded Rust check together verify Blaster::cycled on 64-bit signed inputs for cycle size 3 and unit size 2 (constant 0, no extra words) at offsets 0 and i64::MAX under verification/experiments/lean-trial-hybrid/. Lean proves Euclidean decomposition, explicit boundary witnesses (MIN, -1, 0, 1, MAX), mutated-safeguard emptiness, and Modus Ponens composition under foundational-v1; Kani verifies branch selection, carrier bit widths, Sums modular wrapping, sum_fits, 64-bit reconstruction without wrap, and safeguard-removal and -1-exclusion controls. check.rs binds the seven common trial Git objects, checks 803-node gate-DAG correspondence, enforces 14-field premise agreement, rejects mismatched local proofs, and demonstrates zero-Lean-execution reuse across a Rust-only guard refactor. Verified with check.rs, doc_links.py --changed, sync.py scan, and test_costs.py run --changed (54/55 quick suites and 222 replays passed; test_workflow_replay bwrap namespace creation unavailable inside outer sandbox; --slow omitted per quick-tests-only rule).",
+      "log_sha256": "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211"
+    }
+  ],
+  "logs": {
+    "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211": {
+      "url": null,
+      "bytes": 1010290,
+      "lines": 168,
+      "gzip_bytes": null,
+      "cutId": "4635c895075eafc4fddbcdee4c5bb059bd0ecb4933967a008d3e1ac58b5e2547",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-lc-3"
+}
