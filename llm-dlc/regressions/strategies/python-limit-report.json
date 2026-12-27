@@ -1,0 +1,36 @@
+{
+  "id": "python-limit-report",
+  "behavior": "Which Python programs were visible outside the script limit, and did the client scope check finish?",
+  "paths": ["factory/services/python_limit.py", "factory/commands/memory_limit.py"],
+  "blocker": "The start record has no observations of client scopes or failed reads. Command history keeps only the answer length. Replaying the old JSON would already have lost the difference between a failed read and an empty list. The tests supply synthetic reads at the point of failure.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A failed read leaves the count unknown or a positive lower bound, with the last verified start intact.",
+      "tests": ["factory/test_python_limit.py::Report.test_a_failed_read_never_looks_like_a_completed_count"],
+      "reason": "Only the last read changes between the same two matches with and without a gap. The command and both renderers must preserve that difference. This cannot measure how often a program disappears.",
+      "alternative": "factory/test_python_limit.py::Report.test_a_gap_follows_its_scope_even_below_the_short_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Independent scopes retain distinct results, including a warning for a row omitted by the short answer.",
+      "tests": ["factory/test_python_limit.py::Report.test_a_gap_follows_its_scope_even_below_the_short_answer"],
+      "reason": "Moving only the failed entry holds both counts fixed. The ordinary renderer clips the sixth row. A single conversation cannot exercise either distinction.",
+      "alternative": "factory/test_python_limit.py::Report.test_a_failed_read_never_looks_like_a_completed_count"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Conversations sharing a scope get their own matches and share the uncertainty of an unread entry.",
+      "tests": ["factory/test_python_limit.py::Report.test_a_shared_read_has_no_owner_for_an_unreadable_entry"],
+      "reason": "One shared list has only one readable match for an enrolled conversation. The test controls the read count and checks the absence of peer details. It cannot establish who owned the missing entry.",
+      "alternative": "factory/test_python_limit.py::Report.test_a_gap_follows_its_scope_even_below_the_short_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The recorded start must belong to the running client and the current enrollment to support a successful result.",
+      "tests": ["factory/test_python_limit.py::Report.test_works_needs_a_script_of_the_running_client_that_got_its_limit_since_the_switch"],
+      "reason": "The test controls both clocks and the conversation, including starts within the restart margin. It assumes the supplied identities.",
+      "alternative": "factory/test_python_limit.py::Report.test_only_the_wanted_conversations_are_looked_for_and_a_client_that_ends_meanwhile_is_not_running"
+    }
+  ]
+}

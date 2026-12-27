@@ -1,0 +1,92 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are SEC, the worker of team sec. Read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round sec-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-26T23:57:21.685Z",
+  "ended": "2026-12-27T00:55:58.548Z",
+  "duration_seconds": 3517,
+  "stats": {
+    "turns": 2,
+    "api_calls": 71,
+    "tool_calls": 132,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 191217,
+    "usage": {
+      "input_tokens": 182572,
+      "output_tokens": 31427,
+      "cache_read_input_tokens": 8262269,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 70,
+    "Bash": 56,
+    "apply_patch": 6
+  },
+  "files_touched": [
+    "factory/README.md",
+    "factory/commands/memory_limit.py",
+    "factory/services/python_limit.py",
+    "factory/test_python_limit.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-26T23:57:21.685Z",
+      "ended": "2026-12-27T00:55:58.548Z",
+      "turns": 2,
+      "api_calls": 71,
+      "usage": {
+        "input_tokens": 182572,
+        "output_tokens": 31427,
+        "cache_read_input_tokens": 8262269,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 191217
+    }
+  ],
+  "log": {
+    "sha256": "b3cfc5978b9fa9d66bef97c450c682178fb11d2c4076cf174e1f0cfa66acb3dd",
+    "bytes": 1418775,
+    "lines": 579,
+    "gzip_bytes": null,
+    "cutId": "104d448747648bb8ca69ed4df2846427ac678dc20536bc7ab41beebe60860a87",
+    "generation": 1,
+    "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "spupouxlxmmrxyptssmqolrkowsyysmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show incomplete client scope checks in the memory limit report",
+      "body": "Keep the last recorded start separate from the current count. Check each client scope once and report a lower bound for a partial count, or null when the count is unknown. Qualify withoutNow with scopeCheck and flag unreadable scopes and entries before the short answer clips rows.\n\nSynthetic comparisons reproduced the old ambiguity and verified both text renderings and JSON, including shared and independent scopes and an omitted sixth row. The quick run matched 215 replays and the regression guard. Four unrelated fixtures needed their own isolation and a shorter scratch path. All four passed on the same tree. No enforcement change or live measurement.",
+      "log_sha256": "b3cfc5978b9fa9d66bef97c450c682178fb11d2c4076cf174e1f0cfa66acb3dd"
+    }
+  ],
+  "logs": {
+    "b3cfc5978b9fa9d66bef97c450c682178fb11d2c4076cf174e1f0cfa66acb3dd": {
+      "url": null,
+      "bytes": 1418775,
+      "lines": 579,
+      "gzip_bytes": null,
+      "cutId": "104d448747648bb8ca69ed4df2846427ac678dc20536bc7ab41beebe60860a87",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-sec"
+}

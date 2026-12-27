@@ -9,10 +9,11 @@ SWITCH = "python3 -m factory.services.python_limit"
 
 @command("memory-limit", group=True)
 def memory_limit():
-    """Which agents' own Python scripts really get their memory limit.
+    """Which scripts got the memory limit and whether the client scope check finished.
 
-    For each agent it is switched on for: whether its last script got the limit, how many ran without and why,
-    what was stopped at the limit, and what runs now."""
+    See the last recorded start for each agent, earlier starts and stops, and matching Python
+    programs seen outside this limit now. An incomplete check can give only a minimum or an
+    unknown count. Even a complete check can miss other launches."""
     from engine.python import itl_work
     from ..services import python_limit
     switch, now = python_limit.Switch(), time.time_ns()
