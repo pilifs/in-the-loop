@@ -2130,6 +2130,14 @@
       "summary": "Report lookup files that a history check had to make again",
       "body": "in-r found two faults in the repair of the blamed records. In the second format a check met a damaged lookup table, made all lookups again and compared the new ones with themselves, so it said that everything is unchanged. And the repair had also changed what the audit of the shared work journal answers, which nobody had asked for.\n\nThe history check has an entry of its own now. Once the full read has found all records sound, any error on the way and any lookups that had to be made again count as wrong lookup files. The audit of the work journal is as it was before this round. The folder of the lookup files is looked at first, so nothing is removed from one that may be somebody else's.\n\nThe unit test covers five kinds of wrong lookup files in both formats. Nine deliberate faults are noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976"
+    },
+    {
+      "change_id": "wyolsvxklvnvprklulrqtlpuurrswxum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final repair in both records of the history check",
+      "body": "Both defect records now name 37d23311e179 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976"
     }
   ],
   "logs": {
