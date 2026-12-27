@@ -1716,6 +1716,7 @@ def run_tier(
     replay_selected = here and tier == "default" and only != "rust" and not tests and not files
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     reached = runs
+    again = None  # No quick selection. An empty list means the selector drew nothing.
     if tier == "default" and part and not slow:
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.
@@ -1753,7 +1754,7 @@ def run_tier(
                     root, changed_scope, [], identity[0] if identity else None, {}, lock_wait, workload=workload
                 )
                 empty.doc["selectionSeconds"] = empty.begin - selection_start
-                empty.finish([], [], [], guards)
+                empty.finish([], [], [], guards, remeasurement=again)
                 if evidence is not None:
                     evidence.update(empty.doc)
                 show_guards(empty.doc.get("guardSelection"))
@@ -1850,7 +1851,7 @@ def run_tier(
         end = default_run.tree_of("@", root)
         journal.doc["endTree"] = end[0] if end else None
         journal.doc["treeVerified"] = bool(end and default_run.covers(identity[0],end[0],root))
-    journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky, guards)
+    journal.finish(sorted(suites, key=lambda r: r["target"]), failed, flaky, guards, remeasurement=again)
     if evidence is not None:
         evidence.update(journal.doc)
     show_guards(journal.doc.get("guardSelection"))
@@ -2082,7 +2083,7 @@ def main(argv=None):
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
     r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons and print the commands without running them. "
-                   "An execution repeats these checks")
+                   "An execution repeats these checks and makes its own draw for remeasurement")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",
                    help=f"Rust test binaries at a time (default {RUST_JOBS}: half of $VERIFY_CPUS or of the "

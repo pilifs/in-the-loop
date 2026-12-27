@@ -209,8 +209,11 @@ class Run:
             self.doc.pop("replayEvidence", None)
             self.doc["replaySummary"] = dict(complete=False, history="unknown", counts={})
 
-    def finish(self, suites, failed, flaky, guards=None):
-        """Close the record and print its summary. GUARDS reads the finished record and says what became of each linked guard, or None."""
+    def finish(self, suites, failed, flaky, guards=None, *, remeasurement=None):
+        """Close the record and print its summary. GUARDS reports each linked guard.
+
+        REMEASUREMENT contains the actual quick draw for this answer, including an empty draw when applicable.
+        """
         for result in suites:
             if result["state"] != "clean-pass":
                 attempts = [r for r in self.rows if not r["build"] and r["target"] == result["target"]]
@@ -301,6 +304,9 @@ class Run:
             suites=[s for s in suites if s["state"] != "clean-pass"],
         )
         summary.update({key: self.doc[key] for key in ("replaySummary", "guardSelection") if key in self.doc})
+        # This invocation's choice belongs in the answer. Only the attempt evidence can establish execution.
+        if remeasurement is not None:
+            summary["selectedForRemeasurement"] = remeasurement
         print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
         if self.uses and any(self.folder.glob("*/uses")):
             learn_later(self.folder)

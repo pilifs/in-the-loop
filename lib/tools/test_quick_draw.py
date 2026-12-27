@@ -1,0 +1,202 @@
+"""One controlled draw, simulated workers, the compact evidence writer and both Factory answers."""
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import default_run
+import quick_tests
+import run_evidence
+import test_costs
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory import run as cli
+from factory.commands import changes, tests
+from jobs import evidence
+
+
+class QuickDraw(unittest.TestCase):
+    a, b, other = "test_alpha.py", "test_beta.py", "test_other.py"
+    name = "Twin.test_once"
+    field = "selectedForRemeasurement"
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.inventory = self.root / "inventory.json"
+        self.enterContext(patch.dict(os.environ, HOME=str(self.root / "home"), XDG_CACHE_HOME=str(self.root / "cache"),
+                                     ITL_TEST_RUNS=str(self.root / "runs"), ITL_UNDER_TEST="1", ITL_TEST_USES="0"))
+        self.enterContext(patch.object(default_run, "tree_of", return_value=None))
+        self.enterContext(patch.object(run_evidence, "tree_rss", return_value=0))
+        self.enterContext(patch.object(test_costs.subprocess, "Popen", side_effect=AssertionError("unexpected launch")))
+        self.enterContext(patch.multiple(test_costs, ROOT=self.root, python_results=self.work, linked_guards=lambda *_: None,
+                                        changed_paths=lambda *_: ["helper.py"], changed_selection=lambda *_: (None, self.chosen)))
+        self.random = self.enterContext(patch.object(quick_tests.random, "random"))
+        self.shuffle = self.enterContext(patch.object(quick_tests.random, "shuffle", side_effect=lambda cases: None))
+        self.chosen = {f: "helper" for f in (self.a, self.b)}
+        for file in self.chosen:
+            (self.root / file).write_text("class Twin:\n    def test_once(self): pass\n")
+        self.times = {f: {self.name: [0.4] * 3} for f in self.chosen}
+        path = quick_tests.timing_path()
+        path.parent.mkdir(parents=True)
+        path.with_name("python-cases-once-quick.json").write_text(json.dumps({f: [self.name] for f in self.chosen}))
+        self.outcomes = {}
+        self.workers = []
+
+    def work(self, runs, journal, *args, **kwargs):
+        self.workers.append([r[0] for r in runs])
+        suites, failed, flaky = [], [], []
+        for label, *_ in runs:
+            state = self.outcomes.get(label, "clean-pass")
+            if state == "unstarted":
+                failed.append(label)
+                continue
+            skipped = state == "skipped"
+            row = dict(target=label, executed=int(not skipped), skipped=int(skipped), failed=0, errors=0,
+                       state="clean-pass" if skipped else state)
+            if state in ("failed/incomplete", "verified-retry"):
+                row["firstFailure"] = dict(names=["Case.test_problem"])
+                if state == "failed/incomplete":
+                    failed.append(label)
+                    row["failed"] = 1
+                else:
+                    flaky.append(label)
+            suites.append(row)
+        return failed, flaky, suites
+
+    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=()):
+        self.random.reset_mock()
+        self.shuffle.reset_mock()
+        self.random.side_effect = rolls
+        rows = [dict(file=f, name=name, tier="unit") for f, times in self.times.items() for name in times]
+        self.inventory.write_text(json.dumps(dict(python=rows, rust=[])))
+        quick_tests.timing_path().write_text(json.dumps(self.times))
+        own = self.root / "own"
+        own.mkdir(exist_ok=True)
+        os.environ["ITL_TEST_GUARD_ROOT"] = str(own)
+        # A Rust filter keeps the replay worker out of the changed run.
+        request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=["base"])
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = test_costs.run_tier("default", self.inventory, self.root, dry_run=preview, workload="fixture", **request)
+        self.assertEqual(self.random.call_count, len(rolls))
+        self.shuffle.assert_called_once()
+        return tests.Said(code, out.getvalue(), self.root / "log")
+
+    def answers(self, result, expected, *, files=()):
+        good = tests.Said(0, "", self.root / "log")
+        with (patch.object(tests, "tool", return_value=result) as run,
+              patch.object(changes, "tool", side_effect=lambda path, *args: result if path == changes.RUNNER else good) as check,
+              patch.object(tests, "handoff", return_value=([], {"expectedGuards": 1}))):
+            direct, combined = tests.run_tests(*files), changes.check()
+            run.assert_called_once_with(tests.RUNNER, "run", *(files or ("--changed",)), slow=True)
+            self.assertEqual(sum(c.args[0] == changes.RUNNER for c in check.call_args_list), 1)
+        for answer in (direct, combined):
+            self.assertEqual(answer.code, int(bool(result.code)))
+            data = json.loads(cli.render(answer, as_json=True))
+            report = data if answer is direct else data["tests"]
+            self.assertEqual(report["exit"], result.code)
+            short, full = cli.render(answer), cli.render(answer, full=True)
+            if expected is None:
+                self.assertNotIn(self.field, report)
+                self.assertNotIn("Selected for remeasurement", full)
+            else:
+                self.assertEqual(report[self.field], expected)
+                for text in (short, full):
+                    self.assertIn("Selected for remeasurement  " + (", ".join(expected) or "none"), text)
+            if answer is combined:
+                self.assertIn("Guard comparison missing", short.splitlines()[0])
+            yield short
+
+    def test_the_invocation_draw_survives_a_different_preview_and_a_skip(self):
+        preview = self.invoke([0, 1], preview=True)
+        self.assertIn(self.a + "::" + self.name, preview.text)
+        self.assertNotIn(self.b + "::" + self.name, preview.text)
+        self.assertNotIn(run_evidence.PREFIX, preview.text)
+        self.assertEqual(self.workers, [])
+        self.outcomes[self.b] = "skipped"
+        result = self.invoke([1, 0])
+        self.assertEqual(self.workers, [[self.b]])
+        for output in (preview, result):
+            self.assertIn("1 tests that take over", output.text)
+        self.assertEqual(result.code, 0)
+        for short in self.answers(result, [self.b + "::" + self.name]):
+            self.assertNotIn(self.a, short)
+        counts = evidence.runner_attempts(result.text)
+        self.assertEqual((counts["executed"], counts["skipped"], counts["unreadable"]), (0, 1, []))
+
+    def test_selection_survives_an_unstarted_target_but_proves_no_pass(self):
+        self.outcomes[self.b] = "unstarted"
+        result = self.invoke([1, 0])
+        report = tests.account(result.text)
+        self.assertEqual((result.code, report["outcome"], report["clean"]["executed"]), (1, "failed/incomplete", 0))
+        self.assertEqual(evidence.runner_attempts(result.text)["executed"], 0)
+        for short in self.answers(result, [self.b + "::" + self.name]):
+            self.assertIn("0 of 1 passed", short)
+        cut = result.text.partition("default tier: ")[0]
+        for short in self.answers(tests.Said(1, cut, result.log), [self.b + "::" + self.name]):
+            self.assertIn("did not run to their end", short.splitlines()[0])
+            self.assertNotIn(run_evidence.PREFIX, short)
+
+    def test_the_same_method_in_two_files_stays_distinct_beside_a_failure_or_retry(self):
+        self.chosen[self.other] = "helper"
+        self.times[self.other] = {"Case.test_problem": [0.01]}
+        for state, verdict, code, warning in (("failed/incomplete", "failed/incomplete", 1, "failed: "),
+                                               ("verified-retry", "verified-retry", 0, "failed once, passed again: ")):
+            self.outcomes[self.other] = state
+            result = self.invoke([0, 0])
+            self.assertEqual(self.workers[-1], sorted(self.chosen))
+            self.assertEqual((tests.account(result.text)["outcome"], result.code), (verdict, code))
+            for short in self.answers(result, [f + "::" + self.name for f in (self.a, self.b)]):
+                self.assertLess(short.index(warning + self.other), short.index("Selected for remeasurement"))
+                self.assertIn("Case.test_problem", short)
+            old = tests.account(result.text)
+            old.pop(self.field)
+            legacy = "\n".join(run_evidence.PREFIX + json.dumps(old) if line.startswith(run_evidence.PREFIX) else line
+                               for line in result.text.splitlines())
+            self.assertEqual(evidence.runner_attempts(legacy), evidence.runner_attempts(result.text))
+
+    def test_inclusion_by_edit_an_empty_selection_and_named_files_draw_nothing(self):
+        with patch.object(quick_tests, "rewritten", return_value={self.name}):
+            edited = self.invoke([1], changed=[self.a])
+        self.assertEqual(self.workers, [[self.a]])
+        for result, files in ((edited, ()), (self.invoke([1, 1]), ()), (self.invoke([], files=[self.b]), (self.b,))):
+            self.assertEqual(result.code, 0)
+            self.assertEqual(tests.account(result.text)[self.field], [])
+            list(self.answers(result, [], files=files))
+        self.assertEqual(self.workers, [[self.a]])
+
+    def test_missing_and_legacy_reports_cannot_turn_console_text_into_a_draw(self):
+        noise = "  usually left out, now measured again: test_decoy.py::False.test_case\n"
+        report = dict(schema="test-evidence/v2", run="old", suites=[])
+        for value in ({}, {self.field: None}, {self.field: ["not a selector"]}):
+            result = tests.Said(0, noise + run_evidence.PREFIX + json.dumps({**report, **value}) + "\ndefault tier: 1 passed", self.root / "log")
+            for short in self.answers(result, None):
+                self.assertNotIn("test_decoy", short)
+        for ending in ("stopped early", run_evidence.PREFIX + '{"suites":'):
+            for short in self.answers(tests.Said(1, noise + ending, self.root / "log"), None):
+                self.assertNotIn("test_decoy", short)
+                self.assertNotIn(run_evidence.PREFIX, short)
+        nested = "ITL test run " + "a" * 32 + "\n" + run_evidence.PREFIX + json.dumps({**report, self.field: []})
+        list(self.answers(tests.Said(1, nested, self.root / "log"), None))
+        result = self.invoke([0, 1])
+        for short in self.answers(tests.Said(result.code, noise + result.text, result.log), [self.a + "::" + self.name]):
+            self.assertNotIn("test_decoy", short)
+
+    def test_crowded_incomplete_results_keep_the_warnings_and_the_only_draw(self):
+        suites = [dict(target=f"test_{i}.py", state="verified-retry") for i in range(cli.LINES)]
+        suites.append(dict(target="test_bad.py", state="failed/incomplete"))
+        report = dict(run="fixture", suites=suites, selectedForRemeasurement=[self.b + "::" + self.name])
+        text = run_evidence.PREFIX + json.dumps(report) + "\ndefault tier: 15 passed; incomplete: changed tree"
+        for short in self.answers(tests.Said(1, text, self.root / "log"), report[self.field]):
+            for warning in ("incomplete: changed tree", "failed: test_bad.py", "failed once, passed again"):
+                self.assertLess(short.index(warning), short.index("Selected for remeasurement"))
+            self.assertIn("more lines", short)
+            self.assertNotIn("passed: " + self.b, short)
+
+
+if __name__ == "__main__":
+    unittest.main()

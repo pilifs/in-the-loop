@@ -95,7 +95,7 @@ def checks(files: list[str], since: str | None) -> dict[str, tuple]:
             **({"test register": (RUNNER, "lint")} if about_tests else {})}
 
 
-def said_check(name: str, run: Said) -> list[str]:
+def said_check(name: str, run: Said, *, with_draw=True) -> list[str]:
     word = "STOP" if run.code else "ok  "
     if name == "tests" and (stop := tests.quick_stop(run)):
         return [f"{word}  {stop[0]}", *stop[1:]]
@@ -104,8 +104,10 @@ def said_check(name: str, run: Said) -> list[str]:
         text = "\n".join(s for s in run.text.splitlines() if not s.startswith("guards of earlier defects: not compared,"))
         run = Said(run.code, text, run.log)
     if name == "tests" and tests.account(run.text):
-        first, *rest = tests.said(run, 0, failures_first=True)
+        first, *rest = tests.said(run, 0, failures_first=True, with_draw=with_draw)
         return [f"{word}  {first.partition(' (')[0]}", *rest]
+    if name == "tests":
+        run = tests.diagnostic(run)
     return [f"{word}  {name}", *(run.end(5) if run.code else [])]
 
 
@@ -114,6 +116,7 @@ def check(*, from_: "REV" = None):
     """Check the quick tests, links, retired names and register, and show related defects.
 
     Lost timings or an uncertain edit that could expand the quick selection stop the tests before launch.
+    Cases selected for remeasurement are identified separately from the results of test attempts.
     Guard comparison results appear beside the test verdict. A missing comparison leaves
     execution unknown. These results are advisory and do not change the exit code."""
     # A clean merge can have no resolutions and still bring in tests from both parents.
@@ -128,16 +131,19 @@ def check(*, from_: "REV" = None):
     with ThreadPoolExecutor(len(asked)) as side_by_side:
         done = dict(zip(asked, side_by_side.map(lambda words: tool(*words), asked.values())))
     stop = [name for name, run in done.items() if run.code]
-    lines = [line for name, run in done.items() for line in said_check(name, run)]
+    # Leave the draw until the failure details and guard notices are in place.
+    lines = [line for name, run in done.items() for line in said_check(name, run, with_draw=False)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
-    if summary := tests.account(done["tests"].text).get("replaySummary"):
-        data["tests"]["replaySummary"] = summary
+    report = tests.account(done["tests"].text)
+    for key in ("replaySummary", "selectedForRemeasurement"):
+        if key in report:
+            data["tests"][key] = report[key]
     lessons, evidence = tests.handoff(files, from_, done["tests"].text)
     if evidence:
         data["tests"].update(evidence)
         if notice := tests.guard_notice(evidence):
             lines[0] += " · " + notice
-    return Answer([*lines, *lessons], data, code=NO if stop else 0,
+    return Answer(tests.show_draw([*lines, *lessons], report), data, code=NO if stop else 0,
                   next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
 
 
