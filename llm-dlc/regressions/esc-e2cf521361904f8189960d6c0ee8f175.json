@@ -1,0 +1,56 @@
+{
+ "id": "esc-e2cf521361904f8189960d6c0ee8f175",
+ "date": "2026-12-27",
+ "classification": "escape",
+ "stage": "use",
+ "component": "recheck of older proofs",
+ "paths": [
+  "verification/experiments/older-proofs-again/again.py"
+ ],
+ "originalRun": "prf-3, the batch of the experiment statements (commit 6c87617ae93a)",
+ "detectingRun": "prf-4, portion 8b released by window 0",
+ "head": "89221aca9f039dc1f0f4407aee6d53a188f7d58d",
+ "vf": "VF-055",
+ "symptom": "The job of row 370 of older-experiment-statements failed. Its second script, fluent_witness.py, raised 'incomplete or differently scoped witness proof' after the proof of names, and the statement decision was never asked again. 37 of 38 statements were as stored.",
+ "evidence": "llm-dlc/loops/recheck-experiments-results.md#the-first-failure",
+ "next": "Release one new job for row 370 on a revision with the repair and read whether decision.stdout is written and verified.",
+ "invariant": "A script of the recheck reads what the run before it wrote in the same job, never an older copy, and an answer counts as the stored one only if its proof assumes what the stored proof assumed.",
+ "cause": "run_experiments put an experiment's stored outputs back right after its script. The next script of the same example, which holds its proofs to a file the first one writes, read the copy of 23 November. That copy states the class-path assumption in the words from before eb98793d52, so the script refused today's proof and ended before its second question.",
+ "miss": "missing scenario",
+ "whyMissed": "The test of the experiments has two made-up scripts that never read each other's files, and its outputs state no assumptions. Before release each row was tried with a stand-in for the checker, which stops at the first call, so no second script ran.",
+ "lesson": "When a tool runs several programs of one case in turn, test it with a later program that reads what an earlier one wrote. Compare what a proof assumes, not only its verdict.",
+ "strategy": "experiment-scripts-in-one-run",
+ "guards": [
+  {
+   "selector": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_later_script_reads_what_the_one_before_it_has_just_written_and_the_stored_files_come_back_whatever_ends_the_run",
+   "strategy": "unit",
+   "claim": "A later script reads the new file of the one before it, and the stored files are back after a full run, after a script that raises and after a stop from outside.",
+   "control": "With the stored files put back after each script, as before the repair, the test fails. It also fails when nothing is put back after an error, when the stop is not taken, and when only a move that was noted is put back.",
+   "demonstration": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/loops/recheck-experiments-results.md#each-test-under-a-planted-fault"
+   }
+  },
+  {
+   "selector": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_proof_under_another_assumption_is_a_difference_of_its_own_and_a_known_rewording_is_named_and_is_none",
+   "strategy": "unit",
+   "claim": "Another stated assumption fails the run under its own list, the known rewording is named and fails nothing, and the verdict line stays as it was.",
+   "control": "With another assumption let through, with any wording taken for the known one, with a rewording counted as a changed verdict, with the rewording left unnamed, with a stored sentence in today's words turned back, and with the order of the assumptions counted, the test fails.",
+   "demonstration": {
+    "kind": "reconstruction",
+    "evidence": "llm-dlc/loops/recheck-experiments-results.md#each-test-under-a-planted-fault"
+   }
+  }
+ ],
+ "gap": "Row 370 has not run again with the repair, so that fluent_witness.py now reaches its second question in a real job is not shown.",
+ "owner": "The user, for the word on a new job for row 370",
+ "settledBy": "A collected job of row 370 whose report has 38 of 38 statements and lists the 38 outputs under rewordedAssumptions.",
+ "differential": {
+  "kind": "reconstruction",
+  "failure": "On 93f934a892f7 the job of row 370 ended with 37 of 38 statements: the second script read the measurement of 23 November and refused today's proof of names. With the stored files put back after each script, as there, the new test of the order fails.",
+  "fixed": "With the repair the made-up second script reads the first one's new file and both stored folders are back after a full run, an error and a stop. The repaired comparison over the real outputs of the seven rows names 37 outputs of row 370 as reworded only and every other one as the same, which is what two counts by hand found.",
+  "evidence": "llm-dlc/loops/recheck-experiments-results.md#each-test-under-a-planted-fault"
+ },
+ "integrated": "41203c4a15",
+ "fix": "028cc8739c405bfe333647b31be0fab7feacceee"
+}

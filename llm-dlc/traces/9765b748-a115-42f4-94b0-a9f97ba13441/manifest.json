@@ -575,6 +575,30 @@
       "log_sha256": "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf"
     },
     {
+      "change_id": "nxowmryzukormmnpvwswknwupkpvpytm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run an example's recheck scripts as one run and compare assumptions",
+      "body": "Round prf-4, repair of the recheck tool (verification/experiments/older-proofs-again/again.py) after portion 8b. The job of row 370 of older-experiment-statements failed on 93f934a892f7: its second script, fluent_witness.py, holds each proof to a file that the script before it writes, and the tool had put the stored copy of 23 November back right after the first script. That copy states the class-path assumption in the words from before eb98793d52, so the script refused today's proof of names and never asked decision. The script was right and is unchanged.\n\nThe new files of every script that writes in place now stay there until all scripts of the example have run. Then they go to results/experiments and the stored ones come back, also when a script raises or the run is stopped from outside: SIGTERM ends the tool as an exit does while a run is open. A kill that can't be caught is still handled at the next run.\n\nThe comparison of experiment outputs now also holds the assumptions that each new proof states (kind, basis, words) against the stored ones. Another assumption fails the run under its own list, otherAssumptions, with its own line. A sentence known to say the same in other words is listed under rewordedAssumptions and is no difference; the table REWORDED has one entry, the sentence of eb98793d52. The list changed means what it meant.\n\nTwo new unit tests, each shown to fail under planted faults (seven faults, in llm-dlc/loops/recheck-experiments-results.md), while the older test passes under all of them. The repaired comparison over the real stored and new outputs of the seven experiment rows gives what two counts by hand gave: 37 outputs of row 370 reworded only, all others the same. Escape record esc-e2cf521361904f8189960d6c0ee8f175 with the first failure, strategy experiment-scripts-in-one-run. Quick tests ran clean. No job was submitted or released, the checker did not run, and row 370 has not run again.",
+      "log_sha256": "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b"
+    },
+    {
+      "change_id": "rwpwwpouulxszvqtqrsmzorqzwnzmwmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix in the record of the recheck's scripts",
+      "body": "The escape record esc-e2cf521361904f8189960d6c0ee8f175 gets the commit that repairs it, 028cc8739c405bfe333647b31be0fab7feacceee. Quick tests for the change ran clean.",
+      "log_sha256": "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77"
+    },
+    {
+      "change_id": "zwxqmnosmmmzmrkystnumrykwwvyxpuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare a proof's assumptions as a set and put back whatever is aside",
+      "body": "From pr-r's review of 7d5b2c037410, three points in verification/experiments/older-proofs-again/again.py, each with a case in the tests and a planted fault under which its test fails.\n\nAn output held against itself could differ: a stored proof that already states the class-path sentence in today's words had it turned back into November's. Now only a sentence that the stored proof doesn't state as it is counts as the known other wording. A difference could also be shown with nothing in it, for the same assumptions in another order or one stated twice. The order no longer counts, because the assumptions of a proof hold together and the checker sorts some of them by their words; how often one is stated does count, and what differs is always shown. And a stop right after the stored files went aside, before the tool noted the move, left them aside: the tool keeps no note now and puts back whatever is aside at the end.\n\nThe repaired comparison over the real outputs of the seven experiment rows gives the same as before (37 outputs of row 370 reworded only, the rest the same), and every new output held against itself has no difference. Ten planted faults are on llm-dlc/loops/recheck-experiments-results.md. Quick tests ran clean. No job, no checker run.",
+      "log_sha256": "718a5abdba2c59610c40cad2f1accb2ef21a99848388020e1a1d5def73807de9"
+    },
+    {
       "change_id": "sktvnuxruktqqpsrvxrwwtwmsutxpozn",
       "commit_id": null,
       "immutable": false,
@@ -693,12 +717,30 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b": {
+      "bytes": 10437593,
+      "lines": 11428,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dd2cb5b760920f3981f6db6167db650ff04f5ff775308083a6f29d4cc4d4f0f4",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "27288f3ac4ce202883afa4f8bfa409c9f06a912e50027d0d635b3fb36cb302c6": {
       "bytes": 1133369,
       "lines": 1043,
       "gzip_bytes": null,
       "url": null,
       "cutId": "dd45a48ef62bbd59828a0f4efa7ca229d3e07593caae541677077ebdae1aa4d8",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "2d5784f5cdea1eb05fc28ed0aeb011036aa0d0432230f61b9951e08bc813e3ea": {
+      "bytes": 10109725,
+      "lines": 11069,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "eb2bbe0b838c5bc4c053fe05a767bf57c731cc2f833e217fa2777194ef5ba254",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
@@ -810,6 +852,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77": {
+      "bytes": 10441233,
+      "lines": 11435,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8b6d3fd9e4a9ee0d5b8c8a626e913f71096e01765be85c248114dcf02b3d3e46",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "6562c12b0750db08488ebd3a0540298102e20efc6c8ea6647f46d0a305929def": {
       "bytes": 2933962,
       "lines": 2702,
@@ -834,6 +885,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "2c204ade11ee02f7670d10f738ea36b4fb1c902969f3f73f8b0764f18dc7da0c",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "718a5abdba2c59610c40cad2f1accb2ef21a99848388020e1a1d5def73807de9": {
+      "bytes": 10582372,
+      "lines": 11596,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1ed8e415e98f9d31133ab42704f64d666a06d2647f9711d6b497182d5f01379a",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
@@ -891,6 +951,24 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "961975e14de62872c7e69bb02138baf0cdb666e26007bb7f085f7e6a71ce09bd": {
+      "bytes": 10469919,
+      "lines": 11471,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0b4d8706803f37de9280ebfe7b7a1288eb7d27a50bd243d492b018e55e24042b",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf": {
+      "bytes": 10038436,
+      "lines": 10938,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2a926f00dc043487d9d5c95d0945647b661e1bb9a1401eb09bc749f6726a1c51",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "a6b94bc5e0f0a5ec7fae17e1edd208e23f809dbb57b45ba80c0cf036147b6e3d": {
       "bytes": 7145182,
       "lines": 7557,
@@ -927,12 +1005,39 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "ca557b163f561b49ff9514bcf101a37f95bd2fcfddfcf421f11191e357278333": {
+      "bytes": 10605621,
+      "lines": 11633,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f1ffc7e11f0f60fdc19279a33905f88f958c46ecaa82127b0b653d80c15877f3",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "ca82d0658bb725b78dbe8883c093e4da836dcd0d759733eca619789aa3b66c9d": {
+      "bytes": 10116947,
+      "lines": 11085,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9ca966097262ce24a1d8237a2b8b92a194b018f228d459442aab64daaca690c6",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "cac2ca3d8d1818ad690dd7560440e081548ead9790ea9caab0cfce7bee95cacd": {
       "bytes": 9351117,
       "lines": 10004,
       "gzip_bytes": null,
       "url": null,
       "cutId": "349dc5840f9c0d0073e65ad1c0854dcacd2bd54f32bce3006a676067a17bfc1b",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "d1ddf3d86ae86380d2718747157deca53b0e733d84b88de88cd6014f205f90c2": {
+      "bytes": 10604761,
+      "lines": 11630,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "250b38fed1d3610f913cf256090628fadcf3738546139b21d74da1e2eb30d158",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
@@ -990,6 +1095,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "f8f654c8ca1f1f7344c989339b76d8ded8c5e703131bd1527b8f806fc1b3142b": {
+      "bytes": 10470772,
+      "lines": 11474,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5fd5cfcb0fe9588d1a43da5d9203ab2e575263e42b52261a17ca3263a29b42e6",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "fb1858ec2fc3b4ccc3db4b6e07fcbd7ac87a92df98e89ba4e8df2602ce2b0e98": {
       "bytes": 9522764,
       "lines": 10227,
@@ -1008,75 +1122,12 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
-    "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf": {
-      "url": null,
-      "bytes": 10038436,
-      "lines": 10938,
-      "gzip_bytes": null,
-      "cutId": "2a926f00dc043487d9d5c95d0945647b661e1bb9a1401eb09bc749f6726a1c51",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "2d5784f5cdea1eb05fc28ed0aeb011036aa0d0432230f61b9951e08bc813e3ea": {
-      "url": null,
-      "bytes": 10109725,
-      "lines": 11069,
-      "gzip_bytes": null,
-      "cutId": "eb2bbe0b838c5bc4c053fe05a767bf57c731cc2f833e217fa2777194ef5ba254",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "ca82d0658bb725b78dbe8883c093e4da836dcd0d759733eca619789aa3b66c9d": {
-      "url": null,
-      "bytes": 10116947,
-      "lines": 11085,
-      "gzip_bytes": null,
-      "cutId": "9ca966097262ce24a1d8237a2b8b92a194b018f228d459442aab64daaca690c6",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "961975e14de62872c7e69bb02138baf0cdb666e26007bb7f085f7e6a71ce09bd": {
-      "url": null,
-      "bytes": 10469919,
-      "lines": 11471,
-      "gzip_bytes": null,
-      "cutId": "0b4d8706803f37de9280ebfe7b7a1288eb7d27a50bd243d492b018e55e24042b",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "f8f654c8ca1f1f7344c989339b76d8ded8c5e703131bd1527b8f806fc1b3142b": {
-      "url": null,
-      "bytes": 10470772,
-      "lines": 11474,
-      "gzip_bytes": null,
-      "cutId": "5fd5cfcb0fe9588d1a43da5d9203ab2e575263e42b52261a17ca3263a29b42e6",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
     "fffaa09923929e8f695d81d313ad8f8f376b2249862b4c1d0f0ef1e083d8ee37": {
-      "url": null,
       "bytes": 10537162,
       "lines": 11555,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "df1c558f4c756919d2c7b0af79fdb0e16ead968db9f7f356fafc3145976ed0e4",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "d1ddf3d86ae86380d2718747157deca53b0e733d84b88de88cd6014f205f90c2": {
-      "url": null,
-      "bytes": 10604761,
-      "lines": 11630,
-      "gzip_bytes": null,
-      "cutId": "250b38fed1d3610f913cf256090628fadcf3738546139b21d74da1e2eb30d158",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "ca557b163f561b49ff9514bcf101a37f95bd2fcfddfcf421f11191e357278333": {
-      "url": null,
-      "bytes": 10605621,
-      "lines": 11633,
-      "gzip_bytes": null,
-      "cutId": "f1ffc7e11f0f60fdc19279a33905f88f958c46ecaa82127b0b653d80c15877f3",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
