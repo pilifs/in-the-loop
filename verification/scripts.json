@@ -4416,6 +4416,77 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/lift-equivalence/check_lift_equivalence.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/lift-equivalence/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/lift-equivalence/extract_lifts.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/lift-equivalence/check_lift_equivalence.py"
+   ],
+   "pages": [
+    "verification/experiments/lift-equivalence/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/lift-equivalence/validate_lift.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/lift-equivalence/check_lift_equivalence.py",
+    "verification/experiments/lift-equivalence/extract_lifts.py"
+   ],
+   "pages": [
+    "verification/experiments/lift-equivalence/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/merge-intake-hardening/first_setups.py",
    "class": "historical-only tool",
    "why": "nothing but historical tools call it: it stays with them",
@@ -13139,12 +13210,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 484,
+  "of": 487,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 20,
-   "supported campaign replay": 327,
+   "supported campaign replay": 330,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
