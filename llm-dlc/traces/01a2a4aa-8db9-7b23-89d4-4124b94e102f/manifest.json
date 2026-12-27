@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T07:24:26.955Z",
-  "duration_seconds": 297210,
+  "ended": "2026-12-27T09:10:23.129Z",
+  "duration_seconds": 303567,
   "stats": {
-    "turns": 57,
-    "api_calls": 4000,
-    "tool_calls": 6984,
-    "tool_errors": 88,
+    "turns": 59,
+    "api_calls": 4059,
+    "tool_calls": 7098,
+    "tool_errors": 91,
     "compactions": 10,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6230918,
-      "output_tokens": 1270053,
-      "cache_read_input_tokens": 1069794613,
+      "input_tokens": 6312513,
+      "output_tokens": 1298579,
+      "cache_read_input_tokens": 1094485342,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3461,
-    "Bash": 3024,
-    "apply_patch": 238,
+    "exec": 3515,
+    "Bash": 3077,
+    "apply_patch": 243,
     "followup_task": 111,
     "send_message": 83,
-    "spawn_agent": 36,
+    "spawn_agent": 38,
     "list_agents": 8,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
@@ -112,9 +112,12 @@
     "~/code/in-the-loop-factory-views/factory/pair-briefing-rollout.md",
     "~/code/in-the-loop-factory-views/factory/pair-briefing.md",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
+    "~/code/in-the-loop-factory-views/factory/rules/campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing_script.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_fixture.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_auth.py",
@@ -126,6 +129,7 @@
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
@@ -359,24 +363,24 @@
     {
       "index": 10,
       "started": "2026-12-27T01:14:02.281Z",
-      "ended": "2026-12-27T07:24:26.955Z",
-      "turns": 4,
-      "api_calls": 382,
+      "ended": "2026-12-27T09:10:23.129Z",
+      "turns": 6,
+      "api_calls": 441,
       "usage": {
-        "input_tokens": 394687,
-        "output_tokens": 97039,
-        "cache_read_input_tokens": 83275442,
+        "input_tokens": 476282,
+        "output_tokens": 125565,
+        "cache_read_input_tokens": 107966171,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 380640
+      "peak_context_tokens": 459668
     }
   ],
   "log": {
-    "sha256": "1dc166bef01113285cf2a9023e9bc2aefddac079b94e591988c32c6a6d6705bc",
-    "bytes": 39189394,
-    "lines": 31845,
+    "sha256": "06ea190d8d9d1088869f6128a8b4b916e7c77da0bc000c7dee05100562672d75",
+    "bytes": 39944703,
+    "lines": 32347,
     "gzip_bytes": null,
-    "cutId": "01ce2430aaee553246b6e1703f31397c7345e68a12f024eceba65504ed1705f0",
+    "cutId": "333146db6c6c160ba1b9b86de89fea89a96405d7f69daed277fe2d8877a04327",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1245,6 +1249,14 @@
       "summary": "Clarify withdrawal and read deadlines during a slow write",
       "body": "A delayed write can exhaust the listener budget. The isolated test cannot identify the cause of a single earlier browser delay. With the first ledger sync held, access was already withheld before the control returned and both new reads received 403. Record these limits in the rehearsal evidence and pilot checks. Five quick targets and 218 saved cases passed.",
       "log_sha256": "1dc166bef01113285cf2a9023e9bc2aefddac079b94e591988c32c6a6d6705bc"
+    },
+    {
+      "change_id": "ynnysvslvrklksoptroymrzlrruusvsx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep campaign tasks behind one parent in the isolated Work fixture",
+      "body": "Bind the required outcomes to the admitted edition. Select eligible work under a consistent membership snapshot and reserve or settle its item atomically with each queue decision. Keep synthetic delivery, review and history observations distinct. Replay the same decisions after a lost reply and expose counts without changing the queue. All eleven focused checks and five quick targets passed with 222 saved cases. No live declarations or dispatcher changes.",
+      "log_sha256": "06ea190d8d9d1088869f6128a8b4b916e7c77da0bc000c7dee05100562672d75"
     }
   ],
   "logs": {
@@ -2091,6 +2103,15 @@
       "lines": 31845,
       "gzip_bytes": null,
       "cutId": "01ce2430aaee553246b6e1703f31397c7345e68a12f024eceba65504ed1705f0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "06ea190d8d9d1088869f6128a8b4b916e7c77da0bc000c7dee05100562672d75": {
+      "url": null,
+      "bytes": 39944703,
+      "lines": 32347,
+      "gzip_bytes": null,
+      "cutId": "333146db6c6c160ba1b9b86de89fea89a96405d7f69daed277fe2d8877a04327",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

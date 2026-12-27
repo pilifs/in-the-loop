@@ -1,0 +1,332 @@
+"""Only synthetic actors and the CAM-01 disposable Work fixture."""
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from pathlib import Path
+import subprocess
+import sys
+from threading import Barrier
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from engine.python import itl_work as itl
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import campaign_queue as rules, campaigns
+from factory.services import campaign_fixture as lab
+from factory.services.campaign_queue import CampaignQueue, QUEUE
+from factory.services.campaigns import Campaigns
+from cost_tier import cost  # noqa: E402
+
+MANAGER = lab.agent("atlas")
+DESK = campaigns.DISPATCHER
+A, B, C = lab.TEAMS[:3]
+INDEX, LINKS, LABELS, CHECK, NOTES, BOTH = [rules.task_id("atlas", n)
+    for n in ("index", "links", "labels", "check", "notes", "both")]
+LINE = "d" * 40
+
+
+def spec(task, priority=1, needs=(), canonical=(), shares=()):
+    return dict(task=task, check=key(["check", task]), content=key(["input", task]),
+                priority=priority, needs=list(needs), canonical=list(canonical), shares=list(shares))
+
+
+def required(*tasks):
+    return {n: spec(n)["check"] for n in tasks}
+
+
+def start(journal, *tasks):
+    desk = Campaigns(journal)
+    offer = lab.proposal(journal)
+    offer["frozen"] = rules.commission(offer, required(*tasks))
+    admitted = desk.admit(DESK, offer)
+    journal.protect(desk.inspect("atlas"))
+    desk.change(DESK, "atlas", admitted, 1, "start", key("start"))
+    return CampaignQueue(journal)
+
+
+class Scenario:
+    """Drive the same actions against the rule or the journal."""
+    def act(self, action, **fields):
+        return self.apply(action, key([action, fields]), fields)
+
+    def assign(self, team=A, number=1):
+        self.act("assign", team=team, round=f"{team}-{number}", phase="links")
+
+    def attempt(self, name):
+        return self.view()["tasks"][name]["held"]
+
+    def update(self, name, action, **fields):
+        self.act(action, task=name, item=self.attempt(name)["work"]["item"], **fields)
+
+    def review(self, name):
+        for status in ("sent", "received"):
+            self.update(name, "delivery", status=status)
+        for status in ("active", "in-review"):
+            self.update(name, "activity", status=status)
+        self.update(name, "review", revision="a" * 40, review=key("reviewed"), checks=key("checks"),
+                    criteria=key(self.view()["tasks"][name]["criteria"]))
+        return self.attempt(name)["expected"]
+
+    def integrate(self, name):
+        receipt = self.review(name)
+        self.act("branch", tip="b" * 40, included=[*self.view()["included"], key(receipt)])
+        self.update(name, "accept")
+        return receipt
+
+
+class Selection(Scenario, unittest.TestCase):
+    def setUp(self):
+        v = dict(version=1, campaign="atlas", parent="Q801", edition=1, manager=campaigns.owner(MANAGER),
+                 generation=1, head=key("start"), base="e" * 40, retained=[A, B, C], outstanding={},
+                 eligible=True, state="active")
+        v["frozen"] = rules.commission(v, required(INDEX, LINKS))
+        self.members = v
+        self.q = rules.empty(v)
+        self.act("commission", required=required(INDEX, LINKS))
+
+    def apply(self, action, reason, fields):
+        q, effect = rules.step(self.q, self.members, action, reason, fields)
+        if effect:
+            item = effect["item"]
+            if effect["action"] == "open":
+                self.members["outstanding"][item] = effect["team"]
+            else:
+                del self.members["outstanding"][item]
+            self.members["head"] = key([self.members["head"], effect])
+        self.q = q
+
+    def view(self):
+        return dict(rules.inspect(self.q, self.members), included=self.q["included"])
+
+    def test_split_combine_reorder_and_credit_follow_the_original_outcome(self):
+        self.act("plan", specs=[spec(INDEX), spec(LINKS, needs=[INDEX])])
+        self.act("reshape", sources=[INDEX], specs=[spec(LABELS), spec(CHECK)])
+        self.assertEqual(self.view()["summary"]["open"], 3)
+        self.act("priority", task=LABELS, priority=0)
+        self.assertEqual(self.view()["summary"]["next"], LABELS)
+        self.act("reshape", sources=[LABELS, CHECK], specs=[spec(BOTH)])
+        self.assertEqual(self.view()["summary"]["open"], 2)
+        self.assertEqual(self.view()["tasks"][BOTH]["criteria"], required(INDEX, CHECK, LABELS, BOTH))
+        self.assign()
+        self.integrate(BOTH)
+        self.assertEqual(self.view()["selectable"], [LINKS])
+        self.assign(B)
+        self.integrate(LINKS)
+        self.assertTrue(self.view()["readyToReturn"])
+        self.act("input", task=BOTH, content=key("a change"))
+        self.assertEqual(self.view()["summary"]["onBranch"], 0)
+        self.assertEqual(self.view()["tasks"][LINKS]["version"], 2)
+        self.assertEqual(self.view()["selectable"], [BOTH])
+        self.assertFalse(self.view()["readyToReturn"])
+
+    def test_cycles_and_namespace_fail_atomically(self):
+        unchanged = deepcopy(self.q)
+        for specs in ([spec(INDEX, needs=[LINKS]), spec(LINKS, needs=[INDEX])],
+                      [spec("boreal/task/index")], [spec(INDEX, needs=[CHECK])],
+                      [dict(spec(INDEX), check=key("weaker"))], [spec(INDEX, shares=["a/../b"])]):
+            self.assertRaises(Problem, self.act, "plan", specs=specs)
+            self.assertEqual(self.q, unchanged)
+        self.act("plan", specs=[spec(INDEX), spec(LINKS, needs=[INDEX])])
+        self.assertRaises(Problem, self.act, "reshape", sources=[INDEX], specs=[spec(CHECK, needs=[LINKS]), spec(NOTES)])
+        self.assertEqual(self.view()["selectable"], [INDEX])
+
+    def test_pending_decisions_cannot_drop_a_required_check_or_hide_late_work(self):
+        self.act("plan", specs=[spec(INDEX)])
+        self.act("discover", specs=[spec(CHECK)], source=INDEX, scope="uncertain")
+        self.act("block", task=INDEX, issue="check")
+        decisions = self.view()["summary"]["decisions"]
+        self.assertEqual({r["owner"] for r in decisions.values()}, {"Filip"})
+        self.assertEqual(self.view()["summary"]["open"], 3)
+        self.assertEqual(self.view()["missing"], [LINKS])
+        self.assertEqual(self.view()["selectable"], [])
+        for ref, pending in decisions.items():
+            args = dict(task=pending["task"], decision=ref)
+            self.assertRaises(Problem, self.act, "resume", **args)
+            self.assertRaises(Problem, self.act, "ruling", **args, answer="drop")
+            self.act("ruling", **args, answer="within" if pending["issue"] == "scope" else "retain")
+        self.assertRaises(Problem, self.act, "finish")
+        self.assertEqual(self.view()["tasks"][CHECK]["origin"], [INDEX])
+
+    def test_unknown_delivery_keeps_pair_and_shared_scope_until_withdrawn(self):
+        self.act("plan", specs=[spec(INDEX, shares=["api"]), spec(LINKS, shares=["api/tiles.py"])])
+        self.assign()
+        first = self.attempt(INDEX)["work"]
+        self.update(INDEX, "delivery", status="unknown")
+        self.assertRaises(Problem, self.update, INDEX, "reconcile")
+        self.assertRaises(Problem, self.assign, B)
+        self.assertNotIn(A, self.view()["available"])
+        self.assertEqual(self.view()["tasks"][LINKS]["waitingFor"], [INDEX])
+        self.update(INDEX, "withdrawn")
+        self.assertNotIn(A, self.view()["available"])
+        self.update(INDEX, "reconcile")
+        self.assign(B)
+        self.assertEqual(self.attempt(INDEX)["work"]["attempt"], 2)
+        self.assertEqual(self.view()["summary"]["open"], 2)
+        self.assertRaises(Problem, self.act, "delivery", task=INDEX, item=first["item"], status="sent")
+        self.assertRaises(Problem, self.act, "reshape", sources=[INDEX], specs=[spec(CHECK), spec(LABELS)])
+
+    def test_a_review_or_foreign_receipt_never_counts_as_inclusion(self):
+        self.act("plan", specs=[spec(INDEX), spec(LINKS, needs=[INDEX], canonical=[LINE])])
+        self.assign()
+        receipt = self.review(INDEX)
+        self.assertEqual(self.view()["summary"]["review"], 1)
+        self.assertFalse(self.view()["selectable"])
+        self.assertRaises(Problem, self.update, INDEX, "accept")
+        for change in (dict(campaign="boreal"), dict(parent="Q802"), dict(attempt=2), dict(base=LINE),
+                       dict(generation=2), dict(review=key("another")), dict(checks=key("other"))):
+            self.act("branch", tip=LINE, included=[key(dict(receipt, **change))])
+            self.assertRaises(Problem, self.update, INDEX, "accept")
+        self.act("branch", tip=LINE, included=[key(receipt)])
+        self.update(INDEX, "accept")
+        self.assertEqual(self.view()["tasks"][LINKS]["waitingFor"], [LINE])
+        self.act("line", tip=LINE, landed=[LINE])
+        self.assign(B)
+        self.assertEqual(self.attempt(LINKS)["work"]["base"], LINE)
+        self.act("branch", tip="c" * 40, included=[])
+        self.assertEqual(self.view()["summary"]["onBranch"], 0)
+        self.assertRaises(Problem, self.update, LINKS, "delivery", status="sent")
+        self.assertNotIn(B, self.view()["available"])
+        self.act("branch", tip=LINE, included=[key(receipt)])
+        self.assertEqual(self.view()["selectable"], [INDEX])
+
+    def test_losing_a_canonical_prerequisite_reopens_the_graph(self):
+        self.act("line", tip=LINE, landed=[LINE])
+        self.act("plan", specs=[spec(INDEX, canonical=[LINE]), spec(LINKS, needs=[INDEX])])
+        self.assign()
+        self.integrate(INDEX)
+        self.assign(B)
+        self.integrate(LINKS)
+        self.assertTrue(self.view()["readyToReturn"])
+        self.act("line", tip="a" * 40, landed=[])
+        self.assertFalse(self.view()["readyToReturn"])
+        self.assertEqual(self.view()["summary"]["open"], 2)
+        self.assertFalse(self.view()["selectable"])
+
+    def test_malformed_actions_or_foreign_backend_cannot_enter_the_queue(self):
+        self.assertRaises(Problem, CampaignQueue, object())
+        self.assertRaises(Problem, self.act, "dispatch", message="none")
+        self.assertRaises(Problem, self.act, "plan", specs=[spec(INDEX, priority=True)])
+        self.assertRaises(Problem, self.act, "commission", required=required(INDEX))
+        self.assertRaises(Problem, self.act, "finish")
+
+
+class Recovery(Scenario, unittest.TestCase):
+    def setUp(self):
+        self.j = self.enterContext(lab.rehearsal())
+        # Check the actual repository and starting object before exercising the queue.
+        roots = subprocess.check_output(["git", "rev-parse", "--show-toplevel", "refs/heads/start"],
+                                        cwd=self.j.root, text=True, timeout=5).splitlines()
+        self.assertEqual(roots, [str(self.j.root), self.j.base])
+        self.queue = start(self.j, INDEX, LINKS)
+        self.act("commission", required=required(INDEX, LINKS))
+
+    def view(self):
+        return self.queue.inspect("atlas")
+
+    def apply(self, action, reason, fields):
+        view = self.view()
+        if action in rules.MANAGER:
+            return self.queue.change(MANAGER, view, action, reason, **fields)
+        return self.queue.observe(view, action, reason, **fields)
+
+    @cost("tool")
+    def test_one_parent_three_pairs_reopen_decisions_and_repeat_exactly_once(self):
+        self.act("plan", specs=[spec(INDEX), spec(LINKS, needs=[INDEX])])
+        self.act("discover", source=INDEX, specs=[spec(CHECK, priority=0)], scope="within")
+        self.act("block", task=INDEX, issue="commitment")
+        seen = self.view()
+        call = (MANAGER, seen, "assign", key("one selection"))
+        args = dict(team=B, round="Birch-7", phase="links")
+        write = self.j.apply
+
+        def lost(*args, **options):
+            write(*args, **options)
+            raise itl.Unrecorded("lost")
+
+        with patch.object(self.j, "apply", lost):
+            self.assertRaises(itl.Unrecorded, self.queue.change, *call, **args)
+        self.queue = CampaignQueue(self.j)
+        first = self.queue.change(*call, **args)
+        self.assertEqual(self.view()["head"], first)
+        self.update(CHECK, "delivery", status="unknown")
+        again = CampaignQueue(self.j)
+        self.assertEqual(again.change(*call, **args), first)
+        current = again.inspect("atlas")
+        self.assertEqual(current["summary"]["decisions"], seen["summary"]["decisions"])
+        self.assertEqual(len(current["tasks"][CHECK]["attempts"]), 1)
+        self.assertEqual(current["summary"]["reservedPairs"], 1)
+        self.assertEqual(current["summary"]["open"], 3)
+        self.assertFalse(current["readyToReturn"])
+        cut = self.j.ask({"status": {}})["head"]
+        self.assertEqual(current, self.view())
+        self.assertEqual(self.j.ask({"status": {}})["head"], cut)
+        self.assertFalse(list(self.j.events(kind="DispatchDelivery")))
+        self.assertEqual(len(list(self.j.events(kind="CampaignAdmitted"))), 1)
+
+    @cost("tool")
+    def test_the_queue_and_open_assignment_have_one_winner_under_a_race(self):
+        self.act("plan", specs=[spec(INDEX), spec(LINKS)])
+        view = self.view()
+        barrier, original = Barrier(2), self.j.apply
+
+        def race(*changes, **options):
+            barrier.wait(timeout=4)
+            return original(*changes, **options)
+
+        def select(team):
+            try:
+                self.queue.change(MANAGER, view, "assign", key(team), team=team, round=team+"-1", phase="links")
+                return True
+            except itl.Refused:
+                return False
+
+        with patch.object(self.j, "apply", race), ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(sorted(pool.map(select, (A, B))), [False, True])
+        current = self.view()
+        self.assertEqual(len(current["tasks"][INDEX]["attempts"]), 1)
+        self.assertEqual(len(self.queue.desk.inspect("atlas")["outstanding"]), 2)
+        self.assertEqual(len(list(self.j.events(item=QUEUE+"atlas"))), 3)
+
+    @cost("tool")
+    def test_wrong_actor_pause_and_manager_rotation_cannot_move_or_orphan_work(self):
+        self.act("plan", specs=[spec(INDEX)])
+        view = self.view()
+        self.assertRaises(Problem, self.queue.change, lab.agent("not-owner"), view, "priority", key(A),
+                          task=INDEX, priority=3)
+        self.assertRaises(Problem, self.queue.change, MANAGER, view, "line", key(A), tip=LINE, landed=[LINE])
+        self.assign()
+        desk = self.queue.desk
+        current = self.view()
+        pause = desk.change(DESK, "atlas", current["membership"], 1, "pause", key("pause"))
+        self.assertFalse(self.view()["selectable"])
+        other = lab.agent("replacement")
+        desk.change(DESK, "atlas", pause, 1, "replace", key("change"), replacement=campaigns.owner(other))
+        self.j.protect(desk.inspect("atlas"))
+        desk.change(DESK, "atlas", desk.inspect("atlas")["head"], 2, "resume", key("return"))
+        self.assertRaises(Problem, self.update, INDEX, "delivery", status="sent")
+        self.assertRaises(Problem, self.queue.change, MANAGER, current, "priority", key(A), task=INDEX, priority=1)
+        self.update(INDEX, "withdrawn")
+        work = self.attempt(INDEX)["work"]
+        self.queue.change(other, self.view(), "reconcile", key("withdrawal"), task=INDEX, item=work["item"])
+        self.assertEqual(self.view()["summary"]["reservedPairs"], 0)
+        self.assertRaises(Problem, desk.change, DESK, "atlas", self.view()["membership"], 2, "consolidate", key("bad"))
+
+    @cost("tool")
+    def test_one_exact_private_receipt_unblocks_and_only_the_complete_queue_can_finish(self):
+        self.act("plan", specs=[spec(INDEX)])
+        sample = lab.example(self.queue.desk.inspect("atlas"))
+        self.assign(number=7)
+        self.assertEqual(self.attempt(INDEX)["work"], sample["queue"])
+        self.integrate(INDEX)
+        self.assertRaises(Problem, self.act, "finish")
+        self.act("plan", specs=[spec(LINKS, needs=[INDEX])])
+        self.assign(B)
+        self.integrate(LINKS)
+        self.assertTrue(self.view()["readyToReturn"])
+        self.act("finish")
+        state = self.queue.desk.inspect("atlas")
+        self.assertEqual((state["state"], state["outstanding"]), ("consolidating", {}))
+        self.assertTrue(self.view()["finished"])
+        self.assertFalse(self.view()["readyToReturn"])
+        self.assertEqual(state["retained"], list(lab.TEAMS[:3]))
