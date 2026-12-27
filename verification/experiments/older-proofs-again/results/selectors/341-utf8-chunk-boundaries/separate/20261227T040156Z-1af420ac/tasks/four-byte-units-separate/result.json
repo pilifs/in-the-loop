@@ -1,0 +1,165 @@
+{
+  "schema": "native-selector-proof/v1",
+  "identity": {
+    "sourceClaim": "00fb96e30ac5bc29",
+    "inputsKey": "695e6f485daa3c60d88c7d570876f4690b32ad19a858d203fa6d3fe9ad5853d4",
+    "revisions": [
+      "separate"
+    ],
+    "expected": "refuted",
+    "sourceLocks": {
+      "separate": "e05456cc3493ab767d00bf65361486874479f0cb021ef273ad05755db784d971"
+    }
+  },
+  "task": "four-byte-units-separate",
+  "revision": "separate",
+  "entry": "chunks.Inputs#units(I)I",
+  "interface": false,
+  "guard": "code >= 4 && code < 12",
+  "parameter": "code",
+  "assertion": "result == 1",
+  "bounds": {
+    "unwind": 160,
+    "maxArrayLength": 48
+  },
+  "envelope": [
+    4,
+    11
+  ],
+  "maxCases": 4096,
+  "admitted": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "JDK": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checker": {
+    "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "sha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+  },
+  "classpath": [
+    {
+      "path": "separate.jar",
+      "sha256": "b537544cdd230b309de2ba2ab224306c3e45453c1d9e6cba4c73a3e1ff3f584d",
+      "role": "original"
+    }
+  ],
+  "correspondence": [],
+  "ruleSha256": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+  "emitter": "jvmcontract-batch-result/v1",
+  "batch": {
+    "wall": 0.378,
+    "workers": 2,
+    "cpuSeconds": 0.5865,
+    "peakRssBytes": 80801792,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "ruleFiles": {
+    "examples/tools/targets/native_selectors.py": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+    "lib/python/jvmcontract_io.py": "93c8a85859fe1afae92ba5d099081cd0ceae3e640f856a71aabc51c0a37e5c82"
+  },
+  "admissionClass": "tasks/four-byte-units-separate/Admission.jvm-bytecode",
+  "admissionSha256": "c303f40ea2cfb51c3fc3e639cef668e54a5ce943843422d87837889c26bcc50b",
+  "callsClass": "calls/bd537bc4ab7505d448e7/Calls.jvm-bytecode",
+  "callsSha256": "17fb3f2331b93ed9ed618123c60c6e97c5f1fd07888934c9cc792d84639a6afc",
+  "checked": [
+    {
+      "selector": 4,
+      "status": "established",
+      "target": "verificationselectors.Calls#p4()",
+      "exit": 0,
+      "wallSeconds": 0.011409179,
+      "usage": {},
+      "rawSha256": "b318bdca04b708d78f96308ccd8bb5c38ad73e57588ca619cbf7122669e59d2c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/bd537bc4ab7505d448e7/cases/p4/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 5,
+      "status": "refuted",
+      "target": "verificationselectors.Calls#p5()",
+      "exit": 1,
+      "wallSeconds": 0.072908334,
+      "usage": {},
+      "rawSha256": "0c5054516a716e2feabb16bf05aa272b76dbbc1e73a083d2258d4cb2e502d034",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/bd537bc4ab7505d448e7/cases/p5/native.json",
+      "reusedInBatch": false
+    }
+  ],
+  "status": "refuted",
+  "originalJVMReplay": {
+    "claimKey": "00fb96e30ac5bc29",
+    "entry": "chunks.Inputs#units(I)I",
+    "inputs": [
+      {
+        "name": "code",
+        "type": "int",
+        "value": 5
+      }
+    ],
+    "observations": [
+      "result",
+      "exception"
+    ],
+    "by": "jvm",
+    "reproduced": true,
+    "sides": {
+      "separate": {
+        "entryClassSha256": "159762d13271302fd6427706886b8c7eabe49e44e3816936a0a6d36286588f7f",
+        "classpath": [
+          "b537544cdd230b309de2ba2ab224306c3e45453c1d9e6cba4c73a3e1ff3f584d"
+        ],
+        "program": "class CandidateReplay { public static void main(String[] args) {\nint code = 5;\nif (!(code >= 4 && code < 12)) { System.out.println(\"outside\"); return; }\nint result = 0;\nThrowable failure = null;\ntry { result = chunks.Inputs.units(code); } catch (Throwable t) { failure = t; }\nSystem.out.println(\"admitted\");\nSystem.out.println(failure == null && (result == 1));\nSystem.out.println(failure == null ? Long.toString(result) : \"null\");\nSystem.out.println(failure == null ? \"null\" : ((char)34 + failure.getClass().getName() + (char)34));\n} }\n",
+        "admitted": true,
+        "values": [
+          0,
+          null
+        ],
+        "satisfies": false
+      }
+    },
+    "jdkRelease": {
+      "JAVA_VERSION": "21.0.13",
+      "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+      "IMPLEMENTOR": "Eclipse Adoptium",
+      "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+      "OS_ARCH": "x86_64"
+    }
+  },
+  "wallSeconds": 1.16908,
+  "cost": {
+    "preparationAndCorrespondenceSeconds": 2.26517,
+    "checkerWallSeconds": 0.378,
+    "originalWitnessReplaySeconds": 0.60976,
+    "endToEndSeconds": 3.43426,
+    "peakNativeRssBytes": 80801792
+  }
+}

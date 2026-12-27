@@ -1,0 +1,1126 @@
+{
+  "schema": "native-selector-proof/v1",
+  "identity": {
+    "sourceClaim": "d4338c80d571b69c",
+    "inputsKey": "ac750a9c8127f36d2643b1d2bc08c6bc8d0bf9854ee351cf6b3367587c21fbc8",
+    "revisions": [
+      "before"
+    ],
+    "expected": "established",
+    "sourceLocks": {
+      "before": "c5c91672556874eb7d52d6c9cc0771e81ae79f1243fb4262d84bc6a45e99d26c"
+    }
+  },
+  "task": "legacy-decision-before",
+  "revision": "before",
+  "entry": "springwork.RoleChecks#legacyDecision(I)I",
+  "interface": false,
+  "guard": "code >= 0 && code < 32",
+  "parameter": "code",
+  "assertion": "result == 1",
+  "bounds": {
+    "unwind": 256,
+    "maxArrayLength": 16384
+  },
+  "envelope": [
+    0,
+    31
+  ],
+  "maxCases": 4096,
+  "admitted": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "JDK": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checker": {
+    "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "sha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+  },
+  "classpath": [
+    {
+      "path": "adapter-before.jar",
+      "sha256": "8a3cf8603ffeccaaa232fcb9393fabc0813bfa192c67230931cc7a0260f40253",
+      "role": "adapter"
+    },
+    {
+      "path": "before.jar",
+      "sha256": "65d336fc443902e8594184cb904c3cfd80fadfa5b212598b5a7123aaedff3bb9",
+      "role": "original"
+    },
+    {
+      "path": "libraries/spring-security-14196-before.jar",
+      "sha256": "cdbc30986e169dd235ce624cfb96b746b553c94de265f57bbde233f25a1955e3",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-security-crypto.jar",
+      "sha256": "31d6e76aee55aaddcc677cd7da0fd57a8739ca0018f66158e31caac58b616b7a",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-aop.jar",
+      "sha256": "a3d5a8e7f7f1dc231c25d1d80669b67c3a306294bc9e36cdd002453e76a481b1",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-beans.jar",
+      "sha256": "2bca4b8cdeeb81121db76cc423e4d952e251f708e9abc319c8e3f38511c43b86",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-core.jar",
+      "sha256": "a2ef6992edc54d3380ba95c56d86d1baf64afb0eda9296518be21a483318d93f",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-jcl.jar",
+      "sha256": "df17daa5812222a83795065dcc920a494dad423171265f8fa392628961c92317",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-expression.jar",
+      "sha256": "a787dc92f1f9959069f5be206d5adbd6c1efb2444d458d279f02eda6b0e6b26f",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/micrometer-observation.jar",
+      "sha256": "3f160a849da81d2520bbdfe1d6976d1f72568256479576a16bf95babb6520085",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/micrometer-commons.jar",
+      "sha256": "f4b8ecae3c8ef40fd9b9da82582aada1cf764b8bb93f4a2a2126575e3f67de47",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/spring-context.jar",
+      "sha256": "b46807c32546320560078dddd95f3b2e6a42b7a643830b323f45b0573bdbfaad",
+      "role": "dependency"
+    }
+  ],
+  "correspondence": [
+    {
+      "revision": "before",
+      "entry": "springwork.RoleChecks#legacyDecision(I)I",
+      "adapterSha256": "8a3cf8603ffeccaaa232fcb9393fabc0813bfa192c67230931cc7a0260f40253",
+      "adapterClassSha256": "d11029ced4b8f2e0910558518f1aba020756477afade14ca71d74f5ae379c2ae",
+      "subject": {
+        "class": "springwork.RoleApplication",
+        "method": "decide",
+        "descriptor": "(IZZ)Z",
+        "loadedFrom": "before.jar",
+        "classSha256": "3a3517b2e526e8164b8e42c574464a51c3c2d03f78b05977f5eee6364075dbe5",
+        "adapterCalls": [
+          "springwork.RoleApplication#decide(IZZ)Z",
+          "springwork.RoleApplication#name(Ljava/lang/String;I)Ljava/lang/String;",
+          "springwork.RoleApplication#prefix(I)Ljava/lang/String;",
+          "springwork.RoleApplication#reachable(IZ)Ljava/util/Collection;"
+        ],
+        "adapterCallsTarget": true
+      },
+      "mapping": "All sixteen input authority subsets under ROLE_ and CUSTOM_PREFIX_.",
+      "jdk": {
+        "JAVA_VERSION": "21.0.13",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+        "OS_ARCH": "x86_64"
+      },
+      "cases": 32,
+      "disagreements": 0
+    }
+  ],
+  "ruleSha256": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+  "emitter": "jvmcontract-batch-result/v1",
+  "batch": {
+    "wall": 0.622,
+    "workers": 2,
+    "cpuSeconds": 1.0618,
+    "peakRssBytes": 65585152,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "ruleFiles": {
+    "examples/tools/targets/native_selectors.py": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+    "lib/python/jvmcontract_io.py": "93c8a85859fe1afae92ba5d099081cd0ceae3e640f856a71aabc51c0a37e5c82"
+  },
+  "admissionClass": "tasks/legacy-decision-before/Admission.jvm-bytecode",
+  "admissionSha256": "61ea64fa7059465a06eaa166101a81b0cd5893ffeba5c81b1c0763e0fab1b8be",
+  "callsClass": "calls/96b8d0c2f1f1abb33d24/Calls.jvm-bytecode",
+  "callsSha256": "116fea8a1bb07bb0c337974f20544a748c9646656dafe225e23ae6fadd331b03",
+  "checked": [
+    {
+      "selector": 0,
+      "status": "established",
+      "target": "verificationselectors.Calls#p0()",
+      "exit": 0,
+      "wallSeconds": 0.028759463,
+      "usage": {},
+      "rawSha256": "ba38752327d0a3348f13ff67fc4444d2a22e8f2c6e879e0d7ef7490708f2be9b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p0/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 1,
+      "status": "established",
+      "target": "verificationselectors.Calls#p1()",
+      "exit": 0,
+      "wallSeconds": 0.024095758,
+      "usage": {},
+      "rawSha256": "831dd66fef378778724598bb7ae7bea69b0c430618b786a2052d6d05e88ba479",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p1/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 2,
+      "status": "established",
+      "target": "verificationselectors.Calls#p2()",
+      "exit": 0,
+      "wallSeconds": 0.028344243,
+      "usage": {},
+      "rawSha256": "3433714b0b4ffcef98eabb8b0be42c600f2215122b8b3e4510899f05b290e012",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p2/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 3,
+      "status": "established",
+      "target": "verificationselectors.Calls#p3()",
+      "exit": 0,
+      "wallSeconds": 0.031201958,
+      "usage": {},
+      "rawSha256": "9fb8e3286893791a3e2eac0aef065766ca6d69f8b1ce593f3926c892084eb81e",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p3/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 4,
+      "status": "established",
+      "target": "verificationselectors.Calls#p4()",
+      "exit": 0,
+      "wallSeconds": 0.03803119,
+      "usage": {},
+      "rawSha256": "b28801e2859d9e67a5b61451916c67e3e139fbb44e073e4c0bedfacd15a672b1",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p4/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 5,
+      "status": "established",
+      "target": "verificationselectors.Calls#p5()",
+      "exit": 0,
+      "wallSeconds": 0.029638704,
+      "usage": {},
+      "rawSha256": "d077c51d1604d4de254029293f62e0906134d83047ade0daceaabd093753c7e6",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p5/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 6,
+      "status": "established",
+      "target": "verificationselectors.Calls#p6()",
+      "exit": 0,
+      "wallSeconds": 0.029240676,
+      "usage": {},
+      "rawSha256": "3420db85cf7a0b01d85c2652e272ed21e84856ef9e62f378eb0497eae95e49f5",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p6/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 7,
+      "status": "established",
+      "target": "verificationselectors.Calls#p7()",
+      "exit": 0,
+      "wallSeconds": 0.025174943,
+      "usage": {},
+      "rawSha256": "3be9f1b9afc5a593903c0a57895c007f040016b65e4f5dd60e685b5a591730f8",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p7/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 8,
+      "status": "established",
+      "target": "verificationselectors.Calls#p8()",
+      "exit": 0,
+      "wallSeconds": 0.028206394,
+      "usage": {},
+      "rawSha256": "53f40644b4324069ee0debb59e7269fc2657dc3d2e08fe348cfa790127a75acf",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p8/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 9,
+      "status": "established",
+      "target": "verificationselectors.Calls#p9()",
+      "exit": 0,
+      "wallSeconds": 0.065300104,
+      "usage": {},
+      "rawSha256": "9b1ec817d77903f37e866d922192871e180338cdf0d503d5b38a8ee2625768aa",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p9/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 10,
+      "status": "established",
+      "target": "verificationselectors.Calls#p10()",
+      "exit": 0,
+      "wallSeconds": 0.026818028,
+      "usage": {},
+      "rawSha256": "a55bd4fd88b5bb3b1abcb7ffc067e1a899e997b6e7f8dccc315b771adccf4f15",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p10/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 11,
+      "status": "established",
+      "target": "verificationselectors.Calls#p11()",
+      "exit": 0,
+      "wallSeconds": 0.029451342,
+      "usage": {},
+      "rawSha256": "d7b36d81e734c43ae44b4ce6326682babed84e54724942f41c37054aebb55f20",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p11/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 12,
+      "status": "established",
+      "target": "verificationselectors.Calls#p12()",
+      "exit": 0,
+      "wallSeconds": 0.044496968,
+      "usage": {},
+      "rawSha256": "b6649000406f39e4b243a971e3e9f551da84f0b1f39031b6239c07b1a92d90fb",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p12/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 13,
+      "status": "established",
+      "target": "verificationselectors.Calls#p13()",
+      "exit": 0,
+      "wallSeconds": 0.029020523,
+      "usage": {},
+      "rawSha256": "4a6cd482510a9f80fa188588aac50be84271c5290ac6de460ef2664d6c31843a",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p13/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 14,
+      "status": "established",
+      "target": "verificationselectors.Calls#p14()",
+      "exit": 0,
+      "wallSeconds": 0.027587313,
+      "usage": {},
+      "rawSha256": "bb70344e763d95fd375f6f4ae7b5bcbc09fcc27d877440b5696f85ab86b9cc19",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p14/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 15,
+      "status": "established",
+      "target": "verificationselectors.Calls#p15()",
+      "exit": 0,
+      "wallSeconds": 0.026998607,
+      "usage": {},
+      "rawSha256": "0a4a35ce300fa6842877e7dae357a8c34fb1ec7d1878cbbe3d80750beda92456",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p15/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 16,
+      "status": "established",
+      "target": "verificationselectors.Calls#p16()",
+      "exit": 0,
+      "wallSeconds": 0.029619126,
+      "usage": {},
+      "rawSha256": "a2e95ef77fd74df6061f2d6f65bb1b6b94d6f3d9a71c616eb8d3dc2805ab815b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p16/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 17,
+      "status": "established",
+      "target": "verificationselectors.Calls#p17()",
+      "exit": 0,
+      "wallSeconds": 0.031605285,
+      "usage": {},
+      "rawSha256": "fd2c4e1e3c3354488502f458aeb6b10a272bef0cb5b0bde5acc6d93957fc78f0",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p17/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 18,
+      "status": "established",
+      "target": "verificationselectors.Calls#p18()",
+      "exit": 0,
+      "wallSeconds": 0.03309354,
+      "usage": {},
+      "rawSha256": "0d04715776824a650339061fa4f4241effc272af148ea5ef256efa0fdde9ae10",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p18/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 19,
+      "status": "established",
+      "target": "verificationselectors.Calls#p19()",
+      "exit": 0,
+      "wallSeconds": 0.031307516,
+      "usage": {},
+      "rawSha256": "f99ee5d5b045a44e2eb65ca2aa922957c18c2868838bcce47982bc3b18b3f3a6",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p19/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 20,
+      "status": "established",
+      "target": "verificationselectors.Calls#p20()",
+      "exit": 0,
+      "wallSeconds": 0.031502643,
+      "usage": {},
+      "rawSha256": "bcb15d3fa198d7dd22cbb637f8571368fb8a08a9dbe244a00b69aa08680a8144",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p20/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 21,
+      "status": "established",
+      "target": "verificationselectors.Calls#p21()",
+      "exit": 0,
+      "wallSeconds": 0.077594416,
+      "usage": {},
+      "rawSha256": "ceb3aea6e0364eec2e26fadc28a5c56a41a90e29e03d1cb6f83a384f8dfe1734",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p21/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 22,
+      "status": "established",
+      "target": "verificationselectors.Calls#p22()",
+      "exit": 0,
+      "wallSeconds": 0.032556081,
+      "usage": {},
+      "rawSha256": "3b001433718dff735b8e5228d81cc139b06090c4e9c1a4193bb73360ad1ed3cb",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p22/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 23,
+      "status": "established",
+      "target": "verificationselectors.Calls#p23()",
+      "exit": 0,
+      "wallSeconds": 0.034335671,
+      "usage": {},
+      "rawSha256": "2b267669ea9a6d72efcc372e51e7f1fa662c6506f90f835f5a26b9f0ea76f923",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p23/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 24,
+      "status": "established",
+      "target": "verificationselectors.Calls#p24()",
+      "exit": 0,
+      "wallSeconds": 0.032706873,
+      "usage": {},
+      "rawSha256": "179e4997c446b586757e878d1ea0e8aa0843b2339060efb059f96d207d62af4b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p24/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 25,
+      "status": "established",
+      "target": "verificationselectors.Calls#p25()",
+      "exit": 0,
+      "wallSeconds": 0.032720719,
+      "usage": {},
+      "rawSha256": "1bf517c2b7b2eaa41f5325cdfefaf8691bbf12236e9ffff41bfb465b9e122e33",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p25/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 26,
+      "status": "established",
+      "target": "verificationselectors.Calls#p26()",
+      "exit": 0,
+      "wallSeconds": 0.035412383,
+      "usage": {},
+      "rawSha256": "ac0ddbd398d39dbd7d5143ea61b4177c2ded39df8293adcb23350e7b3d97d598",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p26/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 27,
+      "status": "established",
+      "target": "verificationselectors.Calls#p27()",
+      "exit": 0,
+      "wallSeconds": 0.037039408,
+      "usage": {},
+      "rawSha256": "17c15941015258899066193a16b36c514f264c0a0529f310219dcd213dcc738c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p27/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 28,
+      "status": "established",
+      "target": "verificationselectors.Calls#p28()",
+      "exit": 0,
+      "wallSeconds": 0.032699891,
+      "usage": {},
+      "rawSha256": "daa3a250f258d8f2c5fad57b0b0afcf8203f3a3bb358313857ea9770cc46bd71",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p28/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 29,
+      "status": "established",
+      "target": "verificationselectors.Calls#p29()",
+      "exit": 0,
+      "wallSeconds": 0.033554695,
+      "usage": {},
+      "rawSha256": "704041ee317c294cbc07f24e4768b033d6d6463a4f9dc061f4b50c74b9091068",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p29/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 30,
+      "status": "established",
+      "target": "verificationselectors.Calls#p30()",
+      "exit": 0,
+      "wallSeconds": 0.030536559,
+      "usage": {},
+      "rawSha256": "73c4ed8f390e703a0c1ab07d899e4cb0fc843184c9b33d7caa1ae99da2250872",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p30/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 31,
+      "status": "established",
+      "target": "verificationselectors.Calls#p31()",
+      "exit": 0,
+      "wallSeconds": 0.034040778,
+      "usage": {},
+      "rawSha256": "19d7b8f8acaa21b9b75f101029f194a8bfc1a5455493c04bddd79a97d525f596",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "java.util.logging is configured as the JDK configures it by default: no logging configuration file or class is named, and nothing sets a logger's level, so each logger's level is the root's, INFO, and nothing below INFO is logged (Logger.isLoggable is false for CONFIG, FINE, FINER, FINEST and ALL, and true for INFO, WARNING and SEVERE)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/96b8d0c2f1f1abb33d24/cases/p31/native.json",
+      "reusedInBatch": false
+    }
+  ],
+  "status": "established",
+  "wallSeconds": 0.88878,
+  "cost": {
+    "preparationAndCorrespondenceSeconds": 5.16751,
+    "checkerWallSeconds": 0.622,
+    "originalWitnessReplaySeconds": 0.0,
+    "endToEndSeconds": 6.0563,
+    "peakNativeRssBytes": 65585152
+  }
+}

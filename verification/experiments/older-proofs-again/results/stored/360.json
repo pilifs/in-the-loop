@@ -1,0 +1,1188 @@
+{
+ "example": "360-javaparser-postorder-root",
+ "buildExit": 0,
+ "tasks": {
+  "nonempty-fix-observed": {
+   "before": {
+    "claimKey": "f48f82de03a820c8",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261122T025655Z-9908e258",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "f48f82de03a820c8",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T040138Z-56244afd",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 25.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#postorder(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 25.1 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 25.126101908,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1455,
+       "merges": 970,
+       "solver_calls": 4236,
+       "conflicts": 335326,
+       "inputs_tried": 1,
+       "calls_tried": 5301,
+       "solving_seconds": 17.730191163,
+       "gates_evaluated": 2648789,
+       "evaluating_seconds": 1.5863922719999999,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 262888,
+       "clauses": 832290,
+       "seconds": 24.702050543,
+       "loading_seconds": 0.007932247,
+       "decoding_seconds": 0.001424527,
+       "encoding_seconds": 0.50798934,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.597,
+        "seconds": 24.702,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.008,
+         "lowering": 0.001,
+         "symbolic": 6.455,
+         "encoding": 0.508,
+         "solving": 17.73,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 262888,
+         "clauses": 832290
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 154.874,
+        "seconds": 0.007,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 188,
+         "clauses": 466
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 25.161,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 24.709,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.452
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "nonempty-parent-observed": {
+   "before": {
+    "claimKey": "f48f82de03a820c8",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261122T030639Z-e73e09a8",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "f48f82de03a820c8",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T040207Z-91a7988f",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 22.6
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#postorder(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 22.4 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 22.419500807,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1455,
+       "merges": 970,
+       "solver_calls": 4236,
+       "conflicts": 335326,
+       "inputs_tried": 1,
+       "calls_tried": 5301,
+       "solving_seconds": 15.124836676,
+       "gates_evaluated": 2648789,
+       "evaluating_seconds": 1.508284852,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 262888,
+       "clauses": 832290,
+       "seconds": 22.166187847,
+       "loading_seconds": 0.007133864,
+       "decoding_seconds": 0.001468634,
+       "encoding_seconds": 0.460824105,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.76,
+        "seconds": 22.166,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.007,
+         "lowering": 0.001,
+         "symbolic": 6.572,
+         "encoding": 0.461,
+         "solving": 15.125,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 262888,
+         "clauses": 832290
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 157.58,
+        "seconds": 0.007,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 188,
+         "clauses": 466
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 22.441,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 22.173,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.267
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "postorder-fix-observed": {
+   "before": {
+    "claimKey": "238b13ba3d65a5a3",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261122T025352Z-82457eed",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "238b13ba3d65a5a3",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T040232Z-903d9596",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 15.8
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#postorder(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 15.6 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 15.610520795,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1415,
+       "merges": 930,
+       "solver_calls": 4130,
+       "conflicts": 301871,
+       "inputs_tried": 2,
+       "calls_tried": 5345,
+       "solving_seconds": 9.303783927,
+       "gates_evaluated": 1984400,
+       "evaluating_seconds": 1.360701771,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 180895,
+       "clauses": 577088,
+       "seconds": 15.41779562,
+       "loading_seconds": 0.004955772,
+       "decoding_seconds": 0.001223554,
+       "encoding_seconds": 0.31166397,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.825,
+        "seconds": 15.418,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.001,
+         "symbolic": 5.796,
+         "encoding": 0.312,
+         "solving": 9.304,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 180895,
+         "clauses": 577088
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 164.389,
+        "seconds": 0.006,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.005,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 127,
+         "clauses": 283
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 15.628,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 15.424,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.204
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "postorder-parent-observed": {
+   "before": {
+    "claimKey": "238b13ba3d65a5a3",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261122T025335Z-424e9e77",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "238b13ba3d65a5a3",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T040248Z-8e2e325b",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 15.7
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#postorder(int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 15.4 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 15.448100835,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 1408,
+       "merges": 922,
+       "solver_calls": 4116,
+       "conflicts": 302958,
+       "inputs_tried": 2,
+       "calls_tried": 5345,
+       "solving_seconds": 9.231267816,
+       "gates_evaluated": 1983148,
+       "evaluating_seconds": 1.328584713,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 180807,
+       "clauses": 576817,
+       "seconds": 15.22987085,
+       "loading_seconds": 0.006539209,
+       "decoding_seconds": 0.001300245,
+       "encoding_seconds": 0.303531494,
+       "witness_seconds": 0.001939272,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.796,
+        "seconds": 15.23,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.007,
+         "lowering": 0.001,
+         "symbolic": 5.685,
+         "encoding": 0.304,
+         "solving": 9.231,
+         "trace": 0.002,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 180807,
+         "clauses": 576817
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 15.594,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 15.23,
+       "replay": 0.006,
+       "jvm": 0.123,
+       "other": 0.234
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "preorder-fix-observed": {
+   "before": {
+    "claimKey": "67aaaad7a7309a5a",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261122T025528Z-abb41497",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "67aaaad7a7309a5a",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T040305Z-2fd69b69",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 14.1
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#preorder(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 14.0 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 13.984910156,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1414,
+       "merges": 929,
+       "solver_calls": 4113,
+       "conflicts": 301856,
+       "inputs_tried": 2,
+       "calls_tried": 5345,
+       "solving_seconds": 8.15400188,
+       "gates_evaluated": 1983148,
+       "evaluating_seconds": 1.3248768499999999,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 180770,
+       "clauses": 576706,
+       "seconds": 13.760684976,
+       "loading_seconds": 0.007776065,
+       "decoding_seconds": 0.001296934,
+       "encoding_seconds": 0.278380834,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.792,
+        "seconds": 13.761,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.008,
+         "lowering": 0.001,
+         "symbolic": 5.319,
+         "encoding": 0.278,
+         "solving": 8.154,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 180770,
+         "clauses": 576706
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 166.015,
+        "seconds": 0.005,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.005,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 127,
+         "clauses": 283
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 14.004,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 13.766,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.238
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "preorder-parent-observed": {
+   "before": {
+    "claimKey": "67aaaad7a7309a5a",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261122T025503Z-d988bc69",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "67aaaad7a7309a5a",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T040319Z-8670e5fb",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 15.3
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#preorder(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 15.1 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 15.122802633,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1414,
+       "merges": 929,
+       "solver_calls": 4113,
+       "conflicts": 301856,
+       "inputs_tried": 2,
+       "calls_tried": 5345,
+       "solving_seconds": 9.093513883,
+       "gates_evaluated": 1983148,
+       "evaluating_seconds": 1.356107253,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 180770,
+       "clauses": 576706,
+       "seconds": 14.912550059,
+       "loading_seconds": 0.005759106,
+       "decoding_seconds": 0.001270947,
+       "encoding_seconds": 0.292355957,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.806,
+        "seconds": 14.913,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.006,
+         "lowering": 0.001,
+         "symbolic": 5.52,
+         "encoding": 0.292,
+         "solving": 9.094,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 180770,
+         "clauses": 576706
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 164.877,
+        "seconds": 0.007,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.006,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 127,
+         "clauses": 283
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 15.143,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 14.92,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.223
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "terminal-fix-observed": {
+   "before": {
+    "claimKey": "92e0ff4b40aefea3",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261122T025436Z-65f48f4b",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "92e0ff4b40aefea3",
+    "revisions": {
+     "fix": "6529f264066e31bd9e78c71111ade3a20142d285"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T040335Z-0ca84222",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 13.3
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#terminal(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 13.2 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 13.173093877,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": null,
+      "native": {
+       "paths": 1409,
+       "merges": 924,
+       "solver_calls": 4126,
+       "conflicts": 301868,
+       "inputs_tried": 2,
+       "calls_tried": 5345,
+       "solving_seconds": 8.088272078,
+       "gates_evaluated": 1984429,
+       "evaluating_seconds": 1.205536619,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 180892,
+       "clauses": 577081,
+       "seconds": 12.968853839,
+       "loading_seconds": 0.006172054,
+       "decoding_seconds": 0.001331584,
+       "encoding_seconds": 0.271280877,
+       "witness_seconds": 0.0,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.812,
+        "seconds": 12.969,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.006,
+         "lowering": 0.001,
+         "symbolic": 4.602,
+         "encoding": 0.271,
+         "solving": 8.088,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 180892,
+         "clauses": 577081
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 166.827,
+        "seconds": 0.005,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.005,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 127,
+         "clauses": 283
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 13.192,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 12.974,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.218
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "terminal-parent-observed": {
+   "before": {
+    "claimKey": "92e0ff4b40aefea3",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261122T025410Z-4f8a531f",
+    "checker": "b2b709370da90d207a914b40e4be4cd2f6726c8286345818a293cfb470eed057"
+   },
+   "after": {
+    "claimKey": "92e0ff4b40aefea3",
+    "revisions": {
+     "parent": "e0eb16b8870fc05c03ab794e502dd76f97422e26"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T040350Z-8b615d55",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 14.3
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.TreeOrder#terminal(int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 14.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 14.034047839,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 64,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 1407,
+       "merges": 921,
+       "solver_calls": 4116,
+       "conflicts": 302958,
+       "inputs_tried": 2,
+       "calls_tried": 5345,
+       "solving_seconds": 8.574221966,
+       "gates_evaluated": 1983148,
+       "evaluating_seconds": 1.266582312,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 180807,
+       "clauses": 576817,
+       "seconds": 13.841444472,
+       "loading_seconds": 0.005740457,
+       "decoding_seconds": 0.001133192,
+       "encoding_seconds": 0.270239222,
+       "witness_seconds": 0.001925262,
+       "assumed": [
+        "the class initializer of com.github.javaparser.utils.LineSeparator was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 0413a3f8b470), in a JVM whose default locale was en (formatting en, display en) and default time zone UTC; it read the system properties line.separator = \"\\n\", and the result holds where each is as it was; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and the objects it leaves are held by no other class)"
+       ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 180.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 179.824,
+        "seconds": 13.841,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.006,
+         "lowering": 0.001,
+         "symbolic": 4.988,
+         "encoding": 0.27,
+         "solving": 8.574,
+         "trace": 0.002,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 180807,
+         "clauses": 576817
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 14.194,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 13.841,
+       "replay": 0.008,
+       "jvm": 0.14,
+       "other": 0.205
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

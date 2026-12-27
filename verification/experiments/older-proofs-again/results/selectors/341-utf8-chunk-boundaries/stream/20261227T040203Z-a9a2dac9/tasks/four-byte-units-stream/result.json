@@ -1,0 +1,280 @@
+{
+  "schema": "native-selector-proof/v1",
+  "identity": {
+    "sourceClaim": "00fb96e30ac5bc29",
+    "inputsKey": "da44b8e5c2dfb46f1afe3fc405c368b9ea9f5e1cd6c3e4dd90b71a5a660d8e75",
+    "revisions": [
+      "stream"
+    ],
+    "expected": "established",
+    "sourceLocks": {
+      "stream": "e57590c9d46a0de0fae213085ea974649586629aa2dd3fb90fc80c449b882b6a"
+    }
+  },
+  "task": "four-byte-units-stream",
+  "revision": "stream",
+  "entry": "chunks.Inputs#units(I)I",
+  "interface": false,
+  "guard": "code >= 4 && code < 12",
+  "parameter": "code",
+  "assertion": "result == 1",
+  "bounds": {
+    "unwind": 160,
+    "maxArrayLength": 48
+  },
+  "envelope": [
+    4,
+    11
+  ],
+  "maxCases": 4096,
+  "admitted": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "JDK": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checker": {
+    "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "sha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+  },
+  "classpath": [
+    {
+      "path": "stream.jar",
+      "sha256": "792939bf7432bf6af2a6cebd19b0bdeaf85fba0aff9adf869deef1e766b7272e",
+      "role": "original"
+    }
+  ],
+  "correspondence": [],
+  "ruleSha256": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+  "emitter": "jvmcontract-batch-result/v1",
+  "batch": {
+    "wall": 0.298,
+    "workers": 2,
+    "cpuSeconds": 0.5488,
+    "peakRssBytes": 79634432,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "ruleFiles": {
+    "examples/tools/targets/native_selectors.py": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+    "lib/python/jvmcontract_io.py": "93c8a85859fe1afae92ba5d099081cd0ceae3e640f856a71aabc51c0a37e5c82"
+  },
+  "admissionClass": "tasks/four-byte-units-stream/Admission.jvm-bytecode",
+  "admissionSha256": "c303f40ea2cfb51c3fc3e639cef668e54a5ce943843422d87837889c26bcc50b",
+  "callsClass": "calls/601a91f1b311b8cdf5e7/Calls.jvm-bytecode",
+  "callsSha256": "17fb3f2331b93ed9ed618123c60c6e97c5f1fd07888934c9cc792d84639a6afc",
+  "checked": [
+    {
+      "selector": 4,
+      "status": "established",
+      "target": "verificationselectors.Calls#p4()",
+      "exit": 0,
+      "wallSeconds": 0.058392512,
+      "usage": {},
+      "rawSha256": "78892d1453be36920e0b1b6f05a0a52fcd05d4b479c99731e73c7713b9d9eedc",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p4/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 5,
+      "status": "established",
+      "target": "verificationselectors.Calls#p5()",
+      "exit": 0,
+      "wallSeconds": 0.063621418,
+      "usage": {},
+      "rawSha256": "f1eaa5c2e31fa221cb7af4c51a00fa84b8581c0f1186d196bad7fd308e28940f",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p5/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 6,
+      "status": "established",
+      "target": "verificationselectors.Calls#p6()",
+      "exit": 0,
+      "wallSeconds": 0.068252282,
+      "usage": {},
+      "rawSha256": "18e863e37c8d3bbdc2cf5f930c1690b8e4c9ffc8aecd06c281e5677a65935ba3",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p6/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 7,
+      "status": "established",
+      "target": "verificationselectors.Calls#p7()",
+      "exit": 0,
+      "wallSeconds": 0.068185416,
+      "usage": {},
+      "rawSha256": "86297f52fbc3419753c1efb55274c8f4c6e76aeb10efb7549435d9a2a8de20d0",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p7/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 8,
+      "status": "established",
+      "target": "verificationselectors.Calls#p8()",
+      "exit": 0,
+      "wallSeconds": 0.068845475,
+      "usage": {},
+      "rawSha256": "fafb97ada630e07ffca0cf6e0fc90c95e1a4df911718f7128b15621ada295a9b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p8/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 9,
+      "status": "established",
+      "target": "verificationselectors.Calls#p9()",
+      "exit": 0,
+      "wallSeconds": 0.065189673,
+      "usage": {},
+      "rawSha256": "9ed225227454c8f915a020de9cf6a83466bec319660b2fbaa566ee043f588742",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p9/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 10,
+      "status": "established",
+      "target": "verificationselectors.Calls#p10()",
+      "exit": 0,
+      "wallSeconds": 0.070025722,
+      "usage": {},
+      "rawSha256": "2525162df78cbd0ddba73b2724f9099f8594127b1f1ed7da18b3d5fdd3e70b3f",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p10/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 11,
+      "status": "established",
+      "target": "verificationselectors.Calls#p11()",
+      "exit": 0,
+      "wallSeconds": 0.070119407,
+      "usage": {},
+      "rawSha256": "4f45f34b8815891eeb83be9e1b3299111b470bb4c17be8d0d2dfe176c2070cab",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/601a91f1b311b8cdf5e7/cases/p11/native.json",
+      "reusedInBatch": false
+    }
+  ],
+  "status": "established",
+  "wallSeconds": 0.46187,
+  "cost": {
+    "preparationAndCorrespondenceSeconds": 2.20581,
+    "checkerWallSeconds": 0.298,
+    "originalWitnessReplaySeconds": 0.0,
+    "endToEndSeconds": 2.6677,
+    "peakNativeRssBytes": 79634432
+  }
+}
