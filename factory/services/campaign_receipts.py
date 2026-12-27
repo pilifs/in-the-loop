@@ -138,9 +138,12 @@ class CampaignReceipts:
         if assignment:
             original, joined = assignment
             member = original["event"]["id"]
-            require(any(row["state"] == "read" and row["seq"] < original["seq"] for row in events),
-                    "campaign round has no prior recipient read")
-            events.extend([_source(original, "round", "assigned"), _source(joined, "round", "joined")])
+            read = next((row["seq"] for row in events if row["state"] == "read"), None)
+            for row, state in ((original, "assigned"), (joined, "joined")):
+                fact = _source(row, "round", state)
+                if read is None or row["seq"] <= read:
+                    fact["rejected"] = "before-read"
+                events.append(fact)
             for row in _reports(self.work, member, who):
                 event = row["event"]
                 data = event["data"]
@@ -149,10 +152,15 @@ class CampaignReceipts:
                 # An automatic sync reports the round name, even if it happens to equal the phase.
                 explicit = event["id"] != key(["begun", member]) and data["phase"] == ticket["phase"]
                 fact = _source(row, "activity" if explicit else "report", state)
+                if read is None or row["seq"] <= read:
+                    fact["rejected"] = "before-read"
                 if state in ("handoff", "reviewed"):
-                    require(data.get("report") and explicit and data.get("base") == ticket["base"]
-                            and full_sha(data.get("revision")) != ticket["base"], "wrong final report")
-                    fact.update(base=data["base"], revision=data["revision"])
+                    fact.update(base=data.get("base"), revision=data.get("revision"))
+                    if not (data.get("report") and explicit and data.get("base") == ticket["base"]
+                            and data.get("revision") and data["revision"] != ticket["base"]):
+                        fact["rejected"] = "wrong-final-report"
+                    else:
+                        full_sha(data["revision"])
                 events.append(fact)
         transport = next(row for row in reversed(events) if row["kind"] == "delivery")
         return dict(seat=who["seat"], owner=who["owner"], role=who["role"], member=member,
@@ -177,11 +185,18 @@ class CampaignReceipts:
         members = [self._member(batch, doc, m, rounds.get(m["seat"])) for m in pair]
         start = _source(self.work.show(batch), "dispatch", "scheduled")
         steps = rules.transitions(start, members)
-        pending = rules.pending(attempt["work"], attempt["version"], steps, q["history"])
         applied = [e for e in q["history"] if e.get("item") == item and e.get("observed")]
+        closed = closures(self.work, ticket, pair)
+        stops = rules.cessation(members, closed)
+        if stops and attempt["status"] not in ("on-branch", "superseded"):
+            # A stop can arrive after a change of input or manager. Preserve
+            # the committed prefix but never manufacture activity on the way out.
+            count = sum(e["action"] != "withdrawn" for e in applied)
+            steps = steps[:count] + [dict(action="withdrawn", status=None, sources=[rules.position(start), *stops])]
+        pending = rules.pending(attempt["work"], attempt["version"], steps, q["history"])
         result = dict(start=start, item=item, assignment=ticket, grant=doc["grant"], taskVersion=attempt["version"],
                       members=members, steps=steps, pending=pending, applied=applied,
-                      status=attempt["status"], snapshot=view["snapshot"])
+                      closed=closed, status=attempt["status"], snapshot=view["snapshot"])
         require(self.work.ask({"status": {}})["head"] == view["snapshot"], "journal changed while reading receipts")
         return result, view, q
 
@@ -190,13 +205,13 @@ class CampaignReceipts:
         ticket, item = result["assignment"], result["item"]
         history = Integration(self.work, ticket["campaign"]).history()
         review = next((e for e in reversed(history) if e["action"] == "review" and e["item"] == item), None)
-        result.update(review=None, acceptance=None, closed=closures(self.work, ticket, dispatch.recipients(view, ticket["team"])))
+        result.update(review=None, acceptance=None)
         if review:
             row = self.work.show(review["id"])
             result["review"] = dict(_source(row, "review", "positive" if review["positive"] else "negative"),
                                     revision=review["revision"], current=False)
             try:
-                self.reviewed(ticket, review["id"], positive=review["positive"])
+                self.reviewed(ticket, review["id"], positive=review["positive"], accepted=result["status"] == "on-branch")
                 result["review"]["current"] = True
                 if result["status"] == "on-branch":
                     ref = self.integrated(ticket, review["id"])
@@ -211,7 +226,9 @@ class CampaignReceipts:
         """Derive all missing effects from one observed journal head. The next call observes the committed prefix."""
         result, view, _ = self._inspect(batch)
         ticket = result["assignment"]
-        require(view["eligible"] and owner(actor) == view["manager"] and dispatch.scope(view) == dispatch.scope(ticket),
+        stopping = bool(result["steps"]) and result["steps"][-1]["action"] == "withdrawn"
+        require(view["eligible"] and owner(actor) == view["manager"]
+                and (stopping or dispatch.scope(view) == dispatch.scope(ticket)),
                 "campaign held, paused or reassigned")
         if not result["pending"]:
             return []
@@ -220,7 +237,13 @@ class CampaignReceipts:
         doc = self.desk.manifest(batch)
         # Rebuild the original authorized operation, including the intake gate,
         # current task version, prerequisites and any correction reservation.
-        signed, cut = self.desk._recheck(actor, grant, doc, doc["recipients"][0]["owner"])
+        if stopping:
+            # The outgoing manager has no authority. A new authorized manager
+            # can account for the old pair's stop but cannot offer the old work.
+            signed, current, _ = self.desk.current(ticket["campaign"], grant)
+            cut = self.desk._authorize(current, actor, ticket["team"])
+        else:
+            signed, cut = self.desk._recheck(actor, grant, doc, doc["recipients"][0]["owner"])
         require(cut == result["snapshot"], "different campaign cut")
         entries = [(RECORDER, step["action"], step["reason"],
                     {k: v for k, v in step.items() if k not in ("action", "reason")}) for step in result["pending"]]
@@ -258,13 +281,13 @@ class CampaignReceipts:
         rows = Integration(self.work, name).history()
         return next((e["id"] for e in reversed(rows) if e["action"] == kind and e.get("item") == item), None)
 
-    def reviewed(self, ticket, ref, *, positive):
+    def reviewed(self, ticket, ref, *, positive, accepted=False):
         item, campaign = key(ticket), ticket["campaign"]
         entry = self._review(campaign, ref)
         require(entry["work"] == dict(ticket, item=item) and entry["positive"] is positive
                 and self.last(item, "review") == ref, "need the latest matching verdict")
         view = self.desk.campaigns.inspect(campaign)
-        require(dispatch.scope(ticket) == dispatch.scope(view) and entry["control"] == view["control"],
+        require(dispatch.scope(ticket) == dispatch.scope(view) and (accepted or entry["control"] == view["control"]),
                 "stale private review scope")
         _, doc = self._start(ticket)
         pair = doc["recipients"]
@@ -290,7 +313,7 @@ class CampaignReceipts:
         view = service.branch.inspect(campaign)
         require(view["eligible"] and view["branch"]["pinned"], "campaign or branch unavailable")
         _, _, expected = dispatch.accepted(view, self.desk._selection(view), item)
-        verdict = self.reviewed(ticket, review, positive=True)
+        verdict = self.reviewed(ticket, review, positive=True, accepted=True)
         history = service.history()
         accepted = rules.acceptance(history, view["branch"], expected, verdict)
         require(service.branch._in(expected["revision"], accepted["after"])

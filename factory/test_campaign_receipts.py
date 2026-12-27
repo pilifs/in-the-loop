@@ -107,6 +107,28 @@ class Progress(unittest.TestCase):
                 self.assertRaises(Problem, rules.acceptance, bad, branch, local, verdict)
             self.assertRaises(Problem, rules.acceptance, history, dict(history=[]), local, verdict)
 
+    def test_before_read_and_mistyped_reports_stay_out_of_progress(self):
+        self.worker["events"].append(dict(event(9, "handoff", "activity"), rejected="wrong-final-report"))
+        self.peer["events"].extend([dict(event(10, "joined", "round"), rejected="before-read"), event(11, "read")])
+        self.assertEqual(self.stages(), ["unknown", "sent", "received"])
+        self.worker["events"].append(event(12, "handoff", "activity"))
+        self.assertEqual(self.stages()[-2:], ["active", "in-review"])
+        self.assertNotIn(9, [e["seq"] for e in self.steps()[-1]["sources"]])
+
+    def test_every_reader_must_close_and_every_unread_command_must_be_withdrawn(self):
+        worker = dict(self.worker, read=True, delivery="read")
+        reviewer = dict(self.peer, read=False, delivery="unknown")
+        closed = {worker["owner"]: event(10, "closed", "round")}
+        self.assertFalse(rules.cessation([worker, reviewer], closed))
+        reviewer["events"].append(event(11, "withdrawn"))
+        reviewer["delivery"] = "withdrawn"
+        self.assertFalse(rules.cessation([worker, reviewer], {}))
+        self.assertEqual([e["seq"] for e in rules.cessation([worker, reviewer], closed)], [10, 11])
+        reviewer.update(read=True, delivery="read")
+        self.assertFalse(rules.cessation([worker, reviewer], closed))
+        closed[reviewer["owner"]] = event(14, "closed", "round")
+        self.assertEqual([e["seq"] for e in rules.cessation([worker, reviewer], closed)], [10, 14])
+
 
 @cost("tool")
 @unittest.skipUnless(shutil.which("itl") and shutil.which("jj"), "requires the disposable workshop")

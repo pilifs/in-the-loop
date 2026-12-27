@@ -298,7 +298,10 @@ class CampaignDispatch(Permissions):
         start = self.started(fact["item"], pair, grant)
         original = self.manifest(start)["assignment"]
         require(key(original) == fact["item"], "wrong prior assignment")
-        proof.reviewed(original, review, positive=True)
+        if proof is self.receipts:
+            proof.reviewed(original, review, positive=True, accepted=fact["item"] not in view["outstanding"])
+        else:
+            proof.reviewed(original, review, positive=True)
         if delivering:
             proof.integrated(original, review)
         return review
@@ -368,9 +371,11 @@ class CampaignDispatch(Permissions):
             require(set(args) == {"item", "after"} and isinstance(after, dict) and set(after) == {"local"},
                     "close requires after.local with the exact review")
             evidence.append(self.started(item, pair, grant))
-            review = proof.reviewed(work, after["local"], positive=True)
             if proof is self.receipts:
                 require(item not in view["outstanding"], "waiting for private integration")
+                review = proof.reviewed(work, after["local"], positive=True, accepted=True)
+            else:
+                review = proof.reviewed(work, after["local"], positive=True)
             evidence.append(after["local"])
             body = (f"Check private integration of {review['revision']}. Settle advice and close this campaign "
                     "round only. No canonical landing or new assignment.")

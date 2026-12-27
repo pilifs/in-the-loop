@@ -23,7 +23,9 @@
         "factory/test_campaign_receipts.py::Progress.test_acknowledgment_or_join_is_not_execution",
         "factory/test_campaign_receipts.py::Progress.test_reordered_reads_never_duplicate_the_applied_prefix",
         "factory/test_campaign_receipts.py::Progress.test_unknown_retains_work_and_only_both_withdrawals_can_end_delivery",
-        "factory/test_campaign_receipts.py::Progress.test_missing_or_mixed_receipts_stop_the_projection"
+        "factory/test_campaign_receipts.py::Progress.test_missing_or_mixed_receipts_stop_the_projection",
+        "factory/test_campaign_receipts.py::Progress.test_before_read_and_mistyped_reports_stay_out_of_progress",
+        "factory/test_campaign_receipts.py::Progress.test_every_reader_must_close_and_every_unread_command_must_be_withdrawn"
       ],
       "reason": "A short ordered sequence fixes the unique prefix and expected effects after each position. It does not test a competing journal writer.",
       "alternative": "factory/test_campaign_receipts.py::Receipts.test_delayed_read_and_lost_write_reply_resume_once_without_activity"

@@ -59,7 +59,8 @@ def _apply(state, view, actor, data):
     if actor == RECORDER:
         task = state["tasks"].get(data["task"])
         require(action in ("delivery", "activity", "withdrawn") and data.get("observed")
-                and task and task["version"] == data.get("taskVersion"), "wrong receipt observation")
+                and task and task["held"] and task["held"]["version"] == data.get("taskVersion")
+                and (action == "withdrawn" or task["version"] == data["taskVersion"]), "wrong receipt observation")
     elif action == "reopen":
         require(actor == membership.DISPATCHER, "only the dispatcher can reopen")
     elif action in queue.FIXTURE:

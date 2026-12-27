@@ -33,6 +33,8 @@ def transitions(batch, members):
         require(row["seq"] > prior and row["ref"] not in seen, "duplicate or unordered receipt")
         seen.add(row["ref"])
         prior = row["seq"]
+        if row.get("rejected"):
+            continue
         sources.append(position(row))
         state = row["state"]
         if state == "pending":
@@ -67,6 +69,21 @@ def transitions(batch, members):
     if len(status) == 2 and set(status.values()) == {"withdrawn"}:
         add("withdrawn")
     return events
+
+
+def cessation(members, closed):
+    """Each reader must have closed its own round. Each non-reader must have a confirmed withdrawal."""
+    require(len(members) == 2 and len({m["owner"] for m in members}) == 2, "need both members")
+    proofs = []
+    for member in members:
+        if member["read"] and member["owner"] in closed:
+            proofs.append(position(closed[member["owner"]]))
+        elif member["delivery"] == "withdrawn":
+            row = next(e for e in reversed(member["events"]) if e["kind"] == "delivery")
+            proofs.append(position(row))
+        else:
+            return []
+    return sorted(proofs, key=lambda p: p["seq"])
 
 
 def pending(work, version, transitions, history):
