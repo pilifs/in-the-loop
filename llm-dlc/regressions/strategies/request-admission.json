@@ -57,6 +57,15 @@
       "shrink": "One look at five requests in a repository of two commits. Nothing runs."
     },
     {
+      "strategy": "deterministic test",
+      "claim": "A resolution job runs at the newest commit that still asks for it. It keeps this commit when it is submitted again, unless --refresh-source is given.",
+      "tests": [
+        "jobs/test_setup_hardening.py::Hardening.test_active_source_survives_resolution_and_resubmission"
+      ],
+      "reason": "The commit has to get through two commands. The test reads each job from its file, so it holds for every way to write one.",
+      "alternative": "jobs/test_delayed_setup.py::SubmittedAgain.test_no_job_is_submitted_again_at_a_commit_that_lacks_its_request"
+    },
+    {
       "strategy": "real boundary",
       "claim": "A request has one resolution job, whether it is only written or on its way. A new request goes on.",
       "tests": [

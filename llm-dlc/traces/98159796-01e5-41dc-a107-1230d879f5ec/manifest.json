@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T05:40:47.450Z",
-  "duration_seconds": 464464,
+  "ended": "2026-12-27T06:02:21.869Z",
+  "duration_seconds": 465758,
   "stats": {
-    "turns": 133,
-    "api_calls": 3937,
-    "tool_calls": 6057,
+    "turns": 134,
+    "api_calls": 3971,
+    "tool_calls": 6099,
     "tool_errors": 79,
     "compactions": 52,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8132,
-      "output_tokens": 8628020,
-      "cache_read_input_tokens": 1325632272,
-      "cache_creation_input_tokens": 26167158
+      "input_tokens": 8206,
+      "output_tokens": 8686656,
+      "cache_read_input_tokens": 1341613480,
+      "cache_creation_input_tokens": 26291343
     }
   },
   "tools": {
-    "Bash": 5882,
+    "Bash": 5924,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 25,
@@ -822,24 +822,24 @@
     {
       "index": 52,
       "started": "2026-12-27T03:29:47.464Z",
-      "ended": "2026-12-27T05:40:47.450Z",
-      "turns": 0,
-      "api_calls": 54,
+      "ended": "2026-12-27T06:02:21.869Z",
+      "turns": 1,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 133501,
-        "cache_read_input_tokens": 15054791,
-        "cache_creation_input_tokens": 395411
+        "input_tokens": 184,
+        "output_tokens": 192137,
+        "cache_read_input_tokens": 31035999,
+        "cache_creation_input_tokens": 519596
       },
-      "peak_context_tokens": 416962
+      "peak_context_tokens": 541147
     }
   ],
   "log": {
-    "sha256": "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda",
-    "bytes": 55953965,
-    "lines": 46850,
+    "sha256": "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71",
+    "bytes": 56319485,
+    "lines": 47183,
     "gzip_bytes": null,
-    "cutId": "3643af69d103cfd81a8db70f7ceccc226ad9b9ce8b7d8eee20e40dd3a1f31168",
+    "cutId": "62e375eba162f67a22a21f2203c765f653c3313d5cb6b063077b96fd5a7f6d07",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3422,6 +3422,30 @@
       "summary": "Show the check of a named commit with made-up jobs only",
       "body": "The results page gave a count of committed jobs. This round is about made-up jobs, so the page now has the comparison of 96 made-up combinations instead.\n\nIt also names a limit that the review showed: a name such as HEAD~1 is looked up at submission and can mean another commit once the job itself is committed. That was so before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "41acdfed2227e840da43dc4e1c216734f09bdcfbe20c32e5e3d5e321944cfdda"
+    },
+    {
+      "change_id": "wwzttxyosynknplvlkpqpzzwnwpzsyot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the written job in the test of a resolution's commit",
+      "body": "A test checks that a resolution job runs at the newest commit that still asks for it, and that resubmit keeps this commit. It watched pipeline.write_json. Since round ink-12 resubmit writes with another function, so the test failed although the job was right. Since round spy-14 resubmit also asks Git for the commit, which the test hadn't made up. The quick run left the test out both times.\n\nThe test now reads each new job from its file, whichever function writes it. It takes 0.03 instead of 0.2 to 0.35 seconds, because loading jsonschema and disk syncs no longer count, and is back in the quick run.\n\nIt passes on the code before ink-12, with ink-12 and with spy-14. In a copy the commit got lost in ten ways, and the test failed each time. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e"
+    },
+    {
+      "change_id": "nxluyyslopvytnwwqmvxnukzkumuqnts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair of the test that watched the old writer",
+      "body": "The record of the outdated test now names 04fc42364448 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e"
+    },
+    {
+      "change_id": "xmwztlyonzynormooqtyvrpyozoqmqor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that a refreshed job names no commit and has its own ID",
+      "body": "The review showed that the new check would also accept a file that says source: null after --refresh-source, or that still has the old job's ID. The test compares both words now, and the word for the commit has to be absent as before.\n\nIn a copy of the code twelve planted faults were all noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71"
     }
   ],
   "logs": {
@@ -5465,6 +5489,24 @@
       "lines": 46850,
       "gzip_bytes": null,
       "cutId": "3643af69d103cfd81a8db70f7ceccc226ad9b9ce8b7d8eee20e40dd3a1f31168",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e": {
+      "url": null,
+      "bytes": 56293035,
+      "lines": 47158,
+      "gzip_bytes": null,
+      "cutId": "a340e98ebe30db14b241be4612140b9dc3c7d8051558d31b246b36f33b8fb689",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71": {
+      "url": null,
+      "bytes": 56319485,
+      "lines": 47183,
+      "gzip_bytes": null,
+      "cutId": "62e375eba162f67a22a21f2203c765f653c3313d5cb6b063077b96fd5a7f6d07",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
