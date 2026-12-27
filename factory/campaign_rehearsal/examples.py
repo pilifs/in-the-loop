@@ -11,12 +11,17 @@ from .objective import CAMPAIGN
 
 class Story:
     def __init__(self, repository):
-        self.git, self.facts, self.count, self.tip, self.landed = repository, [], 0, "base", []
+        self.git, self.facts, self.count, self.tip, self.landed = repository.anew(), [], 0, "base", []
         self.heads, self.manager, self.merged, self.sessions = {}, {}, {}, {}
         self.pairs, self.begun, self.revision, self.rounds = {}, {}, {}, {}  # by owner and task, the last by pair
+        self.based = {}  # the line on which each campaign was admitted
 
     def tell(self, kind, **fact):
         self.facts.append({"kind": kind, **{name: value for name, value in fact.items() if value is not None}})
+
+    def tried(self, owner, why, *would, by=None):
+        """A step that was refused. WOULD is what the run would say if it had been taken."""
+        self.tell("tried", owner=owner, why=why, by=by, would=list(would))
 
     def trouble(self, what, who=None):
         self.tell("trouble", what=what, who=who)
@@ -32,12 +37,12 @@ class Story:
         return [f"{pair}-{role}" for pair in pairs for role in "WR"]
 
     def admit(self, owner, pairs, requires, manager):
-        self.heads[owner], self.manager[owner], self.merged[owner] = self.tip, 1, []
-        self.tell("campaign", owner=owner, state="admitted", manager=manager, generation=1, parent="Q900" if owner == "harbour" else "Q901",
+        self.heads[owner], self.manager[owner], self.merged[owner], self.based[owner] = self.tip, 1, [], self.tip
+        self.tell("campaign", owner=owner, state="admitted", by="dispatcher", manager=manager, generation=1, parent="Q900" if owner == "harbour" else "Q901",
                   base=self.tip, check="whole", requires=list(requires))
         self.tell("seats", owner=owner, seats=self.seats(*pairs), result="taken")
         self.tell("grant", owner=owner, state="open", by=PERSON)
-        self.tell("campaign", owner=owner, state="active")
+        self.tell("campaign", owner=owner, state="active", by="dispatcher")
 
     def message(self, owner, to, what, about, result="received", *, generation=None, session=None, why=None, same=None):
         """One message to one seat. SAME is the ID of an earlier one that is looked up, not sent again."""
@@ -67,10 +72,22 @@ class Story:
             self.message(owner, seat, what, task)
         self.begin(owner, task)
 
+    def again(self, owner, pair, task, **more):
+        """The pair gets another assignment, and with it a new round for a task that it has had before."""
+        for seat in self.seats(pair):
+            self.sessions[seat] = self.sessions.get(seat, 1) + 1
+            self.tell("session", seat=seat, number=self.sessions[seat])
+        self.start(owner, pair, task, **more)
+
     def close(self, owner, *tasks):
         for task in tasks:
             for seat in self.seats(self.pairs[owner, task]):
                 self.message(owner, seat, "close", task)
+
+    def leave(self, owner, *seats, task):
+        """These seats close their round themselves. No message asks for it."""
+        for seat in seats:
+            self.tell("closed", owner=owner, seat=seat, task=task)
 
     def hand(self, owner, task, revision=None, base=None):
         """The worker's revision, built on the head at which the task began. It is checked by itself and gets a positive review."""
@@ -88,6 +105,24 @@ class Story:
 
     # The private branch.
 
+    def moved(self, owner, after, adds=(), **more):
+        """The branch of OWNER stands at AFTER. Git says what is in it, and what no automatic merge explains."""
+        return {"kind": "head", "owner": owner, "before": self.heads[owner], "after": after, "adds": list(adds), "result": "advanced",
+                "contains": sorted(self.git.brings(self.based[owner], after) - {after}), "edits": self.git.edits(after), **more}
+
+    def put(self, owner, task):
+        """TASK is on the branch from now on."""
+        self.merged[owner] = [*dict.fromkeys([*self.merged[owner], task])]
+        self.tell("task", owner=owner, task=task, state="on branch", pair=self.pairs[owner, task])
+
+    def decide(self, owner, task):
+        """The manager has tried the merge and records the step. The branch hasn't moved yet."""
+        self.count += 1
+        after = self.name(self.git.merge(self.heads[owner], self.revision[owner, task]), owner)
+        assert self.check(owner, after, *{*self.merged[owner], task})
+        self.tell("step", id=f"d{self.count}", owner=owner, before=self.heads[owner], after=after, adds=[self.revision[owner, task]])
+        return self.moved(owner, after, [self.revision[owner, task]], step=self.facts[-1]["id"])
+
     def merge(self, owner, task):
         """Try the merge. The branch moves only if Git finds no conflict and the check passes."""
         head, revision = self.heads[owner], self.revision[owner, task]
@@ -97,21 +132,25 @@ class Story:
             return self.tell("head", owner=owner, before=head, adds=[revision], result="refused", why="the two conflict")
         after = self.name(commit, owner)
         if self.advance(owner, after, {*self.merged[owner], task}, revision):
-            self.merged[owner].append(task)
-            self.tell("task", owner=owner, task=task, state="on branch", pair=self.pairs[owner, task])
+            self.put(owner, task)
 
     def advance(self, owner, after, tasks, *adds, mainline=None, affected=None):
         good = self.check(owner, after, *tasks)
-        self.tell("head", owner=owner, before=self.heads[owner], after=after, adds=list(adds), result="advanced" if good else "refused",
-                  mainline=mainline, affected=affected, why=None if good else "the check of the whole failed")
+        if good and mainline:  # somebody independent looks at the branch together with the new line
+            self.tell("review", owner=owner, revision=after, base=mainline, verdict="yes")
+        self.tell(**self.moved(owner, after, adds, mainline=mainline, affected=affected,
+                               **({} if good else {"result": "refused", "why": "the check of the whole failed"})))
         self.heads[owner] = after if good else self.heads[owner]
         return good
 
-    def take_in(self, owner, affected):
+    def take_in(self, owner, affected=None):
         """Try the new line. A failed trial identifies the interaction but never becomes a worker's base."""
         after = self.name(self.git.merge(self.heads[owner], self.tip), owner)
         self.advance(owner, after, self.merged[owner], mainline=self.tip, affected=affected)
         return after
+
+    def freeze(self, owner):
+        self.tell("freeze", owner=owner, revision=self.heads[owner], base=self.tip)
 
     def whole(self, owner):
         self.tell("review", owner=owner, revision=self.heads[owner], base=self.tip, verdict="yes")
@@ -142,15 +181,19 @@ class Story:
         self.land(owner, self.revision[owner, task])
         self.close(owner, task)
 
-    def finish(self, owner, tasks, open_=()):
-        """The whole is reviewed and lands, each contribution names the receipt, the rounds are closed and the seats given back."""
+    def consolidate(self, owner):
         self.tell("campaign", owner=owner, state="consolidating", by="manager")
+        self.freeze(owner)
+
+    def finish(self, owner, tasks, open_=()):
+        """The rounds are closed, the whole is reviewed and lands, each contribution names the receipt, and the seats are given back."""
+        self.close(owner, *tasks)
+        self.consolidate(owner)
         self.whole(owner)
         receipt = self.submit(owner, self.heads[owner], "accepted")
         self.move(receipt, self.heads[owner])
         for task in tasks:
             self.tell("link", owner=owner, task=task, receipt=receipt)
-        self.close(owner, *tasks)
         self.tell("campaign", owner=owner, state="closed", receipt=receipt, open=list(open_), by="dispatcher")
         self.free(owner, *dict.fromkeys(self.pairs[owner, task] for task in tasks))
 
@@ -301,8 +344,8 @@ def final_admission(s):
     for task in ("time", "legend"):
         s.hand("harbour", task)
         s.merge("harbour", task)
-    s.close("harbour", "time")
-    s.tell("campaign", owner="harbour", state="consolidating", by="manager")
+    s.close("harbour", "time", "legend")
+    s.consolidate("harbour")
     s.trouble("no review of the whole")
     s.submit("harbour", s.heads["harbour"], "refused", "the whole has no review")
     s.whole("harbour")
@@ -315,16 +358,30 @@ def final_admission(s):
     s.submit("harbour", s.heads["harbour"], "refused", "`legend` is on hold")
     s.tell("hold", revision="legend", state="off")
     old = s.tip
-    s.ordinary("Elm", "pace-in-kilometres", "elm-1")
+    s.ordinary("Elm", "opening-hours", "elm-1")
+    s.trouble("the line has moved, and nothing breaks")
+    s.submit("harbour", s.heads["harbour"], "refused", "the line has moved by something harmless", base=old)
+    s.take_in("harbour")
+    s.freeze("harbour")
+    s.whole("harbour")
+    old = s.tip
+    s.ordinary("Elm", "pace-in-kilometres", "elm-2")
     s.trouble("the line has moved")
     head = s.heads["harbour"]
-    refused = s.submit("harbour", head, "refused", "the line has moved", base=old)
+    attempt = s.submit("harbour", head, "unknown", base=old)
     broken = s.take_in("harbour", "time")
-    s.tell("campaign", owner="harbour", state="active", by="dispatcher", repair="time", submission=refused, trial=broken)
-    for seat in s.seats("Birch"):
-        s.tell("session", seat=seat, number=2)
-        s.sessions[seat] = 2
-    s.start("harbour", "Birch", "time")
+    reopened = dict(kind="campaign", owner="harbour", state="active", by="dispatcher", repair="time", submission=attempt, trial=broken)
+    s.trouble("nobody knows what became of the attempt", "the dispatcher")
+    s.tried("harbour", "the attempt isn't settled", reopened, by="dispatcher")
+    s.submit("harbour", head, "refused", "the line has moved", base=old, same=attempt)
+    s.trouble("a reopening without the dispatcher", "the manager")
+    s.tried("harbour", "only the dispatcher reopens", {**reopened, "by": "manager"}, by="manager")
+    s.tell(**reopened)
+    s.trouble("the correction goes to another task", "the manager")
+    s.tried("harbour", "only `time` is affected", dict(kind="task", owner="harbour", task="legend", state="assigned", pair="Cedar", round="cedar-2", by="manager"), by="manager")
+    s.trouble("the correction begins on the failed trial", "Birch-W")
+    s.again("harbour", "Birch", "time")
+    s.facts.insert(-1, dict(kind="tried", owner="harbour", why="that trial failed", by="Birch-W", would=[{**s.facts[-1], "base": broken}]))
     # The correction works on the last passing head and when the new pace reaches it.
     card = s.git.files(head)["card.py"].replace("from pace import minutes", "from pace import minutes, METRES_PER_UNIT")
     revision = "time-repaired"
@@ -332,8 +389,8 @@ def final_admission(s):
     s.hand("harbour", "time", revision)
     combined = s.name(s.git.merge(revision, s.tip), "harbour")
     if s.advance("harbour", combined, s.merged["harbour"], revision, mainline=s.tip):
-        s.tell("task", owner="harbour", task="time", state="on branch", pair="Birch")
-    s.tell("campaign", owner="harbour", state="consolidating", by="manager")
+        s.put("harbour", "time")
+    s.consolidate("harbour")
     s.whole("harbour")
     s.trouble("the reply is lost")
     base, candidate = s.tip, s.heads["harbour"]
@@ -375,16 +432,138 @@ def abandonment(s):
     s.begin("harbour", "kilometres", "base")
     s.facts[-1]["revision"] = "kilometres"
     s.tell("question", id="q1", owner="harbour", about="kilometres", state="open")
+    s.close("harbour", "legend")
     s.tell("campaign", owner="harbour", state="paused", by=PERSON, why="the card isn't wanted any more")
     s.message("harbour", "Birch-R", "start", "kilometres", "withdrawn", same=doubtful)
-    s.message("harbour", "Birch-W", "close", "kilometres")
-    s.close("harbour", "legend")
+    s.leave("harbour", "Birch-W", task="kilometres")
     s.tell("task", owner="harbour", task="kilometres", state="blocked", pair="Birch", why="the campaign ends")
     s.tell("campaign", owner="harbour", state="abandoned", open=["kilometres", "q1"], by=PERSON, why="the card isn't wanted any more")
     for revision in ("kilometres", "legend", s.heads["harbour"]):
         if s.git.files(revision):
             s.tell("kept", owner="harbour", revision=revision)
     s.free("harbour", "Birch", "Cedar")
+
+
+def selective_review(s):
+    s.admit("harbour", ("Birch", "Cedar", "Fir"), ("legend", "signpost", "title"), "Quill")
+    s.start("harbour", "Birch", "legend")
+    s.start("harbour", "Fir", "title")
+    s.hand("harbour", "legend")
+    s.merge("harbour", "legend")
+    s.start("harbour", "Cedar", "signpost", needs=["legend"])
+    for task in ("signpost", "title"):
+        s.hand("harbour", task)
+    s.merge("harbour", "signpost")
+    s.trouble("the manager changes a merge by hand", "the manager")
+    head = s.heads["harbour"]
+    s.git.commit(("harbour-edited", {**s.git.files(s.git.merge(head, "title")), "legend.py": 'SIGNS = {"red": "steep", "blue": "easy", "black": "closed"}\n'}, head, "title"))
+    looked = dict(kind="check", owner="harbour", revision="harbour-edited", check="whole", result=s.git.accept("harbour-edited", "legend", "signpost", "title"), covers=["legend", "signpost", "title"])
+    s.tried("harbour", "nobody has reviewed the edit", looked, s.moved("harbour", "harbour-edited", ["title"]), by="manager")
+    s.merge("harbour", "title")
+    s.close("harbour", "legend", "signpost", "title")
+    s.trouble("an input changes after its acceptance")
+    s.tell("task", owner="harbour", task="legend", state="superseded", pair="Birch", why="the walk gets a green sign", by="manager")
+    s.tell("task", owner="harbour", task="signpost", state="superseded", pair="Cedar", why="it counts on `legend`", by="manager")
+    s.whole("harbour")
+    s.submit("harbour", s.heads["harbour"], "refused", "`legend` and `signpost` are missing")
+    for pair, task, files in (("Birch", "legend", {"legend.py": 'SIGNS = {"red": "steep", "blue": "easy", "green": "flat"}\n'}),
+                              ("Cedar", "signpost", {"check_signpost.py": CAMPAIGN["signpost"]["check_signpost.py"] + 'assert sign("green") == "green: flat"\n'})):
+        s.again("harbour", pair, task, needs=["legend"] if task == "signpost" else None)
+        s.git.change(f"{task}-green", files, s.heads["harbour"])
+        s.hand("harbour", task, f"{task}-green")
+        s.merge("harbour", task)
+    s.close("harbour", "legend", "signpost")
+    s.consolidate("harbour")
+    s.whole("harbour")
+    s.trouble("the objective changes", "the manager")
+    s.tried("harbour", "a changed objective needs another admission", dict(kind="campaign", owner="harbour", state="consolidating", requires=["legend", "signpost"], by="manager"), by="manager")
+    s.trouble("the grant is revoked before the return")
+    s.tell("grant", owner="harbour", state="revoked", by=PERSON)
+    s.submit("harbour", s.heads["harbour"], "refused", "the grant is revoked")
+    s.tell("grant", owner="harbour", state="open", by=PERSON)
+    s.land("harbour", s.heads["harbour"])
+
+
+def pause_at_work(s):
+    s.admit("harbour", ("Birch", "Cedar", "Fir"), ("kilometres", "legend", "signpost", "title"), "Quill")
+    s.admit("orchard", ("Juniper", "Oak"), ("time", "welcome"), "Ember")
+    s.start("harbour", "Birch", "kilometres")
+    s.start("harbour", "Cedar", "legend")
+    s.start("orchard", "Juniper", "welcome")
+    s.start("orchard", "Oak", "time")
+    s.hand("harbour", "legend")
+    s.merge("harbour", "legend")
+    s.close("harbour", "legend")
+    pause = dict(owner="harbour", state="paused", by="manager", why="Quill wants to look at the plan again")
+    awake = dict(kind="campaign", owner="harbour", state="active", by="dispatcher")
+    s.trouble("a pause while a contribution is coming back")
+    s.tell("campaign", **pause)
+    s.hand("harbour", "kilometres")
+    s.ordinary("Elm", "opening-hours", "elm-1")
+    s.hand("orchard", "welcome")
+    s.merge("orchard", "welcome")
+    s.tried("harbour", "the campaign is paused", dict(kind="task", owner="harbour", task="title", state="assigned", pair="Fir", round="fir-1", by="manager"), by="manager")
+    s.tried("harbour", "the campaign is paused", dict(kind="task", owner="harbour", task="signpost", state="selectable", needs=["legend"]), by="manager")
+    for revision, tasks, more in (("kilometres", ["kilometres", "legend"], {}), (s.tip, ["legend"], {"mainline": s.tip})):
+        after = s.name(s.git.merge(s.heads["harbour"], revision), "tried")
+        would = [dict(kind="check", owner="harbour", revision=after, check="whole", result=s.git.accept(after, *tasks), covers=tasks)]
+        would += [dict(kind="review", owner="harbour", revision=after, base=s.tip, verdict="yes")] if more else []
+        s.tried("harbour", "the campaign is paused", *would, s.moved("harbour", after, [] if more else [revision], **more), by="manager")
+    s.trouble("the pause ends without the dispatcher", "the manager")
+    s.tried("harbour", "only the dispatcher ends a pause", {**awake, "by": "manager"}, by="manager")
+    s.tell(**awake)
+    s.tell("task", owner="harbour", task="signpost", state="selectable", needs=["legend"])
+    step = s.decide("harbour", "kilometres")
+    s.trouble("a pause between the decision and the step")
+    s.tell("campaign", **pause)
+    s.tried("harbour", "the campaign is paused", step, by="manager")
+    s.trouble("the manager starts again", "the manager")
+    s.tried("harbour", "the campaign is paused", step, by="manager")
+    s.hand("orchard", "time")
+    s.merge("orchard", "time")
+    s.tell(**awake)
+    s.check("harbour", step["after"], "kilometres", "legend")
+    s.tell(**step)
+    s.heads["harbour"] = step["after"]
+    s.put("harbour", "kilometres")
+    s.again("harbour", "Cedar", "signpost", needs=["legend"])
+    s.start("harbour", "Fir", "title")
+
+
+def pause_at_the_return(s):
+    s.admit("harbour", ("Birch", "Cedar"), ("title", "legend"), "Quill")
+    for pair, task in (("Birch", "title"), ("Cedar", "legend")):
+        s.start("harbour", pair, task)
+        s.hand("harbour", task)
+        s.merge("harbour", task)
+    s.close("harbour", "title", "legend")
+    s.consolidate("harbour")
+    s.whole("harbour")
+    awake = dict(kind="campaign", owner="harbour", state="consolidating", by="dispatcher")
+    s.trouble("a pause right before the writer decides")
+    s.tell("campaign", owner="harbour", state="paused", by=PERSON, why="Filip has a question")
+    old = s.submit("harbour", s.heads["harbour"], "refused", "the campaign is paused")
+    s.tell(**awake)
+    s.freeze("harbour")
+    s.whole("harbour")
+    s.trouble("the attempt from before the pause comes again")
+    s.submit("harbour", s.heads["harbour"], "refused", "the attempt is older than the freeze", same=old)
+    s.trouble("a pause right after the writer has accepted")
+    base, candidate = s.tip, s.heads["harbour"]
+    receipt = s.submit("harbour", candidate, "unknown")
+    s.move(receipt, candidate)
+    s.tell("campaign", owner="harbour", state="paused", by=PERSON, why="Filip has a question")
+    s.submit("harbour", candidate, "accepted", base=base, same=receipt)
+    s.ordinary("Elm", "opening-hours", "elm-1")
+    s.tried("harbour", "it is on the line already", dict(kind="line", before=s.tip, after=s.tip, brings=[], receipt=receipt), by="manager")
+    links = [dict(kind="link", owner="harbour", task=task, receipt=receipt) for task in ("title", "legend")]
+    closed = dict(kind="campaign", owner="harbour", state="closed", receipt=receipt, open=[], by="dispatcher")
+    freed = [dict(kind="seats", owner="harbour", seats=s.seats(pair), result="freed") for pair in ("Birch", "Cedar")]
+    s.tried("harbour", "the campaign is paused", *links, closed, by="dispatcher")
+    s.tried("harbour", "the campaign is paused", *links, closed, *freed, by="dispatcher")
+    s.tell(**awake)
+    for fact in (*links, closed, *freed):
+        s.tell(**fact)
 
 
 def ordinary(s):
@@ -414,7 +593,7 @@ def ordinary(s):
 
 RUNS = {"two-pairs": two_pairs, "three-pairs": three_pairs, "five-pairs": five_pairs, "two-campaigns": two_campaigns,
         "interrupted-manager": interrupted_manager, "final-admission": final_admission, "closure": closure, "abandonment": abandonment,
-        "ordinary": ordinary}
+        "selective-review": selective_review, "pause-at-work": pause_at_work, "pause-at-the-return": pause_at_the_return, "ordinary": ordinary}
 
 
 def example(name, repository):

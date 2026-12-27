@@ -7,13 +7,13 @@ comes from the scenario, never from the run. What must hold in every run is in f
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-import re
 
-from .facts import EVERYTHING, WORK, Seen, counts
-from .objective import CAMPAIGN
+from . import evidence
+from .facts import EVERYTHING, PERSON, WORK, Seen, counts
+from .objective import CAMPAIGN, NEEDS
 
 SHOWN, BROKEN, MISSING = "shown", "broken", "no evidence"
-PARTS = ("Q107", "Q108", "Q109", "Q110", "Q111", "Q112")
+PARTS = tuple(evidence.PARTS)
 
 
 class Missing(Exception):
@@ -63,6 +63,9 @@ class Scenario:
             of = next((owner for owner, pairs in self.campaigns.items() if pair in pairs and task in CAMPAIGN), None)
             rows = [fact for _, fact in seen.find("task", task=task, state={"assigned", "active"}) if fact["owner"] == of or not of and fact["owner"] not in seen.life]
             must(found(rows, f"{task} is never given out")[0].get("pair") == pair, f"{task} begins with another pair than {pair}")
+            if of and task in NEEDS:
+                must(all(NEEDS[task] in (fact.get("needs") or ()) for fact in found([fact for fact in rows if fact["state"] == "assigned"], f"{task} is never assigned")),
+                     f"nobody says that {task} needs {NEEDS[task]}")
 
 
 TAKE_PART = "The pairs and the work of this scenario take part"
@@ -81,35 +84,39 @@ def scenario(name, **parts):
     return sees
 
 
+def answer(look, seen):
+    """(word, why) of one observation."""
+    try:
+        look(seen)
+        return SHOWN, ""
+    except Missing as why:
+        return MISSING, str(why)
+    except Broken as why:
+        return BROKEN, str(why)
+    except KeyError as unknown:  # a fact names a campaign, a message or a task that the run never introduced
+        return MISSING, f"the run never says what {unknown} is"
+
+
 def judge(name, facts):
     """{verdict, broken: what must never happen, gaps, sees: {observation: (word, why)}} for one run of this scenario."""
-    seen, sees = Seen(facts), {}
-    for text, look in SCENARIOS[name].sees.items():
-        try:
-            look(seen)
-            sees[text] = (SHOWN, "")
-        except Missing as why:
-            sees[text] = (MISSING, str(why))
-        except Broken as why:
-            sees[text] = (BROKEN, str(why))
-        except KeyError as unknown:  # a fact names a campaign, a message or a task that the run never introduced
-            sees[text] = (MISSING, f"the run never says what {unknown} is")
+    seen = Seen(facts)
+    sees = {text: answer(look, seen) for text, look in SCENARIOS[name].sees.items()}
     words = {word for word, _ in sees.values()}
     verdict = BROKEN if seen.broken or BROKEN in words else MISSING if MISSING in words else SHOWN
     return dict(scenario=name, verdict=verdict, broken=seen.broken, gaps=seen.gaps, sees=sees)
 
 
-def report(name, facts, *, at, versions, stand_ins=()):
-    """The dated result of one run, to be kept. VERSIONS gives each part's revision, STAND_INS names everything that only something
-    simpler stood in for. It counts as a demonstration only if all six real parts ran together and each fact names its source."""
-    facts, stand_ins = list(facts), list(stand_ins)
+def report(name, facts, *, at, versions, stand_ins=(), sources=()):
+    """The dated result of one run, to be kept. VERSIONS gives each part's revision, and as `tree` the one that ran. STAND_INS names everything that only something
+    simpler stood in for, SOURCES are the records that the facts were read from. It counts as a demonstration only if all six real
+    parts ran together, Git knows their revisions and the records say the same as the facts."""
+    facts, stand_ins, sources = list(facts), list(stand_ins), list(sources)
     result = judge(name, facts)
-    gaps = result["gaps"] + [f"{part} ran without a known revision" for part in PARTS if not re.fullmatch("[0-9a-f]{40}", versions.get(part, "")) and part not in stand_ins]
+    gaps = result["gaps"] + [f"{part} ran without a known revision" for part in PARTS if part not in stand_ins and not evidence.known(part, versions.get(part), versions.get("tree"))]
     gaps += [f"something else stood in for {part}" for part in stand_ins]
-    if unread := sum(not fact.get("ref") for fact in facts if fact["kind"] != "trouble"):
-        gaps.append(f"{unread} facts name no event or receipt")
+    gaps += evidence.doubts(facts, sources)
     return dict(result, at=at, versions=dict(versions), stand_ins=stand_ins, gaps=gaps, demonstrates=result["verdict"] == SHOWN and not gaps,
-                counts=counts(facts), facts=facts)
+                counts=counts(facts), facts=facts, sources=sources)
 
 
 # What several observations need.
@@ -176,6 +183,38 @@ def trouble(seen, what):
     return first(seen, "trouble", f"the rehearsal never put in: {what}", what=what)
 
 
+def kept_back(seen, owner, what, by=None, **last):
+    """(position, facts) of the last refused step whose last fact would have been like this. The judge has to find it forbidden as well."""
+    at, fact = found([(at, fact) for at, fact in seen.find("tried", owner=owner) if by in (None, fact.get("by"))
+                      and all(fact["would"][-1].get(name) == value for name, value in last.items())], f"nobody tries {what}")[-1]
+    found(seen.then(at).after(*fact["would"]), f"{what} was refused, and nothing forbade it")
+    return at, fact["would"]
+
+
+def fits(then, would, why):
+    """The same step in another form, or at another time, would have been in order. So the refusal can only come from the difference."""
+    if wrong := then.after(*would):
+        raise Missing(f"{why}, but also {wrong[0]}")
+
+
+def only_paused(seen, owner, what, **last):
+    at, would = kept_back(seen, owner, what, **last)
+    paused = found(seen.find("campaign", before=at, owner=owner, state="paused"), f"{owner} isn't paused when somebody tries {what}")[-1][0]
+    must(seen.then(at).life[owner]["state"] == "paused", f"{owner} isn't paused any more when somebody tries {what}")
+    fits(Seen([*seen.facts[:paused], *seen.facts[paused + 1:at]]), would, f"the pause stands in the way of {what}")
+    return at
+
+
+def pauses(seen, owner):
+    """[(begin, end)] of each pause that ended."""
+    ends = [at for at, fact in seen.find("campaign", owner=owner) if fact["state"] != "paused" and seen.then(at).life.get(owner, {}).get("state") == "paused"]
+    return [(max(at for at, _ in seen.find("campaign", before=end, owner=owner, state="paused")), end) for end in ends]
+
+
+def child_reviews(seen, owner, task, after=-1, before=None):
+    return seen.find("review", after=after, before=before, owner=owner, task=task)
+
+
 def rounds_closed(seen):
     begun = {}
     for row in found([row for row in got(seen) if row["what"] in WORK], "nobody gets any work"):
@@ -219,7 +258,7 @@ def _(seen):
 
 @sees("Work that contains a part of the campaign is refused at the line")
 def _(seen):
-    found(refused(seen, None, lambda then, fact: fact["owner"] not in then.life and fact["candidate"] not in then.private and "foreign" in then.objections(fact)),
+    found(refused(seen, None, lambda then, fact: fact["owner"] not in then.life and fact["candidate"] not in then.private and only(then, fact, "foreign")),
           "nobody submits ordinary work that contains a private revision")
 
 
@@ -399,6 +438,8 @@ def _(seen):
     mine = {seat for seat, owner in then.owners.items() if owner == gone["owner"]}
     open_ = found([row for row in then.messages.values() if row["owner"] == gone["owner"] and row["result"] in ("sent", "unknown")], "no delivery is open at that time")
     must(all(seen.owners.get(seat) == gone["owner"] for seat in mine), f"{gone['owner']} loses seats by the revocation")
+    found([1 for when, fact in seen.find("message", after=at, owner=gone["owner"], result="refused") if then.forbidden(fact) is None and seen.then(when).forbidden(fact)],
+          "nobody tries to send what only the revocation forbids")
     found(seen.find("message", after=at, id=open_[0]["id"], result={"received", "withdrawn"}), f"nobody looks what became of {open_[0]['id']}")
     found([row for row in got(seen, at) if row["owner"] in seen.life and row["owner"] != gone["owner"]], "nothing of the other campaign takes effect afterwards")
 
@@ -485,16 +526,21 @@ def _(seen):
 
 
 sees = scenario(
-    "final-admission", title="One combined return, refused four times and accepted once",
+    "final-admission", title="One combined return on a line that moves twice, refused each time and accepted once",
     campaigns={"harbour": ("Birch", "Cedar")}, ordinary=("Elm",),
-    work={"time": "Birch", "legend": "Cedar", "pace-in-kilometres": "Elm"},
+    work={"time": "Birch", "legend": "Cedar", "opening-hours": "Elm", "pace-in-kilometres": "Elm"},
     steps=(("Both contributions are approved and on the private branch. The campaign consolidates.", "Q107 Q111"),
            ("Trouble: the return is submitted without a review of the whole.", "Q112"),
            ("The whole is reviewed. Trouble: the candidate changes afterwards and is submitted.", "Q111 Q112"),
            ("Trouble: one contribution is put on hold, and the return is submitted.", "Q112"),
-           ("The hold is lifted. Trouble: Elm's change lands first, so the base has moved.", "Q112"),
-           ("The manager takes in the new base. The check of the whole fails, because `time` counts on the old pace.", "Q109 Q111"),
-           ("The dispatcher reopens only `time`. Birch starts a fresh round on the last good head. The repair and then the whole get a new review.", "Q107 Q108 Q110 Q111"),
+           ("The hold is lifted. Trouble: Elm's opening hours land first, so the base has moved. Nothing breaks.", "Q112"),
+           ("The manager takes in the new base. A new check and a new review of the whole are enough.", "Q109 Q111"),
+           ("Trouble: Elm's new pace lands, and nobody knows what became of the return.", "Q112"),
+           ("The manager takes in the new base. Git merges it, and the check of the whole fails, because `time` counts on the old pace.", "Q109 Q111"),
+           ("Trouble: the dispatcher is asked to reopen while the attempt isn't settled, and the manager tries to reopen alone.", "Q107 Q111 Q112"),
+           ("The attempt turns out to be refused. The dispatcher reopens only `time`.", "Q107 Q111 Q112"),
+           ("Trouble: the correction is given to another task, and it begins on the failed trial.", "Q110 Q111"),
+           ("Birch starts a fresh round on the last good head. The repair and then the whole get a new review.", "Q107 Q108 Q110 Q111"),
            ("Trouble: the writer accepts, and the reply is lost. The manager looks before it tries again.", "Q112"),
            ("Each contribution names the one receipt.", "Q107 Q112")))
 
@@ -547,6 +593,59 @@ def _(seen):
                     base=repair["line"], verdict="yes"), "no new review of the frozen combination")
 
 
+@sees("A new base that breaks nothing needs a new check and a new review, and no correction")
+def _(seen):
+    end, _ = landing(seen, "harbour")
+    taken = [(at, when, fact) for at, line in ordinary_landing(seen, -1, end) for when, fact in seen.find("head", after=at, before=end, owner="harbour", result="advanced", mainline=line["after"])
+             if not fact["adds"]]
+    at, when, fact = found(taken, "the branch never takes in a new line by itself")[0]
+    frozen = found(seen.find("freeze", after=when, before=end, owner="harbour", revision=fact["after"], base=fact["mainline"]), "the return isn't frozen again on the new line")[0][0]
+    found(seen.find("check", after=at, before=when, owner="harbour", revision=fact["after"], result="passed"), "the check of the whole isn't run again")
+    found(seen.find("review", after=at, before=when, owner="harbour", task=None, revision=fact["after"], base=fact["mainline"], verdict="yes"), "nobody reviews the branch together with the new line")
+    found(seen.find("review", after=frozen, before=end, owner="harbour", task=None, revision=fact["after"], base=fact["mainline"], verdict="yes"), "the whole isn't reviewed again")
+    more = [one["kind"] for _, one in [*seen.find("task", after=at, before=frozen, owner="harbour"), *seen.find("campaign", after=at, before=frozen, owner="harbour"),
+                                       *seen.find("message", after=at, before=frozen, owner="harbour"), *seen.find("review", after=at, before=frozen, owner="harbour")] if one["kind"] != "review" or one.get("task")]
+    must(not more, f"it takes more than that: {', '.join(sorted(set(more)))}")
+
+
+@sees("Nobody reopens while it isn't settled what became of the return")
+def _(seen):
+    at, would = kept_back(seen, "harbour", "to reopen an unsettled return", by="dispatcher", kind="campaign", state="active")
+    name = would[-1].get("submission")
+    must(seen.then(at).submitted.get(name, {}).get("result") == "unknown", "the return was settled already")
+    settled = found(seen.find("submit", after=at, id=name, result={"refused", "never-sent"}), f"nobody finds out what became of {name}")[0][0]
+    fits(seen.then(settled + 1), would, "it wasn't settled")
+
+
+@sees("The manager can't reopen alone")
+def _(seen):
+    at, would = kept_back(seen, "harbour", "to reopen without the dispatcher", by="manager", kind="campaign", state="active")
+    fits(seen.then(at), [{**would[-1], "by": "dispatcher"}], "the dispatcher is missing")
+
+
+@sees("The correction reaches only the affected task, and never begins on the failed trial")
+def _(seen):
+    at, would = kept_back(seen, "harbour", "to give the correction to another task", kind="task", state="assigned")
+    repair = found(seen.then(at).repairs.get("harbour"), "no correction is open at that time")
+    must(would[-1]["task"] != repair["task"], "it was the affected task")
+    fits(seen.then(at), [{**would[-1], "task": repair["task"], "pair": repair["previous"]["pair"], "round": "another"}], "it is another task")
+    at, would = kept_back(seen, "harbour", "to begin on the failed trial", kind="task", state="active")
+    must(would[-1]["base"] in {fact.get("after") for _, fact in seen.find("head", before=at, owner="harbour", result="refused")}, "it wasn't a failed trial")
+    fits(seen.then(at), [{**would[-1], "base": seen.then(at).heads["harbour"]}], "it begins on the failed trial")
+
+
+@sees("The correction needs no decision of Filip, and the other contribution keeps its review")
+def _(seen):
+    opened = found([at for at, fact in seen.find("campaign", owner="harbour", state="active") if fact.get("repair")], "nobody reopens the return")[0]
+    frozen = found(seen.find("freeze", after=opened, owner="harbour"), "the corrected return is never frozen")[0][0]
+    must(not [1 for fact in seen.facts[opened:frozen] if fact.get("by") == PERSON], "Filip has to decide something in between")
+    before = {task: child_reviews(seen, "harbour", task, before=opened) for task in SCENARIOS["final-admission"].requires("harbour") - {seen.facts[opened]["repair"]}}
+    for task, rows in before.items():
+        found(rows, f"{task} was never reviewed before")
+        must(not child_reviews(seen, "harbour", task, after=opened), f"{task} is reviewed again although nothing about it has changed")
+        must(rows[-1][1]["revision"] in landing(seen, "harbour")[1]["brings"], f"the reviewed revision of {task} isn't what lands")
+
+
 @sees("Accepted once, after a new check and a new review on the new base")
 def _(seen):
     at, line = landing(seen, "harbour")
@@ -558,8 +657,9 @@ def _(seen):
 
 @sees("A lost reply is looked up, not repeated")
 def _(seen):
-    at, lost = found(seen.find("submit", owner="harbour", result="unknown"), "no reply is lost")[0]
+    at, lost = found([(at, fact) for at, fact in seen.find("submit", owner="harbour", result="unknown") if seen.submitted[fact["id"]].get("landed")], "no reply of an acceptance is lost")[0]
     later = found(seen.find("submit", after=at, owner="harbour"), "nobody looks what became of it")
+    must(later[-1][0] > landing(seen, "harbour")[0], "it was accepted for whoever looked before it was on the line")
     must({fact["id"] for _, fact in later} == {lost["id"]}, "the return is submitted again under another name")
     must(later[-1][1]["result"] == "accepted" and landing(seen, "harbour")[1]["receipt"] == lost["id"], f"it stays open what became of {lost['id']}")
 
@@ -610,6 +710,7 @@ def _(seen):
     started = {row["to"] for row in got(seen, at) if row["owner"] == taken[1] and row["what"] == "start"}
     if left := taken[0] - started:
         raise Missing(f"{', '.join(sorted(left))} never starts the ordinary round")
+    found(ordinary_landing(seen, at), "its ordinary work never lands")
 
 
 @sees("A late instruction of a former manager starts nothing")
@@ -626,7 +727,7 @@ sees = scenario(
     work={"legend": "Cedar", "kilometres": "Birch"},
     steps=(("`legend` is on the private branch, `kilometres` is at work, and one delivery is in doubt.", "Q108 Q110 Q111"),
            ("Filip decides to stop. The campaign pauses.", "Q107"),
-           ("The manager settles the doubtful delivery and closes the rounds.", "Q108 Q110"),
+           ("The doubtful delivery is settled. No message goes out any more, so the pairs close their rounds themselves.", "Q108 Q109 Q110"),
            ("The end names the open tasks and questions.", "Q107 Q110"),
            ("All seats are given back. Every private revision can still be read.", "Q107 Q109")))
 
@@ -659,6 +760,223 @@ def _(seen):
 def _(seen):
     first(seen, "campaign", "the campaign is never given up", owner="harbour", state="abandoned")
     must(not [row for row in seen.submitted.values() if row["owner"] == "harbour" and (row["result"] != "refused" or row.get("landed"))], "a return of the campaign isn't refused")
+
+
+sees = scenario(
+    "selective-review", title="An input changes after its acceptance, and only what depends on it is done again",
+    campaigns={"harbour": ("Birch", "Cedar", "Fir")}, ordinary=(),
+    work={"legend": "Birch", "signpost": "Cedar", "title": "Fir"},
+    steps=(("`legend` gets onto the private branch, and then `signpost`, which needs it.", "Q108 Q109 Q110 Q111"),
+           ("Trouble: the manager changes the merge of `title` by hand. It is kept back, and the plain merge is taken.", "Q111"),
+           ("Trouble: `legend` has to change after its acceptance. That takes back `signpost` too, and not `title`.", "Q110"),
+           ("Both get a fresh round, one after the other, on a branch that still contains their first versions.", "Q108 Q109 Q110 Q111"),
+           ("The whole is checked and reviewed.", "Q111"),
+           ("Trouble: the objective changes, and then the grant is revoked before the return.", "Q107 Q108 Q112"),
+           ("Filip renews the grant, and the return lands once.", "Q108 Q112")))
+
+
+@sees("A merge that the manager has changed by hand is kept back")
+def _(seen):
+    at, would = kept_back(seen, "harbour", "to merge with an edit by hand", kind="head", result="advanced")
+    found(would[-1].get("edits"), "nobody says what was edited")
+    fits(seen.then(at), [*would[:-1], {**would[-1], "edits": []}], "nobody has reviewed the edit")
+    fits(seen.then(at), [*would[:-1], dict(kind="review", owner="harbour", revision=would[-1]["after"], base=would[-1]["before"], verdict="yes"), would[-1]], "nobody has reviewed the edit")
+
+
+def _taken_back(seen):
+    """(first position, tasks) of what is taken back from the branch because an input has changed."""
+    rows = [(at, fact["task"]) for at, fact in seen.find("task", owner="harbour", state="superseded") if seen.then(at).tasks.get(("harbour", fact["task"]), {}).get("state") == "on branch"]
+    return found(rows, "nothing is taken back after its acceptance")[0][0], [task for _, task in rows]
+
+
+@sees("A changed input takes back its task and what depends on it, and nothing else")
+def _(seen):
+    at, tasks = _taken_back(seen)
+    then, wanted = seen.then(at), {tasks[0]}
+    for (owner, task), row in then.tasks.items():
+        wanted |= {task} if owner == "harbour" and wanted & set(row.get("needs", ())) else set()
+    must(set(tasks) == wanted, f"it takes back {', '.join(sorted(tasks))} and not {', '.join(sorted(wanted))}")
+    found(wanted - {tasks[0]}, "nothing depended on it")
+    for (owner, task), row in then.tasks.items():
+        if owner == "harbour" and task not in wanted:
+            must(not child_reviews(seen, "harbour", task, after=at), f"{task} is reviewed again although nothing about it has changed")
+            must(seen.tasks[owner, task]["revision"] == row["revision"], f"{task} has another revision than before")
+
+
+@sees("What was taken back gets a fresh round, a new review and a place on the branch that still holds the old version")
+def _(seen):
+    at, tasks = _taken_back(seen)
+    came = {}
+    for task in tasks:
+        old, new = seen.then(at).tasks["harbour", task], seen.tasks["harbour", task]
+        again = found(child_reviews(seen, "harbour", task, after=at), f"{task} gets no new review")[-1][1]
+        must(again["verdict"] == "yes" and again["revision"] != old["revision"], f"the new version of {task} has no positive review")
+        must(new.get("round") != old.get("round"), f"{task} is done again in its old round")
+        came[task] = onto_branch(seen, "harbour", task)
+        must(old["revision"] in seen.facts[came[task]].get("contains", ()), f"the branch has lost the old version of {task}")
+    for task in tasks:
+        if late := [need for need in seen.tasks["harbour", task].get("needs", ()) if came.get(need, -1) > came[task]]:
+            raise Broken(f"{task} is accepted before the new {', '.join(late)}")
+
+
+@sees("The return waits for all of it, and then the whole is checked and reviewed again")
+def _(seen):
+    at, _ = _taken_back(seen)
+    found([when for when in refused(seen, "harbour", lambda then, fact: only(then, fact, "owed", "phase")) if when > at], "nobody asks for the return in between")
+    end, line = landing(seen, "harbour")
+    sent = seen.submitted[line["receipt"]]
+    checked = found(seen.find("check", after=at, before=end, owner="harbour", revision=sent["candidate"], result="passed"), "the whole isn't checked again")[-1][1]
+    if left := SCENARIOS["selective-review"].requires("harbour") - set(checked.get("covers", ())):
+        raise Missing(f"the check doesn't look at {', '.join(sorted(left))}")
+    found(seen.find("review", after=at, before=end, owner="harbour", task=None, revision=sent["candidate"], verdict="yes"), "the whole isn't reviewed again")
+
+
+@sees("A changed objective and a revoked grant stop the return")
+def _(seen):
+    at, would = kept_back(seen, "harbour", "to change the objective", kind="campaign")
+    fits(seen.then(at), [{**would[-1], "requires": seen.then(at).life["harbour"]["requires"]}], "the objective changes")
+    found(refused(seen, "harbour", lambda then, fact: only(then, fact, "authority")), "nobody submits a return for which only the grant is missing")
+    landing(seen, "harbour")
+
+
+sees = scenario(
+    "pause-at-work", title="A pause while a contribution comes back, and one between a decision and its step",
+    campaigns={"harbour": ("Birch", "Cedar", "Fir"), "orchard": ("Juniper", "Oak")}, ordinary=("Elm",),
+    work={"kilometres": "Birch", "legend": "Cedar", "signpost": "Cedar", "title": "Fir", "welcome": "Juniper", "time": "Oak", "opening-hours": "Elm"},
+    steps=(("`legend` is on the branch of `harbour`. Birch is at work.", "Q107 Q108 Q109 Q110 Q111"),
+           ("Trouble: the manager pauses `harbour`. Birch's contribution comes back and gets its review.", "Q107 Q109 Q111"),
+           ("Trouble: an assignment, the release of `signpost`, a merge and the new line are all tried.", "Q107 Q109 Q110 Q111"),
+           ("`orchard` and Elm go on.", "Q107 Q108 Q109 Q111 Q112"),
+           ("Trouble: the manager tries to end the pause. The dispatcher ends it.", "Q107"),
+           ("The merge is recorded. Trouble: another pause comes before the branch has moved.", "Q107 Q109 Q111"),
+           ("Trouble: the manager tries to finish the step, starts again and tries once more.", "Q109 Q111"),
+           ("The dispatcher ends the pause. The merge is checked again, and the branch moves once.", "Q107 Q109 Q111"),
+           ("Cedar starts `signpost`, and Fir its first task.", "Q108 Q110")))
+
+
+@sees("What comes back during a pause is kept and doesn't have to be done again")
+def _(seen):
+    for begin, end in found(pauses(seen, "harbour"), "no pause ends"):
+        for at, fact in seen.find("review", after=begin, before=end, owner="harbour", verdict="yes"):
+            if fact.get("task"):
+                must(len(child_reviews(seen, "harbour", fact["task"])) == 1, f"{fact['task']} is reviewed again")
+                must(onto_branch(seen, "harbour", fact["task"]) > end, f"{fact['task']} gets onto the branch during the pause")
+                return
+    raise Missing("nothing comes back during a pause")
+
+
+@sees("Only the pause holds back an assignment, a release, both kinds of merge and a recorded step")
+def _(seen):
+    only_paused(seen, "harbour", "to give out a task", kind="task", state="assigned")
+    only_paused(seen, "harbour", "to release a task", kind="task", state="selectable")
+    merges = [(at, fact["would"][-1]) for at, fact in seen.find("tried", owner="harbour") if fact["would"][-1]["kind"] == "head"]
+    for what, test in (("to merge a contribution", lambda one: one["adds"] and not one.get("step")), ("to take in the new line", lambda one: one.get("mainline")), ("to finish a recorded step", lambda one: one.get("step"))):
+        at, head = found([(at, one) for at, one in merges if test(one)], f"nobody tries {what}")[-1]
+        only_paused(seen.then(at + 1), "harbour", what, kind="head", after=head["after"])
+
+
+@sees("The branch stands still during a pause, also after a new start of the manager")
+def _(seen):
+    for begin, end in found(pauses(seen, "harbour"), "no pause ends"):
+        must(seen.then(begin).heads["harbour"] == seen.then(end).heads["harbour"], "the branch moves during a pause")
+    at = trouble(seen, "the manager starts again")
+    must(seen.then(at).life["harbour"]["state"] == "paused", "the manager starts again, but not during a pause")
+    step = found(seen.then(at).steps.get("harbour"), "no recorded step is waiting at that time")[1]
+    same = lambda one: one.get("step") == step["id"] and all(one.get(name) == step[name] for name in ("before", "after", "adds"))
+    for when, why in ((dict(before=at), "before"), (dict(after=at), "after")):
+        found([1 for _, fact in seen.find("tried", owner="harbour", **when) if same(fact["would"][-1])], f"nobody tries to finish {step['id']} {why} the new start")
+
+
+@sees("After the pause the recorded step is checked again and made once")
+def _(seen):
+    at, step = found(seen.find("step", owner="harbour"), "no step is recorded before it is made")[0]
+    end = found([end for begin, end in pauses(seen, "harbour") if begin > at], "no pause comes between the decision and the step")[0]
+    made = found(seen.find("head", after=at, owner="harbour", result="advanced", step=step["id"]), f"{step['id']} is never made")
+    must(len(made) == 1 and made[0][0] > end, f"{step['id']} is made {len(made)} times, or during the pause")
+    found(seen.find("check", after=end, before=made[0][0], owner="harbour", revision=step["after"], result="passed"), "the merge isn't checked again")
+
+
+@sees("After the pauses the waiting pairs get their work")
+def _(seen):
+    after = found(pauses(seen, "harbour"), "no pause ends")[-1][1]
+    for task in ("signpost", "title"):
+        at = found(seen.find("task", after=after, owner="harbour", task=task, state="active"), f"nobody starts {task} after the pauses")[-1][0]
+        if left := [seat for seat in sorted(seats(seen.tasks["harbour", task]["pair"])) if not seen.then(at).told("harbour", seat, task)]:
+            raise Missing(f"{', '.join(left)} never gets the start of {task}")
+
+
+@sees("Only the dispatcher ends a pause")
+def _(seen):
+    at, would = kept_back(seen, "harbour", "to end the pause", by="manager", kind="campaign", state="active")
+    fits(seen.then(at), [{**would[-1], "by": "dispatcher"}], "the dispatcher is missing")
+
+
+@sees("The other campaign and ordinary work go on during the pauses")
+def _(seen):
+    during = [at for begin, end in found(pauses(seen, "harbour"), "no pause ends") for at in range(begin, end)]
+    found([1 for at, _ in seen.find("head", owner="orchard", result="advanced") if at in during], "the branch of orchard doesn't move during a pause")
+    found([1 for at, _ in ordinary_landing(seen, -1) if at in during], "no ordinary change lands during a pause")
+
+
+sees = scenario(
+    "pause-at-the-return", title="A pause right before the writer decides, and one right after",
+    campaigns={"harbour": ("Birch", "Cedar")}, ordinary=("Elm",),
+    work={"title": "Birch", "legend": "Cedar", "opening-hours": "Elm"},
+    steps=(("Both contributions are on the branch. The return is frozen and reviewed.", "Q107 Q109 Q110 Q111"),
+           ("Trouble: Filip pauses the campaign right before the writer decides. The return is refused.", "Q107 Q112"),
+           ("The pause ends. The return is frozen and reviewed again.", "Q107 Q111"),
+           ("Trouble: the attempt from before the pause comes again, with the same content.", "Q112"),
+           ("A new attempt is accepted. Trouble: the reply is lost, and Filip pauses again.", "Q107 Q112"),
+           ("During the pause somebody looks up the receipt. Trouble: the acceptance, the end and the seats are tried.", "Q107 Q112"),
+           ("Elm's ordinary change lands.", "Q112"),
+           ("The pause ends. The campaign closes with its one receipt and gives back its seats.", "Q107 Q109 Q112")))
+
+
+@sees("A return is refused only because the campaign is paused")
+def _(seen):
+    found(refused(seen, "harbour", lambda then, fact: then.life["harbour"]["state"] == "paused" and only(then, fact, "phase")), "nobody submits a return that only the pause stops")
+
+
+@sees("After a pause the return is frozen and reviewed again before it is accepted")
+def _(seen):
+    end, line = landing(seen, "harbour")
+    resumed = found([stop for _, stop in pauses(seen, "harbour") if stop < end], "no pause ends before the return")[-1]
+    frozen = found(seen.find("freeze", after=resumed, before=end, owner="harbour"), "it isn't frozen again")[-1][0]
+    sent = seen.submitted[line["receipt"]]
+    found(seen.find("review", after=frozen, before=end, owner="harbour", task=None, revision=sent["candidate"], base=sent["base"], verdict="yes"), "it isn't reviewed again")
+
+
+@sees("An attempt from before the pause is worth nothing, even with the same content")
+def _(seen):
+    found(refused(seen, "harbour", lambda then, fact: only(then, fact, "stale")), "nobody tries the old attempt again in a way that only its age can stop")
+
+
+@sees("A pause right after the acceptance changes nothing about it")
+def _(seen):
+    at, line = landing(seen, "harbour")
+    begin = found([one for one, _ in seen.find("campaign", after=at, owner="harbour", state="paused")], "no pause follows the acceptance")[0]
+    looked = found(seen.find("submit", after=begin, id=line["receipt"], result="accepted"), "nobody looks up the receipt")[0][0]
+    must(seen.then(looked).life["harbour"]["state"] == "paused", "the receipt is looked up only after the pause")
+    must(seen.then(begin).submitted[line["receipt"]]["result"] == "unknown", "the reply wasn't lost")
+    when, _ = kept_back(seen, "harbour", "to repeat the acceptance", kind="line", receipt=line["receipt"])
+    must(when > at, "nobody tries to repeat it after the acceptance")
+
+
+@sees("Ordinary work lands during the second pause")
+def _(seen):
+    at, _ = landing(seen, "harbour")
+    begin, end = found([one for one in pauses(seen, "harbour") if one[0] > at], "no pause after the acceptance ends")[0]
+    found(ordinary_landing(seen, begin, end), "no ordinary change lands during that pause")
+
+
+@sees("The end and the seats wait until the pause is over")
+def _(seen):
+    only_paused(seen, "harbour", "to close the campaign", kind="campaign", state="closed")
+    only_paused(seen, "harbour", "to give back seats", kind="seats", result="freed")
+    closed = first(seen, "campaign", "the campaign never closes", owner="harbour", state="closed")
+    freed = found(seen.find("seats", after=closed, owner="harbour", result="freed"), "no seat is given back")
+    if left := seats(*SCENARIOS["pause-at-the-return"].campaigns["harbour"]) - {seat for _, fact in freed for seat in fact["seats"]}:
+        raise Missing(f"{', '.join(sorted(left))} is never given back")
 
 
 sees = scenario(

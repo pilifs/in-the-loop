@@ -5,9 +5,12 @@
     "factory/campaign_rehearsal/objective.py",
     "factory/campaign_rehearsal/facts.py",
     "factory/campaign_rehearsal/scenarios.py",
-    "factory/campaign_rehearsal/examples.py"
+    "factory/campaign_rehearsal/examples.py",
+    "factory/campaign_rehearsal/evidence.py",
+    "factory/campaign_rehearsal/reader.py",
+    "factory/services/campaign_rehearsal_lab.py"
   ],
-  "blocker": "No campaign has run, so nothing real can be replayed. The scenarios run once Q107 to Q112 are on the line. Their first real run becomes the replay.",
+  "blocker": "No campaign has run as a whole, so no scenario can be replayed. The records of three sequences of single steps through Q107 to Q111 are replayed. The scenarios run once Q112 is on the line, and their first real run becomes the replay.",
   "claims": [
     {
       "strategy": "real boundary",
@@ -26,11 +29,39 @@
       "claim": "Each observation of each scenario and each general rule notices at least one run that was spoiled in exactly this place.",
       "tests": [
         "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
+        "factory/test_campaign_rehearsal.py::Judge.test_the_observations_of_a_changed_input_and_of_a_pause_notice_their_spoiled_runs",
         "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
         "factory/test_campaign_rehearsal.py::Judge.test_the_scenario_says_who_takes_part_and_not_the_run"
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_invented_good_runs_are_shown_and_an_empty_one_never_is",
       "reason": "A judge that accepts everything also accepts the good runs. The test fails for a rule that no spoiled run reaches. A finite table can't show that no other wrong run is accepted. The first real run is also read by hand."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Each of the eight faults that the assignment names is noticed when one fact changes, and the unchanged run is accepted.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Judge.test_one_changed_fact_is_enough_for_each_fault_that_the_assignment_names"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "reason": "The faults come from the assignment and not from the judge. One run for each shows that it is noticed, not that every form of it is."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The steps in the life of a campaign that the runs refuse during a pause are refused by the rules of the contract too, and allowed after it.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Judge.test_the_contract_refuses_the_same_steps_of_a_campaign_that_the_runs_refuse"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_reviewed_contract_allows_the_life_of_every_invented_campaign",
+      "reason": "The rules of the contract decide. Assignments, merges and the writer have rules of their own and aren't part of it."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A check that leaves out a contribution which was taken back is enough, and one that leaves out another isn't.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Judge.test_a_check_may_leave_out_what_was_taken_back"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
+      "reason": "It is the control against a judge that asks for more than the contract does."
     },
     {
       "strategy": "deterministic test",
@@ -52,12 +83,13 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "An invented run, a stand-in or a fact without a source never counts as a demonstration.",
+      "claim": "An invented run, a stand-in, a fact that its record doesn't say, or a revision that Git doesn't know never counts as a demonstration.",
       "tests": [
-        "factory/test_campaign_rehearsal.py::Judge.test_only_the_six_real_parts_together_count_as_a_demonstration"
+        "factory/test_campaign_rehearsal.py::Judge.test_only_the_six_real_parts_together_count_as_a_demonstration",
+        "factory/test_campaign_rehearsal.py::Judge.test_the_version_of_a_part_is_what_stood_in_the_tree_that_ran"
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_command_shows_a_scenario_and_judges_a_file",
-      "reason": "One condition is taken away at a time. Whether a reader names the right source can only be checked once there is one."
+      "reason": "One condition is taken away at a time, with invented records and a small repository. The reader for the real records comes with the joint rehearsal and needs its own check."
     },
     {
       "strategy": "deterministic test",
@@ -68,6 +100,36 @@
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Objective.test_a_folder_that_holds_something_is_left_alone",
       "reason": "The estimate is compared with what the fixtures of this file are known to do. It says nothing about other test files."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The judge has nothing against what the real parts Q107 to Q111 recorded, except for the two changes that no writer has accepted, and it refuses each call that they refused.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_the_judge_has_nothing_against_what_the_real_parts_did"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_the_invented_good_runs_are_shown_and_an_empty_one_never_is",
+      "reason": "The records are real ones of the parts, in a throwaway folder with invented members. They hold single steps and no scenario, and they show the parts as they were at the revisions named in the files."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A record that is missing, moved, says something else or is of an unknown kind is a fault, a gap or stops the reader, and each check of the reader has a record that it stops at.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_each_check_of_the_reader_stops_it_at_a_record_that_does_not_fit",
+        "factory/test_campaign_rehearsal.py::Reading.test_a_record_that_is_missing_or_says_something_else_is_noticed",
+        "factory/test_campaign_rehearsal.py::Reading.test_no_record_can_be_left_out_or_moved"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Reading.test_the_judge_has_nothing_against_what_the_real_parts_did",
+      "reason": "About 80 changes, one at a time, on the records of the real parts. A finite list can't show that every other change is noticed."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The place for the real parts keeps a call as refused only if the part gave the expected reason and nothing changed, and its checks say the same as the small repository.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Words.test_a_call_that_goes_through_is_never_kept_as_a_refused_one",
+        "factory/test_campaign_rehearsal.py::Objective.test_the_checks_for_the_real_parts_say_the_same_and_that_they_ran"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Reading.test_the_judge_has_nothing_against_what_the_real_parts_did",
+      "reason": "The sequences themselves take about a minute, so no quick test runs them. Their records are kept, and the command repeats them."
     }
   ]
 }

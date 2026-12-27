@@ -1,8 +1,8 @@
-"""python3 -m factory.campaign_rehearsal [results FOLDER | show NAME | example NAME | judge NAME FILE | compare]
+"""python3 -m factory.campaign_rehearsal [results FOLDER | parts [REVISION] | show NAME | example NAME | judge NAME FILE | compare]
 
-Lists the scenarios and which of them have run, shows one, tells its invented good run as facts, judges the facts in a file, or
-compares the invented runs of one objective in a campaign and under ordinary Pairs. Everything happens in a temporary folder.
-No campaign, message, queue or line is touched."""
+Lists the scenarios and which of them have run, says which parts this checkout has, shows one scenario, tells its invented good run as
+facts, judges the facts in a file, or compares the invented runs of one objective in a campaign and under ordinary Pairs. Everything
+happens in a temporary folder. No campaign, message, queue or line is touched."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-from . import examples, facts, objective, scenarios
+from . import evidence, examples, facts, objective, scenarios
 
 
 def told(name):
@@ -23,8 +23,10 @@ def results(folder=None):
     for name, one in scenarios.SCENARIOS.items():
         kept = Path(folder) / f"{name}.json" if folder else None
         said, state = json.loads(kept.read_bytes()) if kept and kept.exists() else None, "not run"
+        if said and "sources" not in said:
+            said, state = None, f"{said.get('at', 'undated')}  an older result without its records, no demonstration"
         if said:
-            again = scenarios.report(name, said["facts"], **{key: said[key] for key in ("at", "versions", "stand_ins")})
+            again = scenarios.report(name, said["facts"], **{key: said[key] for key in ("at", "versions", "stand_ins", "sources")})
             same = json.loads(json.dumps(again)) == said
             state = f"{said['at']}  " + ("demonstrated" if again["demonstrates"] else again["verdict"] + ", no demonstration") if same else "unusable, the file says something else than its facts do for this scenario"
             said = again if same else None
@@ -32,6 +34,14 @@ def results(folder=None):
         for gap in said["gaps"] if said else ():
             print(f"{'':22}- {gap}")
     return 0
+
+
+def parts(line="HEAD"):
+    """Which of the six parts are in this revision, and as of which commit. All six have to be there before a joint rehearsal."""
+    found = evidence.versions(line=line)
+    for part, (revision, why) in found.items():
+        print(f"{part}  {revision or '':42}{why or 'there'}")
+    return 1 if any(why for _, why in found.values()) else 0
 
 
 def show(name):
@@ -73,6 +83,8 @@ def compare():
 def main(words):
     if not words or words[0] == "results" and len(words) == 2:
         return results(*words[1:])
+    if words[0] == "parts" and len(words) < 3:
+        return parts(*words[1:])
     if words[0] == "compare" and len(words) == 1:
         compare()
     elif len(words) > 1 and words[1] in scenarios.SCENARIOS and (words[0], len(words)) in (("show", 2), ("example", 2), ("judge", 3)):

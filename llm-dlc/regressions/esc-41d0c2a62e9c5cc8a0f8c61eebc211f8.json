@@ -1,0 +1,45 @@
+{
+  "id": "esc-41d0c2a62e9c5cc8a0f8c61eebc211f8",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/examples.py"
+  ],
+  "head": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "submitted": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "firstFailure": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "integrated": "804ed2845e2ed6dfab68a01bb23c5d34ed8b8063",
+  "fix": "e5651aa7aec042e311730523c56371c421a3c39b",
+  "detectingRun": "lab-q113-e2, LAB's comparison with the landed dispatcher",
+  "symptom": "The judge accepted campaign messages to close a round while the campaign was paused or consolidating, and two of the invented good runs sent them.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1",
+  "expected": "A campaign sends no message unless it is active. A member may close their own round at any time.",
+  "cause": "Only messages that give out work were tied to the phase. The rule came from the assignment and not from the dispatcher.",
+  "invariant": "The judge refuses what the reviewed dispatcher refuses.",
+  "miss": "missing scenario",
+  "whyMissed": "The life of a campaign had been compared with its contract step by step, its messages hadn't.",
+  "lesson": "Compare the judge with every part that it speaks about, not only with the one whose words it uses.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "A message to close a round is refused while the campaign is paused.",
+      "control": "The good runs close their rounds before that, or without a message, and are accepted.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the repair taken out by itself, a guard fails.",
+    "fixed": "All guards pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1"
+  },
+  "next": "Nothing is open in the judge. The dispatcher's own close after a private acceptance is a gap between two parts."
+}
