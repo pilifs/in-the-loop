@@ -1,0 +1,744 @@
+{
+  "schema": "deferred-queries-summary/v1",
+  "workItem": "Q179",
+  "handoff": "java/deferred-queries \u00b7 Edition 1",
+  "workspaceBaseRevision": "533ad66cba7004e933f98024f61ac3738e5b9c34",
+  "repositoryUntouchedFilesVerified": 17,
+  "disposableBuildMetrics": {
+    "unmodified-baseline": {
+      "wallMs": 41823.699,
+      "peakRssKiB": 3540368,
+      "userCpuMs": 256519.266,
+      "sysCpuMs": 15354.239,
+      "variant": "unmodified-baseline",
+      "generatedBitsRsSha256": "2938f8e2b4da06d29f0459eaef157f7f9f840b423944a526d12f461c2767d3f7",
+      "generatedCyclesRsSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+      "compiledSatRsSha256": "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245",
+      "generatedDeferredProbeRsSha256": "dec157bf8c1112190353f433af329e102ba4f355a43b7819104d01e7ba2e287c",
+      "generatedProbeBinRsSha256": "1a84ea4cbbe4da951fe60543a1b1bfad68e750562d5d38f3686e5be82200b0e7",
+      "probeBundleSha256": "e43b02c4a8c866d536c820d99d9338b41a852306e1eddcd4cbda486e1cf769b5",
+      "compiledBinarySha256": "194ae4416d17865308fa4193a133477110e302a09c4a7c39a5bcf8a87a7b42e0",
+      "compiledBinaryBytes": 88210848,
+      "reusedCachedBinary": true
+    },
+    "instrumented-capture": {
+      "wallMs": 39993.04,
+      "peakRssKiB": 3433996,
+      "userCpuMs": 250187.653,
+      "sysCpuMs": 16281.644,
+      "variant": "instrumented-capture",
+      "generatedBitsRsSha256": "2938f8e2b4da06d29f0459eaef157f7f9f840b423944a526d12f461c2767d3f7",
+      "generatedCyclesRsSha256": "4f922ef776a5c33725a2125392937c21094e339f510fe715aba40fe349a4200f",
+      "compiledSatRsSha256": "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245",
+      "generatedDeferredProbeRsSha256": "073e2fe05c95f253cd8688f0130e8d2d2240796bcde0b19e50dba205aa98598a",
+      "generatedProbeBinRsSha256": "1a84ea4cbbe4da951fe60543a1b1bfad68e750562d5d38f3686e5be82200b0e7",
+      "probeBundleSha256": "2895cd7ce3bb0e89152b69c39b8c73210474f12d300d79e31fe3a334a40e81a6",
+      "compiledBinarySha256": "4901007f3723c9f8d6b9694bccacaedee56cf7a6dfb42641ef3b72446fa35e4e",
+      "compiledBinaryBytes": 88496768,
+      "reusedCachedBinary": true
+    }
+  },
+  "captureExecutionMetrics": {
+    "reviewer-q179-order--offset-0.capture.json": {
+      "unmodifiedBaselineExec": {
+        "wallMs": 7.322,
+        "peakRssKiB": 65900,
+        "userCpuMs": 2.846,
+        "sysCpuMs": 3.794
+      },
+      "instrumentedCaptureExec": {
+        "wallMs": 8.337,
+        "peakRssKiB": 66140,
+        "userCpuMs": 4.877,
+        "sysCpuMs": 2.949
+      }
+    },
+    "reviewer-q179-order--offset-i64-max.capture.json": {
+      "unmodifiedBaselineExec": {
+        "wallMs": 13.908,
+        "peakRssKiB": 67100,
+        "userCpuMs": 5.842,
+        "sysCpuMs": 1.947
+      },
+      "instrumentedCaptureExec": {
+        "wallMs": 9.139,
+        "peakRssKiB": 67100,
+        "userCpuMs": 6.817,
+        "sysCpuMs": 1.883
+      }
+    },
+    "worker-comprehensive--offset-0.capture.json": {
+      "unmodifiedBaselineExec": {
+        "wallMs": 6.889,
+        "peakRssKiB": 67820,
+        "userCpuMs": 5.618,
+        "sysCpuMs": 0.936
+      },
+      "instrumentedCaptureExec": {
+        "wallMs": 9.674,
+        "peakRssKiB": 67820,
+        "userCpuMs": 7.296,
+        "sysCpuMs": 1.824
+      }
+    },
+    "worker-comprehensive--offset-i64-max.capture.json": {
+      "unmodifiedBaselineExec": {
+        "wallMs": 7.377,
+        "peakRssKiB": 68060,
+        "userCpuMs": 6.029,
+        "sysCpuMs": 1.002
+      },
+      "instrumentedCaptureExec": {
+        "wallMs": 8.669,
+        "peakRssKiB": 68060,
+        "userCpuMs": 6.081,
+        "sysCpuMs": 1.977
+      }
+    }
+  },
+  "generateTotalWallMs": 1559.669,
+  "verificationAndControls": {
+    "offlineZeroSubprocessGuard": true,
+    "positiveCapturesVerified": 4,
+    "positiveControlsVerified": 1,
+    "negativeControlsRejectedAsExpected": 30,
+    "reviewerQ179OrderPredictionConfirmed": {
+      "adviceId": "efe1f897dfadef24a1e906f1331e01e6e9a326b30d75ee4630a93aa07f0b2ee0",
+      "topic": "q179-review-order",
+      "predictedDemandClauseAdditions": [
+        38,
+        1753,
+        0,
+        0,
+        0,
+        0,
+        38,
+        1753
+      ],
+      "observedOffset0DemandClauseAdditions": [
+        38,
+        1753,
+        0,
+        0,
+        0,
+        0,
+        38,
+        1753
+      ],
+      "observedOffsetI64MaxDemandClauseAdditions": [
+        38,
+        1753,
+        0,
+        0,
+        0,
+        0,
+        38,
+        1753
+      ],
+      "step4SolverFreeConfirmed": true,
+      "step6SolverUnsatConfirmed": true,
+      "otherStepsSatConfirmed": true,
+      "step7RenewalDistinctDenseNumberingConfirmed": true
+    },
+    "offlineSuiteWallMs": 12450.785,
+    "positiveCaptures": [
+      {
+        "captureFile": "reviewer-q179-order--offset-0.capture.json",
+        "captureSha256": "d6a22c37842416304b4cfafb42cb0352f235a184502e763b137d4d7a538e4321",
+        "captureId": "reviewer-q179-order--cycled-w64-s3-u2-offset-0",
+        "entryBranch": "direct",
+        "frameCount": 1,
+        "matchesNativeLifoNumbering": true,
+        "irrelevantGatesStayedAbsent": true,
+        "demandAddedClausesByStep": [
+          38,
+          1753,
+          0,
+          0,
+          0,
+          0,
+          38,
+          1753
+        ],
+        "perGenerationGateCoverage": {
+          "1": {
+            "emittedGateCount": 555,
+            "omittedIrrelevantGateCount": 181
+          },
+          "2": {
+            "emittedGateCount": 555,
+            "omittedIrrelevantGateCount": 181
+          }
+        },
+        "verifyWallMs": 1355.922
+      },
+      {
+        "captureFile": "reviewer-q179-order--offset-i64-max.capture.json",
+        "captureSha256": "563598c5755bcb593311a0621a69a016aa933e0e7215716acc11b938e4597451",
+        "captureId": "reviewer-q179-order--cycled-w64-s3-u2-offset-i64-max",
+        "entryBranch": "zero_origin_fallback",
+        "frameCount": 2,
+        "matchesNativeLifoNumbering": true,
+        "irrelevantGatesStayedAbsent": true,
+        "demandAddedClausesByStep": [
+          38,
+          1753,
+          0,
+          0,
+          0,
+          0,
+          38,
+          1753
+        ],
+        "perGenerationGateCoverage": {
+          "1": {
+            "emittedGateCount": 555,
+            "omittedIrrelevantGateCount": 181
+          },
+          "2": {
+            "emittedGateCount": 555,
+            "omittedIrrelevantGateCount": 181
+          }
+        },
+        "verifyWallMs": 1449.738
+      },
+      {
+        "captureFile": "worker-comprehensive--offset-0.capture.json",
+        "captureSha256": "22ec82c0b722a5a8236a16c6fee57a7c8b5cbc953982fe6497c512226a619fbc",
+        "captureId": "worker-comprehensive--cycled-w64-s3-u2-offset-0",
+        "entryBranch": "direct",
+        "frameCount": 1,
+        "matchesNativeLifoNumbering": true,
+        "irrelevantGatesStayedAbsent": true,
+        "demandAddedClausesByStep": [
+          7,
+          1800,
+          0,
+          0,
+          0,
+          0,
+          7,
+          1788,
+          0
+        ],
+        "perGenerationGateCoverage": {
+          "1": {
+            "emittedGateCount": 559,
+            "omittedIrrelevantGateCount": 177
+          },
+          "2": {
+            "emittedGateCount": 556,
+            "omittedIrrelevantGateCount": 180
+          }
+        },
+        "verifyWallMs": 1332.336
+      },
+      {
+        "captureFile": "worker-comprehensive--offset-i64-max.capture.json",
+        "captureSha256": "864a1ac86997db197a85f6b057a61f69288d9f1918f2c8e475c6c1a563cccf0a",
+        "captureId": "worker-comprehensive--cycled-w64-s3-u2-offset-i64-max",
+        "entryBranch": "zero_origin_fallback",
+        "frameCount": 2,
+        "matchesNativeLifoNumbering": true,
+        "irrelevantGatesStayedAbsent": true,
+        "demandAddedClausesByStep": [
+          7,
+          1800,
+          0,
+          0,
+          0,
+          0,
+          7,
+          1788,
+          0
+        ],
+        "perGenerationGateCoverage": {
+          "1": {
+            "emittedGateCount": 559,
+            "omittedIrrelevantGateCount": 177
+          },
+          "2": {
+            "emittedGateCount": 556,
+            "omittedIrrelevantGateCount": 180
+          }
+        },
+        "verifyWallMs": 1328.754
+      }
+    ],
+    "positiveControls": [
+      {
+        "caseId": "pos-valid-consistent-bijective-renumbering",
+        "outcome": "accepted_as_expected",
+        "irrelevantGatesStayedAbsent": true,
+        "matchesNativeLifoNumbering": false,
+        "verifyWallMs": 58.473
+      }
+    ],
+    "negativeControls": [
+      {
+        "caseId": "fault-stale-assumption-persists",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "stale-or-mismatched-assumptions",
+        "reason": "step 3 per-call signed assumptions [-261, 260, -169, -19, -2, 5, 18, -5] != expected mapped query assumptions [-261, 260, -169, -19, -2, 5, 18]",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "validAssignmentExcludedBySolver": {
+            "c": "-1537228672809129301",
+            "p": 0,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "-9223372036854775805",
+            "graphWord64": "-9223372036854775805",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      },
+      {
+        "caseId": "fault-wrong-assumption-sign",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "stale-or-mismatched-assumptions",
+        "reason": "step 1 per-call signed assumptions [5, -2, 18] != expected mapped query assumptions [-5, -2, 18]",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "validAssignmentExcludedBySolver": {
+            "c": "1",
+            "p": 1,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "9",
+            "graphWord64": "9",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "invalidAssignmentAdmittedBySolver": {
+            "c": "0",
+            "p": 0,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "1",
+            "graphWord64": "1",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "unconstrainedSolverVariableValues": {}
+          }
+        }
+      },
+      {
+        "caseId": "fault-missing-definition-on-expand-top-gate",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "missing-needed-gate-definition",
+        "reason": "step 2 missing Tseitin definition clauses for needed gate(s) [797]",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "invalidAssignmentAdmittedBySolver": {
+            "c": "-1537228672809129302",
+            "p": 0,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "-9223372036854775811",
+            "graphWord64": "9223372036854775805",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              false
+            ],
+            "unconstrainedSolverVariableValues": {
+              "261": false
+            }
+          },
+          "observableRootDisagreement": {
+            "rootGraphLiteral": -797,
+            "mappedSolverLiteral": -261,
+            "tuple": {
+              "c": "-1537228672809129302",
+              "p": 0,
+              "units": [
+                1
+              ],
+              "unwrappedExactZ": "-9223372036854775811",
+              "graphWord64": "9223372036854775805",
+              "graphConditionsHold": [
+                true,
+                true,
+                true,
+                false
+              ]
+            }
+          }
+        }
+      },
+      {
+        "caseId": "fault-missing-definition-on-expand-intermediate-gate",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "missing-needed-gate-definition",
+        "reason": "step 2 missing Tseitin definition clauses for needed gate(s) [796]",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "invalidAssignmentAdmittedBySolver": {
+            "c": "-1537228672809129302",
+            "p": 0,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "-9223372036854775811",
+            "graphWord64": "9223372036854775805",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              false
+            ],
+            "unconstrainedSolverVariableValues": {
+              "265": true
+            }
+          },
+          "observableRootDisagreement": {
+            "rootGraphLiteral": -797,
+            "mappedSolverLiteral": -261,
+            "tuple": {
+              "c": "-1537228672809129302",
+              "p": 0,
+              "units": [
+                1
+              ],
+              "unwrappedExactZ": "-9223372036854775811",
+              "graphWord64": "9223372036854775805",
+              "graphConditionsHold": [
+                true,
+                true,
+                true,
+                false
+              ]
+            }
+          }
+        }
+      },
+      {
+        "caseId": "fault-missing-definition-masked-on-step2-caught-by-inventory",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "missing-needed-gate-definition",
+        "reason": "step 2 missing Tseitin definition clauses for needed gate(s) [802]",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-extra-restriction-excludes-valid",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "extra-unaccounted-persistent-clause",
+        "reason": "step 1 active clause set contains 1 unaccounted persistent restriction clause(s): [[-4]]",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "validAssignmentExcludedBySolver": {
+            "c": "1",
+            "p": 1,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "9",
+            "graphWord64": "9",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      },
+      {
+        "caseId": "fault-fresh-solver-inherits-prior-gen-clauses",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "generation-boundary-violation",
+        "reason": "step 7 activeClauseCount=1830 disagrees with generation 2 clause count 39 (fresh solver must not inherit prior generation clauses)",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-fresh-solver-omits-reemission-relying-on-gen1",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "missing-needed-gate-definition",
+        "reason": "step 8 missing Tseitin definition clauses for needed gate(s) [802]",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "invalidAssignmentAdmittedBySolver": {
+            "c": "1537228672809129301",
+            "p": 1,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "9223372036854775809",
+            "graphWord64": "-9223372036854775807",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              false
+            ],
+            "unconstrainedSolverVariableValues": {
+              "260": true
+            }
+          },
+          "observableRootDisagreement": {
+            "rootGraphLiteral": 802,
+            "mappedSolverLiteral": 260,
+            "tuple": {
+              "c": "1537228672809129301",
+              "p": 1,
+              "units": [
+                1
+              ],
+              "unwrappedExactZ": "9223372036854775809",
+              "graphWord64": "-9223372036854775807",
+              "graphConditionsHold": [
+                true,
+                true,
+                true,
+                false
+              ]
+            }
+          }
+        }
+      },
+      {
+        "caseId": "fault-colliding-variable-mapping",
+        "outcome": "rejected_as_expected",
+        "kind": "semantic_mismatch",
+        "check": "non-injective-variable-mapping",
+        "reason": "step 1 variable mapping violation: non-injective collision: distinct graph variables 366 and 365 both mapped to solver variable 4",
+        "hasConcreteSemanticDifference": true,
+        "semanticDifference": {
+          "validAssignmentExcludedBySolver": {
+            "c": "0",
+            "p": 1,
+            "units": [
+              1
+            ],
+            "unwrappedExactZ": "3",
+            "graphWord64": "3",
+            "graphConditionsHold": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      },
+      {
+        "caseId": "fault-solver-free-misclassified",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "solver-free-boundary-mismatch",
+        "reason": "step 4 contains FALSE (-1) and must return solver-free UNSAT with zero solver invocation",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-capture-after-solver-answer",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "capture-phase-mismatch",
+        "reason": "step 1 preSolveCapture must attest capturePhase=='before_solver_answer' and mapperReadPhase=='post_solve_blaster_numbering_table_invariant_across_single_boolean_sat_solve'",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-inconsistent-producer-metadata",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "producer-metadata-inconsistency",
+        "reason": "producerSummary disagreed with independently recomputed summary: got {'totalSteps': 8, 'satCount': 6, 'unsatCount': 2, 'solverFreeCount': 1, 'generationCount': 2, 'demandAddedClausesByStep': [38, 2514, 0, 0, 0, 0, 38, 1753], 'totalGraphBooleanGates': 736, 'perGenerationGateCoverage': {'1': {'emittedGateCount': 555, 'omittedIrrelevantGateCount': 181}, '2': {'emittedGateCount': 555, 'omittedIrrelevantGateCount': 181}}}, expected {'totalSteps': 8, 'satCount': 6, 'unsatCount': 2, 'solverFreeCount': 1, 'generationCount': 2, 'demandAddedClausesByStep': [38, 1753, 0, 0, 0, 0, 38, 1753], 'totalGraphBooleanGates': 736, 'perGenerationGateCoverage': {'1': {'emittedGateCount': 555, 'omittedIrrelevantGateCount': 181}, '2': {'emittedGateCount': 555, 'omittedIrrelevantGateCount': 181}}}",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-pre-numbering-graph-diff",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "pre-numbering-graph-mismatch",
+        "reason": "observed pre-numbering graph differs from reviewed Q117/Q140 reference: word[3]: observed -677 != reference 677; pre-numbering gates digest mismatch (observed 4da6226dffa234ef511e9a69cec3c9d5d48023f29b354ce36c4148e018047a2b / d545cabe0d6781569787f1f02af181d609e9cc18b0eceeb38e4b09a2fd6fba51 != reference 4da6226dffa234ef511e9a69cec3c9d5d48023f29b354ce36c4148e018047a2b / 98e3b2cee49d5bd783c3bd661384761ce2dd06c36c1c1dd028612cef75d566c9)",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-post-obs-generation-on-solver-free",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "post-observation-inconsistency",
+        "reason": "step 4 solver-free postSolveObservation counters/generation inconsistent with active Blaster state",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-post-obs-generation-on-renewed-call",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "post-observation-inconsistency",
+        "reason": "step 7 postSolveObservation counters/generation inconsistent with active generation 2",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-recorded-request-object-mismatch",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "schedule-binding",
+        "reason": "recorded schedule.request object disagrees with external schedule request",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-duplicate-newly-mapped-variable",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "duplicate-or-remapped-variable",
+        "reason": "step 1 duplicate or remapped variable entry: duplicate newlyMappedVariables entry for already-mapped graph variable 801 -> 18 in generation 1",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-missing-signed-assumptions-on-empty-query",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "assumptions-schema-missing",
+        "reason": "step 1 preSolveCapture missing explicit signedSolverAssumptions list",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-swapped-query-order",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "query-order-mismatch",
+        "reason": "step 3 metadata or rawQueryLiterals disagrees with external schedule",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-wrong-generation-without-renewal",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "generation-boundary-violation",
+        "reason": "step 2 unexpectedly changed generation (1 -> 2) without renewBefore",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-cadical-checksum-zeroed",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "linked-solver-lock-mismatch",
+        "reason": "linkedSolver.cargoLock {'name': 'cadical', 'version': '0.1.16', 'source': 'registry+https://github.com/rust-lang/crates.io-index', 'checksum': '0000000000000000000000000000000000000000000000000000000000000000', 'dependencies': ['cc']} disagrees with pinned lib/Cargo.lock {'name': 'cadical', 'version': '0.1.16', 'source': 'registry+https://github.com/rust-lang/crates.io-index', 'checksum': 'a54f8130f9e6a40dd1ec66180c4e8be624257705740b7ce1502146c807c7778e', 'dependencies': ['cc']}",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-cargo-profile-mismatch",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "cargo-profile-mismatch",
+        "reason": "toolIdentities.cargoProfile {'name': 'test-fast', 'settings': {'inherits': 'dev', 'opt-level': 1, 'debug': 'line-tables-only', 'package': {'cadical': {'opt-level': 3}}}, 'offline': False} disagrees with lib/Cargo.toml {'name': 'test-fast', 'settings': {'inherits': 'dev', 'opt-level': 1, 'debug': 'line-tables-only', 'package': {'cadical': {'opt-level': 3}}}, 'offline': True}",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-q140-reference-hash-tampered",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "reference-graph-pin-mismatch",
+        "reason": "Q140 results.json SHA-256 mismatch (5710ff62da36 != 000000000000)",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-disposable-variant-bits-digest-tampered",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "capture-artifact-pin-mismatch",
+        "reason": "disposableVariantArtifacts digests disagree with coreSourcePins or uninstrumentedBaselineParity",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-solver-answer-unknown-inconclusive",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "inconclusive-solver-unknown",
+        "reason": "step 6 recorded inconclusive solver answer 'unknown' (timeout or budget stop; diagnostic requires decisive 'sat'/'unsat' observation, no solver contradiction claimed)",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-duplicate-redundant-clause",
+        "outcome": "rejected_as_expected",
+        "kind": "structural_refusal",
+        "check": "duplicate-emitted-clause",
+        "reason": "step 1 active clause multiset contains 1 duplicate redundant clause(s): [{'clause': [-2, 3], 'observedCount': 2, 'expectedCount': 1}]",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-changed-dependency-bits-rs",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "reopened-by-dependency-change",
+        "reason": "saved capture 'reviewer-q179-order--cycled-w64-s3-u2-offset-0' reopened by changed dependency input(s): ['lib/src/bmc/bits.rs (recorded sha256=ebbc033abee8 != actual 2cdab6c44d6c)', 'lib/src (git object mismatch)', 'lib/src/bmc/bits.rs (git object mismatch)', 'crateCompilationUnit (recorded 230 files / ee51f154d0f1 != actual 230 files / 953988aee00a)']",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-changed-dependency-embedded-model",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "reopened-by-dependency-change",
+        "reason": "saved capture 'reviewer-q179-order--cycled-w64-s3-u2-offset-0' reopened by changed dependency input(s): ['crateCompilationUnit (recorded 230 files / ee51f154d0f1 != actual 230 files / 8e2418f5b046)']",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-missing-tool-identity-not-inferred",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "missing-required-identity",
+        "reason": "missing or ambiguous rustc, cargo, python, or cargoProfile identity (verifier never infers from host)",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      },
+      {
+        "caseId": "fault-missing-source-pin-not-inferred",
+        "outcome": "rejected_as_expected",
+        "kind": "provenance_or_pin_refusal",
+        "check": "missing-required-identity",
+        "reason": "missing or malformed SHA-256 / Git blob pin for required dependency lib/src/bmc/sat.rs",
+        "hasConcreteSemanticDifference": false,
+        "semanticDifference": null
+      }
+    ]
+  }
+}
