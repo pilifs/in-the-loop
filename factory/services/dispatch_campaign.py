@@ -9,6 +9,7 @@ from factory.rules import campaign_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, require
 from factory.rules.campaigns import owner
 from .dispatch_delivery import reconcile
+from .dispatch_campaign_evidence import Evidence
 from . import dispatch_permission as ordinary
 from .campaigns import Campaigns
 from .pair_dispatch import still_current
@@ -57,7 +58,9 @@ class Permissions:
             require(doc["start"] <= self.d.clock() < doc["until"], "campaign permission expired")
             value, generation = ref, doc["sequence"]-1
         else:
-            cut = self.work.ask({"status": {}})["head"]
+            # The exact grant and its generation fence this revocation. No
+            # independent writer can change the authority being removed.
+            cut = None
             prior, generation = self.work.value(marker)
             require(prior and raw == self.cancellation(campaign, prior), "revoke the exact current grant")
             value = None
@@ -125,6 +128,10 @@ def exclusive(assignment):
 class CampaignDispatch(Permissions):
     """Rebuild each decision from the operator grant and the current campaign records."""
 
+    def __init__(self, dispatch):
+        super().__init__(dispatch)
+        self.evidence = Evidence(dispatch)
+
     def document(self, digest):
         return decode(self.d.vault.read(digest))
 
@@ -143,7 +150,7 @@ class CampaignDispatch(Permissions):
             raise itl.Refused("headMoved", "assignment snapshot changed")
         return cut
 
-    def _build(self, actor, grant, kind, args):
+    def _build(self, actor, grant, kind, args, *, delivery=None):
         g, view, advisor = self._current(grant)
         require(isinstance(kind, str) and kind in g["operations"], "operation outside this permission")
         require(owner(actor) == view["manager"], "only the selected campaign manager can author this message")
@@ -166,9 +173,53 @@ class CampaignDispatch(Permissions):
             to = [m for m in pair if m["seat"] == args["seat"]]
             require(to, "question outside the assigned pair")
             body = "Information only. " + rules.question(work, args["seat"], args["question"])
-            evidence.append(self.started(item, pair))
+            evidence.append(self.started(item, pair, grant))
+        elif kind == "follow-up":
+            require(set(args) == {"item"} and source, "a discovery requires a recorded finding")
+            finding, fact = self.evidence.get(source, "finding")
+            require(len(finding["inputs"]) == 1, "missing origin")
+            earlier = self.manifest(finding["inputs"][0])
+            original = earlier["assignment"]
+            require(earlier["operation"] == "start" and earlier["grant"] == grant
+                    and rules.scope(original) == rules.scope(view)
+                    and fact["item"] == key(original) and all(fact[k] == v for k, v in original.items())
+                    and owner(finding["actor"]) in {m["owner"] for m in earlier["recipients"]},
+                    "discovery outside this campaign start")
+            self.started(fact["item"], earlier["recipients"], grant)
+            root = g["work"][original["task"]]
+            require(work["task"] not in g["work"] and work["phase"] == root["phase"]
+                    and fact["area"] in root["areas"] and fact["issue"] in ("missing", "mismatch"),
+                    "doubtful discovery scope · leave for personal review")
+            evidence.append(source)
+            body = (f"Follow up the {fact['issue']} finding about {fact['area']} in {original['task']}. "
+                    f"Evidence {source}. Stay within this task. Quick tests only.")
+        elif kind == "revision":
+            require(set(args) == {"item", "review"}, "give the rejected review")
+            evidence.append(self.started(item, pair, grant))
+            review = self.evidence.reviewed(work, args["review"], positive=False)
+            evidence.append(args["review"])
+            body = (f"Revise {review['revision']} against the recorded review {args['review']}. "
+                     "Keep this assignment. Request fresh review.")
+        elif kind == "close":
+            after = args.get("after")
+            require(set(args) == {"item", "after"} and isinstance(after, dict) and set(after) == {"local"},
+                    "close requires after.local with the exact review")
+            evidence.append(self.started(item, pair, grant))
+            review = self.evidence.reviewed(work, after["local"], positive=True)
+            evidence.append(after["local"])
+            body = (f"Check private integration of {review['revision']}. Settle advice and close this campaign "
+                    "round only. No canonical landing or new assignment.")
         else:
             raise Problem("unsupported campaign action")
+        if kind == "close":
+            closed = self.evidence.closed(item)
+            if delivery:
+                require(delivery not in closed, "member already closed")
+                self.evidence.integrated(work, args["after"]["local"])
+            else:
+                require(any(m["owner"] not in closed for m in pair), "both members already closed")
+        elif self.evidence.closed(item):
+            raise Problem("round is closing")
         return rules.message(g, grant, actor, kind, args, to, body, work=work, evidence=evidence), g, cut
 
     @reconcile
@@ -181,15 +232,16 @@ class CampaignDispatch(Permissions):
         doc = self.document(facts["document"])
         require(batch == batch_id(doc) and event["actor"]["kind"] == "agent"
                 and owner(event["actor"]) == doc["sender"] and facts["grant"] == doc["grant"]
-                and facts["operation"] == doc["operation"] and event["inputs"] == [doc["grant"], *doc["evidence"]],
+                and facts["operation"] == doc["operation"] and event["inputs"] == sorted([doc["grant"], *doc["evidence"]]),
                 "inconsistent campaign decision")
         return doc
 
-    def started(self, item, pair):
+    def started(self, item, pair, grant=None):
         batch = self.work.value(PREFIX + "start/" + item)[0]
         require(batch, "first deliver the assignment")
         doc = self.manifest(batch)
-        require(doc["operation"] in ("start", "follow-up") and doc["arguments"]["item"] == item
+        require((grant is None or doc["grant"] == grant) and doc["operation"] in ("start", "follow-up")
+                and doc["arguments"]["item"] == item
                 and doc["recipients"] == pair, "different campaign start")
         for m in pair:
             delivery = recipient_id(batch, m["owner"])
@@ -220,14 +272,16 @@ class CampaignDispatch(Permissions):
                               actor=actor, inputs=[grant, *doc["evidence"]])]
         if doc["operation"] in ("start", "follow-up"):
             names = [*exclusive(doc), PREFIX + "start/" + doc["arguments"]["item"]]
+            if doc["operation"] == "follow-up":
+                names.append(PREFIX + "finding/" + doc["evidence"][-1])
             for name in names:
                 require(not self.work.value(name)[0], "campaign assignment already issued")
                 changes.append(itl.put(name, batch, 0))
+        if doc["operation"] == "close":
+            changes.append(itl.put(PREFIX + "close/" + doc["arguments"]["item"], batch, 0))
         for seat in doc["recipients"]:
             recipient = seat["owner"]
-            pending = next(self.work.events(kind="CampaignDelivery", owner=recipient,
-                           command_state=["pending", "attempting", "accepted", "unknown", "read"], limit=1), None)
-            require(not pending, "check the earlier campaign receipt")
+            self._available(recipient)
             delivery = recipient_id(batch, recipient)
             data = dict(campaign=campaign, batch=batch, owner=recipient, document=digest)
             changes.extend([itl.issue(delivery, "CampaignDelivery", 1, PREFIX + delivery, data, actor=actor,
@@ -235,6 +289,15 @@ class CampaignDispatch(Permissions):
         self.check_time(g)
         self.work.apply(*changes, expect=cut, id=batch)
         return batch
+
+    def _available(self, recipient):
+        for row in self.work.events(kind="CampaignDelivery", owner=recipient,
+                                    command_state=["pending", "attempting", "accepted", "unknown", "read"]):
+            earlier = self.manifest(row["event"]["data"]["batch"])
+            if (earlier["operation"] == "close" and row["command"]["state"] in ("pending", "accepted")
+                    and recipient in self.evidence.closed(earlier["arguments"]["item"])):
+                continue
+            raise Problem("check the earlier campaign receipt")
 
     def status(self, batch):
         """Read all recipient states at one journal cut, without making any new offer."""
@@ -244,8 +307,9 @@ class CampaignDispatch(Permissions):
         rows = self.work.ask(*({"show": delivery} for delivery in ids))["answers"]
         for seat, delivery, row in zip(people, ids, rows, strict=True):
             self._verify_receipt(delivery, row, seat["owner"], doc)
+        closed = self.evidence.closed(doc["arguments"]["item"]) if doc["operation"] == "close" else set()
         return [dict(name=seat["seat"], delivery=delivery, state=row["command"]["state"],
-                     receipt=row["command"].get("answer"))
+                     receipt=row["command"].get("answer"), closed=seat["owner"] in closed)
                 for seat, delivery, row in zip(people, ids, rows, strict=True)]
 
     def _verify_receipt(self, delivery, row, recipient, doc):
@@ -282,7 +346,8 @@ class CampaignDispatch(Permissions):
         require(any(s["owner"] == data["owner"] for s in doc["recipients"]), "not a selected recipient")
         self._verify_receipt(delivery, row, data["owner"], doc)
         require(actor == author if sending else owner(actor) == data["owner"], "different campaign session")
-        rebuilt, g, cut = self._build(author, doc["grant"], doc["operation"], doc["arguments"])
+        rebuilt, g, cut = self._build(author, doc["grant"], doc["operation"], doc["arguments"],
+                                      delivery=data["owner"])
         require(rebuilt == doc and g["commission"]["campaign"] == data["campaign"],
                 "message or assignment changed")
         return doc, command["state"], g, cut

@@ -261,12 +261,16 @@ class Dispatch:
         # these generations in the same write as the actual delivery commands.
         if isinstance(self.work, pairing.ReservationJournal):
             require(self.verifier.rehearsal, "reservations require a rehearsal")
+            group = manifest.get("group", {})
+            prefix = f"{group['number']}-{group['index']} · " if "index" in group else ""
             for seat in manifest["recipients"]:
                 old = pairing.event(self.work, seat["assignment"], "PairAssigned")["data"]
                 resources = {k: old[k] for k in ("workspace", "folder") if k in old}
-                changes.extend(self.work.ordinary_checks(seat=seat["name"], team=seat["team"],
-                                                         owner=seat["owner"], **resources))
-            group = manifest.get("group", {})
+                try:
+                    changes.extend(self.work.ordinary_checks(seat=seat["name"], team=seat["team"],
+                                                             owner=seat["owner"], **resources))
+                except Problem as exc:
+                    raise Problem(f"{prefix}{seat['name']} · {exc}") from None
             requests = manifest.get("standing", {}).get("request", {})
             queues = [group.get("queue"), requests.get("queue")]
             queues += [r.get("reference") for r in group.get("requests", []) if r.get("category") == "queue"]

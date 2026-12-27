@@ -9,6 +9,7 @@
     "factory/services/dispatch_trial_signer.py",
     "factory/services/campaign-dispatch-events.toml",
     "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_campaign_evidence.py",
     "factory/services/dispatch_campaign_lab.py"
   ],
   "blocker": "There is no operational campaign or live receipt to replay. The ordinary record has no campaign reservation or manager identity. Deterministic checks vary one fact at a time. Disposable journals check the resulting transactions and signatures.",
@@ -100,6 +101,51 @@
       "reason": "Count gate checks and attempts, distinguish a repeated answer and move the clock to the exact cutoff.",
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_a_lost_write_reply_is_not_an_invitation_to_offer_again"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_journal_input_order_carries_no_authority"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Input order in the journal does not alter the original campaign decision.",
+      "reason": "Use reversed lexical order in the manifest, then remove one event from the normalized record.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_journal_input_order_carries_no_authority"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_revoke_only_compares_the_grant_slot"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Revocation depends on the exact current grant and its generation, not unrelated writes.",
+      "reason": "Inspect the ITL transaction for the precise generation and no whole-journal expectation, then replace the signed grant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_revoke_only_compares_the_grant_slot"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_member_can_retire_but_an_ordinary_landing_never_opens_a_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A private close requires local acceptance for the open recipient and never targets a closed partner.",
+      "reason": "Keep the exact decision before and after acceptance. Try a canonical condition, a missing receipt, one closed owner and both closed.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_member_can_retire_but_an_ordinary_landing_never_opens_a_close"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_private_acceptance_needs_the_exact_review_and_must_remain_current"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the current matching private acceptance and review permit progression.",
+      "reason": "Vary assignment fields, the verified review, writer and supersession separately while keeping the remaining facts constant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_private_acceptance_needs_the_exact_review_and_must_remain_current"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_discovery_cites_one_confirmed_signed_start_and_approved_area"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A finding can create follow-up work only for an allowed area and the original confirmed start.",
+      "reason": "Check the original pair, task and permission, with independent negative controls for evidence, actor, area and grant changes.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_discovery_cites_one_confirmed_signed_start_and_approved_area"
       ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }

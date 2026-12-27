@@ -124,6 +124,7 @@ class Send(unittest.TestCase):
         self.d = Mock(work=object.__new__(fixture.Journal), programs=None)
         self.d.clock.return_value = 20
         self.c = channel.CampaignDispatch(self.d)
+        self.enterContext(patch.object(self.c.evidence, "closed", return_value=set()))
         self.grant = dict(commission=policy.identity(dict(self.view, control={})), limits=policy.MAXIMUM,
                           operations=policy.ACTIONS, start=10, until=100,
                           work={"atlas/task/index":dict(phase="links", goal="Count trees.")})
@@ -196,3 +197,93 @@ class Send(unittest.TestCase):
             self.d.clock.return_value = self.grant["until"]
             with self.assertRaisesRegex(Problem, "expired"):
                 self.c.offer(self.actor, "delivery")
+
+    def test_journal_input_order_carries_no_authority(self):
+        doc = decode(self.draft())
+        doc["evidence"] = ["z", "a"]
+        batch = channel.batch_id(doc)
+        facts = dict(operation="start", document=key(doc), grant="grant")
+        record = dict(id=batch, kind="CampaignDispatch", actor=self.actor, data=facts, inputs=["a", "grant", "z"])
+        self.read.return_value = doc
+        with patch.object(self.d.work, "show", return_value=dict(event=record)):
+            self.assertEqual(self.c.manifest(batch), doc)
+            record["inputs"].pop()
+            with self.assertRaises(Problem):
+                self.c.manifest(batch)
+
+    def test_a_revoke_only_compares_the_grant_slot(self):
+        d = self.d
+        d.scope = key("scope")
+        prior = key("first")
+        raw = self.c.cancellation("atlas", prior)
+        d.verifier.verify.return_value = decode(raw)
+        d.vault.save.return_value = key("saved")
+        with (patch.object(d.work, "show", return_value=None),
+              patch.object(d.work, "value", return_value=(prior, 3)) as value,
+              patch.object(d.work, "apply") as apply):
+            self.c.commit(raw, b"trial")
+            self.assertIsNone(apply.call_args.kwargs.get("expect"))
+            self.assertIn(itl.put(channel.permission_slot("atlas"), None, 3), apply.call_args.args)
+            value.return_value = (key("other"), 4)
+            with self.assertRaises(Problem):
+                self.c.commit(raw, b"trial")
+            apply.assert_called_once()
+
+    def test_one_member_can_retire_but_an_ordinary_landing_never_opens_a_close(self):
+        args = dict(item=self.item, after=dict(local=key("review")))
+        first, second = policy.recipients(self.view, "Ash")
+        self.c.evidence.closed.return_value = {first["owner"]}
+        with (patch.object(self.c, "started", return_value="start"),
+              patch.object(self.c.evidence, "reviewed", return_value=dict(revision="b"*40)),
+              patch.object(self.c.evidence, "integrated", side_effect=Problem("pending private receipt")) as local):
+            draft = self.c.draft(self.actor, "grant", "close", **args)
+            with self.assertRaisesRegex(Problem, "after.local"):
+                self.c.draft(self.actor, "grant", "close", item=self.item, after=dict(landed=["b"*40]))
+            with self.assertRaisesRegex(Problem, "already closed"):
+                self.c._build(self.actor, "grant", "close", args, delivery=first["owner"])
+            with self.assertRaisesRegex(Problem, "private receipt"):
+                self.c._build(self.actor, "grant", "close", args, delivery=second["owner"])
+            local.side_effect = None
+            doc, _, _ = self.c._build(self.actor, "grant", "close", args, delivery=second["owner"])
+            self.assertEqual(canonical(doc), draft)
+            self.c.evidence.closed.return_value.add(second["owner"])
+            with self.assertRaisesRegex(Problem, "both"):
+                self.c.draft(self.actor, "grant", "close", **args)
+
+    def test_private_acceptance_needs_the_exact_review_and_must_remain_current(self):
+        from factory.services.dispatch_campaign_evidence import WRITER
+        work = decode(self.draft())["assignment"]
+        accepted = dict(work, revision="c"*40, checks=key("checks"), review="review")
+        event = dict(actor=WRITER, inputs=["review"])
+        proof = self.c.evidence
+        with (patch.object(proof, "reviewed", return_value=dict(revision="c"*40)),
+              patch.object(proof, "last", return_value="receipt"), patch.object(proof, "get", return_value=(event, accepted)),
+              patch.object(proof, "superseded", return_value=False) as replaced):
+            self.assertEqual(proof.integrated(work, "review"), "receipt")
+            for change in (dict(review="other"), dict(revision="a"*40), dict(base="c"*40),
+                           dict(attempt=2), dict(team="other"), dict(generation=2)):
+                with self.subTest(change=change), patch.dict(accepted, change), self.assertRaises(Problem):
+                    proof.integrated(work, "review")
+            with patch.dict(event, actor=self.actor), self.assertRaises(Problem):
+                proof.integrated(work, "review")
+            replaced.return_value = True
+            with self.assertRaisesRegex(Problem, "superseded"):
+                proof.integrated(work, "review")
+
+    def test_discovery_cites_one_confirmed_signed_start_and_approved_area(self):
+        parent = decode(self.draft())
+        area = dict(parent["assignment"], item=self.item, area="leaves", issue="missing")
+        event = dict(actor=fixture.agent("Ash-W"), inputs=["batch"])
+        self.grant["work"]["atlas/task/index"]["areas"] = ["leaves"]
+        work = dict(parent["assignment"], team="Birch", task="atlas/task/leaves", round="Birch-1")
+        with (patch.object(policy, "assignment", return_value=(work, "open", "finding")),
+              patch.object(self.c.evidence, "get", return_value=(event, area)),
+              patch.object(self.c, "manifest", return_value=parent), patch.object(self.c, "started") as original):
+            def follow():
+                return decode(self.c.draft(self.actor, "grant", "follow-up", item=key(work)))
+            self.assertIn("finding", follow()["evidence"])
+            original.assert_called_once_with(self.item, parent["recipients"], "grant")
+            for subject, change in [(area, dict(area="elsewhere")), (area, dict(item=key("other"))),
+                                    (event, dict(actor=fixture.agent("Fir-W"))), (parent, dict(grant="other"))]:
+                with self.subTest(change=change), patch.dict(subject, change), self.assertRaises(Problem):
+                    follow()
