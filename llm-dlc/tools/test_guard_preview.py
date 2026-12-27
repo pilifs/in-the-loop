@@ -49,10 +49,11 @@ class Preview(unittest.TestCase):
         moved = "e" * 40
         self.auth.ref.side_effect = ["a" * 40, "a" * 40, moved, moved, moved]
         with patch.object(workspace, "_guard_preview",
-                          side_effect=[{"state": "issues"}, SystemExit(2)]) as read:
+                          side_effect=[{"state": "issues", "strategyIssue": "stale"}, SystemExit(2)]) as read:
             answer = self.preview()
         self.assertEqual(answer["before"], moved)
         self.assertEqual(answer["guardAdvice"]["state"], "unknown")
+        self.assertNotIn("strategyIssue", answer["guardAdvice"])
         self.assertEqual([c.args[-1] for c in read.call_args_list], [first, second])
         self.assertEqual([c.args[-1] for c in self.drop.call_args_list], [first, second])
 
@@ -118,9 +119,7 @@ class Preview(unittest.TestCase):
             git("prune-packed")
             self.assertEqual(self.preview()["guardAdvice"], loose)
 
-    # guards: esc-7cceeef719564c5ea95658e00ab147fd
-    @cost("tool")
-    def test_combined_tree_finds_seven_missing_markers_and_checks_both_parents(self):
+    def tree_fixture(self):
         git = self.git_fixture()
 
         def commit(files, *parents):
@@ -131,6 +130,66 @@ class Preview(unittest.TestCase):
                 git("update-index", "--add", "--cacheinfo", mode, blob, file)
             return git("commit-tree", git("write-tree"), "-m", "fixture", *[v for p in parents for v in ("-p", p)])
 
+        return git, commit
+
+    @cost("tool")
+    def test_strategy_advice_is_separate_from_markers_and_omits_private_input(self):
+        _, commit = self.tree_fixture()
+        old = commit({})
+        self.auth.ref.return_value = old
+        trap = self.root / "executed"
+        sentinel = "invented-private-strategy"
+        name = f"llm-dlc/regressions/strategies/{sentinel}.json"
+        tests = [dict(file="test_read.py", name="Read.test_" + word, tier="unit") for word in ("one", "two")]
+        selectors = [f"test_read.py::{t['name']}" for t in tests]
+        declaration = json.dumps(dict(id=sentinel, paths=["read.py"], behavior="Read", blocker="Needs a reader",
+                                       claims=[dict(strategy="deterministic test", claim="Read", tests=selectors[:1],
+                                                    reason="Vary inputs", alternative=selectors[1])]))
+        poison = f"from pathlib import Path\nPath({str(trap)!r}).touch()\n"
+        source = poison + "import unittest\nclass Read(unittest.TestCase):\n"
+        files = {"lib/tests/costs.json": json.dumps(dict(python=tests, rust=[])), "lib/tools/claim_strategy.py": poison}
+        markers = []
+        for i, selector in enumerate(selectors):
+            key = f"esc-{i:032x}"
+            files[f"llm-dlc/regressions/{key}.json"] = json.dumps(dict(id=key, stage="review", paths=["read.py"],
+                symptom="Missed", evidence="case.md", next="Check", guards=[dict(selector=selector)]))
+            source += f"    # guards: {key}\n    def {tests[i]['name'].split('.')[1]}(self): pass\n"
+            markers.append(dict(escape=key, selector=selector, reason="missing marker"))
+
+        def check(content, missing=False):
+            code = source.replace("# guards:", "# omitted:") if missing else source
+            candidate = commit({**files, name: content, "test_read.py": code}, old)
+            self.merge.return_value = candidate
+            answer = self.preview()
+            self.assertFalse(trap.exists())
+            self.assertNotIn(sentinel, json.dumps(answer))
+            self.assertNotIn(str(self.root), json.dumps(answer))
+            self.assertNotIn("Expecting", json.dumps(answer))
+            return answer["guardAdvice"]
+
+        clean = check(declaration)
+        self.assertEqual((clean["state"], clean["errors"], clean["issues"]), ("clean", 0, []))
+        self.assertNotIn("strategyIssue", clean)
+        marker_only = check(declaration, missing=True)
+        self.assertEqual(marker_only["errors"], 1)  # two missing markers in one source
+        self.assertCountEqual(marker_only["issues"], markers)
+        self.assertNotIn("strategyIssue", marker_only)
+        for content, missing in [(declaration[:-1], False), ("{}", False), (declaration[:-1], True)]:
+            with self.subTest(missing=missing, size=len(content)):
+                advice = check(content, missing)
+                self.assertEqual((advice["state"], advice["history"]), ("issues", "checked"))
+                self.assertEqual(advice["errors"], 2 if missing else 1)
+                self.assertCountEqual(advice["issues"], markers if missing else [])
+                self.assertEqual(advice.get("strategyIssue"), "Check test strategy declarations and references.")
+        self.auth.ref.return_value = "9" * 40
+        unavailable = check(declaration[:-1])
+        self.assertEqual((unavailable["state"], unavailable["history"]), ("issues", "unknown"))
+        self.assertIn("strategyIssue", unavailable)
+
+    # guards: esc-7cceeef719564c5ea95658e00ab147fd
+    @cost("tool")
+    def test_combined_tree_finds_seven_missing_markers_and_checks_both_parents(self):
+        git, commit = self.tree_fixture()
         ids = [f"esc-{i:032x}" for i in range(7)]
         trap = self.root / "executed"
         poison = f"from pathlib import Path\nPath({str(trap)!r}).touch()\n"

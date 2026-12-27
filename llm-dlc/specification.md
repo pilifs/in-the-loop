@@ -660,7 +660,9 @@ If the canonical line moves meanwhile, it tries again on the new tip, three time
 A planned preview includes `guardAdvice` for its combined tree. The trusted reader inspects source and
 [escape records](regressions/README.md#link-a-guard) in a temporary directory. It never imports candidate
 modules. `state` is `clean`, `issues` or `unknown`. Each identified marker problem names the escape ID,
-selector and reason in `issues`. `history` is `checked` or `unknown` for comparison with the base and
+selector and reason in `issues`. If strategy validation fails, `strategyIssue` gives a fixed message
+without exposing candidate text. The `errors` count covers validation failures. One source can
+account for several missing markers. `history` is `checked` or `unknown` for comparison with the base and
 the candidate's parents. An unavailable or oversized input can leave the result unknown. Check missing
 markers and replacements with the owner before retrying. This advice runs only in the preview, has
 no effect on admission or the exit code and is discarded when the preview goes stale.
