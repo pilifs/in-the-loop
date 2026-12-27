@@ -1,0 +1,1647 @@
+{
+  "schema": "lift-equivalence-study-results/v1",
+  "question": "Q182",
+  "handoff": "java/lift-equivalence",
+  "edition": 1,
+  "elapsedSeconds": 82.438,
+  "toolIdentities": {
+    "baseGitCommit": "80ac408df4819dea8a1f0b61a4467a0d070371af",
+    "javac": "javac 25.0.5",
+    "java": "openjdk version \"25.0.5\" 2026-10-20 LTS | OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS) | OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.14.4",
+    "libCrateManifestSha256": "f64b53292ede40ea57e9313c514043fda957c4c02e369659a1153093984a8554"
+  },
+  "producerRustFilesSha256": {
+    "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+    "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+    "lib/src/reuse/footprint.rs": "ee80d53c79a984451497154490e09b39622c4c9d87bf5f31d2a2dd558e249538",
+    "lib/src/reuse.rs": "3091df73367f38152c17ad779c7be5ded967e419107739ea43d118a784f81ea2",
+    "lib/src/classfile/mod.rs": "80f87a91c658336470cc6826e6ef3327401f22041b3d270fd188b8e293d7c155",
+    "lib/src/classfile/bytecode.rs": "4adb7830256075163ba4124ad92a951ea16141c03d3d38fed6d25fa315869092",
+    "lib/src/classfile/writer.rs": "eb10007762867f986a2b51dbf0621f48eaaef906b61c8c91afbf5bb5338c1649",
+    "lib/src/equivalence.rs": "c6cb80df12267ee724d19773e46f9c879604832620ba5b100c1942d30a06d841"
+  },
+  "reviewerPreWorkerPrediction": {
+    "notePath": "/home/filip/.cache/in-the-loop/lc-r-5-q182.YsqkDsm6/prediction.md",
+    "noteSha256": "16cbe9f9280b66b745ae356dccb0eb36a0d6b6e64fd355b166daf2f4935bcc19",
+    "ownLogSha256": "f75b53326ac46c67b3732d97a8550472f50294445bfb43a54fbcf5f52ea1b770",
+    "corroboratedInControls": [
+      "M2-wrong-local-slot-lines-to-i-reviewer-prediction",
+      "M3-wrong-loop-bound-capped-8-to-9-reviewer-prediction"
+    ]
+  },
+  "genuinePositivePairs": [
+    {
+      "caseId": "rates-indexed",
+      "validator": {
+        "verdict": "accepted",
+        "exitCode": 0,
+        "requestId": "rates-indexed",
+        "targetMethod": "a/Rates.fee(I)J",
+        "liftedMethod": "a/Rates$Footprint$fee.fee(IJ[I)J",
+        "artifacts": {
+          "originalClassesSha256": {
+            "a/Rates": "5a6c3023aff8f13ca7030443664351b283589b2231e78fff426e543424ada7c4"
+          },
+          "liftedClassSha256": "6c29168bcf10fa9129117599c41ff866db3e4ca9c5b80e1c5487c1105a2c657d",
+          "pinsVerified": true
+        },
+        "derivedFootprint": {
+          "reads": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J"
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I"
+            }
+          ],
+          "readSiteCount": 3,
+          "directStaticCallees": []
+        },
+        "slotMapping": {
+          "receiverRemovedFromOriginalSlot": 0,
+          "parameters": [
+            {
+              "paramIndex": 0,
+              "descriptor": "I",
+              "originalSlots": [
+                1
+              ],
+              "liftedSlots": [
+                0
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                1,
+                2
+              ]
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                3
+              ]
+            }
+          ],
+          "otherLocalShiftDelta": 2
+        },
+        "instructionInventory": {
+          "originalDecodedInstructions": 25,
+          "originalFusedFieldReadPairs": 3,
+          "logicalStepsChecked": 22,
+          "liftedDecodedInstructions": 22,
+          "unaccountedOriginalInstructions": 0,
+          "unaccountedLiftedInstructions": 0,
+          "reachableSteps": 22,
+          "harmlessEncodingDifferenceCount": 16,
+          "harmlessEncodingDifferencesSample": [
+            {
+              "stepIndex": 1,
+              "originalPc": 4,
+              "liftedPc": 2,
+              "originalEncoding": "lstore_2",
+              "liftedEncoding": "lstore 4"
+            },
+            {
+              "stepIndex": 2,
+              "originalPc": 5,
+              "liftedPc": 4,
+              "originalEncoding": "iconst_0",
+              "liftedEncoding": "iconst_0"
+            },
+            {
+              "stepIndex": 3,
+              "originalPc": 6,
+              "liftedPc": 5,
+              "originalEncoding": "istore 4",
+              "liftedEncoding": "istore 6"
+            },
+            {
+              "stepIndex": 4,
+              "originalPc": 8,
+              "liftedPc": 7,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 6,
+              "originalPc": 14,
+              "liftedPc": 11,
+              "originalEncoding": "arraylength",
+              "liftedEncoding": "arraylength"
+            },
+            {
+              "stepIndex": 8,
+              "originalPc": 18,
+              "liftedPc": 15,
+              "originalEncoding": "iload_1",
+              "liftedEncoding": "iload 0"
+            },
+            {
+              "stepIndex": 9,
+              "originalPc": 19,
+              "liftedPc": 17,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 11,
+              "originalPc": 24,
+              "liftedPc": 22,
+              "originalEncoding": "lload_2",
+              "liftedEncoding": "lload 4"
+            },
+            {
+              "stepIndex": 13,
+              "originalPc": 29,
+              "liftedPc": 26,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 14,
+              "originalPc": 31,
+              "liftedPc": 28,
+              "originalEncoding": "int_aload",
+              "liftedEncoding": "int_aload"
+            },
+            {
+              "stepIndex": 15,
+              "originalPc": 32,
+              "liftedPc": 29,
+              "originalEncoding": "i2l",
+              "liftedEncoding": "i2l"
+            },
+            {
+              "stepIndex": 16,
+              "originalPc": 33,
+              "liftedPc": 30,
+              "originalEncoding": "ladd",
+              "liftedEncoding": "ladd"
+            }
+          ]
+        },
+        "trustedAssumptions": [
+          "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+          "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+          "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+          "Verified, already-initialized classes and interference-free heap during the call",
+          "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+          "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+        ]
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 0,
+        "firstMismatch": "",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967338/RET:4294967338",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967290",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    },
+    {
+      "caseId": "rates-foreach",
+      "validator": {
+        "verdict": "accepted",
+        "exitCode": 0,
+        "requestId": "rates-foreach",
+        "targetMethod": "a/Rates.fee(I)J",
+        "liftedMethod": "a/Rates$Footprint$fee.fee(IJ[I)J",
+        "artifacts": {
+          "originalClassesSha256": {
+            "a/Rates": "6b7282697255fa18f006c362ede06d1c4cde9f94d85f31371c3a8828d2d7f893"
+          },
+          "liftedClassSha256": "9dcdd47736cb273562b32c1bff6d2d059981b6567aba054683e20f1efb944a9a",
+          "pinsVerified": true
+        },
+        "derivedFootprint": {
+          "reads": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J"
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I"
+            }
+          ],
+          "readSiteCount": 2,
+          "directStaticCallees": []
+        },
+        "slotMapping": {
+          "receiverRemovedFromOriginalSlot": 0,
+          "parameters": [
+            {
+              "paramIndex": 0,
+              "descriptor": "I",
+              "originalSlots": [
+                1
+              ],
+              "liftedSlots": [
+                0
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                1,
+                2
+              ]
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                3
+              ]
+            }
+          ],
+          "otherLocalShiftDelta": 2
+        },
+        "instructionInventory": {
+          "originalDecodedInstructions": 33,
+          "originalFusedFieldReadPairs": 2,
+          "logicalStepsChecked": 31,
+          "liftedDecodedInstructions": 31,
+          "unaccountedOriginalInstructions": 0,
+          "unaccountedLiftedInstructions": 0,
+          "reachableSteps": 31,
+          "harmlessEncodingDifferenceCount": 24,
+          "harmlessEncodingDifferencesSample": [
+            {
+              "stepIndex": 1,
+              "originalPc": 4,
+              "liftedPc": 2,
+              "originalEncoding": "lstore_2",
+              "liftedEncoding": "lstore 4"
+            },
+            {
+              "stepIndex": 2,
+              "originalPc": 5,
+              "liftedPc": 4,
+              "originalEncoding": "iconst_0",
+              "liftedEncoding": "iconst_0"
+            },
+            {
+              "stepIndex": 3,
+              "originalPc": 6,
+              "liftedPc": 5,
+              "originalEncoding": "istore 4",
+              "liftedEncoding": "istore 6"
+            },
+            {
+              "stepIndex": 5,
+              "originalPc": 12,
+              "liftedPc": 9,
+              "originalEncoding": "rstore 5",
+              "liftedEncoding": "rstore 7"
+            },
+            {
+              "stepIndex": 6,
+              "originalPc": 14,
+              "liftedPc": 11,
+              "originalEncoding": "rload 5",
+              "liftedEncoding": "rload 7"
+            },
+            {
+              "stepIndex": 7,
+              "originalPc": 16,
+              "liftedPc": 13,
+              "originalEncoding": "arraylength",
+              "liftedEncoding": "arraylength"
+            },
+            {
+              "stepIndex": 8,
+              "originalPc": 17,
+              "liftedPc": 14,
+              "originalEncoding": "istore 6",
+              "liftedEncoding": "istore 8"
+            },
+            {
+              "stepIndex": 9,
+              "originalPc": 19,
+              "liftedPc": 16,
+              "originalEncoding": "iconst_0",
+              "liftedEncoding": "iconst_0"
+            },
+            {
+              "stepIndex": 10,
+              "originalPc": 20,
+              "liftedPc": 17,
+              "originalEncoding": "istore 7",
+              "liftedEncoding": "istore 9"
+            },
+            {
+              "stepIndex": 11,
+              "originalPc": 22,
+              "liftedPc": 19,
+              "originalEncoding": "iload 7",
+              "liftedEncoding": "iload 9"
+            },
+            {
+              "stepIndex": 12,
+              "originalPc": 24,
+              "liftedPc": 21,
+              "originalEncoding": "iload 6",
+              "liftedEncoding": "iload 8"
+            },
+            {
+              "stepIndex": 14,
+              "originalPc": 29,
+              "liftedPc": 26,
+              "originalEncoding": "rload 5",
+              "liftedEncoding": "rload 7"
+            }
+          ]
+        },
+        "trustedAssumptions": [
+          "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+          "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+          "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+          "Verified, already-initialized classes and interference-free heap during the call",
+          "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+          "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+        ]
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 0,
+        "firstMismatch": "",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967338/RET:4294967338",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967290",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    },
+    {
+      "caseId": "rates-capped",
+      "validator": {
+        "verdict": "accepted",
+        "exitCode": 0,
+        "requestId": "rates-capped",
+        "targetMethod": "a/Rates.fee(I)J",
+        "liftedMethod": "a/Rates$Footprint$fee.fee(IJ[I)J",
+        "artifacts": {
+          "originalClassesSha256": {
+            "a/Rates": "9a2a2a4ab77d7cba2473c71414e69f7b4f31d9d7921b0f6a768a0a415fcf4205"
+          },
+          "liftedClassSha256": "e742a7dd2e575c4dca211079e746a9651b013241e3d17bdaa73537947ef04d03",
+          "pinsVerified": true
+        },
+        "derivedFootprint": {
+          "reads": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J"
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I"
+            }
+          ],
+          "readSiteCount": 3,
+          "directStaticCallees": []
+        },
+        "slotMapping": {
+          "receiverRemovedFromOriginalSlot": 0,
+          "parameters": [
+            {
+              "paramIndex": 0,
+              "descriptor": "I",
+              "originalSlots": [
+                1
+              ],
+              "liftedSlots": [
+                0
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                1,
+                2
+              ]
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                3
+              ]
+            }
+          ],
+          "otherLocalShiftDelta": 2
+        },
+        "instructionInventory": {
+          "originalDecodedInstructions": 28,
+          "originalFusedFieldReadPairs": 3,
+          "logicalStepsChecked": 25,
+          "liftedDecodedInstructions": 25,
+          "unaccountedOriginalInstructions": 0,
+          "unaccountedLiftedInstructions": 0,
+          "reachableSteps": 25,
+          "harmlessEncodingDifferenceCount": 18,
+          "harmlessEncodingDifferencesSample": [
+            {
+              "stepIndex": 1,
+              "originalPc": 4,
+              "liftedPc": 2,
+              "originalEncoding": "lstore_2",
+              "liftedEncoding": "lstore 4"
+            },
+            {
+              "stepIndex": 2,
+              "originalPc": 5,
+              "liftedPc": 4,
+              "originalEncoding": "iconst_0",
+              "liftedEncoding": "iconst_0"
+            },
+            {
+              "stepIndex": 3,
+              "originalPc": 6,
+              "liftedPc": 5,
+              "originalEncoding": "istore 4",
+              "liftedEncoding": "istore 6"
+            },
+            {
+              "stepIndex": 4,
+              "originalPc": 8,
+              "liftedPc": 7,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 6,
+              "originalPc": 14,
+              "liftedPc": 11,
+              "originalEncoding": "arraylength",
+              "liftedEncoding": "arraylength"
+            },
+            {
+              "stepIndex": 8,
+              "originalPc": 18,
+              "liftedPc": 15,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 9,
+              "originalPc": 20,
+              "liftedPc": 17,
+              "originalEncoding": "bipush 8",
+              "liftedEncoding": "bipush 8"
+            },
+            {
+              "stepIndex": 11,
+              "originalPc": 25,
+              "liftedPc": 22,
+              "originalEncoding": "iload_1",
+              "liftedEncoding": "iload 0"
+            },
+            {
+              "stepIndex": 12,
+              "originalPc": 26,
+              "liftedPc": 24,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 14,
+              "originalPc": 31,
+              "liftedPc": 29,
+              "originalEncoding": "lload_2",
+              "liftedEncoding": "lload 4"
+            },
+            {
+              "stepIndex": 16,
+              "originalPc": 36,
+              "liftedPc": 33,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 6"
+            },
+            {
+              "stepIndex": 17,
+              "originalPc": 38,
+              "liftedPc": 35,
+              "originalEncoding": "int_aload",
+              "liftedEncoding": "int_aload"
+            }
+          ]
+        },
+        "trustedAssumptions": [
+          "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+          "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+          "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+          "Verified, already-initialized classes and interference-free heap during the call",
+          "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+          "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+        ]
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 0,
+        "firstMismatch": "",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967301/RET:4294967301",
+          "lines9AfterLiveElementWrite": "RET:4294967301/RET:4294967301",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    },
+    {
+      "caseId": "rates-indexed-superset-field",
+      "validator": {
+        "verdict": "accepted",
+        "exitCode": 0,
+        "requestId": "rates-indexed-superset-field",
+        "targetMethod": "a/Rates.fee(I)J",
+        "liftedMethod": "a/Rates$Footprint$fee.fee(IJJ[I)J",
+        "artifacts": {
+          "originalClassesSha256": {
+            "a/Rates": "1589dabac93f2010915f8ff9a552dc0309d8c1b50f9b2b70747be4b28db2abff"
+          },
+          "liftedClassSha256": "971f514224060048f5d6619f1cacd2385b830a0453853984b8753f9114703f4b",
+          "pinsVerified": true
+        },
+        "derivedFootprint": {
+          "reads": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J"
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I"
+            }
+          ],
+          "readSiteCount": 3,
+          "directStaticCallees": []
+        },
+        "slotMapping": {
+          "receiverRemovedFromOriginalSlot": 0,
+          "parameters": [
+            {
+              "paramIndex": 0,
+              "descriptor": "I",
+              "originalSlots": [
+                1
+              ],
+              "liftedSlots": [
+                0
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "declaredBy": "a/Rates",
+              "name": "base",
+              "descriptor": "J",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                1,
+                2
+              ]
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "floor",
+              "descriptor": "J",
+              "unreadExtraField": true,
+              "liftedSlots": [
+                3,
+                4
+              ]
+            },
+            {
+              "declaredBy": "a/Rates",
+              "name": "tiers",
+              "descriptor": "[I",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                5
+              ]
+            }
+          ],
+          "otherLocalShiftDelta": 4
+        },
+        "instructionInventory": {
+          "originalDecodedInstructions": 25,
+          "originalFusedFieldReadPairs": 3,
+          "logicalStepsChecked": 22,
+          "liftedDecodedInstructions": 22,
+          "unaccountedOriginalInstructions": 0,
+          "unaccountedLiftedInstructions": 0,
+          "reachableSteps": 22,
+          "harmlessEncodingDifferenceCount": 16,
+          "harmlessEncodingDifferencesSample": [
+            {
+              "stepIndex": 1,
+              "originalPc": 4,
+              "liftedPc": 2,
+              "originalEncoding": "lstore_2",
+              "liftedEncoding": "lstore 6"
+            },
+            {
+              "stepIndex": 2,
+              "originalPc": 5,
+              "liftedPc": 4,
+              "originalEncoding": "iconst_0",
+              "liftedEncoding": "iconst_0"
+            },
+            {
+              "stepIndex": 3,
+              "originalPc": 6,
+              "liftedPc": 5,
+              "originalEncoding": "istore 4",
+              "liftedEncoding": "istore 8"
+            },
+            {
+              "stepIndex": 4,
+              "originalPc": 8,
+              "liftedPc": 7,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 8"
+            },
+            {
+              "stepIndex": 6,
+              "originalPc": 14,
+              "liftedPc": 11,
+              "originalEncoding": "arraylength",
+              "liftedEncoding": "arraylength"
+            },
+            {
+              "stepIndex": 8,
+              "originalPc": 18,
+              "liftedPc": 15,
+              "originalEncoding": "iload_1",
+              "liftedEncoding": "iload 0"
+            },
+            {
+              "stepIndex": 9,
+              "originalPc": 19,
+              "liftedPc": 17,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 8"
+            },
+            {
+              "stepIndex": 11,
+              "originalPc": 24,
+              "liftedPc": 22,
+              "originalEncoding": "lload_2",
+              "liftedEncoding": "lload 6"
+            },
+            {
+              "stepIndex": 13,
+              "originalPc": 29,
+              "liftedPc": 26,
+              "originalEncoding": "iload 4",
+              "liftedEncoding": "iload 8"
+            },
+            {
+              "stepIndex": 14,
+              "originalPc": 31,
+              "liftedPc": 28,
+              "originalEncoding": "int_aload",
+              "liftedEncoding": "int_aload"
+            },
+            {
+              "stepIndex": 15,
+              "originalPc": 32,
+              "liftedPc": 29,
+              "originalEncoding": "i2l",
+              "liftedEncoding": "i2l"
+            },
+            {
+              "stepIndex": 16,
+              "originalPc": 33,
+              "liftedPc": 30,
+              "originalEncoding": "ladd",
+              "liftedEncoding": "ladd"
+            }
+          ]
+        },
+        "trustedAssumptions": [
+          "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+          "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+          "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+          "Verified, already-initialized classes and interference-free heap during the call",
+          "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+          "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+        ]
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 36,
+        "mismatches": 0,
+        "firstMismatch": ""
+      }
+    },
+    {
+      "caseId": "heldback-window-checksum",
+      "validator": {
+        "verdict": "accepted",
+        "exitCode": 0,
+        "requestId": "heldback-window-checksum",
+        "targetMethod": "b/WindowLedger.checksum(IJ)J",
+        "liftedMethod": "b/WindowLedger$Footprint$checksum.checksum(IJJS[I)J",
+        "artifacts": {
+          "originalClassesSha256": {
+            "b/MathUtil": "2b6c7c94ec03ad5abf33ea365f3bd3fd51e946c26fc128c0ba7f235aa14b847b",
+            "b/WindowLedger": "470b6b6991f6a780608eba403e7cca480035ab53ed4f52a470cb5060ae3539db"
+          },
+          "liftedClassSha256": "a76e6d358d726256a5abc3a740407ec260b4b047e182fe0f6ebe8ca7fa9c6fbe",
+          "pinsVerified": true
+        },
+        "derivedFootprint": {
+          "reads": [
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "bias",
+              "descriptor": "J"
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "scale",
+              "descriptor": "S"
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "weights",
+              "descriptor": "[I"
+            }
+          ],
+          "readSiteCount": 5,
+          "directStaticCallees": [
+            {
+              "owner": "b/MathUtil",
+              "name": "mix",
+              "descriptor": "(JJ)J"
+            },
+            {
+              "owner": "java/lang/Math",
+              "name": "max",
+              "descriptor": "(JJ)J"
+            }
+          ]
+        },
+        "slotMapping": {
+          "receiverRemovedFromOriginalSlot": 0,
+          "parameters": [
+            {
+              "paramIndex": 0,
+              "descriptor": "I",
+              "originalSlots": [
+                1
+              ],
+              "liftedSlots": [
+                0
+              ]
+            },
+            {
+              "paramIndex": 1,
+              "descriptor": "J",
+              "originalSlots": [
+                2,
+                3
+              ],
+              "liftedSlots": [
+                1,
+                2
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "bias",
+              "descriptor": "J",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                3,
+                4
+              ]
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "scale",
+              "descriptor": "S",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                5
+              ]
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "weights",
+              "descriptor": "[I",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                6
+              ]
+            }
+          ],
+          "otherLocalShiftDelta": 3
+        },
+        "instructionInventory": {
+          "originalDecodedInstructions": 45,
+          "originalFusedFieldReadPairs": 5,
+          "logicalStepsChecked": 40,
+          "liftedDecodedInstructions": 40,
+          "unaccountedOriginalInstructions": 0,
+          "unaccountedLiftedInstructions": 0,
+          "reachableSteps": 40,
+          "harmlessEncodingDifferenceCount": 32,
+          "harmlessEncodingDifferencesSample": [
+            {
+              "stepIndex": 1,
+              "originalPc": 4,
+              "liftedPc": 2,
+              "originalEncoding": "lload_2",
+              "liftedEncoding": "lload 1"
+            },
+            {
+              "stepIndex": 2,
+              "originalPc": 5,
+              "liftedPc": 4,
+              "originalEncoding": "lxor",
+              "liftedEncoding": "lxor"
+            },
+            {
+              "stepIndex": 3,
+              "originalPc": 6,
+              "liftedPc": 5,
+              "originalEncoding": "lstore 4",
+              "liftedEncoding": "lstore 7"
+            },
+            {
+              "stepIndex": 4,
+              "originalPc": 8,
+              "liftedPc": 7,
+              "originalEncoding": "iconst_0",
+              "liftedEncoding": "iconst_0"
+            },
+            {
+              "stepIndex": 5,
+              "originalPc": 9,
+              "liftedPc": 8,
+              "originalEncoding": "istore 6",
+              "liftedEncoding": "istore 9"
+            },
+            {
+              "stepIndex": 6,
+              "originalPc": 11,
+              "liftedPc": 10,
+              "originalEncoding": "iload 6",
+              "liftedEncoding": "iload 9"
+            },
+            {
+              "stepIndex": 8,
+              "originalPc": 17,
+              "liftedPc": 14,
+              "originalEncoding": "arraylength",
+              "liftedEncoding": "arraylength"
+            },
+            {
+              "stepIndex": 10,
+              "originalPc": 21,
+              "liftedPc": 18,
+              "originalEncoding": "iload 6",
+              "liftedEncoding": "iload 9"
+            },
+            {
+              "stepIndex": 11,
+              "originalPc": 23,
+              "liftedPc": 20,
+              "originalEncoding": "iload_1",
+              "liftedEncoding": "iload 0"
+            },
+            {
+              "stepIndex": 14,
+              "originalPc": 31,
+              "liftedPc": 27,
+              "originalEncoding": "iload 6",
+              "liftedEncoding": "iload 9"
+            },
+            {
+              "stepIndex": 15,
+              "originalPc": 33,
+              "liftedPc": 29,
+              "originalEncoding": "int_aload",
+              "liftedEncoding": "int_aload"
+            },
+            {
+              "stepIndex": 16,
+              "originalPc": 34,
+              "liftedPc": 30,
+              "originalEncoding": "istore 7",
+              "liftedEncoding": "istore 10"
+            }
+          ]
+        },
+        "trustedAssumptions": [
+          "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+          "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+          "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+          "Verified, already-initialized classes and interference-free heap during the call",
+          "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+          "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+        ]
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 540,
+        "mismatches": 0,
+        "firstMismatch": ""
+      }
+    },
+    {
+      "caseId": "heldback-indexed-element",
+      "validator": {
+        "verdict": "accepted",
+        "exitCode": 0,
+        "requestId": "heldback-indexed-element",
+        "targetMethod": "b/WindowLedger.elementAt(I)J",
+        "liftedMethod": "b/WindowLedger$Footprint$elementAt.elementAt(IJSJ[I)J",
+        "artifacts": {
+          "originalClassesSha256": {
+            "b/MathUtil": "2b6c7c94ec03ad5abf33ea365f3bd3fd51e946c26fc128c0ba7f235aa14b847b",
+            "b/WindowLedger": "470b6b6991f6a780608eba403e7cca480035ab53ed4f52a470cb5060ae3539db"
+          },
+          "liftedClassSha256": "1426979fb35c075c1f2953f9c95aa77649fbc5d1d7a5c97f7865ee05a33c0337",
+          "pinsVerified": true
+        },
+        "derivedFootprint": {
+          "reads": [
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "bias",
+              "descriptor": "J"
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "scale",
+              "descriptor": "S"
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "weights",
+              "descriptor": "[I"
+            }
+          ],
+          "readSiteCount": 3,
+          "directStaticCallees": []
+        },
+        "slotMapping": {
+          "receiverRemovedFromOriginalSlot": 0,
+          "parameters": [
+            {
+              "paramIndex": 0,
+              "descriptor": "I",
+              "originalSlots": [
+                1
+              ],
+              "liftedSlots": [
+                0
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "bias",
+              "descriptor": "J",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                1,
+                2
+              ]
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "scale",
+              "descriptor": "S",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                3
+              ]
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "unusedFloor",
+              "descriptor": "J",
+              "unreadExtraField": true,
+              "liftedSlots": [
+                4,
+                5
+              ]
+            },
+            {
+              "declaredBy": "b/WindowLedger",
+              "name": "weights",
+              "descriptor": "[I",
+              "unreadExtraField": false,
+              "liftedSlots": [
+                6
+              ]
+            }
+          ],
+          "otherLocalShiftDelta": 5
+        },
+        "instructionInventory": {
+          "originalDecodedInstructions": 13,
+          "originalFusedFieldReadPairs": 3,
+          "logicalStepsChecked": 10,
+          "liftedDecodedInstructions": 10,
+          "unaccountedOriginalInstructions": 0,
+          "unaccountedLiftedInstructions": 0,
+          "reachableSteps": 10,
+          "harmlessEncodingDifferenceCount": 7,
+          "harmlessEncodingDifferencesSample": [
+            {
+              "stepIndex": 1,
+              "originalPc": 4,
+              "liftedPc": 2,
+              "originalEncoding": "iload_1",
+              "liftedEncoding": "iload 0"
+            },
+            {
+              "stepIndex": 2,
+              "originalPc": 5,
+              "liftedPc": 4,
+              "originalEncoding": "int_aload",
+              "liftedEncoding": "int_aload"
+            },
+            {
+              "stepIndex": 3,
+              "originalPc": 6,
+              "liftedPc": 5,
+              "originalEncoding": "i2l",
+              "liftedEncoding": "i2l"
+            },
+            {
+              "stepIndex": 5,
+              "originalPc": 11,
+              "liftedPc": 8,
+              "originalEncoding": "i2l",
+              "liftedEncoding": "i2l"
+            },
+            {
+              "stepIndex": 6,
+              "originalPc": 12,
+              "liftedPc": 9,
+              "originalEncoding": "lmul",
+              "liftedEncoding": "lmul"
+            },
+            {
+              "stepIndex": 8,
+              "originalPc": 17,
+              "liftedPc": 12,
+              "originalEncoding": "ladd",
+              "liftedEncoding": "ladd"
+            },
+            {
+              "stepIndex": 9,
+              "originalPc": 18,
+              "liftedPc": 13,
+              "originalEncoding": "lreturn",
+              "liftedEncoding": "lreturn"
+            }
+          ]
+        },
+        "trustedAssumptions": [
+          "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+          "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+          "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+          "Verified, already-initialized classes and interference-free heap during the call",
+          "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+          "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+        ]
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 21,
+        "mismatches": 0,
+        "firstMismatch": "",
+        "aioobeMatches": 11,
+        "npeMatches": 7
+      }
+    }
+  ],
+  "harmlessEncodingControl": {
+    "validator": {
+      "verdict": "accepted",
+      "exitCode": 0,
+      "requestId": "H1-harmless-encoding-rates-indexed",
+      "targetMethod": "a/Rates.fee(I)J",
+      "liftedMethod": "a/Rates$Footprint$fee.fee(IJ[I)J",
+      "artifacts": {
+        "originalClassesSha256": {
+          "a/Rates": "5a6c3023aff8f13ca7030443664351b283589b2231e78fff426e543424ada7c4"
+        },
+        "liftedClassSha256": "339ffbe12997a63f3c0e908fcf0c912d5c339df941cb55d8241313f2fd795fa7",
+        "pinsVerified": true
+      },
+      "derivedFootprint": {
+        "reads": [
+          {
+            "declaredBy": "a/Rates",
+            "name": "base",
+            "descriptor": "J"
+          },
+          {
+            "declaredBy": "a/Rates",
+            "name": "tiers",
+            "descriptor": "[I"
+          }
+        ],
+        "readSiteCount": 3,
+        "directStaticCallees": []
+      },
+      "slotMapping": {
+        "receiverRemovedFromOriginalSlot": 0,
+        "parameters": [
+          {
+            "paramIndex": 0,
+            "descriptor": "I",
+            "originalSlots": [
+              1
+            ],
+            "liftedSlots": [
+              0
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "declaredBy": "a/Rates",
+            "name": "base",
+            "descriptor": "J",
+            "unreadExtraField": false,
+            "liftedSlots": [
+              1,
+              2
+            ]
+          },
+          {
+            "declaredBy": "a/Rates",
+            "name": "tiers",
+            "descriptor": "[I",
+            "unreadExtraField": false,
+            "liftedSlots": [
+              3
+            ]
+          }
+        ],
+        "otherLocalShiftDelta": 2
+      },
+      "instructionInventory": {
+        "originalDecodedInstructions": 25,
+        "originalFusedFieldReadPairs": 3,
+        "logicalStepsChecked": 22,
+        "liftedDecodedInstructions": 22,
+        "unaccountedOriginalInstructions": 0,
+        "unaccountedLiftedInstructions": 0,
+        "reachableSteps": 22,
+        "harmlessEncodingDifferenceCount": 16,
+        "harmlessEncodingDifferencesSample": [
+          {
+            "stepIndex": 1,
+            "originalPc": 4,
+            "liftedPc": 1,
+            "originalEncoding": "lstore_2",
+            "liftedEncoding": "lstore 4"
+          },
+          {
+            "stepIndex": 2,
+            "originalPc": 5,
+            "liftedPc": 3,
+            "originalEncoding": "iconst_0",
+            "liftedEncoding": "ldc #3"
+          },
+          {
+            "stepIndex": 3,
+            "originalPc": 6,
+            "liftedPc": 5,
+            "originalEncoding": "istore 4",
+            "liftedEncoding": "istore 6"
+          },
+          {
+            "stepIndex": 4,
+            "originalPc": 8,
+            "liftedPc": 7,
+            "originalEncoding": "iload 4",
+            "liftedEncoding": "iload 6"
+          },
+          {
+            "stepIndex": 6,
+            "originalPc": 14,
+            "liftedPc": 10,
+            "originalEncoding": "arraylength",
+            "liftedEncoding": "arraylength"
+          },
+          {
+            "stepIndex": 8,
+            "originalPc": 18,
+            "liftedPc": 14,
+            "originalEncoding": "iload_1",
+            "liftedEncoding": "wide iload 0"
+          },
+          {
+            "stepIndex": 9,
+            "originalPc": 19,
+            "liftedPc": 18,
+            "originalEncoding": "iload 4",
+            "liftedEncoding": "iload 6"
+          },
+          {
+            "stepIndex": 11,
+            "originalPc": 24,
+            "liftedPc": 23,
+            "originalEncoding": "lload_2",
+            "liftedEncoding": "lload 4"
+          },
+          {
+            "stepIndex": 13,
+            "originalPc": 29,
+            "liftedPc": 26,
+            "originalEncoding": "iload 4",
+            "liftedEncoding": "iload 6"
+          },
+          {
+            "stepIndex": 14,
+            "originalPc": 31,
+            "liftedPc": 28,
+            "originalEncoding": "int_aload",
+            "liftedEncoding": "int_aload"
+          },
+          {
+            "stepIndex": 15,
+            "originalPc": 32,
+            "liftedPc": 29,
+            "originalEncoding": "i2l",
+            "liftedEncoding": "i2l"
+          },
+          {
+            "stepIndex": 16,
+            "originalPc": 33,
+            "liftedPc": 30,
+            "originalEncoding": "ladd",
+            "liftedEncoding": "ladd"
+          }
+        ]
+      },
+      "trustedAssumptions": [
+        "Independent Python JVMS Ch. 4/6 decoder in validate_lift.py",
+        "Non-null receiver at original call site (null receiver handled by caller/adapter)",
+        "Fixed classpath resolution with no dynamically loaded overriding subclasses",
+        "Verified, already-initialized classes and interference-free heap during the call",
+        "Sufficient JVM stack and heap resources (no VirtualMachineError)",
+        "Unmechanized bisimulation proof linking step-by-step slot/CFG bijection to JVM frame execution"
+      ]
+    },
+    "jvmCorroboration": {
+      "jvmVerifyPassed": true,
+      "totalCases": 812,
+      "mismatches": 0,
+      "firstMismatch": "",
+      "reviewerPredictionProbes": {
+        "lines8": "RET:4294967301/RET:4294967301",
+        "lines9": "RET:4294967338/RET:4294967338",
+        "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967290",
+        "indexedLines1": "RET:4294967342/RET:4294967342"
+      }
+    }
+  },
+  "semanticMismatchControls": [
+    {
+      "controlId": "M1-wrong-field-slot-base-to-floor",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M1-wrong-field-slot-base-to-floor",
+        "category": "wrong_field_slot_mapping",
+        "firstOffendingInstruction": {
+          "stepIndex": 0,
+          "originalPc": 0,
+          "originalInsn": "Load ('Ref', 0) (rload_0); GetField MemberSym(owner='a/Rates', name='base', descriptor='J', interface=False) (getfield #7)",
+          "liftedPc": 0,
+          "liftedInsn": "Load ('Long', 3) (lload 3)"
+        },
+        "reason": "receiver field read a/Rates.base:J must map to Load(Long, slot=1), got Load ('Long', 3) (lload 3)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 36,
+        "mismatches": 24,
+        "firstMismatch": "base=21474836480 floor=7 lines=-1 orig=RET:21474836480 lift=RET:7"
+      }
+    },
+    {
+      "controlId": "M2-wrong-local-slot-lines-to-i-reviewer-prediction",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M2-wrong-local-slot-lines-to-i-reviewer-prediction",
+        "category": "wrong_local_slot_mapping",
+        "firstOffendingInstruction": {
+          "stepIndex": 8,
+          "originalPc": 18,
+          "originalInsn": "Load ('Int', 1) (iload_1)",
+          "liftedPc": 15,
+          "liftedInsn": "Load ('Int', 6) (iload 6)"
+        },
+        "reason": "original Load(Int, slot=1) must map to Load(Int, slot=0), got Load ('Int', 6) (iload 6)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 406,
+        "firstMismatch": "base=0 lines=1 len=1 orig=RET:41 lift=RET:0",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967338/RET:4294967301",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967301",
+          "indexedLines1": "RET:4294967342/RET:4294967301"
+        }
+      }
+    },
+    {
+      "controlId": "M3-wrong-loop-bound-capped-8-to-9-reviewer-prediction",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M3-wrong-loop-bound-capped-8-to-9-reviewer-prediction",
+        "category": "operation_mismatch",
+        "firstOffendingInstruction": {
+          "stepIndex": 9,
+          "originalPc": 20,
+          "originalInsn": "PushInt 8 (bipush 8)",
+          "liftedPc": 17,
+          "liftedInsn": "PushInt 9 (bipush 9)"
+        },
+        "reason": "expected resolved operation PushInt(8), got PushInt 9 (bipush 9)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 55,
+        "firstMismatch": "base=0 lines=9 len=9 orig=RET:0 lift=RET:37",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967301/RET:4294967338",
+          "lines9AfterLiveElementWrite": "RET:4294967301/RET:4294967290",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    },
+    {
+      "controlId": "M4-wrong-branch-condition-le-to-lt",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M4-wrong-branch-condition-le-to-lt",
+        "category": "wrong_branch_condition",
+        "firstOffendingInstruction": {
+          "stepIndex": 10,
+          "originalPc": 21,
+          "originalInsn": "IfICmp ('Le', 35) (if_icmple 35)",
+          "liftedPc": 19,
+          "liftedInsn": "IfICmp ('Lt', 33) (if_icmplt 33)"
+        },
+        "reason": "expected IfICmp(Le, target_step=18), got IfICmp ('Lt', 33) (if_icmplt 33)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 162,
+        "firstMismatch": "base=0 lines=0 len=1 orig=RET:0 lift=RET:41",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967338",
+          "lines9": "RET:4294967338/RET:4294967338",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967290",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    },
+    {
+      "controlId": "M5-wrong-branch-destination-single-iteration",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M5-wrong-branch-destination-single-iteration",
+        "category": "wrong_branch_destination",
+        "firstOffendingInstruction": {
+          "stepIndex": 19,
+          "originalPc": 38,
+          "originalInsn": "Goto 8 (goto 8)",
+          "liftedPc": 36,
+          "liftedInsn": "Goto 39 (goto 39)"
+        },
+        "reason": "goto target step mismatch: original targets step 4 (pc 8), lifted targets step 20 (pc 39)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 244,
+        "firstMismatch": "base=0 lines=2 len=2 orig=RET:300 lift=RET:100",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967338/RET:4294967301",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967301",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    },
+    {
+      "controlId": "M6-field-parameter-slot-mutated",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M6-field-parameter-slot-mutated",
+        "category": "field_parameter_mutated",
+        "firstOffendingInstruction": {
+          "stepIndex": 17,
+          "originalPc": 34,
+          "originalInsn": "Store ('Long', 2) (lstore_2)",
+          "liftedPc": 31,
+          "liftedInsn": "Store ('Long', 1) (lstore 1)"
+        },
+        "reason": "lifted instruction Store ('Long', 1) (lstore 1) mutates field-parameter slot 1 (a/Rates.base:J)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 406,
+        "firstMismatch": "base=0 lines=1 len=1 orig=RET:41 lift=RET:0",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967338/RET:4294967301",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967301",
+          "indexedLines1": "RET:4294967342/RET:4294967301"
+        }
+      }
+    },
+    {
+      "controlId": "M7-cross-version-indexed-orig-vs-capped-lift",
+      "validator": {
+        "verdict": "mismatch",
+        "exitCode": 1,
+        "requestId": "M7-cross-version-indexed-orig-vs-capped-lift",
+        "category": "wrong_branch_destination",
+        "firstOffendingInstruction": {
+          "stepIndex": 7,
+          "originalPc": 15,
+          "originalInsn": "IfICmp ('Ge', 41) (if_icmpge 41)",
+          "liftedPc": 12,
+          "liftedInsn": "IfICmp ('Ge', 46) (if_icmpge 46)"
+        },
+        "reason": "branch target step mismatch at IfICmp(Ge): original targets step 20 (pc 41), lifted targets step 23 (pc 46)"
+      },
+      "jvmCorroboration": {
+        "jvmVerifyPassed": true,
+        "totalCases": 812,
+        "mismatches": 55,
+        "firstMismatch": "base=0 lines=9 len=9 orig=RET:37 lift=RET:0",
+        "reviewerPredictionProbes": {
+          "lines8": "RET:4294967301/RET:4294967301",
+          "lines9": "RET:4294967338/RET:4294967301",
+          "lines9AfterLiveElementWrite": "RET:4294967290/RET:4294967301",
+          "indexedLines1": "RET:4294967342/RET:4294967342"
+        }
+      }
+    }
+  ],
+  "invalidClassfileControls": [
+    {
+      "verdict": "invalid_classfile",
+      "exitCode": 2,
+      "requestId": "I1-bad-magic",
+      "reason": "bad classfile magic 0xcafebabf in liftedClass",
+      "where": null
+    },
+    {
+      "verdict": "invalid_classfile",
+      "exitCode": 2,
+      "requestId": "I2-mid-instruction-branch-target",
+      "reason": "branch target 1 from pc 3 lands mid-instruction in a/Rates$Footprint$fee.fee",
+      "where": null
+    },
+    {
+      "verdict": "invalid_classfile",
+      "exitCode": 2,
+      "requestId": "I3-truncated-classfile",
+      "reason": "unexpected EOF in liftedClass at byte 108 (wanted 54, remaining 51)",
+      "where": null
+    },
+    {
+      "verdict": "invalid_classfile",
+      "exitCode": 2,
+      "requestId": "I4-trailing-bytes",
+      "reason": "2 trailing bytes after class attributes in liftedClass",
+      "where": null
+    }
+  ],
+  "unsupportedFragmentControls": [
+    {
+      "verdict": "unsupported_fragment",
+      "exitCode": 3,
+      "requestId": "U1-exception-handler",
+      "firstOffendingInstruction": null,
+      "reason": "u/Bad.fee has an exception handler"
+    },
+    {
+      "verdict": "unsupported_fragment",
+      "exitCode": 3,
+      "requestId": "U2-field-mutation",
+      "firstOffendingInstruction": {
+        "originalPc": 0,
+        "originalInsn": "Load ('Ref', 0) (rload_0)"
+      },
+      "reason": "receiver local 0 loaded without an immediately consuming getfield"
+    },
+    {
+      "verdict": "unsupported_fragment",
+      "exitCode": 3,
+      "requestId": "U3-external-or-virtual-call",
+      "firstOffendingInstruction": null,
+      "reason": "calls java/lang/System.nanoTime()J, which is outside application classes and approved JDK arithmetic"
+    },
+    {
+      "verdict": "unsupported_fragment",
+      "exitCode": 3,
+      "requestId": "U4-variable-division-may-throw",
+      "firstOffendingInstruction": {
+        "originalPc": 6,
+        "originalInsn": "Arith ('Div', 'Long') (ldiv)"
+      },
+      "reason": "long div divisor is not an unbranched non-zero constant (may throw ArithmeticException)"
+    },
+    {
+      "verdict": "unsupported_fragment",
+      "exitCode": 3,
+      "requestId": "U5-ambiguous-array-reference-join",
+      "firstOffendingInstruction": {
+        "originalPc": 15,
+        "originalInsn": "Store ('Ref', 2) (rstore_2)"
+      },
+      "reason": "incompatible stack values ('Array', QualifiedField(declared_by='u/Bad', name='a', descriptor='[I')) vs ('Array', QualifiedField(declared_by='u/Bad', name='b', descriptor='[I')) at control-flow join"
+    },
+    {
+      "verdict": "unsupported_fragment",
+      "exitCode": 3,
+      "requestId": "U6-overridden-package-visible-helper",
+      "firstOffendingInstruction": null,
+      "reason": "subclass u/Sub overrides u/Bad.fee(I)J"
+    }
+  ],
+  "reopeningTriggers": [
+    "Any byte change to lib/src/reuse/footprint.rs, lib/src/reuse.rs, or lib/src/classfile/{mod,bytecode,writer}.rs",
+    "Any change to the compiled .class bytes or Java sources of the target helper or reachable static callees",
+    "Any change to caller-requested fieldOrder or JDK / javac / rustc major bytecode emission behavior"
+  ]
+}
