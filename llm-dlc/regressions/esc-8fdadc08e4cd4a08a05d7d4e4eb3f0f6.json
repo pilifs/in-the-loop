@@ -10,12 +10,12 @@
   "originalRun": "sha-q99",
   "detectingRun": "sha-q99 first review",
   "landedAtDetection": "no",
-  "landingEvidence": "factory/session-parity.md",
+  "landingEvidence": "factory/session-parity.md#review-controls",
   "paths": [
     "factory/landing/session_inventory.py"
   ],
   "symptom": "An earlier public fact and its subsequent withdrawal produced a conflict even when all current decisions agreed.",
-  "evidence": "factory/test_session_parity.py",
+  "evidence": "factory/session-parity.md#review-controls",
   "next": "Distinguish an ordinary take-down from a publication after withdrawal.",
   "strategy": "session-parity",
   "invariant": "A withdrawal supersedes an earlier public fact without authorizing a later put.",
@@ -33,7 +33,7 @@
       "reason": "Only concurrent observations from different sources were exercised.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/test_session_parity.py"
+        "evidence": "factory/session-parity.md#review-controls"
       }
     }
   ],
@@ -41,6 +41,7 @@
     "kind": "historical",
     "failure": "The public then withdrawn control returned differs.",
     "fixed": "It agrees. The later public fact in the reverse order still conflicts.",
-    "evidence": "factory/test_session_parity.py"
-  }
+    "evidence": "factory/session-parity.md#review-controls"
+  },
+  "fix": "833611e98487ef353fb7106ed73edd3f812a32a9"
 }

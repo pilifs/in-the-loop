@@ -124,3 +124,13 @@ Supply observed counters as integers from 0 through 2⁵³−1. Use `{"modelled"
 For `files`, supply at most 100,000 entries per side. Use unsigned 64-bit device and inode numbers for one filesystem inventory and allocated 512-byte blocks. Hard links count once per client and once across the whole side. Only `physicalBlocks` leaves the comparison. An empty list establishes zero. A modelled block total can replace the list for a client. With multiple clients, missing or modelled lists leave the combined total unknown.
 
 `comparison` is `comparable` for matching pins with readings for every expected client on both sides. Different known pins always give `incomparable`, including store-only readings. Different client coverage on two populated, pinned sides also gives `incomparable`. Missing evidence otherwise gives `unknown`. Compare only fields with values on both sides. An invalid counter, unexpected field or client, or conflicting size for one file identity raises the `invalid-work` issue and suppresses the readings.
+
+## Review controls
+
+The same three [fixture tests](test_session_parity.py) failed on the submitted implementation `f1b4e4e9e6d7` before landing and passed on `833611e98487`. The inputs were invented. These controls exercise the comparison rules independently of any extraction or transfer.
+
+| Input | First observation | Corrected result |
+|---|---|---|
+| A public fact followed by a withdrawal in the next batch | Reported a conflict | Agrees with the withdrawal. Reversing the order still reports a conflict. |
+| A withdrawn or withheld name with two proposed successors | Counted six ordinary captures | Counts five. The denial holds and the unresolved mapping stays visible. |
+| Two store-only readings with different input pins | Reported unknown | Reports incomparable. Removing a pin leaves the comparison unknown. |

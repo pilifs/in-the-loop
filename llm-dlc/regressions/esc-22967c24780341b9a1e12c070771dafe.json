@@ -10,12 +10,12 @@
   "originalRun": "sha-q99",
   "detectingRun": "sha-q99 first review",
   "landedAtDetection": "no",
-  "landingEvidence": "factory/session-parity.md",
+  "landingEvidence": "factory/session-parity.md#review-controls",
   "paths": [
     "factory/landing/session_inventory.py"
   ],
   "symptom": "Two different successors erased a withdrawal or hold and the ordinary archive expected a denied occurrence.",
-  "evidence": "factory/test_session_parity.py",
+  "evidence": "factory/session-parity.md#review-controls",
   "next": "Keep the denial when successor evidence conflicts and leave the mapping unresolved.",
   "strategy": "session-parity",
   "invariant": "A denial still holds when the mapping to a successor is unresolved.",
@@ -33,7 +33,7 @@
       "reason": "The original controls tested conflicting decisions without conflicting successor names.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/test_session_parity.py"
+        "evidence": "factory/session-parity.md#review-controls"
       }
     }
   ],
@@ -41,6 +41,7 @@
     "kind": "historical",
     "failure": "Six ordinary occurrences were expected, including the denied one.",
     "fixed": "Five remain. The unresolved mapping and conflict are both reported.",
-    "evidence": "factory/test_session_parity.py"
-  }
+    "evidence": "factory/session-parity.md#review-controls"
+  },
+  "fix": "833611e98487ef353fb7106ed73edd3f812a32a9"
 }

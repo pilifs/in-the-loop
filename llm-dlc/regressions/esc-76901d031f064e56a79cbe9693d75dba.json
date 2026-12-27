@@ -10,12 +10,12 @@
   "originalRun": "sha-q99",
   "detectingRun": "sha-q99 first review",
   "landedAtDetection": "no",
-  "landingEvidence": "factory/session-parity.md",
+  "landingEvidence": "factory/session-parity.md#review-controls",
   "paths": [
     "factory/landing/session_work.py"
   ],
   "symptom": "Two store-only cost reports with different workload pins were described as unknown.",
-  "evidence": "factory/test_session_parity.py",
+  "evidence": "factory/session-parity.md#review-controls",
   "next": "Reject direct comparison when known workload identities differ, even without client timings.",
   "strategy": "session-parity",
   "invariant": "Unequal workload pins prohibit direct cost comparison regardless of client coverage.",
@@ -33,7 +33,7 @@
       "reason": "The cost fixture changed the workload alongside populated client metrics.",
       "demonstration": {
         "kind": "historical",
-        "evidence": "factory/test_session_parity.py"
+        "evidence": "factory/session-parity.md#review-controls"
       }
     }
   ],
@@ -41,6 +41,7 @@
     "kind": "historical",
     "failure": "The store-only comparison reported unknown for different pins.",
     "fixed": "It reports incomparable when both distinct pins are present.",
-    "evidence": "factory/test_session_parity.py"
-  }
+    "evidence": "factory/session-parity.md#review-controls"
+  },
+  "fix": "833611e98487ef353fb7106ed73edd3f812a32a9"
 }
