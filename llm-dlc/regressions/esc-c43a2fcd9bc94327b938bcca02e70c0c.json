@@ -1,0 +1,39 @@
+{
+  "id": "esc-c43a2fcd9bc94327b938bcca02e70c0c",
+  "paths": [
+    "factory/rules/campaign_queue.py"
+  ],
+  "stage": "review",
+  "symptom": "An uncertain correction assignment could not be reconciled after confirmed withdrawal.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#unreceived-correction",
+  "next": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+  "head": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "submitted": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "firstFailure": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+  "invariant": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+  "cause": "The correction operation list excluded withdrawal and settlement.",
+  "miss": "missing case",
+  "whyMissed": "The assigned pair always received the first correction.",
+  "lesson": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Decisions.test_withdrawn_correction_can_be_reassigned_once",
+      "strategy": "unit",
+      "claim": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+      "control": "Before verified withdrawal refuse any replacement. After reconciliation require a fresh round for the original team and phase.",
+      "reason": "The assigned pair always received the first correction.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#unreceived-correction"
+      }
+    }
+  ]
+}

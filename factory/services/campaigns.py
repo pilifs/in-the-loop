@@ -184,6 +184,9 @@ class Campaigns:
     def change(self, actor, campaign, previous, generation, action, evidence, **fields):
         require(action != "reopen", "reopen through the failed private trial")
         data = dict(campaign=campaign, previous=previous, generation=generation, action=action, evidence=evidence, **fields)
+        if self.work.real and action in ("pause", "hold", "abandon", "replace", "resume", "clear", "close"):
+            with pairing.lock(pairing.common_dir(self.work.root), "campaign-state-" + campaign):
+                return self._write(actor, "CampaignDecision", data)
         return self._write(actor, "CampaignDecision", data)
 
     def _write(self, actor, kind, data):

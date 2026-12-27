@@ -77,11 +77,71 @@
       "claim": "An untested, paused, unreviewed or stale combination cannot be a current return even when the line moves just before the freeze.",
       "tests": [
         "factory/test_campaign_integration.py::Workshop.test_line_moves_before_freeze_and_a_passing_trial_needs_independent_review",
-        "factory/test_campaign_integration.py::Workshop.test_pause_and_an_unavailable_child_check_never_change_the_private_head"
+        "factory/test_campaign_integration.py::Workshop.test_pause_and_an_unavailable_child_check_never_change_the_private_head",
+        "factory/test_campaign_integration.py::Workshop.test_record_evidence_during_pause_without_authorizing_work"
       ],
       "reason": "Only the private branch, live journal changes inside the fixture and the actual Git line distinguish stale review from a successful trial.",
       "alternative": "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
       "shrink": "Use one pair for one accepted edit and one change on the disposable default workspace."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Check current authorization before every pending move and recheck the exact input after resume.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_pin_waits_for_authorized_resume"
+      ],
+      "reason": "Reconciliation checked the actor and ref position alone. The lost reply case retried immediately without a pause.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Interrupt the move. Both callers and an advance retry must leave the old ref in place. Resume once and recover the one recorded receipt."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_progress_does_not_revoke_an_accepted_contribution"
+      ],
+      "reason": "The latest status of any kind was treated as a replacement handoff. Every previously accepted pair closed directly after review.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "A routine update must preserve the receipt. A different revision must invalidate the return."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Test the same correction against a newer descendant and bind fresh approval to it.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_same_correction_on_a_newer_descendant"
+      ],
+      "reason": "The first incoming line was compared for exact equality on every later trial. Only one line change occurred in the first rehearsal.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Require the new exact tip in the trial and reject stale approval, an unrelated line or a changed manager."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.",
+      "tests": [
+        "factory/test_campaign_integration.py::Decisions.test_withdrawn_correction_can_be_reassigned_once"
+      ],
+      "reason": "The correction operation list excluded withdrawal and settlement. The assigned pair always received the first correction.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_line_failure_reopens_once_for_the_original_pair_then_freezes_again"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_interrupted_automatic_merge_keeps_manual_edits"
+      ],
+      "reason": "The workspace inspection rejected even the automatic merge the manager was resuming. The recovery trial interrupted the ref update but never interrupted merge preparation.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Retry an untouched automatic merge and refuse an otherwise identical merge with unrecorded edits."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_throwing_check_cannot_dirty_the_manager_workspace"
+      ],
+      "reason": "The runner shared the integration folder and handled only some exceptions. All checks returned explicit outcomes and left no files.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Write scratch output before raising an exception. Verify a recorded unavailable answer and an untouched original folder."
     }
   ]
 }

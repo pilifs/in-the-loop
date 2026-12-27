@@ -410,6 +410,8 @@ def _assign(q, view, fields, reason):
     t["held"] = dict(work=work, version=t["version"], content=t["content"], reason=reason,
                      prerequisites=_prerequisites(q["tasks"], t), line=q["line"] if t["canonical"] else None,
                      status="assigned", expected=None, witnessed=None)
+    if view.get("correction"):
+        t["held"]["line"] = view["correction"]["mainline"]
     t["attempts"].append(t["held"])
     return dict(action="open", team=work["team"], item=work["item"])
 
@@ -490,7 +492,9 @@ def fold(q, view, action, reason, fields):
         return q, dict(action=action, item=marker, **{k: v for k, v in fields.items() if k != "tip"})
     require(not q["finished"] and view["eligible"], "campaign inactive or queue finished")
     if repair := view.get("correction"):
-        require(action in ("assign", "delivery", "activity", "review", "correction", "branch", "accept", "finish")
+        require(repair["generation"] == view["generation"], "correction authority changed")
+        require(action in ("assign", "delivery", "activity", "review", "correction", "branch", "accept",
+                           "withdrawn", "reconcile", "finish")
                 and fields.get("task", repair["task"]) == repair["task"], "only the named correction may proceed")
     if action == "restore":
         require(_marker_missing(q, view), "queue reservation is intact")
@@ -590,6 +594,8 @@ def fold(q, view, action, reason, fields):
                     t["accepted"] = key(a["expected"])
                 else:
                     require(a["status"] == "withdrawn", "reconcile delivery and work first")
+                    if view.get("correction"):
+                        q["repairAssigned"] = False
                 a["status"] = "retired" if action == "reconcile" else "on-branch"
                 a["outcome"] = reason
                 t["held"] = None

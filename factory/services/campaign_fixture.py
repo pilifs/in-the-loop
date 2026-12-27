@@ -77,6 +77,10 @@ class Journal(pairing.ReservationJournal):
         root.mkdir()
         self.real = workspaces
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
+                   XDG_CACHE_HOME=str(top / "cache"), XDG_DATA_HOME=str(top / "data"), XDG_CONFIG_HOME=str(top / "config"),
+                   ITL_ORIGINALS_HOME=str(top / "archive"), ITL_ORIGINALS_CACHE=str(top / "list-cache"),
+                   ITL_ORIGINALS_STORE=f"dir:{top / 'store'}", ITL_TRANSFERS_HOME=str(top / "transfers"),
+                   LLM_TRACES_CDN=f"dir:{top / 'cdn'}", ITL_ORIGINALS_UPLOAD="manual",
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
 
         def run(args, text, directory, timeout):

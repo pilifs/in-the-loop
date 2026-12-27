@@ -45,17 +45,42 @@ class Integration:
         require(self.work.value(self.pointer) == (last, len(rows)), "integration history changed")
         return rows
 
-    def _read(self, actor=None, *, active=False):
+    def _read(self, actor=None, *, active=False, evidence=False):
         view = self.branch.inspect(self.name)
         require(view["branch"]["pinned"], "reconcile the last branch decision first")
-        require(view["protected"] and not view["holds"] and (view["eligible"] or
-                not active and view["state"] == "consolidating"), "campaign inactive or held")
+        phase = view["previousState"] if evidence and view["state"] == "paused" else view["state"]
+        require(view["protected"] and not view["holds"] and (phase == "active" or
+                not active and phase == "consolidating"), "campaign inactive or held")
         if actor is not None:
             require(owner(actor) == view["manager"], "only the current manager integrates")
         history = self.history()
         require(history and history[0]["action"] == "start", "integration is not commissioned")
         self.branch._place(view["branch"])
         return view, history
+
+    def _pending(self, view, decision, before):
+        """Revalidate a recorded transaction before a delayed pin. Do not make a second decision."""
+        history = self.history()
+        accepted = _last(history, "advance")
+        require(accepted and accepted["before"] == before and accepted["after"] == decision["head"]
+                and decision["evidence"] == key(accepted["accepted"]) and accepted["actor"] == decision["actor"]
+                and accepted["members"] == view["members"], "pending acceptance changed")
+        trial = _last(history, "trial", id=accepted["trial"])
+        require(trial and trial["result"] == "passed" and trial["checks"] == accepted["checks"]
+                and trial["candidate"] == decision["head"], "missing tested inputs")
+        # A pause or hold may have intervened between the journal and Git.
+        # Recheck the exact recorded result instead of retrying the merge.
+        boundary = next(i for i, row in enumerate(view["history"]) if row["id"] == decision["membership"])
+        if (view["control"] != accepted["control"] or any(e["action"] in ("pause", "hold")
+                for e in view["history"][boundary+1:])):
+            members = dict(trial["members"])
+            if local := accepted["local"]:
+                members[local["task"]] = local
+            self._validate_members(history, members)
+            place = self.branch._place(self.branch._fold(self.name)[0])
+            names = {key(["check", n]) for n in trial["checks"]["named"]}
+            require(trials.checks(self.work, place, decision["head"], names) == trial["checks"],
+                    "pending move needs the same passing checks")
 
     def _record(self, view, history, actor, action, doc, *, changes=(), accept=None):
         doc = dict(doc, control=view["control"])
@@ -117,7 +142,7 @@ class Integration:
 
     def review(self, actor, item, revision, positive):
         """A reviewed status alone has no positive meaning. Bind the explicit answer to BOTH latest reports."""
-        view, history = self._read(active=True)
+        view, history = self._read(active=True, evidence=True)
         task, report = self._task(view, item)
         require(owner(actor) == report["reports"]["reviewer"]["owner"] and type(positive) is bool
                 and full_sha(revision) == report["revision"], "wrong reviewer, contribution or verdict")
@@ -138,10 +163,12 @@ class Integration:
             require(review and review["positive"] and review["revision"] == local["revision"]
                     and review == _last(history, "review", item=review["item"]), "superseded child verdict")
             for report in review["reports"].values():
-                latest = next((r["event"] for r in self.work.events(kind="PairHandoff", member=report["member"],
-                               newest=True) if r["event"]["data"]["state"] != "closed"), None)
-                require(latest and latest["id"] == report["report"]
-                        and pairs.Notes(pairing.common_dir(self.work.root)).read(latest["data"], "report"),
+                final = [r["event"] for r in self.work.events(kind="PairHandoff", member=report["member"],
+                         newest=True) if r["event"]["data"]["state"] == report["state"]]
+                original = next((e for e in final if e["id"] == report["report"]), None)
+                require(original and all(final[0]["data"].get(k) == report[k] for k in ("revision", "base", "phase"))
+                        and owner(final[0]["actor"]) == report["owner"]
+                        and pairs.Notes(pairing.common_dir(self.work.root)).read(original["data"], "report"),
                         "child report changed or unavailable")
 
     def _members(self, history, q):
@@ -195,8 +222,14 @@ class Integration:
             require(not self.branch._in(source, head), "contribution already on the branch")
             op = "repair" if view.get("correction") else "child"
             if op == "repair":
-                require(line == view["correction"]["mainline"] and work["base"] == head,
+                require(self.branch._in(view["correction"]["mainline"], line) and work["base"] == head
+                        and view["correction"]["generation"] == view["generation"],
                         "changed repair inputs")
+            else:
+                shared = pair_moves.jj(self.work.root, "log", "-r", f"heads(::{source} & ::{line})",
+                                       "--no-graph", "-T", "commit_id")
+                require(shared and self.branch._in(shared, b["mainline"]),
+                        "a contribution cannot incorporate a newer line")
         else:
             require(not view.get("correction") and self.branch._in(b["mainline"], line)
                     and line != b["mainline"], "need a newer mainline")
@@ -225,10 +258,11 @@ class Integration:
 
     def verdict(self, actor, subject, positive):
         """Independent review of one tested mainline merge or one frozen return."""
-        view, history = self._read()
+        view, history = self._read(evidence=True)
         rules.reviewer(view, history[0]["reviewer"], actor)
         entry = next((e for e in history if e["id"] == subject), None)
-        require(type(positive) is bool and entry and entry["membership"] == view["head"]
+        membership = view["history"][-1]["previous"] if view["state"] == "paused" else view["head"]
+        require(type(positive) is bool and entry and entry["membership"] == membership
                 and entry["control"] == view["control"] and entry.get("operation") != "child"
                 and entry["branch"] == view["branch"]["decision"] and entry["action"] in ("trial", "freeze")
                 and entry.get("checks", {}).get("result") == "passed", "need exact tested inputs")
@@ -330,9 +364,10 @@ class Integration:
     def writer(self, actor, frozen, result, evidence):
         """A synthetic canonical disposition only. This records no landing."""
         require(actor == WRITER, "need an independent writer observation")
-        view, history = self._read()
+        view, history = self._read(evidence=True)
         latest = _last(history, "freeze")
-        require(latest and latest["id"] == frozen and view["state"] == "consolidating", "different return")
+        phase = view["previousState"] if view["state"] == "paused" else view["state"]
+        require(latest and latest["id"] == frozen and phase == "consolidating", "different return")
         old = _last(history, "writer", subject=frozen)
         if old and old["result"] == result and old["evidence"] == evidence:
             return old["id"]

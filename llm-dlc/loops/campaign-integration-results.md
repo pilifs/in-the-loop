@@ -75,3 +75,40 @@ and a moved line before the first freeze. The [saved case](../../replays/campaig
 shows the dispatcher decision with and without an established refusal.
 The [rehearsal](../../factory/campaign_rehearsal/README.md) still needs the
 real adapters and CAM-06 exclusion before it can demonstrate the workflow.
+
+## Findings after handoff
+
+The independent reviewer observed these six failures at
+`10bb87009f29d5ac0a137947d4946af13dc28083` in the disposable workshop.
+All six new guards failed on those rules in `413caf49b3f348d3a5e01da5eb4c49f3`.
+All six passed on the repaired rules in `08a0909185ec4b39b2b0b5b48c6d36d1`.
+
+### Pause between record and pin
+
+A retry moved the private ref during a pause or hold after Work had already recorded the advance.
+Check current authorization before every pending move and recheck the exact input after resume.
+
+### Status after acceptance
+
+A later working status by an accepted pair prevented unrelated work and the final freeze.
+Preserve accepted evidence across routine status updates and still detect a different final submission.
+
+### A second line change
+
+A compatible descendant of the failed incoming base made the only authorized repair unusable.
+Test the same correction against a newer descendant and bind fresh approval to it.
+
+### Unreceived correction
+
+An uncertain correction assignment could not be reconciled after confirmed withdrawal.
+Keep the reservation until verified withdrawal and let the responsible pair take a fresh attempt of the same correction.
+
+### Interrupted automatic merge
+
+An interruption between creating and committing a clean merge stopped all later trials.
+Recover an interrupted automatic merge only when its parents and untouched tree are known.
+
+### Unavailable checks
+
+A check exception escaped the trial and check output could strand the integration workspace.
+Record check exceptions as unavailable and isolate any output from the integration workspace.

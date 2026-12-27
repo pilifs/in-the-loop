@@ -162,7 +162,8 @@ class Branches:
         if action in ("advance", "incorporate"):
             tested = self.work.value(campaigns.PREFIX + campaign + "/integration")[0]
             require(not tested or cut == view["snapshot"] and together, "expected current integration evidence")
-            require(not view.get("correction") or action == "incorporate" and fields["mainline"] == view["correction"]["mainline"],
+            require(not view.get("correction") or action == "incorporate" and
+                    self._in(view["correction"]["mainline"], fields["mainline"]),
                     "only incorporate the reviewed correction and its line")
         if branch:  # One step at a time. While Git doesn't show the last one, only repeating or reconciling it is possible.
             self.head(campaign)
@@ -220,13 +221,29 @@ class Branches:
 
     def reconcile(self, actor, campaign):
         """Finish what the last recorded decision began. It moves the ref by that one step and makes the new workspace, nothing else."""
+        with pairing.lock(pairing.common_dir(self.root), "campaign-state-" + campaign):
+            return self._reconcile(actor, campaign)
+
+    def _reconcile(self, actor, campaign):
         view = self.campaigns.inspect(campaign)
         require(actor == DISPATCHER or owner(actor) == view["manager"], "not the current manager")
-        branch, _, _ = self._fold(campaign)
+        branch, _, history = self._fold(campaign)
         require(branch, "the campaign has no branch yet")
         now, before = self._ref(campaign), branch["heads"][-2] if len(branch["heads"]) > 1 else None
         require(now in (branch["head"], before), "the private branch differs from its record in more than the last step")
-        self._move(campaign, "head", branch["head"], now)
+        if now != branch["head"]:
+            require(view["state"] != "paused" and not view["holds"] and not view["control"]["paused"]
+                    and not view["control"]["stopped"], "pending private move waits for authorized resume")
+            if before:
+                require(view["protected"] and view["state"] in ("active", "consolidating")
+                        and history[-1]["generation"] == view["generation"]
+                        and self._ref(campaign, "pins/" + branch["head"]) == branch["head"],
+                        "pending private move needs current authority and the exact pin")
+                if self.work.value(campaigns.PREFIX + campaign + "/integration")[0]:
+                    from .campaign_integration import Integration
+                    Integration(self.work, campaign)._pending(view, history[-1], before)
+            require(view["snapshot"] == self.work.ask({"status": {}})["head"], "campaign changed during recovery")
+            self._move(campaign, "head", branch["head"], now)
         if not branch["retired"] and branch["workspace"] not in pair_moves.run_common.workspaces(self.root):
             place = self.work.place(branch["workspace"])
             require(key(str(place)) == branch["folder"] and not os.path.lexists(place), "something else is where the integration workspace belongs")
@@ -318,7 +335,7 @@ class Round(Private):
         if repair := view.get("correction"):
             from .campaign_queue import CampaignQueue
             task = CampaignQueue(work).inspect(self.campaign)["tasks"][repair["task"]]
-            require(task["held"] and data["team"] == repair["team"]
+            require(repair["generation"] == view["generation"] and task["held"] and data["team"] == repair["team"]
                     and task["held"]["work"]["round"] == data["round"],
                     "only the assigned correction round may join")
         _, decision, history = self.branches._fold(self.campaign)

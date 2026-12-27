@@ -1,0 +1,39 @@
+{
+  "id": "esc-ae319cb3d2844fb4a3414b4fd084632b",
+  "paths": [
+    "factory/services/campaign_integration.py"
+  ],
+  "stage": "review",
+  "symptom": "A later working status by an accepted pair prevented unrelated work and the final freeze.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#status-after-acceptance",
+  "next": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+  "head": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "submitted": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "firstFailure": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+  "invariant": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+  "cause": "The latest status of any kind was treated as a replacement handoff.",
+  "miss": "missing case",
+  "whyMissed": "Every previously accepted pair closed directly after review.",
+  "lesson": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_progress_does_not_revoke_an_accepted_contribution",
+      "strategy": "tool",
+      "claim": "Preserve accepted evidence across routine status updates and still detect a different final submission.",
+      "control": "A routine update must preserve the receipt. A different revision must invalidate the return.",
+      "reason": "Every previously accepted pair closed directly after review.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#status-after-acceptance"
+      }
+    }
+  ]
+}

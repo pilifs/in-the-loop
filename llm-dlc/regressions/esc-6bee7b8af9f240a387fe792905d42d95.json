@@ -1,0 +1,39 @@
+{
+  "id": "esc-6bee7b8af9f240a387fe792905d42d95",
+  "paths": [
+    "factory/services/campaign_integration.py"
+  ],
+  "stage": "review",
+  "symptom": "A compatible descendant of the failed incoming base made the only authorized repair unusable.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#a-second-line-change",
+  "next": "Test the same correction against a newer descendant and bind fresh approval to it.",
+  "head": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "submitted": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "firstFailure": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Test the same correction against a newer descendant and bind fresh approval to it.",
+  "invariant": "Test the same correction against a newer descendant and bind fresh approval to it.",
+  "cause": "The first incoming line was compared for exact equality on every later trial.",
+  "miss": "missing case",
+  "whyMissed": "Only one line change occurred in the first rehearsal.",
+  "lesson": "Test the same correction against a newer descendant and bind fresh approval to it.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_same_correction_on_a_newer_descendant",
+      "strategy": "tool",
+      "claim": "Test the same correction against a newer descendant and bind fresh approval to it.",
+      "control": "Require the new exact tip in the trial and reject stale approval, an unrelated line or a changed manager.",
+      "reason": "Only one line change occurred in the first rehearsal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#a-second-line-change"
+      }
+    }
+  ]
+}

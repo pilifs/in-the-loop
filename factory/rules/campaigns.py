@@ -117,7 +117,8 @@ def decide(state, actor, action, *, generation, evidence, **fields):
         prefix = state["campaign"] + "/task/"
         require(isinstance(fields["task"], str) and fields["task"].startswith(prefix), "wrong campaign task")
         pairing.word(fields["task"][len(prefix):])
-        return dict(state, state="active", correction=fields, outstanding={item: fields["team"]})
+        return dict(state, state="active", correction=dict(fields, generation=generation),
+                    outstanding={item: fields["team"]})
     if action == "open":
         require(phase == "active" and item not in work, "work requires an active campaign and fresh item")
         if repair := state.get("correction"):

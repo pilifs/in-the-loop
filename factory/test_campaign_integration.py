@@ -12,6 +12,7 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import campaign_integration as rules, campaign_queue as queue, campaigns
 from factory.services import campaign_fixture as lab, pair_moves, pairs
+from factory.services import campaign_trials as trials
 from factory.services.campaign_integration import Integration, WRITER
 from cost_tier import cost  # noqa: E402
 
@@ -82,6 +83,38 @@ class Decisions(unittest.TestCase):
         after = campaigns.decide(state, D, "reopen", **args)
         self.assertEqual(after["outstanding"], {args["item"]: "Ash"})
         self.assertRaises(Problem, campaigns.decide, after, D, "reopen", **args)
+
+    # guards: esc-c43a2fcd9bc94327b938bcca02e70c0c
+    def test_withdrawn_correction_can_be_reassigned_once(self):
+        marker = key("marker")
+        v = dict(version=1, campaign="atlas", parent="Q801", edition=1, frozen=key("scope"),
+                 manager=campaigns.owner(M), generation=1, head=key("before"), base=OLD, retained=["Ash", "Birch"],
+                 outstanding={marker: "Ash"}, eligible=True, state="active")
+        q = queue.empty(v)
+        q.update(required={A: spec(A)["check"]}, marker=marker,
+                 markerWork=dict(team="Ash", item=marker, membership=v["head"]))
+        queue.fold(q, v, "plan", key("plan"), dict(specs=[spec(A)]))
+        q["tasks"][A]["attempts"].append(dict(work=dict(phase="card"), status="superseded"))
+        v["correction"] = dict(team="Ash", task=A, mainline=NEW, generation=1)
+        def apply(action, **fields):
+            after, effect = queue.step(q, v, action, key([action, fields]), fields)
+            q.update(after)
+            if effect and effect["action"] == "open":
+                v["outstanding"][effect["item"]] = effect["team"]
+            elif effect:
+                del v["outstanding"][effect["item"]]
+        apply("assign", team="Ash", phase="card", round="repair")
+        self.assertEqual(q["tasks"][A]["held"]["line"], NEW)
+        item = q["tasks"][A]["held"]["work"]["item"]
+        apply("delivery", task=A, item=item, status="unknown")
+        self.assertRaises(Problem, apply, "reconcile", task=A, item=item)
+        apply("withdrawn", task=A, item=item)
+        self.assertRaises(Problem, apply, "assign", team="Ash", phase="card", round="other")
+        apply("reconcile", task=A, item=item)
+        self.assertRaises(Problem, apply, "assign", team="Birch", phase="card", round="other")
+        apply("assign", team="Ash", phase="card", round="other")
+        self.assertEqual(len(v["outstanding"]), 2)
+        self.assertNotIn(item, v["outstanding"])
 
     def test_independent_reviewer_cannot_be_a_participant_or_the_manager(self):
         reviewer = lab.agent("Ash-R")
@@ -299,7 +332,8 @@ class Workshop(unittest.TestCase):
         again = self.i.freeze(M)
         self.i.verdict(R, again, True)
         self.assertEqual(self.i.ready(again)["expectedBase"], line)
-        ash[0].status("working", "card")
+        ash[0].status("handoff", "card", revision=self.make(ash[0].root, units=4), base=self.j.base,
+                      report=self.j.homes / "note")
         self.assertRaises(Problem, self.i.ready, again)
 
     @cost("tool")
@@ -315,3 +349,129 @@ class Workshop(unittest.TestCase):
         self.assertRaises(Problem, self.trial, review)
         self.assertRaises(Problem, self.trial)
         self.assertEqual(self.b.head("atlas"), self.j.base)
+
+    def membership(self, action, **fields):
+        c = self.b.campaigns
+        v = c.inspect("atlas")
+        return c.change(D, "atlas", v["head"], v["generation"], action, key(action), **fields)
+
+    # guards: esc-bb6fd58432e5421087c43e77e4157d22
+    @cost("tool")
+    def test_pin_waits_for_authorized_resume(self):
+        self.begin(spec(A))
+        attempt = self.trial(self.review(self.assign("Ash", A), units=1))
+        with patch.object(self.b, "reconcile", side_effect=InterruptedError):
+            self.assertRaises(InterruptedError, self.i.advance, M, attempt)
+        self.membership("pause")
+        reopened = Integration(self.j, "atlas")
+        for actor in (M, D):
+            self.assertRaises(Problem, reopened.branch.reconcile, actor, "atlas")
+        self.assertRaises(Problem, reopened.advance, M, attempt)
+        self.assertEqual(self.b._ref("atlas"), self.j.base)
+        self.assertRaises(Problem, self.q.inspect, "atlas")
+        self.membership("resume")
+        self.membership("hold", item=key("stop"))
+        self.assertRaises(Problem, reopened.advance, M, attempt)
+        self.membership("clear", item=key("stop"))
+        accepted = reopened.advance(M, attempt)
+        self.assertEqual(accepted, reopened.advance(M, attempt))
+        self.assertEqual(len([e for e in reopened.history() if e["action"] == "advance"]), 1)
+        self.assertNotEqual(self.b.head("atlas"), self.j.base)
+
+    # guards: esc-ae319cb3d2844fb4a3414b4fd084632b
+    @cost("tool")
+    def test_progress_does_not_revoke_an_accepted_contribution(self):
+        self.begin(spec(A))
+        ash = self.assign("Ash", A)
+        self.i.advance(M, self.trial(self.review(ash, units=1)))
+        ash[0].status("working", "card")
+        self.do("finish")
+        frozen = self.i.freeze(M)
+        self.i.verdict(R, frozen, True)
+        self.assertEqual(self.i.ready(frozen)["members"][A]["attempt"], 1)
+        ash[0].status("handoff", "card", revision=self.make(ash[0].root, units=2), base=self.j.base,
+                      report=self.j.homes / "note")
+        self.assertRaises(Problem, self.i.ready, frozen)
+
+    # guards: esc-6bee7b8af9f240a387fe792905d42d95
+    @cost("tool")
+    def test_same_correction_on_a_newer_descendant(self):
+        self.begin(spec(A))
+        ash = self.assign("Ash", A)
+        self.i.advance(M, self.trial(self.review(ash, units=5)))
+        for room in ash[:2]:
+            room.close()
+        self.do("finish")
+        frozen = self.i.freeze(M)
+        self.make(self.j.root, pace=4)
+        failed = self.trial()
+        self.i.writer(WRITER, frozen, "never-sent", key("never sent"))
+        self.i.reopen(D, failed)
+        pair = self.assign("Ash", A, "two")
+        review = self.review(pair, units=2)
+        line = self.make(self.j.root, unrelated=1)
+        trial = self.trial(review)
+        self.assertEqual(self.i.history()[-1]["line"], line)
+        self.assertRaises(Problem, self.i.advance, M, trial)
+        self.i.verdict(R, trial, True)
+        self.i.advance(M, trial)
+        self.assertEqual(self.b.inspect("atlas")["branch"]["mainline"], line)
+
+    # guards: esc-1a66a16058bc424c9bb4372eeb237001
+    @cost("tool")
+    def test_interrupted_automatic_merge_keeps_manual_edits(self):
+        self.begin(spec(A))
+        place = self.j.homes / "atlas-merge"
+        source = self.make(self.j.homes / "Ash-W", units=1)
+        jj = pair_moves.jj
+        def stop(folder, command, *args, **kw):
+            if command == "commit":
+                raise InterruptedError
+            return jj(folder, command, *args, **kw)
+        def interrupt():
+            with patch.object(pair_moves, "jj", side_effect=stop):
+                self.assertRaises(InterruptedError, trials.merge, self.j, place, self.j.base, source)
+        interrupt()
+        candidate, _ = trials.merge(self.j, place, self.j.base, source)
+        self.assertTrue(self.b._in(source, candidate))
+        interrupt()
+        note = place / "manual"
+        note.write_text("preserve")
+        self.assertRaises(Problem, trials.merge, self.j, place, self.j.base, source)
+        self.assertEqual(note.read_text(), "preserve")
+
+    # guards: esc-688432fff49f4839ba1f1a743cbfe0d9
+    @cost("tool")
+    def test_throwing_check_cannot_dirty_the_manager_workspace(self):
+        self.begin(spec(A))
+        place = self.j.homes / "atlas-merge"
+        def crash(folder, revision):
+            (folder / "scratch").write_text("left behind")
+            raise RuntimeError("invented failure")
+        with patch.object(self.j, "checks", {"whole": crash}):
+            self.assertEqual(trials.checks(self.j, place, self.j.base, set())["result"], "unavailable")
+        self.assertFalse((place / "scratch").exists())
+        self.assertFalse(pair_moves.inspect(place).dirty)
+
+    @cost("tool")
+    def test_record_evidence_during_pause_without_authorizing_work(self):
+        self.begin(spec(A))
+        ash = self.assign("Ash", A)
+        self.membership("pause")
+        review = self.review(ash, units=3)
+        self.assertRaises(Problem, self.trial, review)
+        self.assertEqual(self.b.head("atlas"), self.j.base)
+        self.membership("resume")
+        self.i.advance(M, self.trial(review))
+        self.do("finish")
+        frozen = self.i.freeze(M)
+        self.i.writer(WRITER, frozen, "unknown", key("timeout"))
+        self.membership("pause")
+        answer = self.i.writer(WRITER, frozen, "refused", key("writer answer"))
+        self.assertEqual(self.i.history()[-1]["id"], answer)
+        self.assertRaises(Problem, self.i.ready, frozen)
+        self.assertRaises(Problem, self.i.freeze, M)
+        self.membership("resume")
+        again = self.i.freeze(M)
+        self.assertNotEqual(again, frozen)
+        self.assertRaises(Problem, self.i.ready, again)

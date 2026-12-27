@@ -1,7 +1,9 @@
 """Merge and check immutable revisions in the CAM-03 disposable integration workspace."""
 from __future__ import annotations
 
+from pathlib import Path
 import subprocess
+import tempfile
 
 from factory.base import pairing
 from factory.base.refs import full_sha, key
@@ -30,6 +32,16 @@ def custody(work, place, head, revision):
     require(not changes and not trailers, "trace custody needs a separate verified writer")
 
 
+def _check(work, place, revision, name):
+    """Share the disposable repository's objects, but no refs, index, worktree or previous check output."""
+    with tempfile.TemporaryDirectory(prefix="check-", dir=work.root.parent) as directory:
+        scratch = Path(directory)
+        git(work, scratch, "init", "-q")
+        _, objects = git(work, place, "rev-parse", "--path-format=absolute", "--git-path", "objects")
+        (scratch / ".git/objects/info/alternates").write_bytes(objects)
+        return work.checks[name](scratch, revision)
+
+
 def checks(work, place, revision, criteria):
     """A check reads the exact commit, never a mutable working tree. The harness fixes the implementations."""
     by_digest = {key(["check", name]): name for name in work.checks}
@@ -37,17 +49,24 @@ def checks(work, place, revision, criteria):
     for wanted in sorted({key(["check", "whole"]), *criteria}):
         name = by_digest.get(wanted)
         try:
-            value = work.checks[name](place, revision) if name else "unavailable"
-        except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+            value = _check(work, place, revision, name) if name else "unavailable"
+        except Exception:  # Even a broken check is an observation. Do not swallow process interruptions.
             value = "unavailable"
-        results[name or wanted] = value if value in ("passed", "failed", "skipped") else "unavailable"
+        results[name or wanted] = value if isinstance(value, str) and value in ("passed", "failed", "skipped") else "unavailable"
     return dict(revision=revision, named=results, result=result(results))
 
 
 def merge(work, place, head, source):
     """Only an automatic, conflict-free tree. Any manual change must return through review."""
-    current = pair_moves.inspect(place)
-    require(not current.dirty, "preserve integration edits first")
+    # Unlike an ordinary sync, we may be returning to our own two-parent
+    # working copy after an interruption between jj new and jj commit.
+    template = ('commit_id ++ " " ++ if(description, "named", "unnamed") ++ " " ++ if(conflict, "conflict", "ok")'
+                ' ++ " " ++ if(empty, "clean", "dirty") ++ " " ++ parents.map(|p| p.commit_id()).join(" ")')
+    current, named, state, edits, *parents = pair_moves.jj(
+        place, "log", "-r", "@", "--no-graph", "-T", template, snapshot=True).split()
+    pending = parents == [head, source]
+    require(named == "unnamed" and state == "ok" and (pending or len(parents) == 1 and edits == "clean"),
+            "preserve integration edits or unexpected merge first")
     # Git supplies conflict paths without writing to an index or ref. jj
     # creates the actual private merge in the reserved workspace.
     status, raw = git(work, place, "merge-tree", "--write-tree", "--name-only", "-z",
@@ -55,7 +74,11 @@ def merge(work, place, head, source):
     tree, *paths = raw.split(b"\0")
     if status:
         return None, [path.decode() for path in paths[:paths.index(b"")]]
-    pair_moves.jj(place, "new", head, source, snapshot=True)
+    if pending:
+        _, actual = git(work, place, "show", "-s", "--format=%T", full_sha(current))
+        require(actual.strip() == tree, "preserve integration edits first")
+    else:
+        pair_moves.jj(place, "new", head, source, snapshot=True)
     if pair_moves.jj(place, "log", "-r", "@ & conflicts()", "--no-graph", "-T", "commit_id"):
         pair_moves.jj(place, "new", head, snapshot=True)
         return None, []
@@ -95,7 +118,13 @@ def repair(work, place, before, line, source, criteria, child):
     custody(work, place, before, line)
     _, parents = git(work, place, "show", "-s", "--format=%P", source)
     parents = parents.decode().split()
-    require(parents in ([before], [before, line]), "review the exact repair over the passing head and moved line")
+    if parents != [before, line]:
+        # A correction can take several attempts. Its history must be
+        # linear all the way back to the last passing head.
+        _, series = git(work, place, "rev-list", "--parents", before + ".." + source)
+        rows = [row.split() for row in series.decode().splitlines()]
+        require(rows and all(len(row) == 2 for row in rows) and rows[-1][1] == before,
+                "review the exact repair over the passing head and moved line")
     own = set(child["criteria"].values())
     given = checks(work, place, source, own)
     if given["result"] != "passed":

@@ -1,0 +1,39 @@
+{
+  "id": "esc-1a66a16058bc424c9bb4372eeb237001",
+  "paths": [
+    "factory/services/campaign_trials.py"
+  ],
+  "stage": "review",
+  "symptom": "An interruption between creating and committing a clean merge stopped all later trials.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#interrupted-automatic-merge",
+  "next": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+  "head": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "submitted": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "firstFailure": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+  "invariant": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+  "cause": "The workspace inspection rejected even the automatic merge the manager was resuming.",
+  "miss": "missing case",
+  "whyMissed": "The recovery trial interrupted the ref update but never interrupted merge preparation.",
+  "lesson": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_interrupted_automatic_merge_keeps_manual_edits",
+      "strategy": "tool",
+      "claim": "Recover an interrupted automatic merge only when its parents and untouched tree are known.",
+      "control": "Retry an untouched automatic merge and refuse an otherwise identical merge with unrecorded edits.",
+      "reason": "The recovery trial interrupted the ref update but never interrupted merge preparation.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#interrupted-automatic-merge"
+      }
+    }
+  ]
+}

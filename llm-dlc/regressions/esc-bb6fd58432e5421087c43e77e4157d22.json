@@ -1,0 +1,39 @@
+{
+  "id": "esc-bb6fd58432e5421087c43e77e4157d22",
+  "paths": [
+    "factory/services/campaign_workspaces.py"
+  ],
+  "stage": "review",
+  "symptom": "A retry moved the private ref during a pause or hold after Work had already recorded the advance.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#pause-between-record-and-pin",
+  "next": "Check current authorization before every pending move and recheck the exact input after resume.",
+  "head": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "submitted": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "firstFailure": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Check current authorization before every pending move and recheck the exact input after resume.",
+  "invariant": "Check current authorization before every pending move and recheck the exact input after resume.",
+  "cause": "Reconciliation checked the actor and ref position alone.",
+  "miss": "missing case",
+  "whyMissed": "The lost reply case retried immediately without a pause.",
+  "lesson": "Check current authorization before every pending move and recheck the exact input after resume.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_pin_waits_for_authorized_resume",
+      "strategy": "tool",
+      "claim": "Check current authorization before every pending move and recheck the exact input after resume.",
+      "control": "Interrupt the move. Both callers and an advance retry must leave the old ref in place. Resume once and recover the one recorded receipt.",
+      "reason": "The lost reply case retried immediately without a pause.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#pause-between-record-and-pin"
+      }
+    }
+  ]
+}

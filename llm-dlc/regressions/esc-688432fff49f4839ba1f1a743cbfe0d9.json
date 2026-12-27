@@ -1,0 +1,39 @@
+{
+  "id": "esc-688432fff49f4839ba1f1a743cbfe0d9",
+  "paths": [
+    "factory/services/campaign_trials.py"
+  ],
+  "stage": "review",
+  "symptom": "A check exception escaped the trial and check output could strand the integration workspace.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#unavailable-checks",
+  "next": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+  "head": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "submitted": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "firstFailure": "10bb87009f29d5ac0a137947d4946af13dc28083",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+  "invariant": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+  "cause": "The runner shared the integration folder and handled only some exceptions.",
+  "miss": "missing case",
+  "whyMissed": "All checks returned explicit outcomes and left no files.",
+  "lesson": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_throwing_check_cannot_dirty_the_manager_workspace",
+      "strategy": "tool",
+      "claim": "Record check exceptions as unavailable and isolate any output from the integration workspace.",
+      "control": "Write scratch output before raising an exception. Verify a recorded unavailable answer and an untouched original folder.",
+      "reason": "All checks returned explicit outcomes and left no files.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#unavailable-checks"
+      }
+    }
+  ]
+}
