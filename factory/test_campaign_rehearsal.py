@@ -83,6 +83,16 @@ class Objective(unittest.TestCase):
         self.assertEqual(again, {name: self.git.revisions[name] for name in again})
 
     @cost("tool")
+    def test_a_commit_stays_as_it_is_when_somebody_changes_the_files_they_got_or_gave(self):
+        both = self.git.merge("kilometres", "time")
+        mine = self.git.files(both)
+        mine["card.py"] = mine["card.py"].replace("minutes(length(points))", "minutes(length(points) * 1000)")
+        self.assertEqual(self.git.accept(both, "kilometres", "time"), "failed")
+        self.git.commit(("mended", mine, both))
+        mine["card.py"] = "nothing"
+        self.assertEqual(self.git.accept("mended", "kilometres", "time"), "passed")
+
+    @cost("tool")
     def test_a_folder_that_holds_something_is_left_alone(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "somebody's.txt").write_text("")

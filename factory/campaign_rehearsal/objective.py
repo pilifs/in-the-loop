@@ -152,7 +152,7 @@ class Repository:
             self.git("fast-import", "--quiet", "--force", f"--export-marks={kept.name}", given="\n".join([*stream, "done", ""]).encode())
             ids = dict(line.split() for line in Path(kept.name).read_text().splitlines())
         self.revisions.update({name: ids[mark] for name, mark in marks.items()})
-        self.contents.update({ids[marks[name]]: files for name, files, _ in wanted})
+        self.contents.update({ids[marks[name]]: dict(files) for name, files, _ in wanted})
         return self.revisions[wanted[-1][0]]
 
     def named(self, name):
@@ -163,7 +163,7 @@ class Repository:
         if commit not in self.contents:
             with tarfile.open(fileobj=io.BytesIO(self.git("archive", commit))) as tar:
                 self.contents[commit] = {one.name: tar.extractfile(one).read().decode() for one in tar if one.isfile()}
-        return self.contents[commit]
+        return dict(self.contents[commit])  # whoever changes theirs doesn't change the commit
 
     def change(self, name, files, parent="base"):
         """FILES as the next revision on PARENT, as a worker would hand them over."""

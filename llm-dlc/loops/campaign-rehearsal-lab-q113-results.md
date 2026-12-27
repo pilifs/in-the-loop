@@ -33,6 +33,9 @@ Four of the judge's tests had meanwhile dropped out of the quick runs. They coun
 The setup took 1.3 seconds for the nine invented runs and takes 0.34 now. The checks of the small program run in the test process instead of a new Python for each,
 a commit's files are read once, and Git no longer waits for the disk in these throwaway repositories. The nine runs are the same as before, fact by fact.
 
+la-r found a mistake in this while it was being built. The remembered files were handed out as the same object, so somebody who prepared a repair changed the failed
+commit in memory, and its check passed. Everybody gets a copy now, and a test covers both directions.
+
 ## Not run
 
 No slow test, no proof and no job. The stand-in writer `Outage` and the throwaway journal haven't been tried with these files.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T08:38:28.837Z",
-  "duration_seconds": 348103,
+  "ended": "2026-12-27T08:40:08.525Z",
+  "duration_seconds": 348202,
   "stats": {
     "turns": 108,
-    "api_calls": 1954,
-    "tool_calls": 2603,
+    "api_calls": 1958,
+    "tool_calls": 2607,
     "tool_errors": 42,
     "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 4140,
-      "output_tokens": 3118150,
-      "cache_read_input_tokens": 601908342,
-      "cache_creation_input_tokens": 10864008
+      "input_tokens": 4148,
+      "output_tokens": 3122705,
+      "cache_read_input_tokens": 603481961,
+      "cache_creation_input_tokens": 10873493
     }
   },
   "tools": {
-    "Bash": 2545,
+    "Bash": 2549,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -346,24 +346,24 @@
     {
       "index": 21,
       "started": "2026-12-27T08:12:20.527Z",
-      "ended": "2026-12-27T08:38:28.837Z",
+      "ended": "2026-12-27T08:40:08.525Z",
       "turns": 5,
-      "api_calls": 66,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 144308,
-        "cache_read_input_tokens": 19637227,
-        "cache_creation_input_tokens": 367629
+        "input_tokens": 150,
+        "output_tokens": 148863,
+        "cache_read_input_tokens": 21210846,
+        "cache_creation_input_tokens": 377114
       },
-      "peak_context_tokens": 389180
+      "peak_context_tokens": 398665
     }
   ],
   "log": {
-    "sha256": "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403",
-    "bytes": 23364267,
-    "lines": 20702,
+    "sha256": "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb",
+    "bytes": 23394669,
+    "lines": 20737,
     "gzip_bytes": null,
-    "cutId": "609d689b22b929c987fbeda105c6013f6f2d70ce959d19f64691d1bd956a5985",
+    "cutId": "755648959103b82b0b2cb335c00518aafb62b7ecb50b1a1508f8cfbd1cca2afd",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2040,6 +2040,14 @@
       "summary": "Say exactly what the rehearsal's tests started",
       "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b and the results page of the round said that the class setup starts Git and Python. It starts Git, and the checks also started Python. Only the wording changes.\n\nThe quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of the record. The 74 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403"
+    },
+    {
+      "change_id": "lvxnpvxyrtzpxlxllvqtnkuwxmkyvutp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give everybody their own copy of a commit's files",
+      "body": "The small repository remembers the files of a commit since 81a818f56a2e and handed out the remembered object itself. Somebody who prepared a repair changed the failed commit in memory, and its check passed although Git still had the wrong file. The other way round, a good commit could fail. la-r found it. files() and commit() copy now.\n\nA new test covers both directions. It fails without either of the two copies. The quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 73 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb"
     }
   ],
   "logs": {
@@ -3624,6 +3632,15 @@
       "lines": 20702,
       "gzip_bytes": null,
       "cutId": "609d689b22b929c987fbeda105c6013f6f2d70ce959d19f64691d1bd956a5985",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb": {
+      "url": null,
+      "bytes": 23394669,
+      "lines": 20737,
+      "gzip_bytes": null,
+      "cutId": "755648959103b82b0b2cb335c00518aafb62b7ecb50b1a1508f8cfbd1cca2afd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
