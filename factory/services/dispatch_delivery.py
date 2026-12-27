@@ -16,6 +16,7 @@ from . import dispatch_line as line, dispatch_history as history, dispatch_stand
 from factory.rules.pair_dispatch import landed
 from factory.rules import blanket as blanket_rules
 from . import dispatch_blanket as blanket, dispatch_blanket_limits as window_limits
+from . import dispatch_close as closing
 from .pair_dispatch import CONTROL, event, guards, recipient_moving, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
@@ -147,6 +148,8 @@ class Deliveries:
         else:
             entries, snapshot = roster(self.work, [seat["name"]])
             current, _, caller = entries[0]
+            if actor == caller and current["owner"] == seat["owner"] and closing.retired(self.work, m, seat):
+                raise Problem("This round is already closed. Nothing to do.")
             if "standing" in m and actor == caller and current["owner"] == seat["owner"]:
                 require(current["assignment"] == seat["assignment"], standing.LAPSED)
             still_current(current, seat)
@@ -169,6 +172,8 @@ class Deliveries:
                 line.check(self.d, revisions)
         if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
             checks = blanket.gate(self.d, m, batch, seat)
+        if command["state"] not in ("read", "completed") and (pending or actor is not None):
+            checks.extend(closing.gate(self.d, m, batch, seat["name"]))
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
             require(self.d.clock() < m["chat"]["until"], "chat permission expired")
@@ -405,6 +410,7 @@ class Deliveries:
         if "standing" in m and availability == "open":
             reason, busy = standing.blocked(self.d, m, batch)
         blocked = blanket.status(self.d, m, batch) if "blanket" in m and availability == "open" else {}
+        closes = closing.availability(self.d, m, batch) if availability == "open" else {}
         conditions = {}
         sender_changed = False
         if any(landed(s) for s in m["sections"]) and availability == "open":
@@ -433,6 +439,8 @@ class Deliveries:
             valid = availability
             if required and state == "withdrawn":
                 valid = last = "withdrawn"
+            elif seat["name"] in closes and state not in ("read", "completed"):
+                valid = closes[seat["name"]]
             elif valid == "open" and state in AWAITING_DELIVERY:
                 if seat["name"] in blocked:
                     valid = blocked[seat["name"]]

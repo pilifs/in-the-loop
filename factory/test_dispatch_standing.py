@@ -495,3 +495,197 @@ class Boundaries(unittest.TestCase):
                 event["actor"] = other
                 with self.assertRaises(Problem):
                     desk.manifest(batch)
+
+
+class Closing(unittest.TestCase):
+    """Two original seats, current statuses and an immutable signed decision at sequence ten."""
+
+    def setUp(self):
+        from engine.python import itl_work as itl
+        from factory.base import pairing
+        from factory.services import dispatch_delivery as delivery, pair_dispatch as dispatch
+        self.d = Mock()
+        self.d.clock.return_value = 120
+        self.d.work.value.side_effect = lambda n: ("batch", 2) if n == dispatch.slot(key("draft")) else (None, 0)
+        self.people, self.events, self.closed = {}, {}, set()
+        self.assignments, self.rows = [], {"batch": dict(seq=10)}
+        self.rev = "b"*40
+        for i, (name, role, state) in enumerate((("W", "worker", "handoff"), ("R", "reviewer", "reviewed"))):
+            ref = key(["assignment", name, "oak", "red"])
+            actor = itl.agent("codex", name)
+            data = dict(seat=name, team="oak", round="red", role=role)
+            member = dict(id=ref, actor=actor, data=data)
+            self.assignments.append(dict(event=member, seq=1+i))
+            self.people[name] = dict(name=name, assignment=ref, binding=key(name), team="oak", round="red", role=role,
+                                     client="codex", owner=pairing.session(actor).split("/")[-1])
+            report = dict(member=ref, state=state, phase="count", base="a"*40, revision=self.rev)
+            event = dict(id=key([name, state]), actor=actor, inputs=[ref], data=report)
+            self.events[ref] = [dict(event=event, seq=4+i)]
+        audience = [dict(s, delivery=key(["delivery", n]), route="queue") for n, s in self.people.items()]
+        self.m = dict(recipients=audience, expires=600, draft=key("draft"),
+                      sections=[dict(members=["W", "R"])],
+                      standing=dict(request=dict(kind="close", team="oak", round="red"), revision=self.rev, grant="old", until=600))
+        for s in audience:
+            delivery_id = s["delivery"]
+            data = dict(batch="batch", owner=s["owner"], manifest=key(self.m), route=s["route"])
+            event = dict(kind="DispatchDelivery", item="dispatch/" + delivery_id, data=data)
+            self.rows[delivery_id] = dict(command=dict(state="pending", generation=1, selected=True), event=event)
+        self.d.work.events.side_effect = self.records
+        self.d.work.show.side_effect = self.rows.get
+        self.desk = delivery.Deliveries(self.d)
+        self.desk.manifest = Mock(return_value=self.m)
+        self.enterContext(patch.object(dispatch, "_bindings", side_effect=self.roster))
+        self.enterContext(patch.object(delivery.standing, "gate", return_value=[]))
+        self.enterContext(patch.object(delivery.line, "missing", return_value=[]))
+        self.binding = pairing.active
+
+    def records(self, *, kind, **kwargs):
+        if kind == "PairAssigned":
+            return iter(self.assignments)
+        self.assertEqual(kind, "PairHandoff")
+        return iter(self.events[kwargs["member"]])
+
+    def roster(self, work, names):
+        entries, answers = [], [dict(paused=False)]
+        for n in names:
+            seat = self.people[n]
+            actor = self.assignments[0 if n == "W" else 1]["event"]["actor"]
+            entries.append((seat, {}, actor))
+            active = None if n in self.closed else seat["assignment"]
+            answers.append(dict(name=self.binding(n), generation=2 if not active else 1, value=active))
+        return entries, dict(answers=answers, head="head"), None
+
+    def close(self, name):
+        ref = self.people[name]["assignment"]
+        prev = self.events[ref][0]["event"]
+        event = dict(id=key(["closed", ref]), actor=prev["actor"], inputs=[ref], kind="PairHandoff",
+                     data=dict(member=ref, state="closed", phase="red"))
+        row = dict(event=event, seq=12)
+        self.events[ref].insert(0, row)
+        self.rows[event["id"]] = row
+        self.closed.add(name)
+
+    def ticket(self, name):
+        return self.desk.ticket(key(["delivery", name]))
+
+    # guards: esc-f57c763e0bdc432fbdccd22600cebe59
+    def test_first_offer_excludes_the_member_that_already_closed(self):
+        for first, other in (("R", "W"), ("W", "R")):
+            self.assertEqual(self.ticket(first).state, "pending")
+            self.close(first)
+            with self.subTest(first=first), self.assertRaisesRegex(Problem, "already closed"):
+                self.ticket(first)
+            self.assertEqual(self.ticket(other).seat["name"], other)
+            self.events[self.people[first]["assignment"]].pop(0)
+            self.closed.clear()
+
+    def test_a_later_status_or_even_a_repeated_review_supersedes_the_signed_pair(self):
+        ref = self.people["R"]["assignment"]
+        final = self.events[ref][0]
+        self.close("R")
+        for state in ("working", "waiting", "blocked", "incomplete", "testing"):
+            with patch.dict(final["event"]["data"], state=state, phase="closing"), self.assertRaisesRegex(Problem, state):
+                self.ticket("W")
+        with patch.dict(final, seq=11), self.assertRaisesRegex(Problem, "changed after signing"):
+            self.ticket("W")
+        for changed in [dict(phase="later"), dict(base="3"*40), dict(revision="1"*40)]:
+            with patch.dict(final["event"]["data"], **changed), self.assertRaisesRegex(Problem, "matching review"):
+                self.ticket("W")
+        self.assertEqual(self.ticket("W").state, "pending")
+
+    def test_close_checks_the_origin_and_guards_the_partner_through_delivery(self):
+        from factory.services import dispatch_close as closing
+        self.close("W")
+        ticket = self.ticket("R")
+        member = self.people["W"]["assignment"]
+        self.assertIn(dict(check=dict(keys={"kind": "PairHandoff", "member": member}, after=12)), ticket.checks)
+        self.assertIn(dict(check=dict(name=self.binding("W"), generation=2)), ticket.checks)
+        for changed in [dict(owner=key("new")), dict(assignment=key("later")), dict(role="reviewer")]:
+            with patch.dict(self.people["W"], **changed), self.assertRaises(Problem):
+                self.ticket("R")
+        with patch.dict(self.events[member][0]["event"], inputs=[]), self.assertRaises(Problem):
+            self.ticket("R")
+        self.close("R")
+        self.assertEqual(set(closing.availability(self.d, self.m, "batch").values()), {"already closed"})
+
+    def test_one_reservation_covers_both_seats_even_if_one_is_closed(self):
+        from factory.services import dispatch_close as closing
+        first = closing.inspect(self.d, self.m["recipients"])
+        self.close("W")
+        second = closing.inspect(self.d, self.m["recipients"])
+        self.assertEqual(first.reservation, second.reservation)
+        self.assertEqual(second.remaining, ["R"])
+        self.assertEqual(closing.claim(self.d, second, "next")["put"]["expect"], 0)
+        self.d.work.value.side_effect = lambda name: ("old", 1)
+        self.rows["old"] = dict(event=dict(data=dict(manifest=key("decision"))))
+        self.d.vault.read.return_value = canonical(self.m)
+        for state in ("attempting", "accepted", "unknown", "read", "completed", "pending"):
+            self.d.work.ask.return_value = dict(answers=[dict(command=dict(state="pending")), dict(command=dict(state=state))])
+            with self.subTest(state=state), self.assertRaises(Problem):
+                closing.claim(self.d, second, "next")
+
+    def test_only_an_untouched_close_for_an_actually_closed_seat_is_retired(self):
+        from factory.services import dispatch_close as closing
+        worker = self.m["recipients"][0]
+        self.assertFalse(closing.retired(self.d.work, self.m, worker))
+        self.close("W")
+        self.assertTrue(closing.retired(self.d.work, self.m, worker))
+        self.assertFalse(closing.retired(self.d.work, self.m, self.m["recipients"][1]))
+        with patch.dict(self.m["standing"]["request"], kind="start"):
+            self.assertFalse(closing.retired(self.d.work, self.m, worker))
+
+    def blanket(self):
+        share = self.m["recipients"][0]
+        req = dict(category="close", reference=dict(team="oak", round="red"))
+        m = dict(self.m, scope=self.d.scope, blanket=dict(grant="old"),
+                 group=dict(requests=[req], checked=dict(sections=[dict(review=key(2), revision=self.rev)])))
+        m.pop("standing")
+        return m, share
+
+    # guards: esc-9f2c741276ea466bb90a744980e26b77
+    def test_an_earlier_close_does_not_block_the_next_assignment(self):
+        from factory.services import dispatch_blanket_limits as limits
+        from factory.rules import blanket as policy
+        self.d.scope = "scope"
+        m, seat = self.blanket()
+        self.rows["batch"]["event"] = dict(kind=policy.APPROVAL, data=dict(grant="old", manifest=key(1)))
+        self.d.vault.read.return_value = canonical(m)
+        offer = dict(event=dict(id=seat["delivery"], data=dict(batch="batch")), recorded=dict(at=100000),
+                     command=dict(state="accepted"))
+        self.d.work.events.side_effect = lambda **kw: iter([offer])
+        self.assertTrue(limits.earlier_offer(self.d, "new", seat))
+        self.close("W")
+        later = dict(seat, assignment=key("new"), round="next")
+        for state in ("accepted", "offered", "attempting", "read", "unknown"):
+            offer["command"]["state"] = state
+            with self.subTest(state=state):
+                self.assertEqual(limits.earlier_offer(self.d, "new", later), state in ("read", "unknown"))
+        offer["command"]["state"] = "accepted"
+        m["group"]["requests"][0]["category"] = "queue"
+        self.d.vault.read.return_value = canonical(m)
+        self.assertTrue(limits.earlier_offer(self.d, "new", later))
+
+    # guards: esc-34c897dfe05145f496e62367da13f7b5
+    def test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count(self):
+        from factory.services import dispatch_blanket_limits as limits, dispatch_history as history
+        from factory.rules import blanket as policy
+        self.d.scope = "scope"
+        m, seat = self.blanket()
+        grant = dict(seats={"W": seat}, limits=policy.LIMITS)
+        self.d.clock.return_value = 1901
+        m["expires"] = 2200
+        m["recipients"] = [seat]
+        m["sections"][0]["members"] = ["W"]
+        rows = [dict(value=None), dict(value="pairs/session/" + seat["owner"])]
+        for n in range(3):
+            rows.extend([dict(value=str(n)), dict(command=dict(state="accepted")), dict(value=1)])
+        self.d.work.ask.return_value = dict(answers=rows)
+        with (patch.object(limits, "approvals", return_value=[(str(n), m) for n in range(3)]),
+              patch.object(history, "stamps", return_value=[(1, True)])):
+            self.assertEqual(limits.inspect(self.d, grant, "old")[1], "three-misses")
+            self.close("W")
+            self.assertEqual(limits.inspect(self.d, grant, "old")[:3], ({}, None, {}))
+            for row in rows:
+                if "command" in row:
+                    row["command"]["state"] = "read"
+            self.assertEqual(limits.inspect(self.d, grant, "old")[1], "three-misses")

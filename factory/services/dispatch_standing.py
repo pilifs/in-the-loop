@@ -11,6 +11,7 @@ from factory.rules import pair_dispatch as rules, standing as policy
 from factory.rules.pair_dispatch import canonical, require
 from . import dispatch_history as history, dispatch_line as line, dispatch_list as lists
 from . import dispatch_permission as permission
+from . import dispatch_close as closing
 from .dispatch_files import read_file
 from .pair_dispatch import event, guards, roster, slot
 
@@ -50,7 +51,11 @@ def previous(d, req, members, *, expected=None):
     kind = req["kind"]
     closed = [not d.work.value(pairing.active(name))[0] for name in members]
     if kind == "ask":
-        require(not any(closed), "questions need a running round")
+        if any(closed):
+            remaining = [name for name, done in zip(members, closed) if not done]
+            hint = (f" · {remaining[0]} is still open. For reviewed, landed work send kind close."
+                    if remaining else " · both seats already closed")
+            raise Problem("questions need a running round" + hint)
         return None, []
     if kind == "start" and all(closed) and not expected:
         return None, []
@@ -181,8 +186,15 @@ def schedule(d, actor, request):
     else:
         require(all(s["round"] == number for s in seats.values()), "wrong round")
     members = {name: seats[name]["assignment"] for name in names}
-    rev, evidence = previous(d, request, members)
-    checks += evidence
+    if request["kind"] == "close":
+        state = closing.inspect(d, list(seats.values()), landed=False)
+        if not state.remaining:
+            raise closing.Finished(state.describe())
+        rev = state.revision
+        checks.extend(state.checks)
+    else:
+        rev, evidence = previous(d, request, members)
+        checks += evidence
     at = int(d.clock())
     info = dict(request=request, members=members, revision=rev, at=at, grant=ref, until=grant["until"])
     expiry = at + history.DAY
@@ -198,8 +210,9 @@ def schedule(d, actor, request):
     validate(d, grant, book, doc, manifest)
     proof = d.vault.save(permission.sign_selection(d, grant, lists.StandingKey, canonical(manifest)))
     batch, issuance = d.issuance(manifest, proof, standing_actor=actor)
-    for name in reservation_keys(info):
-        checks.append(reservation(d, ref, name, batch))
+    if request["kind"] != "close":  # Close reservations are shared by all approval paths at issuance.
+        for name in reservation_keys(info):
+            checks.append(reservation(d, ref, name, batch))
     facts = dict(scope=d.scope, author=origin["owner"], document=d.vault.save(canonical(doc)))
     require(d.clock() < grant["until"], lists.CLOSED)
     d.work.apply(*checks, event(actor, "DispatchDraft", draft, facts), itl.put(slot(draft), "open", 0), *issuance)
@@ -376,6 +389,8 @@ def send(desk, actor, path):
     request = rules.decode(read_file(path))
     try:
         batch = schedule(desk.d, actor, request)
+    except closing.Finished as done:
+        return [str(done) + " · nothing sent"], dict(complete=True)
     except Outside as why:
         number = alternative(desk.d, actor, request, str(why))
         return [f"Not sent · {why} · needs ordinary approval", *groups.listing(desk.d, number)], dict(group=number)

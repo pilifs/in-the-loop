@@ -255,7 +255,8 @@ class Dispatch:
         if blanket_actor:
             facts["grant"] = manifest["blanket"]["grant"]
         batch = key(["approval", ref, pin])
-        changes = [itl.put(slot(ref), batch, 1), event(actor, kind, batch, facts, ref)]
+        from .dispatch_close import reserve
+        changes = [*reserve(self, manifest, batch), itl.put(slot(ref), batch, 1), event(actor, kind, batch, facts, ref)]
         for target in manifest["recipients"]:
             delivery = target["delivery"]
             command = dict(batch=batch, owner=target["owner"], manifest=pin, route=target["route"])

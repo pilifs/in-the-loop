@@ -1,0 +1,42 @@
+{
+  "id": "esc-9f2c741276ea466bb90a744980e26b77",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs close accounting",
+  "head": "47b13563627e15463951d4e84f744f4c946afa72",
+  "firstFailure": "47b13563627e15463951d4e84f744f4c946afa72",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 reviewer disposable close exercise",
+  "paths": [
+    "factory/services/dispatch_blanket_limits.py"
+  ],
+  "symptom": "The seat moved to its next round without reading an offered close. The earlier close still blocked delivery in the new round.",
+  "expected": "A new assignment cannot inherit a stale unread close or its outstanding slot.",
+  "invariant": "A lapsed close cannot prevent a new authorized assignment.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#crossed-offers",
+  "cause": "The blanket outstanding check used the delivery deadline without checking whether the old assignment could still collect.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier tests used a start or an acknowledged close when a member changed assignments.",
+  "lesson": "Move an unread close across a new assignment before checking the next delivery.",
+  "next": "Check the obsolete offer alongside read and uncertain states.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Closing.test_an_earlier_close_does_not_block_the_next_assignment",
+      "strategy": "unit",
+      "claim": "The next assignment is free of an obsolete close in an earlier window.",
+      "control": "An unacknowledged read, unknown outcome or a start still counts.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#crossed-offers"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#crossed-offers",
+    "failure": "The old check blocked the next window on accepted, offered and attempting closes.",
+    "fixed": "Only an unread close for an independently closed seat ceases to occupy a slot."
+  }
+}

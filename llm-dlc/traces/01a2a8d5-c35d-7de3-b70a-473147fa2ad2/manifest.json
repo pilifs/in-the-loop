@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T00:56:35.906Z",
-  "duration_seconds": 185574,
+  "ended": "2026-12-27T05:12:09.364Z",
+  "duration_seconds": 200907,
   "stats": {
-    "turns": 33,
-    "api_calls": 2813,
-    "tool_calls": 5027,
-    "tool_errors": 81,
+    "turns": 34,
+    "api_calls": 2870,
+    "tool_calls": 5134,
+    "tool_errors": 84,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4613626,
-      "output_tokens": 1153346,
-      "cache_read_input_tokens": 772325114,
+      "input_tokens": 4977287,
+      "output_tokens": 1186556,
+      "cache_read_input_tokens": 791455964,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2764,
-    "Bash": 2198,
-    "apply_patch": 54,
+    "exec": 2821,
+    "Bash": 2245,
+    "apply_patch": 57,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -49,9 +49,11 @@
     "factory/services/dispatch_blanket.py",
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_close.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_entry.py",
     "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_history.py",
     "factory/services/dispatch_permission.py",
     "factory/services/dispatch_prompt.py",
     "factory/services/dispatch_recipient.py",
@@ -172,24 +174,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T00:56:35.906Z",
-      "turns": 2,
-      "api_calls": 239,
+      "ended": "2026-12-27T05:12:09.364Z",
+      "turns": 3,
+      "api_calls": 296,
       "usage": {
-        "input_tokens": 286396,
-        "output_tokens": 72668,
-        "cache_read_input_tokens": 45804057,
+        "input_tokens": 650057,
+        "output_tokens": 105878,
+        "cache_read_input_tokens": 64934907,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 289410
+      "peak_context_tokens": 372499
     }
   ],
   "log": {
-    "sha256": "ada0c72c34faaa4a95639404bbbef7b335abd5cced3b5f6cf59194be92d8ba29",
-    "bytes": 29029981,
-    "lines": 22610,
+    "sha256": "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2",
+    "bytes": 29730863,
+    "lines": 23106,
     "gzip_bytes": null,
-    "cutId": "58b6d04f77b6e152fe14719df56b6754987ba13053487e242377a6f7489ecb2e",
+    "cutId": "178ae695f8ba0a628118fd91e79243e5cdabd3cf0b359d6918245deaec911ffc",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1018,6 +1020,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "ada0c72c34faaa4a95639404bbbef7b335abd5cced3b5f6cf59194be92d8ba29"
+    },
+    {
+      "change_id": "mkxswtplntpkruowlmrkrovlvxlousxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Deliver a reviewed Pairs close only to members still open",
+      "body": "Match both original owners, assignment IDs, final handoff and review through the approval and first delivery. A later report invalidates the close. Retain earlier reads and the existing signed audience, serialize structured closes across the approval routes and exclude obsolete close offers from idle stops.\n\nQuick run 6c4d28be678143a48e05bfd5defb4dcb passed 2,508 checks with 218 replays and 19 regression checks. Historical checks failed for both recipient orders, stale offers and idle misses. Disposable trials covered competing approvals, delayed offers, a changed owner and a fresh round.",
+      "log_sha256": "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2"
     }
   ],
   "logs": {
@@ -1873,6 +1883,15 @@
       "lines": 22610,
       "gzip_bytes": null,
       "cutId": "58b6d04f77b6e152fe14719df56b6754987ba13053487e242377a6f7489ecb2e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2": {
+      "url": null,
+      "bytes": 29730863,
+      "lines": 23106,
+      "gzip_bytes": null,
+      "cutId": "178ae695f8ba0a628118fd91e79243e5cdabd3cf0b359d6918245deaec911ffc",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

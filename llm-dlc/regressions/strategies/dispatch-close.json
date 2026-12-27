@@ -1,0 +1,84 @@
+{
+  "id": "dispatch-close",
+  "behavior": "Which original seats can receive a close as a pair finishes independently?",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_sources.py",
+    "factory/services/dispatch_history.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/pair_dispatch.py",
+    "factory/test_dispatch_standing.py",
+    "factory/test_dispatch_blanket.py"
+  ],
+  "blocker": "A successful receipt cannot show which recipient must never get a notice, an idle clock with no receipt, or the losing action. Deterministic checks change a single journal fact. Disposable journals exercise the real transactions.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A first offer can only reach a still open original member.",
+      "reason": "Close the worker and reviewer in both orders. Inspect the ticket for the unaffected partner separately from the refused one.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_a_later_status_or_even_a_repeated_review_supersedes_the_signed_pair"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A report after approval or a different phase, base or revision invalidates a close.",
+      "reason": "Alter the latest non-closed report and the event sequence independently. A completed receipt cannot preserve the superseded case.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_a_later_status_or_even_a_repeated_review_supersedes_the_signed_pair"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_close_checks_the_origin_and_guards_the_partner_through_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A close needs the actual owner and protects the partner and evidence through the receipt.",
+      "reason": "Change bindings and close inputs one at a time. Inspect the transaction guards independent of the eventual outcome.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_close_checks_the_origin_and_guards_the_partner_through_delivery"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_one_reservation_covers_both_seats_even_if_one_is_closed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A shared reservation is stable across one-sided closure.",
+      "reason": "Compare keys and substitute a pending, offered, unknown and completed attempt. No successful receipt can demonstrate the refused second selection.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_one_reservation_covers_both_seats_even_if_one_is_closed"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_only_an_untouched_close_for_an_actually_closed_seat_is_retired"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The exact close of the original seat retires an untouched close only.",
+      "reason": "Vary the seat and category for the same closed assignment.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_only_an_untouched_close_for_an_actually_closed_seat_is_retired"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_an_earlier_close_does_not_block_the_next_assignment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A lapsed close cannot block the next assignment or window.",
+      "reason": "The prior offer is still within its own deadline. Vary its state and compare with an unrelated start using the same identity.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_an_earlier_close_does_not_block_the_next_assignment"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An independent close removes obsolete idle misses without erasing unacknowledged reads.",
+      "reason": "Compare the same three offers before and after the independent close and after changing their outcome to read.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
+    }
+  ]
+}

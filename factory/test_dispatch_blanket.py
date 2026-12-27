@@ -584,21 +584,25 @@ class Boundaries(unittest.TestCase):
                 sources.evidence(d, req, info, seats(), dict(seq=9), "this", False)
 
     def test_close_needs_a_matching_review_and_actual_landing(self):
+        from factory.services import dispatch_close as closing
         d = Mock()
         people = [dict(s, assignment=s["name"]) for s in seats()]
-        members = {s["role"]: dict(event=dict(id=s["name"], data=dict(seat=s["name"]))) for s in people}
-        handoff = dict(event=dict(data=dict(state="handoff", base="a"*40, revision="b"*40)))
-        review = dict(event=dict(id="review", data=dict(state="reviewed", revision="c"*40)))
+        members = {s["role"]: dict(event=dict(id=s["name"], actor=s["name"], data=dict(seat=s["name"]))) for s in people}
+        snap = dict(answers=[{}, *[dict(name="pairs/active/" + s["name"], value=s["name"], generation=1) for s in people]])
+        entries = [(s, None, s["name"]) for s in people]
+        handoff = dict(data=dict(state="handoff", phase="color", base="a"*40, revision="b"*40))
+        review = dict(id="review", data=dict(state="reviewed", phase="color", base="a"*40, revision="c"*40))
         req = dict(category="close", reference=dict(team="birch", round="birch-1"), sensitive="no")
-        d.work.value.return_value = ("Birch-W", 1)
+        d.work.value.return_value = (None, 0)
         with (patch.object(sources, "assignment", return_value=members),
-              patch.object(sources, "latest", side_effect=[handoff, review]*3),
+              patch.object(closing, "roster", return_value=(entries, snap)),
+              patch.object(closing, "reports", side_effect=[(handoff, None), (review, None)]*3),
               patch.object(sources.line, "missing", return_value=["b"*40]) as missing,
               patch.object(sources.line, "tip", return_value=None)):
             args = (d, req, rules.describe(req, people), people, dict(seq=5), "window", False)
             with self.assertRaisesRegex(Problem, "matching review"):
                 sources.evidence(*args)
-            review["event"]["data"]["revision"] = "b"*40
+            review["data"]["revision"] = "b"*40
             with self.assertRaisesRegex(Problem, "writer line"):
                 sources.evidence(*args)
             missing.return_value = []

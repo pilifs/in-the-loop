@@ -7,6 +7,7 @@ from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import decode, require
 from factory.rules.standing import idle_seconds
 from . import dispatch_history as history
+from . import dispatch_close as closing
 from .pair_dispatch import slot
 
 
@@ -81,6 +82,8 @@ def inspect(d, g, ref, *, latch=False):
                 blocked[seat["team"]] = "unknown"
             if not selected or state == "withdrawn":
                 continue
+            if state not in ("read", "completed", "unknown") and closing.retired(d.work, m, seat):
+                continue
             if state != "completed" and m["expires"] > now:
                 outstanding[seat["name"]] = batch
             if state in ("accepted", "read", "completed") and when is not None:
@@ -125,6 +128,10 @@ def earlier_offer(d, ref, seat):
             continue
         m = decode(d.vault.read(decision["data"]["manifest"]))
         if m["expires"] > d.clock() and m["scope"] == d.scope and d.work.value(slot(m["draft"])) == (batch, 2):
+            old = next((s for s in m["recipients"] if s["delivery"] == row["event"].get("id")), None)
+            if (old and row["command"]["state"] in ("accepted", "offered", "attempting")
+                    and closing.retired(d.work, m, old)):
+                continue
             return True
     return False
 

@@ -53,6 +53,7 @@ def stamps(work, member):
 
 def observations(d, current, *, today=False):
     """Read one view of the command states. Never interpret an ordinary approval as standing."""
+    from .dispatch_close import retired
     if not d.work.value(SERIAL)[1]:
         return []
     now = d.clock()
@@ -102,6 +103,7 @@ def observations(d, current, *, today=False):
                     last[name] = newest["event"]["id"]
                 assignment = last[name]
             detail = {"completed": "acknowledged", "offered": "needs paste", "pending": "not sent yet"}.get(state, state)
+            obsolete = False
             if state in ("withdrawn", "completed"):
                 pass
             elif not selected:
@@ -113,6 +115,10 @@ def observations(d, current, *, today=False):
             elif live and waiting and changed:
                 detail = "recipient changed"
                 msg["problem"] = f"{name} · recipient changed"
+            elif req["kind"] == "close" and state not in ("read", "unknown") and retired(d.work, m, seat):
+                detail = "already closed"
+                obsolete = True
+                waiting = False
             elif live and waiting and state != "read" and assignment != seat["assignment"]:
                 detail = "pair has other work"
                 msg["lapsed"] = True
@@ -120,7 +126,7 @@ def observations(d, current, *, today=False):
                 detail = "permission ended · " + detail
             elif now >= m["expires"]:
                 detail = "expired · " + detail
-            if live and selected and state in ("accepted", "read", "completed") and when is not None:
+            if live and selected and not obsolete and state in ("accepted", "read", "completed") and when is not None:
                 msg["offered"] = True
                 msg["confirmed"] &= state == "completed"
                 if state != "completed" and now - when >= LIMITS["idle"]:
@@ -138,7 +144,7 @@ def observations(d, current, *, today=False):
             for member in msg["members"]:
                 if member["state"] not in ("read", "completed", "withdrawn"):
                     member["outstanding"] = False
-                    if member["detail"] not in ("unknown", "recipient changed"):
+                    if member["detail"] not in ("unknown", "recipient changed", "already closed"):
                         member["detail"] = "pair has other work"
         if not today or max(msg["at"], msg["sent"] or 0) > now - DAY:
             result.append(msg)

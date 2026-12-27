@@ -1,0 +1,44 @@
+{
+  "id": "esc-f57c763e0bdc432fbdccd22600cebe59",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "pre-existing",
+  "component": "Pairs close offers",
+  "head": "9580aaa6567535162e8058f000ac8575c7e89a87",
+  "firstFailure": "9580aaa6567535162e8058f000ac8575c7e89a87",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 disposable close orders",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_blanket.py"
+  ],
+  "symptom": "The dispatcher offered a close to both seats even when one had already closed the reviewed round.",
+  "expected": "Only an active original seat can receive an outstanding close. A missing or superseded review still prevents the offer.",
+  "invariant": "An independent close retires that recipient without authorizing a new round.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#the-redundant-offer",
+  "cause": "An assignment remains addressable after closing. The close paths used that same rule for both members.",
+  "miss": "missing scenario",
+  "whyMissed": "Ordinary delivery to a closed assignment did not check the audience of a close request.",
+  "lesson": "Close either member independently before scheduling and again between signature and first offer.",
+  "next": "Check both original assignments and the currently open recipients at each first offer.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed",
+      "strategy": "unit",
+      "claim": "The first delivery excludes the seat that has already closed.",
+      "control": "The other original seat remains eligible, in both orders.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#delivery-checks"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#delivery-checks",
+    "failure": "Both closed members still had a usable first ticket in their respective order.",
+    "fixed": "Only the remaining member can collect a first offer."
+  }
+}
