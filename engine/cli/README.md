@@ -2183,6 +2183,38 @@ Try [a challenge on 950 pitches](../../.itl/projects/pelican/jury.md#which-twelv
 [a received word test](../../.itl/examples/editions/README.md#did-any-passing-draft-fail-after-review)
 or [the same grouping in Python](../python/inference.md#find-every-case-with-the-same-reading).
 
+### Inspect several cases in one command
+
+Repeat `--case-id ID` on `questions verify` or `questions compare`. For
+example, in the first [review project](../../verification/experiments/tokens-review-recheck/README.md)
+with both answers saved, run
+
+```sh
+itl questions verify after --case-id pine --case-id cedar
+itl questions compare before after --case-id pine --case-id cedar --upstream --json
+```
+
+Both postings still say ready. The path from `pine` reaches a gap on both
+sides. The recorded path for `cedar` stops short of a required input.
+Check the original `needs` lists even where no gap is recorded.
+
+Each command replays each answer in full once before returning cases.
+Use up to 32 flags, including repeats. The first occurrence of each ID
+sets its position. Quote spaces and use `--case-id=-name` for a leading dash.
+The same flags work with [received files and pins](#compare-with-a-colleagues-reading).
+
+In JSON, `readings` maps requested IDs to their cited results. A case
+outside all supplied rosters has a null entry and appears in `unavailable`.
+This is a successful lookup. An unresolved case on a roster keeps its
+reading and reason. In a comparison, `before` or `after` is null for a
+missing side. Look under `evidence` for each side's additional citations
+and under `upstream` for the optional paths. A failed replay, wrong pin
+or incompatible question prevents the entire answer.
+
+Choose this mode separately from `--case`, roster groups, exports,
+withdrawal trials or `--cross`. To disclose changed field values, use
+`--upstream --case ID --values-for RECORD` for one case at a time.
+
 ### Inspect one case in a saved answer
 
 For `story-0056`, did the same entry win both opening ballots? Try

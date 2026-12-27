@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T22:36:19.303Z",
-  "duration_seconds": 251704,
+  "ended": "2026-12-27T23:15:07.752Z",
+  "duration_seconds": 254032,
   "stats": {
     "turns": 44,
-    "api_calls": 3097,
-    "tool_calls": 5483,
-    "tool_errors": 69,
+    "api_calls": 3173,
+    "tool_calls": 5638,
+    "tool_errors": 70,
     "compactions": 6,
     "peak_context_tokens": 549868,
     "usage": {
-      "input_tokens": 4666551,
-      "output_tokens": 947777,
-      "cache_read_input_tokens": 906904020,
+      "input_tokens": 4720163,
+      "output_tokens": 969514,
+      "cache_read_input_tokens": 942701579,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2650,
-    "Bash": 2529,
+    "exec": 2726,
+    "Bash": 2598,
     "wait": 103,
     "followup_task": 76,
     "send_message": 75,
-    "apply_patch": 28,
+    "apply_patch": 38,
     "send_message_to_user_async": 8,
     "list_agents": 5,
     "sleep": 4,
@@ -155,24 +155,24 @@
     {
       "index": 6,
       "started": "2026-12-27T17:43:05.934Z",
-      "ended": "2026-12-27T22:36:19.303Z",
+      "ended": "2026-12-27T23:15:07.752Z",
       "turns": 8,
-      "api_calls": 407,
+      "api_calls": 483,
       "usage": {
-        "input_tokens": 573851,
-        "output_tokens": 122459,
-        "cache_read_input_tokens": 113087678,
+        "input_tokens": 627463,
+        "output_tokens": 144196,
+        "cache_read_input_tokens": 148885237,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 444883
+      "peak_context_tokens": 498345
     }
   ],
   "log": {
-    "sha256": "84d06c4884a6e1e56043fb048858e1716d1dfcdf736a1edd801196eb54658257",
-    "bytes": 31304789,
-    "lines": 24128,
+    "sha256": "59b262952618cdb32c823e85c0bc932370b0c125fbe8ca0fcf3d78b8552c58cd",
+    "bytes": 31804485,
+    "lines": 24726,
     "gzip_bytes": null,
-    "cutId": "eb0e80acd4a8573f2fb58d1d0436886fa1c4b0aa7a57f0fcb757201a6ecae15d",
+    "cutId": "e559cf240001303214bb051b513ee2ed112ae2342cde190726905fab4f51c183",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -785,6 +785,14 @@
       "summary": "Select the briefing provider test for its referenced examples",
       "body": "The provider builds paths from literal calls to example(). Recognize those calls for that test alone and match the full path under the briefing examples directory. A bare filename in the test would select unrelated files sharing a basename. Keep the existing contract selection, the reader and its inputs unchanged.\n\nChecked all 13 calls across five fixtures. Individual edits and removals select both readers, an unused neighbor and an unrelated namesake add no provider, and a disposable redirect follows the new reference. All 41 focused checks and 240 replays passed. The changed run hit temporary path limits in two other suites. Their ten quick checks passed on a shorter isolated path.",
       "log_sha256": "84d06c4884a6e1e56043fb048858e1716d1dfcdf736a1edd801196eb54658257"
+    },
+    {
+      "change_id": "lrzsymnulsozylunoqoxwrwsmsoxutrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read several named cases after one replay of each saved answer",
+      "body": "Add repeatable --case-id to questions verify and compare, including upstream comparisons. Keep up to 32 requests in first-occurrence order and mark unknown cases without losing their neighbors. Reuse the verified readings and sources without printing the rest of the roster. Retain the existing --case and explicit disclosure paths.\n\nChecked received and local readings against single-case results, replay counts, citations, gaps, missing and one-sided cases, wrong pins and an edited unrequested record. The focused run passed 202 tests, the changed run passed 558 and 240 saved replays agreed.",
+      "log_sha256": "59b262952618cdb32c823e85c0bc932370b0c125fbe8ca0fcf3d78b8552c58cd"
     }
   ],
   "logs": {
@@ -1361,6 +1369,15 @@
       "lines": 24128,
       "gzip_bytes": null,
       "cutId": "eb0e80acd4a8573f2fb58d1d0436886fa1c4b0aa7a57f0fcb757201a6ecae15d",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "59b262952618cdb32c823e85c0bc932370b0c125fbe8ca0fcf3d78b8552c58cd": {
+      "url": null,
+      "bytes": 31804485,
+      "lines": 24726,
+      "gzip_bytes": null,
+      "cutId": "e559cf240001303214bb051b513ee2ed112ae2342cde190726905fab4f51c183",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
