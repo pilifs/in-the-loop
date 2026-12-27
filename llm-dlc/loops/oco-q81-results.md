@@ -82,6 +82,27 @@ win, so the earlier answer can stand in for a later one, for example a match in
 front of a later difference. In the throwaway store, a full scan put both
 reviews back in date order.
 
+### Order repaired
+
+The user decided on 27 December 2026 that each review keeps its introduction date
+also when an existing change is refreshed. The reader now always looks the
+dates up. On this repository that took 0.8 seconds for an update with changes.
+
+The real update engine ran on an invented repository with a second and a third
+review, a later edit, two reviews of the same date, one removed and one added
+again. Each update was compared with a full scan of the same commit.
+
+| Reader | Differences in 19 checks |
+|---|---|
+| `804ed2845e2e` | 14, in order, title and the internal dates |
+| with the repair | 0 |
+
+The [new test](../tools/test_viewer_snapshot_evidence.py) fails with the
+earlier condition put back. It also noticed five other deliberate faults, each
+alone in a throwaway copy. A stored verification date stays, also when it is
+earlier than every review. Rows stored before the repair change with the next
+update of their change or a full scan. No export ran.
+
 ## Another reader of the same field
 
 [`findings`](../tools/review_findings.py) accepts either name in most places.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-27T07:36:52.942Z",
-  "duration_seconds": 219045,
+  "ended": "2026-12-27T09:24:34.021Z",
+  "duration_seconds": 225506,
   "stats": {
-    "turns": 95,
-    "api_calls": 938,
-    "tool_calls": 1303,
+    "turns": 102,
+    "api_calls": 1007,
+    "tool_calls": 1379,
     "tool_errors": 15,
-    "compactions": 10,
-    "peak_context_tokens": 566869,
+    "compactions": 11,
+    "peak_context_tokens": 566945,
     "usage": {
-      "input_tokens": 2084,
-      "output_tokens": 1160491,
-      "cache_read_input_tokens": 257188796,
-      "cache_creation_input_tokens": 5441732
+      "input_tokens": 2244,
+      "output_tokens": 1231908,
+      "cache_read_input_tokens": 281894929,
+      "cache_creation_input_tokens": 5802290
     }
   },
   "tools": {
-    "Bash": 1285,
+    "Bash": 1361,
     "ToolSearch": 4,
     "CronCreate": 3,
     "CronDelete": 3,
@@ -185,24 +185,38 @@
     {
       "index": 10,
       "started": "2026-12-26T17:04:16.594Z",
-      "ended": "2026-12-27T07:36:52.942Z",
-      "turns": 13,
-      "api_calls": 120,
+      "ended": "2026-12-27T09:07:34.009Z",
+      "turns": 18,
+      "api_calls": 152,
       "usage": {
-        "input_tokens": 282,
-        "output_tokens": 136009,
-        "cache_read_input_tokens": 35341730,
-        "cache_creation_input_tokens": 496694
+        "input_tokens": 362,
+        "output_tokens": 159017,
+        "cache_read_input_tokens": 51605098,
+        "cache_creation_input_tokens": 592598
       },
-      "peak_context_tokens": 471041
+      "peak_context_tokens": 566945
+    },
+    {
+      "index": 11,
+      "started": "2026-12-27T09:07:35.088Z",
+      "ended": "2026-12-27T09:24:34.021Z",
+      "turns": 2,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 48409,
+        "cache_read_input_tokens": 8442765,
+        "cache_creation_input_tokens": 264654
+      },
+      "peak_context_tokens": 286205
     }
   ],
   "log": {
-    "sha256": "3f9c4ac5a72dd829958a1732e1ee70c40fd98983ae70f4a49d16b5c01cd43922",
-    "bytes": 12009582,
-    "lines": 10391,
+    "sha256": "d5aac7b17a8af03d4f491167733fe9a845a0d73a9c8f62214a42ce6d109024e5",
+    "bytes": 12770868,
+    "lines": 11029,
     "gzip_bytes": null,
-    "cutId": "1fdc00e56e499bdb555f8eb121d1359a8a633230c9c28c8eb2df1aa561fe220c",
+    "cutId": "95af04672f71ed477d49ce5cfe12764956bfb26a2dd49089e35fa3d2996faff6",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -759,6 +773,22 @@
       "summary": "Check that only a finished confirmation read as other is kept",
       "body": "Two test cases for the comparison of saved confirmations. A saved reading other than \"other\" is refused on its own, even if every other field would fit. An assessment that was never finished is not kept either.\n\nInvented claims only. No product code changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3f9c4ac5a72dd829958a1732e1ee70c40fd98983ae70f4a49d16b5c01cd43922"
+    },
+    {
+      "change_id": "xwlvylxtkuvtrowpmmpvzzoxprtpvlwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the order of reviews when a stored change is updated",
+      "body": "An update skipped the introduction dates when every affected change already had a verification date. Its reviews then came in path order, and the title could come from an earlier review. A viewer that lets the last review win could show the earlier answer. The reader now always looks the dates up, as a full scan does. The user decided this on 27 December 2026.\n\nOn an invented repository, the real update engine and a full scan differed in 14 of 19 checks before and in none now. The new test fails with the earlier condition and with five other deliberate faults. The changed quick run passed 149 tests and 222 replays. Rows that are already stored change with their next update or a full scan. No export ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e6f81017d36473574c8fa6a9807e6465cb75709ff9ef75a40fd396b3097584ad"
+    },
+    {
+      "change_id": "lwnzpulnsyxmstqrpvsrkomrmmrqsrqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the review order record to its repair",
+      "body": "The record names the fixing commit and the comparison that confirms it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d5aac7b17a8af03d4f491167733fe9a845a0d73a9c8f62214a42ce6d109024e5"
     }
   ],
   "logs": {
@@ -1272,6 +1302,24 @@
       "lines": 10391,
       "gzip_bytes": null,
       "cutId": "1fdc00e56e499bdb555f8eb121d1359a8a633230c9c28c8eb2df1aa561fe220c",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "e6f81017d36473574c8fa6a9807e6465cb75709ff9ef75a40fd396b3097584ad": {
+      "url": null,
+      "bytes": 12764668,
+      "lines": 11021,
+      "gzip_bytes": null,
+      "cutId": "d84e7f59994337f501fa793f87bca30f6d6d67132da2a16236afb867feed2793",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "d5aac7b17a8af03d4f491167733fe9a845a0d73a9c8f62214a42ce6d109024e5": {
+      "url": null,
+      "bytes": 12770868,
+      "lines": 11029,
+      "gzip_bytes": null,
+      "cutId": "95af04672f71ed477d49ce5cfe12764956bfb26a2dd49089e35fa3d2996faff6",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
