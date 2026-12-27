@@ -74,6 +74,14 @@ change `zrqlnovlzmyv` · [log `5546a38d4da6`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.
 
+### Check HttpCore’s empty read against the loop and format rules
+
+change `rvxznkmztqum` · [log `0282e6b39dba`](https://terminalvalue.net/raw-traces/01a2b4a7-b632-7c40-bff2-fb4a64f071fc/0282e6b39dba15d4be3c690c427939fe991fd08b58e30e975265910d467079f0.jsonl.gz)
+
+Close VF-214 for the recorded U4/15 landing. The buffer relations preserved by the loop keep an early end of input out of the proof. The error path could format its two long values, but cleaning the resulting string requires reading opaque text.
+
+Keep a short-body control beside the experiment. On the original deployment it threw ConnectionClosedException both during a third read and after two reads followed by the empty read. The pinned strict checker left it open at the formatted text. Verified the stored proof and deployment digests, 28 quick tests and 215 saved replays. No new proof job or checker change.
+
 ### older-example-proofs · 2 failed
 
 change `yvmsusrpomvw` · [log `b0e8c0fff309`](https://terminalvalue.net/raw-traces/01a2b4a7-b632-7c40-bff2-fb4a64f071fc/b0e8c0fff3097312b0e5c21c27c00c413fafe7f515e14299eb47a60e715ec889.jsonl.gz)

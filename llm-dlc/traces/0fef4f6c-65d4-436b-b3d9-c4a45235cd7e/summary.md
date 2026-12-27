@@ -1837,6 +1837,26 @@ change `zrqlnovlzmyv` · [log `de58106023b0`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.
 
+### Ask the last Java 21 and Java 8 questions of three test files
+
+change `xqxkpmwwonxz` · [log `2be6b7f432c3`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a.jsonl.gz)
+
+legacy_text.rs, cold_factory_lookup.rs and arithmetic.rs still left out questions, or asked the wrong Java, unless the default Java was the one image that a model of the checker holds for. legacy_text.rs now has one test for each Java, the cold lookup and the time stamps run under Temurin 21.0.13+9, and the shared helper does the same for Temurin 8u512. The test of dates in arithmetic.rs also returned early under Java 25, which the record didn't name. Its five claims about zone offsets are now a test of their own. Without the image each of these tests fails, or says on the terminal that it was skipped.
+
+A control in each file starts its real tests without the image. The reviewer found that such a control passed with a skip that only the test harness hears, because it used --nocapture. The control in claims.rs had the same hole. Both are repaired.
+
+With Java 25 as the default, seven faults planted in a scratch copy of the checker each fail their new test. The old tests passed with five of them, and with the other two where the image was missing. The quick run 8b2c5fcd53424cf68c172b926cb9c7af passed 1,247 tests, and 215 replays agree. Slow tests haven't run. The checker isn't changed.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Name the fix of the tests that left out questions
+
+change `wlpykoupxovn` · [log `ec27c47db75b`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/ec27c47db75b409bb034e6fa2210bc6ac80a9eed3fadbe88d9f73023dab9e84f.jsonl.gz)
+
+The record of the silent tests names the commit that settles its last three files. The results page says which commit had settled claims.rs. The quick tests that this change reaches passed. Slow tests haven't run.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Take back the release of three jobs of portion 3
 
 change `wnupzovozswp` · [log `2cffac498156`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/2cffac4981562b96e91c32743255d6064c36a461b731e5ca5135f66fc7a3abf2.jsonl.gz)
