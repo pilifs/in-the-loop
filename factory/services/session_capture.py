@@ -332,6 +332,9 @@ class Captures:
             require(main, "activity outside this workspace")
             self.db.execute("INSERT OR REPLACE INTO active VALUES(?,?)", (session, main.path.stat().st_mtime))
 
+    def _check_members(self, sessions, selected):
+        """A restored owner may still be missing bytes for a required stream."""
+
     def reconcile(self, *, producer=None, clock=None):
         """Independent census when no producer is given. At commit time freeze just the active sessions."""
         with self.lock:
@@ -350,6 +353,7 @@ class Captures:
                 found = {k: s for k, s in found.items() if s.session in active}
                 for old in self.db.execute("SELECT name, session FROM inputs WHERE role='child'"):
                     require(old["session"] not in active or old["name"] in found, "missing required child")
+                self._check_members(recent | active, found)
             frozen = {k: stamp(s.path) for k, s in found.items()}
             known = {r["name"]: r for r in self.db.execute("SELECT * FROM inputs")}
             for name, item in found.items():

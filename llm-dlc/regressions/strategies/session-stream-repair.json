@@ -1,0 +1,43 @@
+{
+  "id": "session-stream-repair",
+  "behavior": "Can a paused disposable owner recover one missing stream extension without replaying effects or admitting an incomplete commit?",
+  "paths": [
+    "factory/services/session_stream_repair.py",
+    "factory/session_stream_repair_lab.py",
+    "factory/session_stream_repair_example.py",
+    "factory/test_session_stream_repair.py"
+  ],
+  "blocker": "The existing session decisions lack native descriptors, protected suffix bytes, a new owner lease and a snapshot at the earlier boundary. These can only be compared in an isolated recovery exercise.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The pin covers repository, verified snapshot, journal position, stream and range, policy and protected custody. Earlier bytes and pending work must not be silently changed.",
+      "tests": [
+        "factory/test_session_stream_repair.py::Recovery.test_external_pin_changes_with_every_authority_and_range_fact",
+        "factory/test_session_stream_repair.py::Recovery.test_reconstruct_prior_chain_by_exact_name_digest_length_and_order",
+        "factory/test_session_stream_repair.py::Recovery.test_fingerprint_preserves_open_work_and_excludes_only_lease_turnover"
+      ],
+      "reason": "Vary each field and damage one chain link at a time. SQLite contents alone cannot prove a fresh process holds the owner or that Git still has the admitted parent.",
+      "alternative": "factory/test_session_stream_repair.py::Siblings.test_surviving_stream_progresses_without_losing_the_refusal_on_reopen"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An affected child or an unidentified stream prevents a new independent capture of its group.",
+      "tests": [
+        "factory/test_session_stream_repair.py::Recovery.test_missing_child_and_unknown_alias_cannot_make_a_joint_group_independent"
+      ],
+      "reason": "A synthetic membership admits only disjoint participants, including when one old source is no longer present. The full eligibility query needs a real owner.",
+      "alternative": "factory/test_session_stream_repair.py::Siblings.test_surviving_stream_progresses_without_losing_the_refusal_on_reopen"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An exact refusal stays visible after a healthy sibling advances, and an incomplete joint commit still cannot enter.",
+      "tests": [
+        "factory/test_session_stream_repair.py::Siblings.test_surviving_stream_progresses_without_losing_the_refusal_on_reopen"
+      ],
+      "reason": "A fake prepare cannot show that neither the Git request nor a rejected outbox row was written. The separate verified, interrupt, fence and refusals examples use actual snapshots and journals.",
+      "shrink": "Use one capture before the boundary, one between the custody and journal snapshots, and a single other provider.",
+      "alternative": "factory/test_session_owner.py::Snapshots.test_an_accepted_loss_keeps_its_stream_from_being_captured_and_the_others_go_on"
+    }
+  ]
+}
