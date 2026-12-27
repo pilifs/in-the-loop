@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-27T01:30:38.519Z",
-  "duration_seconds": 444266,
+  "ended": "2026-12-27T06:10:56.766Z",
+  "duration_seconds": 461084,
   "stats": {
-    "turns": 36,
-    "api_calls": 4379,
-    "tool_calls": 8890,
+    "turns": 42,
+    "api_calls": 4553,
+    "tool_calls": 9215,
     "tool_errors": 85,
     "compactions": 12,
     "peak_context_tokens": 550624,
     "usage": {
-      "input_tokens": 7435164,
-      "output_tokens": 1361745,
-      "cache_read_input_tokens": 1179881719,
+      "input_tokens": 7562711,
+      "output_tokens": 1404396,
+      "cache_read_input_tokens": 1238129277,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4353,
-    "exec": 4293,
+    "Bash": 4510,
+    "exec": 4449,
     "apply_patch": 204,
+    "wait": 22,
     "sleep": 16,
-    "send_message_to_user_async": 13,
-    "wait": 11
+    "send_message_to_user_async": 14
   },
   "files_touched": [
     "engine/local/src/work.rs",
@@ -412,24 +412,24 @@
     {
       "index": 12,
       "started": "2026-12-26T16:42:43.980Z",
-      "ended": "2026-12-27T01:30:38.519Z",
-      "turns": 7,
-      "api_calls": 217,
+      "ended": "2026-12-27T06:10:56.766Z",
+      "turns": 13,
+      "api_calls": 391,
       "usage": {
-        "input_tokens": 263609,
-        "output_tokens": 53577,
-        "cache_read_input_tokens": 36715350,
+        "input_tokens": 391156,
+        "output_tokens": 96228,
+        "cache_read_input_tokens": 94962908,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 267304
+      "peak_context_tokens": 395090
     }
   ],
   "log": {
-    "sha256": "5a7acee3e3f6faaa4c65ea4390d9164a51e6624111aac12717f32bce86ff3665",
-    "bytes": 46099370,
-    "lines": 35196,
+    "sha256": "e62f68c602d1bf2cfe27b55307bfa302e3c1769413276f272619e624dbcb184f",
+    "bytes": 47305879,
+    "lines": 36483,
     "gzip_bytes": null,
-    "cutId": "b555d3df1907aeeaeffa92f9265b745e212f83867ed43283ec0f2e7d854d18a0",
+    "cutId": "d3e762fe9ee66104cfdc6eabbf4d6a591d1f9c62238ed87c116adb2cb6b4cab0",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -1082,6 +1082,14 @@
       "summary": "older-example-proofs · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s). 20261223-225600-older-example-proofs-371-abe31808: passed: 1 passed step(s) in 7.1s, peak 144.6 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×2 Applied 1 output(s). 20261223-225600-older-example-proofs-373-881c57a2: passed: 1 passed step(s) in 12.4s, peak 187.0 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 Applied 1 output(s). 20261223-225600-older-example-proofs-375-6664f5f3: passed: 1 passed step(s) in 12.6s, peak 154.7 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "5a7acee3e3f6faaa4c65ea4390d9164a51e6624111aac12717f32bce86ff3665"
+    },
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e62f68c602d1bf2cfe27b55307bfa302e3c1769413276f272619e624dbcb184f"
     }
   ],
   "logs": {
@@ -1712,6 +1720,15 @@
       "lines": 35196,
       "gzip_bytes": null,
       "cutId": "b555d3df1907aeeaeffa92f9265b745e212f83867ed43283ec0f2e7d854d18a0",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "e62f68c602d1bf2cfe27b55307bfa302e3c1769413276f272619e624dbcb184f": {
+      "url": null,
+      "bytes": 47305879,
+      "lines": 36483,
+      "gzip_bytes": null,
+      "cutId": "d3e762fe9ee66104cfdc6eabbf4d6a591d1f9c62238ed87c116adb2cb6b4cab0",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }

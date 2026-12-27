@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-27T05:58:10.429Z",
-  "duration_seconds": 213122,
+  "ended": "2026-12-27T06:13:39.959Z",
+  "duration_seconds": 214052,
   "stats": {
-    "turns": 84,
-    "api_calls": 853,
-    "tool_calls": 1207,
+    "turns": 88,
+    "api_calls": 876,
+    "tool_calls": 1232,
     "tool_errors": 12,
     "compactions": 10,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1878,
-      "output_tokens": 1069043,
-      "cache_read_input_tokens": 227351344,
-      "cache_creation_input_tokens": 5225919
+      "input_tokens": 1936,
+      "output_tokens": 1087193,
+      "cache_read_input_tokens": 233659585,
+      "cache_creation_input_tokens": 5269162
     }
   },
   "tools": {
-    "Bash": 1191,
+    "Bash": 1216,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -185,24 +185,24 @@
     {
       "index": 10,
       "started": "2026-12-26T17:04:16.594Z",
-      "ended": "2026-12-27T05:58:10.429Z",
-      "turns": 2,
-      "api_calls": 35,
+      "ended": "2026-12-27T06:13:39.959Z",
+      "turns": 6,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 44561,
-        "cache_read_input_tokens": 5504278,
-        "cache_creation_input_tokens": 280881
+        "input_tokens": 134,
+        "output_tokens": 62711,
+        "cache_read_input_tokens": 11812519,
+        "cache_creation_input_tokens": 324124
       },
-      "peak_context_tokens": 255228
+      "peak_context_tokens": 298471
     }
   ],
   "log": {
-    "sha256": "681aff63b2d85648dc77e7a50e81ae5a9827338c4b3e02538a70877968fd994d",
-    "bytes": 11266107,
-    "lines": 9608,
+    "sha256": "2dec4e60d2045577d268ceb84fcdc8b4b1d3885f62fc86236d4ac70bd591a635",
+    "bytes": 11445413,
+    "lines": 9817,
     "gzip_bytes": null,
-    "cutId": "dbc7e6eebdd0f222fcfc41b67b9f7c88773e2ff60cc0568e41099397e76f429d",
+    "cutId": "5175c8ced8491984258beb7d7ccbedf5c3e0aaf5b5093b98810e4fc53ba4af89",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -703,6 +703,14 @@
       "summary": "Record the missing reassessment answers and what refreshes them",
       "body": "Review of Q81. The omission had no escape record, so add one with its two guards. Both fail on b179311b833a and pass with the corrected reader.\n\nClose two gaps in the tests. A fix withheld in a later review must not take the earlier match, and an odd answer must not mark the snapshot as partial.\n\nSay what rereads the stored rows. Tried in the real records engine with a throwaway store, a full scan corrects them. So does the next protected publication, even of an unrelated file. An exporter with the new reader can therefore send corrected answers without a separate step.\n\nRecord a related older gap in review_findings.findings, which drops a one-sided remaining defect kept under outcome. It is not repaired here. No product code changes in this commit, and nothing was exported or published.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "681aff63b2d85648dc77e7a50e81ae5a9827338c4b3e02538a70877968fd994d"
+    },
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2dec4e60d2045577d268ceb84fcdc8b4b1d3885f62fc86236d4ac70bd591a635"
     }
   ],
   "logs": {
@@ -1162,6 +1170,15 @@
       "lines": 9608,
       "gzip_bytes": null,
       "cutId": "dbc7e6eebdd0f222fcfc41b67b9f7c88773e2ff60cc0568e41099397e76f429d",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "2dec4e60d2045577d268ceb84fcdc8b4b1d3885f62fc86236d4ac70bd591a635": {
+      "url": null,
+      "bytes": 11445413,
+      "lines": 9817,
+      "gzip_bytes": null,
+      "cutId": "5175c8ced8491984258beb7d7ccbedf5c3e0aaf5b5093b98810e4fc53ba4af89",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

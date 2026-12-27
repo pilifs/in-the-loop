@@ -12,28 +12,31 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T14:55:29Z",
-  "ended": "2026-12-25T15:17:15Z",
-  "duration_seconds": 1306,
+  "ended": "2026-12-27T06:03:56Z",
+  "duration_seconds": 140907,
   "stats": {
-    "turns": 2,
-    "api_calls": 76,
-    "tool_calls": 278,
-    "tool_errors": 17,
+    "turns": 6,
+    "api_calls": 106,
+    "tool_calls": 357,
+    "tool_errors": 19,
     "compactions": 1,
     "peak_context_tokens": 509098,
     "usage": {
-      "input_tokens": 688226,
-      "output_tokens": 102567,
-      "cache_read_input_tokens": 16148654,
+      "input_tokens": 1113351,
+      "output_tokens": 147422,
+      "cache_read_input_tokens": 23020878,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 159,
-    "Bash": 118,
-    "Write": 1
+    "Read": 199,
+    "Bash": 151,
+    "manage_task": 4,
+    "Write": 3
   },
   "files_touched": [
+    "~/.cache/in-the-loop/line-without-h2/review-37-final.md",
+    "~/.cache/in-the-loop/line-without-h2/review-37-followup.md",
     "~/.cache/in-the-loop/line-without-h2/review-37.md"
   ],
   "context_windows": [
@@ -54,24 +57,24 @@
     {
       "index": 1,
       "started": "2026-12-25T15:08:45Z",
-      "ended": "2026-12-25T15:17:15Z",
-      "turns": 1,
-      "api_calls": 28,
+      "ended": "2026-12-27T06:03:56Z",
+      "turns": 5,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 170849,
-        "output_tokens": 39400,
-        "cache_read_input_tokens": 2617129,
+        "input_tokens": 595974,
+        "output_tokens": 84255,
+        "cache_read_input_tokens": 9489353,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162410
+      "peak_context_tokens": 357790
     }
   ],
   "log": {
-    "sha256": "cef7b9c78c1f012cf4b620d075604ed68fad8244b5de46931f172f448a53e44a",
-    "bytes": 2211038,
-    "lines": 359,
+    "sha256": "e50dc786de21da27eca695b9e52ca7db92692b1bdaffa97bf09a4cb6f240f2ad",
+    "bytes": 2774559,
+    "lines": 480,
     "gzip_bytes": null,
-    "cutId": "349997d8487fa51ffbf6b8f117470f5bdafecba0a14ba23b0da1df5d759c7d07",
+    "cutId": "69ea145a31ac834e73a8fa515c0a4b97dccb8091afb59e992cc9db26750fb766",
     "generation": 1,
     "stream": "ceb74d90-1463-42e7-a5ed-7868946fc6b9"
   },
@@ -92,6 +95,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "cef7b9c78c1f012cf4b620d075604ed68fad8244b5de46931f172f448a53e44a"
+    },
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e50dc786de21da27eca695b9e52ca7db92692b1bdaffa97bf09a4cb6f240f2ad"
     }
   ],
   "logs": {
@@ -101,6 +112,15 @@
       "lines": 359,
       "gzip_bytes": null,
       "cutId": "349997d8487fa51ffbf6b8f117470f5bdafecba0a14ba23b0da1df5d759c7d07",
+      "stream": "ceb74d90-1463-42e7-a5ed-7868946fc6b9",
+      "generation": 1
+    },
+    "e50dc786de21da27eca695b9e52ca7db92692b1bdaffa97bf09a4cb6f240f2ad": {
+      "url": null,
+      "bytes": 2774559,
+      "lines": 480,
+      "gzip_bytes": null,
+      "cutId": "69ea145a31ac834e73a8fa515c0a4b97dccb8091afb59e992cc9db26750fb766",
       "stream": "ceb74d90-1463-42e7-a5ed-7868946fc6b9",
       "generation": 1
     }

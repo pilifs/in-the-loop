@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T05:51:06.379Z",
-  "duration_seconds": 18064,
+  "ended": "2026-12-27T06:06:08.766Z",
+  "duration_seconds": 18967,
   "stats": {
-    "turns": 6,
-    "api_calls": 236,
-    "tool_calls": 412,
+    "turns": 7,
+    "api_calls": 261,
+    "tool_calls": 449,
     "tool_errors": 14,
     "compactions": 0,
-    "peak_context_tokens": 334742,
+    "peak_context_tokens": 345568,
     "usage": {
-      "input_tokens": 328209,
-      "output_tokens": 76931,
-      "cache_read_input_tokens": 45965158,
+      "input_tokens": 339253,
+      "output_tokens": 80473,
+      "cache_read_input_tokens": 54454777,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 231,
-    "Bash": 160,
+    "exec": 254,
+    "Bash": 174,
     "apply_patch": 21
   },
   "files_touched": [
@@ -55,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T05:51:06.379Z",
-      "turns": 6,
-      "api_calls": 236,
+      "ended": "2026-12-27T06:06:08.766Z",
+      "turns": 7,
+      "api_calls": 261,
       "usage": {
-        "input_tokens": 328209,
-        "output_tokens": 76931,
-        "cache_read_input_tokens": 45965158,
+        "input_tokens": 339253,
+        "output_tokens": 80473,
+        "cache_read_input_tokens": 54454777,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 334742
+      "peak_context_tokens": 345568
     }
   ],
   "log": {
-    "sha256": "e9a4ddad9a2fe03d88a696d7534f1f618b42c26046aad968d895c6d8f4bdda65",
-    "bytes": 2756300,
-    "lines": 1860,
+    "sha256": "b97b060a4e71132755cd391ba85c43b565aba418d4a4dc1991b8e5fb11d11bac",
+    "bytes": 2888255,
+    "lines": 2045,
     "gzip_bytes": null,
-    "cutId": "f659c822c9f918164779966d8809036a477e5abd4ef735075ffdc573b5c1ebba",
+    "cutId": "4f3e07735b147bc0afd5983e81f621ecda213441a908d5e491645dc7c5e96088",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -165,6 +165,14 @@
       "summary": "Record the checkpoint decision fix in the regression history",
       "body": "Link the failure to d60a3cb5cbc2133b5647b8c6f5b4c4a00d680eba. The quick series run df5b4297e48c4167a388d9bc1559f0c9 passed 490 checks including both new CLI cases, with 218 saved replays matching and all four relevant guards exercised. Slower tests and full replay history remain unrun.",
       "log_sha256": "e9a4ddad9a2fe03d88a696d7534f1f618b42c26046aad968d895c6d8f4bdda65"
+    },
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b97b060a4e71132755cd391ba85c43b565aba418d4a4dc1991b8e5fb11d11bac"
     }
   ],
   "logs": {
@@ -246,6 +254,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d115b85795a3630f61fd46d3e9cb7b89df612f6ee0417a314ff356ec66233644",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "b97b060a4e71132755cd391ba85c43b565aba418d4a4dc1991b8e5fb11d11bac": {
+      "url": null,
+      "bytes": 2888255,
+      "lines": 2045,
+      "gzip_bytes": null,
+      "cutId": "4f3e07735b147bc0afd5983e81f621ecda213441a908d5e491645dc7c5e96088",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

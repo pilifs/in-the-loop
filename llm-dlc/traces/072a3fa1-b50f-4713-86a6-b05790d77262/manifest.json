@@ -1,0 +1,92 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "072a3fa1-b50f-4713-86a6-b05790d77262",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Do we ever run replay tests here? Give me an overview of what replay tests we have, how long the suite takes to run overall and how often they are run",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-27T06:01:36Z",
+  "ended": "2026-12-27T06:08:11Z",
+  "duration_seconds": 395,
+  "stats": {
+    "turns": 1,
+    "api_calls": 28,
+    "tool_calls": 94,
+    "tool_errors": 10,
+    "compactions": 0,
+    "peak_context_tokens": 237074,
+    "usage": {
+      "input_tokens": 253367,
+      "output_tokens": 31866,
+      "cache_read_input_tokens": 4856185,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 51,
+    "Read": 32,
+    "manage_task": 8,
+    "Write": 3
+  },
+  "files_touched": [
+    "~/.gemini/antigravity-cli/brain/072a3fa1-b50f-4713-86a6-b05790d77262/scratch/check_details.py",
+    "~/.gemini/antigravity-cli/brain/072a3fa1-b50f-4713-86a6-b05790d77262/scratch/summarize_runs.py",
+    "~/.gemini/antigravity-cli/brain/072a3fa1-b50f-4713-86a6-b05790d77262/scratch/time_history.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T06:01:36Z",
+      "ended": "2026-12-27T06:08:11Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 253367,
+        "output_tokens": 31866,
+        "cache_read_input_tokens": 4856185,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 237074
+    }
+  ],
+  "log": {
+    "sha256": "5e7db00e8a4e138ad76998e27af70aad3412235f663c1c180a3100d165dd0568",
+    "bytes": 746078,
+    "lines": 127,
+    "gzip_bytes": null,
+    "cutId": "15022a3d546cb5413888a2a7e4dae28791315b2e148768d70f0f9ef14453f46d",
+    "generation": 1,
+    "stream": "072a3fa1-b50f-4713-86a6-b05790d77262"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5e7db00e8a4e138ad76998e27af70aad3412235f663c1c180a3100d165dd0568"
+    }
+  ],
+  "logs": {
+    "5e7db00e8a4e138ad76998e27af70aad3412235f663c1c180a3100d165dd0568": {
+      "url": null,
+      "bytes": 746078,
+      "lines": 127,
+      "gzip_bytes": null,
+      "cutId": "15022a3d546cb5413888a2a7e4dae28791315b2e148768d70f0f9ef14453f46d",
+      "stream": "072a3fa1-b50f-4713-86a6-b05790d77262",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

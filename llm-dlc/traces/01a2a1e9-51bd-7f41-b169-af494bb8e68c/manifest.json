@@ -12,28 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-27T04:51:49.430Z",
-  "duration_seconds": 334342,
+  "ended": "2026-12-27T06:08:47.110Z",
+  "duration_seconds": 338960,
   "stats": {
-    "turns": 35,
-    "api_calls": 3039,
-    "tool_calls": 6688,
-    "tool_errors": 51,
-    "compactions": 6,
+    "turns": 36,
+    "api_calls": 3165,
+    "tool_calls": 7000,
+    "tool_errors": 52,
+    "compactions": 7,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 5075663,
-      "output_tokens": 939932,
-      "cache_read_input_tokens": 875152828,
+      "input_tokens": 5276273,
+      "output_tokens": 981628,
+      "cache_read_input_tokens": 907715564,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 3619,
-    "exec": 2981,
+    "Bash": 3807,
+    "exec": 3102,
     "apply_patch": 70,
     "send_message_to_user_async": 10,
     "sleep": 7,
+    "wait": 3,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -210,24 +211,38 @@
     {
       "index": 6,
       "started": "2026-12-26T15:59:39.487Z",
-      "ended": "2026-12-27T04:51:49.430Z",
-      "turns": 11,
-      "api_calls": 415,
+      "ended": "2026-12-27T05:58:15.507Z",
+      "turns": 12,
+      "api_calls": 465,
       "usage": {
-        "input_tokens": 478870,
-        "output_tokens": 116134,
-        "cache_read_input_tokens": 111440636,
+        "input_tokens": 555208,
+        "output_tokens": 142640,
+        "cache_read_input_tokens": 137141848,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 473776
+      "peak_context_tokens": 550177
+    },
+    {
+      "index": 7,
+      "started": "2026-12-27T05:58:15.531Z",
+      "ended": "2026-12-27T06:08:47.110Z",
+      "turns": 0,
+      "api_calls": 76,
+      "usage": {
+        "input_tokens": 124272,
+        "output_tokens": 15190,
+        "cache_read_input_tokens": 6861524,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 128018
     }
   ],
   "log": {
-    "sha256": "ec4a3bb95a825bb1d402779522f29b4edf8ce9004dd58aa14e8d3b99fa1b9cbc",
-    "bytes": 30383994,
-    "lines": 25771,
+    "sha256": "e95f23033fc624967b0dca48dd2a88fb8ec456ccdd2092640ff3393982e7bbea",
+    "bytes": 32187394,
+    "lines": 26828,
     "gzip_bytes": null,
-    "cutId": "cc16eea1a03046913b0e1acaf3cba2d9bf7b7bbb55a2695d7eff64b707f3b93a",
+    "cutId": "a98de0bc83ccb5057467dd999ce1ba6284c2a4e9e24d5f68a3b869648c8561b8",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -720,6 +735,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261227-045445-resolve-5161bcdbb9e4-read-the-local-git: passed: 1 passed step(s) in 0.2s, peak 33.1 MiB (estimated 2m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ec4a3bb95a825bb1d402779522f29b4edf8ce9004dd58aa14e8d3b99fa1b9cbc"
+    },
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e95f23033fc624967b0dca48dd2a88fb8ec456ccdd2092640ff3393982e7bbea"
     }
   ],
   "logs": {
@@ -1080,6 +1103,15 @@
       "lines": 25771,
       "gzip_bytes": null,
       "cutId": "cc16eea1a03046913b0e1acaf3cba2d9bf7b7bbb55a2695d7eff64b707f3b93a",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
+    },
+    "e95f23033fc624967b0dca48dd2a88fb8ec456ccdd2092640ff3393982e7bbea": {
+      "url": null,
+      "bytes": 32187394,
+      "lines": 26828,
+      "gzip_bytes": null,
+      "cutId": "a98de0bc83ccb5057467dd999ce1ba6284c2a4e9e24d5f68a3b869648c8561b8",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
     }

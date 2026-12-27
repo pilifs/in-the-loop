@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T06:02:21.869Z",
-  "duration_seconds": 465758,
+  "ended": "2026-12-27T06:11:24.867Z",
+  "duration_seconds": 466301,
   "stats": {
-    "turns": 134,
-    "api_calls": 3971,
-    "tool_calls": 6099,
+    "turns": 135,
+    "api_calls": 3982,
+    "tool_calls": 6108,
     "tool_errors": 79,
     "compactions": 52,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8206,
-      "output_tokens": 8686656,
-      "cache_read_input_tokens": 1341613480,
-      "cache_creation_input_tokens": 26291343
+      "input_tokens": 8232,
+      "output_tokens": 8695385,
+      "cache_read_input_tokens": 1347648868,
+      "cache_creation_input_tokens": 26306294
     }
   },
   "tools": {
-    "Bash": 5924,
+    "Bash": 5933,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 25,
@@ -822,24 +822,24 @@
     {
       "index": 52,
       "started": "2026-12-27T03:29:47.464Z",
-      "ended": "2026-12-27T06:02:21.869Z",
-      "turns": 1,
-      "api_calls": 88,
+      "ended": "2026-12-27T06:11:24.867Z",
+      "turns": 2,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 192137,
-        "cache_read_input_tokens": 31035999,
-        "cache_creation_input_tokens": 519596
+        "input_tokens": 210,
+        "output_tokens": 200866,
+        "cache_read_input_tokens": 37071387,
+        "cache_creation_input_tokens": 534547
       },
-      "peak_context_tokens": 541147
+      "peak_context_tokens": 556098
     }
   ],
   "log": {
-    "sha256": "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71",
-    "bytes": 56319485,
-    "lines": 47183,
+    "sha256": "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450",
+    "bytes": 56377695,
+    "lines": 47267,
     "gzip_bytes": null,
-    "cutId": "62e375eba162f67a22a21f2203c765f653c3313d5cb6b063077b96fd5a7f6d07",
+    "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3446,6 +3446,14 @@
       "summary": "Check that a refreshed job names no commit and has its own ID",
       "body": "The review showed that the new check would also accept a file that says source: null after --refresh-source, or that still has the old job's ID. The test compares both words now, and the word for the commit has to be absent as before.\n\nIn a copy of the code twelve planted faults were all noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "072e5e8464c5e92c42a37ff95cd27ac2817a575531416e3e4f4a6ec2bf87cc71"
+    },
+    {
+      "change_id": "lwvwlvmkzkvvkmwrnwkkollnwturwxns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion M2 of the older proofs on ef378de5ff67 (verification pending)",
+      "body": "VF-055: rows 319,326,335,336,346 of older-example-proofs take their pinned commits from the local mirrors and run on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2, at the user's word. The checker's sources are those of 93f934a892f7. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-319-972e6d34 20261223-225600-older-example-proofs-326-1da902c2 20261223-225600-older-example-proofs-335-fcd2b2f0 20261223-225600-older-example-proofs-336-81522942 20261223-225600-older-example-proofs-346-237f26b9\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450"
     }
   ],
   "logs": {
@@ -5507,6 +5515,15 @@
       "lines": 47183,
       "gzip_bytes": null,
       "cutId": "62e375eba162f67a22a21f2203c765f653c3313d5cb6b063077b96fd5a7f6d07",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450": {
+      "url": null,
+      "bytes": 56377695,
+      "lines": 47267,
+      "gzip_bytes": null,
+      "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
