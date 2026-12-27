@@ -477,8 +477,13 @@ dispatch open --blanket --hours 12 --list L1
 ```
 
 The duration is 1 to 24 hours, default 12. Limit recipients with `--seats NAME ...`
-and leave out held entries with `--hold-queue Q2 Q3`. The person may lower
-`--messages 60`, `--rounds 3` per pair or `--per-source 2` sections. Check the exact
+and leave out held entries with `--hold-queue Q2 Q3`. A window defaults to 60
+messages. Use `--messages N` to choose 1 through 1,000 at opening. Every signed
+message costs one, even if cancelled or never offered. Six separate starts
+in a group cost six. Repeating the same release after a lost reply costs
+nothing more. `dispatch window` shows the remaining amount. The history keeps
+the signed count and original cap. Existing windows keep their limits.
+The person may lower `--rounds 3` per pair or `--per-source 2` sections. Check the exact
 sender, seats, end, list, waiting group and limits on screen before signing.
 The window may cover more than 32 seats. Each message can reach at most 32.
 Replacing a window ends its pending offers. It never extends a prior decision.

@@ -117,6 +117,7 @@ def operator(args):
         action, *words = args
         if action == "open":
             import argparse
+            from factory.rules import blanket as policy
             from .dispatch_permission import open_channel
             cli = argparse.ArgumentParser(prog="dispatch open", allow_abbrev=False)
             cli.add_argument("--hours", type=int, help="blanket 1–24 (default 12), standing 1–72 (24), chat 1–72 (72)")
@@ -128,7 +129,8 @@ def operator(args):
             cli.add_argument("--hold-landings", action="store_true", help="wait for your release of each blanket start")
             cli.add_argument("--collect-decisions", action="store_true",
                              help="defer interactive questions for this blanket window only, without answering them")
-            cli.add_argument("--messages", type=int, help="blanket message cap, at most 60")
+            cli.add_argument("--messages", type=int,
+                             help=f"blanket message cap 1–{policy.MAXIMUM['messages']} (default {policy.LIMITS['messages']})")
             cli.add_argument("--rounds", type=int, help="new rounds per pair, at most 3")
             cli.add_argument("--per-source", type=int, help="sections per source, at most 2")
             cli.add_argument("--seats", nargs="+")
@@ -140,9 +142,10 @@ def operator(args):
                     "these options require --blanket")
             if selected.blanket:
                 from . import dispatch_blanket as blanket
-                from factory.rules.blanket import LIMITS
+                limits = dict(policy.LIMITS, **overrides)
+                policy.limits(limits)
                 blanket.authorize(connect(), selected.hours if selected.hours is not None else 12, selected.seats,
-                                  number=selected.list, hold=selected.hold_landings, limits=dict(LIMITS, **overrides),
+                                  number=selected.list, hold=selected.hold_landings, limits=limits,
                                   excluded=selected.hold_queue, collect=selected.collect_decisions)
             elif selected.standing is not None:
                 from .dispatch_list import authorize
