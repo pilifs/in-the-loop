@@ -454,7 +454,18 @@ work from specified evidence. The person has not seen its messages. The text can
 be wrong even if the source is genuine. Authority, standing rules, permissions,
 product direction and decisions between alternatives stay with the person.
 
-For a queue, first use `dispatch list FILE` to prepare a [work list](#sign-a-standing-work-list)
+Before signing, the person or enrolled actions advisor can run
+`dispatch ready --file FILE` on a proposed queue, then
+`dispatch ready L1 --seats Birch-W Birch-R` on the frozen list. Omit the
+number for a window without a list. Use the same seats and `--hold-queue`
+numbers as the proposed opening. Without `--seats` it checks all editor seats.
+This read-only preview cannot approve work. It identifies changed pages,
+earlier assignments, current roles, open rounds, conditional sends and
+independent permissions. Remaining entries count each Q once before checking
+whether a pair is free. A client listing or installed queue cannot show
+that the member will read the notice. Treat unknown delivery as unresolved.
+
+For a queue, use `dispatch list FILE` to prepare a [work list](#sign-a-standing-work-list)
 with the agreed numbers, titles, eligible teams and pages. Use the resulting list
 number when opening. Without `--list` no queue entries qualify. The other source
 categories remain available. Opening the blanket window does not open the list

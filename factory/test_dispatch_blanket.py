@@ -808,3 +808,71 @@ class Boundaries(unittest.TestCase):
             d.vault.save.return_value = "1"*64
             self.assertEqual(groups.submit(d, actor, "trial.json"), 1)
             d.work.apply.assert_called_once()
+
+
+class ShiftReady(unittest.TestCase):
+    def test_proposed_file_collects_independent_reasons_without_freezing_pages(self):
+        from factory.services import dispatch_list as lists
+        from factory.rules.pair_dispatch import canonical
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            d = Mock()
+            d.vault.folder = Path(folder) / "private"
+            path = Path(folder) / "work"
+            (path.parent / "ok.md").write_text("An invented page.")
+            path.write_bytes(canonical(dict(entries=[dict(queue="Q1", pairs=["Old"], title="Trees",
+                                                         pages=["ok.md", "missing.md"])])))
+            d.work.events.return_value = []
+            book, checks, issues = lists.proposal(d, path, preview=True)
+            self.assertEqual(len(book["entries"]["Q1"]["pages"]), 1)
+            self.assertIn("no eligible pair named Old", issues["Q1"][0])
+            self.assertIn("cannot freeze missing.md", issues["Q1"][1])
+            self.assertFalse(checks)
+            with self.assertRaises(Problem):
+                lists.proposal(d, path)
+            d.vault.save.assert_not_called()
+            d.work.apply.assert_not_called()
+
+    def test_a_repeated_list_counts_only_unused_work_for_the_current_pair(self):
+        from factory.services import dispatch_ready as ready
+        d = Mock()
+        team = {s["role"]: dict(s, owner=s["name"], client="codex", active=False) for s in seats()}
+        chosen = {s["name"]: s for s in team.values()}
+        book = dict(teams=dict(birch=team))
+        item = dict(title="Trees", pairs=["birch"])
+        d.work.show.return_value = None
+        d.work.value.return_value = (None, 0)
+        def check():
+            return ready.entry(d, book, "Q7", item, chosen)
+        self.assertEqual(check()[0], ["birch"])
+        d.work.value.side_effect = lambda k: ("earlier", 1) if k == ready.history.taken("Q7") else (None, 0)
+        self.assertFalse(check()[0])
+        self.assertIn("taken", check()[1])
+        chosen["Birch-W"] = dict(chosen["Birch-W"], owner="new")
+        self.assertIn("owner", check()[1])
+        d.work.apply.assert_not_called()
+
+    def test_a_route_never_guarantees_a_live_reader(self):
+        from factory.services import dispatch_ready as ready
+        d = Mock()
+        seat = dict(name="W", client="codex", owner="owner")
+        self.assertIn("unknown", ready.route(d, seat, {}, []))
+        d.programs.ready.return_value = False
+        self.assertIn("unavailable", ready.route(d, seat, {}, []))
+        d.programs.directory.return_value = []
+        self.assertIn("unavailable", ready.route(d, dict(seat, client="claude"), dict(id="session"), []))
+        with patch("factory.services.dispatch_recipient.collection", return_value=None):
+            self.assertIn("unknown", ready.route(d, dict(seat, client="agy"), {}, []))
+        d.programs.queue.assert_not_called()
+
+    def test_readiness_shows_unacknowledged_unknown_and_conditional_deliveries(self):
+        from factory.services import dispatch_ready as ready
+        desk = Mock()
+        desk.d.clock.return_value = 1
+        desk.status.return_value = [dict(name=k, state=k, availability="open", landed=k == "waiting")
+                                    for k in ("read", "waiting", "unknown", "acknowledged")]
+        with patch("factory.services.dispatch_wait.batches", return_value=["batch"]):
+            lines = list(ready.outstanding(desk, {"read", "waiting", "unknown", "acknowledged"}))
+        self.assertEqual(len(lines), 3)
+        for line, expected in zip(lines, ("unacknowledged", "conditional", "uncertain"), strict=True):
+            self.assertIn(expected, line)

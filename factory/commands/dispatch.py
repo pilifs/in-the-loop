@@ -26,6 +26,19 @@ def dispatch():
     return Answer(["Rehearsal only. No client is contacted."], next="dispatch demo")
 
 
+@command("dispatch ready")
+@participant
+def ready(desk, actor, number="", *, file="", seats=(), hold_queue=()):
+    """Preview a frozen L1 or proposed --file FILE and selected --seats before opening.
+
+    Reports taken entries, changed pages, the selected owners and routes,
+    outstanding deliveries and separate permissions. No signature or send.
+    """
+    from ..services.dispatch_ready import report
+    lines = report(desk, actor, number=number, file=file, requested=seats, excluded=hold_queue)
+    return Answer(lines, lines, whole=True)
+
+
 @command("dispatch list", CHANGE)
 @participant
 def work_list(desk, actor, file):

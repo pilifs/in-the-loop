@@ -14,6 +14,7 @@ MODULES = (
     "factory/services/dispatch_routes", "factory/services/dispatch_signing", "factory/services/dispatch_terminal",
     "factory/services/dispatch_history", "factory/services/dispatch_standing", "factory/services/dispatch_close",
     "factory/services/dispatch_list", "factory/services/dispatch_line", "factory/services/dispatch_wait",
+    "factory/services/dispatch_ready",
     "factory/services/dispatch_permission", "factory/services/dispatch_prompt",
     "factory/services/dispatch_groups", "factory/services/dispatch_pages", "factory/services/dispatch_approval",
     "factory/services/pair_dispatch", "factory/services/dispatch_clients", "factory/services/dispatch_installation",
