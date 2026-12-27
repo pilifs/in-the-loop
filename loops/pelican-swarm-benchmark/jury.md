@@ -81,6 +81,32 @@ python3 factory test run loops/pelican-swarm-benchmark/test_jury_pitches.py
 
 </details>
 
+#### Does “every time” still hold?
+
+“Both models gave this rewrite an overall yes every time.” That sentence
+holds for four Jury readings on each of the 579 pitches. Pick one and
+widen the claim to include the [Access study](access.md). Its ten reader
+ratings cover the original rewrite under five policies. An overall yes
+includes YX. The question of an explicit condition above still needs YY.
+
+From the repository root, [build the comparison](jury_access.py) offline.
+Open the printed file address in a browser with JavaScript enabled.
+The command makes a new local file and needs only the three public score tables.
+
+```sh
+place=${TMPDIR:-"$HOME/.cache/in-the-loop"}
+mkdir -p "$place"
+folder=$(mktemp -d "$place/pelican.XXXXXXXX") &&
+python3 loops/pelican-swarm-benchmark/jury_access.py --browse "$folder/pitches.html"
+```
+
+Choose a count to list every pitch in that group, or look up a number
+across groups. Select a mark to see its column and the exact CSV line.
+**Jury alone** returns to the four readings on the same pitch.
+A pitch outside the checked sample has no Access comparison. If any
+source check fails, the command withholds the comparison. You can still
+use the Jury exercise above.
+
 ## Follow the panel
 
 The seed shuffles the pitches into 400 groups of two or three. Each supervisor sees one case.
