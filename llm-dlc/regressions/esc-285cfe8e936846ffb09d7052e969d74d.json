@@ -1,0 +1,60 @@
+{
+  "id": "esc-285cfe8e936846ffb09d7052e969d74d",
+  "strategy": "reassessment-answers",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "use",
+  "head": "ddd8e4a33961a338c6a0ff3f39cb352a9b7d6826",
+  "firstFailure": "fcecc4bbaa395ecdc9a9a7c4b5b34c255c4a1b51",
+  "originalRun": "unknown",
+  "detectingRun": "Product Advisor's study of the change reader, assignment Q81",
+  "paths": [
+    "llm-dlc/tools/viewer_export/readers.py",
+    "llm-dlc/tools/project_assessment.py"
+  ],
+  "component": "Shared change reader",
+  "symptom": "A later review that keeps each side's answer under outcome reached the snapshot and the incremental rows with no answer. For a repeated claim ID that blank could replace an earlier match.",
+  "expected": "Each review keeps the answer that it recorded for each side.",
+  "invariant": "A missing conclusion is filled only from an established outcome of the same side of the same review.",
+  "cause": "The assessment writer copies conclusion to outcome. The reader, added later, took conclusion alone.",
+  "miss": "missing scenario",
+  "whyMissed": "Every review in the export tests used conclusion. Snapshot and incremental rows share the reader, so they agreed on the same omission.",
+  "lesson": "When two paths share a reader, compare each with rows written from the source and include every spelling that a writer produces.",
+  "evidence": "llm-dlc/loops/oco-q81-results.md#which-answer-survives",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_answers_stay_with_their_own_review_and_side",
+      "strategy": "unit",
+      "claim": "Snapshot and affected-change rows keep each recorded answer with its own review, revision and side.",
+      "control": "An explicit open answer stays open. A missing or withheld fix gets neither the parent's answer nor the earlier one.",
+      "reason": "Only this test compares both paths with rows written from two reviews of one claim ID.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-q81-results.md#which-answer-survives"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_only_recognized_side_outcomes_can_supply_an_absent_conclusion",
+      "strategy": "unit",
+      "claim": "Each established term is read from outcome when the conclusion key is absent.",
+      "control": "An explicit null, a conflict, a status alone, withheld evidence and unknown values are never promoted, and coverage stays complete.",
+      "reason": "The two-review test uses only a few terms. This one lists the vocabulary.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-q81-results.md#which-answer-survives"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "selector": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_answers_stay_with_their_own_review_and_side",
+    "failure": "At b179311b833a both paths return null for every side that has only outcome.",
+    "fixed": "Both paths return the rows written from the inputs.",
+    "evidence": "llm-dlc/loops/oco-q81-results.md#which-answer-survives"
+  },
+  "fix": "5d21d30a7f246af2aa01bfe7fd74d8de82168646",
+  "gap": "Rows stored before the fix keep their blanks until they are reread. How many published rows are affected is unknown.",
+  "owner": "Factory",
+  "next": "Choose when an exporter with this reader may run. Its next full scan or protected publication rereads the stored changes.",
+  "settledBy": "A cut made with this reader in which Guava #8882 routing-1 q1 has matched on both sides."
+}

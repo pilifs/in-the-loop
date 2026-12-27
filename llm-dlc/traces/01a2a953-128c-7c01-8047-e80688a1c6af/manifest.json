@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T05:04:51.364Z",
-  "duration_seconds": 210656,
+  "ended": "2026-12-27T06:02:00.630Z",
+  "duration_seconds": 214085,
   "stats": {
-    "turns": 29,
-    "api_calls": 1794,
-    "tool_calls": 3716,
-    "tool_errors": 64,
+    "turns": 30,
+    "api_calls": 1888,
+    "tool_calls": 3922,
+    "tool_errors": 67,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 3976075,
-      "output_tokens": 672969,
-      "cache_read_input_tokens": 503146286,
+      "input_tokens": 4312857,
+      "output_tokens": 698649,
+      "cache_read_input_tokens": 531848071,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1775,
-    "exec": 1756,
-    "apply_patch": 180,
+    "Bash": 1880,
+    "exec": 1850,
+    "apply_patch": 187,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -73,10 +73,13 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-7-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-q81-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-32b96e4b6b3d4820b95ed5f0f2d0555f.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/strategies/offline-recovery.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/strategies/reassessment-answers.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
@@ -88,7 +91,9 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py",
-    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_transcript.py"
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_transcript.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_viewer_snapshot_evidence.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py"
   ],
   "context_windows": [
     {
@@ -150,24 +155,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T05:04:51.364Z",
-      "turns": 5,
-      "api_calls": 167,
+      "ended": "2026-12-27T06:02:00.630Z",
+      "turns": 6,
+      "api_calls": 261,
       "usage": {
-        "input_tokens": 949464,
-        "output_tokens": 41723,
-        "cache_read_input_tokens": 25144368,
+        "input_tokens": 1286246,
+        "output_tokens": 67403,
+        "cache_read_input_tokens": 53846153,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242903
+      "peak_context_tokens": 345263
     }
   ],
   "log": {
-    "sha256": "5d0bdbce22179052284b6543a62c358aaf1b61520c00e22187ee9e6586d7ccf1",
-    "bytes": 26894438,
-    "lines": 14898,
+    "sha256": "6001f7a9a1ac24385d72a492e8522c2f65c71081ad5879aae76adc187ba702dc",
+    "bytes": 28273607,
+    "lines": 15686,
     "gzip_bytes": null,
-    "cutId": "bc039a717c902dd486b62c1fb6726250f59658fe8d7ae882a3976df304fdf627",
+    "cutId": "7246ca4d01781400bf1948ac69f0acf6dade76ceafbf7be79343101fed636bc1",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -668,6 +673,22 @@
       "summary": "older-example-proofs · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-313-64251139: passed: 1 passed step(s) in 18.1s, peak 349.9 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "5d0bdbce22179052284b6543a62c358aaf1b61520c00e22187ee9e6586d7ccf1"
+    },
+    {
+      "change_id": "qlwrookosvyzoxyrsvsusrzrrovnqwsq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recorded side answers when reading reassessments",
+      "body": "The assessment writer copies a side conclusion to outcome, so the shared change reader lost both matches on Guava 8882 q1. Use only established answer terms from that side when its conclusion key is absent. Preserve explicit nulls, missing sides, review identity and the existing order.\n\nCheck literal rows in both snapshot and affected-change reads, including disclosure and refresh controls. The quick run passed 121 tests and 218 replays. Record the separate pre-existing order discrepancy without changing it. No export or publication was performed.",
+      "log_sha256": "abed2c20b7498ecc43540ae3b9833eafbd8ee527adc448e7ae27b2a80b0879c3"
+    },
+    {
+      "change_id": "rupyqlmwmuztqkloqxkynzyzypywstps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check reassessment answers in both file orders",
+      "body": "A reader that carried the previous fix forward in file order could pass when the later review sorted first. Keep the case where dates and names disagree, and run the same assertions with the earlier review first.\n\nThe simulated carry now fails for both a missing fix and a withheld fix in each read. The unchanged reader passes. The quick selection passed 38 tests and 218 replays, both regression checks matched, and the tier and guide checks passed.",
+      "log_sha256": "6001f7a9a1ac24385d72a492e8522c2f65c71081ad5879aae76adc187ba702dc"
     }
   ],
   "logs": {
@@ -1172,6 +1193,24 @@
       "lines": 14898,
       "gzip_bytes": null,
       "cutId": "bc039a717c902dd486b62c1fb6726250f59658fe8d7ae882a3976df304fdf627",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "abed2c20b7498ecc43540ae3b9833eafbd8ee527adc448e7ae27b2a80b0879c3": {
+      "url": null,
+      "bytes": 27787972,
+      "lines": 15359,
+      "gzip_bytes": null,
+      "cutId": "6a62a12273be261a561d220750086c7c5cb7eb06568d48fb2af9dad12641f6e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "6001f7a9a1ac24385d72a492e8522c2f65c71081ad5879aae76adc187ba702dc": {
+      "url": null,
+      "bytes": 28273607,
+      "lines": 15686,
+      "gzip_bytes": null,
+      "cutId": "7246ca4d01781400bf1948ac69f0acf6dade76ceafbf7be79343101fed636bc1",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

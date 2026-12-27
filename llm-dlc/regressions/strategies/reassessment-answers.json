@@ -1,0 +1,36 @@
+{
+  "id": "reassessment-answers",
+  "behavior": "Which recorded answer belongs to each side of a review?",
+  "paths": ["llm-dlc/tools/viewer_export/readers.py"],
+  "blocker": "A normalized change row loses the distinction between absent and null conclusions. It also lacks the original side fields and introduction dates. The tests supply invented pinned documents and their dates.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Use a known side outcome only when the conclusion key is missing.",
+      "tests": ["llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_only_recognized_side_outcomes_can_supply_an_absent_conclusion"],
+      "reason": "An explicit table checks both conflicting values, withheld evidence and unknown inputs. It cannot show which review a rebuild selected.",
+      "alternative": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_answers_stay_with_their_own_review_and_side"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep each answer with its own review, revision and side across snapshot and incremental reads.",
+      "tests": ["llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_answers_stay_with_their_own_review_and_side"],
+      "reason": "Expected rows come from the two source documents. A pinned fixture supplies the dates and the affected ID without the ledger or a live store.",
+      "alternative": "llm-dlc/tools/test_viewer_export_integration.py::TestContinuousFactoryIntegration.test_checkpoint_gating_multi_commit_data_dependencies_and_clean_parity"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A reader-only diff selects no change. A full read revisits the stored ID.",
+      "tests": ["llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reader_edit_alone_leaves_stored_changes_out_of_incremental_selection"],
+      "reason": "The inputs isolate one path change. They omit unrelated triggers and scheduled full scans.",
+      "alternative": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_answers_stay_with_their_own_review_and_side"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Read only the selected tree and refuse a result after disclosure changes.",
+      "tests": ["llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_reads_only_the_selected_tree_and_rechecks_disclosure"],
+      "reason": "The test controls selection before and after reading. It assumes a supplied authority view.",
+      "alternative": "llm-dlc/tools/test_viewer_disclosure.py::ProtectedRecords.test_same_pin_disclosure_crash_hold_withdrawal_and_clean_seed"
+    }
+  ]
+}
