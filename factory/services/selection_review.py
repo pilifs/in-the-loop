@@ -130,6 +130,9 @@ class Operator:
                 m.update(evidence=proof, path="legacy/" + bound)
                 members.append(m)
                 blobs[m["path"]] = body
-            return dict(members=members), blobs
+            facts = dict(members=members)
+            if gate := getattr(self.log.work, "intake_gate", None):
+                facts["dispatch"] = gate.inventory()
+            return facts, blobs
 
         return self._transfer("inventory", build)

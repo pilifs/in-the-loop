@@ -12,7 +12,7 @@ from factory.rules.pair_dispatch import label, require
 from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
 from . import dispatch_history as history, dispatch_list as lists, dispatch_permission as permission
 from . import dispatch_routes as routes, dispatch_sources as sources, dispatch_standing as standing
-from .pair_dispatch import roster
+from .pair_dispatch import intake, roster
 
 
 def permissions(d, *, after=None, active_grants=None):
@@ -137,6 +137,10 @@ def round_checks(d, book):
 
 def entry(d, book, q, item, seats, *, issues=(), held=False, checks=None, alerts=None):
     """Return unused work and possible teams separately from current availability."""
+    if intake(d) and "intake" not in item:
+        if alerts is not None:
+            alerts["evidence unavailable"].append("legacy entry")
+        return [], "evidence unavailable for legacy entry"
     reasons = list(issues)
     if held:
         reasons.append("held at opening")
@@ -148,6 +152,10 @@ def entry(d, book, q, item, seats, *, issues=(), held=False, checks=None, alerts
         except Problem:
             reasons.append("taken · batch " + prior)
     try:
+        if gate := intake(d):
+            handle = gate.check_entry(item, queue=q)
+            if gate.assigned(handle):
+                reasons.append("taken · already issued")
         sources.wording(item["title"], "the queue title", source=True)
         if "number" in book:
             lists.intact(d, item)
@@ -234,6 +242,9 @@ def report(desk, actor, *, number="", file="", requested=(), excluded=(), detail
     label = number or ("Proposed list" if file else "No list")
     lines = [f"{label} · {total} remaining queue start{'s' if total != 1 else ''} of {len(book['entries'])} "
              f"· {len(seats)} selected seats"]
+    if intake(d) and not total:
+        lines.append("No confirmed entries. Check the listed gaps." if book["entries"] and (alerts or issues) else
+                     "Need more agreed work. Only the operator can submit planning editions.")
     if book["teams"]:
         full.append("Choices per team · " + ", ".join(f"{t} {counts[t]}" for t in sorted(book["teams"])))
         lines.append(f"{sum(bool(counts[t]) for t in book['teams'])} of {len(book['teams'])} teams have choices "

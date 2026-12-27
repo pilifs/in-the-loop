@@ -1,0 +1,45 @@
+{
+  "id": "esc-4eaaf9b9227a424ab904b2378b1f606b",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning dispatch",
+  "paths": [
+    "factory/services/planning_dispatch.py"
+  ],
+  "head": "b87a83a7a45ceab2a45566c8189a2626d0cc35a3",
+  "firstFailure": "b87a83a7a45ceab2a45566c8189a2626d0cc35a3",
+  "submitted": "b87a83a7a45ceab2a45566c8189a2626d0cc35a3",
+  "originalRun": "fac-q120",
+  "detectingRun": "fac-q120 independent review",
+  "symptom": "An informational close for a reviewed and landed pair required an active blanket window.",
+  "expected": "Personal and attended chat groups can close a verified round independently of a window.",
+  "invariant": "Personal and attended chat groups can close a verified round independently of a window.",
+  "cause": "Group preflight required a window for every source declaration, including an informational close.",
+  "miss": "missing scenario",
+  "whyMissed": "The positive one-sided close test used a standing list.",
+  "lesson": "Compare a missing review and a changed report with a matching one-sided close under both attended permissions.",
+  "evidence": "llm-dlc/loops/planning-dispatch-results.md#personal-close",
+  "next": "Keep this control in the joint dispatch trial.",
+  "strategy": "planning-dispatch",
+  "guards": [
+    {
+      "selector": "factory/test_planning_dispatch.py::Routes.test_personal_and_chat_close_without_a_window",
+      "strategy": "tool",
+      "claim": "Personal and attended chat groups can close a verified round independently of a window.",
+      "control": "Compare a missing review and a changed report with a matching one-sided close under both attended permissions.",
+      "reason": "The assertion depends on a committed group and changed evidence in the joint ITL journal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-dispatch-results.md#personal-close"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-dispatch-results.md#personal-close",
+    "failure": "An informational close for a reviewed and landed pair required an active blanket window.",
+    "fixed": "Personal and attended chat groups can close a verified round independently of a window."
+  },
+  "fix": "262fa542150ffd807d633b71ec5f0e1fdf6ecc3b"
+}

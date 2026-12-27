@@ -201,6 +201,8 @@ class Campaigns:
         if kind == "CampaignAdmitted":
             require(state is None, "campaign ID already commissioned")
             after = rules.admission(data, actor)
+            if gate := getattr(self.work, "intake_gate", None):
+                changes.append(gate.parent(after, admit=True))
             require(data["base"] == self.work.base, "commission needs the exact starting revision")
             for name, row in _values(self.work, _commission(data)).items():
                 require(row["generation"] == 0, "parent Q or frozen edition already commissioned")
@@ -213,6 +215,10 @@ class Campaigns:
                 require(data["action"] not in ("open", "consolidate") and
                         (data["action"] != "settle" or state["state"] == "abandoned"), "use the correction queue")
             if data["action"] in ("start", "resume", "open", "consolidate", "close"):
+                if gate := getattr(self.work, "intake_gate", None):
+                    gate.parent(after)
+                    if data["action"] == "open":
+                        gate.campaign_open(campaign)
                 require(self._ready(after, control), "dispatch, workspace and writer protections required")
             if data["action"] == "release":
                 require(not any(m["seat"] in open_ for m in state["members"] if m["team"] == data["team"]),

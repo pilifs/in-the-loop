@@ -13,7 +13,7 @@ from . import dispatch_history as history, dispatch_line as line, dispatch_list 
 from . import dispatch_permission as permission
 from . import dispatch_close as closing
 from .dispatch_files import read_file
-from .pair_dispatch import event, guards, roster, slot
+from .pair_dispatch import event, guards, intake, roster, slot
 
 
 LAPSED = "This message has lapsed. The pair has other work. Nothing to do."
@@ -153,6 +153,10 @@ def schedule(d, actor, request):
     who, checks = lists.active(d, ref, grant)
     require(who == actor, "only the signed actions session may schedule work")
     require(isinstance(request, dict) and request.get("list") == book["number"], "request names a different list")
+    gate = intake(d)
+    if gate:
+        checks.extend(gate.guards())
+        stamp = gate.standing(book, request)
     if request.get("kind") == "start":
         policy.shape(request)
         queue = request["queue"]
@@ -206,10 +210,12 @@ def schedule(d, actor, request):
     doc = rules.freeze(canonical(packet), scope=d.scope, occurrence=draft, author=origin["name"],
                        seats=[seats[name] for name in packet["seats"]])
     doc.update(origin=origin, standing=info)
+    if gate:
+        doc["intake"] = stamp
     manifest = rules.select(doc, expiry)
     validate(d, grant, book, doc, manifest)
     proof = d.vault.save(permission.sign_selection(d, grant, lists.StandingKey, canonical(manifest)))
-    batch, issuance = d.issuance(manifest, proof, standing_actor=actor)
+    batch, issuance = d.issuance(manifest, proof, standing_actor=actor, **({"standing_doc": doc} if gate else {}))
     if request["kind"] != "close":  # Close reservations are shared by all approval paths at issuance.
         for name in reservation_keys(info):
             checks.append(reservation(d, ref, name, batch))
@@ -329,6 +335,7 @@ def blocked(d, m, batch):
 def alternative(d, actor, request, reason):
     """One ordinary, separately approved suggestion. Never supersede the user's current group."""
     from . import dispatch_groups as groups
+    require(not intake(d), "no automatic fallback in the intake rehearsal")
     require(isinstance(request, dict) and isinstance(request.get("team"), str),
             f"{reason} · use dispatch group for ordinary approval")
     if request.get("kind") == "ask":

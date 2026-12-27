@@ -153,9 +153,15 @@ class Pairs:
             if not terms and isinstance(self.work, seats.ReservationJournal):
                 place = dict(workspace=workspace, folder=data["folder"]) if workspace else {}
                 checks = self.work.ordinary_checks(seat=name, team=team, owner=session.split("/")[-1], **place)
+            options = {}
+            if role in seats.EDITORS and isinstance(self.work, seats.ReservationJournal):
+                if gate := getattr(self.work, "intake_gate", None):
+                    cut, start = gate.join(self.actor, data, campaign)
+                    options["expect"] = cut
+                    bound.append(start)
             if role != "watcher":
                 seats.enroll_guard(self.common, self.root, session, workspace)
-            self.work.apply(*checks, self.record("PairAssigned", identity, data), *bound, *writes)
+            self.work.apply(*checks, self.record("PairAssigned", identity, data), *bound, *writes, **options)
             return identity
 
     def progress(self, member):

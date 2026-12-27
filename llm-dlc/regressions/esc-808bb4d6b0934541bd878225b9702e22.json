@@ -1,0 +1,45 @@
+{
+  "id": "esc-808bb4d6b0934541bd878225b9702e22",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning dispatch",
+  "paths": [
+    "factory/services/dispatch_groups.py"
+  ],
+  "head": "b87a83a7a45ceab2a45566c8189a2626d0cc35a3",
+  "firstFailure": "b87a83a7a45ceab2a45566c8189a2626d0cc35a3",
+  "submitted": "b87a83a7a45ceab2a45566c8189a2626d0cc35a3",
+  "originalRun": "fac-q120",
+  "detectingRun": "fac-q120 independent review",
+  "symptom": "A hold on the first source made the display abort before showing a valid second message.",
+  "expected": "One held source hides its own contents and approval commands but leaves independent messages individually available.",
+  "invariant": "One held source hides its own contents and approval commands but leaves independent messages individually available.",
+  "cause": "The group display propagated one source refusal before reaching the other messages.",
+  "miss": "missing scenario",
+  "whyMissed": "The refusal test used only one message and expected the entire display to stop.",
+  "lesson": "Hold one of two submitted messages and inspect both the displayed choices and the actual release of the current one.",
+  "evidence": "llm-dlc/loops/planning-dispatch-results.md#held-neighbor",
+  "next": "Keep this control in the joint dispatch trial.",
+  "strategy": "planning-dispatch",
+  "guards": [
+    {
+      "selector": "factory/test_planning_dispatch.py::Routes.test_held_message_does_not_hide_the_next_personal_selection",
+      "strategy": "tool",
+      "claim": "One held source hides its own contents and approval commands but leaves independent messages individually available.",
+      "control": "Hold one of two submitted messages and inspect both the displayed choices and the actual release of the current one.",
+      "reason": "The assertion depends on a committed group and changed evidence in the joint ITL journal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-dispatch-results.md#held-neighbor"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-dispatch-results.md#held-neighbor",
+    "failure": "A hold on the first source made the display abort before showing a valid second message.",
+    "fixed": "One held source hides its own contents and approval commands but leaves independent messages individually available."
+  },
+  "fix": "262fa542150ffd807d633b71ec5f0e1fdf6ecc3b"
+}

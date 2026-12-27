@@ -65,12 +65,17 @@ class Journal(itl.Work):
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:planning-trial")
         super().__init__(repo, by=itl.service("planning-trial"), run=run, timeout=5)
-        self.repository = key(["fixture", uuid.uuid4().hex])
-        self.planning = top / "planning"
-        self.pins, self.originals = MappingProxyType(pins), frozenset(originals)
-        self.commissions = frozenset(commissions)
-        self.context = key([self.repository, pins["operator"].public, pins["desk"].public,
-                            sorted(self.originals), sorted(self.commissions)])
+        _bind(self, top, pins, originals, commissions)
+
+
+def _bind(journal, top, pins, originals, commissions):
+    require(not hasattr(journal, "pins"), "intake already bound")
+    journal.repository = key(["fixture", uuid.uuid4().hex])
+    journal.planning = top / "planning"
+    journal.pins, journal.originals = MappingProxyType(pins), frozenset(originals)
+    journal.commissions = frozenset(commissions)
+    journal.context = key([journal.repository, pins["operator"].public, pins["desk"].public,
+                           sorted(journal.originals), sorted(journal.commissions)])
 
 
 def consent(display, challenge):
@@ -122,12 +127,21 @@ ATLAS = key(["campaign/atlas", 1, digest(PARENT.encode()), "manager", key("trial
 
 
 class Trial:
-    def __init__(self, top, respond, clock, originals, attended, commissions):
+    def __init__(self, top, respond, clock, originals, attended, commissions, *, joint=None):
+        if joint is not None:
+            from .campaign_fixture import Journal as CampaignJournal
+            require(type(joint) is CampaignJournal and joint.root.parent == top and not attended,
+                    "joint rehearsal requires the disposable campaign journal")
         self.root = top / "planning"
         self.root.mkdir()
         operator, self_sign = _signer(top, "operator", OperatorPin, attended=attended)
         desk, self._account = _signer(top, "desk", DeskPin)
-        self.journal = Journal(top, {"operator": operator, "desk": desk}, originals, commissions)
+        pins = {"operator": operator, "desk": desk}
+        if joint is None:
+            self.journal = Journal(top, pins, originals, commissions)
+        else:
+            _bind(joint, top, pins, originals, commissions)
+            self.journal = joint
         self._vault, self._copies, self._clock = Vault(top / "private"), Vault(top / "execution"), clock
         self.screen = _Screen(respond, self_sign, attended)
         self.reopen()

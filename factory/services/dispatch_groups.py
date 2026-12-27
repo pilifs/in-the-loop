@@ -15,7 +15,7 @@ from factory.rules.pair_dispatch import canonical, decode, require
 from .dispatch_files import read_file
 from .dispatch_pages import freeze_pages, locations, reference
 from .dispatch_terminal import availability, quoted
-from .pair_dispatch import event, guards, roster, slot
+from .pair_dispatch import event, guards, intake, roster, slot
 
 COUNTER = "dispatch/group-counter"
 MAX_MESSAGES = 32
@@ -94,6 +94,10 @@ def submit(d, actor, file, *, single=False, fallback=None):
     require(isinstance(windows, dict) and isinstance(packets, list) and len(packets) <= MAX_MESSAGES)
     require(not single or len(packets) <= 1, "submit one message with --single")
     required_fields(packets)
+    gate = intake(d)
+    if gate:
+        # Validate the entire group before the first page, draft or suggested direct action.
+        checks, stamps = gate.group(data, fallback)
     require(isinstance(data.get("yours", []), list))
     manual = [rules.prose(text) for text in data.get("yours", [])]
     require(packets or manual, "give a message or a direct item")
@@ -111,6 +115,8 @@ def submit(d, actor, file, *, single=False, fallback=None):
     number = generation + 1
     require((previous or 0) == generation, "group counter out of sequence")
     changes = [*guards(snapshot), itl.put(COUNTER, number, generation)]
+    if gate:
+        changes.extend(checks)
     if not single:
         changes.append(itl.put(latest(author), number, d.work.value(latest(author))[1]))
     refs = []
@@ -118,9 +124,10 @@ def submit(d, actor, file, *, single=False, fallback=None):
     if window:
         changes.extend([itl.check(name=blanket.GRANT, generation=grant["generation"]),
                         itl.put(blanket.keep(number), window, 0)])
-    for packet in packets:
+    for index, packet in enumerate(packets):
         packet, requests = policy.split(packet)
         if reserved(d.work, packet):
+            require(not gate, "unsupported action in a sourced group")
             manual.append(", ".join(packet["seats"]) + " · " + "\n".join(text for text, _ in locations(packet)))
             continue
         from .dispatch_line import finalize
@@ -136,9 +143,11 @@ def submit(d, actor, file, *, single=False, fallback=None):
         require(fallback or all(type(w) is int and 0 <= w <= 99999 for w in labels.values()), "supply a window number for each seat")
         ref = key(["draft", d.scope, uuid.uuid4().hex])
         doc = rules.freeze(raw, scope=d.scope, occurrence=ref, author=author, seats=[t[0] for t in entries])
-        doc.update(origin=origin, group=dict(number=number, index=len(refs)+1, windows=labels,
-                                            pages=fallback.pages if fallback else freeze_pages(d, packet, path.parent)))
-        if any(requests) or window:
+        if gate:
+            doc["intake"] = stamps[index]
+        pages = [] if gate else fallback.pages if fallback else freeze_pages(d, packet, path.parent)
+        doc.update(origin=origin, group=dict(number=number, index=len(refs)+1, windows=labels, pages=pages))
+        if any(requests) or window and not gate:
             doc["group"]["requests"] = requests
             doc["group"]["checked"] = sources.freeze(d, doc, grant, window)
         facts = dict(scope=d.scope, author=origin["owner"], document=d.vault.save(canonical(doc)))
@@ -216,9 +225,12 @@ def personal_rounds(d, doc, checks=None):
 
 def personal_status(d, doc):
     try:
+        if (gate := intake(d)) and gate.delegated(doc):
+            return "Requires the recorded source and its window.", False
         updates = personal_rounds(d, doc)
         if not updates:
             return "", True
+        require(not intake(d), "changed round requires fresh source review")
         rules.current_rounds(rules.select(doc, rules.deadline(doc["packet"])), updates)
         rounds = {(s["team"], updates[s["name"]]["round"]) for s in doc["recipients"] if s["name"] in updates}
         if len(rounds) == 1 and len(updates) == len(doc["recipients"]) == 2:
@@ -234,6 +246,8 @@ def describe(d, doc, *, personal=None):
     from .dispatch_blanket import review_reason
     from .dispatch_line import review
     info, packet = doc["group"], doc["packet"]
+    if (gate := intake(d)) and d.work.value(slot(doc["draft"]))[0] == "open":
+        gate.validate(doc, "group")
     people = [f"{s['name']} (window {info['windows'][s['name']]}, {s['client']})"
               if info["windows"][s["name"]] is not None else f"{s['name']} ({s['client']})"
               for s in doc["recipients"]]
@@ -243,7 +257,7 @@ def describe(d, doc, *, personal=None):
         for req in info["requests"]:
             lines.append("Declared source · " + quoted(canonical(req).decode()))
         if why := review_reason(d, doc) if d.work.value(slot(doc["draft"]))[0] == "open" else None:
-            lines.append("Needs your approval · " + why)
+            lines.append(("Held · " if gate else "Needs your approval · ") + why)
         for part in info["checked"].get("sections", []):
             for page in part["pages"]:
                 raw = d.vault.read(page["digest"]).decode().expandtabs()
@@ -262,6 +276,8 @@ def describe(d, doc, *, personal=None):
             lines.append(note)
     for section in packet["sections"]:
         lines.extend([", ".join(section["members"]), *review(d, section), quoted(section["text"])])
+        if gate and "intake" in doc:
+            lines.extend(gate.contents(doc, section["members"][0]))
     for page in info["pages"]:
         if page["digest"]:
             lines.append(f"Frozen page · {page['path']} · SHA-256 {page['digest']}")
@@ -285,6 +301,8 @@ def listing(d, number, *, drafting=False):
     from . import dispatch_blanket as blanket
     from factory.rules.blanket import APPROVAL
     group, docs = frozen(d, number)
+    gate = intake(d)
+    require(not gate or not group["yours"], "pre-transition direct items are not proposals")
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
     if "queue" in group:
@@ -292,11 +310,19 @@ def listing(d, number, *, drafting=False):
         old = d.work.value(taken(group["queue"]))[0]
         if old:
             lines.append(f"Earlier assignment of {group['queue']} · " + assignment(d, old))
-    pending, unavailable = [], False
+    pending, unavailable, held = [], False, set()
     for doc in docs:
         state = d.work.value(slot(doc["draft"]))[0]
         personal = personal_status(d, doc) if state == "open" else None
-        lines.extend(describe(d, doc, personal=personal))
+        try:
+            lines.extend(describe(d, doc, personal=personal))
+        except Problem:
+            if not gate or state != "open":
+                raise
+            held.add(label(doc))
+            lines.append(f"{label(doc)} · held · source unavailable")
+            unavailable = True
+            continue
         if state == "open":
             if personal[1]:
                 pending.append(label(doc))
@@ -310,7 +336,7 @@ def listing(d, number, *, drafting=False):
     if group["yours"]:
         lines.extend(["Yours · outside the numbered messages", *(quoted(t) for t in group["yours"])])
     if drafting:
-        missing = [label(doc) for doc in docs if needs_start_fields(doc)]
+        missing = [label(doc) for doc in docs if label(doc) not in held and needs_start_fields(doc)]
         if missing:
             lines.append(", ".join(missing) + " · no structured start · later work from these rounds cannot be traced")
         if group["yours"]:
@@ -322,7 +348,7 @@ def listing(d, number, *, drafting=False):
             lines.append(str(exc))
         else:
             grant, ref = blanket.current(d)
-            if grant and d.work.value(blanket.keep(int(number)))[0] == ref:
+            if grant and not held and d.work.value(blanket.keep(int(number)))[0] == ref:
                 lines.append(f"main:18 · release checked messages with {executable(d)} release {number}-all")
             for word in pending if unavailable else [f"{number}-all", *pending]:
                 lines.extend([f"/dispatch-approve {word}", f"{executable(d)} approve {word}"])
@@ -372,6 +398,8 @@ def prepare(d, selector, *, checks=None):
     group_guard(d, group)
     eligible, messages = [], []
     for doc in selected:
+        if gate := intake(d):
+            require(not gate.delegated(doc), "use the evidence-checked grant for this source")
         expires = deferred(d, doc)
         d.expiry(expires)
         d.check_source(doc, doc["recipients"])
@@ -390,6 +418,7 @@ def prepare(d, selector, *, checks=None):
             prior.append((label(doc), Skipped(reason)))
             continue
         updates = personal_rounds(d, doc, checks)
+        require(not updates or not intake(d), "changed round requires fresh source review")
         if updates:
             rules.current_rounds(selected_message, updates)
         if expires != original:
