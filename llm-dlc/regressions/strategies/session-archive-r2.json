@@ -1,0 +1,78 @@
+{
+  "id": "session-archive-r2",
+  "behavior": "Conditional R2 requests for private session cuts under one owner per stream",
+  "paths": [
+    "factory/services/session_archive_r2.py"
+  ],
+  "blocker": "No exchange with R2 was ever recorded, and this round may not make one. A made-up reply would only repeat the stand-in. A private trial would record the status, error code, time and size of each request (factory/session-r2.md#checklist-for-a-private-trial), and those can become a replay.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The store refuses the pointer write of an owner that was replaced or whose lease ended, in any process and after a restart.",
+      "tests": [
+        "factory/test_session_archive_r2.py::R2.test_an_owner_replaced_during_its_transfer_stops_there",
+        "factory/test_session_archive_r2.py::R2.test_a_replaced_owner_in_another_process_is_refused_by_the_store_also_after_its_restart",
+        "factory/test_session_archive_r2.py::R2.test_two_processes_race_and_exactly_one_wins",
+        "factory/test_session_archive_r2.py::R2.test_a_lease_that_ends_inside_the_store_changes_nothing",
+        "factory/test_session_archive_r2.py::R2.test_a_lease_that_ran_out_stops_here_and_at_the_store_without_a_successor",
+        "factory/test_session_archive_r2.py::R2.test_without_a_deadline_at_the_store_the_successor_sees_a_late_move",
+        "factory/test_session_archive_r2.py::R2.test_without_a_deadline_at_the_store_a_successor_still_prevents_a_late_move",
+        "factory/test_session_archive_r2.py::R2.test_a_store_that_ignores_conditions_gets_no_claim",
+        "factory/test_session_archive_r2.py::R2.test_the_signature_agrees_with_the_published_example"
+      ],
+      "reason": "A lock inside one process hides exactly the late write that this has to stop. The decision has to be the store's.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_an_owner_replaced_during_put_cannot_race_the_new_owner",
+      "shrink": "One pointer, two forked clients and a stand-in with a folder. A signed request waits until the other side has acted."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Every earlier cut restores exactly after appends, stops, lost replies and wrong answers, and no immutable object is replaced.",
+      "tests": [
+        "factory/test_session_archive_r2.py::R2.test_append_and_every_earlier_cut_restore",
+        "factory/test_session_archive_r2.py::R2.test_a_stop_before_the_pointer_moves_is_finished_without_the_source",
+        "factory/test_session_archive_r2.py::R2.test_a_stop_between_a_move_and_its_record_is_finished_without_the_source",
+        "factory/test_session_archive_r2.py::R2.test_a_stop_before_the_receipt_is_finished_without_the_source",
+        "factory/test_session_archive_r2.py::R2.test_a_write_whose_reply_was_lost_is_settled_by_reading",
+        "factory/test_session_archive_r2.py::R2.test_a_write_that_never_arrived_is_sent_again_by_the_same_request",
+        "factory/test_session_archive_r2.py::R2.test_a_record_that_never_arrived_is_looked_for_and_then_written",
+        "factory/test_session_archive_r2.py::R2.test_a_claim_whose_reply_was_lost_holds_the_stream",
+        "factory/test_session_archive_r2.py::R2.test_every_answer_says_what_may_happen_next",
+        "factory/test_session_archive_r2.py::R2.test_other_bytes_or_a_denied_readback_leave_no_receipt",
+        "factory/test_session_archive_r2.py::R2.test_an_inventory_is_whole_or_a_gap",
+        "factory/test_session_archive_r2.py::R2.test_nothing_immutable_is_replaced"
+      ],
+      "reason": "Only the order of real requests shows whether the writer looks before it writes again.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_lost_reply_throttle_and_expired_ownership",
+      "shrink": "Short invented streams. The stand-in spoils one request of one kind at a time."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A new process finds a pointer that was removed, put back or changed outside the adapter.",
+      "tests": [
+        "factory/test_session_archive_r2.py::R2.test_a_removed_or_older_pointer_is_found_without_any_memory",
+        "factory/test_session_archive_r2.py::R2.test_after_an_outside_rollback_the_record_still_stops_the_old_owner",
+        "factory/test_session_archive_r2.py::R2.test_a_pointer_that_moves_during_a_read_is_no_rollback"
+      ],
+      "reason": "The rehearsal remembers versions in memory. Here only the bucket is left.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_stale_conditional_write_after_rollback_cannot_revive_an_old_head",
+      "shrink": "Two claims of one stream, then the pointer's file is changed by hand."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the approved private store gets requests, each duty has its own key and the host's transfer limit holds.",
+      "tests": [
+        "factory/test_session_archive_r2.py::R2.test_a_wrong_destination_repository_duty_or_stream_sends_nothing",
+        "factory/test_session_archive_r2.py::R2.test_only_a_private_connection_to_the_configured_host_is_used",
+        "factory/test_session_archive_r2.py::R2.test_a_bucket_that_is_not_the_approved_store_gets_one_read",
+        "factory/test_session_archive_r2.py::R2.test_a_copy_in_another_generation_does_not_count",
+        "factory/test_session_archive_r2.py::R2.test_the_store_itself_refuses_a_write_with_the_readers_key",
+        "factory/test_session_archive_r2.py::R2.test_the_configuration_names_everything_and_shows_no_key",
+        "factory/test_session_archive_r2.py::R2.test_a_withdrawal_before_the_pointer_write_stops_it",
+        "factory/test_session_archive_r2.py::R2.test_every_request_takes_a_slot_of_the_host_and_none_waits_for_ever"
+      ],
+      "reason": "A refusal is only worth something if nothing was sent. The stand-in counts what arrives.",
+      "alternative": "factory/test_session_archive.py::SessionArchive.test_refuse_swapped_routes_roles_and_unguarded_replacement",
+      "shrink": "One wrong fact at a time against an empty stand-in."
+    }
+  ]
+}
