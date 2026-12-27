@@ -212,9 +212,11 @@ class Pairs:
         self.work.apply(*guards, self.record("PairHandoff", identity, data, [me.id]))
         return identity
 
-    def close(self):
+    def close(self, *, finish=None):
         from . import pair_moves
         me, guards = self.current()
+        if finish and (me.id != finish.assignment or not me.data.get("workspace")):
+            raise Problem("finish requires the original editor assignment")
         workspace = me.data.get("workspace")
         with seats.lock(self.common, workspace or "desk-" + me.name):
             now = self.work.ask(*({"list": {"consumer": address(stage, me.id), "open": True, "limit": 1}}
@@ -224,11 +226,14 @@ class Pairs:
             if workspace:
                 if self.progress(me.id).get("state") in ("waiting", "testing", "blocked"):
                     raise Problem("reconcile outstanding work before closing")
-                pair_moves.ready(self.root, workspace, pair_moves.home(self, me.name, me.id))
+                before = pair_moves.ready(self.root, workspace, pair_moves.home(self, me.name, me.id))
+            # A combined finish pins both reports, the boundary and all current
+            # bindings through the same transaction as this ordinary close.
+            expect = finish.guard(me, before.parent, None) if finish else None
             data = dict(member=me.id, state="closed", phase=me.data["round"])
             self.work.apply(*guards, itl.check(keys={"recipient": me.id}, after=now["seq"]),
                             self.record("PairHandoff", key(["closed", me.id]), data, [me.id]),
-                            itl.put(seats.active(me.name), None, me.guard["check"]["generation"]))
+                            itl.put(seats.active(me.name), None, me.guard["check"]["generation"]), expect=expect)
         return me.name
 
     def leave(self, recipient, topic, path, at=None, revision=None):

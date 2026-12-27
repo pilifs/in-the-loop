@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T20:09:07.831Z",
-  "duration_seconds": 268652,
+  "ended": "2026-12-27T21:32:34.855Z",
+  "duration_seconds": 273659,
   "stats": {
-    "turns": 35,
-    "api_calls": 3342,
-    "tool_calls": 6315,
-    "tool_errors": 67,
+    "turns": 38,
+    "api_calls": 3532,
+    "tool_calls": 6657,
+    "tool_errors": 69,
     "compactions": 8,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5586506,
-      "output_tokens": 1105013,
-      "cache_read_input_tokens": 883480024,
+      "input_tokens": 5817201,
+      "output_tokens": 1170217,
+      "cache_read_input_tokens": 946239415,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3255,
-    "Bash": 2806,
-    "apply_patch": 207,
+    "exec": 3442,
+    "Bash": 2953,
+    "apply_patch": 215,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -57,16 +57,22 @@
     "~/code/in-the-loop-set/factory/actions.md",
     "~/code/in-the-loop-set/factory/briefs/queue_keeping.py",
     "~/code/in-the-loop-set/factory/commands/open_jobs.py",
+    "~/code/in-the-loop-set/factory/commands/pairs.py",
     "~/code/in-the-loop-set/factory/operational/local_inputs.py",
     "~/code/in-the-loop-set/factory/operational/local_views.py",
     "~/code/in-the-loop-set/factory/operational/observe.py",
     "~/code/in-the-loop-set/factory/operational/test_attempt_history.py",
     "~/code/in-the-loop-set/factory/operational/test_observe.py",
     "~/code/in-the-loop-set/factory/operational/test_open_jobs.py",
+    "~/code/in-the-loop-set/factory/pairs.md",
     "~/code/in-the-loop-set/factory/services/dark_jobs.py",
+    "~/code/in-the-loop-set/factory/services/pair_finish.py",
+    "~/code/in-the-loop-set/factory/services/pair_moves.py",
+    "~/code/in-the-loop-set/factory/services/pairs.py",
     "~/code/in-the-loop-set/factory/services/session_records.py",
     "~/code/in-the-loop-set/factory/services/session_redaction.py",
     "~/code/in-the-loop-set/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-set/factory/test_pair_finish.py",
     "~/code/in-the-loop-set/factory/test_session_redaction.py",
     "~/code/in-the-loop-set/jobs/README.md",
     "~/code/in-the-loop-set/jobs/admission_look.py",
@@ -274,24 +280,24 @@
     {
       "index": 8,
       "started": "2026-12-27T17:43:16.018Z",
-      "ended": "2026-12-27T20:09:07.831Z",
-      "turns": 3,
-      "api_calls": 166,
+      "ended": "2026-12-27T21:32:34.855Z",
+      "turns": 6,
+      "api_calls": 356,
       "usage": {
-        "input_tokens": 205299,
-        "output_tokens": 61570,
-        "cache_read_input_tokens": 22072963,
+        "input_tokens": 435994,
+        "output_tokens": 126774,
+        "cache_read_input_tokens": 84832354,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 213503
+      "peak_context_tokens": 442967
     }
   ],
   "log": {
-    "sha256": "3fb2d0a25641f083bf1f3dd7a84cf4b0c0d558e0e85655e0730a5680879b260c",
-    "bytes": 31772290,
-    "lines": 26195,
+    "sha256": "0597b7538696e8af5e8849e116b7251d0f5c9b10273ca2120579f7d1199c15d8",
+    "bytes": 33830928,
+    "lines": 27657,
     "gzip_bytes": null,
-    "cutId": "8e45f8d1b4030077064555925245e40ccd15f9bef0c73d96be64e5f0d8d27f20",
+    "cutId": "7c76cfc0258cb59c0845f0bd0f35c676b7fba6e7ccf57e8e647a1f1e7842e64b",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -816,6 +822,14 @@
       "summary": "Compare review depth on recorded freight bookings",
       "body": "Freeze a consumer contract, a candidate router and 18 receipts for a blind review. Replay each receipt to identify possible service agreements, then independently enumerate whole journeys. Six matched groups compare ordinary, targeted and deeper follow-ups without changing review practice.\n\nThe first reading already got every ticket decision right. The follow-ups repaired some supporting statements. The guide records those limits and keeps the answer key apart from the reviewer packet.\n\nChecked both agreement settings and 2,304 journey combinations, the independent reviewer enumeration, 18 probes, 16 pinned ITL answers and guide links. The timing preview still selected slower methods in the always-run suites, so the project run and bundled replays remain unstarted.",
       "log_sha256": "3fb2d0a25641f083bf1f3dd7a84cf4b0c0d558e0e85655e0730a5680879b260c"
+    },
+    {
+      "change_id": "qxovrmspxqsxwkwzvszwnqvqmmxkznuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Finish a landed Pairs assignment with guarded sync and close",
+      "body": "Check the caller’s exact assignment, matching worker and reviewer reports, stop, advice, inclusion and follow-up ledger. Explain by default. With explicit --apply use the existing clean movement and close transactions, checking current evidence again before each effect. Reconcile a pending move or a lost close reply by identity.\n\nEight focused tests and 81 related quick checks passed. A disposable ITL journal with a stand-in writer exercised both closure orders across the tests and smoke run. The cost inventory, documentation links and diff passed. The broad selection and bundled replays remain unstarted because 19 other selected methods exceeded the assignment’s timing limit.",
+      "log_sha256": "0597b7538696e8af5e8849e116b7251d0f5c9b10273ca2120579f7d1199c15d8"
     }
   ],
   "logs": {
@@ -1347,6 +1361,15 @@
       "lines": 26195,
       "gzip_bytes": null,
       "cutId": "8e45f8d1b4030077064555925245e40ccd15f9bef0c73d96be64e5f0d8d27f20",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "0597b7538696e8af5e8849e116b7251d0f5c9b10273ca2120579f7d1199c15d8": {
+      "url": null,
+      "bytes": 33830928,
+      "lines": 27657,
+      "gzip_bytes": null,
+      "cutId": "7c76cfc0258cb59c0845f0bd0f35c676b7fba6e7ccf57e8e647a1f1e7842e64b",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
