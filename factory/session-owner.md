@@ -102,6 +102,16 @@ admits one. An attempt Git refused stays refused. A waiting intent under a super
 Restart after a crash, in a fresh process: `reopen`, `establish`, `owner.book(authority, services)`, `recover()`,
 then capture. After the loss of the host: `restore` with the kept names, then the same.
 
+## What the landing showed
+
+The reviewed revision `2569749ff14a` was built on `999e9a14bf00`. Meanwhile `6014871287a4` had landed: since then
+`Commits.archive_source` returns a [source that is read in pieces](services/session_archive_source.py) and closed,
+no longer one buffer. Joined on the line at `2bce0bf86045`, the test of a waiting transfer failed, also on the
+retry, because it still asked the result for all its bytes at once. The other 30 tests passed there. Only the
+test was out of date: the new source asks `owner.guard()` when it opens and around every read, and a reopened
+owner answers. The test now reads the pieces through `reader(subject)`, and it opens a source, lets a later owner
+take over and shows that the next read is refused (`esc-84ee34e0cbbe4a0691d7adaba866a59b`).
+
 ## Limits and what stays open
 
 - The disposable owner and short histories of [session form 1](session-events.md) only. `position` and `extends`
