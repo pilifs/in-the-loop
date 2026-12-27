@@ -53,6 +53,15 @@
       "reason": "Delivery lists are the same before indexing and after a complete landing with no deliveries. Check a real SQLite snapshot with a known descriptor.",
       "alternative": "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries",
       "shrink": "Use an empty database, a previous descriptor and the current descriptor without a running writer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Pairs group lists finish as a new command without a predecessor.",
+      "tests": [
+        "factory/test_run.py::TheTable.test_every_command_explains_itself_and_a_persons_never_runs"
+      ],
+      "reason": "The complete command registry is the input. A replay of a participant's response cannot show which commands the help table omits.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_cli_explains_stopped_clean_and_synced_without_advancing_a_boundary"
     }
   ]
 }
