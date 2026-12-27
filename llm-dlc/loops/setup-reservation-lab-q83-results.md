@@ -48,6 +48,16 @@ and one on the names of workspaces.
 
 A setup whose state can be read got the same answers before and after, with the agent at work, waiting, withdrawn and after a lost launch.
 
+## The quick tests of the series
+
+One quick test failed, and it has nothing to do with this round: `test_active_source_survives_resolution_and_resubmission` in
+[test_setup_hardening.py](../../jobs/test_setup_hardening.py). It still watches a function that `resubmit` no longer uses since `ebdb3f29ffb9`, which
+was on the line before this round began. No file under `jobs/` changed here, and the test failed in another workspace too. Round
+`spy-15` repairs it. The message of commit `017b64e67809` says that all quick tests of the series pass. That is wrong, because this one failed.
+
+29 older tests of early setup take over 0.2 seconds and haven't run. They replace the reader of the state with a function that now takes a third,
+optional argument.
+
 ## Three more defects, only recorded
 
 - **A brief at work can be set aside while its state can't be read.** `brief_queue.py hold NAME` refuses while the brief's agent

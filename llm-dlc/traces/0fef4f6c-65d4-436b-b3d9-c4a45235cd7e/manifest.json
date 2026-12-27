@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T06:01:58.581Z",
-  "duration_seconds": 338712,
+  "ended": "2026-12-27T06:04:45.523Z",
+  "duration_seconds": 338879,
   "stats": {
-    "turns": 101,
-    "api_calls": 1852,
-    "tool_calls": 2484,
-    "tool_errors": 41,
+    "turns": 102,
+    "api_calls": 1861,
+    "tool_calls": 2495,
+    "tool_errors": 42,
     "compactions": 20,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3918,
-      "output_tokens": 2871034,
-      "cache_read_input_tokens": 566848038,
-      "cache_creation_input_tokens": 9913524
+      "input_tokens": 3938,
+      "output_tokens": 2878220,
+      "cache_read_input_tokens": 570367111,
+      "cache_creation_input_tokens": 9933595
     }
   },
   "tools": {
-    "Bash": 2429,
+    "Bash": 2440,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Read": 4,
@@ -329,24 +329,24 @@
     {
       "index": 20,
       "started": "2026-12-27T03:40:38.790Z",
-      "ended": "2026-12-27T06:01:58.581Z",
-      "turns": 2,
-      "api_calls": 55,
+      "ended": "2026-12-27T06:04:45.523Z",
+      "turns": 3,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 97623,
-        "cache_read_input_tokens": 14695254,
-        "cache_creation_input_tokens": 359521
+        "input_tokens": 138,
+        "output_tokens": 104809,
+        "cache_read_input_tokens": 18214327,
+        "cache_creation_input_tokens": 379592
       },
-      "peak_context_tokens": 381074
+      "peak_context_tokens": 401143
     }
   ],
   "log": {
-    "sha256": "58f61a72ec72f7eeff561db4badd41c5fc54879156026945bbe2cc7d541ae41a",
-    "bytes": 22083777,
-    "lines": 19725,
+    "sha256": "64f8d4d59ed4fa966f6a1388a27c9bf0ba361d1cec79415cd00ca06e7227e089",
+    "bytes": 22159385,
+    "lines": 19812,
     "gzip_bytes": null,
-    "cutId": "005191a4562a5bc33725cf7f8bd107421a9cfd540abf23871e34964082fe36fc",
+    "cutId": "6eac4ef5f6f545b199053f3415188dacaefa989e19d9640345ae85cde0affe1c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1927,6 +1927,14 @@
       "summary": "Give the read error at once after a lost launch",
       "body": "When a launch's answer is lost and the run's state can't be read either, the setup kept its reservation, but its attention only spoke of an ambiguous launch until the next look. It now names the file that can't be read right away. The reviewer noticed it.\n\nThe record of the defect names the commit that repaired it. A third neighbouring defect, found by the reviewer, is recorded and not repaired: a state that vanishes during the handoff ends the queue's next step with an exception, without adopting anything. The results page counts the reads of one look exactly.\n\nEach of 19 parts of the repair taken back in a scratch copy makes at least one new test fail. Two of these tests were shortened, so that they stay in the quick run. The quick tests of the whole series pass. 29 older tests of early setup take over 0.2 seconds and haven't run, one more than the commit before says.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "58f61a72ec72f7eeff561db4badd41c5fc54879156026945bbe2cc7d541ae41a"
+    },
+    {
+      "change_id": "ronuzlrznkpyyyyplnyrnvslqpymlwqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what the round says about its quick tests",
+      "body": "The commit before this one says that all quick tests of the series pass. That is wrong. One failed, test_active_source_survives_resolution_and_resubmission in jobs/test_setup_hardening.py. It watches a function that resubmit no longer uses since ebdb3f29ffb9, which was on the line before this round began. Nothing under jobs/ changed here, the test failed in another workspace too, and round spy-15 repairs it.\n\nThe results page now gives the result as it was, and names the 29 older tests of early setup that take over 0.2 seconds and haven't run. The series ran again on exactly this state, with the same single failure and all saved cases in agreement.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "64f8d4d59ed4fa966f6a1388a27c9bf0ba361d1cec79415cd00ca06e7227e089"
     }
   ],
   "logs": {
@@ -3439,6 +3447,15 @@
       "lines": 19725,
       "gzip_bytes": null,
       "cutId": "005191a4562a5bc33725cf7f8bd107421a9cfd540abf23871e34964082fe36fc",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "64f8d4d59ed4fa966f6a1388a27c9bf0ba361d1cec79415cd00ca06e7227e089": {
+      "url": null,
+      "bytes": 22159385,
+      "lines": 19812,
+      "gzip_bytes": null,
+      "cutId": "6eac4ef5f6f545b199053f3415188dacaefa989e19d9640345ae85cde0affe1c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
