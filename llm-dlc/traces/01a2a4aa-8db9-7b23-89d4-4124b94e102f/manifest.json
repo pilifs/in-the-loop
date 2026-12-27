@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T02:19:29.098Z",
-  "duration_seconds": 278912,
+  "ended": "2026-12-27T05:01:45.021Z",
+  "duration_seconds": 288648,
   "stats": {
-    "turns": 54,
-    "api_calls": 3829,
-    "tool_calls": 6652,
+    "turns": 56,
+    "api_calls": 3862,
+    "tool_calls": 6709,
     "tool_errors": 87,
     "compactions": 10,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6062826,
-      "output_tokens": 1220417,
-      "cache_read_input_tokens": 1017483936,
+      "input_tokens": 6106062,
+      "output_tokens": 1229501,
+      "cache_read_input_tokens": 1025206046,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3300,
-    "Bash": 2862,
-    "apply_patch": 234,
+    "exec": 3326,
+    "Bash": 2889,
+    "apply_patch": 235,
     "followup_task": 111,
     "send_message": 83,
-    "spawn_agent": 34,
+    "spawn_agent": 36,
     "list_agents": 8,
+    "send_message_to_user_async": 6,
     "request_user_input_async": 5,
-    "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "wait": 4,
     "wait_agent": 2
@@ -356,24 +356,24 @@
     {
       "index": 10,
       "started": "2026-12-27T01:14:02.281Z",
-      "ended": "2026-12-27T02:19:29.098Z",
-      "turns": 1,
-      "api_calls": 211,
+      "ended": "2026-12-27T05:01:45.021Z",
+      "turns": 3,
+      "api_calls": 244,
       "usage": {
-        "input_tokens": 226595,
-        "output_tokens": 47403,
-        "cache_read_input_tokens": 30964765,
+        "input_tokens": 269831,
+        "output_tokens": 56487,
+        "cache_read_input_tokens": 38686875,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 216103
+      "peak_context_tokens": 257043
     }
   ],
   "log": {
-    "sha256": "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7",
-    "bytes": 37563100,
-    "lines": 30479,
+    "sha256": "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4",
+    "bytes": 37961251,
+    "lines": 30736,
     "gzip_bytes": null,
-    "cutId": "df654872d8061bd2ab9466b4e1c965cc2434a5bab788f5723a26c778d7bb2f65",
+    "cutId": "6d4bf4aca1b48d85cd6cab5d2394f4b7fd58c8c0838653eca3ab80ffb94c7ca8",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1210,6 +1210,14 @@
       "summary": "Job results · 7 passed",
       "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7"
+    },
+    {
+      "change_id": "opnylznyxolmsutkvzkmnmmvxkzloywz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that a briefing restart leaves the same board serving",
+      "body": "Exercise two listener lifetimes over one invented installation. Compare the exact publication read for the response, check that a restart forgets the session, and verify that the original board still answers after a pause, a withdrawal and actual removal of the briefing socket. Both focused checks passed. The quick change check passed four targets and 218 saved cases.",
+      "log_sha256": "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4"
     }
   ],
   "logs": {
@@ -2020,6 +2028,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4": {
+      "url": null,
+      "bytes": 37961251,
+      "lines": 30736,
+      "gzip_bytes": null,
+      "cutId": "6d4bf4aca1b48d85cd6cab5d2394f4b7fd58c8c0838653eca3ab80ffb94c7ca8",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

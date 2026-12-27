@@ -1,4 +1,5 @@
 """Drive the disposable source through the same two sockets and control pipe as a rehearsal."""
+from contextlib import closing
 import os
 from pathlib import Path
 import secrets
@@ -6,13 +7,16 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT
 from factory.contracts.pairs_briefing_v1 import check as wire
 from factory.operational import pairs_wire
+from factory.services import pair_briefing_rehearsal as rehearsal
 sys.path.append(str(ROOT / "lib/tools"))
 from child_processes import ends_with, until
 from cost_tier import cost
@@ -118,3 +122,61 @@ class Rehearsal(unittest.TestCase):
             process.send_signal(signal.SIGINT)
             self.assertEqual(process.wait(timeout=3), 0)
         self.assertFalse(home.exists())
+
+    @cost("tool")
+    def test_briefing_restart_and_withdrawal_leave_the_same_board_serving(self):
+        home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="briefing-")))
+        self.enterContext(patch.dict(os.environ, HOME=str(home)))
+        board, briefing = home / "board/source.sock", home / "review/source.sock"
+        for path in (board, briefing):
+            path.parent.mkdir(mode=0o700)
+        policy = rehearsal.Policy("script")
+        rehearsal.Source(home).create()
+
+        with rehearsal.board(board) as scope:
+            node = board.lstat()
+            initial = self.request(board, "/v2/pairs")
+            self.assertEqual(initial["scope"], scope)
+
+            def board_still_serves():
+                current = self.request(board, "/v2/pairs")
+                self.assertTrue(os.path.samestat(node, board.lstat()))
+                self.assertTrue(wire.same(initial, current, ("scope", "epoch")))
+                self.assertGreaterEqual(current["version"], initial["version"])
+                if current["version"] == initial["version"]:
+                    self.assertTrue(current == initial)
+
+            previous = session = None
+            for _ in range(2):
+                source = rehearsal.Source(home)
+                broker = rehearsal.Broker(home, source, rehearsal.Journal(home), policy)
+                with closing(broker), rehearsal.transport.running(briefing, broker.handle):
+                    if session:
+                        self.request(briefing, wire.PATH, session, status=401)
+                    paired = self.request(briefing, wire.PATH + "/session", data=dict(proof=broker.issue()))
+                    session = paired["session"]
+                    # Compare the exact publication used to answer this GET.
+                    # An independent later read might already have advanced.
+                    observed, read = [], source.read
+
+                    def capture(read_only):
+                        doc = read(read_only)
+                        observed.append(wire.encode(doc))
+                        return doc
+
+                    with patch.object(source, "read", capture):
+                        current = self.request(briefing, wire.PATH, session)
+                    self.assertTrue(observed == [wire.encode(current)])
+                    board_still_serves()
+                    if previous:
+                        wire.follows(previous, current)
+                        self.assertGreater(current["version"], previous["version"])
+                        broker.control("advisor", "paused")
+                        self.assertFalse(self.request(briefing, wire.PATH, session)["canRefresh"])
+                        broker.control("access", "withheld")
+                        self.request(briefing, wire.PATH, session, status=403)
+                        board_still_serves()
+                    previous = current
+                with socket.socket(socket.AF_UNIX) as peer, self.assertRaises(FileNotFoundError):
+                    peer.connect(str(briefing))
+                board_still_serves()

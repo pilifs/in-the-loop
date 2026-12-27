@@ -152,6 +152,16 @@
       "reason": "A simulated client would assume the actual launch, import chain, allowed subprocesses, control pipe and signal cleanup.",
       "alternative": "factory/test_pair_briefing_provider.py::BriefingProvider.test_five_operations_forward_only_contract_inputs_and_never_cache",
       "shrink": "Use one process with an audit hook, a board read and one briefing review, then send SIGINT."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The exact published briefing reaches the socket. Restart, withdrawal and removal of that listener leave the same board serving.",
+      "tests": [
+        "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_briefing_restart_and_withdrawal_leave_the_same_board_serving"
+      ],
+      "reason": "A replay lacks the live socket inodes, connection failures and session lifetime needed to distinguish a fresh board from an uninterrupted one.",
+      "alternative": "factory/test_pair_briefing_requests.py::Reviews.test_replay_crossing_a_read_discards_only_that_read",
+      "shrink": "Hold one temporary v2 socket open and start the other listener twice over the same private register. Compare its actual read with the response in memory."
     }
   ]
 }
