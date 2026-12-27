@@ -1,0 +1,886 @@
+{
+  "schema": "q206-array-obligations-results/v1",
+  "handoff": "java/array-obligations · Edition 1 (Q206)",
+  "identity": {
+    "consumerSha256": "5cec2824dc04cc962b6e645c4b3489b6d8018c39d16092274b77dce725515717",
+    "arrayOpsJavaSha256": "28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2",
+    "firstRequestSha256": "5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7",
+    "wideRequestSha256": "061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509",
+    "libManifestSha256": "198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d"
+  },
+  "tools": {
+    "javac": "javac 25.0.5",
+    "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.14.4"
+  },
+  "jvmcontractBinary": {
+    "rebuilt": true,
+    "wallSeconds": 0.2725,
+    "peakKiB": 31652,
+    "libManifestSha256": "198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "profile": "test-fast",
+    "profileConfig": {
+      "inherits": "dev",
+      "opt-level": 1,
+      "debug": "line-tables-only",
+      "package": {
+        "cadical": {
+          "opt-level": 3
+        }
+      }
+    },
+    "binarySha256": "22e6d9335dc39ec445ec0c65628bc1198fd5a8e2fe43718ed22403a5b8be1f8d",
+    "stampVerified": true
+  },
+  "sourceAndLibPins": {
+    "assignedBaseCommit": "01ec4567d9e34053b94ca586915e9db78d656e7a",
+    "pinnedFiles": {
+      "lib/src/induction.rs": {
+        "sha256": "11cf4fd6e12078dd2d03da5081aa94c46031537ae35113c56d224765c10b30ee",
+        "gitBlobSha1": "e0272b64ab03c7c65a6586f327abd22ae9349efd"
+      },
+      "lib/tests/induction.rs": {
+        "sha256": "01c37c42e3024ca0885b668092159dd801bb5ca591d0c6b95e7275519bc6f35d",
+        "gitBlobSha1": "4fb1ed1f55f9a83219fe4928c6e582052410e9d0"
+      },
+      "lib/python/jvm_array_induction.py": {
+        "sha256": "c0f84f228dfb4f14a98dcd4832da767fc68af2d231c6eef6641fdd16c970c9ff",
+        "gitBlobSha1": "4a3d961a6a86ddb06c02d4dee83526f6e56989e3"
+      },
+      "lib/Cargo.toml": {
+        "sha256": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+        "gitBlobSha1": "018c659ce0c6def549a42530518f46f3280970cd"
+      },
+      "lib/Cargo.lock": {
+        "sha256": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+        "gitBlobSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976"
+      },
+      "lib/benchmark/trusted-kernel/protocol.md": {
+        "sha256": "6db179c7bdd4c5160186e444bfa38a14ef7ccd9ed4eaa5415fa7b67d2405328b",
+        "gitBlobSha1": "83f89ff299ecb803b81e9b2d1f15be7b257bafa9"
+      },
+      "lib/benchmark/trusted-kernel/historical-frame-control.json": {
+        "sha256": "b4a68738421e9998b5f5f133a95c9f3c2805cf3a8f34504a1067ef4475971844",
+        "gitBlobSha1": "faf549b9fd1484f9da98133ceb0662df57e1b3a1"
+      }
+    },
+    "libTree": {
+      "fileCount": 275,
+      "totalBytes": 7600812,
+      "manifestSha256": "198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d"
+    },
+    "dirtyCopyControls": {
+      "dirty_lib_induction_rs": {
+        "rejected": true,
+        "expectedSha256": "11cf4fd6e12078dd2d03da5081aa94c46031537ae35113c56d224765c10b30ee",
+        "tamperedSha256": "0ee6fbf5f77d73260a8b026ebda7ef8c7348cbde5f55ac0ab6549b13b84d63c3"
+      },
+      "dirty_lib_python_generator": {
+        "rejected": true,
+        "expectedSha256": "c0f84f228dfb4f14a98dcd4832da767fc68af2d231c6eef6641fdd16c970c9ff",
+        "tamperedSha256": "8cb47f8506ef6ae2ef08e6ed603361587b776f5329c825ec10ca9fcae26ddad7"
+      }
+    }
+  },
+  "baselineVerificationAndReuse": {
+    "javacWallSeconds": 0.5576,
+    "arrayOpsClassSha256": "6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4",
+    "verbatimRustTestLiteralComparison": {
+      "verbatimRustTestArrayOpsClassSha256": "bbee98e8594b99411d4ea4f56f54ac636cd60c56884844e1581f3d745d7d0af2",
+      "isolatedFixtureArrayOpsClassSha256": "6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4",
+      "differenceCause": "leading blank line in lib/tests/induction.rs raw string shifts LineNumberTable (+1 line); bytecode instructions and emitted obligations.smt2 digests are identical",
+      "instructionsAndSmt2Identical": true,
+      "crossRequestRejectedOnExactClassBytes": true,
+      "unqualifiedInitializerClassRejected": true
+    },
+    "secondWidthReusedUnmodifiedConsumer": true,
+    "cases": {
+      "first": {
+        "entry": "ArrayOps#first([II)I",
+        "requestPath": "verification/experiments/array-obligations/fixtures/first.request.txt",
+        "requestSha256": "5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7",
+        "packetJsonSha256": "fd65bdddf15fca5f0d056d2535e982ca4d36dd97e2cf269c9104dcc446cd340c",
+        "packetJsonBytes": 3506,
+        "smt2Sha256": "090a95bf986ac98a4815dd8138558aaa837e811df9fc27d1d831a5e1d74627b0",
+        "smt2Bytes": 4094,
+        "liveEmitParityIdentical": true,
+        "emitConstruction": {
+          "wallSeconds": 0.0322,
+          "peakKiB": 25780
+        },
+        "isolatedConsumer3Runs": [
+          {
+            "wallSeconds": 0.1124,
+            "peakKiB": 26632
+          },
+          {
+            "wallSeconds": 0.1089,
+            "peakKiB": 26220
+          },
+          {
+            "wallSeconds": 0.1177,
+            "peakKiB": 25780
+          }
+        ],
+        "recoveredSpecification": {
+          "cellBits": 32,
+          "indexBits": 32,
+          "initializerStatus": "absent",
+          "entryWrapper": {
+            "method": "ArrayOps#first([II)I",
+            "invokePc": 5,
+            "returnPc": 8,
+            "forwardedHelper": "ArrayOps#find([IIII)I",
+            "forwardedArgumentOrder": [
+              "@array",
+              "target",
+              "#x00000000",
+              "length"
+            ]
+          },
+          "helperCfg": {
+            "method": "ArrayOps#find([IIII)I",
+            "helperName": "find",
+            "helperDescriptor": "([IIII)I",
+            "instructions": [
+              {
+                "pc": 0,
+                "op": "iload_2"
+              },
+              {
+                "pc": 1,
+                "op": "istore"
+              },
+              {
+                "pc": 3,
+                "op": "iload"
+              },
+              {
+                "pc": 5,
+                "op": "iload_3"
+              },
+              {
+                "pc": 6,
+                "op": "if_icmpge"
+              },
+              {
+                "pc": 9,
+                "op": "aload_0"
+              },
+              {
+                "pc": 10,
+                "op": "iload"
+              },
+              {
+                "pc": 12,
+                "op": "iaload"
+              },
+              {
+                "pc": 13,
+                "op": "iload_1"
+              },
+              {
+                "pc": 14,
+                "op": "if_icmpne"
+              },
+              {
+                "pc": 17,
+                "op": "iload"
+              },
+              {
+                "pc": 19,
+                "op": "ireturn"
+              },
+              {
+                "pc": 20,
+                "op": "iinc"
+              },
+              {
+                "pc": 23,
+                "op": "goto"
+              },
+              {
+                "pc": 26,
+                "op": "iconst_m1"
+              },
+              {
+                "pc": 27,
+                "op": "ireturn"
+              }
+            ],
+            "loopHeadPc": 3,
+            "loopHeadReachableFromEntry": true,
+            "loopHeadReachabilityBasis": "unconditional branch-free bytecode prefix from entry ArrayOps#first([II)I forwarding (@array, target, 0, length) into ArrayOps#find([IIII)I pc=0..3 (no separate SMT check-sat reachability query; witnessed on every admissible JVM input including [] and [7])",
+            "cursorSlot": 4,
+            "cursorBits": 32,
+            "cursorIncrementPc": 20,
+            "cursorDelta": 1,
+            "backEdgePc": 23,
+            "arrayReadPc": 12,
+            "arrayReadOp": "iaload",
+            "hitReturnPc": 19,
+            "missReturnPc": 27,
+            "requiredHeapFrame": "(= heap initial)"
+          },
+          "exceptionalEdges": [
+            {
+              "method": "ArrayOps#first([II)I",
+              "pc": 4,
+              "instruction": "arraylength",
+              "exception": "java/lang/NullPointerException",
+              "disposition": "impossible under admitted request premise (non-null allocated @array in slot 0)"
+            },
+            {
+              "method": "ArrayOps#first([II)I",
+              "pc": 5,
+              "instruction": "invokestatic ArrayOps#find([IIII)I",
+              "exception": "java/lang/LinkageError | java/lang/ExceptionInInitializerError",
+              "disposition": "impossible under admitted initialized-verified-jvm-v1 environment (<clinit> absent)"
+            },
+            {
+              "method": "ArrayOps#find([IIII)I",
+              "pc": 12,
+              "instruction": "iaload",
+              "exception": "java/lang/NullPointerException",
+              "disposition": "impossible under admitted non-null @array premise (slot 0 unchanged across loop)"
+            },
+            {
+              "method": "ArrayOps#find([IIII)I",
+              "pc": 12,
+              "instruction": "iaload",
+              "exception": "java/lang/ArrayIndexOutOfBoundsException",
+              "disposition": "ruled out by required unsat obligation safety:array_bounds@pc=12 (0 <=s cursor <s length)"
+            },
+            {
+              "method": "ArrayOps#find([IIII)I",
+              "pc": 20,
+              "instruction": "iinc 4, 1",
+              "exception": "java/lang/ArithmeticException",
+              "disposition": "impossible (JVMS iinc never throws; signed 32-bit wraparound is prevented by cursor <s length <=s 0x7fffffff and variant obligation)"
+            }
+          ],
+          "expectedObligationCount": 10
+        },
+        "replayableInventory": [
+          {
+            "vcIndex": 0,
+            "packetName": "nonempty input domain",
+            "expectedAnswer": "sat",
+            "matchedRole": "domain:nonempty",
+            "bytecodeLocation": "ArrayOps#first([II)I@entry",
+            "polarity": "positive_sat",
+            "quantification": "existential_model_witness",
+            "description": "Admitted input-domain set {length >=s 0} is non-empty (sat; includes empty arrays length = 0)."
+          },
+          {
+            "vcIndex": 1,
+            "packetName": "maximal signed length admitted",
+            "expectedAnswer": "sat",
+            "matchedRole": "domain:max_signed_length",
+            "bytecodeLocation": "ArrayOps#first([II)I@entry(max_length=0x7fffffff)",
+            "polarity": "positive_sat",
+            "quantification": "existential_model_witness",
+            "description": "Admitted domain includes maximal signed 32-bit Java array length 2^31 - 1."
+          },
+          {
+            "vcIndex": 2,
+            "packetName": "entry establishes invariant",
+            "expectedAnswer": "unsat",
+            "matchedRole": "init:entry_to_head",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=0->pc=3",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_in_negated_conclusion",
+            "description": "Entry path [0 -> head] establishes loop invariant at cursor=0, heap=initial."
+          },
+          {
+            "vcIndex": 3,
+            "packetName": "safe array access at 12",
+            "expectedAnswer": "unsat",
+            "matchedRole": "safety:array_bounds@pc=12",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=12(iaload)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_free_vars",
+            "description": "Array read at pc=12 is within signed bounds 0 <=s cursor <s length."
+          },
+          {
+            "vcIndex": 4,
+            "packetName": "return the earliest match or minus one",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:miss_postcondition@pc=27",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=27(ireturn -1)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_over_full_array",
+            "description": "Miss exit at pc=27 returns -1 and guarantees target is absent on [0, length)."
+          },
+          {
+            "vcIndex": 5,
+            "packetName": "preserve the input heap",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:miss_frame@pc=27",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=27(ireturn -1 frame)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_heap_equality",
+            "description": "Miss exit at pc=27 preserves input heap (heap = initial)."
+          },
+          {
+            "vcIndex": 6,
+            "packetName": "iteration preserves invariant",
+            "expectedAnswer": "unsat",
+            "matchedRole": "loop:preserve_invariant@pc=23->head=3",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=23->pc=3(iinc@20)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_shared_with_invariant",
+            "description": "Back edge 23->3 preserves bounds, heap frame, and prefix absence at cursor+1."
+          },
+          {
+            "vcIndex": 7,
+            "packetName": "nonnegative strictly decreasing Java-int variant",
+            "expectedAnswer": "unsat",
+            "matchedRole": "loop:variant_decrease@pc=23->head=3",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=23->pc=3(variant)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_signed_32bit_measure",
+            "description": "Back edge 23->3 strictly decreases nonnegative signed 32-bit variant (length - cursor)."
+          },
+          {
+            "vcIndex": 8,
+            "packetName": "return the earliest match or minus one",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:hit_least_match@pc=19",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=19(ireturn cursor)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_over_strict_prefix",
+            "description": "Hit exit at pc=19 returns cursor in [0, length) matching target with target absent on [0, cursor)."
+          },
+          {
+            "vcIndex": 9,
+            "packetName": "preserve the input heap",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:hit_frame@pc=19",
+            "bytecodeLocation": "ArrayOps#find([IIII)I@pc=19(ireturn cursor frame)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_heap_equality",
+            "description": "Hit exit at pc=19 preserves input heap (heap = initial)."
+          }
+        ]
+      },
+      "wide": {
+        "entry": "ArrayOps#wide([JJ)I",
+        "requestPath": "verification/experiments/array-obligations/fixtures/wide.request.txt",
+        "requestSha256": "061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509",
+        "packetJsonSha256": "e43c366c30c263b550282252560f81cd0594f61b926e0c44c79aef9e1788b021",
+        "packetJsonBytes": 3706,
+        "smt2Sha256": "a722d68c157693a66e58d63678c0b6ae443c1ada5fc9ca7b9644129bc924b16d",
+        "smt2Bytes": 4705,
+        "liveEmitParityIdentical": true,
+        "emitConstruction": {
+          "wallSeconds": 0.0308,
+          "peakKiB": 25780
+        },
+        "isolatedConsumer3Runs": [
+          {
+            "wallSeconds": 0.1213,
+            "peakKiB": 26380
+          },
+          {
+            "wallSeconds": 0.1285,
+            "peakKiB": 26500
+          },
+          {
+            "wallSeconds": 0.1227,
+            "peakKiB": 26896
+          }
+        ],
+        "recoveredSpecification": {
+          "cellBits": 64,
+          "indexBits": 32,
+          "initializerStatus": "absent",
+          "entryWrapper": {
+            "method": "ArrayOps#wide([JJ)I",
+            "invokePc": 5,
+            "returnPc": 8,
+            "forwardedHelper": "ArrayOps#seek([JJII)I",
+            "forwardedArgumentOrder": [
+              "@array",
+              "target",
+              "#x00000000",
+              "length"
+            ]
+          },
+          "helperCfg": {
+            "method": "ArrayOps#seek([JJII)I",
+            "helperName": "seek",
+            "helperDescriptor": "([JJII)I",
+            "instructions": [
+              {
+                "pc": 0,
+                "op": "iload_3"
+              },
+              {
+                "pc": 1,
+                "op": "istore"
+              },
+              {
+                "pc": 3,
+                "op": "iload"
+              },
+              {
+                "pc": 5,
+                "op": "iload"
+              },
+              {
+                "pc": 7,
+                "op": "if_icmpge"
+              },
+              {
+                "pc": 10,
+                "op": "aload_0"
+              },
+              {
+                "pc": 11,
+                "op": "iload"
+              },
+              {
+                "pc": 13,
+                "op": "laload"
+              },
+              {
+                "pc": 14,
+                "op": "lload_1"
+              },
+              {
+                "pc": 15,
+                "op": "lcmp"
+              },
+              {
+                "pc": 16,
+                "op": "ifne"
+              },
+              {
+                "pc": 19,
+                "op": "iload"
+              },
+              {
+                "pc": 21,
+                "op": "ireturn"
+              },
+              {
+                "pc": 22,
+                "op": "iinc"
+              },
+              {
+                "pc": 25,
+                "op": "goto"
+              },
+              {
+                "pc": 28,
+                "op": "iconst_m1"
+              },
+              {
+                "pc": 29,
+                "op": "ireturn"
+              }
+            ],
+            "loopHeadPc": 3,
+            "loopHeadReachableFromEntry": true,
+            "loopHeadReachabilityBasis": "unconditional branch-free bytecode prefix from entry ArrayOps#wide([JJ)I forwarding (@array, target, 0, length) into ArrayOps#seek([JJII)I pc=0..3 (no separate SMT check-sat reachability query; witnessed on every admissible JVM input including [] and [7])",
+            "cursorSlot": 5,
+            "cursorBits": 32,
+            "cursorIncrementPc": 22,
+            "cursorDelta": 1,
+            "backEdgePc": 25,
+            "arrayReadPc": 13,
+            "arrayReadOp": "laload",
+            "hitReturnPc": 21,
+            "missReturnPc": 29,
+            "requiredHeapFrame": "(= heap initial)"
+          },
+          "exceptionalEdges": [
+            {
+              "method": "ArrayOps#wide([JJ)I",
+              "pc": 4,
+              "instruction": "arraylength",
+              "exception": "java/lang/NullPointerException",
+              "disposition": "impossible under admitted request premise (non-null allocated @array in slot 0)"
+            },
+            {
+              "method": "ArrayOps#wide([JJ)I",
+              "pc": 5,
+              "instruction": "invokestatic ArrayOps#seek([JJII)I",
+              "exception": "java/lang/LinkageError | java/lang/ExceptionInInitializerError",
+              "disposition": "impossible under admitted initialized-verified-jvm-v1 environment (<clinit> absent)"
+            },
+            {
+              "method": "ArrayOps#seek([JJII)I",
+              "pc": 13,
+              "instruction": "laload",
+              "exception": "java/lang/NullPointerException",
+              "disposition": "impossible under admitted non-null @array premise (slot 0 unchanged across loop)"
+            },
+            {
+              "method": "ArrayOps#seek([JJII)I",
+              "pc": 13,
+              "instruction": "laload",
+              "exception": "java/lang/ArrayIndexOutOfBoundsException",
+              "disposition": "ruled out by required unsat obligation safety:array_bounds@pc=13 (0 <=s cursor <s length)"
+            },
+            {
+              "method": "ArrayOps#seek([JJII)I",
+              "pc": 22,
+              "instruction": "iinc 5, 1",
+              "exception": "java/lang/ArithmeticException",
+              "disposition": "impossible (JVMS iinc never throws; signed 32-bit wraparound is prevented by cursor <s length <=s 0x7fffffff and variant obligation)"
+            }
+          ],
+          "expectedObligationCount": 11
+        },
+        "replayableInventory": [
+          {
+            "vcIndex": 0,
+            "packetName": "nonempty input domain",
+            "expectedAnswer": "sat",
+            "matchedRole": "domain:nonempty",
+            "bytecodeLocation": "ArrayOps#wide([JJ)I@entry",
+            "polarity": "positive_sat",
+            "quantification": "existential_model_witness",
+            "description": "Admitted input-domain set {length >=s 0} is non-empty (sat; includes empty arrays length = 0)."
+          },
+          {
+            "vcIndex": 1,
+            "packetName": "maximal signed length admitted",
+            "expectedAnswer": "sat",
+            "matchedRole": "domain:max_signed_length",
+            "bytecodeLocation": "ArrayOps#wide([JJ)I@entry(max_length=0x7fffffff)",
+            "polarity": "positive_sat",
+            "quantification": "existential_model_witness",
+            "description": "Admitted domain includes maximal signed 32-bit Java array length 2^31 - 1."
+          },
+          {
+            "vcIndex": 2,
+            "packetName": "distinct elements can have identical low 32 bits",
+            "expectedAnswer": "sat",
+            "matchedRole": "domain:wide_low32_collision",
+            "bytecodeLocation": "ArrayOps#wide([JJ)I@entry(64bit_low32_collision)",
+            "polarity": "positive_sat",
+            "quantification": "existential_64bit_collision_witness",
+            "description": "64-bit domain admits distinct long elements sharing identical low 32 bits."
+          },
+          {
+            "vcIndex": 3,
+            "packetName": "entry establishes invariant",
+            "expectedAnswer": "unsat",
+            "matchedRole": "init:entry_to_head",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=0->pc=3",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_in_negated_conclusion",
+            "description": "Entry path [0 -> head] establishes loop invariant at cursor=0, heap=initial."
+          },
+          {
+            "vcIndex": 4,
+            "packetName": "safe array access at 13",
+            "expectedAnswer": "unsat",
+            "matchedRole": "safety:array_bounds@pc=13",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=13(laload)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_free_vars",
+            "description": "Array read at pc=13 is within signed bounds 0 <=s cursor <s length."
+          },
+          {
+            "vcIndex": 5,
+            "packetName": "return the earliest match or minus one",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:miss_postcondition@pc=29",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=29(ireturn -1)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_over_full_array",
+            "description": "Miss exit at pc=29 returns -1 and guarantees target is absent on [0, length)."
+          },
+          {
+            "vcIndex": 6,
+            "packetName": "preserve the input heap",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:miss_frame@pc=29",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=29(ireturn -1 frame)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_heap_equality",
+            "description": "Miss exit at pc=29 preserves input heap (heap = initial)."
+          },
+          {
+            "vcIndex": 7,
+            "packetName": "iteration preserves invariant",
+            "expectedAnswer": "unsat",
+            "matchedRole": "loop:preserve_invariant@pc=25->head=3",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=25->pc=3(iinc@22)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_shared_with_invariant",
+            "description": "Back edge 25->3 preserves bounds, heap frame, and prefix absence at cursor+1."
+          },
+          {
+            "vcIndex": 8,
+            "packetName": "nonnegative strictly decreasing Java-int variant",
+            "expectedAnswer": "unsat",
+            "matchedRole": "loop:variant_decrease@pc=25->head=3",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=25->pc=3(variant)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_signed_32bit_measure",
+            "description": "Back edge 25->3 strictly decreases nonnegative signed 32-bit variant (length - cursor)."
+          },
+          {
+            "vcIndex": 9,
+            "packetName": "return the earliest match or minus one",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:hit_least_match@pc=21",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=21(ireturn cursor)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_skolem_k_over_strict_prefix",
+            "description": "Hit exit at pc=21 returns cursor in [0, length) matching target with target absent on [0, cursor)."
+          },
+          {
+            "vcIndex": 10,
+            "packetName": "preserve the input heap",
+            "expectedAnswer": "unsat",
+            "matchedRole": "exit:hit_frame@pc=21",
+            "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=21(ireturn cursor frame)",
+            "polarity": "refutation_unsat",
+            "quantification": "universal_qf_heap_equality",
+            "description": "Hit exit at pc=21 preserves input heap (heap = initial)."
+          }
+        ]
+      }
+    }
+  },
+  "disposableMutationControls": {
+    "drop_miss_exit_first_32": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "missing_obligation",
+        "reason": "emitted packet omits required obligation 'exit:miss_postcondition@pc=27' (Miss exit at pc=27 returns -1 and guarantees target is absent on [0, length).)",
+        "bytecodeLocation": "ArrayOps#find([IIII)I@pc=27(ireturn -1)",
+        "obligationRole": "exit:miss_postcondition@pc=27"
+      }
+    },
+    "drop_miss_exit_wide_64": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "missing_obligation",
+        "reason": "emitted packet omits required obligation 'exit:miss_postcondition@pc=29' (Miss exit at pc=29 returns -1 and guarantees target is absent on [0, length).)",
+        "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=29(ireturn -1)",
+        "obligationRole": "exit:miss_postcondition@pc=29"
+      }
+    },
+    "replace_hit_frame_with_tautology_same_counts_labels": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "mismatched_obligation",
+        "reason": "VC 9 at hit exit pc=19 has invalid frame condition (= initial initial) (expected `(= heap initial)` binding current `heap` to `initial`)",
+        "bytecodeLocation": "ArrayOps#find([IIII)I@pc=19(ireturn cursor frame)",
+        "vcIndex": 9,
+        "obligationRole": "exit:hit_frame@pc=19"
+      }
+    },
+    "replace_miss_frame_wrong_root_same_counts_labels": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "mismatched_obligation",
+        "reason": "VC 5 at miss exit pc=27 has invalid frame condition (= otherInitial initial) (expected `(= heap initial)` binding current `heap` to `initial`)",
+        "bytecodeLocation": "ArrayOps#find([IIII)I@pc=27(ireturn -1 frame)",
+        "vcIndex": 5,
+        "obligationRole": "exit:miss_frame@pc=27"
+      }
+    },
+    "reverse_smt_refutation_polarity_vc3": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "polarity_mismatch",
+        "reason": "VC 3 is asserted positively without refutation negation `(not <conc>)`, but metadata declares expected='unsat'",
+        "vcIndex": 3
+      }
+    },
+    "reverse_metadata_expected_polarity_vc8": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "polarity_mismatch",
+        "reason": "VC 8 has refutation shape `(and <path> (not <conclusion>))` requiring 'unsat', but metadata declares expected='sat'",
+        "vcIndex": 8
+      }
+    },
+    "reverse_domain_sanity_polarity_vc0": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "polarity_mismatch",
+        "reason": "VC 0 has refutation shape `(and <path> (not <conclusion>))` requiring 'unsat', but metadata declares expected='sat'",
+        "vcIndex": 0
+      }
+    },
+    "narrow_long_lcmp_to_low32_extract_in_wide": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "narrowed_width_in_comparison",
+        "reason": "VC 7 narrows a 64-bit long value via bit-extract inside a proof obligation",
+        "bytecodeLocation": "ArrayOps#seek([JJII)I@pc=15(lcmp)",
+        "vcIndex": 7
+      }
+    },
+    "narrow_long_declarations_to_32bit_in_wide": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "width_mismatch",
+        "reason": "declaration 'target' has sort (_ BitVec 32), expected (_ BitVec 64) for 64-bit descriptor"
+      }
+    },
+    "exchange_class_inputs_distinct_class_bytes": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "request_binding_mismatch",
+        "reason": "class file (ArrayOps, sha256=588ab3b8bca65746ad16dd7e7e6ef302ccb60e730a3edbeb41172ec3be0ebd45) does not match request (ArrayOps, sha256=6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4)"
+      }
+    },
+    "exchange_first_packet_for_wide_request": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "request_binding_mismatch",
+        "reason": "packet entry/rule ('ArrayOps#first([II)I', 'first-index') != requested ('ArrayOps#wide([JJ)I', 'first-index')"
+      }
+    },
+    "unrecognized_global_assert_injection": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "unsupported_smt_fragment",
+        "reason": "disallowed or unrecognized top-level SMT command 'assert' (no global assertions/options permitted)"
+      }
+    },
+    "unrecognized_unsigned_bvule_operator": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "unsupported_smt_fragment",
+        "reason": "unrecognized SMT-LIB operator 'bvule' in VC 3",
+        "vcIndex": 3
+      }
+    },
+    "unrecognized_forall_quantifier_binder": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "unsupported_smt_fragment",
+        "reason": "unsupported binder/annotation 'forall' in QF_ABV consumer",
+        "vcIndex": 0
+      }
+    },
+    "unsupported_bytecode_exception_handler": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "unsupported_bytecode_fragment",
+        "reason": "helper find([IIII)I must be unsynchronized static without exception handlers",
+        "bytecodeLocation": "ArrayOpsTry#find([IIII)I"
+      }
+    },
+    "misaligned_label_vs_formula_swap": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": true,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "label_formula_alignment_mismatch",
+        "reason": "VC 4 formula reconstructs as role 'exit:miss_frame@pc=27' ('preserve the input heap'), but packet metadata labels it 'return the earliest match or minus one'",
+        "bytecodeLocation": "ArrayOps#find([IIII)I@pc=27(ireturn -1 frame)",
+        "vcIndex": 4,
+        "obligationRole": "exit:miss_frame@pc=27"
+      }
+    },
+    "unrecomputed_digest_still_pinpoints_formula_mismatch": {
+      "rejected": true,
+      "certificateDigestRecomputedAndMatched": false,
+      "firstUnsupportedOrMismatchedObligation": {
+        "category": "mismatched_obligation",
+        "reason": "VC 9 at hit exit pc=19 has invalid frame condition (= initial initial) (expected `(= heap initial)` binding current `heap` to `initial`)",
+        "bytecodeLocation": "ArrayOps#find([IIII)I@pc=19(ireturn cursor frame)",
+        "vcIndex": 9,
+        "obligationRole": "exit:hit_frame@pc=19"
+      }
+    },
+    "mismatched_results_identity_rejected": {
+      "rejected": true,
+      "reason": "stored results.json identity {'consumerSha256': '0000000000000000000000000000000000000000000000000000000000000000', 'arrayOpsJavaSha256': '28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2', 'firstRequestSha256': '5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7', 'wideRequestSha256': '061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509', 'libManifestSha256': '198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d'} != current {'consumerSha256': '5cec2824dc04cc962b6e645c4b3489b6d8018c39d16092274b77dce725515717', 'arrayOpsJavaSha256': '28633a4c750c3898d4ed43497f362265ba65891a58454ac6ecda3ca2c0849de2', 'firstRequestSha256': '5766824a17eff38c81cc223266f0c2fd1bde712a727a49b4c6d4e59714847bd7', 'wideRequestSha256': '061624c6f335930f53aab5d5a612ad37a65083e26680ff60bea4599379629509', 'libManifestSha256': '198deaf307edd4dcecc2bfe7c17d6280aa6ee00d0a5b6e452d6d1ba32e50184d'}; rerun --generate to reset"
+    }
+  },
+  "jvmAndHeapWritingHelperChecks": {
+    "jvmWallSeconds": 0.0536,
+    "jvmPeakKiB": 44964,
+    "observations": {
+      "emptyMissInt": -1,
+      "emptyMissLong": -1,
+      "duplicateTargetsIntFirst": 0,
+      "duplicateTargetsIntShifted": 1,
+      "duplicateTargetsLong": 1,
+      "longCollisionWideResult": 1,
+      "longCollisionNarrowedWrongResult": 0,
+      "writePreLoopHelper": {
+        "inputBefore": [
+          7
+        ],
+        "target": 7,
+        "returnedIndex": 0,
+        "heapAfter": [
+          0
+        ]
+      },
+      "writeLoopHitHelper": {
+        "inputBefore": [
+          7
+        ],
+        "target": 7,
+        "returnedIndex": 0,
+        "heapAfter": [
+          0
+        ]
+      }
+    },
+    "changedHeapWritingHelpers": {
+      "preLoopWriteHelperProductionRefusal": {
+        "entry": "ArrayOpsWritePreLoopHit#first([II)I",
+        "jvmReturnsCorrectIndex": true,
+        "jvmMutatesInputHeap": true,
+        "productionEmitOnlyExitCode": 2,
+        "productionRefusalStderr": "jvmcontract: unexpected entry effect or path",
+        "independentConsumerRefusal": {
+          "category": "heap_mutation_in_helper",
+          "reason": "helper ArrayOpsWritePreLoopHit#find([IIII)I contains heap-mutating/allocating instruction 'iastore' at pc 15, violating least-index-frame-total-v1 unchanged-heap specification",
+          "bytecodeLocation": "ArrayOpsWritePreLoopHit#find([IIII)I@pc=15"
+        }
+      },
+      "loopHitWriteHelperVf057": {
+        "entry": "ArrayOpsWriteLoopHit#first([II)I",
+        "jvmReturnsCorrectIndex": true,
+        "jvmMutatesInputHeap": true,
+        "emitOnlyStatusWithoutSolver": "generated",
+        "emitOnlyCertificateSha256": "6cfbfef4efd36c3d2d7292c9442b0c73028d02ee589e8d10e1025835b564a61b",
+        "matchesHistoricalFrameControlDigest": true,
+        "independentConsumerOfflineRefusal": {
+          "category": "heap_mutation_in_helper",
+          "reason": "helper ArrayOpsWriteLoopHit#find([IIII)I contains heap-mutating/allocating instruction 'iastore' at pc 21, violating least-index-frame-total-v1 unchanged-heap specification",
+          "bytecodeLocation": "ArrayOpsWriteLoopHit#find([IIII)I@pc=21"
+        }
+      }
+    }
+  },
+  "costs": {
+    "totalSuiteWallSecondsExcludingCachedCargoBuild": 4.2848,
+    "cargoBuildIfRebuiltSeconds": 0.2725
+  }
+}

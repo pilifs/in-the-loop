@@ -1,0 +1,164 @@
+{
+  "bytecode": [
+    {
+      "instruction": "Load(Int, 2)",
+      "op": "iload_2",
+      "pc": 0
+    },
+    {
+      "instruction": "Store(Int, 4)",
+      "op": "istore",
+      "pc": 1
+    },
+    {
+      "instruction": "Load(Int, 4)",
+      "op": "iload",
+      "pc": 3
+    },
+    {
+      "instruction": "Load(Int, 3)",
+      "op": "iload_3",
+      "pc": 5
+    },
+    {
+      "instruction": "IfICmp(Ge, 26)",
+      "op": "if_icmpge",
+      "pc": 6
+    },
+    {
+      "instruction": "Load(Ref, 0)",
+      "op": "aload_0",
+      "pc": 9
+    },
+    {
+      "instruction": "Load(Int, 4)",
+      "op": "iload",
+      "pc": 10
+    },
+    {
+      "instruction": "ArrayLoad(Int)",
+      "op": "iaload",
+      "pc": 12
+    },
+    {
+      "instruction": "Load(Int, 1)",
+      "op": "iload_1",
+      "pc": 13
+    },
+    {
+      "instruction": "IfICmp(Ne, 20)",
+      "op": "if_icmpne",
+      "pc": 14
+    },
+    {
+      "instruction": "Load(Int, 4)",
+      "op": "iload",
+      "pc": 17
+    },
+    {
+      "instruction": "Return(Some(Int))",
+      "op": "ireturn",
+      "pc": 19
+    },
+    {
+      "instruction": "IInc(4, 1)",
+      "op": "iinc",
+      "pc": 20
+    },
+    {
+      "instruction": "Goto(3)",
+      "op": "goto",
+      "pc": 23
+    },
+    {
+      "instruction": "IConst(-1)",
+      "op": "iconst_m1",
+      "pc": 26
+    },
+    {
+      "instruction": "Return(Some(Int))",
+      "op": "ireturn",
+      "pc": 27
+    }
+  ],
+  "caller": null,
+  "certificateSha256": "090a95bf986ac98a4815dd8138558aaa837e811df9fc27d1d831a5e1d74627b0",
+  "classes": {
+    "ArrayOps": {
+      "initializer": "absent",
+      "origin": {
+        "bound_release": null,
+        "candidates": [
+          {
+            "entry": "ArrayOps.class",
+            "provider": ".",
+            "sha256": "6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4"
+          }
+        ],
+        "class": "ArrayOps",
+        "entry": "ArrayOps.class",
+        "index": 0,
+        "manifest": null,
+        "provider": ".",
+        "selected_by": "rule",
+        "sha256": "6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4",
+        "shadowed": []
+      },
+      "sha256": "6f1daab025b847390c34c57d0466eb62d1dde4ed9b3a3671f1cd6473341d3dc4"
+    }
+  },
+  "domain": [
+    "(bvsle #x00000000 length)"
+  ],
+  "entry": "ArrayOps#first([II)I",
+  "entryCaller": null,
+  "heapCellBits": 32,
+  "indexBits": 32,
+  "obligations": [
+    {
+      "expected": "sat",
+      "name": "nonempty input domain"
+    },
+    {
+      "expected": "sat",
+      "name": "maximal signed length admitted"
+    },
+    {
+      "expected": "unsat",
+      "name": "entry establishes invariant"
+    },
+    {
+      "expected": "unsat",
+      "name": "safe array access at 12"
+    },
+    {
+      "expected": "unsat",
+      "name": "return the earliest match or minus one"
+    },
+    {
+      "expected": "unsat",
+      "name": "preserve the input heap"
+    },
+    {
+      "expected": "unsat",
+      "name": "iteration preserves invariant"
+    },
+    {
+      "expected": "unsat",
+      "name": "nonnegative strictly decreasing Java-int variant"
+    },
+    {
+      "expected": "unsat",
+      "name": "return the earliest match or minus one"
+    },
+    {
+      "expected": "unsat",
+      "name": "preserve the input heap"
+    }
+  ],
+  "premise": "non-null allocated arrays, signed Java lengths, selected classes already linked and initialized",
+  "rule": "first-index",
+  "schema": "jvmcontract-array-induction/v1",
+  "solver": null,
+  "status": "generated"
+}
