@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:12:33Z",
-  "ended": "2026-12-27T21:00:20Z",
-  "duration_seconds": 46067,
+  "ended": "2026-12-27T22:38:43Z",
+  "duration_seconds": 51970,
   "stats": {
-    "turns": 1,
-    "api_calls": 445,
-    "tool_calls": 672,
-    "tool_errors": 32,
-    "compactions": 4,
+    "turns": 2,
+    "api_calls": 535,
+    "tool_calls": 806,
+    "tool_errors": 42,
+    "compactions": 5,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 3957611,
-      "output_tokens": 1018325,
-      "cache_read_input_tokens": 119646062,
+      "input_tokens": 4604666,
+      "output_tokens": 1199056,
+      "cache_read_input_tokens": 145716655,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 270,
-    "Bash": 237,
-    "Edit": 73,
-    "Write": 46,
-    "update_steps": 32,
-    "manage_task": 14
+    "Read": 304,
+    "Bash": 299,
+    "Edit": 85,
+    "Write": 60,
+    "update_steps": 42,
+    "manage_task": 16
   },
   "files_touched": [
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
@@ -47,9 +47,22 @@
     "~/.cache/in-the-loop/lc-4-q179/decide-q179-linked-pins.txt",
     "~/.cache/in-the-loop/lc-4-q179/decide-q179-record-consistency.txt",
     "~/.cache/in-the-loop/lc-4-q179/decide-q179-review-order.txt",
+    "~/.cache/in-the-loop/lc-4-q207/decide-q207-consistency.txt",
+    "~/.cache/in-the-loop/lc-4-q207/decide-q207-input-bindings.txt",
+    "~/.cache/in-the-loop/lc-4-q207/decide-q207-predictions.txt",
+    "~/.cache/in-the-loop/lc-4-q207/decide-q207-regression-cost.txt",
     "~/.cache/in-the-loop/reports/lc-4-q117-L-C-4.md",
     "~/.cache/in-the-loop/reports/lc-4-q143-L-C-4.md",
     "~/.cache/in-the-loop/reports/lc-4-q179-L-C-4.md",
+    "~/.cache/in-the-loop/reports/lc-4-q203-L-C-4.md",
+    "~/.cache/in-the-loop/reports/lc-4-q207-L-C-4.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/DecoderSliceOracle.java",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/README.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/capture_decoder_slices.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/check_decoder_slices.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/specs/decoder-slices-spec.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/test_decoder_slices.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/decoder-slices/verify_decoder_slices.py",
     "~/code/in-the-loop-lc-4/verification/experiments/deferred-queries/README.md",
     "~/code/in-the-loop-lc-4/verification/experiments/deferred-queries/capture_deferred.py",
     "~/code/in-the-loop-lc-4/verification/experiments/deferred-queries/check_deferred.py",
@@ -134,24 +147,38 @@
     {
       "index": 4,
       "started": "2026-12-27T20:26:40Z",
-      "ended": "2026-12-27T21:00:20Z",
-      "turns": 0,
-      "api_calls": 76,
+      "ended": "2026-12-27T22:20:57Z",
+      "turns": 1,
+      "api_calls": 124,
       "usage": {
-        "input_tokens": 399556,
-        "output_tokens": 153041,
-        "cache_read_input_tokens": 15569226,
+        "input_tokens": 653272,
+        "output_tokens": 292245,
+        "cache_read_input_tokens": 35180904,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 301057
+      "peak_context_tokens": 505721
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T22:20:57Z",
+      "ended": "2026-12-27T22:38:43Z",
+      "turns": 0,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 393339,
+        "output_tokens": 41527,
+        "cache_read_input_tokens": 6458915,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 224014
     }
   ],
   "log": {
-    "sha256": "86d837ea06eae509f7d3ea9e01cc66f6d8674977f99b5b2787517a7d78319847",
-    "bytes": 6432226,
-    "lines": 1210,
+    "sha256": "d011b8efd690d5db1e4df912969c24cb608ff0a434ae58d05f81d8f0eca72987",
+    "bytes": 7533208,
+    "lines": 1457,
     "gzip_bytes": null,
-    "cutId": "ec578f2236e27d44a26ef84ae204a5d4daddb1c84564c991a0322333b67049a2",
+    "cutId": "3fd69c5bb8abff2afd7536834e3eca309ceabb7915f5a64654cb760adecf41e3",
     "generation": 1,
     "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
   },
@@ -260,6 +287,22 @@
       "summary": "Add repeatable path-merge reachability and tuple diagnostic",
       "body": "Add verification/experiments/merge-states/ (capture_merge.py, verify_merge.py, check_merge.py, specs, captures, results/merge-summary.json, and README.md) to validate joint reachability and simultaneous value tuples produced by Engine::merge and Engine::absorb in ordinary Boolean mode without cycle positions.\n\nVerify direct two-stage joins (including signed 32/64-bit locals, rooted primitive int[] cells, omitted implied decided facts, reviewer highlight payloads, and 3 real-Rust harmless controls), same-shape heap and Choice reference joins, and a compiled bytecode branch fixture (merged vs unmerged across 65,536 byte pairs) via both ROBDD and exhaustive finite-domain evaluation alongside 25 disposable fault and reopening controls.",
       "log_sha256": "86d837ea06eae509f7d3ea9e01cc66f6d8674977f99b5b2787517a7d78319847"
+    },
+    {
+      "change_id": "uznkmwomstumqkkplzlqszywzkylpwmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add exhaustive two-byte charset slice differential check",
+      "body": "Add verification/experiments/decoder-slices/ (DecoderSliceOracle.java, capture_decoder_slices.py, verify_decoder_slices.py, check_decoder_slices.py, test_decoder_slices.py, specs, captures, results/decoder-slices-summary.json, and README.md) and register the unit-tier regression in lib/tests/costs.json to exhaustively compare jvmcontract symbolic byte-slice selection (Blaster::shift_cells) and string decoding (Engine::decode_bytes, decode::decode, and decode::write) against a pinned physical OpenJDK (Temurin 25.0.5+8-LTS) across explicit StandardCharsets.UTF_8, US_ASCII, and ISO_8859_1.\n\nVerify 1-to-1 call-site and binary multiplicity across all 65,536 ordered two-byte buffers and all six legal (offset, length) pairs at length two including (2, 0) (393,216 comparisons per charset, 1,179,648 overall), active UTF-16 length and ordered code units with inactive backing cells excluded, symbolic selection and conditional cursor writes, outside-slice non-interference, 18 separate four-byte malformed/truncated/supplementary/surrogate cases, StandardCharsets.UTF_16 refusal at the engine boundary, and 18 disposable fault, coverage, JDK/Cargo pin, cross-capture provenance, and dependency-reopening controls.\n\nVerified offline under a zero-subprocess guard via check_decoder_slices.py --check (1,179,648 two-byte comparisons, 18 four-byte controls, 18 fault controls rejected), factory test run test_decoder_slices.py, doc_links.py --changed, sync.py scan, test escapes, and test_costs.py run --changed --from e33934de07f0c981b1715c1333cae2f8299f0015 (ITL test run fad1f557cd574e23978383cfa3525b85: 4/4 targets, 33 tests, 240 replays matched; slower Python and proof-tier suites omitted under quick-tests-only).",
+      "log_sha256": "469943efbfb5e71ad33d04af002dbb1a48f2eb772c7afcf3cc52089964a53111"
+    },
+    {
+      "change_id": "ouvnxszvuktkytmosqpqoxollzkqrlrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Q207 unit regression under 0.2s and clarify selection",
+      "body": "Adopt reviewer advice q207-regression-cost in verification/experiments/decoder-slices/test_decoder_slices.py, verification/experiments/decoder-slices/README.md, and lib/tests/costs.json: keep the full 230-file crate manifest walk and 9.4 MB gzipped reference table decompression in check_decoder_slices.py --check / verify_decoder_slices.py while test_core_source_pins_and_cross_capture_provenance checks the direct core source SHA-256 pins, Cargo.lock/Cargo.toml metadata, compressed artifact metadata, and cross-capture provenance mismatch in process (< 0.02 s; all four unit tests complete in 0.083 s total with zero >0.2 s cases).\n\nClarify in README.md and test_decoder_slices.py that test_costs.py run --changed selects test_decoder_slices.py on edits under verification/experiments/decoder-slices/ and that edits to decode.rs or bits.rs run the named regression or check_decoder_slices.py --check explicitly. Verified with test_costs.py lint, test_costs.py run test_decoder_slices.py (ITL test run 8fcd5bc8ba4145468723a923c0a4d9ed: 4/4 tests in 0.083 s; three automatic whole suites with >0.2 s preview cases left out), replay.py run (240 replays matched), check_decoder_slices.py --check, doc_links.py --changed, sync.py scan, and test escapes.",
+      "log_sha256": "d011b8efd690d5db1e4df912969c24cb608ff0a434ae58d05f81d8f0eca72987"
     }
   ],
   "logs": {
@@ -377,6 +420,24 @@
       "lines": 1210,
       "gzip_bytes": null,
       "cutId": "ec578f2236e27d44a26ef84ae204a5d4daddb1c84564c991a0322333b67049a2",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "469943efbfb5e71ad33d04af002dbb1a48f2eb772c7afcf3cc52089964a53111": {
+      "url": null,
+      "bytes": 7426463,
+      "lines": 1410,
+      "gzip_bytes": null,
+      "cutId": "6d01a739c69a5b8d502c94b8f1d864a8dac5db4220f99b211d16b869a7d5183d",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "d011b8efd690d5db1e4df912969c24cb608ff0a434ae58d05f81d8f0eca72987": {
+      "url": null,
+      "bytes": 7533208,
+      "lines": 1457,
+      "gzip_bytes": null,
+      "cutId": "3fd69c5bb8abff2afd7536834e3eca309ceabb7915f5a64654cb760adecf41e3",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     }

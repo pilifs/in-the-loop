@@ -1,0 +1,420 @@
+{
+  "schema": "decoder-slices-summary/v1",
+  "experiment": "verification/experiments/decoder-slices",
+  "workspaceBaseRevision": "e33934de07f0c981b1715c1333cae2f8299f0015",
+  "toolIdentities": {
+    "rustcVersion": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargoVersion": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "pythonVersion": "Python 3.14.4",
+    "javacVersion": "javac 25.0.5",
+    "cargoProfile": {
+      "name": "test-fast",
+      "settings": {
+        "inherits": "dev",
+        "opt-level": 1,
+        "debug": "line-tables-only",
+        "package": {
+          "cadical": {
+            "opt-level": 3
+          }
+        }
+      },
+      "offline": true
+    }
+  },
+  "generationMetrics": {
+    "javacMetrics": {
+      "wallMs": 980.704,
+      "peakRssKiB": 123552,
+      "oracleClassSha256": "4b33bc3e1cee0d075c66ff0a1e9885c6eaae5d5774543740fdc09ab549aeeb7e",
+      "oracleClassBytes": 11980
+    },
+    "jvmExhaustive2Metrics": {
+      "wallMs": 507.949,
+      "peakRssKiB": 96836,
+      "userCpuMs": 558.321,
+      "sysCpuMs": 82.547
+    },
+    "jvmTargeted4Metrics": {
+      "wallMs": 80.133,
+      "peakRssKiB": 81724,
+      "userCpuMs": 86.539,
+      "sysCpuMs": 25.178
+    },
+    "rustProbeExecMetrics": {
+      "twoByteBaseline": {
+        "wallMs": 28.593,
+        "peakRssKiB": 81724,
+        "userCpuMs": 22.578,
+        "sysCpuMs": 4.304
+      },
+      "twoByteInstrumented": {
+        "wallMs": 33.882,
+        "peakRssKiB": 81724,
+        "userCpuMs": 28.207,
+        "sysCpuMs": 3.89
+      },
+      "fourByteBaseline": {
+        "wallMs": 36.027,
+        "peakRssKiB": 81724,
+        "userCpuMs": 29.115,
+        "sysCpuMs": 5.86
+      },
+      "fourByteInstrumented": {
+        "wallMs": 38.646,
+        "peakRssKiB": 81724,
+        "userCpuMs": 29.129,
+        "sysCpuMs": 4.854
+      },
+      "faultOverreadContinuation": {
+        "wallMs": 40.709,
+        "peakRssKiB": 81724,
+        "userCpuMs": 30.325,
+        "sysCpuMs": 6.847
+      },
+      "faultAsciiLatin1": {
+        "wallMs": 37.569,
+        "peakRssKiB": 81724,
+        "userCpuMs": 23.711,
+        "sysCpuMs": 8.867
+      }
+    },
+    "disposableBuildMetrics": {
+      "unmodified-baseline": {
+        "wallMs": 9986.275,
+        "peakRssKiB": 1859864,
+        "userCpuMs": 8719.94,
+        "sysCpuMs": 2578.964,
+        "variant": "unmodified-baseline",
+        "generatedDecodeRsSha256": "22dd671890382ac3de443cd0f26234736ee3457bdad94042a34efe77c822a454",
+        "generatedBitsRsSha256": "802686787962a0732924a807e8e8646a1983028867fc0d18c055e0f33103dbd3",
+        "generatedModRsSha256": "fe78745f17adf7ca1ae3bfac6b7dea485c0406e09ad5a92b53a1c18f8423e1bc",
+        "generatedDecodeBitsInspectRsSha256": "006e69af46838fafeb6ea275abc642bc7bd2fd8a52840c1551b0979090e8fa3e",
+        "generatedDecodeProbeRsSha256": "9b0b8fa49663f0eb64832d5bd3bfe6d97305e0b02428f69edd982805c0db21b2",
+        "generatedProbeBinRsSha256": "87197efd8d791423e9efb8d894eeaea8d65bab475241c39a1172a1f00620516c",
+        "probeBundleSha256": "798ed0fb43c1da2c56326edd2bef7711ca71d8b344051e23f7c0f87d9352a8ae",
+        "compiledBinarySha256": "0c1cc35a97ee7a676bf5f01cd4a220aa2f565c36789eabf15abc2dde82feb161",
+        "compiledBinaryBytes": 96960256,
+        "reusedCachedBinary": true
+      },
+      "instrumented-capture": {
+        "wallMs": 51517.036,
+        "peakRssKiB": 3722048,
+        "userCpuMs": 288198.839,
+        "sysCpuMs": 16505.517,
+        "variant": "instrumented-capture",
+        "generatedDecodeRsSha256": "0bd73357b3baeff9f3904866198b14b062c02d7ea0a77241668910c6322b6af0",
+        "generatedBitsRsSha256": "e4824c809e23f56fbef3e2f6a27390add08dabd1e588a5c229fc7f8021e57652",
+        "generatedModRsSha256": "fe78745f17adf7ca1ae3bfac6b7dea485c0406e09ad5a92b53a1c18f8423e1bc",
+        "generatedDecodeBitsInspectRsSha256": "006e69af46838fafeb6ea275abc642bc7bd2fd8a52840c1551b0979090e8fa3e",
+        "generatedDecodeProbeRsSha256": "fd390944b0c8e0bfd92f133920a4bbddcb1504d3d121d4a4057588f7aa9f8083",
+        "generatedProbeBinRsSha256": "87197efd8d791423e9efb8d894eeaea8d65bab475241c39a1172a1f00620516c",
+        "probeBundleSha256": "ad3f5e7fa120d48760a69cc7778d6014d3e677b23789cda90a99020ef30047bf",
+        "compiledBinarySha256": "fc2a09503e0576d917e512b2ca28003efb7e882f30a9b327cdd24edf11576f93",
+        "compiledBinaryBytes": 96968456,
+        "reusedCachedBinary": true
+      },
+      "fault-overread-continuation": {
+        "wallMs": 44285.308,
+        "peakRssKiB": 3675376,
+        "userCpuMs": 278594.627,
+        "sysCpuMs": 21696.398,
+        "variant": "fault-overread-continuation",
+        "generatedDecodeRsSha256": "c03477fa846a3b5f3d5b7f16a0590f111b9ec072facbf33161f03d79e07e71c6",
+        "generatedBitsRsSha256": "802686787962a0732924a807e8e8646a1983028867fc0d18c055e0f33103dbd3",
+        "generatedModRsSha256": "fe78745f17adf7ca1ae3bfac6b7dea485c0406e09ad5a92b53a1c18f8423e1bc",
+        "generatedDecodeBitsInspectRsSha256": "006e69af46838fafeb6ea275abc642bc7bd2fd8a52840c1551b0979090e8fa3e",
+        "generatedDecodeProbeRsSha256": "bb4a9ab29887315ed6f6d691bc102bfb8a8b60b821d3c298470ca51e5cbd5218",
+        "generatedProbeBinRsSha256": "87197efd8d791423e9efb8d894eeaea8d65bab475241c39a1172a1f00620516c",
+        "probeBundleSha256": "5f34612bbf73ba8ffd146814ba8cb1d82bbd32e6a85bd31e229c75ee298c8a9c",
+        "compiledBinarySha256": "998a9e3d68a71f0ca1361393d1c611b79f421ba5cb547d3da6e60accebb1687d",
+        "compiledBinaryBytes": 96959904,
+        "reusedCachedBinary": true
+      },
+      "fault-ascii-latin1": {
+        "wallMs": 41829.913,
+        "peakRssKiB": 3542428,
+        "userCpuMs": 266232.775,
+        "sysCpuMs": 16307.61,
+        "variant": "fault-ascii-latin1",
+        "generatedDecodeRsSha256": "586bf6925aea56ff75077860c90ecd507bfb377e9ddbbb7e64381a4df03b658c",
+        "generatedBitsRsSha256": "802686787962a0732924a807e8e8646a1983028867fc0d18c055e0f33103dbd3",
+        "generatedModRsSha256": "fe78745f17adf7ca1ae3bfac6b7dea485c0406e09ad5a92b53a1c18f8423e1bc",
+        "generatedDecodeBitsInspectRsSha256": "006e69af46838fafeb6ea275abc642bc7bd2fd8a52840c1551b0979090e8fa3e",
+        "generatedDecodeProbeRsSha256": "9263075ecf1957161c8b5a9fe7719f57d158fe8e9adffd37a9c2a4740498801d",
+        "generatedProbeBinRsSha256": "87197efd8d791423e9efb8d894eeaea8d65bab475241c39a1172a1f00620516c",
+        "probeBundleSha256": "0322826e1309aa88e7e93691111ea91cb17a62455cfdf3a1892d0be9d2afef20",
+        "compiledBinarySha256": "cb4ad83e125d07c2884fa08c66182e4fd9e42de88ef97307ed92bfadfea8a18b",
+        "compiledBinaryBytes": 96959256,
+        "reusedCachedBinary": true
+      }
+    }
+  },
+  "immutabilityChecks": {
+    "libCrateManifestUnchanged": true,
+    "libCrateTotalFiles": 230,
+    "libCrateManifestSha256": "ee51f154d0f1348c95f3721f5cc4ac6f921363d50f220ff444cdfaa5caa2f2e9",
+    "q179VerifyDeferredUnchangedSha256": "02e7f92b19f3cb6368894f56230640236cb72e9eac3b286598ade38d2340fad2"
+  },
+  "offlineVerificationSuite": {
+    "schema": "decoder-slices-check-report/v1",
+    "status": "all_checks_passed",
+    "offlineZeroSubprocesses": true,
+    "exhaustiveTwoByteComparisonsVerified": 1179648,
+    "separateTargetedFourByteVerified": 18,
+    "faultAndCoverageControlsRejectedCount": 18,
+    "offlineSuiteWallMs": 9624.224,
+    "positiveVerdict": {
+      "status": "accepted",
+      "workspacePinsVerified": true,
+      "exhaustiveTwoByteTotalComparisons": 1179648,
+      "perCharsetReports": [
+        {
+          "charset": "UTF_8",
+          "comparisonsVerified": 393216,
+          "jvmCallBindingReport": {
+            "callArgumentsVerifiedInBinary": 393216,
+            "duplicateCallTuples": 0,
+            "missingCallTuples": 0
+          },
+          "multiplicity": {
+            "uniqueEntriesVerified": 393216,
+            "duplicateEntries": 0,
+            "missingEntries": 0,
+            "allMultiplicitiesEqualOne": true
+          },
+          "outsideSliceNonInterferenceProvedAll65536": true,
+          "inactiveBackingCellObservedAndExcluded": false
+        },
+        {
+          "charset": "US_ASCII",
+          "comparisonsVerified": 393216,
+          "jvmCallBindingReport": {
+            "callArgumentsVerifiedInBinary": 393216,
+            "duplicateCallTuples": 0,
+            "missingCallTuples": 0
+          },
+          "multiplicity": {
+            "uniqueEntriesVerified": 393216,
+            "duplicateEntries": 0,
+            "missingEntries": 0,
+            "allMultiplicitiesEqualOne": true
+          },
+          "outsideSliceNonInterferenceProvedAll65536": true,
+          "inactiveBackingCellObservedAndExcluded": true
+        },
+        {
+          "charset": "ISO_8859_1",
+          "comparisonsVerified": 393216,
+          "jvmCallBindingReport": {
+            "callArgumentsVerifiedInBinary": 393216,
+            "duplicateCallTuples": 0,
+            "missingCallTuples": 0
+          },
+          "multiplicity": {
+            "uniqueEntriesVerified": 393216,
+            "duplicateEntries": 0,
+            "missingEntries": 0,
+            "allMultiplicitiesEqualOne": true
+          },
+          "outsideSliceNonInterferenceProvedAll65536": true,
+          "inactiveBackingCellObservedAndExcluded": true
+        }
+      ],
+      "reviewerPredictionsVerifiedCount": 12,
+      "separateTargetedFourByteVerifiedCount": 18,
+      "utf16EngineBoundaryRefusalVerified": true,
+      "verifyWallMs": 2967.217
+    },
+    "controlVerdicts": [
+      {
+        "controlId": "fault-rust-overread-continuation-outside-truncated-slice",
+        "status": "rejected_as_expected",
+        "firstMismatch": {
+          "charset": "UTF_8",
+          "buffer": [
+            194,
+            128
+          ],
+          "bufferHex": "c280",
+          "offset": 0,
+          "length": 1,
+          "differingUnitIndex": 0,
+          "expectedLength": 1,
+          "actualLength": 1,
+          "expectedUnits": [
+            65533
+          ],
+          "actualUnits": [
+            128
+          ],
+          "expectedUnitAtDiff": 65533,
+          "actualUnitAtDiff": 128,
+          "totalChangedCases": 1920
+        },
+        "sameOutsideSuffixControlVerified": [
+          65
+        ]
+      },
+      {
+        "controlId": "fault-rust-us-ascii-high-bytes-mapped-to-latin1",
+        "status": "rejected_as_expected",
+        "firstMismatch": {
+          "charset": "US_ASCII",
+          "buffer": [
+            0,
+            128
+          ],
+          "bufferHex": "0080",
+          "offset": 0,
+          "length": 2,
+          "differingUnitIndex": 1,
+          "expectedLength": 2,
+          "actualLength": 2,
+          "expectedUnits": [
+            0,
+            65533
+          ],
+          "actualUnits": [
+            0,
+            128
+          ],
+          "expectedUnitAtDiff": 65533,
+          "actualUnitAtDiff": 128,
+          "totalChangedCases": 114688
+        }
+      },
+      {
+        "controlId": "fault-duplicate-replaces-missing-at-constant-393216-count",
+        "status": "rejected_as_expected",
+        "details": {
+          "totalSeen": 393216,
+          "duplicateCount": 1,
+          "missingCount": 1,
+          "firstDuplicate": {
+            "buffer": [
+              65,
+              128
+            ],
+            "offset": 0,
+            "length": 1
+          },
+          "firstMissing": {
+            "buffer": [
+              194,
+              128
+            ],
+            "offset": 0,
+            "length": 1
+          }
+        }
+      },
+      {
+        "controlId": "fault-jvm-binary-duplicate-with-identical-decoded-units",
+        "status": "rejected_as_expected",
+        "details": {
+          "totalSeen": 393216,
+          "duplicateCount": 1,
+          "missingCount": 1,
+          "firstDuplicate": {
+            "buffer": [
+              65,
+              128
+            ],
+            "offset": 0,
+            "length": 1
+          },
+          "firstMissing": {
+            "buffer": [
+              65,
+              129
+            ],
+            "offset": 0,
+            "length": 1
+          }
+        }
+      },
+      {
+        "controlId": "fault-stopped-or-partial-traversal-393215",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-missing-empty-slice-at-end-2-0",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-inactive-backing-storage-not-excluded",
+        "status": "rejected_as_expected",
+        "firstMismatch": {
+          "charset": "ISO_8859_1",
+          "buffer": [
+            0,
+            1
+          ],
+          "bufferHex": "0001",
+          "offset": 0,
+          "length": 0,
+          "differingUnitIndex": 1,
+          "expectedLength": 0,
+          "actualLength": 0,
+          "expectedUnits": [
+            0,
+            0
+          ],
+          "actualUnits": [
+            0,
+            1
+          ],
+          "expectedUnitAtDiff": 0,
+          "actualUnitAtDiff": 1,
+          "totalChangedCases": 261630
+        }
+      },
+      {
+        "controlId": "fault-missing-physical-jvm-never-passes",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-missing-jdk-lib-modules-runtime-pin",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-spliced-4byte-oracle-class-sha256",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-cargo-lock-cadical-checksum-mismatch",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-symbolic-shift-cells-not-exercised",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-symbolic-conditional-writes-not-exercised",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-longer-cases-not-separated",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-utf16-engine-refusal-lost",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-surrogate-group-split-mismatch",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-reopened-by-decode-rs-edit",
+        "status": "rejected_as_expected"
+      },
+      {
+        "controlId": "fault-reopened-by-bits-rs-edit",
+        "status": "rejected_as_expected"
+      }
+    ]
+  },
+  "generateTotalWallMs": 17924.277
+}
