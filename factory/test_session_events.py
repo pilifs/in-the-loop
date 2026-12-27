@@ -1,5 +1,6 @@
 """Invented session events. No service, production journal, identity or log input."""
 from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -7,10 +8,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
+import tomllib
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.services import session_events as cuts, session_journal
+from factory.services import dark_box, session_events as cuts, session_journal
 from cost_tier import cost
 
 
@@ -29,7 +34,7 @@ def say(n, kind, **facts):
 
 
 def turn(n, stream, boundary=1, generation=1, **prior):
-    return [say(n, "CutObserved", stream=ref(stream), generation=generation, source=ref(1000 + n),
+    return [say(n, "CutObserved", session=ref(2000 + stream), stream=ref(stream), generation=generation, source=ref(1000 + n),
                 boundary=boundary, **prior),
             say(n + 1, "CutSealed", observation=ref(n), normalizer=ref(201), redaction=ref(202),
                 decisions=ref(203), length=len(VISIBLE), digest=DIGEST)]
@@ -56,7 +61,7 @@ def target(n, permission, **fields):
 
 
 def request(n, accepted, where, **prior):
-    return [say(n, "CutPermission", binding=accepted, target=where, allow=True, **prior),
+    return [say(n, "CutPermission", binding=accepted, target=where, allow=True, authority=ref(600+n), **prior),
             say(n+1, "CutEffectRequested", decision=ref(n), descriptor=where["descriptor"])]
 
 
@@ -68,17 +73,33 @@ def receipt(n, req, tried, where, observed="verified"):
     return say(n, "CutReceipt", request=ref(req), attempt=ref(tried), target=where, observed=observed)
 
 
-def relocated():
+def location(where):
+    return tuple(where[k] for k in ("destination", "environment", "storeGeneration", "access", "representation"))
+
+
+def readback(stores, n, req, tried, where):
+    """Test adapter only. A read of the exact fixture location, outside replay."""
+    body = stores.get(location(where))
+    if body is None:
+        return receipt(n, req, tried, where, "absent")
+    matches = len(body) == where["length"] and hashlib.sha256(body).hexdigest() == where["digest"]
+    return receipt(n, req, tried, where, "verified" if matches else "mismatch")
+
+
+def relocated(stores=None):
     """A legacy transfer, a held-back fixture receipt and a reused alias with a new store generation."""
     start = binding()
     accepted = start[-1]["id"]
     old = target(20, 1, receiptFormat="legacy-v1", destination=ref(70))
     fixture = target(25, 2)
     private = target(28, 3, storeGeneration=2)
+    if stores is None:
+        stores = {}
+    stores[location(old)] = stores[location(fixture)] = VISIBLE
     return [*start, *request(20, accepted, old), attempt(22, 21, old, "refused"),
-            attempt(23, 21, old, previous=ref(22)), receipt(24, 21, 23, old),
+            attempt(23, 21, old, previous=ref(22)), readback(stores, 24, 21, 23, old),
             *request(25, accepted, fixture, previous=ref(20)), attempt(27, 26, fixture),
-            *request(28, accepted, private, previous=ref(25)), receipt(30, 26, 27, fixture)]
+            *request(28, accepted, private, previous=ref(25)), readback(stores, 30, 26, 27, fixture)]
 
 
 class SessionEvents(unittest.TestCase):
@@ -97,6 +118,7 @@ class SessionEvents(unittest.TestCase):
         self.assertEqual((a["cut"], b["cut"], b["childOf"]), (ref(2), ref(4), ref(2)))
         self.assertEqual((a["basis"], a["authors"], b["authors"]), ("ambiguous", [ref(61), ref(62)], []))
         self.assertEqual(view.cut(a["cut"])["digest"], view.cut(b["cut"])["digest"])
+        self.assertNotEqual(view.cut(a["cut"])["session"], view.cut(b["cut"])["session"])
         self.assertNotEqual(view.cut(a["cut"])["source"], view.cut(b["cut"])["source"])
         rows[-2] = say(6, "CutGitObserved", revision=REVISION, attempt=ref(31), outcome="refused")
         self.assertFalse(list(cuts.replay(REPO, rows).joins()))
@@ -144,6 +166,9 @@ class SessionEvents(unittest.TestCase):
             cuts.replay(REPO, [*old, *next_turn, *successor])
         with self.assertRaises(cuts.Conflict):
             cuts.replay(REPO, [*old, *turn(3, 11, 1, previous=ref(2))])
+        next_turn[0]["data"]["session"] = ref(812)
+        with self.assertRaises(cuts.Conflict):
+            cuts.replay(REPO, [*old, *next_turn])
 
     def test_closed_fields_exact_envelopes_and_no_previous_body_in_a_turn(self):
         rows = association()
@@ -162,6 +187,10 @@ class SessionEvents(unittest.TestCase):
         view = cuts.replay(REPO, [*rows[:2], *many])
         self.assertEqual(view.heads[ref(11)], ref(259))
         self.assertLess(len(cuts._encode(many[-2:])) - len(cuts._encode(many[:2])), 4)
+        with patch.object(cuts, "LIMIT", 2), self.assertRaises(cuts.Gap):
+            cuts.replay(REPO, rows)
+        with self.assertRaises(cuts.Invalid), session_journal.rehearsal("not an opaque reference"):
+            self.fail("a destination is not a repository")
 
     def test_an_old_or_wrong_target_cannot_verify_a_new_operation(self):
         rows = relocated()
@@ -211,6 +240,34 @@ class SessionEvents(unittest.TestCase):
         self.assertEqual(cuts.replay(REPO, [*rows, attempt(56, 55, read), receipt(57, 55, 56, read)]).status(
             ref(2), "public", "read"), "verified")
 
+    def test_a_withdrawal_is_terminal_even_without_a_prior_grant(self):
+        start = binding()
+        accepted = start[-1]["id"]
+        where = target(40, 1)
+        old = [*start, *request(40, accepted, where)]
+        closed = say(42, "CutWithdrawn", cut=ref(2), access="ordinary", permission=2, previous=ref(40), authority=ref(642))
+        with self.assertRaises(cuts.Conflict):
+            cuts.replay(REPO, [*old, closed, *request(43, accepted, target(43, 3), previous=ref(42))])
+        before = say(45, "CutWithdrawn", cut=ref(2), access="ordinary", permission=1, authority=ref(645))
+        view = cuts.replay(REPO, [*start, before])
+        self.assertEqual(view.status(ref(2), "ordinary"), "withdrawn")
+        self.assertEqual(view.status(ref(2), "raw"), "unauthorized")
+        with self.assertRaises(cuts.Conflict):
+            cuts.replay(REPO, [*start, before, *request(46, accepted, target(46, 2), previous=ref(45))])
+
+    def test_revising_an_earlier_cut_moves_neither_its_binding_nor_the_head(self):
+        revised = say(17, "CutRevised", revises=ref(2), normalizer=ref(201), redaction=ref(211),
+                      decisions=ref(212), length=len(VISIBLE), digest=DIGEST)
+        rows = [*binding(), *turn(9, 11, 2, previous=ref(2)), revised]
+        view = cuts.replay(REPO, rows)
+        self.assertEqual(view.heads[ref(11)], ref(10))
+        self.assertEqual(view.required(REVISION)["pins"][0]["cut"], ref(2))
+        self.assertEqual(view.cut(ref(17))["source"], view.cut(ref(2))["source"])
+        self.assertNotEqual(view.cut(ref(17))["decisions"], view.cut(ref(2))["decisions"])
+        self.assertEqual(view.status(ref(17), "ordinary"), "unauthorized")
+        with self.assertRaises(cuts.Invalid):
+            cuts.replay(REPO, [*rows, *request(60, view.bindings[REVISION], target(60, 1, cut=ref(17)))])
+
     @cost("tool")
     @unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
     def test_exact_receipts_survive_journal_replay_without_a_second_send(self):
@@ -219,25 +276,125 @@ class SessionEvents(unittest.TestCase):
             actual = subprocess.check_output([journal._work._program, "work", "kinds"], cwd=folder,
                                              env=session_journal._environment(folder.parent), timeout=5)
             self.assertEqual({entry["kind"] for entry in json.loads(actual)["kinds"]}, set(cuts.DECLARATIONS))
-            rows = relocated()
+            stores = {}
+            rows = relocated(stores)
             prefix = journal.append(*rows)
             self.assertEqual(journal.append(*rows).head, prefix.head)
             self.assertEqual(prefix.view.stale, {ref(30)})
             target_now = next(prefix.view.effects())["target"]
-            tried = attempt(31, 29, target_now)
-            done = receipt(32, 29, 31, target_now)
-            verified = journal.append(tried, done, expect=prefix.head)
+            self.assertEqual(list(stores.values()), [VISIBLE, VISIBLE])
+            self.assertNotIn(location(target_now), stores)
+            self.assertIsNone(prefix.view.verification(target_now))
+            tried = [attempt(31, 29, target_now), readback(stores, 32, 29, 31, target_now)]
+            absent = journal.append(*tried, expect=prefix.head)
+            self.assertEqual(next(absent.view.effects())["state"], "absent")
+            stores[location(target_now)] = VISIBLE
+            retry = [attempt(33, 29, target_now, previous=ref(31)), attempt(34, 29, target_now, previous=ref(33))]
+            done = readback(stores, 35, 29, 34, target_now)
+            verified = journal.append(*retry, done, expect=absent.head)
             self.assertFalse(list(verified.view.effects()))
+            self.assertEqual(verified.view.verification(target_now), ref(35))
             with self.assertRaises(cuts.Conflict):
-                journal.append(receipt(32, 29, 31, target_now, "mismatch"))
+                journal.append(receipt(35, 29, 34, target_now, "mismatch"))
             self.assertEqual(verified.head, journal.read().head)
-            withdrawn = say(33, "CutWithdrawn", cut=ref(2), access="ordinary", permission=4, previous=ref(28))
-            closed = journal.append(withdrawn, done)
+            withdrawn = say(36, "CutWithdrawn", cut=ref(2), access="ordinary", permission=4,
+                            previous=ref(28), authority=ref(636))
+            delayed = readback(stores, 37, 29, 33, target_now)
+            closed = journal.append(withdrawn, delayed, done)
             self.assertEqual(closed.view.status(ref(2), "ordinary"), "withdrawn")
+            self.assertEqual(closed.view.stale, {ref(30), ref(37)})
+            self.assertIsNone(closed.view.verification(target_now))
+            self.assertFalse(list(closed.view.effects()))
             with session_journal.rehearsal(REPO) as restored:
+                with self.assertRaises(cuts.Invalid):
+                    restored.restore(prefix.export()[:-1], prefix.digest())
+                for invalid in (b"not json", b"[]", b"{}", b'{"events":null}'):
+                    with self.subTest(invalid=invalid), self.assertRaises(cuts.Invalid):
+                        restored.restore(invalid, hashlib.sha256(invalid).hexdigest())
                 copied = restored.restore(prefix.export(), prefix.digest())
                 self.assertEqual(copied.digest(), prefix.digest())
-                again = restored.append(tried, done)
+                again = restored.append(*tried, *retry, done)
                 self.assertEqual(again.digest(), verified.digest())
                 self.assertFalse(list(again.view.effects()))
-                self.assertEqual(restored.append(withdrawn, done).digest(), closed.digest())
+                self.assertEqual(restored.append(withdrawn, delayed, done).digest(), closed.digest())
+
+    @cost("tool")
+    @unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
+    def test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl(self):
+        with session_journal.rehearsal(REPO) as journal:
+            work = journal._work
+            first = journal.append(*binding())
+            # Quiescent, unpacked test prefix only. The original Git repository and identity stay put.
+            root = work._directory.parent
+            journal_dir, = (root / "state/itl/repositories").iterdir()
+            copy = root / "restored"
+            dest = copy / "state/itl/repositories" / journal_dir.name
+            dest.mkdir(parents=True)
+            for file in ("home", "ends", "events"):
+                shutil.copyfile(journal_dir / file, dest / file)
+            barrier = threading.Barrier(2, timeout=4)
+            apply = work.apply
+
+            def together(*changes, **options):
+                barrier.wait()
+                return apply(*changes, **options)
+
+            def advance(n):
+                try:
+                    journal.append(*turn(n, 11, 2, previous=ref(2)), expect=first.head)
+                    return True
+                except cuts.Conflict:
+                    return False
+
+            with patch.object(work, "apply", together), ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertCountEqual(pool.map(advance, [71, 73]), [True, False])
+            after = journal.read()
+            self.assertEqual(after.seq, first.seq + 2)
+            recovered = json.loads(subprocess.check_output(
+                [work._program, "work", "ask"], cwd=work._directory, env=session_journal._environment(copy),
+                input=b'{"questions":[{"list":{"limit":100}}]}', timeout=5))
+            self.assertEqual((recovered["head"], recovered["seq"]), (first.head, first.seq))
+            self.assertEqual([row["event"] for row in recovered["answers"][0]["events"]], list(first.view.events.values()))
+            self.assertIn(after.view.heads[ref(11)], {ref(72), ref(74)})
+            self.assertEqual(first.view.required(REVISION), after.view.required(REVISION))
+            with self.assertRaises(cuts.Gap):
+                journal.append(*turn(87, 11, 3, previous=ref(86)))
+            bad = turn(90, 20)[0]
+            bad["data"]["body"] = "unapproved"
+            with self.assertRaises(cuts.Invalid):
+                journal.append(bad)
+            with self.assertRaises(dark_box.client().WorkError):
+                work.apply({"record": bad})
+            self.assertEqual(journal.read().head, after.head)
+
+    @cost("tool")
+    @unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
+    def test_existing_landing_reader_keeps_its_two_files_and_old_events(self):
+        from factory.services import dark_run
+        itl = dark_box.client()
+        program = dark_box.program()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = dict(session_journal._environment(root), ITL=program)
+            with patch.dict(os.environ, env, clear=True):
+                dark_box.prepare(root)
+                work = dark_box.open_journal(root, "landing-fixture")
+                schema = subprocess.check_output([program, "work", "kinds"], cwd=root / "repo", env=dark_box.own(root))
+                actual = {row["kind"] for row in json.loads(schema)["kinds"]}
+                self.assertEqual([f.name for f in dark_box.KINDS], ["landings.toml", "dark-run.toml"])
+                expected = set().union(*(tomllib.loads(f.read_text()) for f in dark_box.KINDS)) - {"schema"}
+                self.assertEqual(actual, expected)
+                self.assertTrue(actual.isdisjoint(cuts.DECLARATIONS))
+                oid = "3"*40
+                changes = dark_box.from_journal(oid, dict(kind="CommitLanded", submission="sample", attempt="one",
+                                                          before="2"*40, candidate=REVISION, after=REVISION))
+                for kind, data in (("FollowUpDecided", dict(line=REVISION, follows=1)),
+                                   ("LogsNeeded", dict(line=REVISION, logs=[dict(session="sample", log=DIGEST)]))):
+                    changes.append(itl.record(kind, kind, 1, "landing/sample", data, actor=itl.UNKNOWN, inputs=["landed/"+oid]))
+                changes.append(itl.record("archived", "LogsArchived", 1, "landing/sample", dict(occurrences=["fixture"]),
+                                          actor=itl.UNKNOWN, inputs=["LogsNeeded"]))
+                work.apply(*changes)
+                answers, _, _ = dark_run.answers(work)
+                self.assertEqual(answers["uploads"][oid]["answer"]["logs"], [["sample", DIGEST]])
+                with self.assertRaises(itl.WorkError):
+                    work.apply({"record": turn(1, 11)[0]})

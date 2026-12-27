@@ -15,7 +15,8 @@ FORM = 1
 LIMIT = 1024
 MAX_BYTES = 16384
 DECLARATIONS = tomllib.loads(KINDS.read_text(encoding="utf-8"))
-assert DECLARATIONS.pop("schema") == "itl-events/v1"
+if DECLARATIONS.pop("schema") != "itl-events/v1":
+    raise ValueError("unsupported session declarations")
 
 
 class Invalid(ValueError):
@@ -129,6 +130,7 @@ class View:
         _require(_opaque(repo), "expected repository reference")
         self.repo = repo
         self.events = {}
+        self._cuts = {}
         self.heads = {}
         self.gaps = {}
         self.observed = {}
@@ -152,8 +154,8 @@ class View:
         return row["data"]
 
     def cut(self, key):
-        sealed = self._data(key, "CutSealed")
-        return dict(self._data(sealed["observation"], "CutObserved"), **sealed, cut=key)
+        _require(key in self._cuts, "missing sealed cut", Gap)
+        return dict(self._cuts[key])
 
     def required(self, revision):
         """Return the exact pins at acceptance, never the streams' latest heads."""
@@ -169,13 +171,14 @@ class View:
         generation, boundary = 1, 0
         if previous:
             prior = self.cut(previous)
+            _require(data.get("session", prior["session"]) == prior["session"], "stream changed session", Conflict)
             generation = prior["generation"]
             if generation == data["generation"]:
                 boundary = prior["boundary"]
         if stream in self.gaps:
             generation = self._data(self.gaps[stream], "CutGap")["generation"]
-        _require(data["generation"] == generation or (previous or stream in self.gaps) and data["generation"] == generation + 1,
-                 "missing stream generation", Gap)
+        latest = generation + 1 if previous or stream in self.gaps else generation
+        _require(generation <= data["generation"] <= latest, "missing stream generation", Gap)
         if "boundary" in data:
             _require(data["boundary"] > boundary, "boundary did not advance", Conflict)
 
@@ -238,10 +241,12 @@ class View:
     def _permission(self, kind, key, data):
         target = data.get("target", data)
         scope = target["cut"], target["access"]
+        cut = self.cut(scope[0])
         prior = self.permissions.get(scope)
         _require(data.get("previous") == prior, "permission moved", Conflict)
         generation = 0
         if prior:
+            _require(self.events[prior]["kind"] != "CutWithdrawn", "access withdrawn", Conflict)
             earlier = self.events[prior]["data"]
             generation = earlier.get("target", earlier)["permission"]
         _require(target["permission"] == generation + 1, "permission generation missing", Gap)
@@ -256,7 +261,6 @@ class View:
             encoding, purposes = allowed[scope[1]]
             _require(target["encoding"] == encoding and target["purpose"] in purposes, "wrong access class")
             if encoding == "rendered":
-                cut = self.cut(scope[0])
                 _require(all(target[f] == cut[f] for f in ("length", "digest")), "wrong rendered prefix")
             identity = (scope[0], encoding, target["length"], target["digest"])
             rep = target["representation"]
@@ -367,8 +371,12 @@ class View:
             observation = self._data(data["observation"], "CutObserved")
             self._position(observation)
             _require(self.observed.get(observation["stream"]) == data["observation"], "observation superseded", Gap)
+            self._cuts[key] = {**observation, **data, "cut": key}
             self.heads[observation["stream"]] = key
             self.gaps.pop(observation["stream"], None)
+        elif kind == "CutRevised":
+            # Same private input. The new occurrence inherits neither a binding nor permission.
+            self._cuts[key] = {**self.cut(data["revises"]), **data, "cut": key}
         elif kind in ("CutBindingPrepared", "CutGitObserved", "CutBindingAccepted"):
             self._binding(kind, key, data)
         elif kind in ("CutPermission", "CutWithdrawn"):

@@ -201,6 +201,9 @@ superseded rows and local results still awaiting collection. Check each job's st
 
 ## What a decision looked at
 
+The [session-cut rehearsal](session-events.md) has its own disposable journal and event kinds.
+It can reconstruct a commit's exact pins without changing the landing comparison.
+
 The runner, the brief queue and the run loop keep what a decision rested on together with its answer, so that anyone can ask the same
 question again later. A dark run of ITL is compared with these rows. **Nothing decides from them.** They are private to this machine:
 one file a month, `itl-decisions-YYYY-MM.jsonl`, in `.jj/repo`, which every workspace shares. The daily backup includes them.

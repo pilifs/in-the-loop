@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T08:07:01.782Z",
-  "duration_seconds": 341321,
+  "ended": "2026-12-27T08:22:12.829Z",
+  "duration_seconds": 342232,
   "stats": {
     "turns": 41,
-    "api_calls": 5760,
-    "tool_calls": 11884,
-    "tool_errors": 146,
+    "api_calls": 5830,
+    "tool_calls": 12007,
+    "tool_errors": 148,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7051438,
-      "output_tokens": 1808921,
-      "cache_read_input_tokens": 1631632940,
+      "input_tokens": 7099761,
+      "output_tokens": 1836208,
+      "cache_read_input_tokens": 1667474439,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5765,
-    "exec": 5504,
-    "apply_patch": 407,
+    "Bash": 5811,
+    "exec": 5574,
+    "apply_patch": 414,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -270,6 +270,7 @@
     "~/code/in-the-loop-u33-keeper/factory/services/session-events.toml",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_journal.py",
+    "~/code/in-the-loop-u33-keeper/factory/session-events.md",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py",
@@ -325,6 +326,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/first-pin.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-cuts.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/strategy-discovery.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/turn-silence.json",
@@ -338,6 +340,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_recovery.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_unblock.py",
     "~/code/in-the-loop-u33-keeper/replays/escape-review/component.py",
+    "~/code/in-the-loop-u33-keeper/replays/session-cuts/component.py",
     "~/code/in-the-loop-u33-keeper/replays/setup-waits/component.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
@@ -500,24 +503,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-27T08:07:01.782Z",
+      "ended": "2026-12-27T08:22:12.829Z",
       "turns": 10,
-      "api_calls": 582,
+      "api_calls": 652,
       "usage": {
-        "input_tokens": 1097552,
-        "output_tokens": 176735,
-        "cache_read_input_tokens": 152797616,
+        "input_tokens": 1145875,
+        "output_tokens": 204022,
+        "cache_read_input_tokens": 188639115,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 487631
+      "peak_context_tokens": 535425
     }
   ],
   "log": {
-    "sha256": "70ff7d0fe12d956a5fd746d54108f9fec64df31efa2a4faace437d3b6f288dbd",
-    "bytes": 54264062,
-    "lines": 47166,
+    "sha256": "188c22a1104e609ae36065c4a178d169ebee25c6cf707646a5cb28b99e3daef0",
+    "bytes": 54678628,
+    "lines": 47713,
     "gzip_bytes": null,
-    "cutId": "9d39d2d63d1ed85cbe10479a118d05a8676936126b64dc71d80dc187c6a3146b",
+    "cutId": "7d1005a20712ec94554c7169b4d1d4fbcc15d444c7cb204d8e19b718e45649f7",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1562,6 +1565,14 @@
       "summary": "Fence session receipts by destination and permission generation",
       "body": "Pin every operation to an immutable descriptor and separate requested, attempted, corrected, withdrawn and verified facts. Add a disposable ITL adapter with one-head reads and portable prefix restore. Reconcile accepted and satisfied attempts once per revision, support refusal without a landing and account for missing generations. Isolated ITL readback exposed canonical input ordering and now round-trips. Quick run 61108c608a3040bbb27fb8c2e44a9ab4 passed 37 tests and 218 saved cases. No live service or slow suite ran.",
       "log_sha256": "70ff7d0fe12d956a5fd746d54108f9fec64df31efa2a4faace437d3b6f288dbd"
+    },
+    {
+      "change_id": "yytyqkvlyuqqoozvvtnvonknpsuspzyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prove session isolation, recovery and terminal withdrawal",
+      "body": "Keep a revised rendition separate from the original stream head, pin an authorization reference and reject any grant after withdrawal of that occurrence and class. Exercise a real disposable ITL race, missing-index recovery, legacy landing kinds and an exact relocation with identical bytes. Add the consumer guide, proof boundaries and an independent join replay. Quick series 5e45d91101234ae0bff6948ca0096ffe passed 242 tests and 219 saved cases. No slower tests, production journal or live archive operation ran.",
+      "log_sha256": "188c22a1104e609ae36065c4a178d169ebee25c6cf707646a5cb28b99e3daef0"
     }
   ],
   "logs": {
@@ -2633,6 +2644,15 @@
       "lines": 47166,
       "gzip_bytes": null,
       "cutId": "9d39d2d63d1ed85cbe10479a118d05a8676936126b64dc71d80dc187c6a3146b",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "188c22a1104e609ae36065c4a178d169ebee25c6cf707646a5cb28b99e3daef0": {
+      "url": null,
+      "bytes": 54678628,
+      "lines": 47713,
+      "gzip_bytes": null,
+      "cutId": "7d1005a20712ec94554c7169b4d1d4fbcc15d444c7cb204d8e19b718e45649f7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

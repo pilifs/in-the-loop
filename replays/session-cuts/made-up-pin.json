@@ -1,0 +1,132 @@
+{
+ "id": "made-up/pin",
+ "why": "The first stream advances. The preparation still requires both original cuts. Its matching Git outcome permits one join in the same repository. Nothing is bound before the join is recorded.",
+ "input": {
+  "repo": "000000000000000000000000000001f4",
+  "time": "2026-12-27T00:00:00.000Z",
+  "facts": [
+   [
+    "00000000000000000000000000000001",
+    "CutObserved",
+    {
+     "session": "000000000000000000000000000007db",
+     "stream": "0000000000000000000000000000000b",
+     "generation": 1,
+     "source": "000000000000000000000000000003e9",
+     "boundary": 1
+    }
+   ],
+   [
+    "00000000000000000000000000000002",
+    "CutSealed",
+    {
+     "observation": "00000000000000000000000000000001",
+     "normalizer": "000000000000000000000000000000c9",
+     "redaction": "000000000000000000000000000000ca",
+     "decisions": "000000000000000000000000000000cb",
+     "length": 8,
+     "digest": "b0e76ff73bda4879cbe86fd7040b54dda54b7dfd96a4f2c0724c07814da7fefd"
+    }
+   ],
+   [
+    "00000000000000000000000000000003",
+    "CutObserved",
+    {
+     "session": "000000000000000000000000000007dc",
+     "stream": "0000000000000000000000000000000c",
+     "generation": 1,
+     "source": "000000000000000000000000000003eb",
+     "boundary": 1
+    }
+   ],
+   [
+    "00000000000000000000000000000004",
+    "CutSealed",
+    {
+     "observation": "00000000000000000000000000000003",
+     "normalizer": "000000000000000000000000000000c9",
+     "redaction": "000000000000000000000000000000ca",
+     "decisions": "000000000000000000000000000000cb",
+     "length": 8,
+     "digest": "b0e76ff73bda4879cbe86fd7040b54dda54b7dfd96a4f2c0724c07814da7fefd"
+    }
+   ],
+   [
+    "00000000000000000000000000000005",
+    "CutBindingPrepared",
+    {
+     "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "change": "00000000000000000000000000000028",
+     "attempt": "0000000000000000000000000000001f",
+     "pins": [
+      {
+       "cut": "00000000000000000000000000000002",
+       "activity": "00000000000000000000000000000029",
+       "basis": "ambiguous",
+       "authors": [
+        "0000000000000000000000000000003d",
+        "0000000000000000000000000000003e"
+       ]
+      },
+      {
+       "cut": "00000000000000000000000000000004",
+       "childOf": "00000000000000000000000000000002",
+       "activity": "0000000000000000000000000000002a",
+       "basis": "unknown",
+       "authors": []
+      }
+     ]
+    }
+   ],
+   [
+    "00000000000000000000000000000006",
+    "CutGitObserved",
+    {
+     "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "attempt": "0000000000000000000000000000001f",
+     "landing": "cccccccccccccccccccccccccccccccccccccccc",
+     "line": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "outcome": "accepted"
+    }
+   ],
+   [
+    "00000000000000000000000000000007",
+    "CutObserved",
+    {
+     "session": "000000000000000000000000000007db",
+     "stream": "0000000000000000000000000000000b",
+     "generation": 1,
+     "source": "000000000000000000000000000003ef",
+     "boundary": 2,
+     "previous": "00000000000000000000000000000002"
+    }
+   ],
+   [
+    "00000000000000000000000000000008",
+    "CutSealed",
+    {
+     "observation": "00000000000000000000000000000007",
+     "normalizer": "000000000000000000000000000000c9",
+     "redaction": "000000000000000000000000000000ca",
+     "decisions": "000000000000000000000000000000cb",
+     "length": 8,
+     "digest": "b0e76ff73bda4879cbe86fd7040b54dda54b7dfd96a4f2c0724c07814da7fefd"
+    }
+   ]
+  ]
+ },
+ "answer": {
+  "heads": {
+   "0000000000000000000000000000000b": "00000000000000000000000000000008",
+   "0000000000000000000000000000000c": "00000000000000000000000000000004"
+  },
+  "joins": [
+   {
+    "preparation": "00000000000000000000000000000005",
+    "outcome": "00000000000000000000000000000006",
+    "repo": "000000000000000000000000000001f4"
+   }
+  ],
+  "bound": []
+ }
+}

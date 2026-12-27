@@ -74,9 +74,17 @@ class _Rehearsal:
     def restore(self, data, digest):
         """Replay a known logical prefix into a new empty journal, without copying any index."""
         import json
-        if hashlib.sha256(data).hexdigest() != digest:
+        if (type(data) is not bytes or len(data) > (cuts.MAX_BYTES + 1) * cuts.LIMIT + 1024
+                or hashlib.sha256(data).hexdigest() != digest):
             raise cuts.Invalid("wrong prefix digest")
-        doc = json.loads(data)
+        try:
+            doc = json.loads(data)
+        except (ValueError, RecursionError):
+            raise cuts.Invalid("invalid prefix encoding") from None
+        if (type(doc) is not dict or doc.keys() != {"form", "repo", "seq", "events"}
+                or type(doc["form"]) is not int or type(doc["seq"]) is not int
+                or type(doc["events"]) is not list or len(doc["events"]) != doc["seq"] or doc["seq"] > cuts.LIMIT):
+            raise cuts.Invalid("invalid prefix fields")
         prefix = self.read()
         if prefix.seq or doc["form"] != cuts.FORM or doc["repo"] != self.repo:
             raise cuts.Invalid("wrong restore target")
@@ -100,6 +108,8 @@ def _environment(root):
 @contextmanager
 def rehearsal(repo):
     """No path to a live journal or storage endpoint is accepted."""
+    if not cuts._opaque(repo):
+        raise cuts.Invalid("expected repository reference")
     with scratch("session-events-") as name:
         root = Path(name)
         env = _environment(root)
