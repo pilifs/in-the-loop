@@ -2046,6 +2046,28 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/cycle-graph/check_cycle_graph.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/cycle-graph/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/event-driven-commits-hardening/inputs.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -4276,15 +4298,17 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/cycle-graph/check_cycle_graph.py",
     "verification/experiments/evidence-recheck/check_recheck.py",
     "verification/experiments/evidence-recheck/recheck_evidence.py"
    ],
    "pages": [
+    "verification/experiments/cycle-graph/results.json",
     "verification/experiments/evidence-recheck/README.md",
     "verification/experiments/evidence-recheck/results/worked-comparison.json",
     "verification/experiments/lean-trial-lean/README.md"
    ],
-   "pagesCount": 3,
+   "pagesCount": 4,
    "records": [],
    "recordsCount": 0
   },
@@ -12773,12 +12797,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 469,
+  "of": 470,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 20,
-   "supported campaign replay": 312,
+   "supported campaign replay": 313,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
