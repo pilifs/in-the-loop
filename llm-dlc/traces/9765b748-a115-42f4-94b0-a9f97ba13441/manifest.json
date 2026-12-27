@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T15:25:15.362Z",
-  "duration_seconds": 158961,
+  "ended": "2026-12-27T15:25:33.987Z",
+  "duration_seconds": 158980,
   "stats": {
     "turns": 62,
-    "api_calls": 2010,
-    "tool_calls": 1986,
+    "api_calls": 2011,
+    "tool_calls": 1987,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 566784,
     "usage": {
-      "input_tokens": 4238,
-      "output_tokens": 2309715,
-      "cache_read_input_tokens": 644495828,
-      "cache_creation_input_tokens": 5665920
+      "input_tokens": 4240,
+      "output_tokens": 2310615,
+      "cache_read_input_tokens": 644995375,
+      "cache_creation_input_tokens": 5667026
     }
   },
   "tools": {
-    "Bash": 1892,
+    "Bash": 1893,
     "SendMessage": 42,
     "Read": 27,
     "Write": 17,
@@ -200,24 +200,24 @@
     {
       "index": 10,
       "started": "2026-12-27T13:42:14.172Z",
-      "ended": "2026-12-27T15:25:15.362Z",
+      "ended": "2026-12-27T15:25:33.987Z",
       "turns": 3,
-      "api_calls": 119,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 246,
-        "output_tokens": 255352,
-        "cache_read_input_tokens": 41477788,
-        "cache_creation_input_tokens": 818081
+        "input_tokens": 248,
+        "output_tokens": 256252,
+        "cache_read_input_tokens": 41977335,
+        "cache_creation_input_tokens": 819187
       },
-      "peak_context_tokens": 499549
+      "peak_context_tokens": 500655
     }
   ],
   "log": {
-    "sha256": "930c093bae28264c38de9bc88c2b8442c41d0f9b902a0c2a191ee597c43472ca",
-    "bytes": 13827644,
-    "lines": 15113,
+    "sha256": "5c4c6ca64073d7d430f7bf830ff11f9fdac0df18bc95cb5b0b79f65002a28626",
+    "bytes": 13833256,
+    "lines": 15121,
     "gzip_bytes": null,
-    "cutId": "f0375ed5d2442d3e86d548fa4dba5fb516ab3ccc90424e21d8cdcb09be8a07d8",
+    "cutId": "dfaea45891b99096d278c3ce477bab53ad968579170866de4afb12e2ed7fea4c",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -862,6 +862,14 @@
       "summary": "Read a waiting transfer in pieces in the session owner's test",
       "body": "Round prf-q174 (Q174), after its landing. The reviewed revision 2569749ff14a was built on 999e9a14bf00. On the line at 2bce0bf86045 one of its 31 tests failed, also on the retry: Transfers.test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner called getvalue() on what Commits.archive_source returns, and since 6014871287a4 (Q175) that is a source read in pieces and closed. Window 0 found it in its quick tests, and it holds up the pushes to develop. Only the test was out of date: the new source asks owner.guard() when it opens and around every read, and the reopened owner answers.\n\nThe test now reads the pieces through reader(subject) and holds all of them against the sealed cut. It also shows the joint behaviour: a source is opened and read from, a later owner takes over, and the next read, a new reader and a check are refused with no further byte returned. The first failure is recorded as esc-84ee34e0cbbe4a0691d7adaba866a59b before the fix, with the lesson: sync onto the line and run the changed tests there before the final handoff. The guide has a short section on it. No change to the facility.\n\nVerified on the line (parent 64b4e818aea6): the test failed before and passes now; two planted faults in Owner.guard make it fail; all 31 tests of factory/test_session_owner.py pass when run by themselves (131 s on a busy machine); quick run a9678720f2fc457cab65f9609108499f clean (4 files, 37 tests, 233 replays, the guard matched). No slower test of another file ran.",
       "log_sha256": "930c093bae28264c38de9bc88c2b8442c41d0f9b902a0c2a191ee597c43472ca"
+    },
+    {
+      "change_id": "vmnrsxznxpostouuqyxunqxlpxzlxzpz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix in the record of the session owner's integration failure",
+      "body": "Round prf-q174 (Q174). esc-84ee34e0cbbe4a0691d7adaba866a59b gets the commit that corrected the test, 9295e54eac01. Nothing else changes.",
+      "log_sha256": "5c4c6ca64073d7d430f7bf830ff11f9fdac0df18bc95cb5b0b79f65002a28626"
     }
   ],
   "logs": {
@@ -1465,6 +1473,15 @@
       "lines": 15113,
       "gzip_bytes": null,
       "cutId": "f0375ed5d2442d3e86d548fa4dba5fb516ab3ccc90424e21d8cdcb09be8a07d8",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "5c4c6ca64073d7d430f7bf830ff11f9fdac0df18bc95cb5b0b79f65002a28626": {
+      "url": null,
+      "bytes": 13833256,
+      "lines": 15121,
+      "gzip_bytes": null,
+      "cutId": "dfaea45891b99096d278c3ce477bab53ad968579170866de4afb12e2ed7fea4c",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
