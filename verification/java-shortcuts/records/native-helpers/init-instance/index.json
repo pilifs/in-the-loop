@@ -1,0 +1,193 @@
+{
+  "job": "20261227-134400-q126-repair-native-helpers-16e8f594",
+  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
+  "tools": {
+    "jvmcontract": {
+      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
+      "version": "jvmcontract 0.1.0"
+    },
+    "JAVA_HOME": {
+      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
+    }
+  },
+  "trial": "a",
+  "jvm": {
+    "case": "init",
+    "tools": {
+      "java": {
+        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
+        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
+      },
+      "javac": {
+        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
+        "version": "javac 25.0.5"
+      }
+    },
+    "builds": {
+      "before": {
+        "command": [
+          "javac",
+          "-J-Xmx192m",
+          "-J-XX:ActiveProcessorCount=1",
+          "-J-XX:ReservedCodeCacheSize=64m",
+          "-g",
+          "-parameters",
+          "-proc:none",
+          "--release",
+          "17",
+          "-encoding",
+          "UTF-8",
+          "-classpath",
+          "classes/before",
+          "-d",
+          "classes/before",
+          "src/before/q/A.java",
+          "src/before/q/G.java",
+          "src/before/q/M.java",
+          "src/before/q/Top.java"
+        ],
+        "classes": {
+          "A.class": "393361d1206fe3583cc2e35f52c742a605b979415bce5de49192028c9373c641",
+          "G.class": "851f2dbe0da583e3574b464acd6adeda64253bd93532111edc137d14fb1c61b9",
+          "M.class": "03ed569166654b9bcddffecb917a4fd6431af46f301ee72e9458e620557b8d56",
+          "Top.class": "eb07737035e65339505e9453a1d8680af3fc2145e279bf9e24c382cea78aebef"
+        },
+        "sources": {
+          "A.java": "39423f6ee5d7c58fb5a831a3c11d57b3995174eaf1163d6b96244b3b028a2240",
+          "G.java": "48f770dc875e78f01adf8d05a36e60f869eea16281b89d717d62cb5fb20cf043",
+          "M.java": "e8c0d649859fb69f66f2faba651d964916cd36730d2ad688e2e5f8d96cccdd7e",
+          "Top.java": "7ded8909eba05a4d9a1ac18554c73f5299136d5a85839e6da8e3dc57dead2f5f"
+        }
+      },
+      "after": {
+        "command": [
+          "javac",
+          "-J-Xmx192m",
+          "-J-XX:ActiveProcessorCount=1",
+          "-J-XX:ReservedCodeCacheSize=64m",
+          "-g",
+          "-parameters",
+          "-proc:none",
+          "--release",
+          "17",
+          "-encoding",
+          "UTF-8",
+          "-classpath",
+          "classes/after",
+          "-d",
+          "classes/after",
+          "src/after/q/A.java",
+          "src/after/q/G.java",
+          "src/after/q/M.java",
+          "src/after/q/Top.java"
+        ],
+        "classes": {
+          "A.class": "03d9dbda985b46e1924d6bbd26fd87ff270e6b27d594ea467f3d0dce8d774f07",
+          "G.class": "851f2dbe0da583e3574b464acd6adeda64253bd93532111edc137d14fb1c61b9",
+          "M.class": "f445b85afbbfee54e53e05c0adfb5b2ff2a94d3aa6e8d0fae9b4ece4d6527483",
+          "Top.class": "eb07737035e65339505e9453a1d8680af3fc2145e279bf9e24c382cea78aebef"
+        },
+        "sources": {
+          "A.java": "7d01c3b958fc3bc5b902838c5216e57f45e89964e1214d109102dc7ea1e249a4",
+          "G.java": "48f770dc875e78f01adf8d05a36e60f869eea16281b89d717d62cb5fb20cf043",
+          "M.java": "05289ed3213a2d12b0c2e6a10f56fcb73729b7e688d48c578a591b75942816a3",
+          "Top.java": "7ded8909eba05a4d9a1ac18554c73f5299136d5a85839e6da8e3dc57dead2f5f"
+        }
+      }
+    },
+    "observations": {
+      "before": {
+        "0": {
+          "command": [
+            "java",
+            "-Xmx192m",
+            "-XX:ActiveProcessorCount=1",
+            "-XX:ReservedCodeCacheSize=64m",
+            "-Xlog:class+init=info:file=init-before.log",
+            "-classpath",
+            "driver:classes/before",
+            "q.Witness",
+            "0"
+          ],
+          "output": "0"
+        }
+      },
+      "after": {
+        "0": {
+          "command": [
+            "java",
+            "-Xmx192m",
+            "-XX:ActiveProcessorCount=1",
+            "-XX:ReservedCodeCacheSize=64m",
+            "-Xlog:class+init=info:file=init-after.log",
+            "-classpath",
+            "driver:classes/after",
+            "q.Witness",
+            "0"
+          ],
+          "output": "1"
+        }
+      }
+    },
+    "inputs": {
+      "classes/after/q/A.class": "03d9dbda985b46e1924d6bbd26fd87ff270e6b27d594ea467f3d0dce8d774f07",
+      "classes/after/q/G.class": "851f2dbe0da583e3574b464acd6adeda64253bd93532111edc137d14fb1c61b9",
+      "classes/after/q/M.class": "f445b85afbbfee54e53e05c0adfb5b2ff2a94d3aa6e8d0fae9b4ece4d6527483",
+      "classes/after/q/Top.class": "eb07737035e65339505e9453a1d8680af3fc2145e279bf9e24c382cea78aebef",
+      "classes/before/q/A.class": "393361d1206fe3583cc2e35f52c742a605b979415bce5de49192028c9373c641",
+      "classes/before/q/G.class": "851f2dbe0da583e3574b464acd6adeda64253bd93532111edc137d14fb1c61b9",
+      "classes/before/q/M.class": "03ed569166654b9bcddffecb917a4fd6431af46f301ee72e9458e620557b8d56",
+      "classes/before/q/Top.class": "eb07737035e65339505e9453a1d8680af3fc2145e279bf9e24c382cea78aebef",
+      "driver/Witness.java": "c071f467df5c5d0a0d392a0134ad924fd93937fd33f9054408737e219d0cf6da",
+      "driver/q/Witness.class": "4589f0d7006ab94aceeb72b7ed646cde1dcc14722d35d6c5c1afc66006517f02",
+      "src/after/q/A.java": "7d01c3b958fc3bc5b902838c5216e57f45e89964e1214d109102dc7ea1e249a4",
+      "src/after/q/G.java": "48f770dc875e78f01adf8d05a36e60f869eea16281b89d717d62cb5fb20cf043",
+      "src/after/q/M.java": "05289ed3213a2d12b0c2e6a10f56fcb73729b7e688d48c578a591b75942816a3",
+      "src/after/q/Top.java": "7ded8909eba05a4d9a1ac18554c73f5299136d5a85839e6da8e3dc57dead2f5f",
+      "src/before/q/A.java": "39423f6ee5d7c58fb5a831a3c11d57b3995174eaf1163d6b96244b3b028a2240",
+      "src/before/q/G.java": "48f770dc875e78f01adf8d05a36e60f869eea16281b89d717d62cb5fb20cf043",
+      "src/before/q/M.java": "e8c0d649859fb69f66f2faba651d964916cd36730d2ad688e2e5f8d96cccdd7e",
+      "src/before/q/Top.java": "7ded8909eba05a4d9a1ac18554c73f5299136d5a85839e6da8e3dc57dead2f5f"
+    }
+  },
+  "checks": {
+    "ordinary": {
+      "command": [
+        "jvmcontract",
+        "equivalence",
+        "--target",
+        "q.M#m",
+        "--engine",
+        "native",
+        "--unwind",
+        "16",
+        "--max-array-length",
+        "8",
+        "--gaps",
+        "strict",
+        "--timeout",
+        "75",
+        "--json",
+        "--cache",
+        "scratch/claims",
+        "--before",
+        "classes/before",
+        "--after",
+        "classes/after",
+        "--work",
+        "checks/ordinary/work"
+      ],
+      "exit": 1,
+      "answer": "59a742888009f3dcda4f9f4cf7e998ab8c1a5398a295572acf531b2b631dfb2d",
+      "outcome": "violation",
+      "target": "q.M#m",
+      "shared": [],
+      "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter; domain x: int",
+      "problem": null,
+      "cacheBypassed": null
+    }
+  },
+  "bundle": "99fc42493134738fced83836146f6fda6fba0f9dc6e5ceca08c83bd7ae36b97e"
+}

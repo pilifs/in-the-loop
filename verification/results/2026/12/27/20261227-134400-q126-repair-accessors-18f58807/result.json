@@ -1,0 +1,555 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261227-134400-q126-repair-accessors-18f58807",
+  "title": "Check VF-216 on accessors with jbmc",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 31.0s, peak 78.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/27/20261227-134400-q126-repair-accessors-18f58807.json",
+    "sha256": "ae844ade62d8558553e103901474363f68a6586d849dc7a784320cd0aaefa282",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261227-134400-q126-repair-accessors-18f58807",
+      "title": "Check VF-216 on accessors with jbmc",
+      "description": "One of 24 authorized repair jobs. Never resubmit it, whatever its result. Compare new JVM observations for ret-helper, ret-inherited, ret-default, ret-static against 4 distinct checker requests. Each request is isolated except for the explicit cache control. A primary case requires a refutation, and neighboring cases must refuse or refute. Inspect explicit refusals and control outcomes in each index and evidence bundle before drawing conclusions. No existing proof or example is an input.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:jbmc"
+        ],
+        "project": [
+          "java-shortcuts"
+        ]
+      },
+      "case": "accessors",
+      "batch": {
+        "id": "q126-repair",
+        "row": "accessors",
+        "work": "18f58807f9591bc9d5d0058f0eab6bfdb3854eee71bf40fa80473b388ca5009d"
+      },
+      "submitted": {
+        "by": "set-q126",
+        "at": "2026-12-27T13:44:00+00:00"
+      },
+      "source": {
+        "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196"
+      },
+      "requires": [
+        "python3",
+        "timeout",
+        "java",
+        "javac",
+        "javap",
+        "jvmcontract",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "3G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m",
+        "disk": "1G",
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "compare",
+          "phase": "proof",
+          "timeout": "9m",
+          "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/repair.py --job accessors"
+        }
+      ],
+      "outputs": [
+        "verification/java-shortcuts/records/accessors/ret-helper/index.json",
+        "verification/java-shortcuts/records/accessors/ret-helper/evidence.tar.gz",
+        "verification/java-shortcuts/records/accessors/ret-inherited/index.json",
+        "verification/java-shortcuts/records/accessors/ret-inherited/evidence.tar.gz",
+        "verification/java-shortcuts/records/accessors/ret-default/index.json",
+        "verification/java-shortcuts/records/accessors/ret-default/evidence.tar.gz",
+        "verification/java-shortcuts/records/accessors/ret-static/index.json",
+        "verification/java-shortcuts/records/accessors/ret-static/evidence.tar.gz"
+      ]
+    }
+  },
+  "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+  "runnerRoles": {
+    "source": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "4e211b6fcf30f49c8af1292d61b5f271b08814aa",
+        "digest": "3e343cac9a713156376f02542001fbe8d31f785c3e68cc91892ed205d9bddd64",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "4e211b6fcf30f49c8af1292d61b5f271b08814aa",
+        "digest": "3e343cac9a713156376f02542001fbe8d31f785c3e68cc91892ed205d9bddd64",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T14:25:07+00:00",
+  "finishedAt": "2026-12-27T14:33:33+00:00",
+  "wallSeconds": 506.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "aa346b731777469585ba904d74982b86",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 58795524096
+        }
+      ]
+    },
+    "code": {
+      "digest": "3e343cac9a713156376f02542001fbe8d31f785c3e68cc91892ed205d9bddd64",
+      "commit": "4e211b6fcf30f49c8af1292d61b5f271b08814aa",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 180.0,
+    "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+  },
+  "usage": {
+    "peakMemoryBytes": 82128896,
+    "wallSeconds": 31.0,
+    "cpuSeconds": 24.7,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "compare",
+      "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/repair.py --job accessors",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 30.839088938955683,
+        "truncated": false
+      },
+      "timeoutSeconds": 540.0,
+      "cancelled": false,
+      "wallSeconds": 31.041,
+      "cpuSeconds": 24.699,
+      "cpuThrottledSeconds": 3.386,
+      "peakMemoryBytes": 82128896,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare.log",
+        "lines": 4,
+        "bytes": 104,
+        "sha256": "7f78304544d7dcf40516afb6a14f1592d34c56aade76d803a32e0088ac7c7a4b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ordinary exit 1 violation",
+        "ordinary exit 1 violation",
+        "ordinary exit 1 violation",
+        "ordinary exit 1 violation"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-helper/index.json",
+      "change": "added",
+      "bytes": 7445,
+      "sha256": "ee53e54f1b4247b35870deb2ee284d825b9e39b1ed3401b4a7d0469408643011",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-helper/evidence.tar.gz",
+      "change": "added",
+      "bytes": 22745,
+      "sha256": "3aa3eb191105e0b183a7bb4eb3044a3525e34f3cd419e69abe7a86734d7801a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-inherited/index.json",
+      "change": "added",
+      "bytes": 7445,
+      "sha256": "f478250cd3a680f10f92b19513874ff78675231c1c7a353ff6e45773c0055697",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-inherited/evidence.tar.gz",
+      "change": "added",
+      "bytes": 22785,
+      "sha256": "779c9ff0123593fc740b46248120e60bcfb8186961c3f59bd35d3ea2ae4aa3f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-default/index.json",
+      "change": "added",
+      "bytes": 6600,
+      "sha256": "d87c17cadbf16c12846a630402150d897d9228abd9e00fcea23c59103074049e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-default/evidence.tar.gz",
+      "change": "added",
+      "bytes": 22246,
+      "sha256": "6ab12576f2ac84d63c100a44abb978bcd9bc7bd7714290499e05615d79cf558d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-static/index.json",
+      "change": "added",
+      "bytes": 7445,
+      "sha256": "541999680938254114c78d57d100854a10a241ae88acff904373599612e20f74",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-static/evidence.tar.gz",
+      "change": "added",
+      "bytes": 23055,
+      "sha256": "f83770eb639ca089d053b487bc09775c1487a4cfefee305d1b892ca3ae82208e",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T15:28:25+00:00",
+    "applied": [
+      "verification/java-shortcuts/records/accessors/ret-helper/index.json",
+      "verification/java-shortcuts/records/accessors/ret-helper/evidence.tar.gz",
+      "verification/java-shortcuts/records/accessors/ret-inherited/index.json",
+      "verification/java-shortcuts/records/accessors/ret-inherited/evidence.tar.gz",
+      "verification/java-shortcuts/records/accessors/ret-default/index.json",
+      "verification/java-shortcuts/records/accessors/ret-default/evidence.tar.gz",
+      "verification/java-shortcuts/records/accessors/ret-static/index.json",
+      "verification/java-shortcuts/records/accessors/ret-static/evidence.tar.gz"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/java-shortcuts/records/accessors/ret-helper/index.json": null,
+      "verification/java-shortcuts/records/accessors/ret-helper/evidence.tar.gz": null,
+      "verification/java-shortcuts/records/accessors/ret-inherited/index.json": null,
+      "verification/java-shortcuts/records/accessors/ret-inherited/evidence.tar.gz": null,
+      "verification/java-shortcuts/records/accessors/ret-default/index.json": null,
+      "verification/java-shortcuts/records/accessors/ret-default/evidence.tar.gz": null,
+      "verification/java-shortcuts/records/accessors/ret-static/index.json": null,
+      "verification/java-shortcuts/records/accessors/ret-static/evidence.tar.gz": null
+    },
+    "why": null,
+    "staged": "7ec613af6b22ed948c11e0dac8d1d624e753a41581311b79b11facbd208c698f",
+    "disk": {
+      "resultBytes": 65536,
+      "retainedBytes": 4315877376
+    }
+  },
+  "attempt": {
+    "id": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261227-134400-q126-repair-accessors-18f58807/001-2ee349",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/c1b4348c84af468c6a860d7e3c00b3d821c0aa8c/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 474.5,
+  "declared": [
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-helper/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-helper/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-inherited/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-inherited/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-default/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-default/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-static/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    },
+    {
+      "path": "verification/java-shortcuts/records/accessors/ret-static/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2467.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 506.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 474.5,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 31.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 24.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 31.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T14:23:15+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T14:25:06+00:00",
+      "admittedAt": "2026-12-27T14:25:07+00:00",
+      "startedAt": "2026-12-27T14:25:07+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 112.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T143333Z-904036ecb3f33ae3",
+      "outputs": "20261227T143334Z-522330b96f5b337d",
+      "diff": "20261227T143334Z-799558abc932f65f"
+    }
+  },
+  "storage": {
+    "allocation": "20261227-134400-q126-repair-accessors-18f58807.001.2ee349",
+    "generation": "d9ceaa863b8043ad762c9ab618291869",
+    "access": "ordinary",
+    "review": {
+      "members": 301,
+      "bytes": 1488405,
+      "allocation": "32403cd00a885634bc03637ca469272e",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 191018401792,
+    "peakBytes": 4315856896,
+    "endBytes": 4315856896,
+    "retainedBytes": 4315856896,
+    "samples": 24,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4315836416,
+        "bytes": 4315836416,
+        "inodes": 161522
+      }
+    }
+  }
+}

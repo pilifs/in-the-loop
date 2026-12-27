@@ -3,6 +3,610 @@
   "shard": "2026/12/27",
   "results": [
     {
+      "id": "20261227-134400-q126-repair-values-b1c17b74",
+      "title": "Check VF-216 on values with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 25.2s, peak 84.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "values",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T15:00:25+00:00",
+      "wallSeconds": 25.2,
+      "peakMemoryBytes": 88432640,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-values-b1c17b74/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-setter-9cfd4dd8",
+      "title": "Check VF-216 on setter with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 5.0s, peak 83.2 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "setter",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T15:00:04+00:00",
+      "wallSeconds": 5.0,
+      "peakMemoryBytes": 87220224,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-setter-9cfd4dd8/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-repeat-setter-74485e07",
+      "title": "Check VF-216 on repeat-setter with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 4.5s, peak 83.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [
+        "step 1 (compare) was held back by its 1-CPU quota. The cgroup recorded 2.7s of throttling across CPUs in 4.5s elapsed. Potential time savings are unknown."
+      ],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "repeat-setter",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:59:51+00:00",
+      "wallSeconds": 4.5,
+      "peakMemoryBytes": 87642112,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-repeat-setter-74485e07/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-native-sharing-1ae2ce51",
+      "title": "Check VF-216 on native-sharing with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 32.0s, peak 77.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "native-sharing",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:54+00:00",
+      "wallSeconds": 32.0,
+      "peakMemoryBytes": 81043456,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-native-sharing-1ae2ce51/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-objects-15b269bf",
+      "title": "Check VF-216 on objects with jbmc",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 34.9s, peak 77.9 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [
+        "step 1 (compare) exited 1, expected 0"
+      ],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "objects",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:53+00:00",
+      "wallSeconds": 34.9,
+      "peakMemoryBytes": 81637376,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-objects-15b269bf/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-interfaces-3461fe39",
+      "title": "Check VF-216 on interfaces with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 35.0s, peak 81.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "interfaces",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:51+00:00",
+      "wallSeconds": 35.0,
+      "peakMemoryBytes": 85164032,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-interfaces-3461fe39/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-native-helpers-16e8f594",
+      "title": "Check VF-216 on native-helpers with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 22.9s, peak 73.5 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "native-helpers",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:42+00:00",
+      "wallSeconds": 22.9,
+      "peakMemoryBytes": 77115392,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-native-helpers-16e8f594/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-receivers-bcc19a1b",
+      "title": "Check VF-216 on receivers with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 20.3s, peak 73.3 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "receivers",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:41+00:00",
+      "wallSeconds": 20.3,
+      "peakMemoryBytes": 76910592,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-receivers-bcc19a1b/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-repeat-init-ec47a6fe",
+      "title": "Check VF-216 on repeat-init with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 16.1s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "repeat-init",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:39+00:00",
+      "wallSeconds": 16.1,
+      "peakMemoryBytes": 76247040,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-repeat-init-ec47a6fe/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-other-writes-bfb72f0e",
+      "title": "Check VF-216 on other-writes with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 19.7s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "other-writes",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:38+00:00",
+      "wallSeconds": 19.7,
+      "peakMemoryBytes": 76439552,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-other-writes-bfb72f0e/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-repeat-inverse-bcf56ae3",
+      "title": "Check VF-216 on repeat-inverse with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 13.0s, peak 72.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "repeat-inverse",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:38+00:00",
+      "wallSeconds": 13.0,
+      "peakMemoryBytes": 76083200,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-repeat-inverse-bcf56ae3/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-price-76a3c832",
+      "title": "Check VF-216 on price with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 15.3s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "price",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:36+00:00",
+      "wallSeconds": 15.3,
+      "peakMemoryBytes": 76230656,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-price-76a3c832/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-jdk-e382686c",
+      "title": "Check VF-216 on jdk with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 18.6s, peak 73.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "jdk",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:35+00:00",
+      "wallSeconds": 18.6,
+      "peakMemoryBytes": 77541376,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-jdk-e382686c/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-inverse-de468cf4",
+      "title": "Check VF-216 on inverse with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 20.1s, peak 85.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "inverse",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:34+00:00",
+      "wallSeconds": 20.1,
+      "peakMemoryBytes": 89235456,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-inverse-de468cf4/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-repeat-bad-09ce4e9f",
+      "title": "Check VF-216 on repeat-bad with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 14.2s, peak 72.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "repeat-bad",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:34+00:00",
+      "wallSeconds": 14.2,
+      "peakMemoryBytes": 75948032,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-repeat-bad-09ce4e9f/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-repeat-price-ca19aab2",
+      "title": "Check VF-216 on repeat-price with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 11.8s, peak 72.5 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "repeat-price",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:43:33+00:00",
+      "wallSeconds": 11.8,
+      "peakMemoryBytes": 76005376,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-repeat-price-ca19aab2/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-classes-f757cf33",
+      "title": "Check VF-216 on classes with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 52.0s, peak 1.0 GiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "classes",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:54+00:00",
+      "wallSeconds": 52.0,
+      "peakMemoryBytes": 1091715072,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-classes-f757cf33/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-accessors-18f58807",
+      "title": "Check VF-216 on accessors with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 31.0s, peak 78.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "accessors",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:33+00:00",
+      "wallSeconds": 31.0,
+      "peakMemoryBytes": 82128896,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-accessors-18f58807/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-exceptions-0105a5c0",
+      "title": "Check VF-216 on exceptions with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 30.5s, peak 78.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "exceptions",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:33+00:00",
+      "wallSeconds": 30.5,
+      "peakMemoryBytes": 81956864,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-exceptions-0105a5c0/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-arguments-23ec77e1",
+      "title": "Check VF-216 on arguments with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 27.4s, peak 109.4 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "arguments",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:29+00:00",
+      "wallSeconds": 27.4,
+      "peakMemoryBytes": 114683904,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-arguments-23ec77e1/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-integer-helpers-f2e74a9b",
+      "title": "Check VF-216 on integer-helpers with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 26.7s, peak 90.8 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "integer-helpers",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:29+00:00",
+      "wallSeconds": 26.7,
+      "peakMemoryBytes": 95236096,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-integer-helpers-f2e74a9b/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-cache-c1b0e62f",
+      "title": "Check VF-216 on cache with native",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 23.0s, peak 74.1 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:native"
+      ],
+      "purpose": "verify",
+      "case": "cache",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:25+00:00",
+      "wallSeconds": 23.0,
+      "peakMemoryBytes": 77713408,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-cache-c1b0e62f/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-bad-96f3eac8",
+      "title": "Check VF-216 on bad with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 17.5s, peak 73.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "bad",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:19+00:00",
+      "wallSeconds": 17.5,
+      "peakMemoryBytes": 76939264,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-bad-96f3eac8/result.json"
+    },
+    {
+      "id": "20261227-134400-q126-repair-init-dfcefbe0",
+      "title": "Check VF-216 on init with jbmc",
+      "status": "passed",
+      "summary": "passed: 1 passed step(s) in 15.0s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+      "attention": [],
+      "capabilities": [
+        "jvmcontract:jbmc"
+      ],
+      "purpose": "verify",
+      "case": "init",
+      "links": {},
+      "sourceCommit": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
+      "finishedAt": "2026-12-27T14:33:17+00:00",
+      "wallSeconds": 15.0,
+      "peakMemoryBytes": 76419072,
+      "estimate": {
+        "cpus": 1.0,
+        "memoryBytes": 3221225472,
+        "durationSeconds": 180.0,
+        "notes": "The original comparisons took 5.5 to 12.5 seconds of requested steps each. Allow for several JVM builds and up to four sequential requests with individual time limits."
+      },
+      "host": "vm-1",
+      "result": "2026/12/27/20261227-134400-q126-repair-init-dfcefbe0/result.json"
+    },
+    {
       "id": "20261227-113435-q126-java-shortcuts-price-a-e69262af",
       "title": "Compare returned Price.cents at 5 on the JVM and checker (a)",
       "status": "passed",

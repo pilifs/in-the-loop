@@ -1,0 +1,386 @@
+--- /dev/null
++++ b/verification/java-shortcuts/records/other-writes/set-static/index.json
+@@ -0,0 +1,123 @@
++{
++  "job": "20261227-134400-q126-repair-other-writes-bfb72f0e",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "setter",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/Account.java",
++          "src/before/q/M.java"
++        ],
++        "classes": {
++          "Account.class": "39ec065d048611427a24d2752ae86716690f2c96401c451cb2d5e4f4328698b9",
++          "M.class": "1d9f7ebdfe358f6e395307d33892bc554b00259545ec26a54c7ebe920236763c"
++        },
++        "sources": {
++          "Account.java": "b376ce119abe2c0b39a917c9b83fc3a447fa2063c335e8b81c8e7d768b92842b",
++          "M.java": "b798f020f855977bb9b7e5dce28a8a6f3a88539a24d323a09e55eccf6e89e209"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "0"
++        }
++      }
++    },
++    "inputs": {
++      "both.contract": "e804927e5d9b84608bae94d940ed2d4b8e76e1803394de32dbe17b2541900575",
++      "classes/before/q/Account.class": "39ec065d048611427a24d2752ae86716690f2c96401c451cb2d5e4f4328698b9",
++      "classes/before/q/M.class": "1d9f7ebdfe358f6e395307d33892bc554b00259545ec26a54c7ebe920236763c",
++      "driver/Witness.java": "c071f467df5c5d0a0d392a0134ad924fd93937fd33f9054408737e219d0cf6da",
++      "driver/q/Witness.class": "4589f0d7006ab94aceeb72b7ed646cde1dcc14722d35d6c5c1afc66006517f02",
++      "level.contract": "9d836021f2ff33e2a0ececd78b91d5ac56129683a55d5efc2583c9c27d57df3b",
++      "src/before/q/Account.java": "b376ce119abe2c0b39a917c9b83fc3a447fa2063c335e8b81c8e7d768b92842b",
++      "src/before/q/M.java": "b798f020f855977bb9b7e5dce28a8a6f3a88539a24d323a09e55eccf6e89e209"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "prove",
++        "q.M#m",
++        "--classes",
++        "classes/before",
++        "--engine",
++        "native",
++        "--assert",
++        "result == 3",
++        "--lemmas",
++        "level.contract",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 1,
++      "answer": "06e8e2774e2217c22e8fafd63e281924b6ae30ccf88e1dc2d6669410410aa7cf",
++      "outcome": "unverifiable",
++      "target": "q.M#m",
++      "shared": [],
++      "proof": null,
++      "problem": "the effect contract of q.Account#setLevel in level.contract is not proved (outside the fragment: q.Account.setLevel writes a static field, outside its write set: a write set names fields of the receiver and the object parameters, and the method may write nothing else that was there before the call), and the check would rest on it"
++    }
++  },
++  "bundle": "ee09a89e8d8fd44eee699afed3e3e3aae2c1a7cad926f34370bf9c1aa470c941"
++}
+Binary file verification/java-shortcuts/records/other-writes/set-static/evidence.tar.gz changed
+--- /dev/null
++++ b/verification/java-shortcuts/records/other-writes/set-array/index.json
+@@ -0,0 +1,123 @@
++{
++  "job": "20261227-134400-q126-repair-other-writes-bfb72f0e",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "setter",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/Account.java",
++          "src/before/q/M.java"
++        ],
++        "classes": {
++          "Account.class": "017b6a35aba4db8f13c6eeb7e6b9840c4ecd0869257890a3d7e28748910929a1",
++          "M.class": "4a7501dd464899cd0f992a70d2123d0ebd9ee32ed6665ded26eec49bf9018a67"
++        },
++        "sources": {
++          "Account.java": "51594163ca2fadfff259597ec650550118fa0e31de512dd7ba3c05e20f48cac3",
++          "M.java": "69a7c58c451156fb663566d920c28406ad16423a2389ef9050b97763a5bf88da"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "0"
++        }
++      }
++    },
++    "inputs": {
++      "both.contract": "e804927e5d9b84608bae94d940ed2d4b8e76e1803394de32dbe17b2541900575",
++      "classes/before/q/Account.class": "017b6a35aba4db8f13c6eeb7e6b9840c4ecd0869257890a3d7e28748910929a1",
++      "classes/before/q/M.class": "4a7501dd464899cd0f992a70d2123d0ebd9ee32ed6665ded26eec49bf9018a67",
++      "driver/Witness.java": "c071f467df5c5d0a0d392a0134ad924fd93937fd33f9054408737e219d0cf6da",
++      "driver/q/Witness.class": "4589f0d7006ab94aceeb72b7ed646cde1dcc14722d35d6c5c1afc66006517f02",
++      "level.contract": "9d836021f2ff33e2a0ececd78b91d5ac56129683a55d5efc2583c9c27d57df3b",
++      "src/before/q/Account.java": "51594163ca2fadfff259597ec650550118fa0e31de512dd7ba3c05e20f48cac3",
++      "src/before/q/M.java": "69a7c58c451156fb663566d920c28406ad16423a2389ef9050b97763a5bf88da"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "prove",
++        "q.M#m",
++        "--classes",
++        "classes/before",
++        "--engine",
++        "native",
++        "--assert",
++        "result == 9",
++        "--lemmas",
++        "level.contract",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 1,
++      "answer": "49a5cde7980153ccc4f57c2091cb35ed99468adac0d683242d78d74062522b0e",
++      "outcome": "unverifiable",
++      "target": "q.M#m",
++      "shared": [],
++      "proof": null,
++      "problem": "the effect contract of q.Account#setLevel in level.contract is not proved (the write set this.level: this.log is an array field (int[]), which a frame does not read yet; name it in the write set to leave it unframed, and the check then refuses a write into its array), and the check would rest on it"
++    }
++  },
++  "bundle": "9bedc281575df8ecad37d5baf9db7b369599dc1c586ceb4f3bec6c4065a8825c"
++}
+Binary file verification/java-shortcuts/records/other-writes/set-array/evidence.tar.gz changed
+--- /dev/null
++++ b/verification/java-shortcuts/records/other-writes/set-argument/index.json
+@@ -0,0 +1,128 @@
++{
++  "job": "20261227-134400-q126-repair-other-writes-bfb72f0e",
++  "revision": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
++  "libTree": "c1b4348c84af468c6a860d7e3c00b3d821c0aa8c",
++  "tools": {
++    "jvmcontract": {
++      "sha256": "6aa4280bcb306c05975d1c9cd07d8b8b725a9d5659e7384dfa5238ee15ceeda5",
++      "version": "jvmcontract 0.1.0"
++    },
++    "JAVA_HOME": {
++      "bin/java": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++      "release": "8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a"
++    }
++  },
++  "trial": "a",
++  "jvm": {
++    "case": "setter",
++    "tools": {
++      "java": {
++        "sha256": "1bf1aaef01e4f8d7c85d913c60fb2ee4624cbe54d4053254c59657b7ea913b25",
++        "version": "openjdk 25.0.5 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)"
++      },
++      "javac": {
++        "sha256": "269e2dff1d0b1c34e2ea0a801b5456aaf19024ed3542f947b995fc3ec36a5ca9",
++        "version": "javac 25.0.5"
++      }
++    },
++    "builds": {
++      "before": {
++        "command": [
++          "javac",
++          "-J-Xmx192m",
++          "-J-XX:ActiveProcessorCount=1",
++          "-J-XX:ReservedCodeCacheSize=64m",
++          "-g",
++          "-parameters",
++          "-proc:none",
++          "--release",
++          "17",
++          "-encoding",
++          "UTF-8",
++          "-classpath",
++          "classes/before",
++          "-d",
++          "classes/before",
++          "src/before/q/Account.java",
++          "src/before/q/M.java",
++          "src/before/q/Pen.java"
++        ],
++        "classes": {
++          "Account.class": "c819e0656f2ceee5c0d49693fd4f4c5dfd220e48fb6f82280408ec03b2bd936c",
++          "M.class": "74dc84641deb8d056a7cdc850cd9acbaf53b9f7e060706d3cb5d68c57017662e",
++          "Pen.class": "988b94b06cc65473f99cfea158c24fb14e0fc54632704828264873cc0008b1e4"
++        },
++        "sources": {
++          "Account.java": "b09edede488e24221c3836f58aee704482e18e5e69b0690489f003d5c77fa217",
++          "M.java": "9e2394ddc93a7cbf667bea3de0f6adfd41c45b90a5527a24d90b8f398b202643",
++          "Pen.java": "e6e03802547063e43f9259cb0a0769b51748d9eb298667f70d75d1e7378645ab"
++        }
++      }
++    },
++    "observations": {
++      "before": {
++        "5": {
++          "command": [
++            "java",
++            "-Xmx192m",
++            "-XX:ActiveProcessorCount=1",
++            "-XX:ReservedCodeCacheSize=64m",
++            "-classpath",
++            "driver:classes/before",
++            "q.Witness",
++            "5"
++          ],
++          "output": "0"
++        }
++      }
++    },
++    "inputs": {
++      "both.contract": "e804927e5d9b84608bae94d940ed2d4b8e76e1803394de32dbe17b2541900575",
++      "classes/before/q/Account.class": "c819e0656f2ceee5c0d49693fd4f4c5dfd220e48fb6f82280408ec03b2bd936c",
++      "classes/before/q/M.class": "74dc84641deb8d056a7cdc850cd9acbaf53b9f7e060706d3cb5d68c57017662e",
++      "classes/before/q/Pen.class": "988b94b06cc65473f99cfea158c24fb14e0fc54632704828264873cc0008b1e4",
++      "driver/Witness.java": "c071f467df5c5d0a0d392a0134ad924fd93937fd33f9054408737e219d0cf6da",
++      "driver/q/Witness.class": "4589f0d7006ab94aceeb72b7ed646cde1dcc14722d35d6c5c1afc66006517f02",
++      "level.contract": "9d836021f2ff33e2a0ececd78b91d5ac56129683a55d5efc2583c9c27d57df3b",
++      "src/before/q/Account.java": "b09edede488e24221c3836f58aee704482e18e5e69b0690489f003d5c77fa217",
++      "src/before/q/M.java": "9e2394ddc93a7cbf667bea3de0f6adfd41c45b90a5527a24d90b8f398b202643",
++      "src/before/q/Pen.java": "e6e03802547063e43f9259cb0a0769b51748d9eb298667f70d75d1e7378645ab"
++    }
++  },
++  "checks": {
++    "ordinary": {
++      "command": [
++        "jvmcontract",
++        "prove",
++        "q.M#m",
++        "--classes",
++        "classes/before",
++        "--engine",
++        "native",
++        "--assert",
++        "result == 4",
++        "--lemmas",
++        "level.contract",
++        "--unwind",
++        "16",
++        "--max-array-length",
++        "8",
++        "--gaps",
++        "strict",
++        "--timeout",
++        "75",
++        "--json",
++        "--work",
++        "checks/ordinary/work"
++      ],
++      "exit": 1,
++      "answer": "65a83dd56b0d66ae7f5ba17e195763897fa69da62fb72ecc4001931eb7fd93b2",
++      "outcome": "violation",
++      "target": "q.M#m",
++      "shared": [],
++      "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as m(v=2), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain v: int",
++      "problem": null
++    }
++  },
++  "bundle": "161007798481bd21c523ed1293878dd43f76965df699ce87d378f4586012be0a"
++}
+Binary file verification/java-shortcuts/records/other-writes/set-argument/evidence.tar.gz changed

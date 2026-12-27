@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T15:01:06.238Z",
-  "duration_seconds": 157512,
+  "ended": "2026-12-27T15:26:51.113Z",
+  "duration_seconds": 159057,
   "stats": {
-    "turns": 60,
-    "api_calls": 1986,
-    "tool_calls": 1965,
+    "turns": 62,
+    "api_calls": 2016,
+    "tool_calls": 1991,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 566784,
     "usage": {
-      "input_tokens": 4184,
-      "output_tokens": 2291474,
-      "cache_read_input_tokens": 632881137,
-      "cache_creation_input_tokens": 5634519
+      "input_tokens": 4250,
+      "output_tokens": 2315684,
+      "cache_read_input_tokens": 647511827,
+      "cache_creation_input_tokens": 5673752
     }
   },
   "tools": {
-    "Bash": 1872,
-    "SendMessage": 41,
+    "Bash": 1896,
+    "SendMessage": 43,
     "Read": 27,
     "Write": 17,
     "ToolSearch": 5,
@@ -200,24 +200,24 @@
     {
       "index": 10,
       "started": "2026-12-27T13:42:14.172Z",
-      "ended": "2026-12-27T15:01:06.238Z",
-      "turns": 1,
-      "api_calls": 95,
+      "ended": "2026-12-27T15:26:51.113Z",
+      "turns": 3,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 237111,
-        "cache_read_input_tokens": 29863097,
-        "cache_creation_input_tokens": 786680
+        "input_tokens": 258,
+        "output_tokens": 261321,
+        "cache_read_input_tokens": 44493787,
+        "cache_creation_input_tokens": 825913
       },
-      "peak_context_tokens": 468148
+      "peak_context_tokens": 507381
     }
   ],
   "log": {
-    "sha256": "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9",
-    "bytes": 13709008,
-    "lines": 14955,
+    "sha256": "bdbde5109869f6e343bd56d0973d478ddcc3b3fcf39e825d0cb1df08d1a9e8a5",
+    "bytes": 13857645,
+    "lines": 15155,
     "gzip_bytes": null,
-    "cutId": "423ca3f07b68d2aeedef8cc651eb5147a4402d237c9720defaca8ea3883ac944",
+    "cutId": "d9d0783c03f8e175ed8303615a82ce966ce02907aaf3f13b94db74705a240d00",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -854,6 +854,14 @@
       "summary": "Correct seven defects of the session owner that the review reproduced",
       "body": "Round prf-q174 (Q174), after pr-r's first review of b835ef5c5d5b (its report: seven blockers, each reproduced in an isolated scratch). Nothing of this has landed, and the facility stays off. (1) A restore now holds Git against the boundary: it refuses a place with a checkout, a snapshot without Git's objects, and refs that are behind or beside the boundary's. (2) Every snapshot is whole and checked against its own custody before it gets a name; leaving out a predecessor's files saved 6 KB of 1,190 KB and let an unchecked copy through, so it is taken out. A snapshot that names a predecessor must continue it. (3) establish() asks the generation and the lease before its first write and is all or nothing: an owner stopped halfway is as paused as it was. (4) A cut custody put into the journal must still be in custody as the journal has it, every preparation must be what its identity says and pin cuts that are there, and the policy history is also read from the journal's cuts. (5) Every entry of the commit adapter and the retry of owed originals ask the owner first, and a refusal of the database is reported as the owner's. (6) A stream whose writer was killed in the middle of a write has its rollback finished before it is copied. (7) Custody records the journal position it saw, and reopening refuses another journal of the same length before it takes a generation; lock descriptors are closed on a refusal.\n\nSeven new tests and two extended ones, 31 in all, run by themselves in the isolated scratch (96 s). 46 planted faults, 44 caught; two checks have no test of their own and the guide names both. Quick run 2e7e2bcbb65d4922a38af830983197fc clean (4 files, 39 tests, 229 replays). No slower test of another file ran for this, also not by name.",
       "log_sha256": "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9"
+    },
+    {
+      "change_id": "uokvzykpzzpvsmsvnozknunuwlzrwwqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "q126-repair · 23 passed, 1 failed",
+      "body": "Outputs applied for 23 of the 24 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261227-134400-q126-repair-accessors-18f58807: passed: 1 passed step(s) in 31.0s, peak 78.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-arguments-23ec77e1: passed: 1 passed step(s) in 27.4s, peak 109.4 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-bad-96f3eac8: passed: 1 passed step(s) in 17.5s, peak 73.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-cache-c1b0e62f: passed: 1 passed step(s) in 23.0s, peak 74.1 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261227-134400-q126-repair-classes-f757cf33: passed: 1 passed step(s) in 52.0s, peak 1.0 GiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-exceptions-0105a5c0: passed: 1 passed step(s) in 30.5s, peak 78.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-init-dfcefbe0: passed: 1 passed step(s) in 15.0s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-integer-helpers-f2e74a9b: passed: 1 passed step(s) in 26.7s, peak 90.8 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-interfaces-3461fe39: passed: 1 passed step(s) in 35.0s, peak 81.2 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-inverse-de468cf4: passed: 1 passed step(s) in 20.1s, peak 85.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-jdk-e382686c: passed: 1 passed step(s) in 18.6s, peak 73.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-native-helpers-16e8f594: passed: 1 passed step(s) in 22.9s, peak 73.5 MiB (estimated 3m00s, 3.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261227-134400-q126-repair-native-sharing-1ae2ce51: passed: 1 passed step(s) in 32.0s, peak 77.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261227-134400-q126-repair-objects-15b269bf: failed: 1 failed step(s) in 34.9s, peak 77.9 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed 20261227-134400-q126-repair-other-writes-bfb72f0e: passed: 1 passed step(s) in 19.7s, peak 72.9 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-price-76a3c832: passed: 1 passed step(s) in 15.3s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-receivers-bcc19a1b: passed: 1 passed step(s) in 20.3s, peak 73.3 MiB (estimated 3m00s, 3.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261227-134400-q126-repair-repeat-bad-09ce4e9f: passed: 1 passed step(s) in 14.2s, peak 72.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-init-ec47a6fe: passed: 1 passed step(s) in 16.1s, peak 72.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-inverse-bcf56ae3: passed: 1 passed step(s) in 13.0s, peak 72.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-price-ca19aab2: passed: 1 passed step(s) in 11.8s, peak 72.5 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-repeat-setter-74485e07: passed: 1 passed step(s) in 4.5s, peak 83.6 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-setter-9cfd4dd8: passed: 1 passed step(s) in 5.0s, peak 83.2 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-134400-q126-repair-values-b1c17b74: passed: 1 passed step(s) in 25.2s, peak 84.3 MiB (estimated 3m00s, 3.0 GiB); 8 output file(s) changed Applied 8 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "bdbde5109869f6e343bd56d0973d478ddcc3b3fcf39e825d0cb1df08d1a9e8a5"
     }
   ],
   "logs": {
@@ -1448,6 +1456,15 @@
       "lines": 14955,
       "gzip_bytes": null,
       "cutId": "423ca3f07b68d2aeedef8cc651eb5147a4402d237c9720defaca8ea3883ac944",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "bdbde5109869f6e343bd56d0973d478ddcc3b3fcf39e825d0cb1df08d1a9e8a5": {
+      "url": null,
+      "bytes": 13857645,
+      "lines": 15155,
+      "gzip_bytes": null,
+      "cutId": "d9d0783c03f8e175ed8303615a82ce966ce02907aaf3f13b94db74705a240d00",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
