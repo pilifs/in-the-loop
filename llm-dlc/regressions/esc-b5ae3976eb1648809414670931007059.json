@@ -1,0 +1,54 @@
+{
+  "id": "esc-b5ae3976eb1648809414670931007059",
+  "date": "2026-12-27",
+  "stage": "use",
+  "classification": "escape",
+  "component": "Collaboration history",
+  "head": "304aedfddf0fea04607a5519b6630320e56eaf66",
+  "firstFailure": "304aedfddf0fea04607a5519b6630320e56eaf66",
+  "integrated": "304aedfddf0fea04607a5519b6630320e56eaf66",
+  "fix": "d60a3cb5cbc2133b5647b8c6f5b4c4a00d680eba",
+  "landedAtDetection": "yes",
+  "landingEvidence": "itl/changes/2026/12/same-role-checkpoint-decisions-a9c012b53dcc2e68.md",
+  "originalRun": "unknown",
+  "detectingRun": "Q77 synthetic review",
+  "paths": ["engine/cli/src/provenance/collaboration/advice.rs", "engine/cli/src/provenance/collaboration.rs"],
+  "symptom": "In a verified review range, the offline reader omitted a reviewer's decline of a second reviewer's suggestion offered at a checkpoint. JSON, text and replay all showed zero decisions.",
+  "expected": "The account after the decline links the assignments, suggestion, checkpoint, offer and decision to the revision. Two workers or two reviewers can consider advice without that decision establishing a fix.",
+  "invariant": "An editor's decision at an eligible checkpoint survives reconstruction of the account.",
+  "cause": "The reader required the editor roles to differ. Factory admits distinct editors of the same team and round.",
+  "miss": "missing scenario",
+  "whyMissed": "The reader fixture always sent advice from a reviewer to a worker.",
+  "lesson": "Exercise the same pair of editor roles at the producer and through a verified review range in the reader.",
+  "strategy": "reviewer-checkpoint",
+  "guards": [
+    {
+      "selector": "engine/cli/tests/agents.rs::same_role_checkpoint_declines_survive_replay_at_the_right_cutoff",
+      "strategy": "tool",
+      "claim": "The recipient's decline is visible at the matching cutoff in text and JSON and survives replay.",
+      "control": "An earlier cutoff, a held suggestion, a different round and offers before a recorded handoff or stop yield no decisions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "itl/changes/2026/12/same-role-checkpoint-decisions-a9c012b53dcc2e68.md"
+      }
+    },
+    {
+      "selector": "engine/cli/tests/agents.rs::same_role_checkpoints_do_not_turn_independent_preparations_into_fixes",
+      "strategy": "tool",
+      "claim": "A peer adoption or adaptation appears as a decision without crediting a fix or linking a correction.",
+      "control": "Both independent preparations retain their original attribution.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "itl/changes/2026/12/same-role-checkpoint-decisions-a9c012b53dcc2e68.md"
+      }
+    }
+  ],
+  "evidence": "engine/cli/README.md#see-who-reviewed-a-change",
+  "differential": {
+    "kind": "historical",
+    "failure": "The original reader reported zero decisions in both cases. Dropping the role restriction alone incorrectly linked a correction to a later preparation.",
+    "fixed": "The decline, adoption and adaptation are visible at their own cutoffs. The decisions leave the contribution and correction evidence unchanged.",
+    "evidence": "itl/changes/2026/12/same-role-checkpoint-decisions-a9c012b53dcc2e68.md"
+  },
+  "next": "When the producer changes checkpoint eligibility, compare the reader against both roles and the saved earlier cutoff."
+}

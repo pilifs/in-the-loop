@@ -88,7 +88,7 @@ pub(super) struct Evidence {
     review_activity: Vec<Value>,
     changes: Vec<Value>,
     followups: Vec<Value>,
-    advice: Vec<Value>,
+    advice: Vec<advice::Decision>,
     contributions: Vec<Value>,
     corrections: Vec<Value>,
     merges: Vec<Value>,
@@ -145,7 +145,7 @@ fn ranges<'a>(root: &Path, reports: &'a [Handoff]) -> Result<Scopes<'a>> {
 // Only a writer observation for this exact candidate identifies a preparer.
 // Advice or a review report cannot by itself prove who contributed code.
 fn contributions(root: &Path, tip: &str, commits: &BTreeSet<String>, members: &BTreeMap<String, Member>,
-                 advice: &[Value]) -> Result<Vec<Value>> {
+                 advice: &[advice::Decision]) -> Result<Vec<Value>> {
     if commits.is_empty() || members.is_empty() { return Ok(vec![]); }
     let wanted = commits.iter().map(String::as_str).collect::<HashSet<_>>();
     if wanted.len() > 4096 { return Err("too many contributions".into()); }
@@ -166,7 +166,8 @@ fn contributions(root: &Path, tip: &str, commits: &BTreeSet<String>, members: &B
             let Ok(receipt) = serde_json::from_value::<Receipt>(raw) else { continue };
             if !receipt.valid(&candidate) || conflicts(&row.actor, &receipt.caller) { continue; }
         }
-        let accepted = advice.iter().filter(|a| a["sender_assignment"] == member.id && a["advice_revision"] == id
+        let accepted = advice.iter().filter_map(advice::Decision::for_changes)
+            .filter(|a| a["sender_assignment"] == member.id && a["advice_revision"] == id
             && a["decision"] == "adopt" && a["decision_revision"] == id && members.get(a["recipient_assignment"].as_str()
                 .unwrap_or_default()).is_some_and(|r| r.role == "worker" && r.key() == member.key()))
             .map(|a| a["event"].clone()).collect::<Vec<_>>();
@@ -183,7 +184,7 @@ fn contributions(root: &Path, tip: &str, commits: &BTreeSet<String>, members: &B
 // implemented, or make the sender the author of the recipient's change.
 fn corrections(root: &Path, facts: &Evidence, commits: &BTreeSet<String>) -> Result<Vec<Value>> {
     let mut links = BTreeMap::new();
-    for decision in &facts.advice {
+    for decision in facts.advice.iter().filter_map(advice::Decision::for_changes) {
         let (Some(before), Some(after)) = (decision["advice_revision"].as_str(), decision["decision_revision"].as_str()) else { continue; };
         if before == after || !commits.contains(before) || !commits.contains(after)
             || !matches!(decision["decision"].as_str(), Some("adopt" | "adapt")) { continue; }

@@ -38,7 +38,8 @@ impl Member<'_> {
     fn earliest(&self, to: &Self) -> u8 {
         let editor = |role: &str| matches!(role, "worker" | "reviewer");
         if !editor(self.role) || !editor(to.role) { return 3; }
-        if self.role != to.role && self.team == to.team && self.round == to.round { 1 } else { 2 }
+        // Factory permits same-role checkpoints too. PairAdvice checks distinct assignments and sessions.
+        if self.team == to.team && self.round == to.round { 1 } else { 2 }
     }
 }
 
@@ -48,6 +49,23 @@ struct Advice<'a> {
     original: String,
     deferred_from: Option<&'a str>,
     offered: Option<(&'a str, u64)>,
+    consideration_only: bool,
+}
+
+// Same-role checkpoints record consideration only, even if a later preparation
+// happens to match. Preserve that limit on deferral and keep it out of saved reports.
+#[derive(serde::Serialize)]
+#[serde(transparent)]
+pub(super) struct Decision {
+    row: Value,
+    #[serde(skip)]
+    consideration_only: bool,
+}
+
+impl Decision {
+    pub(super) fn for_changes(&self) -> Option<&Value> {
+        (!self.consideration_only).then_some(&self.row)
+    }
 }
 
 #[derive(Default)]
@@ -60,7 +78,7 @@ struct History<'a> {
 }
 
 impl<'a> History<'a> {
-    fn apply(&mut self, row: &'a Shown, d: &'a Value, relevant: &BTreeSet<String>, revisions: &BTreeSet<String>) -> Option<Value> {
+    fn apply(&mut self, row: &'a Shown, d: &'a Value, relevant: &BTreeSet<String>, revisions: &BTreeSet<String>) -> Option<Decision> {
         let event = &row.event;
         let id = event.id.as_str();
         if event.version != 1 || event.item != format!("pairs/{id}") { return None; }
@@ -97,11 +115,11 @@ impl<'a> History<'a> {
                 if from == to || sender.actor == recipient.actor || recipient.closed || !word(topic)
                     || earliest == "start" || point(earliest)? < sender.earliest(recipient)
                     || !reference(d, "note") || !valid_revision(d) { return None; }
-                let (original, deferred_from) = match inputs.as_slice() {
+                let (original, deferred_from, consideration_only) = match inputs.as_slice() {
                     links if both(links, from, to) && actor == sender.actor && !sender.closed => {
                         let original = key(json!(["advice", d]));
                         if id != self.again.get(&original).unwrap_or(&original) { return None; }
-                        (original, None)
+                        (original, None, sender.role == recipient.role && earliest == "checkpoint")
                     }
                     // Deferring requeues the same suggestion under the recipient's
                     // identity. It needs a new offer at an eligible later boundary.
@@ -113,11 +131,11 @@ impl<'a> History<'a> {
                         }
                         copy["earliest"] = d["earliest"].clone();
                         if copy != *d { return None; }
-                        (prior.original.clone(), Some(*parent))
+                        (prior.original.clone(), Some(*parent), prior.consideration_only)
                     }
                     _ => return None,
                 };
-                self.suggestions.insert(id, Advice { seq: row.seq, data: d, original, deferred_from, offered: None });
+                self.suggestions.insert(id, Advice { seq: row.seq, data: d, original, deferred_from, offered: None, consideration_only });
             }
             "PairOffer" => {
                 let (advice, boundary, member) = (field("advice")?, field("boundary")?, field("member")?);
@@ -154,6 +172,7 @@ impl<'a> History<'a> {
                 let item = self.suggestions.remove(advice)?;
                 let data = item.data;
                 let prior = item.deferred_from;
+                let consideration_only = item.consideration_only;
                 if decision == "defer" { self.deferred.insert(id, (advice, item)); }
 
                 // A decision may cite a different revision from the suggestion.
@@ -170,7 +189,7 @@ impl<'a> History<'a> {
                     "sender":sender.seat, "sender_assignment":from, "recipient":recipient.seat, "recipient_assignment":to,
                     "advice":advice, "offer":offer, "boundary":boundary, "advice_revision":data["revision"], "decision_revision":d["revision"]});
                 if let Some(prior) = prior { output["deferred_from"] = prior.into(); }
-                return Some(output);
+                return Some(Decision { row: output, consideration_only });
             }
             _ => (),
         }
@@ -183,7 +202,7 @@ fn valid_revision(data: &Value) -> bool {
 }
 
 /// The caller supplies pair events in sequence order from one shared prefix.
-pub(super) fn reduce(rows: &[Shown], relevant: &BTreeSet<String>, revisions: &BTreeSet<String>) -> Vec<Value> {
+pub(super) fn reduce(rows: &[Shown], relevant: &BTreeSet<String>, revisions: &BTreeSet<String>) -> Vec<Decision> {
     let rows: Vec<_> = rows.iter().map(|row| (row, row.event.data.value())).collect();
     let mut history = History::default();
     rows.iter().filter_map(|(row, data)| history.apply(row, data, relevant, revisions)).collect()

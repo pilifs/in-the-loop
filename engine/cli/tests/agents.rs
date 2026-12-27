@@ -1873,6 +1873,109 @@ facts = { submission = "name", attempt = "name", request = "git", candidate = "g
 #[path = "agents/collaboration.rs"]
 mod collaboration;
 
+// guards: esc-b5ae3976eb1648809414670931007059
+#[test]
+fn same_role_checkpoint_declines_survive_replay_at_the_right_cutoff() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    for (from, role, seat) in [(REVIEWER, "reviewer", "Checker"), (WORKER, "worker", "Maker")] {
+        let m = machine();
+        let p = Pair::new(&m);
+        let second = p.join("Second", role, "private-second", "day-1");
+        let other = p.join("Third", role, "private-third", "day-2");
+        let revision = p.commit(&[&p.base], "subject");
+        let head = p.commit(&[&revision], "reviewed head");
+        p.status(WORKER, "handoff", "one", &p.base, &head);
+        let review = p.status(REVIEWER, "reviewed", "one", &p.base, &head);
+
+        // A complete chain from another round is still too early at a checkpoint.
+        let early = p.suggest(from, (&other, "private-third"), "cross-round", &revision, "checkpoint");
+        p.offer(&early, "checkpoint");
+        p.answer(&early, &revision, "decline");
+        let peer = (second.as_str(), "private-second");
+        for (limit, point) in [("handoff", "checkpoint"), ("stop", "handoff")] {
+            let later = p.suggest(from, peer, limit, &revision, limit);
+            p.offer(&later, point);
+            p.answer(&later, &revision, "decline");
+        }
+        let note = p.suggest(from, peer, "change", &revision, "checkpoint");
+        p.offer(&note, "checkpoint");
+        let held = p.suggest(from, peer, "private-held", &revision, "checkpoint");
+        let before = p.why(&revision);
+        assert_eq!(before["coverage"]["review"], "in reviewed range");
+        assert_eq!(before["reviews"][0]["event"], review);
+        assert_eq!(before["advice"], json!([]));
+
+        p.answer(&note, &revision, "decline");
+        let after = p.why(&revision);
+        let decisions = after["advice"].as_array().unwrap();
+        assert_eq!(decisions.len(), 1, "{decisions:?}");
+        let decision = &decisions[0];
+        assert_eq!(decision["event"], format!("decision-{}", note.id));
+        assert_eq!(decision["advice"], note.id);
+        assert_eq!(decision["boundary"], note.boundary);
+        assert_eq!(decision["offer"], note.offer);
+        assert_eq!(decision["sender"], seat);
+        assert_eq!(decision["recipient"], "Second");
+        assert_eq!(decision["sender_assignment"], p.member(from));
+        assert_eq!(decision["recipient_assignment"], second);
+        assert_eq!(decision["decision"], "decline");
+        assert_eq!(decision["scope"], "revision");
+        for field in ["revision", "advice_revision", "decision_revision"] {
+            assert_eq!(decision[field], revision);
+        }
+        assert_eq!(after["reviews"], before["reviews"]);
+        assert_eq!(after["coverage"]["maker"], "not on record");
+        for field in ["contributions", "corrections", "origins", "landings"] {
+            assert_eq!(after[field], json!([]));
+        }
+        let text = p.text(&revision);
+        assert!(text.contains(&format!("{seat} → Second  ·  decline")), "{text}");
+        assert!(!text.contains("accepted fix") && !text.contains(&held.id[..12]));
+        for (name, report) in [("before", &before), ("after", &after)] {
+            let raw = report.to_string();
+            assert!(!raw.contains(&held.id) && !raw.contains(&early.id) && !raw.contains("private-"));
+            let path = m.path(name);
+            fs::write(&path, raw).unwrap();
+            assert_eq!(&m.json(&p.repo, &["why", &revision, "--as-of", path.to_str().unwrap()]), report);
+        }
+        assert!(!m.collaboration(&p.repo, &before).contains("decline"));
+        assert_eq!(m.collaboration(&p.repo, &after), text);
+    }
+}
+
+// guards: esc-b5ae3976eb1648809414670931007059
+#[test]
+fn same_role_checkpoints_do_not_turn_independent_preparations_into_fixes() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    for (from, role) in [(WORKER, "worker"), (REVIEWER, "reviewer")] {
+        let m = machine();
+        let p = Pair::new(&m);
+        let second = p.join("Second", role, "private-second", "day-1");
+        let peer = (second.as_str(), "private-second");
+        let mut prepare = writer(&m, &p.repo);
+        let caller = json!({"version":1,"client":"codex","basis":"unavailable","gap":"unavailable"});
+        let (first, _) = prepare(1, from, &caller, &p.base);
+        let (last, _) = prepare(2, peer.1, &caller, &first);
+        p.status(WORKER, "handoff", "one", &p.base, &last);
+        p.status(REVIEWER, "reviewed", "one", &p.base, &last);
+        let before = p.why(&last);
+        assert_eq!(before["contributions"].as_array().unwrap().len(), 2);
+        for (decision, revision) in [("adopt", &first), ("adapt", &last)] {
+            let note = p.suggest(from, peer, decision, &first, "checkpoint");
+            p.offer(&note, "checkpoint");
+            p.answer(&note, revision, decision);
+        }
+        let after = p.why(&last);
+        assert_eq!(after["advice"].as_array().unwrap().len(), 2);
+        assert_eq!(after["corrections"], json!([]));
+        for field in ["contributions", "reviews", "origins", "landings"] {
+            assert_eq!(after[field], before[field]);
+        }
+    }
+}
+
 #[test]
 fn a_later_review_closes_only_the_added_range_and_the_earlier_answer_stays_pinned() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
