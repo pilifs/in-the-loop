@@ -56,6 +56,12 @@ checks still pass. Preserve that trusted recovery path separately even when
 ordinary peer reception has ended. A closed seat never releases its partner's
 inbox. A remaining editor still has its own check and close to perform.
 
+Either partner's current stop or return is visible. A new boundary,
+close, working or testing report clears a stop. A report also clears a
+start. An earlier owner's declaration cannot describe the new owner.
+A known solo seat with no current handoff can have complete evidence.
+If a handoff needs a reviewer and none is active, report partial coverage.
+
 ## Observation, ordering and retry
 
 1. Resolve the current participant before each observation and use. Select

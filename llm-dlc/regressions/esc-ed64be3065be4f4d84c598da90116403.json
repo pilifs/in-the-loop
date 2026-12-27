@@ -1,0 +1,45 @@
+{
+  "id": "esc-ed64be3065be4f4d84c598da90116403",
+  "paths": [
+    "factory/rules/pair_mailbox.py",
+    "factory/test_pair_mailbox.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "3e9a72b9518cc1bbaf278c7f73b2c80c4c2d6d8c",
+  "firstFailure": "3e9a72b9518cc1bbaf278c7f73b2c80c4c2d6d8c",
+  "submitted": "3e9a72b9518cc1bbaf278c7f73b2c80c4c2d6d8c",
+  "originalRun": "fac-q188",
+  "detectingRun": "fac-q188 review",
+  "component": "Pairs mailbox contract",
+  "symptom": "A reviewer saw no change when the worker stopped or returned.",
+  "evidence": "llm-dlc/loops/pair-mailbox-results.md#review-of-the-first-comparison",
+  "next": "Compare both directions with a predecessor stop, an ordinary checkpoint and a later work report.",
+  "expected": "Both editor roles must observe the current partner's stop and subsequent return.",
+  "invariant": "Both editor roles must observe the current partner's stop and subsequent return.",
+  "cause": "The comparison used the reviewer-specific watch field for both roles.",
+  "miss": "missing scenario",
+  "whyMissed": "The comparison tracked handoffs and closed seats but did not move the worker across a stop and return.",
+  "lesson": "Compare both directions with a predecessor stop, an ordinary checkpoint and a later work report.",
+  "strategy": "pair-mailbox",
+  "guards": [
+    {
+      "selector": "factory/test_pair_mailbox.py::Contract.test_worker_and_reviewer_stops_wake_only_the_current_partner",
+      "strategy": "unit",
+      "claim": "Both editor roles must observe the current partner's stop and subsequent return.",
+      "control": "Compare both directions with a predecessor stop, an ordinary checkpoint and a later work report.",
+      "reason": "The existing Q157 journal fixtures supply explicit progress, role and ownership facts to the comparison without a live roster.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-mailbox-results.md#review-of-the-first-comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-mailbox-results.md#review-of-the-first-comparison",
+    "failure": "A reviewer saw no change when the worker stopped or returned.",
+    "fixed": "Both editor roles must observe the current partner's stop and subsequent return."
+  }
+}

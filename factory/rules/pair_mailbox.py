@@ -50,6 +50,7 @@ class Item:
     version: str
     state: str = ""
     scope: tuple[str, ...] = ()
+    watch: str = ""
 
     @property
     def slot(self):
@@ -91,6 +92,22 @@ class Page:
         return self.coverage == "complete" and not self.items and not self.more and not self.cursor.shown
 
 
+def _watches(prepared):
+    """Pairs.stopped covers either editor. The desk's review watch covers only reviewers."""
+    owners = {b.member: b.owner for b in prepared.bindings if b.active}
+    latest = {}
+    for event in prepared.events:
+        member = event.member
+        if event.kind == "PairBoundary":
+            latest.pop(member, None)
+            if event.point in ("stop", "start") and owners.get(member) == event.actor:
+                latest[member] = event
+        elif event.kind == "PairHandoff" and member in latest:
+            if event.state in ("working", "testing", "closed") or latest[member].point == "start":
+                del latest[member]
+    return latest
+
+
 def round_state(recipient, journal, writer):
     """Project the recipient's one ordinary round using Q157. Never send the desk or another seat's inbox."""
     stamp = key([journal.repository, journal.head, writer.line, writer.journal])
@@ -114,6 +131,7 @@ def round_state(recipient, journal, writer):
     me = next((p for p in people if p["assignment"] == recipient.assignment), None)
     if not me or not me["active"] or not me["current"]:
         return unavailable
+    watches = _watches(prepared)
     items = []
     for peer in people:
         if peer["role"] == me["role"]:
@@ -121,13 +139,15 @@ def round_state(recipient, journal, writer):
         # A report ID, watch declaration or replacement can change independently
         # of the state word. Neither time passing nor a private note is a change.
         progress = peer["progress"] if peer["current"] else None
+        watch = watches.get(peer["assignment"]) if peer["current"] else None
         version = key([peer["active"], peer["generation"], peer["activeGeneration"], peer["current"],
-                       peer["moving"], progress, peer["watch"]])
+                       peer["moving"], progress, watch.id if watch else None])
         state = "closed" if peer["active"] is False else "unknown" if not peer["current"] else (
             progress["state"] if progress else "assigned")
-        items.append(Item("partner", peer["assignment"], version, state))
+        items.append(Item("partner", peer["assignment"], version, state, watch=watch.point if watch else ""))
     workers = [p for p in people if p["active"] and p["role"] == "worker"]
-    if len(workers) == 1 and (target := pairs.scope(workers[0], "handoff")):
+    target = pairs.scope(workers[0], "handoff") if len(workers) == 1 else None
+    if target:
         review = row["review"]
         latest = workers[0]["progress"]["id"]
         version = key([target, review["state"], sorted(review["matches"]), row["baseReplaced"], row["integration"]])
@@ -137,7 +157,8 @@ def round_state(recipient, journal, writer):
         items.append(Item("review", latest, version, state, target))
     # Q157 always leaves verdict, authorization and the required reviewers
     # to their owners. Only its observation problems are mailbox gaps.
-    partial = row["problems"] or writer.problem or row["review"]["state"] == "unknown"
+    partial = (row["problems"] or writer.problem or len(workers) > 1
+               or target and row["review"]["state"] == "unknown")
     return Source(recipient, stamp, tuple(items), "partial" if partial else "complete")
 
 

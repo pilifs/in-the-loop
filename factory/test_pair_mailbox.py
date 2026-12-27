@@ -20,7 +20,7 @@ from factory.rules import pair_mailbox as contract, pairs, review_continuity
 from factory.rules.pair_mailbox import Item, Recipient, Source
 from factory.services import pair_moves, pairs as rooms
 from factory import test_dispatch_landings as landings
-from factory.test_pair_updates import BASE, CLOSE_W, HAND, HEAD, LEFT_W, OTHER, OUTSIDE, R, REVIEW, REVIEWER, W, journal
+from factory.test_pair_updates import BASE, CLOSE_R, CLOSE_W, HAND, HEAD, LEFT_R, LEFT_W, OTHER, OUTSIDE, R, REVIEW, REVIEWER, W, WORKER, journal
 
 
 CASES = json.loads((ROOT / "factory/contracts/pairs_mailbox_v1/examples.json").read_text())
@@ -32,6 +32,42 @@ def sources(who=ME, **items):
 
 
 class Contract(unittest.TestCase):
+    # guards: esc-ed64be3065be4f4d84c598da90116403
+    def test_worker_and_reviewer_stops_wake_only_the_current_partner(self):
+        for viewer, partner in ((ME, W), (Recipient("repo", "w", "one", 1), R)):
+            def observe(*tail, previous=None):
+                source = contract.round_state(viewer, journal(HAND, REVIEW, *tail), OUTSIDE)
+                return contract.page(viewer, dict(sources(viewer), round=source), previous=previous)
+
+            stop = pairs.Fact(5, "stop", "PairBoundary", partner.member, actor=partner.owner, point="stop")
+            start = replace(stop, seq=6, id="start", point="start")
+            baseline = observe().cursor
+            for noise in (replace(stop, actor="former"), replace(stop, point="checkpoint"), replace(stop, point="handoff")):
+                self.assertFalse(observe(noise, previous=baseline).changed)
+            stopped = observe(stop, previous=baseline)
+            self.assertTrue(stopped.changed)
+            self.assertEqual([(i.kind, i.watch) for i in stopped.items], [("partner", "stop")])
+            self.assertFalse(observe(stop, previous=stopped.cursor).changed)
+            returned = observe(stop, start, previous=stopped.cursor)
+            self.assertEqual([(i.kind, i.watch) for i in returned.items], [("partner", "start")])
+            report = replace(HAND, seq=7, id="later", member=partner.member, actor=partner.owner, state="working")
+            for tail in ((stop, report), (stop, start, report), (stop, replace(start, point="checkpoint"))):
+                self.assertFalse(observe(*tail).items[0].watch)
+            self.assertEqual(observe(stop, replace(report, state="blocked")).items[0].watch, "stop")
+
+    # guards: esc-55e2af208e744f3c9543fe14c78581c5
+    def test_one_seat_can_be_complete_without_a_review(self):
+        worker = Recipient("repo", "w", "one", 1)
+        solo = pairs.Journal("repo", "1"*64, 10, (WORKER,), (W,))
+        for viewer, cut in ((worker, solo), (worker, journal(CLOSE_R, bindings=(W, LEFT_R))),
+                            (ME, journal(HAND, REVIEW, CLOSE_W, bindings=(LEFT_W, R)))):
+            source = contract.round_state(viewer, cut, OUTSIDE)
+            page = contract.page(viewer, dict(sources(viewer), round=source))
+            self.assertEqual(page.coverage, "complete")
+            self.assertEqual(page.empty, cut == solo)
+        for cut in (replace(solo, events=(WORKER, HAND)), journal(HAND, REVIEW, CLOSE_R, bindings=(W, LEFT_R))):
+            self.assertEqual(contract.round_state(worker, cut, OUTSIDE).status, "partial")
+
     def test_only_a_real_boundary_can_check_and_only_collection_can_read(self):
         self.assertEqual(contract.plan(), contract.Plan(None, True, 0))
         self.assertEqual(contract.plan("wait", seconds=300), contract.Plan(None, False, 300))

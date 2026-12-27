@@ -74,6 +74,24 @@
       ],
       "alternative": "replay:pair-mailbox:made-up/interleaved",
       "shrink": "One offered note, one unread signed section and a single native reassignment."
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_worker_and_reviewer_stops_wake_only_the_current_partner"
+      ],
+      "claim": "Both editor roles must observe the current partner's stop and subsequent return.",
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "reason": "Compare both directions with a predecessor stop, an ordinary checkpoint and a later work report. The page replay starts after the round facts have been selected."
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_pair_mailbox.py::Contract.test_one_seat_can_be_complete_without_a_review"
+      ],
+      "claim": "A known single seat without a handoff has complete evidence even though there is no review pair.",
+      "alternative": "replay:pair-mailbox:made-up/interleaved",
+      "reason": "Compare an unpaired worker, each side closing and a handoff without a reviewer. The page replay starts after the round facts have been selected."
     }
   ]
 }
