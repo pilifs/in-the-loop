@@ -100,7 +100,9 @@ selections and the counts of withheld and pending helpers in `coverage`. A pendi
 helper gives partial Viewer coverage.
 
 Review of `886199bb84c7` found that a [pending helper](../llm-dlc/regressions/esc-46000c8692ce49f29ef15b6d7d815b05.json) was left out of the
-totals while the coverage said complete. The same test fails there and passes with the separate count.
+totals while the coverage said complete. The same guard failed its partial coverage assertion there
+and passed on `0ad97457a09a`. The records and audit reported partial coverage with zero session rows
+reread by the incremental adapter. The control used invented objects in a disposable tree.
 
 An explicitly selected earlier public cut can remain while a **pending** extension awaits its read
 receipt. A hold or correction cannot be treated as that pending extension. Recheck the earlier receipt.

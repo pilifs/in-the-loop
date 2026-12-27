@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T09:42:01.913Z",
-  "duration_seconds": 227287,
+  "ended": "2026-12-27T09:43:21.732Z",
+  "duration_seconds": 227366,
   "stats": {
     "turns": 39,
-    "api_calls": 2291,
-    "tool_calls": 4791,
+    "api_calls": 2302,
+    "tool_calls": 4814,
     "tool_errors": 73,
     "compactions": 5,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4745024,
-      "output_tokens": 830092,
-      "cache_read_input_tokens": 659204484,
+      "input_tokens": 4750123,
+      "output_tokens": 831941,
+      "cache_read_input_tokens": 661773988,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2329,
-    "exec": 2243,
-    "apply_patch": 214,
+    "Bash": 2340,
+    "exec": 2254,
+    "apply_patch": 215,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -72,6 +72,7 @@
     "~/code/in-the-loop-opencode-pi/factory/rules/landings.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_views.py",
+    "~/code/in-the-loop-opencode-pi/factory/session-readers.md",
     "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_readers.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_views.py",
@@ -86,6 +87,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-8-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-q81-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-32b96e4b6b3d4820b95ed5f0f2d0555f.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-46000c8692ce49f29ef15b6d7d815b05.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-c312d03379804646bddfa577ac13abc8.json",
@@ -193,24 +195,24 @@
     {
       "index": 5,
       "started": "2026-12-27T09:01:45.808Z",
-      "ended": "2026-12-27T09:42:01.913Z",
+      "ended": "2026-12-27T09:43:21.732Z",
       "turns": 0,
-      "api_calls": 173,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 226694,
-        "output_tokens": 58386,
-        "cache_read_input_tokens": 27141598,
+        "input_tokens": 231793,
+        "output_tokens": 60235,
+        "cache_read_input_tokens": 29711102,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 230945
+      "peak_context_tokens": 235884
     }
   ],
   "log": {
-    "sha256": "a5d0ec35fa17bb248c29339b2386533d8b7c29bbc9a96312545c2ccba582003e",
-    "bytes": 34224011,
-    "lines": 18981,
+    "sha256": "84e9fffce18cca178656df1093c6e29d28f448077f78630a864a19a3599b4de4",
+    "bytes": 34353456,
+    "lines": 19071,
     "gzip_bytes": null,
-    "cutId": "55d444a278c56514ab9368a6c120e7551b6f1c50342530dd5018c6eeb2d4313f",
+    "cutId": "4226005f6a489cf67134b39bd9881a86e6020f75b084388c7b198bb4508a07f5",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -847,6 +849,14 @@
       "summary": "Report partial coverage for pending session helpers",
       "body": "Count pending helpers separately from held ones and invalidate coverage when no public row has changed. Include the reviewer’s additional controls for candidate copies, historical links, pricing, permissions and missing inputs. Keep pending calls out of totals until they are approved.\n\nAll 28 isolated checks passed. The changed quick run passed 157 tests and 222 replays, including the pending-helper guard. A fresh process reproduced the private view and the two Viewer adapters agreed at all seven invented boundaries.",
       "log_sha256": "a5d0ec35fa17bb248c29339b2386533d8b7c29bbc9a96312545c2ccba582003e"
+    },
+    {
+      "change_id": "ytqpnnrsqqvznzrxmmnkouvsspxkpwns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the pending helper regression to its verified repair",
+      "body": "Record the historical comparison of the same helper guard at the submitted head and at the fix. The older reader reported complete coverage. The new one counts the pending helper and reports partial coverage, including when no published row changes.\n\nThe isolated differential reproduced the intended assertion failure and the pass. All 29 quick checks and 222 replays passed for the record and guide. The guide link check found no errors.",
+      "log_sha256": "84e9fffce18cca178656df1093c6e29d28f448077f78630a864a19a3599b4de4"
     }
   ],
   "logs": {
@@ -1495,6 +1505,15 @@
       "lines": 18981,
       "gzip_bytes": null,
       "cutId": "55d444a278c56514ab9368a6c120e7551b6f1c50342530dd5018c6eeb2d4313f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "84e9fffce18cca178656df1093c6e29d28f448077f78630a864a19a3599b4de4": {
+      "url": null,
+      "bytes": 34353456,
+      "lines": 19071,
+      "gzip_bytes": null,
+      "cutId": "4226005f6a489cf67134b39bd9881a86e6020f75b084388c7b198bb4508a07f5",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

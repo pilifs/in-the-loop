@@ -6,6 +6,8 @@
   "stage": "review",
   "head": "886199bb84c771915d7afad3701cce639d915207",
   "firstFailure": "886199bb84c771915d7afad3701cce639d915207",
+  "fix": "0ad97457a09aa2311f10a453d4438100e5073a90",
+  "invariant": "Pending contributors make coverage partial even when no public record changes.",
   "originalRun": "unknown",
   "detectingRun": "oco-q104 review, invented pending helper, about 09:34 UTC",
   "evidence": "factory/session-readers.md#refresh-and-failure-behavior",
@@ -36,5 +38,12 @@
   "owner": "Factory",
   "gap": "Shown with invented sessions. The reader is an opt-in rehearsal without a production caller.",
   "next": "Compare the counts again when a new kind of row or visibility is added.",
-  "settledBy": "The test fails on the recorded head and passes on the fix."
+  "settledBy": "The test fails on the recorded head and passes on the fix.",
+  "differential": {
+    "kind": "historical",
+    "failure": "886199bb84c7 failed the partial coverage assertion for a pending helper.",
+    "fixed": "0ad97457a09a passed the same check and reported one pending helper.",
+    "evidence": "factory/session-readers.md#refresh-and-failure-behavior"
+  },
+  "confirmedBy": "factory/session-readers.md#refresh-and-failure-behavior"
 }
