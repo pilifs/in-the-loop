@@ -1,0 +1,45 @@
+{
+  "id": "esc-14ae3ffcad3b4eb39018615ab92d13fe",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/scenarios.py"
+  ],
+  "head": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "submitted": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "firstFailure": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "originalRun": "a93baaa6de6d480ca775fc90441ce9fb",
+  "detectingRun": "lab-q113, la-r's trials against the reviewed contract",
+  "symptom": "The judge accepted that the four seats of two pairs were given back one by one.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract",
+  "expected": "A pair is given back as a whole, the worker together with the reviewer.",
+  "cause": "The judge looked at each seat by itself.",
+  "invariant": "The judge refuses what the reviewed contract refuses.",
+  "miss": "missing scenario",
+  "whyMissed": "The scenario asked whether every seat comes back once, and not whether a pair stays together until then.",
+  "lesson": "When a judge follows a contract, try it with what the contract forbids. Good examples can't show what it lets through.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "Seats that are given back one by one are refused.",
+      "control": "The good example gives back one whole pair at a time.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With each repair taken out by itself, a guard fails.",
+    "fixed": "All guards pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+  },
+  "next": "Nothing is open.",
+  "fix": "05132f2c04deed790b4563a410c2fadc81e67bca"
+}

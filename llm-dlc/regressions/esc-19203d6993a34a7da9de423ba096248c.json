@@ -1,0 +1,65 @@
+{
+  "id": "esc-19203d6993a34a7da9de423ba096248c",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/scenarios.py"
+  ],
+  "head": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "submitted": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "firstFailure": "a82ce44dc28929f813b72fe0cc1830765c7b828a",
+  "originalRun": "a93baaa6de6d480ca775fc90441ce9fb",
+  "detectingRun": "lab-q113, la-r's trials against the reviewed contract",
+  "symptom": "The judge accepted a combined return without a consolidation, a repair that nobody had given out, and a correction for a task that was never assigned.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract",
+  "expected": "A return is taken only while the campaign consolidates. A repair is given out to the pair that has the task, and a correction concerns a contribution that is on the branch.",
+  "cause": "Neither the phase of the campaign nor the message for the repair was asked for. The exception for corrections didn't look at the task.",
+  "invariant": "The judge refuses what the reviewed contract refuses.",
+  "miss": "missing scenario",
+  "whyMissed": "The exception was new, and only another kind of message was tried against it.",
+  "lesson": "When a judge follows a contract, try it with what the contract forbids. Good examples can't show what it lets through.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "A return without a consolidation and a correction for a task that isn't with the pair or not on the branch are refused.",
+      "control": "The good example with a consolidation and a correction is accepted.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "A repair that nobody gave out, or that went to another round and pair, is missing evidence.",
+      "control": "The good example, in which the worker gets the message, is shown.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_only_the_six_real_parts_together_count_as_a_demonstration",
+      "strategy": "deterministic test",
+      "claim": "A run in which a correction goes out while the campaign consolidates names the open question of the contract and never counts as a demonstration, whatever the scenario.",
+      "control": "The other runs count with the same invented sources.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With each repair taken out by itself, a guard fails.",
+    "fixed": "All guards pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"
+  },
+  "next": "Nothing is open in the judge. How a repair is given out while a campaign consolidates is a question for the contract.",
+  "fix": "ac638f7da802a4a62f8c645c548a6feb68882cb2"
+}

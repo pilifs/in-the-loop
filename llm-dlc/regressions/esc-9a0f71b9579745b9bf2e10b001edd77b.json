@@ -1,0 +1,54 @@
+{
+  "id": "esc-9a0f71b9579745b9bf2e10b001edd77b",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/test_campaign_rehearsal.py"
+  ],
+  "head": "2ac213b02faed3ed4cdc05d70c8e76b84e6bb034",
+  "submitted": "2ac213b02faed3ed4cdc05d70c8e76b84e6bb034",
+  "firstFailure": "2ac213b02faed3ed4cdc05d70c8e76b84e6bb034",
+  "originalRun": "44e44696e27648fb9ebe6324c23f98d6",
+  "detectingRun": "lab-q113, la-r's reading of the handed over revision",
+  "symptom": "All 16 new tests were registered as if they stayed in the test process. The class setup of all of them starts Git, and the checks also started Python.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff",
+  "expected": "A test that starts a process, also in its class setup, is registered as a tool test.",
+  "cause": "The test file called the module under test, and that module starts the processes. The estimate reads only the calls that stand in the test file. That is intended.",
+  "invariant": "The registered tier of a test says whether it starts a process.",
+  "miss": "missing check",
+  "whyMissed": "The estimate and the lint agreed with each other, and both read the same source. Nobody compared them with what the fixture does.",
+  "lesson": "If only the module under test starts a process, show one in the fixture itself, for example a check that the new repository is one of its own.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Words.test_the_tests_on_a_repository_are_seen_to_start_a_process",
+      "strategy": "deterministic test",
+      "claim": "The estimate finds a process in every test of this file that works on a repository.",
+      "control": "It finds none in the tests that need no repository.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Words.test_no_repository_is_made_if_only_tests_in_process_are_wanted",
+      "strategy": "deterministic test",
+      "claim": "In a run that wants only tests in the process, the two classes with a repository are left out together with their setup.",
+      "control": "The class that needs no repository still runs.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the question to Git taken out of the fixture, the first guard fails. With the marks on the tests instead of on the classes, the second one fails.",
+    "fixed": "Both pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff"
+  },
+  "next": "Nothing is open. The guards look at this file only. The estimate itself stays as it is.",
+  "fix": "9bfa2db6e1b64b67bce34f9057b7c8ab3119a31e"
+}

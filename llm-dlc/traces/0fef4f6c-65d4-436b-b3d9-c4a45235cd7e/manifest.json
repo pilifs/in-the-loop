@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T06:24:24.772Z",
-  "duration_seconds": 340058,
+  "ended": "2026-12-27T09:10:55.675Z",
+  "duration_seconds": 350049,
   "stats": {
-    "turns": 103,
-    "api_calls": 1873,
-    "tool_calls": 2505,
+    "turns": 113,
+    "api_calls": 1996,
+    "tool_calls": 2643,
     "tool_errors": 42,
-    "compactions": 20,
+    "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3966,
-      "output_tokens": 2886280,
-      "cache_read_input_tokens": 575296956,
-      "cache_creation_input_tokens": 9951852
+      "input_tokens": 4236,
+      "output_tokens": 3185416,
+      "cache_read_input_tokens": 620303233,
+      "cache_creation_input_tokens": 10979256
     }
   },
   "tools": {
-    "Bash": 2450,
+    "Bash": 2585,
     "TaskStop": 23,
     "ToolSearch": 14,
+    "Write": 7,
     "Read": 4,
     "Skill": 4,
-    "Write": 4,
     "ListAgents": 3,
     "SendMessage": 2,
     "AskUserQuestion": 1
@@ -43,7 +43,10 @@
     "lib/tools/code_units.py",
     "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/LAB-lab-1-handoff.md",
     "~/.cache/in-the-loop/reports/plan-brief-setup-2026-12-23.md",
-    "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-setup-work.md"
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-setup-work.md",
+    "~/code/in-the-loop-lab-turn-test/factory/campaign_rehearsal/examples.py",
+    "~/code/in-the-loop-lab-turn-test/factory/campaign_rehearsal/facts.py",
+    "~/code/in-the-loop-lab-turn-test/factory/campaign_rehearsal/scenarios.py"
   ],
   "context_windows": [
     {
@@ -329,24 +332,38 @@
     {
       "index": 20,
       "started": "2026-12-27T03:40:38.790Z",
-      "ended": "2026-12-27T06:24:24.772Z",
+      "ended": "2026-12-27T08:12:19.203Z",
       "turns": 4,
-      "api_calls": 76,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 112869,
-        "cache_read_input_tokens": 23144172,
-        "cache_creation_input_tokens": 397849
+        "input_tokens": 198,
+        "output_tokens": 200431,
+        "cache_read_input_tokens": 30118331,
+        "cache_creation_input_tokens": 942376
       },
-      "peak_context_tokens": 419400
+      "peak_context_tokens": 566078
+    },
+    {
+      "index": 21,
+      "started": "2026-12-27T08:12:20.527Z",
+      "ended": "2026-12-27T09:10:55.675Z",
+      "turns": 10,
+      "api_calls": 108,
+      "usage": {
+        "input_tokens": 238,
+        "output_tokens": 211574,
+        "cache_read_input_tokens": 38032118,
+        "cache_creation_input_tokens": 482877
+      },
+      "peak_context_tokens": 504428
     }
   ],
   "log": {
-    "sha256": "de73fb0221f312399de2de30721474e6a198811740668739299f40b96b8fff74",
-    "bytes": 22230348,
-    "lines": 19900,
+    "sha256": "847489f628166d24e3cccb518eb159de7c82fa96701f6357ec428066ab93ddbe",
+    "bytes": 23731641,
+    "lines": 21055,
     "gzip_bytes": null,
-    "cutId": "631da3c018f6a5bd075ca545540458e82daa2e50f0cd7905a62c88cc183e6015",
+    "cutId": "7d31a93366cfbba7c36f6e5ed289ac8714e00a5ea969474d094b9caed04a936e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1967,6 +1984,118 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "de73fb0221f312399de2de30721474e6a198811740668739299f40b96b8fff74"
+    },
+    {
+      "change_id": "kskosrvyssmnvwwoyxzsslvpqsknqttk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add the scenarios for the campaign rehearsal",
+      "body": "A campaign lets two to five pairs return one reviewed change. Before that is built, this change writes down what a rehearsal of it has to show. It is the first part of Q113. No scenario has run, and nothing here can start a campaign, send a message or move a line.\n\nfactory/campaign_rehearsal/ holds a tiny program with contributions that really conflict, or merge cleanly and are wrong together, eight scenarios and the same objective under ordinary Pairs, and a judge. The judge reads neutral facts and answers shown, broken or no evidence. Who takes part and what they deliver comes from the scenario and not from the run. A kept result counts as a demonstration only if the six real parts ran together and each fact names its source. The names come from the page of Q107, because its contract isn't reviewed yet. They stand in one place in facts.py.\n\nChecked with 16 new quick tests. Every observation and every general rule has at least one spoiled run that it has to notice, and a rule without one fails the test. The quick series passed, 10 of 10 test files, and 218 replays agree. An earlier series had found that the job queue asks for every package folder in factory/, so the folder has no __init__.py, like the contracts. The tests over 0.2 seconds haven't run. The stand-in writer and the throwaway journal have not been tried with these files.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "10f92714045aa042c2411d6ebe88d32f1625967c966bcaeb653b0cb496eadc34"
+    },
+    {
+      "change_id": "znznknuzpxvxtxznnwqwvkkrnrpolopn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the campaign rehearsal's tests as tool tests",
+      "body": "la-r found after the handoff of 2ac213b02fae that all 16 new tests were registered as if they stayed in the test process, although their class setup starts Git and Python. The estimate reads the calls in the test file and doesn't follow them into the module under test. That is intended and unchanged.\n\nThe fixture now asks Git whether the new repository is one of its own, which is a useful check and shows the process. 15 tests are tool tests, and the two that need no repository stay in process. A new test compares the estimate with what the fixtures do. It fails if the question to Git is taken out again. The record is esc-9a0f71b9579745b9bf2e10b001edd77b, and the round has a results page.\n\nThe quick series over the whole round passed, 10 of 10 test files with 218 replays and the new guard. The tests over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168"
+    },
+    {
+      "change_id": "pqlywnvsrvywnltmprvtvkslyxmymyvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the wrong test tier",
+      "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b names the commit that repaired it. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168"
+    },
+    {
+      "change_id": "ullxowvklqvzyvzmoupnsqkqxpvyuryn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the rehearsal's class setup out of in-process runs",
+      "body": "la-r found that marking the tests wasn't enough. In a run that wants only tests in the process, all 15 tests on a repository were left out, and their class setup still made 10 repositories. The marks now stand on the two classes too, and such a run makes none. A second guard loads the test file as that run does and fails if the marks on the classes are missing.\n\nTried both ways with the 18 tests of the file. An in-process run leaves 15 out and makes no repository, an ordinary run passes all 18.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964"
+    },
+    {
+      "change_id": "pospwpulyoplxztwxtmwqrpnvolnuvss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the whole repair in the record of the test tier",
+      "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b names the commit after which both of its guards pass. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964"
+    },
+    {
+      "change_id": "psrpqlypmuxupxzplwmssmtlomsonnou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the setup of the rehearsal's tests quick enough",
+      "body": "Four of the judge's tests had dropped out of the quick runs. A test's time includes its share of the class setup, and making the nine invented runs took 1.3 seconds. It takes 0.34 now.\n\nThe checks of the small invented program run in the test process instead of a new Python for each. The files of a commit are read once, and Git doesn't wait for the disk in these throwaway repositories. Merges, conflicts and ancestry still come from Git. The nine runs are the same as before, compared fact by fact.\n\nThe quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 76 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "37720bac367cde63f625d2b94964a4d8772229d44f07dabd6b6c674e77d14734"
+    },
+    {
+      "change_id": "zkrlplnsumwutmxsrrkvzxlztloslywr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say exactly what the rehearsal's tests started",
+      "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b and the results page of the round said that the class setup starts Git and Python. It starts Git, and the checks also started Python. Only the wording changes.\n\nThe quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of the record. The 74 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403"
+    },
+    {
+      "change_id": "lvxnpvxyrtzpxlxllvqtnkuwxmkyvutp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give everybody their own copy of a commit's files",
+      "body": "The small repository remembers the files of a commit since 81a818f56a2e and handed out the remembered object itself. Somebody who prepared a repair changed the failed commit in memory, and its check passed although Git still had the wrong file. The other way round, a good commit could fail. la-r found it. files() and commit() copy now.\n\nA new test covers both directions. It fails without either of the two copies. The quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 73 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb"
+    },
+    {
+      "change_id": "qprlwkyzmqrzzrqtxqkuoooyrxmwwmls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the campaign membership contract",
+      "body": "fac-q107 and lab-q113 both added a paragraph under Interactive pairs in factory/README.md. Both stay, word for word. The test costs are estimated again. Nothing else conflicted.\n\nThe quick tests of the campaign rehearsal, the campaign membership, the areas and the brief queue passed on the merged files, and the guide links resolve.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e0482d8cf0ba68bf0880feb6b61251116a655db2cc62c0896e5cdcac6af63382"
+    },
+    {
+      "change_id": "urtoktqrqwlzmzzpwxuwmqxlyqqlzzwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the reviewed campaign contract in the rehearsal",
+      "body": "The scenarios took the life of a campaign from the page of Q107 until its contract was reviewed. factory/campaigns.md is on the line now, so they follow it. The invented state 'integrated' is gone. A manager is replaced only during a pause, seats are given back only after the end, and while a campaign consolidates only a correction may still go out.\n\nA new test runs the life of every invented campaign through the rules of the contract itself. The guide names two questions that the contracts leave open. The first one was tried with those rules. A consolidating campaign refuses new work and has no way back to active, so nothing says how a repair is given out if a new base breaks the whole then.\n\nThe quick series against b9d504e8db81 passed on this tree, 10 of 10 test files with 222 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 71 tests over 0.2 seconds haven't run, none of them is from this round. No scenario has run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6f379bebe34382c9467b3223bf3e4b2680544cb5c5e4380bf63c145ea2113525"
+    },
+    {
+      "change_id": "rymrkkuoxuxmzusyqmzwmzzkvmlvlnrp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse in the rehearsal what the campaign contract refuses",
+      "body": "la-r tried the judge of a82ce44dc289 with what the reviewed contract forbids, and seven wrong runs were still accepted. A manager could be replaced by the same manager, a return needed no consolidation, a repair needed nobody who gave it out, a correction could name a task that was never assigned, the seats of a pair could come back one by one, and a manager could close a campaign. All are refused or missing evidence now. The records are esc-c0cea30be063489f90e6668acc41900d, esc-19203d6993a34a7da9de423ba096248c and esc-14ae3ffcad3b4eb39018615ab92d13fe.\n\nA new test compares the judge with the rules of the contract for every step from every phase, by the dispatcher and by the manager. It found one more gap at once, a manager who ends a pause.\n\nThe contract has no way to give out a repair while a campaign consolidates, and final-admission needs one. The correction in that run is a stand-in, so its result always names this gap and never counts as a demonstration until a reviewed contract gives the answer.\n\nThe 21 quick tests of the rehearsal pass. Each of nine repairs was taken out by itself, and a test noticed each.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8d742443b29fba607749bf782ec1c3c5f9f82ce4e6c5aa94d79c28bf15e943a8"
+    },
+    {
+      "change_id": "pnvwkkpqkwkoyqmklkmqnrsnzxwskxmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the three records of the rehearsal",
+      "body": "The records esc-c0cea30be063489f90e6668acc41900d, esc-19203d6993a34a7da9de423ba096248c and esc-14ae3ffcad3b4eb39018615ab92d13fe name the commit that repaired them. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8d742443b29fba607749bf782ec1c3c5f9f82ce4e6c5aa94d79c28bf15e943a8"
+    },
+    {
+      "change_id": "mnvozlrrymktumzxtmluswoznrxswnnw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the open question wherever a late correction goes out",
+      "body": "The contract has no way to give out a repair while a campaign consolidates. Only final-admission named that gap, so the same correction in another scenario still counted as a demonstration. The gap now belongs to the event, and every run with such a correction names it. A repair also has to go to the campaign and the pair that have the task. la-r found both, they belong to esc-19203d6993a34a7da9de423ba096248c.\n\nThe 21 quick tests of the rehearsal pass. Each of ten repairs since a82ce44dc289 was taken out by itself, and a test noticed each.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "847489f628166d24e3cccb518eb159de7c82fa96701f6357ec428066ab93ddbe"
+    },
+    {
+      "change_id": "nwlktylwstrumutrvxwwytnxouwukztm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the whole repair in the record of the late correction",
+      "body": "The record esc-19203d6993a34a7da9de423ba096248c names the commit after which all its guards pass. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "847489f628166d24e3cccb518eb159de7c82fa96701f6357ec428066ab93ddbe"
     }
   ],
   "logs": {
@@ -3506,6 +3635,96 @@
       "lines": 19900,
       "gzip_bytes": null,
       "cutId": "631da3c018f6a5bd075ca545540458e82daa2e50f0cd7905a62c88cc183e6015",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "10f92714045aa042c2411d6ebe88d32f1625967c966bcaeb653b0cb496eadc34": {
+      "url": null,
+      "bytes": 23089636,
+      "lines": 20408,
+      "gzip_bytes": null,
+      "cutId": "07cb31bc4331c1632e588798046234c48200a689ca9fff6c79fdd3449e13ada1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168": {
+      "url": null,
+      "bytes": 23220108,
+      "lines": 20548,
+      "gzip_bytes": null,
+      "cutId": "77b50c3461e35366a209acd6f68d1b026fb4754d1461b4ea68df2649d4bd710a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964": {
+      "url": null,
+      "bytes": 23275160,
+      "lines": 20605,
+      "gzip_bytes": null,
+      "cutId": "5fa83366c79e4b203753132b3add5a186cf21bf81e8e5a16cc2e3cd27f5719f4",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "37720bac367cde63f625d2b94964a4d8772229d44f07dabd6b6c674e77d14734": {
+      "url": null,
+      "bytes": 23346701,
+      "lines": 20686,
+      "gzip_bytes": null,
+      "cutId": "0e32c43ae56a90a6f73097b0ec3d9b444911407023176631345756088b4e928b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "dce3650b1697ee887d8a10295b65130aede55e7c03d687d7be54b78806b74403": {
+      "url": null,
+      "bytes": 23364267,
+      "lines": 20702,
+      "gzip_bytes": null,
+      "cutId": "609d689b22b929c987fbeda105c6013f6f2d70ce959d19f64691d1bd956a5985",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb": {
+      "url": null,
+      "bytes": 23394669,
+      "lines": 20737,
+      "gzip_bytes": null,
+      "cutId": "755648959103b82b0b2cb335c00518aafb62b7ecb50b1a1508f8cfbd1cca2afd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e0482d8cf0ba68bf0880feb6b61251116a655db2cc62c0896e5cdcac6af63382": {
+      "url": null,
+      "bytes": 23523983,
+      "lines": 20876,
+      "gzip_bytes": null,
+      "cutId": "7fd2a9960d381af9b0d68c68972889c38063cdbec94bafdfcc1e45359ee04d8b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6f379bebe34382c9467b3223bf3e4b2680544cb5c5e4380bf63c145ea2113525": {
+      "url": null,
+      "bytes": 23564865,
+      "lines": 20909,
+      "gzip_bytes": null,
+      "cutId": "24b5267dfcbc7600232b65f1873dc1f2b097aad0706b3df197c4162dc7051dfd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8d742443b29fba607749bf782ec1c3c5f9f82ce4e6c5aa94d79c28bf15e943a8": {
+      "url": null,
+      "bytes": 23689603,
+      "lines": 21024,
+      "gzip_bytes": null,
+      "cutId": "c157397ada6605f07ad160fae57d20f2931518f31cb911229507ec7554bd7ac5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "847489f628166d24e3cccb518eb159de7c82fa96701f6357ec428066ab93ddbe": {
+      "url": null,
+      "bytes": 23731641,
+      "lines": 21055,
+      "gzip_bytes": null,
+      "cutId": "7d31a93366cfbba7c36f6e5ed289ac8714e00a5ea969474d094b9caed04a936e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
