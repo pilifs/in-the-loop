@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-java-shortcut-contradictions: the Java checker verified five claims that a JVM contradicts
+### VF-216: the Java checker verified five claims that a JVM contradicts
 
 - **Importance**: 1
 - **Status**: open
