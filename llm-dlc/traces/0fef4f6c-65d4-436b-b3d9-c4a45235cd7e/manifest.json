@@ -2118,6 +2118,14 @@
       "summary": "Keep a reservation with the leg it was made for",
       "body": "The writer reserves a share of the machine for a setup's next leg, and a moment later the run's state gets that leg. A look in between gave the new reservation back. Nothing gives it back now while the writer has another launch open than the one that the state shows. The question and the release share one transaction of the writer's ledger. Looks, acceptance, skip, a lost launch, hold, move, remove and the landing all follow this rule, and a setup isn't accepted while its next leg is being started (esc-d6388db654734e61890097106335b333).\n\nhold, move and remove refuse if the state of a run can't be read. They name the file and change nothing (esc-3bffa76fe65249aabe30ae7aa4c7b6b2).\n\nThe handoff at a brief's turn adopts only the state that was checked. If it is gone or has changed, next names the file, and the setup stays ready (esc-dfed56019f3a48c29ea73c74c36184cd).\n\nThe user decided all three. 12 new quick tests, of which 11 fail on the code before. Each of 27 parts was taken out by itself, and a test noticed each. The quick series passed on the working copy before the tests were made faster. Tests over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d15abfb7aca6f242a4a2c628e78be5f7d94bb0bd5a498c5bef49b45aea048391"
+    },
+    {
+      "change_id": "stktwkvxkvmusyltulzpumklxyzrqyxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the three records of the reservation",
+      "body": "The records esc-d6388db654734e61890097106335b333, esc-3bffa76fe65249aabe30ae7aa4c7b6b2 and esc-dfed56019f3a48c29ea73c74c36184cd name the commit that repaired them. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d15abfb7aca6f242a4a2c628e78be5f7d94bb0bd5a498c5bef49b45aea048391"
     }
   ],
   "logs": {
