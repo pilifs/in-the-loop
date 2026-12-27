@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T06:24:53.069Z",
-  "duration_seconds": 340148,
+  "ended": "2026-12-27T06:34:05.951Z",
+  "duration_seconds": 340701,
   "stats": {
     "turns": 90,
-    "api_calls": 1800,
-    "tool_calls": 2444,
+    "api_calls": 1805,
+    "tool_calls": 2449,
     "tool_errors": 28,
     "compactions": 19,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3814,
-      "output_tokens": 3157482,
-      "cache_read_input_tokens": 585663613,
-      "cache_creation_input_tokens": 10091010
+      "input_tokens": 3824,
+      "output_tokens": 3166842,
+      "cache_read_input_tokens": 588358372,
+      "cache_creation_input_tokens": 10107383
     }
   },
   "tools": {
-    "Bash": 2368,
+    "Bash": 2373,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,24 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T06:24:53.069Z",
+      "ended": "2026-12-27T06:34:05.951Z",
       "turns": 7,
-      "api_calls": 123,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 270,
-        "output_tokens": 158495,
-        "cache_read_input_tokens": 39610563,
-        "cache_creation_input_tokens": 562144
+        "input_tokens": 280,
+        "output_tokens": 167855,
+        "cache_read_input_tokens": 42305322,
+        "cache_creation_input_tokens": 578517
       },
-      "peak_context_tokens": 532577
+      "peak_context_tokens": 548950
     }
   ],
   "log": {
-    "sha256": "d3a319937b9479db2edfc9ac374d3751f9da37bb5caea4080faa1146d6663971",
-    "bytes": 23635007,
-    "lines": 19383,
+    "sha256": "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694",
+    "bytes": 23683482,
+    "lines": 19426,
     "gzip_bytes": null,
-    "cutId": "98834b21f6cc6fe06aa6ba19d7961980eebe8c0b35a7bf39e3fbaefc303ed2ae",
+    "cutId": "1b86a01147aeb635f200f548d6751f6914fb62402d4631dfc58339f6afca619c",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2138,6 +2138,46 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "d3a319937b9479db2edfc9ac374d3751f9da37bb5caea4080faa1146d6663971"
+    },
+    {
+      "change_id": "uowpqtwwxlpormzvuvzqulzxqksmspwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never blame sound records for wrong lookup files",
+      "body": "itl history check compares the files for faster lookups with the records. If these files were whole but belonged to another history, or knew more than an earlier copy that somebody had put back, the check said that the journal is damaged, though its own full read had found every record sound.\n\nAfter that full read, an error that came from the lookup files now counts as wrong lookup files. The check succeeds with its warning and sets them aside, also with --all. Damaged records fail with the same words and exit codes as before. A lookup folder that isn't private still ends the check, and nothing in it is removed. The shared work journal uses the same audit and still reports entries that only its lookup files know.\n\nThree new tests fail on the old code. The format of the history is the same.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "43d6f42c52a37e5fbb6f9b5de2814077404b8c52d5bcba66142a84ae50a794ee"
+    },
+    {
+      "change_id": "qpmuqwqnkqsuqlvmrmmytyprsmorxxxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the blamed records",
+      "body": "The defect record now names 8628c4e5127e as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1890b32e5a3d5699e52d719869824a24e540ea433343f248a56c176516f2892d"
+    },
+    {
+      "change_id": "znvwkmymlrspklnllwmqvmomywrwmxpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report lookup files that a history check had to make again",
+      "body": "in-r found two faults in the repair of the blamed records. In the second format a check met a damaged lookup table, made all lookups again and compared the new ones with themselves, so it said that everything is unchanged. And the repair had also changed what the audit of the shared work journal answers, which nobody had asked for.\n\nThe history check has an entry of its own now. Once the full read has found all records sound, any error on the way and any lookups that had to be made again count as wrong lookup files. The audit of the work journal is as it was before this round. The folder of the lookup files is looked at first, so nothing is removed from one that may be somebody else's.\n\nThe unit test covers five kinds of wrong lookup files in both formats. Nine deliberate faults are noticed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976"
+    },
+    {
+      "change_id": "wyolsvxklvnvprklulrqtlpuurrswxum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final repair in both records of the history check",
+      "body": "Both defect records now name 37d23311e179 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976"
+    },
+    {
+      "change_id": "syxqzlrxuyzzwuppuklysmsymlkwoxwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let one full read decide whether a history is sound",
+      "body": "The history check could read all records a second time after an error. If the first read had only failed for a moment, the lookup files would have been blamed. Now the records are read once in full. An error there is always an error of the history. Only after that does anything count as wrong lookup files. in-r pointed this out in the review.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694"
     }
   ],
   "logs": {
@@ -2231,12 +2271,39 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "15dd70ba634000d4c889784bddc4bcc8ea19d59b69d05e800d17c8996316c9d8": {
+      "bytes": 23610952,
+      "lines": 19367,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4f7543eb86fa83eaa07cfcc586c927b38e78c38befa22757eb9daf1b55d0dd48",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "1677909b547271b71edabff7ee294f0731e7b9235060320928ef3d2555895402": {
       "bytes": 11765417,
       "lines": 9036,
       "gzip_bytes": null,
       "url": null,
       "cutId": "32f5b08c2efafa7d33407b2cd3555080ce6d781a6651c5c8c5f50c6955b67376",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "175929ed5375bfe0c5b62a5968396fcdde08abc86144f50478d03895448e0715": {
+      "bytes": 23471276,
+      "lines": 19231,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fe61e90e53db2a1030943f95e9e9916dba71034342644efc6332050874e93714",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1890b32e5a3d5699e52d719869824a24e540ea433343f248a56c176516f2892d": {
+      "bytes": 23543700,
+      "lines": 19296,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1ddb24da49f148bc1baa38360dd9561a836ab6cfe49b4f4d4011c0f64804f1fb",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2264,6 +2331,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "32d4d7c91cc23d8a359cc0e51a1f1c1f9005bfcd64d3325d99effcaea54a1f9d",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976": {
+      "bytes": 23661099,
+      "lines": 19410,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "25f2500b8cd165512e9e2f9a7533c1d300df7d7e9d0ddf4ae972980626477647",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2465,6 +2541,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ad1393a67d2d5eaa9",
       "generation": 1
     },
+    "43d6f42c52a37e5fbb6f9b5de2814077404b8c52d5bcba66142a84ae50a794ee": {
+      "bytes": 23543634,
+      "lines": 19295,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8df49941e8a256fae95773b021129e2add49b645e50fd274f934985102513937",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "48450e8b69916c2159e827fb6e83b41464fa3f96a28b03dac20b0e20b2a0b3a9": {
       "bytes": 316131,
       "lines": 168,
@@ -2516,6 +2601,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "4dba794726955f23b8fc8c0ab306596d1356b203fed4a7f5af1f5184f89f0e87",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b": {
+      "bytes": 23283560,
+      "lines": 19032,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "80885410e4693eaec7ec97727cb6d18fc1309cca8a4fed6e732bb28de6e93f0f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2906,6 +3000,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "9bece69483affd4a453142141041c5eb17e3c1ba1a0fe460b254427d69bb117a": {
+      "bytes": 22782871,
+      "lines": 18680,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7a81ed1df8af141dd694428fb222378b52dd899453e10aa0df9386cc0099885c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "9c0497987f25c23e85f990e4f74cd1b1dfe70390855a93b0121d462198b05caa": {
       "bytes": 2255558,
       "lines": 1338,
@@ -3083,6 +3186,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "07b6dd0efa5355745e1227b70b92644df82afbebfafb303272a0abcb6b2b86c3",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694": {
+      "bytes": 23683482,
+      "lines": 19426,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1b86a01147aeb635f200f548d6751f6914fb62402d4631dfc58339f6afca619c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -3281,6 +3393,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "937e1381cb0f40e6d04000816240842764c93bba1ddd744628e2bfef6807caa9",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d3a319937b9479db2edfc9ac374d3751f9da37bb5caea4080faa1146d6663971": {
+      "bytes": 23635007,
+      "lines": 19383,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "98834b21f6cc6fe06aa6ba19d7961980eebe8c0b35a7bf39e3fbaefc303ed2ae",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -3590,6 +3711,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "fd84a67e9282c547dfb85213ce3139fa2d9c63036a5b551736f1ce115671b137": {
+      "bytes": 23455866,
+      "lines": 19218,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f788e7dcb0bec876779526f698acf453e73a8a32b3d6944058fa36c44a447f95",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "fe4d7fa99297b3b8b7e6ae33903a6bbce13dc0f7a990e67a5a07c60ee559f481": {
       "bytes": 19573000,
       "lines": 16037,
@@ -3605,60 +3735,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "335a400fe7640ab4f21da27e129a93a67ae02ad48c2e5fa8df25754c3c1197f2",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "9bece69483affd4a453142141041c5eb17e3c1ba1a0fe460b254427d69bb117a": {
-      "url": null,
-      "bytes": 22782871,
-      "lines": 18680,
-      "gzip_bytes": null,
-      "cutId": "7a81ed1df8af141dd694428fb222378b52dd899453e10aa0df9386cc0099885c",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b": {
-      "url": null,
-      "bytes": 23283560,
-      "lines": 19032,
-      "gzip_bytes": null,
-      "cutId": "80885410e4693eaec7ec97727cb6d18fc1309cca8a4fed6e732bb28de6e93f0f",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "fd84a67e9282c547dfb85213ce3139fa2d9c63036a5b551736f1ce115671b137": {
-      "url": null,
-      "bytes": 23455866,
-      "lines": 19218,
-      "gzip_bytes": null,
-      "cutId": "f788e7dcb0bec876779526f698acf453e73a8a32b3d6944058fa36c44a447f95",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "175929ed5375bfe0c5b62a5968396fcdde08abc86144f50478d03895448e0715": {
-      "url": null,
-      "bytes": 23471276,
-      "lines": 19231,
-      "gzip_bytes": null,
-      "cutId": "fe61e90e53db2a1030943f95e9e9916dba71034342644efc6332050874e93714",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "15dd70ba634000d4c889784bddc4bcc8ea19d59b69d05e800d17c8996316c9d8": {
-      "url": null,
-      "bytes": 23610952,
-      "lines": 19367,
-      "gzip_bytes": null,
-      "cutId": "4f7543eb86fa83eaa07cfcc586c927b38e78c38befa22757eb9daf1b55d0dd48",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "d3a319937b9479db2edfc9ac374d3751f9da37bb5caea4080faa1146d6663971": {
-      "url": null,
-      "bytes": 23635007,
-      "lines": 19383,
-      "gzip_bytes": null,
-      "cutId": "98834b21f6cc6fe06aa6ba19d7961980eebe8c0b35a7bf39e3fbaefc303ed2ae",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

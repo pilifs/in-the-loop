@@ -538,6 +538,22 @@ impl<S: Subject> Open<S> {
         past.and_then(Past::follow).or_else(|why| Past::<S>::replay(dir, journal, beside).and(Err(why)))?.compare()
     }
 
+    /// Whether the rows are those that follow from the journal. An error is always about the journal.
+    pub(super) fn agree(dir: &Path, lock: Option<File>, journal: Captured, beside: S::Beside) -> rows::Result<bool> {
+        let journal = Rc::new(journal);
+        let kept = Past::<S>::load(dir, journal.clone(), beside.clone());
+        drop(lock);
+        let kept = kept.and_then(Past::follow);
+        // This one read tells whether the journal is sound. If it is, all that went wrong before was about the rows: they can
+        // name a wrong place, and reading there fails as if the journal was damaged.
+        let again = Past::<S>::replay(dir, journal, beside)?;
+        let Ok(kept) = kept else { return Ok(false) };
+        // Those that had to be made again on the way would be compared with themselves.
+        if kept.mended.borrow().is_some() { return Ok(false); }
+        let differs = kept.layers.borrow().differs(&again.layers.borrow());
+        Ok(matches!(differs, Ok(None)))
+    }
+
     /// The bytes that add these events, and the head they make. See [Self::check].
     pub(super) fn frame(&self, events: &[Event<S::Input>]) -> io::Result<(Vec<u8>, Head)> {
         tail::draft(S::identity(&self.past.stream), S::RULE, &self.past.head, events)

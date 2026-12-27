@@ -349,14 +349,13 @@ impl Lookup {
     /// Whether the rows say what follows from the history. Wrong ones are removed.
     pub(super) fn rows_agree(dir: &Path) -> Result<bool> {
         let Store { lock, access: Access::Reader(journal), payloads, .. } = Store::live(dir.to_owned(), super::PATIENT)? else { return Ok(true) };
-        let tip = made::<Archive>(dir).join("tip");
+        let folder = made::<Archive>(dir);
+        let tip = folder.join("tip");
         // Where there are none yet, none can be wrong.
         if !tip.exists() { return Ok(true); }
-        let agree = match Self::audit(dir, lock, journal, Rc::new(payloads)) {
-            Ok((_, differs)) => differs.is_none(),
-            Err(Trouble::Rows(_)) => false,
-            Err(error) => return Err(error.into()),
-        };
+        // Nothing may go from a folder that can be somebody else's.
+        super::private(&folder, true)?;
+        let agree = Self::agree(dir, lock, journal, Rc::new(payloads))?;
         if !agree { let _ = std::fs::remove_file(tip); }
         Ok(agree)
     }

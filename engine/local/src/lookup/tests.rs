@@ -310,6 +310,84 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
     });
 }
 
+// guards: esc-88ea0e86d0174e28a1a0aac997984c0d esc-3bf18b0c90e34b2d99e3c2af45f4a7f6
+#[test]
+fn a_check_takes_no_rows_for_a_damaged_history_and_no_damaged_history_for_rows() {
+    both(|temp, format| {
+    let (dir, rows) = (temp.dir(), made::<Archive>(&temp.dir()));
+    for n in 10..13 { event(&dir, n).unwrap(); }
+    let place = |name: &str| { let place = temp.0.join(name); folder(&place); place.join("s") };
+    let (kept, later, other, table) = (place("kept"), place("later"), place("other"), place("table"));
+    copy(&dir, &kept);
+    // Whoever makes all rows again puts them in a table. Then no log has any of them.
+    copy(&dir, &table);
+    fs::remove_dir_all(made::<Archive>(&table)).unwrap();
+    drop(writer(&table));
+    assert_eq!(tables(&table).len(), 1);
+    // Rows that know more, as if somebody had put an earlier copy of the history back.
+    copy(&dir, &later);
+    for n in 13..16 { event(&later, n).unwrap(); }
+    // Rows of another history. Their places are in the middle of a group here, or after the end.
+    folder(&other);
+    if format == 2 { upgrade(&other).unwrap(); }
+    for n in 20..23 {
+        writer(&other).append_with_head(vec![session(n), session(10 + n)]).unwrap();
+        event(&other, 1000 + n).unwrap();
+    }
+
+    let check = || crate::upkeep::check(&dir);
+    let swap = |from: &Path| { fs::remove_dir_all(&rows).unwrap(); copy(&made::<Archive>(from), &rows); };
+    let no_log = || {
+        let log = fs::read_dir(&rows).unwrap().map(|file| file.unwrap().path()).find(|path| path.extension().is_some_and(|e| e == "log")).unwrap();
+        fs::remove_file(&log).unwrap();
+        folder(&log);
+    };
+    assert!(check().unwrap().rows);
+    // A check changes what the next one sees, so say before what each has to answer.
+    let [sound, wrong] = [true, false].map(|rows| crate::upkeep::Checked { rows, ..check().unwrap() });
+    let (events, whole) = (dir.join("events"), fs::read(dir.join("events")).unwrap());
+    let mut damaged = whole.clone();
+    damaged[tail::beginning(Archive::identity("s"), &Archive).unwrap().0.len() + 120] ^= 1;
+    let flip = || for table in tables(&dir) { let mut bytes = fs::read(&table).unwrap(); bytes[0] ^= 1; fs::write(&table, bytes).unwrap(); };
+    let tip = rows.join("tip");
+    // Nothing about this one is damaged. Only a comparison tells that rows are missing.
+    let lose = || {
+        let mut base: serde_json::Value = rows::load(&tip).unwrap();
+        base["tables"] = serde_json::json!([]);
+        rows::save(&rows, "tip", &base).unwrap();
+    };
+    let cases: [(&str, &Path, &dyn Fn()); 5] = [("a later state", &later, &|| {}), ("another history", &other, &|| {}),
+        ("a folder for its log", &kept, &no_log), ("a damaged table", &table, &flip), ("a table less", &table, &lose)];
+    for (what, from, damage) in cases {
+        let spoil = || { swap(from); damage(); };
+        spoil();
+        assert_eq!(check().unwrap(), wrong, "{what}");
+        assert!(!tip.exists(), "{what}");
+        assert_eq!(check().unwrap(), sound, "{what}");
+        assert_eq!(fs::read(&events).unwrap(), whole, "{what}");
+        agree(&dir, &reader(&dir));
+        // With damaged records it is these that somebody has to know of, and nothing goes away.
+        spoil();
+        fs::write(&events, &damaged).unwrap();
+        let said = |found: Result<bool>| found.unwrap_err().to_string();
+        let why = said(Lookup::rows_agree(&dir));
+        assert!(tip.exists() && check().is_err() && tip.exists(), "{what}");
+        swap(&kept);
+        assert_eq!(why, said(Lookup::rows_agree(&dir)), "{what}");
+        fs::write(&events, &whole).unwrap();
+    }
+    // Nothing is removed from a folder that may be somebody else's.
+    let elsewhere = made::<Archive>(&other);
+    fs::remove_dir_all(&rows).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, &rows).unwrap();
+    assert!(check().is_err() && elsewhere.join("tip").exists());
+    fs::remove_file(&rows).unwrap();
+    copy(&elsewhere, &rows);
+    fs::set_permissions(&rows, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(check().is_err() && tip.exists());
+    });
+}
+
 #[test]
 fn a_copy_checks_only_payloads_the_full_index_accepts() {
     both(|temp, format| {

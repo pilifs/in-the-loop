@@ -12,7 +12,7 @@ fn person(projects: &[(&str, usize)]) -> TempDir {
             assert!(command(&home, project, "git", args).status().unwrap().success());
         }
         for n in 0..*events {
-            let event = format!(r#"[{{"source":"made-up","key":"{n}","kind":"Noted","version":1,"inputs":[],"data":{{}}}}]"#);
+            let event = format!(r#"[{{"source":"made-up","key":"{n}","kind":"Noted","version":1,"inputs":[],"data":{{"of":"{project}"}}}}]"#);
             let mut append = command(&home, project, env!("CARGO_BIN_EXE_itl"), &["events", "append"]).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
             append.stdin.take().unwrap().write_all(event.as_bytes()).unwrap();
             assert!(append.wait().unwrap().success());
@@ -51,7 +51,7 @@ fn fill(folder: &Path, from: &Path) {
     for file in fs::read_dir(from).unwrap().map(Result::unwrap) { fs::copy(file.path(), folder.join(file.file_name())).unwrap(); }
 }
 
-/// Whole files, but those of another history, which has a single event. The records stay as they are.
+/// Whole files, but those of another history. The records stay as they are.
 fn mix_up(history: &Path, other: &Path) {
     let ours = lookups(history);
     for file in fs::read_dir(&ours).unwrap() { fs::remove_file(file.unwrap().path()).unwrap(); }
@@ -141,4 +141,44 @@ fn damaged_records_still_fail_and_leave_the_other_rows_readable() {
     assert!(err.lines().count() == 1 && err.starts_with(&damaged) && !err.contains(WRONG), "{err}");
     let alone = itl(&home, "damaged", &["history", "check"]);
     assert!(alone.status.code() == Some(2) && alone.stdout.is_empty(), "{alone:?}");
+}
+
+// guards: esc-88ea0e86d0174e28a1a0aac997984c0d
+#[test]
+fn whole_lookup_files_of_another_history_never_pass_for_damaged_records() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    // The names have other lengths, so that the groups of the first one begin where the others have the middle of one.
+    let home = person(&[("a much longer name", 3), ("one", 4), ("two", 4)]);
+    let other = history(&home, "a much longer name");
+    let events = history(&home, "two").join("events");
+    let whole = fs::read(&events).unwrap();
+    let mut damaged = whole.clone();
+    damaged[whole.len() / 2] ^= 1;
+    let all = || itl(&home, "one", &["history", "check", "--all"]);
+    let alone = || itl(&home, "two", &["history", "check"]);
+
+    fs::write(&events, &damaged).unwrap();
+    let failed = |said: &Output| (said.status.code().unwrap(), String::from_utf8(said.stderr.clone()).unwrap());
+    let before = (failed(&all()), failed(&alone()));
+    assert_eq!((before.0.0, before.1.0), (1, 2));
+    fs::write(&events, &whole).unwrap();
+
+    // Both have wrong files now, and one of them damaged records too. What is said of those doesn't change.
+    for project in ["one", "two"] { mix_up(&history(&home, project), &other); }
+    fs::write(&events, &damaged).unwrap();
+    let mixed = all();
+    assert_eq!((failed(&mixed), failed(&alone())), before);
+    let row = |said: &Output, project: &str| {
+        let (text, name) = (std::str::from_utf8(&said.stdout).unwrap(), name(&home, project));
+        text.lines().find_map(|line| line.strip_prefix(&name)).unwrap_or_default().to_owned()
+    };
+    let wrong = |row: &str| row.starts_with(&format!("{RECORDS}5 records in 4 groups")) && row.contains(WRONG);
+    assert!(wrong(&row(&mixed, "one")) && row(&mixed, "two").is_empty(), "{mixed:?}");
+
+    // The other one has sound records again. Alone it says so in two lines, and after that nothing is wrong any more.
+    fs::write(&events, &whole).unwrap();
+    let two = alone();
+    assert!(good(&two).lines().count() == 2 && wrong(good(&two)), "{two:?}");
+    let after = all();
+    for project in ["one", "two"] { assert!(row(&after, project).starts_with(&format!("{SOUND}5 records in 4 groups")), "{after:?}"); }
 }
