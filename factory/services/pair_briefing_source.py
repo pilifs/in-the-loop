@@ -114,9 +114,9 @@ class Source:
                                      state="pending")
         return wire.validate("briefing", wire.encode(doc), status=200, now=at)
 
-    def _write(self, batch=None, *, rebuild=False):
+    def _write(self, batch=None, *, rebuild=False, apply=rules.apply):
         with self._writer:
-            return store.update(NAME, batch, rules.apply, self._project, rebuild=rebuild, clock=self.clock)
+            return store.update(NAME, batch, apply, self._project, rebuild=rebuild, clock=self.clock)
 
     def recover(self, rotate=False):
         # Seal an already committed publication. An uncommitted change that
@@ -184,6 +184,10 @@ class Source:
 
     def change(self, action, target=None):
         """An invented arrival from the rehearsal's control pipe. No browser route invokes this."""
+        with self._writer:
+            self._change(action, target)
+
+    def _change(self, action, target):
         state, doc, revision = self._snapshot()
         end = self.clock()+TTL
         if action == "group":
@@ -283,25 +287,35 @@ class Source:
             raise ValueError("oversized decision")
         return dict(batch=batch, results=results, stamp=stamp, epoch=doc["epoch"])
 
-    def applied(self, plan):
-        """Resolve a lost acknowledgement against the sealed publication, never a time estimate."""
+    def published_at(self, plan):
+        """Match the exact registered input, even after a later report or owner replacement."""
         if not plan["batch"]:
-            return True
-        state, doc, revision = self._snapshot()
-        if doc["epoch"] != plan["epoch"] or revision <= plan["batch"]["base"]:
-            return False
-        for change in plan["batch"]["changes"]:
-            name = change["key"]
-            if change["kind"] == "confirm":
-                saved = state["items"].get(name, {}).get("reviewRef")
-            else:
-                saved = state["reviews"].get(name, {}).get("ref")
-            if saved != plan["stamp"]:
-                return False
-        return True
+            return None
+        cfg, witness = store._fixture(NAME)
+        revision = plan["batch"]["base"] + 1
+        with database.reader(cfg) as db, db:
+            db.execute("BEGIN")
+            cut = store._cursor(db)
+            if key(cut) != store._witness(witness):
+                raise database.Error("interrupted")
+            if cut["epoch"] != plan["epoch"] or revision > cut["revision"]:
+                return None
+            event = store._event(db, revision)
+            if event["batch"] != plan["batch"]:
+                return None
+            store._check(store._view(db, cut), cut)
+        if key(cut) != store._witness(witness):
+            raise database.Error("interrupted")
+        return event["at"]
 
-    def publish(self, plan):
-        if plan["batch"]:
-            self._write(plan["batch"])
-            if not self.applied(plan):
-                raise database.Error("missing-publication")
+    def publish(self, plan, guard):
+        def guarded(*args):
+            state = rules.apply(*args)
+            guard()  # Still in the write transaction, before changing the witness.
+            return state
+
+        self._write(plan["batch"], apply=guarded)
+        at = self.published_at(plan)
+        if at is None:
+            raise database.Error("missing-publication")
+        return at

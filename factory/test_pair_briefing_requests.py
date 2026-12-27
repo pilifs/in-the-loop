@@ -1,10 +1,12 @@
 """One fictional operator, a clock, a real private projection and a deterministic journal stand-in."""
 import ast
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import os
 from pathlib import Path
 import sys
 import tempfile
+from threading import Barrier
 import unittest
 from unittest.mock import patch
 
@@ -16,6 +18,21 @@ from factory.services.pair_briefing_requests import Broker, Policy
 from factory.services.pair_briefing_source import Source
 
 ORIGIN = "http://127.0.0.1:34561"
+
+
+class Crash(BaseException):
+    pass
+
+
+def interrupt(obj, name, *, before=False):
+    original = getattr(obj, name)
+
+    def stop(*args, **kwargs):
+        if not before:
+            original(*args, **kwargs)
+        raise Crash
+
+    return patch.object(obj, name, stop)
 
 
 class Work:
@@ -40,11 +57,12 @@ class Work:
     def renew(self, uid, attempt):
         return self.lease.get(uid) == attempt
 
-    def finish(self, uid, attempt, outcome, digest):
+    def finish(self, uid, attempt, outcome, digest, *, published=None):
         if uid in self.done:
             assert self.done[uid] == (outcome, digest)
         elif outcome in ("published", "partial") and not self.renew(uid, attempt):
-            return False
+            if not published or not published():
+                return False
         self.done[uid] = outcome, digest
         return True
 
@@ -256,6 +274,97 @@ class Requests(unittest.TestCase):
         self.assertFalse(self.broker.submit(task, review(task.packet)))
         self.assertEqual(self.receipts()[0]["state"], "failed")
         self.assertEqual(self.read(), self.start)
+
+    def test_double_click_and_distinct_operator_budget_survive_repairing(self):
+        self.broker.policy = replace(self.policy, starts_per_minute=1)
+        both = Barrier(2)
+
+        def click(token):
+            both.wait(timeout=1)
+            return self.submit(self.intent(), token=token)
+
+        with ThreadPoolExecutor(max_workers=2) as tabs:
+            a, b = tabs.map(click, [self.token, self.pair()])
+        self.assertEqual(a, b)
+        self.complete(self.broker.take("first"))
+        self.assertEqual(self.submit(self.intent(2), 429, token=self.pair())["code"], "limited")
+        self.assertEqual(self.submit(self.intent(), 200)["state"], "published")
+        self.assertEqual((len(self.work.orders), self.work.claims), (1, 1))
+
+    def test_uncertain_saves_and_restarts_never_spend_another_review(self):
+        with patch("factory.services.pair_briefing_requests.replace_file", side_effect=OSError):
+            self.submit(self.intent(), 503)
+            self.assertRaises(OSError, self.broker.tick)
+            self.assertFalse(self.work.orders)
+        self.restart()
+        with interrupt(self.work, "accept"), self.assertRaises(Crash):
+            self.submit(self.intent())
+        self.restart()
+        self.broker.tick()
+        with interrupt(self.work, "claim"), self.assertRaises(Crash):
+            self.broker.take("first")
+        self.restart()
+        lost = self.broker.take("first")
+        self.restart()
+        self.broker.tick()
+        self.assertFalse(self.broker.submit(lost, review(lost.packet)))
+        self.assertEqual(self.submit(self.intent(), 200)["state"], "failed")
+        self.submit(self.intent(2))
+        task = self.broker.take("first")
+        self.assertTrue(self.broker.submit(task, review(task.packet)))
+        self.restart()
+        with interrupt(self.work, "finish"), self.assertRaises(Crash):
+            self.broker.tick()
+        self.restart()
+        self.broker.tick()
+        self.assertEqual(self.submit(self.intent(2), 200)["state"], "published")
+        self.assertEqual((len(self.work.orders), self.work.claims, len(self.work.done)), (2, 2, 2))
+
+    def test_interrupted_plan_rechecks_evidence_and_committed_input_survives_lost_lease(self):
+        for n, outcome in enumerate(("partial", "published", "published"), 1):
+            self.now += 1
+            self.broker.control("report", self.subjects[0])
+            self.submit(self.intent(n))
+            task = self.broker.take("first")
+            self.assertTrue(self.broker.submit(task, review(task.packet)))
+            with interrupt(self.source, "publish", before=n != 3), self.assertRaises(Crash):
+                self.broker.tick()
+            self.restart()
+            if n == 3:
+                self.work.lease.clear()
+                self.now += self.policy.lifetime_ms
+                self.source.ingest()
+            self.broker.control("report", self.subjects[n == 2])
+            self.broker.tick()
+            self.assertEqual(self.submit(self.intent(n), 200)["state"], outcome)
+            self.assertEqual(self.read()["subjects"][0]["freshness"], "current" if n == 2 else "changed")
+            self.assertIsNone(self.broker._active())
+        self.assertEqual(self.work.claims, 3)
+
+    def test_deadline_inside_publication_and_replaced_interpreter_do_not_win(self):
+        self.broker.control("report", self.subjects[0])
+        self.submit(self.intent())
+        task = self.broker.take("first")
+        self.assertTrue(self.broker.submit(task, review(task.packet)))
+        publish = self.source.publish
+
+        def delayed(plan, guard):
+            self.now += self.policy.lifetime_ms
+            return publish(plan, guard)
+
+        with patch.object(self.source, "publish", delayed):
+            self.broker.tick()
+        self.source.ingest()
+        self.assertEqual(self.receipts()[0]["state"], "expired")
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
+        self.submit(self.intent(2))
+        self.policy = replace(self.policy, interpreter="replacement")
+        self.restart()
+        self.broker.tick()
+        self.assertIsNone(self.broker.take("replacement"))
+        self.assertNotEqual(self.read()["selectionRevision"], self.start["selectionRevision"])
+        self.assertEqual(self.receipts(), [])
+        self.assertEqual(len(self.work.done), 2)
 
     def test_no_worker_or_dispatch_route_is_reachable(self):
         allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",

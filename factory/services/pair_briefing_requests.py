@@ -62,9 +62,17 @@ def _terminal(results):
         return "published"
     if outcomes == {"superseded"}:
         return "superseded"
-    if outcomes <= {"failed", "unavailable"}:
-        return "failed"
-    return "partial"
+    if outcomes & {"updated", "unchanged", "changed-again"}:
+        return "partial"
+    # There is no partial success if every target is absent or unavailable.
+    for row in results:
+        if row["outcome"] == "superseded":
+            row["outcome"] = "failed"
+    return "failed"
+
+
+class _Stopped(Exception):
+    """The request lost authority before its publication was committed."""
 
 
 class Broker:
@@ -75,6 +83,7 @@ class Broker:
         self.lock, self.auth = RLock(), RLock()
         self.gate = Gate(origin)
         self.lose = False
+        self.unsaved = False
         self.path = home / "review-ledger"
         self._owner = os.open(home, os.O_NOFOLLOW | os.O_DIRECTORY)
         try:
@@ -86,7 +95,7 @@ class Broker:
                     raise ValueError("invalid register")
                 self._restore()
             else:
-                self.data = dict(active=None, rows={}, grant=secrets.token_hex(16),
+                self.data = dict(active=None, rows={}, grant=secrets.token_hex(16), interpreter=policy.interpreter,
                                  mode="ready", access="open", rotating=False, scope=source.read()["scope"])
                 self._save()
         except BaseException:
@@ -106,12 +115,21 @@ class Broker:
         raw = wire.encode(self.data)
         if len(raw) > LIMIT:
             raise ValueError("fixture full")
-        replace_file(self.path, raw, staging=self.path.with_suffix(".next"))
+        try:
+            replace_file(self.path, raw, staging=self.path.with_suffix(".next"))
+        except OSError:
+            # Failure can mean either side of the rename. No later effect
+            # may depend on these bytes until a complete save succeeds.
+            self.unsaved = True
+            raise
         with self.auth:
+            self.unsaved = False
             self.visible = tuple(dict(r["receipt"]) for r in self.data["rows"].values() if r["stage"] != "admitting")
 
     def _restore(self):
         self.source.mode = self.data["mode"]
+        if self.data["interpreter"] != self.policy.interpreter:
+            self.data.update(interpreter=self.policy.interpreter, grant=secrets.token_hex(16), rotating=True)
         self.source.recover(self.data["rotating"])
         self.data["rotating"] = False
         if self.source.read()["scope"] != self.data["scope"]:
@@ -136,6 +154,8 @@ class Broker:
             return self.gate.issue(self.clock(), read_only)
 
     def _allowed(self):
+        if self.unsaved:
+            raise AuthError("unavailable")
         if self.data["access"] != "open" or self.data["rotating"]:
             raise AuthError("unavailable" if self.data["access"] == "down" else "withheld")
 
@@ -241,8 +261,11 @@ class Broker:
         record = dict(uid=uid, intent=intent, receipt=receipt, owners={t: binding(roster[t]) for t in targets},
                       grant=self.data["grant"], interpreter=self.policy.interpreter, stage="admitting")
         record["manifest"] = _manifest(record)
-        rows[uid] = record
-        self.data["active"] = uid
+        with self.auth:
+            self._allowed()
+            self.gate.current(token, self.clock())
+            rows[uid] = record
+            self.data["active"] = uid
         self._save()
         self._admit(record)
         with self.auth:
@@ -252,7 +275,11 @@ class Broker:
     def _complete(self, record):
         final = record["final"]
         uid, stamp = record["uid"], key(final)
-        if not self.journal.finish(uid, record.get("attempt"), final["state"], stamp):
+
+        def published():
+            return ("plan" in record and self.source.published_at(record["plan"]) == final["updatedAtMs"])
+
+        if not self.journal.finish(uid, record.get("attempt"), final["state"], stamp, published=published):
             # No new decision can win on an expired lease.
             self._stop(record, "failed")
             return
@@ -263,9 +290,9 @@ class Broker:
         self.data["active"] = None
         self._save()
 
-    def _settle(self, record, outcome, results):
+    def _settle(self, record, outcome, results, *, at=None):
         r = record["receipt"]
-        now = self.clock()
+        now = self.clock() if at is None else at
         if now >= r["deadlineMs"]:
             outcome = "expired"
             results = [dict(id=t, outcome=outcome) for t in r["targets"]]
@@ -316,7 +343,7 @@ class Broker:
         """One pre-enrolled consumer receives a frozen packet exactly once."""
         with self.lock:
             r = self._active()
-            if not r or interpreter != self.policy.interpreter or r["stage"] not in ("queued", "claiming"):
+            if self.unsaved or not r or interpreter != self.policy.interpreter or r["stage"] not in ("queued", "claiming"):
                 return None
             if self.data["mode"] == "offline" or not self._recheck(r):
                 return None
@@ -343,7 +370,7 @@ class Broker:
         """No text, target or command from the socket reaches this interface."""
         with self.lock:
             r = self._active()
-            if not r or r["stage"] != "reviewing":
+            if self.unsaved or not r or r["stage"] != "reviewing":
                 return False
             if (delivery.uid != r["uid"] or delivery.attempt != r["attempt"]
                     or delivery.packet != wire.encode(r["packet"])):
@@ -366,6 +393,8 @@ class Broker:
     def tick(self):
         """Supervise the one slot independently of browser traffic and interpreter progress."""
         with self.lock:
+            if self.unsaved:
+                self._save()
             r = self._active()
             if not r:
                 return
@@ -379,6 +408,15 @@ class Broker:
             if r["stage"] == "settling":
                 self._complete(r)
                 return
+            if r["stage"] == "applying":
+                plan = r["plan"]
+                at = self.source.published_at(plan)
+                if at is not None:
+                    self._settle(r, _terminal(plan["results"]), plan["results"], at=at)
+                    return
+                # The register may have advanced in the gap. Re-evaluate the
+                # same result against today's evidence, never retry a stale CAS.
+                r["stage"] = "publishing"
             reason = self._fence(r)
             if reason:
                 if self._verify(r):
@@ -388,28 +426,30 @@ class Broker:
                     and self.clock() >= r["lease"] - 35_000):
                 if self._recheck(r) and self._renew(r):
                     self._save()
-            if r["stage"] not in ("publishing", "applying"):
+            if r["stage"] != "publishing" or not self._recheck(r):
                 return
-            if not self._recheck(r) or not self._renew(r):
+            try:
+                plan = self.source.prepare(r)
+            except FAULTS:
+                self._stop(r, "failed")
                 return
-            if r["stage"] == "publishing":
-                # Validate again after the possibly long review. This plan and
-                # the exact CAS base survive a lost publication acknowledgement.
-                try:
-                    plan = self.source.prepare(r)
-                except FAULTS:
-                    self._stop(r, "failed")
-                    return
-                r.update(plan=plan, stage="applying")
-                self._save()
-            plan = r["plan"]
-            if not self.source.applied(plan):
+            r.update(plan=plan, stage="applying")
+            self._save()
+            if not self._renew(r):
+                return
+
+            def guard():
                 reason = self._fence(r)
                 if reason:
-                    self._stop(r, reason)
-                    return
-                self.source.publish(plan)
-            self._settle(r, _terminal(plan["results"]), plan["results"])
+                    raise _Stopped(reason)
+
+            try:
+                guard()
+                at = self.source.publish(plan, guard) if plan["batch"] else None
+            except _Stopped as error:
+                self._stop(r, str(error))
+                return
+            self._settle(r, _terminal(plan["results"]), plan["results"], at=at)
 
     def control(self, action, value=None):
         """Local invented fixture controls only. No control operation is in the wire table."""

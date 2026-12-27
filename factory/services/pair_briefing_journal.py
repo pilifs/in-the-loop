@@ -201,26 +201,35 @@ class Journal:
             raise itl.Conflict("different briefing answer")
         return True
 
-    def finish(self, uid, attempt, outcome, digest):
+    def finish(self, uid, attempt, outcome, digest, *, published=None):
         checks = self._checks(uid)
         if self.completed(uid, outcome, digest):
             return True
         result = _answer(uid, outcome, digest)
         note = result["id"]
         if outcome in SUCCESS:
-            if attempt is None or self._bound[uid][1] <= time.time_ns() // 1_000_000:
+            if attempt is None:
                 return False
-            dispose = [itl.settle(CONSUMER, uid, _claim(uid, attempt), "done", note)]
-        else:
-            # The broker can end even an interrupted attempt. Never claim it again.
-            dispose = [itl.retry(CONSUMER, uid, leased=True), itl.cover(CONSUMER, uid, note)]
-        try:
-            self._apply("finish/" + uid, *checks, itl.record(**result), *dispose,
-                        itl.check(event=uid, consumer=CONSUMER, state=["done"]),
-                        itl.answer(uid, "completed", note, states=["recorded", "started"]),
-                        itl.put(SLOT, None, self._bound[uid][0]))
-        except itl.Refused as error:
-            if error.reason == "leaseLost":
+            if self._bound[uid][1] > time.time_ns() // 1_000_000:
+                try:
+                    self._finish(uid, checks, result, [itl.settle(CONSUMER, uid, _claim(uid, attempt), "done", note)])
+                    return True
+                except itl.Refused as error:
+                    if error.reason != "leaseLost":
+                        raise
+            # Reconcile an already committed decision. This path cannot issue
+            # another claim, accept a result or authorize a publication.
+            if not published or not published():
                 return False
-            raise
+            checks.append(itl.check(event=uid, consumer=CONSUMER, state=["pending", "leased"], tries=1))
+        # End an interrupted attempt without spending another review.
+        dispose = [itl.retry(CONSUMER, uid, leased=True), itl.cover(CONSUMER, uid, note)]
+        self._finish(uid, checks, result, dispose)
         return True
+
+    def _finish(self, uid, checks, result, dispose):
+        note = result["id"]
+        self._apply("finish/" + uid, *checks, itl.record(**result), *dispose,
+                    itl.check(event=uid, consumer=CONSUMER, state=["done"]),
+                    itl.answer(uid, "completed", note, states=["recorded", "started"]),
+                    itl.put(SLOT, None, self._bound[uid][0]))

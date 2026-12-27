@@ -80,10 +80,12 @@ class Pump:
         ready = None
         with app.lock:
             mode = app.data["mode"]
-            if time.monotonic() >= self.next_check:
-                app.source.ingest()
-                self.next_check = time.monotonic() + 15
-            app.tick()
+            try:
+                app.tick()
+            finally:
+                if time.monotonic() >= self.next_check:
+                    app.source.recover()
+                    self.next_check = time.monotonic() + 15
             if self.pending:
                 task, due = self.pending
                 active = app._active()
