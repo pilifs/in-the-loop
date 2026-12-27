@@ -2216,6 +2216,14 @@
       "summary": "Say when a Rust guard passed only on retry",
       "body": "The Rust harness repeats each failed case alone and saves no plan for that. The reader of guards wanted a plan for every attempt that passed, so a real recovery was called incomplete. And a retry with a plan was called retry-only even if the receipt had no first failure.\n\nThe reader now takes what the harness does save. A Rust retry counts as retry-only only if the one complete first attempt has the failure, and the one retry names the same case, with the same profile and folder and the first command narrowed to this case. Everything else stays unresolved. For Python the first failure is needed as well. What counts as matched is the same, and so are the harness, its retries and the receipts.\n\nThe new tests let the real harness write the receipts of made-up processes. A similar gap for two Python cases of one file is recorded and not repaired.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ab334013068fa6b63de4372fc7eca64cdf1d22299b82c49ce080e084813272a6"
+    },
+    {
+      "change_id": "ksysvvzvyrmprkoxywmnpwkxqnwtnxzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the Rust retries",
+      "body": "The defect record now names b76531b69795 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ab334013068fa6b63de4372fc7eca64cdf1d22299b82c49ce080e084813272a6"
     }
   ],
   "logs": {
