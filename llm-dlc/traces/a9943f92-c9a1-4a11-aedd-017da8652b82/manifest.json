@@ -92,6 +92,30 @@
   "subagents": [],
   "commits": [
     {
+      "change_id": "kzpnsvtwlssmqnvxwxqkozmztnrttptz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q117 independent cycle-coverage certificate and consumer",
+      "body": "Add a self-contained demonstration under verification/experiments/lean-trial-certificate/ evaluating whether an independent certificate reader can establish whole-domain coverage and branch attribution for Blaster::cycled on common trial revision 3452baff566016cbe55e4701094d2ba9606e7d02 and reject incomplete or faulty producer evidence.\n\nStage disposable Rust producer variants outside the checkout to check parity between Blaster::new() and Blaster::recorded, verify byte-for-byte circuit and CNF equivalence with 0-byte-modified cycles.rs, and export narrow certificates for offset 0 (direct) and offset i64::MAX (zero-origin fallback), including shared mathCore reuse. Implement a pure-Python OBDD consumer (verify_certificate.py) that derives the 12-obligation inventory and expected branch trace from the caller request alone, verifies free-input bit widths, 72-bit unwrapped reconstruction, the five boundary anchors (MIN, -1, 0, 1, MAX), and universal surjectivity across all 2^64 signed 64-bit inputs.\n\nVerified with run_trial.py --generate and --check (3/3 positive certificates accepted, 19/19 distinguishing, faulty-producer, semantic, malformed, and stale-evidence controls rejected at expected firstFailedCheck), doc_links.py --changed, and test_costs.py run --changed (run 2a2f4c01c79a4880bbb176c9d6e837d3, 13/13 targets passed, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
+      "log_sha256": "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703"
+    },
+    {
+      "change_id": "nswytptroxutsusrwrmpupouwxlyvrkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tighten Q117 terminal shape and source-pin certificate checks",
+      "body": "Address reviewer findings esc-d59acd157d4a428c901da7865e878ed6 and esc-4d4fef2c0ec7413a80ded0f65d343159 in verification/experiments/lean-trial-certificate/:\n\n- Validate and normalize the complete mathCore.effectiveShape schema (width, least, most, size, offset, units, first, last) and compare every field against the checked terminal branchTrace frame so same-width contradictions (such as size=4 vs 3) and missing domain bounds are rejected.\n- Compare all pinned Git objects in sourceProvenance.workspaceGitObjects, sourceProvenance.trialRevision, both transcriptModeDisablesSelection observations, and both instrumentation CNF and complete-circuit digests against the caller request pins, and derive trackedGitObjectsMatchTrialRevision dynamically from git rev-parse 3452baff566016cbe55e4701094d2ba9606e7d02:PATH.\n- Add six regression controls covering both escapes in run_trial.py without cold Cargo builds, and document standalone saved-evidence replay versus checking later checkout edits in README.md.\n\nVerified with run_trial.py --generate and --check (3/3 positive certificates accepted, 25/25 negative controls rejected), doc_links.py --changed, and test_costs.py run --changed --from ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52 (run 9dd6e61efc204c64956105b37496dae8, 13/13 targets, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
+      "log_sha256": "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef"
+    },
+    {
+      "change_id": "nnxotxpmonmnrwlootxntmylmuqsvovu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify Q117 README replay scope and capped regeneration command",
+      "body": "Adopt reviewer note q117-replay-doc in verification/experiments/lean-trial-certificate/README.md:\n\n- Keep only the 4 GB / 5-minute systemd-run probe command for --generate, removing the uncapped fallback command.\n- State precisely that on --check a local edit to lib/src/bmc/bits/cycles.rs causes expected_instrumented_cycles_sha256() to withhold the derived instrumentation digest so committed instrumented certificates fail source-binding, whereas edits to other tracked source files remain undetected on saved-evidence replay until the caller updates requests/*.json; and clarify that --generate does not update caller-owned requests/*.json pins.\n\nVerified with run_trial.py --check, doc_links.py --changed, and test_costs.py run --changed --from ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52 (run 91ab4a6f3c5c43cc81f867bc9f0e747e, 13/13 targets, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
+      "log_sha256": "81e2f4bdb06757bbbdfc7f9814132ffd04f7106ebff25c60f84c7c926a549c33"
+    },
+    {
       "change_id": "qrpnqokxvoqzkulssmttyyzozzqlvzos",
       "commit_id": null,
       "immutable": false,
@@ -125,38 +149,65 @@
     }
   ],
   "logs": {
-    "5c7b39aeb1dbec8c8ae5dd9f7b47b1e95c4eb34f73b19ddd101e5289c3afddbc": {
-      "url": null,
-      "bytes": 1154373,
-      "lines": 249,
-      "gzip_bytes": null,
-      "cutId": "b87c43b36e28607cd415cfb4620bb7b53715e75cd0e6f747ad5a09d1b13650a5",
-      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
-      "generation": 1
-    },
-    "8d60294b0727b8479eaa31d5d5bce0a371d2c5a18a2b0624285f4544b11c12b4": {
-      "url": null,
-      "bytes": 1154959,
-      "lines": 251,
-      "gzip_bytes": null,
-      "cutId": "ecc92150cf5a2a4c9acbde25272ca22aad6c599f3ff193842978aeac706f1aad",
-      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
-      "generation": 1
-    },
     "473ce9e961632a9890b206b50b2ee5541305437d32b21c8e36a84d0ef9ed4301": {
-      "url": null,
       "bytes": 1205099,
       "lines": 267,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ead3423923b8fb927ec2baffeb6ef188c5f03ebf8225825bc7684b5930c74e2c",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     },
-    "f363da1c6c605d69204ce842e153d42aab0386f93f40fb414c425f54bae916af": {
+    "5c7b39aeb1dbec8c8ae5dd9f7b47b1e95c4eb34f73b19ddd101e5289c3afddbc": {
+      "bytes": 1154373,
+      "lines": 249,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "b87c43b36e28607cd415cfb4620bb7b53715e75cd0e6f747ad5a09d1b13650a5",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "81e2f4bdb06757bbbdfc7f9814132ffd04f7106ebff25c60f84c7c926a549c33": {
+      "bytes": 1213601,
+      "lines": 277,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4ea85b8863e9f383fa990430d03029b5c39c6e3ffc74b88e682087982dd9e4a0",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "8d60294b0727b8479eaa31d5d5bce0a371d2c5a18a2b0624285f4544b11c12b4": {
+      "bytes": 1154959,
+      "lines": 251,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ecc92150cf5a2a4c9acbde25272ca22aad6c599f3ff193842978aeac706f1aad",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703": {
+      "bytes": 943205,
+      "lines": 160,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "acd8e074816c6e461c76cf4d417b28e06235d8441acfd25818f6cbdb82edba0b",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "f16b5c4b69bca8b47abd68bb3c508e36692628b6460bbe7bae61c4431179e5ef": {
+      "bytes": 1154953,
+      "lines": 251,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "147d0ac37a4b548b1228edd6c3ad13a9b384d6a16992c872bd74960b5cc6dbe5",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "f363da1c6c605d69204ce842e153d42aab0386f93f40fb414c425f54bae916af": {
       "bytes": 1247596,
       "lines": 298,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "fb380d8dd576eb960619a1bf6a6d91630905d1d9a7e873baae5b0a1f3b78dc59",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1

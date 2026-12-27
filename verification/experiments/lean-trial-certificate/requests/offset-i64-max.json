@@ -1,0 +1,67 @@
+{
+  "schema": "cycle-coverage-request/v1",
+  "requestId": "cycled-w64-s3-u2-offset-i64-max",
+  "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+  "rule": "Blaster::cycled",
+  "sourceBinding": {
+    "lib/src": {
+      "gitObject": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e"
+    },
+    "lib/Cargo.toml": {
+      "gitObject": "018c659ce0c6def549a42530518f46f3280970cd"
+    },
+    "lib/Cargo.lock": {
+      "gitObject": "3fb71957bd8959f849791e2bb7dcb5d0216b4976"
+    },
+    "lib/src/bmc/bits/cycles.rs": {
+      "gitObject": "666951a8ed545000db32a2091f1431af496fcd27",
+      "sha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"
+    },
+    "lib/src/bmc/cycles.rs": {
+      "gitObject": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+      "sha256": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65"
+    },
+    "lib/src/bmc/bits/bounds.rs": {
+      "gitObject": "ac6fa15ea1306ad924f63ad282125e7229248838",
+      "sha256": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759"
+    },
+    "lib/src/bmc/bits.rs": {
+      "sha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc"
+    },
+    "lib/src/bmc/sums.rs": {
+      "sha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965"
+    },
+    "lib/tests/fixtures/arithmetic/Whole.java": {
+      "gitObject": "cf485e12d3276e480865a0b9c714ed5219634756"
+    }
+  },
+  "baselineCapture": {
+    "completeCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+    "emittedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+    "capturedFrom": "0-byte-modified lib/src/bmc/bits/cycles.rs via Blaster::new() and Blaster::recorded(Some(Transcript))"
+  },
+  "domain": {
+    "width": 64,
+    "signed": true,
+    "least": "-9223372036854775808",
+    "most": "9223372036854775807",
+    "mandatoryAnchors": [
+      "-9223372036854775808",
+      "-1",
+      "0",
+      "1",
+      "9223372036854775807"
+    ]
+  },
+  "shape": {
+    "size": 3,
+    "offset": "9223372036854775807",
+    "units": [
+      {
+        "size": 2,
+        "constant": "0",
+        "words": []
+      }
+    ]
+  }
+}
