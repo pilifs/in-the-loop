@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T02:50:02.754Z",
-  "duration_seconds": 113649,
+  "ended": "2026-12-27T03:59:17.734Z",
+  "duration_seconds": 117804,
   "stats": {
-    "turns": 39,
-    "api_calls": 1415,
-    "tool_calls": 1419,
+    "turns": 41,
+    "api_calls": 1436,
+    "tool_calls": 1440,
     "tool_errors": 15,
     "compactions": 7,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2928,
-      "output_tokens": 1499148,
-      "cache_read_input_tokens": 428659737,
-      "cache_creation_input_tokens": 3685232
+      "input_tokens": 2976,
+      "output_tokens": 1519238,
+      "cache_read_input_tokens": 439282483,
+      "cache_creation_input_tokens": 3719701
     }
   },
   "tools": {
-    "Bash": 1373,
+    "Bash": 1392,
     "Read": 24,
     "Write": 13,
-    "SendMessage": 6,
+    "SendMessage": 8,
     "Edit": 1,
     "ListAgents": 1,
     "ToolSearch": 1
@@ -153,24 +153,24 @@
     {
       "index": 7,
       "started": "2026-12-27T00:08:27.064Z",
-      "ended": "2026-12-27T02:50:02.754Z",
-      "turns": 6,
-      "api_calls": 183,
+      "ended": "2026-12-27T03:59:17.734Z",
+      "turns": 8,
+      "api_calls": 204,
       "usage": {
-        "input_tokens": 400,
-        "output_tokens": 192802,
-        "cache_read_input_tokens": 60021646,
-        "cache_creation_input_tokens": 466056
+        "input_tokens": 448,
+        "output_tokens": 212892,
+        "cache_read_input_tokens": 70644392,
+        "cache_creation_input_tokens": 500525
       },
-      "peak_context_tokens": 489454
+      "peak_context_tokens": 523921
     }
   ],
   "log": {
-    "sha256": "a7be4f86af03d7d595d7b455b78779f251218f30bdf02f1da6a9fe2c8bde07d3",
-    "bytes": 9784090,
-    "lines": 10591,
+    "sha256": "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c",
+    "bytes": 9907841,
+    "lines": 10749,
     "gzip_bytes": null,
-    "cutId": "99019f09e97c74670eefdecf377e2608c51aa0c8dd670f6b10cc5f3a82fd48d1",
+    "cutId": "18dd89d779ad47c6d21ce8aa9a51499fd5f6efc96ff596b1c4c3b6b0f1df0f44",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -495,6 +495,14 @@
       "summary": "Record portions 0 to 4 of the recheck of older proofs in VF-055",
       "body": "Round prf-4. The recheck ran its portions 0 to 4 on 93f934a892f7 on 27 December 2026. Of 197 tasks with a stored answer, 186 got it again, each with the checker's statistics and the solver of its stored answer. No verdict turned into its opposite, and no proof is contradicted by a JVM. Ten tasks got no answer: row 287 (2 tasks, the checker did not finish within the 600 seconds its stored answers had) and row 339 (8 tasks, the checker now declines a return of the default charset). One task of row 338 got its stored answer and lost its receipt to the example tools' check. PRF and pr-r counted every portion apart and agree.\n\nllm-dlc/loops/recheck-portions-results.md has the portions row by row and the three rows. VF-055 and VF-158 get a dated note. By the user's decision of 27 December the two stored answers of row 287 stay as they are and are marked as not confirmed: a note in the example's example.json and a paragraph on its page say so. results/197.json was the trial job's report, which the queue would not overwrite; row 197's own report of portion 0 replaces it, from the job's result folder (same three verdicts).\n\nNo job was started for this and nothing of the checker changed. Quick tests for the change ran clean (run fcbc1bcc637043a6a6a57d6d1f289791), validate_example.py 287 passed, doc_links.py --changed found 0 unresolved links. The results of VF-158's 30 rows follow after portions 5 and 6.",
       "log_sha256": "a7be4f86af03d7d595d7b455b78779f251218f30bdf02f1da6a9fe2c8bde07d3"
+    },
+    {
+      "change_id": "mlyouxvymnzmwpknsszkrmsmzomnlrnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the 30 older-layout answers of the recheck and close VF-158",
+      "body": "Round prf-4. Portions 5 and 6 of the recheck of older proofs ran on 93f934a892f7 on 27 December 2026: the 30 examples of the older layout that VF-158 names, 30 jobs, all passed. All 30 answers are the stored ones, 16 established and 14 refuted, with the same sources, engine, vacuity and obligations. Two differences are no other answer and were checked row by row: ten stored records name no claim ID and the new ones do, and three domains now say that an array is not null or that two arrays are not the same one, words for a restriction that always applied. PRF and pr-r counted both portions apart and agree.\n\nVF-158's closing condition is met, so its status is closed and its entry moves to the closed ones. The results page now covers portions 0 to 6 (227 answers asked again, 216 as stored, 10 without an answer, 1 not saved, none turned into its opposite), VF-055's note says so, and row 339 is linked to VF-210 to VF-212, which describe the same stop at the default charset. VF-055 stays open.\n\nNo job was started for this and nothing of the checker changed. Quick tests for the change ran clean, and doc_links.py --changed found 0 unresolved links.",
+      "log_sha256": "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c"
     }
   ],
   "logs": {
@@ -810,6 +818,15 @@
       "lines": 10591,
       "gzip_bytes": null,
       "cutId": "99019f09e97c74670eefdecf377e2608c51aa0c8dd670f6b10cc5f3a82fd48d1",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c": {
+      "url": null,
+      "bytes": 9907841,
+      "lines": 10749,
+      "gzip_bytes": null,
+      "cutId": "18dd89d779ad47c6d21ce8aa9a51499fd5f6efc96ff596b1c4c3b6b0f1df0f44",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
