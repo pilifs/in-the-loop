@@ -125,6 +125,10 @@ class Gate:
             session.reads.append(now)
         return session.read_only
 
+    def current(self, token, now):
+        """Recheck disclosure after reading without counting a second request."""
+        return self._session(token, now).read_only
+
     def accepted(self, token, now):
         """Called only for a newly admitted review. Never roll the absolute deadline."""
         session = self._session(token, now)

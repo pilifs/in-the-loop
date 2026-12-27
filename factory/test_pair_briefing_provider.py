@@ -169,6 +169,39 @@ class BriefingProvider(unittest.TestCase):
                 self.assertTrue(reply.read().startswith(b"HTTP/1.1 403 "))
 
     @cost("tool")
+    def test_overlapping_socket_checks_each_see_the_private_directory(self):
+        entered, release = Event(), Event()
+        listdir = os.listdir
+
+        def overlap(directory):
+            if entered.is_set():
+                return listdir(directory)
+            # Hold the first scan after consuming the only entry, before
+            # closing the iterator rewinds the directory position.
+            with os.scandir(directory) as rows:
+                first = next(rows)
+                entered.set()
+                release.wait(2)
+                return [first.name, *(row.name for row in rows)]
+
+        briefing = example("01-briefing")
+
+        def broker(method, *args, **kwargs):
+            return (200, briefing) if method == "GET" else (204, b"")
+
+        with provider.running(self.path, broker), patch.object(provider.os, "listdir", overlap):
+            with self.connect(request()) as read:
+                try:
+                    self.assertTrue(entered.wait(1))
+                    self.exchange(request("DELETE", "/session"), 204)
+                finally:
+                    release.set()
+                with read.makefile("rb") as reply:
+                    raw = reply.read()
+                self.assertTrue(raw.startswith(b"HTTP/1.1 200 "))
+                self.assertEqual(raw.partition(b"\r\n\r\n")[2], briefing)
+
+    @cost("tool")
     def test_a_late_command_finishes_once_without_a_response(self):
         clock = Mock()
         clock.monotonic.return_value = 100

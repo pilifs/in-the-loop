@@ -38,6 +38,15 @@ def _remove(directory, name, owned):
             os.unlink(name, dir_fd=directory)
 
 
+def _entries(folder):
+    """Give concurrent socket checks independent positions in the pinned directory."""
+    directory = os.open(".", os.O_DIRECTORY, dir_fd=folder)
+    try:
+        return os.listdir(directory)
+    finally:
+        os.close(directory)
+
+
 @contextmanager
 def _listener(path):
     """Never reclaim a busy or stale path. Pin both inodes through cleanup."""
@@ -72,7 +81,7 @@ def _listener(path):
             node = os.stat(path.name, dir_fd=folder, follow_symlinks=False)
             return (path.parent.resolve(strict=True) == path.parent and os.path.samestat(current, parent)
                     and current.st_uid == os.geteuid() and stat.S_IMODE(current.st_mode) == 0o700
-                    and os.listdir(folder) == [path.name] and os.path.samestat(node, owned)
+                    and _entries(folder) == [path.name] and os.path.samestat(node, owned)
                     and node.st_uid == os.geteuid() and stat.S_IMODE(node.st_mode) == 0o600 and node.st_nlink == 1)
 
         if not stable():

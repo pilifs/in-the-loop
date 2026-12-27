@@ -1,0 +1,278 @@
+"""One fictional operator, a clock, a real private projection and a deterministic journal stand-in."""
+import ast
+from dataclasses import replace
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory import ROOT
+from factory.contracts.pairs_briefing_v1 import check as wire
+from factory.rules.pair_briefing_script import review
+from factory.services.pair_briefing_requests import Broker, Policy
+from factory.services.pair_briefing_source import Source
+
+ORIGIN = "http://127.0.0.1:34561"
+
+
+class Work:
+    """Only the interface. Separate integration tests exercise ITL's own transactions."""
+    def __init__(self):
+        self.orders, self.done, self.lease = {}, {}, {}
+        self.claims = 0
+
+    def accepted(self, uid, manifest, deadline):
+        return self.orders.get(uid) == (manifest, deadline)
+
+    def accept(self, uid, manifest, deadline):
+        assert not (self.orders.keys() - self.done.keys())
+        self.orders[uid] = manifest, deadline
+
+    def claim(self, uid, attempt):
+        if uid not in self.lease:
+            self.claims += 1
+            self.lease[uid] = attempt
+        return self.renew(uid, attempt)
+
+    def renew(self, uid, attempt):
+        return self.lease.get(uid) == attempt
+
+    def finish(self, uid, attempt, outcome, digest):
+        if uid in self.done:
+            assert self.done[uid] == (outcome, digest)
+        elif outcome in ("published", "partial") and not self.renew(uid, attempt):
+            return False
+        self.done[uid] = outcome, digest
+        return True
+
+
+class Requests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(os, "fsync"))
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="briefing-")))
+        self.enterContext(patch.dict(os.environ, HOME=str(self.home)))
+        self.now = 1900000000000
+        self.source = Source(self.home, clock=lambda: self.now)
+        self.source.create()
+        self.policy = Policy("first")
+        self.work = Work()
+        self.restart()
+        self.start = self.read()
+        self.subjects = [s["id"] for s in self.start["subjects"] if s["type"] == "pair"]
+
+    def restart(self):
+        if hasattr(self, "broker"):
+            self.broker.close()
+        self.broker = Broker(self.home, self.source, self.work, self.policy, clock=lambda: self.now)
+        self.addCleanup(self.broker.close)
+        self.token = self.pair()
+
+    def pair(self, read_only=False):
+        proof = self.broker.issue(read_only)
+        status, raw = self.broker.handle("POST", wire.PATH+"/session", wire.encode(dict(proof=proof)), origin=ORIGIN)
+        self.assertEqual(status, 200)
+        return wire.validate("session", raw, status=200, now=self.now)["session"]
+
+    def call(self, method, suffix, data=None, *, token=None, status=200):
+        response = self.broker.handle(method, wire.PATH+suffix, wire.encode(data) if data else b"",
+                                      authorization=token or self.token, origin=None if method == "GET" else ORIGIN)
+        if status is None:
+            self.assertIsNone(response)
+            return
+        code, raw = response
+        self.assertEqual(code, status)
+        return wire.body(method, wire.PATH+suffix, raw, status=code, now=self.now)
+
+    def read(self, **kwargs):
+        return self.call("GET", "", **kwargs)
+
+    def intent(self, number=1, *, all_pairs=False):
+        return dict(schema="pairs.refresh/1", scope=self.start["scope"], epoch=self.start["epoch"],
+                    selectionRevision=self.start["selectionRevision"], requestId=f"{number:032x}",
+                    mode="all" if all_pairs else "selected", targets=[] if all_pairs else self.subjects[:1])
+
+    def submit(self, intent, status=202, **kwargs):
+        return self.call("POST", "/refreshes", intent, status=status, **kwargs)
+
+    def receipts(self, **kwargs):
+        return self.call("GET", "/refreshes", **kwargs)["requests"]
+
+    def complete(self, task):
+        def this_request():
+            return next(r for r in self.receipts() if r["requestId"] == request_id)
+
+        request_id = self.broker._active()["intent"]["requestId"]
+        self.assertTrue(self.broker.submit(task, review(task.packet)))
+        self.assertEqual(this_request()["state"], "publishing")
+        self.broker.tick()
+        return this_request()
+
+    def test_lost_answer_two_tabs_logout_and_restart_have_one_effect(self):
+        original = self.intent()
+        second = self.pair()
+        self.broker.control("lose")
+        self.submit(original, status=None)
+        queued, = self.receipts(token=second)
+        self.assertEqual(self.submit(original), queued)
+        self.assertEqual(self.submit(self.intent(2), 409)["code"], "busy")
+        self.assertEqual(self.submit(self.intent(all_pairs=True), 409)["code"], "conflict")
+        self.call("DELETE", "/session", status=204)
+        self.read(status=401)
+        self.restart()
+        self.read(token=second, status=401)
+        self.assertEqual(self.submit(original), queued)
+        self.assertIsNone(self.broker.take("other"))
+        task = self.broker.take("first")
+        self.assertIsNone(self.broker.take("first"))
+        self.assertFalse(self.broker.submit(replace(task, attempt="wrong"), review(task.packet)))
+        self.assertEqual(self.complete(task)["state"], "published")
+        self.assertFalse(self.broker.submit(task, review(task.packet)))
+        self.restart()
+        self.assertEqual(self.submit(original, 200)["state"], "published")
+        self.assertEqual((len(self.work.orders), self.work.claims, len(self.work.done)), (1, 1, 1))
+
+    def test_a_selected_review_never_clears_a_linked_warning_or_changes_a_group(self):
+        self.now += 1
+        self.broker.control("report", self.subjects[0])
+        initial = self.read()
+        self.assertEqual([s["freshness"] for s in initial["subjects"][:2]], ["changed"]*2)
+        self.submit(self.intent())
+        self.now += 1
+        task = self.broker.take("first")
+        self.assertEqual([s["id"] for s in wire.parse(task.packet)["subjects"]], self.subjects[:1])
+        before = self.read()
+        self.assertTrue(self.broker.submit(task, review(task.packet)))
+        self.assertEqual(self.read(), before)
+        self.broker.tick()
+        self.assertEqual(self.receipts()[0]["state"], "published")
+        after = self.read()
+        wire.follows(initial, after)
+        self.assertEqual(after["subjects"][0]["freshness"], "current")
+        self.assertEqual(after["subjects"][1:], initial["subjects"][1:])
+        self.assertEqual(after["items"], initial["items"])
+        self.assertEqual(self.submit(self.intent(2, all_pairs=True))["targets"],
+                         sorted(s["id"] for s in initial["subjects"]))
+        self.complete(self.broker.take("first"))
+        refreshed = self.read()
+        self.assertTrue(all(r["freshness"] == "current" for r in [*refreshed["subjects"], *refreshed["items"]]))
+        self.assertEqual([i["group"] for i in refreshed["items"]], [i["group"] for i in initial["items"]])
+
+    def test_changed_again_at_each_boundary_and_stale_owner(self):
+        self.submit(self.intent())
+        self.broker.control("report", self.subjects[0])  # picked up at claim time
+        first = self.broker.take("first")
+        self.assertEqual(wire.parse(first.packet)["subjects"][0]["freshness"], "changed")
+        self.broker.control("report", self.subjects[0])  # same time, distinct occurrence
+        response = self.complete(first)
+        self.assertEqual((response["state"], response["results"][0]["outcome"]), ("partial", "changed-again"))
+        self.assertEqual(self.read()["subjects"][0]["freshness"], "changed")
+        self.now += 1
+        self.submit(self.intent(2))
+        task = self.broker.take("first")
+        self.assertTrue(self.broker.submit(task, review(task.packet)))
+        self.broker.control("report", self.subjects[0])
+        self.broker.tick()
+        self.assertEqual(self.receipts()[0]["results"][0]["outcome"], "changed-again")
+        self.now += 1
+        self.submit(self.intent(3))
+        task = self.broker.take("first")
+        self.broker.control("replace", self.subjects[0])
+        self.assertEqual(self.complete(task)["state"], "superseded")
+        after = self.read()
+        wire.follows(self.start, after)
+        self.assertIsNone(after["subjects"][0]["summary"])
+        self.assertEqual(self.submit(self.intent(4), 409)["code"], "selection-changed")
+
+    def test_mixed_result_keeps_its_complete_historical_target_set(self):
+        result = self.submit(self.intent(all_pairs=True))
+        task = self.broker.take("first")
+        self.broker.control("replace", self.subjects[0])
+        self.broker.control("report", self.subjects[2])
+        finished = self.complete(task)
+        self.assertEqual(finished["state"], "partial")
+        self.assertEqual(result["targets"], [r["id"] for r in finished["results"]])
+        self.assertEqual({r["outcome"] for r in finished["results"]}, {"superseded", "changed-again", "unchanged"})
+
+    def test_only_the_correct_capability_and_epoch_can_see_status_or_submit(self):
+        ro = self.pair(True)
+        view = self.read(token=ro)
+        self.assertFalse(view["canRefresh"])
+        self.assertNotEqual(view["epoch"], self.start["epoch"])
+        self.submit(self.intent(), 403, token=ro)
+        self.submit(self.intent())
+        self.assertEqual(self.receipts(token=ro), [])
+        self.broker.control("revoke")
+        self.read(status=401)
+        self.read(status=401, token=ro)
+        self.token = self.pair()
+        self.assertEqual(self.receipts(), [])
+        self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
+        self.submit(self.intent(), 409)
+        self.assertEqual(len(self.work.done), 1)
+
+    def test_pause_revocation_and_lost_worker_never_wedge_the_slot(self):
+        self.broker.control("advisor", "offline")
+        self.assertEqual(self.submit(self.intent(), 503)["code"], "offline")
+        self.broker.control("advisor", "ready")
+        self.submit(self.intent())
+        task = self.broker.take("first")
+        self.broker.control("advisor", "paused")
+        self.assertFalse(self.broker.submit(task, review(task.packet)))
+        self.assertEqual(self.receipts()[0]["state"], "cancelled")
+        self.assertEqual(self.submit(self.intent(2), 503)["code"], "paused")
+        self.now += 1
+        self.broker.control("advisor", "ready")
+        self.submit(self.intent(2))
+        task = self.broker.take("first")
+        self.now += 60_001
+        self.source.ingest()
+        self.broker.tick()
+        self.assertFalse(self.broker.submit(task, review(task.packet)))
+        self.assertEqual(self.receipts()[0]["state"], "failed")
+        self.submit(self.intent(3))
+        self.now += self.policy.lifetime_ms
+        self.broker.tick()
+        self.source.ingest()
+        self.assertEqual(self.receipts()[0]["state"], "expired")
+        self.submit(self.intent(4))
+        self.broker.control("access", "withheld")
+        self.read(status=403)
+        self.assertEqual(len(self.work.done), 4)
+
+    def test_invalid_result_or_lost_lease_cannot_author_a_review(self):
+        self.submit(self.intent())
+        task = self.broker.take("first")
+        answer = wire.parse(review(task.packet))
+        answer["subjects"][0]["command"] = "Example"
+        self.assertFalse(self.broker.submit(task, wire.encode(answer)))
+        self.assertEqual(self.read(), self.start)
+        self.now += 1
+        self.submit(self.intent(2))
+        task = self.broker.take("first")
+        self.work.lease.clear()
+        self.assertFalse(self.broker.submit(task, review(task.packet)))
+        self.assertEqual(self.receipts()[0]["state"], "failed")
+        self.assertEqual(self.read(), self.start)
+
+    def test_no_worker_or_dispatch_route_is_reachable(self):
+        allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",
+                   "pair_briefing_provider", "pair_briefing_requests", "pair_briefing_rehearsal", "pairs_provider"}
+        for module in allowed - {"pairs_provider"}:
+            path = ROOT / "factory/services" / (module+".py")
+            tree = ast.parse(path.read_bytes())
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    names = [alias.name for alias in node.names] + [getattr(node, "module", None) or ""]
+                    for name in names:
+                        self.assertNotIn("dispatch", name)
+                        self.assertNotIn("commands", name.split("."))
+                        self.assertNotIn(name, ("pairs", "factory.services.pairs", "pair_moves", "pair_updates"))
+                        if name == "subprocess":
+                            self.assertEqual(module, "pair_briefing_journal")
+        script = ast.parse((ROOT / "factory/rules/pair_briefing_script.py").read_bytes())
+        self.assertEqual([alias.name for node in ast.walk(script) if isinstance(node, ast.Import) for alias in node.names],
+                         ["json"])
+        self.assertFalse(any(isinstance(n, ast.ImportFrom) for n in ast.walk(script)))

@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T00:59:54.805Z",
-  "duration_seconds": 274138,
+  "ended": "2026-12-27T01:10:15.301Z",
+  "duration_seconds": 274759,
   "stats": {
     "turns": 53,
-    "api_calls": 3587,
-    "tool_calls": 6233,
+    "api_calls": 3614,
+    "tool_calls": 6285,
     "tool_errors": 85,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 5796044,
-      "output_tokens": 1141189,
-      "cache_read_input_tokens": 969940871,
+      "input_tokens": 5832405,
+      "output_tokens": 1164825,
+      "cache_read_input_tokens": 984324365,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3086,
-    "Bash": 2687,
-    "apply_patch": 219,
-    "followup_task": 100,
+    "exec": 3107,
+    "Bash": 2713,
+    "apply_patch": 221,
+    "followup_task": 103,
     "send_message": 83,
     "spawn_agent": 34,
     "list_agents": 8,
@@ -113,12 +113,17 @@
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_auth.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_rehearsal.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_requests.py",
+    "~/code/in-the-loop-factory-views/factory/services/pair_briefing_source.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_requests.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_sources.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_briefing.py",
@@ -329,24 +334,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-27T00:59:54.805Z",
+      "ended": "2026-12-27T01:10:15.301Z",
       "turns": 6,
-      "api_calls": 505,
+      "api_calls": 532,
       "usage": {
-        "input_tokens": 1040996,
-        "output_tokens": 169344,
-        "cache_read_input_tokens": 134653617,
+        "input_tokens": 1077357,
+        "output_tokens": 192980,
+        "cache_read_input_tokens": 149037111,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 515676
+      "peak_context_tokens": 547928
     }
   ],
   "log": {
-    "sha256": "8024f18ccf65a07a67273db6dad87252c3d64e8e6fe786004c607bd82025f45f",
-    "bytes": 35556328,
-    "lines": 28604,
+    "sha256": "c46ced32fea4bf7f84e163e6bfd34a10dbf66abe594faf83ba70a0c8c183caa0",
+    "bytes": 35800018,
+    "lines": 28854,
     "gzip_bytes": null,
-    "cutId": "ec341119733fd18554929901d8fcffeef48bd60581a85f4f87681010925b27e8",
+    "cutId": "9a6abd7dd3b4116c3387f10fb5d7737b189a1ea633690cb3bacc9ff099274eb0",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1127,6 +1132,14 @@
       "summary": "Isolate briefing pairing, transport and durable review work",
       "body": "Add the five frozen operations on a private Unix socket with separate admission limits. Disposable pairing codes and sessions are confined to one rehearsal origin. The fixture-only Work journal reserves one generation-checked slot and one consumer, with a digest binding the private request and answer.\n\nThe work declarations are copied only to throwaway repositories. The existing board and dispatcher are unchanged. Six quick targets and 215 replays passed, including recovery after a lost acknowledgement and rejection of a lost lease.",
       "log_sha256": "8024f18ccf65a07a67273db6dad87252c3d64e8e6fe786004c607bd82025f45f"
+    },
+    {
+      "change_id": "tlwqpkrxokwpltywltqrxosxvvovkvro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse one durable briefing review through a scripted interpreter",
+      "body": "Keep browser intent, a generation-bound Work reservation, the script's evidence cut and the published result separate. Recheck the owner, dependencies and lease before recording reviews. Keep all scripted controls on an inherited pipe in a disposable home, separate from both Unix sockets and the dispatcher. Give concurrent socket checks independent directory cursors.\n\nThe synthetic source accepted the five operations, recovered lost replies and preserved linked warnings. Three simultaneous instances exercised the control protocol. All 40 large requests reached publication. Six quick targets and 215 replays passed.",
+      "log_sha256": "c46ced32fea4bf7f84e163e6bfd34a10dbf66abe594faf83ba70a0c8c183caa0"
     }
   ],
   "logs": {
@@ -1874,6 +1887,15 @@
       "lines": 28604,
       "gzip_bytes": null,
       "cutId": "ec341119733fd18554929901d8fcffeef48bd60581a85f4f87681010925b27e8",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "c46ced32fea4bf7f84e163e6bfd34a10dbf66abe594faf83ba70a0c8c183caa0": {
+      "url": null,
+      "bytes": 35800018,
+      "lines": 28854,
+      "gzip_bytes": null,
+      "cutId": "9a6abd7dd3b4116c3387f10fb5d7737b189a1ea633690cb3bacc9ff099274eb0",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
