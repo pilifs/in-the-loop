@@ -299,6 +299,29 @@ class Refusal(test_quick_history.QuickFixture):
                                          ("run","--changed","--from","base","--quick-only"),
                                          ("run","--changed","--from","base","--quick-only")])
 
+    def test_a_stricter_assignment_checks_the_automatic_suites_through_both_wrappers(self):
+        fixed = quick.EVERYWHERE[0]
+        path = self.root/fixed
+        path.parent.mkdir(parents=True)
+        path.write_text(self.source)
+        self.rows = [dict(file=fixed, name=self.slow, tier="unit")]
+        self.path.write_text(json.dumps({fixed:self.samples[self.file]}))
+        strict = ["--quick-only", "--no-slow-exceptions"]
+        self.assertIn("automatic whole suite", self.preview("--changed", "--quick-only"))
+        self.assertEqual(self.invoke("--changed", *strict, "--dry-run").code, 1)
+        def tool(path, *args, **kw):
+            if path == tests.RUNNER and args[0] == "run":
+                self.assertEqual(list(args[1:]), ["--changed", *strict])
+                return self.invoke(*args[1:])
+            return tests.Said(0, "", self.root/"other")
+        with patch.object(tests, "tool", tool), patch.object(changes, "tool", tool), patch.object(tests, "handoff", return_value=([], {})):
+            for words in (["test", "run"], ["change", "check"]):
+                shown = []
+                self.assertEqual(cli.run([*words, *strict], out=shown.append), 1)
+                self.assertIn("automatic suite under --no-slow-exceptions", shown[0])
+                self.assertIn(fixed+"::"+self.slow, shown[0])
+                self.assertEqual(cli.run([*words, strict[-1]], err=lambda _: None), 2)
+
     def test_reject_incompatible_requests_before_any_run(self):
         for args in ([], ["--whole"], ["--changed","--slow"], ["--changed","--tier","unit"],
                      ["--changed","--only","rust"], ["--test","one"]):
@@ -346,4 +369,5 @@ class Refusal(test_quick_history.QuickFixture):
             short = cli.render(answer)
             self.assertEqual([name for name in ids if name in short], ids[:3])
             self.assertIn("17 more", short)
+            self.assertIn(str(stopped.log), short)
             self.assertNotIn("run", data)

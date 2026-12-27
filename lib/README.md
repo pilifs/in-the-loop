@@ -1667,11 +1667,12 @@ every warm verdict is the cold one. It is heavy, so it runs as a pipeline job.
 
 ## Tests
 
-Before a commit, run `python3 lib/tools/test_costs.py run --changed`. It runs the quick tests that the change
-reaches and [replays recorded runs](#replays). Add `--from REV` to include a series or `--dry-run` to inspect
-[which tests the change selects](#how-changed-tests-are-selected). For [one Python test file](#which-tier-to-run),
-use `python3 factory test run FILE`. It runs only quick tests and no replays, so the commit check is still due.
-[The user decides when to run the slower suite](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) on the integrated line.
+Follow the [decision table](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+Preview the [exact scope](#how-changed-tests-are-selected) with `--dry-run` before starting it.
+Under a quick-only assignment include `--quick-only` in both commands.
+The ordinary precommit request is `python3 lib/tools/test_costs.py run --changed` with
+[replays](#replays). Add `--from REV` for a series. A named Python file has no replays
+and leaves the commit check outstanding. The user decides when the slower suite runs.
 Check that the tests you need actually ran. An empty selection can exit zero.
 
 If the change touches a file of a [recorded defect](../llm-dlc/regressions/README.md), the test file of its guard or the record itself,
@@ -2019,7 +2020,10 @@ on unchanged inputs. Each would fit the full remeasurement budget individually.
 An invocation makes a new draw. This preview starts no test, writes no receipt
 and cannot grant permission to run anything.
 
-To guard a quick-only request, preview it first and check the result.
+Quick-only assignments require `--quick-only` at preview and launch.
+Use these examples within the default tier and assigned limits. Add
+`--no-slow-exceptions` to **both** steps if the order excludes all slower
+methods, even in automatically reached suites. It requires `--quick-only`.
 For a named file, use the first line below for the preview and the
 second for the authorized run.
 
@@ -2028,7 +2032,9 @@ python3 lib/tools/test_costs.py run lib/tools/test_quick_draw.py --quick-only --
 python3 factory test run lib/tools/test_quick_draw.py --quick-only
 ```
 
-For a series, set `base` to the starting commit. The second line also
+For a series, set `base` to the starting commit. For a current change
+or a hand-resolved merge omit `--from "$base"` in both commands to
+include each parent. The second line also
 checks the guides, retired names and, where applicable, the register.
 
 ```sh
@@ -2048,15 +2054,16 @@ parent checks still apply.
 
 The option works with files, `--changed` or `--from` on the default tier.
 It rejects a full, slow or Rust-only request. It checks no Rust timings.
-A guarded preview checks its own draw. On refusal, inspect the named
-conflict or uncertainty before deciding what to do. The option cannot
-decide whether an assignment permits a run.
+A guarded preview checks its own draw. Keep the original log on refusal.
+Report the reason, unstarted work and owner. Never switch wrappers, inputs
+or draws to get past it. The option cannot decide whether an assignment
+permits a run.
 
-With a history of formerly quick methods, a wide selection can draw a
-slow test on almost every invocation. Never repeat the run until a draw
-fits. For such a series use an isolated cache seeded with only the
-permitted timing file when the assignment allows it, or ask the person
-who set the limit.
+For a broad quick-only selection choose a fresh isolated cache **before
+preview**. Seed it with only the permitted timing baseline at
+`in-the-loop/python-case-seconds.json`. Check its digest against the source
+and keep the same environment and file through execution. Preserve the
+optional list and history in existing caches. Other scopes keep ordinary sampling.
 
 The `Quick filter` line counts distinct file and method names left in the
 timing filter **after that draw**, including files with no remaining tests.
@@ -2068,8 +2075,8 @@ can be stale, inherited or unregistered. A registration alone does not
 establish what a worker would discover.
 
 `Filtered Python guards` uses only the [guard comparison](tools/guard_evidence.py)
-for this change. It counts each selector with `time filter` once, even if
-several records share it. The hypothetical one-second ceiling lists test
+for this change. It counts links and distinct selectors with `time filter` separately.
+The hypothetical one-second ceiling lists test
 files with at least one such guard whose least recorded time exceeds one
 second. A missing comparison leaves the count unknown. No test is added
 and no execution time is predicted. The [worked example](../llm-dlc/loops/quick-omissions-results.md)
@@ -2127,7 +2134,8 @@ For recovery, put an **already permitted timing-only baseline** at `in-the-loop/
 the selected cache. Keep isolation in place. The optional list of tests that were quick once supplies no durations.
 Repeat the same selection with `--dry-run` and check the omissions before running it. If no such baseline is permitted,
 report the block and ask for direction. For a new file in a blocked request, preview just that file with
-`python3 lib/tools/test_costs.py run FILE --dry-run`. If that scope is safe, run it with `python3 factory test run FILE`.
+`python3 lib/tools/test_costs.py run FILE --quick-only --dry-run`. If independently authorized, use
+`python3 factory test run FILE --quick-only`. Keep the blocked selection open.
 
 Three slow times can all come from the same busy hours, and a test that is left out gets no new one. So `run --changed` also has
 one second for tests that were quick at least once on this machine. Each of them that the change reaches has a chance of one in ten
@@ -2146,8 +2154,11 @@ Only attempt results establish what ran and passed.
 To check a saved invocation use `python3 factory test named FILE.py::Class.test --run RUN_ID --rev COMMIT --json`.
 The [selector](tools/quick_tests.py) records its actual choices once, before it splits files among workers.
 The [private receipt](tools/run_evidence.py) keeps them in `quickSelection` from the first write, even when
-every file was filtered out. A preview writes no receipt. The compact answer remains the place to read the full
-ordered draw. A missing selection in a legacy receipt cannot establish an empty draw.
+every file was filtered out. A preview writes no receipt. The compact answer and new receipts
+both retain the ordered draw. If the filter removed names, `quickSelection.filterDigest` binds the private
+`quick-filter.json` in the run folder. It groups each file and method once by the register at selection time.
+Use [test handoff](../factory/README.md) for the names. Older receipts, missing files and damaged groups
+leave gaps. Never reconstruct an old filter from current registrations or infer a draw from a count.
 
 For each reached Python file the selection stores the sample count, minimum in seconds and decision in
 registered method order sorted by name. The minimum and count suffice for the original strict comparison.
@@ -2228,10 +2239,11 @@ and test any shared code separately.
 ### Which tier to run
 
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
-  - **While iterating**, use `python3 factory test run FILE` for the quick tests in a Python test file.
-    Running the file directly can start its slower tests. The file selector omits those tests and runs no replays.
+  - **While iterating**, [preview the file](#how-changed-tests-are-selected), then use
+    `python3 factory test run FILE --quick-only` under a quick-only assignment.
+    Direct execution and whole-suite selection can include slower methods. File checks run no replays.
     For a Rust target use `cargo test --test NAME` and for an example's files use `examples/tools/validate_example.py`.
-  - **Before a commit**, run `python3 lib/tools/test_costs.py run --changed` for the affected quick tests and
+  - **Before a commit**, preview and run the authorized [changed selection](#how-changed-tests-are-selected) for the affected quick tests and
     [replays](#replays), even after a file check. Add `--from REV` for the finished series, where `REV` is its base.
   - **At handoff**, report which tests were left out. Landing does not trigger `--slow`.
     [The user decides when to run it on the integrated line](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).

@@ -1,0 +1,99 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Build out the capabilities in `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/a598ec91e540ca893ad86ca586579f32693ce57476312390811742dc28a24b89`. It is critical that we streamline our capabilities to",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-27T23:39:57.511Z",
+  "ended": "2026-12-27T23:59:01.978Z",
+  "duration_seconds": 1144,
+  "stats": {
+    "turns": 1,
+    "api_calls": 115,
+    "tool_calls": 218,
+    "tool_errors": 11,
+    "compactions": 0,
+    "peak_context_tokens": 255191,
+    "usage": {
+      "input_tokens": 246654,
+      "output_tokens": 40358,
+      "cache_read_input_tokens": 19529540,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 115,
+    "Bash": 92,
+    "apply_patch": 11
+  },
+  "files_touched": [
+    "factory/commands/changes.py",
+    "factory/commands/tests.py",
+    "factory/operational/test_pairs_read.py",
+    "factory/test_pairs_provider.py",
+    "lib/tools/handoff_evidence.py",
+    "lib/tools/quick_tests.py",
+    "lib/tools/run_evidence.py",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_handoff_evidence.py",
+    "lib/tools/test_quick_draw.py",
+    "lib/tools/test_quick_only.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T23:39:57.511Z",
+      "ended": "2026-12-27T23:59:01.978Z",
+      "turns": 1,
+      "api_calls": 115,
+      "usage": {
+        "input_tokens": 246654,
+        "output_tokens": 40358,
+        "cache_read_input_tokens": 19529540,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 255191
+    }
+  ],
+  "log": {
+    "sha256": "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca",
+    "bytes": 2106488,
+    "lines": 885,
+    "gzip_bytes": null,
+    "cutId": "83f1ba8b09e2f7aef3a61d56a3e650ae4f553ee86179439802d719edc973ac41",
+    "generation": 1,
+    "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mlspzlzqrxnvvnsullzrprnwmmqnyqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve quick-test omissions and enforce stricter assignments",
+      "body": "Extend the landed quick-only check through both Factory commands, including an explicit exclusion of slower methods even in automatic suites. Point short refusals to the original log. Bind an optional private filter list to each run so a reviewer can distinguish registrations, unknowns, guard links and the actual draw without recreating the selection. Keep old receipts readable.\n\nA named-test guard caught stale names in run.json during development. The list now lives separately. Two Pairs fixtures use a private home and a directory-relative marker to support long managed scratch paths. Guarded Python change run 7bcef28a6f9646a28f41b9acc194ffb6 passed 311 suites and 240 replays, with 15 skips. Both Rust tiers tests passed in a standalone build with offline lockfile dependencies. Lint, retired names and links passed. The full Cargo build and slower suite were not run. This is part of one pending B2 switch.",
+      "log_sha256": "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca"
+    }
+  ],
+  "logs": {
+    "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca": {
+      "url": null,
+      "bytes": 2106488,
+      "lines": 885,
+      "gzip_bytes": null,
+      "cutId": "83f1ba8b09e2f7aef3a61d56a3e650ae4f553ee86179439802d719edc973ac41",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-pairs-adoption"
+}

@@ -112,17 +112,19 @@ def said_check(name: str, run: Said, *, with_draw=True) -> list[str]:
 
 
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
-def check(*, from_: "REV" = None, quick_only=False):
+def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
     """Check the quick tests, links, retired names and register, and show related defects.
 
     Lost timings or an uncertain edit that could expand the quick selection stop the tests before launch.
-    After previewing, --quick-only checks the actual Python draw for retained slow methods. A refusal
+    Quick-only assignments require preview and --quick-only on the actual Python draw.
+    Add --no-slow-exceptions to check even the three automatic suites. A refusal
     stops the tests and bundled replays. The independent checks still report their own results.
     Cases selected for remeasurement are identified separately from the results of test attempts.
     Guard comparison results appear beside the test verdict. A missing comparison leaves
     execution unknown. These results are advisory and do not change the exit code."""
     # A clean merge can have no resolutions and still bring in tests from both parents.
     # Use the runner's selection, which also includes both sides of a rename.
+    flags = tests.quick_flags(quick_only, no_slow_exceptions)
     try:
         files = load("test_costs").changed_paths(ROOT, from_)
     except (SystemExit, OSError, UnicodeError) as no:
@@ -130,8 +132,7 @@ def check(*, from_: "REV" = None, quick_only=False):
     if not files:
         raise Refused("nothing has changed")
     asked = checks(files, from_)
-    if quick_only:
-        asked["tests"] += ("--quick-only",)
+    asked["tests"] += flags
     with ThreadPoolExecutor(len(asked)) as side_by_side:
         done = dict(zip(asked, side_by_side.map(lambda words: tool(*words), asked.values())))
     stop = [name for name, run in done.items() if run.code]
@@ -141,7 +142,7 @@ def check(*, from_: "REV" = None, quick_only=False):
     report = tests.account(done["tests"].text)
     if quick_only and (reason := tests.quick_stop(done["tests"], full=True)):
         data["tests"]["quickStop"] = reason
-    for key in ("replaySummary", "selectedForRemeasurement"):
+    for key in ("replaySummary", "selectedForRemeasurement", "quickOmissions"):
         if key in report:
             data["tests"][key] = report[key]
     lessons, evidence = tests.handoff(files, from_, done["tests"].text)

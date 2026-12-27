@@ -10,6 +10,8 @@ import escapes
 import failed_again
 import guard_evidence
 import named_tests
+import quick_tests
+import run_evidence
 
 
 # Only repository identities, never absolute or dot paths, shell words or diagnostic text.
@@ -174,6 +176,47 @@ def _named(root, run, rev, selectors, receipt):
     return results
 
 
+def _filter(folder, doc, info):
+    """Use only this run's validated selection. Never join old totals to today's register."""
+    if "selectionGap" in info:
+        return None, None
+    selection = doc["quickSelection"]
+    draw = selection.get("draw")
+    if (not isinstance(draw, list) or len(draw) != info["drawCount"]
+            or not all(_identity(name, _PYTHON) for name in draw) or len(set(draw)) != len(draw)):
+        draw = None
+    counts = selection.get("omissionCounts")
+    if (not isinstance(counts, dict) or set(counts) != set(quick_tests.OMISSION_GROUPS)
+            or any(type(n) is not int or n < 0 for n in counts.values())):
+        return None, draw
+    if not any(counts.values()) and "filterDigest" not in selection:
+        return {kind: [] for kind in quick_tests.OMISSION_GROUPS}, draw
+    try:
+        groups = guard_evidence._read(folder, "quick-filter.json")
+        if (not isinstance(groups, dict) or set(groups) != set(counts)
+                or run_evidence.filter_digest(groups) != selection.get("filterDigest")):
+            return None, draw
+    except _DAMAGED:
+        return None, draw
+    result, seen = {}, set()
+    for kind in quick_tests.OMISSION_GROUPS:
+        pairs = groups[kind]
+        if not isinstance(pairs, list) or len(pairs) != counts[kind]:
+            return None, draw
+        result[kind] = []
+        for pair in pairs:
+            if not isinstance(pair, list) or len(pair) != 2 or not all(isinstance(v, str) for v in pair):
+                return None, draw
+            selector = _identity("::".join(pair), _PYTHON)
+            if not selector or selector in seen:
+                return None, draw
+            seen.add(selector)
+            result[kind].append(selector)
+    if seen.intersection(draw or ()):
+        return None, None
+    return result, draw
+
+
 def _run(root, run, rev, tree, tests, ids, anchors):
     try:
         folder, doc = receipt = guard_evidence._receipt(run)
@@ -183,11 +226,13 @@ def _run(root, run, rev, tree, tests, ids, anchors):
         return dict(run=run, problem="receipt missing, unreadable or mismatched", invocation=None)
     status, problem = guard_evidence._coverage(folder, doc, tree, root)
     info, _ = named_tests._invocation(doc, status is None)
+    omissions, draw = _filter(folder, doc, info)
     try:
         python = _exceptions(run, receipt)
     except _DAMAGED:
         python = None
     return dict(run=run, problem=problem, invocation=info, python=python, replays=_replays(doc),
+                quickOmissions=omissions, selectedForRemeasurement=draw,
                 recordedGuards=_recorded(doc), records=_guards(root, run, rev, ids, receipt, anchors),
                 tests=_named(root, run, rev, tests, receipt))
 

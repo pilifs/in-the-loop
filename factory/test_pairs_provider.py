@@ -199,7 +199,13 @@ class Provider(SocketFixture, unittest.TestCase):
     def test_restart_recognizes_own_crash_and_never_unlinks_a_replacement(self):
         mark = self.home / provider._MARK
         with socket.socket(socket.AF_UNIX) as old:
-            old.bind(str(mark))
+            # Use the service's directory-relative address. The private marker can
+            # exceed the socket path limit even when the public address fits.
+            directory = os.open(self.home, os.O_DIRECTORY | os.O_RDONLY)
+            try:
+                old.bind(f"/proc/self/fd/{directory}/{provider._MARK}")
+            finally:
+                os.close(directory)
             old.listen()
             os.link(mark, self.path)
         with self.running(lambda: (200, BOARD)):

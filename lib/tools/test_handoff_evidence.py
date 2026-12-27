@@ -11,6 +11,8 @@ from factory import run as cli
 from factory.commands import changes, tests
 import failed_again
 import guard_evidence
+import quick_tests
+import run_evidence
 import test_guard_evidence as fixture
 
 
@@ -55,6 +57,36 @@ class Handoff(unittest.TestCase):
             self.assertEqual(r["tests"][0]["evidence"], "first pass")
             self.assertEqual(r["tests"][0]["attempts"][0]["slot"], "1"*32)
             self.assertEqual([x["execution"] for x in r["records"][0]["guards"]], ["matched", "matched"])
+
+    def test_omissions_stay_with_one_selection_and_never_establish_a_pass(self):
+        g = self.g
+        self.second()
+        groups = {kind: [] for kind in quick_tests.OMISSION_GROUPS}
+        groups["unmatched"] = [[g.path, "Parent.test_old"]]
+        path = g.folder/"quick-filter.json"
+        g.write(path, groups)
+        counts = {k:len(v) for k,v in groups.items()}
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run, files={},
+                                          limit=0.2, tries=3, drawCount=0, draw=[], omissionCounts=counts,
+                                          filterDigest=run_evidence.filter_digest(groups))
+        current, old = self.read(self.other).data["runs"]
+        self.assertEqual(current["quickOmissions"]["unmatched"], [g.path+"::Parent.test_old"])
+        self.assertIsNone(old["quickOmissions"])
+        self.assertIsNone(old["selectedForRemeasurement"])
+        for change in (dict(run=self.other), dict(omissionCounts={}), dict(filterDigest="a"*64),
+                       dict(omissionCounts={**counts, "unmatched":2})):
+            g.doc["quickSelection"] = {**q, **change}
+            self.assertIsNone(self.read().data["runs"][0]["quickOmissions"])
+        for bad in ({**groups, "unmatched":[["/outside/private", "Parent.test_old"]]},
+                    {**groups, "duplicate":groups["unmatched"]}):
+            g.write(path, bad)
+            g.doc["quickSelection"] = dict(q, filterDigest=run_evidence.filter_digest(bad),
+                                           omissionCounts={k:len(v) for k,v in bad.items()})
+            result = self.read()
+            self.assertIsNone(result.data["runs"][0]["quickOmissions"])
+            self.assertNotIn("/outside/private", cli.render(result, as_json=True))
+        path.unlink()
+        self.assertIsNone(self.read().data["runs"][0]["quickOmissions"])
 
     def test_an_earlier_retry_and_skip_survive_a_later_clean_run(self):
         g = self.g

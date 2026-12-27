@@ -28,7 +28,12 @@ class Access(SocketFixture, unittest.TestCase):
     def setUp(self):
         no_disk(self)
         self.enterContext(patch.object(guard.time, "sleep"))
+        # A managed run's TMPDIR need not belong to the isolated HOME.
+        # Put both fixture paths under their own private home, as the policy requires.
         base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        if not base.is_relative_to(Path.home() / ".cache/in-the-loop"):
+            self.enterContext(patch.dict(os.environ, HOME=str(base)))
+            base = base / ".cache/in-the-loop"
         self.state = base / "state"
         self.root = base / "checkout"
         self.enterContext(patch.dict(os.environ, XDG_STATE_HOME=str(self.state)))

@@ -4,9 +4,12 @@
   "paths": [
     "lib/tools/quick_tests.py",
     "lib/tools/test_costs.py",
-    "factory/commands/tests.py"
+    "factory/commands/tests.py",
+    "lib/tools/run_evidence.py",
+    "lib/tools/handoff_evidence.py",
+    "factory/commands/changes.py"
   ],
-  "blocker": "The private selection receipt stores registered slots. Neither that receipt nor a completed attempt contains the unmatched names in a wholly filtered file. The tests retain that input through a controlled selection and draw.",
+  "blocker": "Old receipts omit unmatched names. Replaying a new summary assumes the register, post-draw filter and private attachment agreed. Controlled draws and damaged receipts check these independently.",
   "claims": [
     {
       "strategy": "deterministic test",
@@ -26,6 +29,16 @@
       ],
       "reason": "Vary only the saved minimum and the number of links, then remove the comparison. An ordinary successful run cannot show the unknown result on a failed lookup.",
       "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_guard_that_a_run_leaves_out_has_a_reason_of_its_own"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One saved filter accounts for the actual draw and both wrapper summaries without re-running tests.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_handoff_keeps_the_exact_filter_and_separates_guard_links_from_selectors",
+        "lib/tools/test_handoff_evidence.py::Handoff.test_omissions_stay_with_one_selection_and_never_establish_a_pass"
+      ],
+      "reason": "Count eight names with a draw, nine without it and four links to three guards. Change the attachment and receipt separately.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_even_a_completely_filtered_run_has_its_own_empty_draw"
     }
   ]
 }

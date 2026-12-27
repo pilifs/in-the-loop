@@ -398,28 +398,39 @@ def only(runs, inventory, changed, parents, root, known, once, *, record=None, f
     return kept, sum(map(len, out.values())), again
 
 
-def omissions(filtered, registered, discovered, guards, named):
-    """Explain one draw using only the names the selector saw and any existing guard comparison."""
+OMISSION_GROUPS = ("default tier", "other tier", "duplicate", "ambiguous", "discovered only", "unmatched")
+
+
+def omission_groups(filtered, registered, discovered):
+    """Freeze the post-draw partition while even unmatched and wholly filtered names are available."""
     matches = defaultdict(list)
     for row in registered:
         key = row.get("file"), row.get("name")
         if key in filtered and key[1]:
             matches[key].append(row)
     extra = {(r["file"], r["name"]) for r in discovered if r["name"]}
-    groups = Counter()
-    uncertain = defaultdict(list)
+    groups = {kind: [] for kind in OMISSION_GROUPS}
     for key in sorted(filtered):
         entries = matches.get(key, ())
         if not entries:
             group = "discovered only" if key in extra else "unmatched"
-        elif len(entries) != 1 or entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
+        elif len(entries) != 1:
+            group = "duplicate"
+        elif entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
             group = "ambiguous"
         else:
             group = "default tier" if _default(entries[0]) else "other tier"
-        groups[group] += 1
-        if group not in ("default tier", "other tier"):
-            uncertain[group, key[0]].append(key[1])
+        groups[group].append(list(key))
+    return groups
 
+
+def omissions(filtered, partition, guards, named):
+    """Explain this selection without doing discovery again or changing the filter."""
+    groups = {kind: len(pairs) for kind, pairs in partition.items()}
+    uncertain = defaultdict(list)
+    for kind in ("ambiguous", "duplicate", "discovered only", "unmatched"):
+        for file, method in partition[kind]:
+            uncertain["ambiguous" if kind == "duplicate" else kind, file].append(method)
     total = len(filtered)
     if groups["default tier"] == total:
         # Keep the familiar line for a clean register, qualifying exactly what matched.
@@ -427,8 +438,9 @@ def omissions(filtered, registered, discovered, guards, named):
         summary = f"by default-tier registration, {total} tests that take over {LIMIT} s are left {where}"
     else:
         summary = (f"{total} timing names above {LIMIT} s · {groups['default tier']} default-tier registrations"
-                   f" · {groups['other tier']} other tier · {groups['ambiguous']} ambiguous"
-                   f" · {groups['discovered only']} discovered only · {groups['unmatched']} unmatched (possibly stale)")
+                   f" · {groups['other tier']} other tier · {groups['ambiguous'] + groups['duplicate']} ambiguous"
+                   f" · {groups['discovered only']} discovered only · {groups['unmatched']} unmatched (possibly stale)"
+                   f" · {groups['duplicate']} of the ambiguous names have duplicate registrations")
     yield f"  Quick filter · {summary} · runtime membership unverified"
     for (reason, file), names in sorted(uncertain.items()):
         yield f"  Quick filter detail · {reason} · {ascii(file)} · " + ", ".join(map(ascii, names))
@@ -438,10 +450,12 @@ def omissions(filtered, registered, discovered, guards, named):
         yield "  Filtered Python guards · unknown (no comparison)"
         return
     guards_out = set()
+    links = 0
     for guard in guards:
         file, _, method = guard["selector"].partition("::")
         if file.endswith(".py") and guard["status"] == "time filter":
             guards_out.add((file, method))
+            links += 1
     if not guards_out:
         yield "  Filtered Python guards · none in the comparison"
         return
@@ -449,7 +463,7 @@ def omissions(filtered, registered, discovered, guards, named):
     missing = len(guards_out - filtered.keys())
     files = ", ".join(map(ascii, above)) or ("unknown" if missing else "none")
     gap = f" · {missing} without timing evidence" if missing else ""
-    yield (f"  Filtered Python guards · {len(guards_out)} distinct selectors"
+    yield (f"  Filtered Python guards · {len(guards_out)} distinct selectors · {links} links"
            f" · at a hypothetical 1 s, files still missing a guard by recorded minimum · {files}{gap}")
 
 
@@ -469,7 +483,7 @@ def automatic_whole(files):
     return set() if files else set(_WHOLE_GROUP).intersection(EVERYWHERE)
 
 
-def quick_only_stop(root, runs, registered, known, again, whole):
+def quick_only_stop(root, runs, registered, known, again, whole, *, named=False):
     """Check the final worker exclusions, before splitting files. Do not change the plan or consult another draw."""
     import cost_inventory
 
@@ -521,7 +535,8 @@ def quick_only_stop(root, runs, registered, known, again, whole):
                     continue  # A draw can still be skipped by the worker's cost decorator.
                 reason = "uncertain tier · source and registration disagree"
             else:
-                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if file in _WHOLE_GROUP
+                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if named and file in _WHOLE_GROUP
+                       else "automatic suite under --no-slow-exceptions" if file in _WHOLE_GROUP
                        else "other whole suite" if file in EVERYWHERE else "edited")
                 reason = "slow Python method · " + why
             method = name if name.count(".") == 1 and all(s.isidentifier() for s in name.split(".")) else "?"

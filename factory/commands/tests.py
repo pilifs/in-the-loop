@@ -294,6 +294,19 @@ def _handoff_lines(data):
         coverage = "tree covered" if info["covered"] else "no credit"
         lines.append(f"{label} {run} · {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · "
                      f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}")
+        omitted = row["quickOmissions"]
+        if omitted is None:
+            lines[-1] += " · filter names unavailable"
+        else:
+            counts = ", ".join(f"{len(names)} {kind}" for kind, names in omitted.items())
+            lines[-1] += f" · filtered timing names ({counts}) · runtime membership unverified"
+            for kind, names in omitted.items():
+                if names:
+                    details.append(f"{label} filtered · {kind} · " + ", ".join(names))
+        if row["selectedForRemeasurement"]:
+            details.append(f"{label} draw · " + ", ".join(row["selectedForRemeasurement"]))
+        elif info.get("drawCount"):
+            lines[-1] += " · draw order unavailable"
         if row["problem"]:
             exceptions.append(f"{label} {row['problem']} · ending tree {info['endTree'] or '?'}")
         py = row["python"]
@@ -330,6 +343,11 @@ def _handoff_lines(data):
         else:
             gaps = sum(g["status"] != "matched" for g in saved)
             lines[-1] += f" · recorded guard gaps {gaps}/{len(saved)}"
+            if any(g["status"] in ("unknown", "ambiguous") for g in saved):
+                lines[-1] += " · filtered guards uncertain"
+            else:
+                filtered = [g["selector"] for g in saved if g["status"] == "time filter" and ".py::" in g["selector"]]
+                lines[-1] += f" · filtered Python guards {len(set(filtered))} distinct selectors, {len(filtered)} links"
             for g in saved:
                 into = details if g["status"] == "matched" else exceptions
                 into.append(f"{label} recorded guard #{g['position']} {g['escape'] or '?'} {g['selector'] or '?'} · {g['status']}")
@@ -367,7 +385,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
 
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
-    Each run stands alone. Repeated IDs count once. Use --full for every exception and slot or --json for structured evidence.
+    Each run stands alone. Repeated IDs count once. Use --full for filtered names, draw, exceptions and slots or --json for structured evidence.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
         data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)
@@ -396,6 +414,10 @@ def account(text: str) -> dict:
                 or not isinstance(draw, list)
                 or not all(isinstance(name, str) and name.isprintable() and ".py::" in name for name in draw)):
             del data["selectedForRemeasurement"]
+    counts = data.get("quickOmissions")
+    if ("selectedForRemeasurement" not in data or not isinstance(counts, dict)
+            or any(type(n) is not int or n < 0 for n in counts.values())):
+        data.pop("quickOmissions", None)
     return data
 
 
@@ -486,7 +508,7 @@ def quick_stop(run: Said, *, full=False) -> list[str]:
             if line.startswith("Quick tests stopped before launch · --quick-only · "):
                 stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
             if not full and len(stop) > STOP_LINES:
-                return [*stop[:STOP_LINES], f"  {len(stop)-STOP_LINES} more quick-only details"]
+                return [*stop[:STOP_LINES], f"  {len(stop)-STOP_LINES} more quick-only details in {run.log} · do not redraw"]
             return stop
     return []
 
@@ -525,7 +547,11 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
         lines.extend(row for row in end if row.startswith(("  Quick filter · ", "  Filtered Python guards · ")))
     # Earlier runners printed a single raw count before launch. Keep its original wording.
     before = run.text.partition("ITL test run ")[0].splitlines()
-    lines.extend(row for row in before if row.strip()[:1].isdigit() and " tests that take over " in row)
+    legacy = [row for row in before if row.strip()[:1].isdigit() and " tests that take over " in row]
+    if legacy:
+        lines.extend([*legacy, "  Legacy timing count only · registrations and runtime membership unverified"])
+    if any(data.get("quickOmissions", {}).values()):
+        lines.append(f"  Filtered names · python3 factory test handoff {data['run']} --rev COMMIT --full")
     if saved := data.get("replaySummary"):
         counts = saved["counts"]
         detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))
@@ -546,15 +572,23 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
     return show_draw(lines, data) if with_draw else lines
 
 
+def quick_flags(quick_only, no_slow_exceptions):
+    if no_slow_exceptions and not quick_only:
+        raise Refused("--no-slow-exceptions requires --quick-only", WRONG)
+    if no_slow_exceptions:
+        return ("--quick-only", "--no-slow-exceptions")
+    return ("--quick-only",) if quick_only else ()
+
+
 @command("test run", START, replaces=["test_costs.py run --changed"])
-def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False):
+def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False, no_slow_exceptions=False):
     """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
-    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out.
+    longer and the whole recorded history. Only the user decides when those run. A named whole suite bypasses filtering.
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
-    After previewing, use --quick-only to stop the whole request on a retained slow Python method or an
-    uncertain conflict. Only automatic inclusion of the three whole suites is exempt. Rust timings are outside this check.
+    Quick-only assignments require preview and --quick-only to stop the whole request on a retained slow Python method
+    or an uncertain conflict. Add --no-slow-exceptions to check even the three automatic suites. Rust timings are outside this check.
     Selections for remeasurement describe this run's draw. They do not show whether a case ran or passed.
     See lib/README.md for recovery."""
     if quick_only and slow:
@@ -563,7 +597,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False)
         raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
-    done = tool(RUNNER, "run", *which, *(["--quick-only"] if quick_only else []), slow=True)
+    done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
     details = ()

@@ -161,6 +161,15 @@
       ],
       "reason": "Provide more cases than the short view can hold, then read the short, full and structured answers from the same refusal.",
       "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_same_number_drawn_can_change_a_clear_preview_into_a_refusal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stricter assignment can exclude even an automatic suite at preview and launch.",
+      "tests": [
+        "lib/tools/test_quick_only.py::Refusal.test_a_stricter_assignment_checks_the_automatic_suites_through_both_wrappers"
+      ],
+      "reason": "Check the same mandatory file with both policies and fail on any launch or receipt.",
+      "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_only_automatic_inclusion_of_the_three_named_suites_is_exempt"
     }
   ]
 }
