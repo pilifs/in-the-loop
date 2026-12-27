@@ -1,0 +1,55 @@
+{
+  "id": "esc-95c7e249f5735cb58a60dc93154d6ef7",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/scenarios.py",
+    "factory/campaign_rehearsal/evidence.py",
+    "factory/campaign_rehearsal/__main__.py"
+  ],
+  "head": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "submitted": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "firstFailure": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "integrated": "804ed2845e2ed6dfab68a01bb23c5d34ed8b8063",
+  "detectingRun": "lab-q113-e2, la-r's trials on 036075e72624",
+  "symptom": "Invented runs counted as a demonstration when every fact had the same made-up word as its reference and the parts had made-up revisions.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1",
+  "expected": "A run counts only if its facts can be read from its records again and Git knows the revision of each part in the tree that ran.",
+  "cause": "Only the presence of a reference and the form of a revision were checked.",
+  "invariant": "Nobody's word makes a demonstration.",
+  "miss": "wrong oracle",
+  "whyMissed": "The test itself used one word as the reference for all facts.",
+  "lesson": "If a check asks for a source, let its test hand over a wrong one.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_only_the_six_real_parts_together_count_as_a_demonstration",
+      "strategy": "deterministic test",
+      "claim": "A reference that names no kept record, one record for all facts, a missing or repeated record and another order are gaps.",
+      "control": "The same run with its own records and a reader counts.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_the_version_of_a_part_is_what_stood_in_the_tree_that_ran",
+      "strategy": "deterministic test",
+      "claim": "A revision that wasn't the last one of a part in the tree that ran isn't known.",
+      "control": "An older run stays valid in a newer checkout.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the repair taken out by itself, a guard fails.",
+    "fixed": "All guards pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#wrong-in-edition-1"
+  },
+  "next": "The reader for the real records comes with the joint rehearsal."
+}
