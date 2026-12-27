@@ -1,0 +1,64 @@
+{
+  "id": "dispatch-refusals",
+  "behavior": "Which refusals could a more specific ordinary correction, study or evidence rule distinguish?",
+  "paths": [
+    "factory/test_dispatch_refusals.py"
+  ],
+  "blocker": "No saved successful dispatch contains a counterfactual conflict outcome, a withheld completion or a replaced grant. The isolated cases supply these observations without a delivery channel.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Reusing a round and closing without a revision fail at different gates.",
+      "reason": "An observation-only Work double exposes current checks for those exact inputs without any ability to issue a command.",
+      "tests": [
+        "factory/test_dispatch_refusals.py::Refusals.test_current_dispatch_refuses_the_used_round_and_a_revisionless_close"
+      ],
+      "alternative": "factory/test_dispatch_refusals.py::Refusals.test_conflict_is_not_an_ambiguous_attempt_or_a_new_start"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the exact settled ordinary conflict reaches the proposed question.",
+      "reason": "Change each handoff pin separately and compare pending, interrupted and refused attempts on a made-up collector history. No real merge is resolved.",
+      "tests": [
+        "factory/test_dispatch_refusals.py::Refusals.test_conflict_is_not_an_ambiguous_attempt_or_a_new_start"
+      ],
+      "alternative": "factory/test_dispatch_refusals.py::Refusals.test_current_review_writer_and_hold_checks_survive_a_return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Updated work needs its own review, tests, writer reconciliation and independent hold checks.",
+      "reason": "Substitute earlier evidence for current receipts and compare the Q165 gate answers. The fixture assumes the stated provenance.",
+      "tests": [
+        "factory/test_dispatch_refusals.py::Refusals.test_current_review_writer_and_hold_checks_survive_a_return"
+      ],
+      "alternative": "factory/test_dispatch_refusals.py::Refusals.test_study_needs_two_explicit_current_results_and_independent_clean_evidence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A study proposal needs two distinct, matching completions and evidence that there is no hidden work.",
+      "reason": "Hold one result constant and vary its signer, binding, edition or workspace status. Real verification of unpublished work remains outside the comparison.",
+      "tests": [
+        "factory/test_dispatch_refusals.py::Refusals.test_study_needs_two_explicit_current_results_and_independent_clean_evidence"
+      ],
+      "alternative": "factory/test_dispatch_refusals.py::Refusals.test_limits_replacement_and_repeated_decisions_are_independent_refusals"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Neither proposal renews expired limits or spends an existing decision twice.",
+      "reason": "Use identical immutable facts before and after each simulated stop, replacement or charge. This cannot demonstrate a live atomic write.",
+      "tests": [
+        "factory/test_dispatch_refusals.py::Refusals.test_limits_replacement_and_repeated_decisions_are_independent_refusals"
+      ],
+      "alternative": "factory/test_dispatch_refusals.py::Refusals.test_authenticated_evidence_and_free_text_remain_separate"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An exact authenticated title and an omission sentence have different dispositions under current wording checks.",
+      "reason": "Compare the same words in separate source and free-text contexts. Lexical checks alone cannot establish authority.",
+      "tests": [
+        "factory/test_dispatch_refusals.py::Refusals.test_authenticated_evidence_and_free_text_remain_separate"
+      ],
+      "alternative": "factory/test_dispatch_refusals.py::Refusals.test_current_dispatch_refuses_the_used_round_and_a_revisionless_close"
+    }
+  ]
+}

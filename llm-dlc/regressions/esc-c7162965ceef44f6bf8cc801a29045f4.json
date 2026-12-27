@@ -1,0 +1,43 @@
+{
+  "id": "esc-c7162965ceef44f6bf8cc801a29045f4",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory offline dispatch comparison",
+  "paths": [
+    "factory/test_dispatch_refusals.py",
+    "llm-dlc/loops/dispatch-refusals-results.md"
+  ],
+  "head": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "submitted": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "firstFailure": "dbfcaebcde44de6440ba66a9ba06031cf4b2a229",
+  "originalRun": "mat-q226",
+  "detectingRun": "mat-q226, ma-r review",
+  "symptom": "The comparison generalized the used round refusal to a review source with a fresh target round. The current blanket release can send two and another under a replacement window.",
+  "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "expected": "Separate the used round and Q reservation from review follow-ups under each window.",
+  "invariant": "A permitted message does not imply that a worker can change rounds.",
+  "cause": "Only the old round was tried.",
+  "miss": "missing case",
+  "whyMissed": "Only the old round was tried.",
+  "lesson": "Check fresh and used targets and the budget before and after replacing the grant.",
+  "strategy": "dispatch-refusals",
+  "owner": "Factory dispatch comparison",
+  "next": "Keep the observation and proposal columns separate when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_refusals.py::Refusals.test_current_dispatch_refuses_the_used_round_and_a_revisionless_close",
+      "strategy": "unit",
+      "claim": "Separate the used round and Q reservation from review follow-ups under each window.",
+      "control": "Compare the old round with three fresh targets on one source and a fresh budget.",
+      "reason": "Only the old round was tried.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-refusals-results.md#review-corrections"
+      }
+    }
+  ],
+  "fix": "5fa879e6f951daea7ce9f8f2a241bc8d65815bd2"
+}
