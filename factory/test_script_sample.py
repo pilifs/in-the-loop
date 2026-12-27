@@ -1,0 +1,253 @@
+"""Bounded script intervals only. No fixture count can qualify a real input."""
+from copy import deepcopy
+from dataclasses import replace
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cost_tier import cost
+from factory.base.refs import key
+from factory.script_dark_example import START, TOOL
+from factory.services import script_dark as dark, script_dark_render as render, script_sample as sample
+from factory.services.script_dark_fixture import fixture
+
+
+def revised(packet, change):
+    interval = deepcopy(packet[0])
+    change(interval)
+    interval["end"]["chain"] = dark.interval_key(interval)
+    return interval, key(interval)
+
+
+def cold(f, selection, packets):
+    result = sample.Sample(selection)
+    for packet in json.loads(json.dumps(packets)):
+        result.append(f, *packet)
+    return result
+
+
+class Counting(unittest.TestCase):
+    def history(self, n, prospective, dates):
+        # A synthetic control at the comparison boundary. No Git, clearance or real renderer.
+        counts = dict(changed=0, unchanged=0, lateInputs=0, retries=0, recovered=0, sameCode=0)
+        state = dict(totals=counts, trees={}, groups={}, after=False, windows=0, gaps=[], open={},
+                     scans=0, verified=0, end=dict(records=0))
+        history = [(i, f"2026-12-{1 + i % dates:02d}") for i in range(n)] + [(0, "2026-12-01")]
+        cutoff = key(history[:n - prospective])
+        for number, (i, day) in enumerate(history):
+            # A wall date changes the synthetic history, never the input group.
+            if key(history[:number]) == cutoff:
+                state["after"] = True
+            group = key(["paths-modes-blobs", i, "classifier", "renderer"])
+            files = {path: str(i).encode() for path in dark.PATHS}
+            fact = {p:dark.digest(value) for p, value in files.items()}
+            self.assertTrue(sample._pair(state, key([number, day]), group, files, dict(files), fact))
+            counts["sameCode"] += 1
+            counts["changed" if i % 2 else "unchanged"] += 1
+            if number == 1:
+                counts.update(lateInputs=1, retries=1, recovered=1)
+            state["windows"] += 1
+            state["verified"] += 1
+            state["scans"] += 1
+            state["end"]["records"] += 6
+        return sample._report(state)
+
+    def test_threshold_uses_the_first_observation_and_never_the_calendar(self):
+        for n, prospective, enough in [(99,30,False), (100,29,False), (100,30,True)]:
+            with self.subTest(n=n, prospective=prospective):
+                one = self.history(n, prospective, 1)
+                self.assertEqual(one, self.history(n, prospective, 12))
+                self.assertEqual(one["synthetic"], dict(distinct=n, afterCut=prospective,
+                                 beforeCut=n - prospective, meetsCounts=enough, passes=enough))
+                self.assertEqual(one["observations"]["repeatedInputs"], 1)
+                self.assertEqual((one["realInputs"], one["prospectiveInputs"], one["authorized"]), (0,0,False))
+
+    def test_two_bounded_pages_exceed_one_page_without_rereading_earlier_records(self):
+        # A tiny Git stand-in supplies neutral records. Real admissions are checked separately.
+        parent = None
+        objects, reads = {}, []
+        def cat(*args):
+            reads.append(args[-1])
+            return objects[args[-1]]
+        git = SimpleNamespace(root="invented", call=cat,
+                              read=lambda oid: (dict(repository="demo", after="root"), []))
+        f = SimpleNamespace(git=git, lab=SimpleNamespace(root=git.root, repository="demo", isolated=lambda:True))
+        selection = sample.Selection("demo", "1"*40, sample.BEGIN)
+        sample1 = sample.Sample(selection)
+        stop = None
+        for n in (dark.LIMIT, 1):
+            records = []
+            for _ in range(n):
+                oid = key(len(objects))
+                data = {} if parent else dict(landing="journal", line="root")
+                kind = "CommitPrepared" if parent else "LandingRecordStarted"
+                doc = dict(data=data, schema=dark.dark_box.NEWER, version=1, kind=kind)
+                header = "tree root" + ("\nparent " + parent if parent else "")
+                objects[oid] = (header + "\n\n" + json.dumps(doc)).encode()
+                records.append(dict(oid=oid, previous=parent))
+                parent = oid
+            end = dict(form=1, origin="journal", base="root", source="fixture", edition=dark.edition(),
+                       repository="demo", records=len(objects), ledger=0, attempts=0, controls=0,
+                       replacements={}, last=parent, journal="journal", line="root",
+                       mirror=dict(repository="mirror", seq=0),
+                       shadow=dict(repository="dark", seq=len(objects), through=parent))
+            part = dict(end=end, previous=stop, records=records, first=records[0]["oid"],
+                        ledger=[], shadow=[dict(id=r["oid"], kind="CommitPrepared") for r in records],
+                        mirror=[], attempts=[], controls=[], deliveries={})
+            end["chain"] = dark.interval_key(part)
+            if stop is None:
+                too_many = revised((part, None), lambda segment:segment["records"].append(records[0]))
+                with self.assertRaisesRegex(dark.Gap, "interval-size"):
+                    sample1.append(f, *too_many)
+            sample1.append(f, part, key(part))
+            sample1 = sample.Sample.reopen(selection, *sample1.checkpoint())
+            stop = end
+        self.assertEqual(len(reads), dark.LIMIT + 1)
+        self.assertEqual(len(set(reads)), len(reads))
+        self.assertEqual(sample1.report(key(part))["records"], dark.LIMIT + 1)
+
+    def test_unavailable_checkpoint_or_input_permission_never_falls_back(self):
+        for bad in (None, b"", b"changed"):
+            with self.assertRaisesRegex(dark.Gap, "checkpoint-unavailable"):
+                sample.Sample.reopen(None, bad, key(None))
+        for cut, source in [("today", "q193"), (sample.BEGIN, "real")]:
+            with self.assertRaises(dark.Gap):
+                sample.Selection("repo", "1"*40, cut, source).binding()
+
+
+@unittest.skipUnless(shutil.which("itl") and shutil.which("jj"), "needs local ITL and jj")
+class Continuation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Produce once. Each comparison below has its own selection, bytes and checkpoint.
+        f = cls.producer = cls.enterClassContext(fixture())
+        cls.candidate = f.land({**START, "verification/test-costs/example.json":"{}\n"})
+        dark.require(f.attempt() == "waiting", "expected-wait")
+        first = f.freeze()
+        f.land({"guide.md":"Read verification/tool.py.\n"})
+        f.costs_ready()
+        dark.require(f.attempt(lose=True) == "lost", "expected-published")
+        second = f.freeze(first[0]["end"])
+        dark.require(f.attempt() == "duplicate", "expected-ack")
+        cls.completed = f.freeze()
+        f.land({TOOL:"print(2)\n"})
+        f.attempt()
+        cls.later = f.freeze(cls.completed[0]["end"])
+        cls.pages = first, second, f.freeze(second[0]["end"])
+        f.land({TOOL:START[TOOL]})
+        f.attempt()
+        cls.repeated = f.freeze(cls.completed[0]["end"])
+
+    def reopened(self, selection, checkpoint, latest):
+        # A new interpreter has no in-memory decisions, previous Git view or loaded modules.
+        raw, pin = checkpoint
+        child = """
+import json, sys
+from factory.base.refs import key
+from factory.services.script_sample import Sample, Selection
+config, raw, pin, latest = json.load(sys.stdin)
+print(key(Sample.reopen(Selection(**config), raw.encode(), pin).report(latest)))
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", child], capture_output=True, text=True,
+                                input=json.dumps([vars(selection), raw.decode(), pin, latest]), timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr[-240:])
+        sample1 = sample.Sample.reopen(selection, *checkpoint)
+        self.assertEqual(result.stdout.strip(), key(sample1.report(latest)))
+        return sample1
+
+    @cost("tool")
+    def test_resume_waiting_then_unacknowledged_and_rebuild_after_loss(self):
+        f, candidate = self.producer, self.candidate
+        first, second, third = self.pages
+        before = f.sentinel()
+        selection = sample.Selection(f.lab.repository, candidate, second[1])
+        current = cold(f, selection, [first])
+        self.assertEqual(current.report(first[1])["observations"]["pending"], 1)
+        a = current.checkpoint()
+        current = self.reopened(selection, a, first[1])
+        current.append(f, *second)
+        self.assertEqual(current.report(second[1])["observations"]["unacknowledged"], 1)
+        b = current.checkpoint()
+        for selection2 in [replace(selection, candidate="1"*40), replace(selection, cut=first[1]),
+                           replace(selection, repository="elsewhere")]:
+            with self.assertRaisesRegex(dark.Gap, "checkpoint-stale"):
+                sample.Sample.reopen(selection2, *b)
+        with self.assertRaises(dark.Gap):
+            sample.Sample.reopen(selection, a[0], b[1])
+        current = sample.Sample.reopen(selection, *b)
+        with self.assertRaisesRegex(dark.Gap, "selection-incomplete"):
+            current.report(third[1])
+        with patch.object(render, "_project", wraps=render._project) as scans:
+            self.assertTrue(current.append(f, *third))
+            self.assertFalse(current.append(f, *third))
+            self.assertEqual(scans.call_count, 1)
+        report = current.report(third[1])
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["synthetic"]["afterCut"], 1)
+        self.assertEqual(report["observations"]["attempts"], 4)
+        self.assertEqual(report["coverage"], dict(changed=1, unchanged=1, lateInputs=1, retries=2, recovered=1))
+        self.assertEqual((report["scans"], current.work()["renderScans"]), (2,1))
+        rebuilt = cold(f, selection, [first,second,third])
+        self.assertEqual(rebuilt.checkpoint(), current.checkpoint())
+        self.assertEqual(rebuilt.work()["renderScans"], 2)
+        self.assertEqual(before, f.sentinel())
+
+    @cost("tool")
+    def test_damaged_second_file_on_a_repeat_invalidates_the_whole_group(self):
+        f = self.producer
+        first, second = self.completed, self.repeated
+        selection = sample.Selection(f.lab.repository, self.candidate, first[1])
+        current = cold(f, selection, [first])
+        current = self.reopened(selection, current.checkpoint(), first[1])
+        actual = render._admitted
+        changes = []
+        def damaged(*args):
+            result = actual(*args)
+            if changes:
+                result[dark.PATHS[1]] += b"wrong"
+            changes.append(1)
+            return result
+        with patch.object(render, "_admitted", side_effect=damaged):
+            current.append(f, *second)
+        result = current.report(second[1])
+        self.assertEqual(len(changes), 2)
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["earliest"][1], "files-differ")
+        self.assertEqual(result["verifiedThrough"], 1)
+        self.assertEqual(result["observations"]["repeatedInputs"], 1)
+        self.assertEqual((result["synthetic"]["distinct"], result["observations"]["differing"]), (1,1))
+
+    @cost("tool")
+    def test_gap_before_later_success_and_wrong_source_or_replacement(self):
+        f = self.producer
+        good = self.completed
+        selection = sample.Selection(f.lab.repository, self.candidate, sample.BEGIN)
+        def omit(interval):
+            page = next(row for row in interval["mirror"] if row["kind"] == "PagePublished")
+            page["kind"] = "Absent"
+        broken = revised(good, omit)
+        following = revised(self.later, lambda packet:packet.update(previous=broken[0]["end"]))
+        current = cold(f, selection, [broken])
+        earlier = current.report(broken[1])["earliest"]
+        current = self.reopened(selection, current.checkpoint(), broken[1])
+        current.append(f, *following)
+        result = current.report(following[1])
+        self.assertEqual(result["earliest"], earlier)
+        self.assertEqual(earlier[1], "outcome-missing")
+        self.assertEqual(result["observations"]["matched"], 1)
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["verifiedThrough"], 0)
+        self.assertEqual(current.checkpoint(), cold(f, selection, [broken,following]).checkpoint())
+        for invalid in [dict(replacements={"old":"new"}), dict(source="prospective"),
+                        dict(edition={}), dict(repository="somewhere else")]:
+            bad = revised(good, lambda interval:interval["end"].update(invalid))
+            with self.assertRaises(dark.Gap):
+                cold(f, selection, [bad])
+        with self.assertRaisesRegex(dark.Gap, "interval-discontinuous"):
+            cold(f, selection, [good, following])
