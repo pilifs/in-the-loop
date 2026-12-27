@@ -1,17 +1,28 @@
-# The recheck of older proofs: portions 0 to 6
+# The recheck of older proofs: portions 0 to M2
 
-PRF and pr-r · prf-4 · 27 December 2026 · revision of the recheck `93f934a892f7a7c933c1d4b31ab5bb720fed867f`
+PRF and pr-r · prf-4 · 27 December 2026 · revisions of the recheck `93f934a892f7a7c933c1d4b31ab5bb720fed867f`
+(portions 0 to 8) and `ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2` (the rows with commits from local mirrors)
 
 The recheck asks today's checker again for every example answer that only a checker from before 23 November has
 decided ([VF-055](../../verification/findings.md#vf-055-the-native-checker-chose-the-declaration-order-interface-default-accepting-a-result-the-jvm-refutes)).
 Window 0 released it in portions. After each one PRF and pr-r counted apart, from the jobs' own reports, and
 agreed in every number.
 
-**No verdict turned into its opposite, and no proof is contradicted by a JVM.** Of 227 answers asked again, 216
-are the stored ones. Ten tasks got no answer in two rows, and one got the stored answer but lost its receipt.
+**No verdict turned into its opposite, and no proof is contradicted by a JVM.** Every released portion has run.
+Of 437 answers asked again, 396 are the stored ones.
+
+| | Answers | Where |
+|---|---|---|
+| as stored | 396 | |
+| no answer: the checker no longer assumes the JVM's default charset | 34 | rows 339 (8), 345 (12), 347 (12), 316 (2) |
+| no answer: the time limit | 5 | rows 287 (2), 326 (3) |
+| the stored answer again, but its receipt was refused | 1 | row 338 |
+| not asked: the recheck tool ended a script early | 1 | row 370 |
+| turned into its opposite | 0 | |
+
 [The 30 answers of the older layout](#the-older-layout-portions-5-and-6) are all as stored, which is what
 [VF-158](../../verification/findings.md#vf-158-30-older-example-answers-are-in-no-recheck-after-the-checker-fixes-of-23-november)
-waited for.
+waited for. Portions 0 to 6 are below, [the later ones](#the-later-portions-7-to-m2) after them.
 
 ## The portions
 
@@ -25,7 +36,7 @@ waited for.
 | 4 | beside the route: 286-2, 287-2, 288-1, 289-2, 290-2 | 5 | 5 | 0 |
 | 5 | older layout: 124, 125, 132, 133, 135 to 145 | 15 | 15 | 0 |
 | 6 | older layout: 149 to 152, 160, 161, 170 to 172, 190 to 195 | 15 | 15 | 0 |
-| | **all** | **227** | **216** | **11** |
+| | **0 to 6** | **227** | **216** | **11** |
 
 - **Statistics:** every one of the 186 of portions 0 to 4 has the checker's own statistics, and each names the
   commit `93f934a892f7`. Of the older layout, see below.
@@ -106,15 +117,110 @@ counts.
 - **Statistics:** 21 rows have the checker's own. The nine effect and joint runs (170 to 172, 190 to 195) have none:
   the checker prints none for such a run.
 
+## The later portions, 7 to M2
+
+Portions 7 and 8 are on `93f934a892f7`. M0, M1 and M2 are the 11 rows whose commits are in a local mirror
+([what that is](recheck-mirrors-results.md)), on `ef378de5ff67`.
+
+| Portion | Rows | Answers | As stored | Without their stored answer |
+|---|---|---|---|---|
+| 7 | outside the receipts: 341, 345, 347, 354, 359, 360, 363, 366, 369, 370, 371, 372 | 71 | 47 | 24, rows 345 and 347 |
+| 8a | experiment statements: 373 | 2 | 2 | 0 |
+| 8b | experiment statements: 362, 365, 366, 370, 371, 308 | 69 | 68 | 1, row 370 |
+| M0 | 313 | 4 | 4 | 0 |
+| M1 | 310, 311, 315, 316, 320 | 30 | 28 | 2, row 316 |
+| M2 | 319, 326, 335, 336, 346 | 34 | 31 | 3, row 326 |
+| | **7 to M2** | **210** | **180** | **30** |
+| | **all portions** | **437** | **396** | **41** |
+
+- **Portion 7.** Ten rows were decided by the selector tool and two keep answers outside the receipts. A refuted
+  selector task names its first counterexample, which may be another value than the stored one, and that is the
+  same answer. Of the 9 tasks refuted then and now, 7 stop at another value (341 `four-byte-units-separate` and
+  `units-separate`, 345 and 347 `bytes-parent-fix` and `bytes-parent-parent`, 363 `extent-parent`).
+- **Portion 8.** Each stored file that holds what the checker printed was held against the new file of the same
+  name. Row 362's four statements that were open when stored are still open.
+- **M0 to M2.** Every task that takes a commit names where it came from, in the report itself
+  (`tasks.TASK.mirrors`): `fetchedFrom` "local-mirror:NAME.git" with the origin of the right project
+  (commons-lang, threetenbp, threeten-extra, commons-csv, commons-collections, guava). The ten `*-release` tasks of
+  rows 335, 336 and 346 take a published JAR by its SHA-256 from the cache, as their stored receipts did, and need
+  no mirror. The first mirror job built the checker again, from the same sources: it is the same binary
+  (`b5e2ddfffac5…`) as in portions 0 to 8.
+- **Solver and statistics:** every task was asked with the solver its stored answer came from, and every answer
+  that came back has the checker's own statistics.
+- **Inputs:** every job ran without network. The jobs of M0 to M2 got two readinesses, `924fe529…` and
+  `5161bcdb…`, the folder of the mirrors.
+
+### Rows without all their answers
+
+| Row | Job | What happened |
+|---|---|---|
+| 345 | `20261225-225700-older-answers-outsid-345-044c2f30` | 12 of 16 tasks **no answer** (`count-*`, `page-*`, `positive-*`; stored 7 established, 5 refuted): the default charset, as row 339. The four `bytes-*` tasks are as stored. |
+| 347 | `20261225-225700-older-answers-outsid-347-fc5ef980` | the same 12 of 16, for the same reason |
+| 316 | `20261223-225600-older-example-proofs-316-215755f1` | `rows-fix` and `rows-parent` (stored established) **no answer**: the default charset. The other four tasks are as stored. |
+| 326 | `20261223-225600-older-example-proofs-326-1da902c2` | `adjacent-fix`, `adjacent-parent` and `separated-fix` (stored established) **no answer**: "the engine did not finish within the time limit". The other three are as stored. |
+| 370 | `20261225-230500-older-experiment-sta-370-ca526b91` | 37 of 38 statements as stored. `fluent-counterexample/decision.stdout` was **not asked**: a fault of the recheck tool, since repaired ([what happened](recheck-experiments-results.md)). |
+
+**The default charset** accounts for 34 of the 39 tasks without an answer, in four rows. The checker's words are
+the same each time: "outside the fragment: Charset.defaultCharset() is what the JVM chose when it started, and
+this asks which one that is", at the return of `AbstractStreamBuilder.getCharset`. It is the stop that
+[VF-210](../../verification/findings.md#vf-210-l136-landing--the-jvm-default-charset-blocks-the-proof),
+[VF-211](../../verification/findings.md#vf-211-l135-landing--the-jvm-default-charset-blocks-the-proof) and
+[VF-212](../../verification/findings.md#vf-212-l134-landing--the-jvm-default-charset-blocks-the-proof) describe.
+
+**Row 326 and the time limit.** The limit is 30 seconds then and now, with the same arguments and Bitwuzla.
+
+| Task | Stored, 20 November | Now |
+|---|---|---|
+| `adjacent-fix` | established in 3.6 s | stopped at 30.0 s, with 27.7 s of CPU where the stored run used 3.9 |
+| `adjacent-parent` | established in 3.2 s | stopped at 30.2 s |
+| `separated-fix` | established in 5.1 s | stopped at 30.0 s |
+| `quoting-fix` | established in 0.8 s | established in 2.6 s |
+| `quoting-parent` | established in 1.3 s | established in 8.8 s |
+| `separated-parent` | refuted in 1.9 s | refuted in 5.8 s |
+
+The times are the checker's own, for its search. The answered tasks take 3 to 7 times as long as stored. At that rate the other three would need about 10 to 35
+seconds, which is an estimate and no measurement. It is this row and not Bitwuzla in general: the other 27 tasks
+with Bitwuzla whose times could be compared take about as long as stored (median 1.1 times). Unlike row 287 it
+is not the order of the checker's attempts, since each of these runs has one attempt with the whole limit.
+
+### What the proofs assume
+
+A proof stands under the assumptions it states, so the same verdict under another assumption is another answer.
+The recheck tool compared verdicts and questions, not assumptions. Both counts held them against the stored
+ones by hand from portion 8 on, and PRF went back over its kept reports of portions 0 to 4.
+
+- **Experiment statements (portions 8a and 8b):** the stated assumptions are the stored ones in 33 outputs. In
+  the 37 outputs of row 370 one sentence has four more words at its start, "within each original deployment the
+  classes of the check's class path are loaded by one class loader, …", since `eb98793d52` of 24 November. All 37
+  are proofs over one class path, where it says what it said before. The repaired tool names this rewording and
+  fails on any other.
+- **Example rows (portions 0 to 4, M0 to M2):** a job's outputs keep the sentences the engine says it assumed
+  (`search.native.assumed`), not the full list a new proof states, so only those could be compared. They are the
+  stored ones except in two rows:
+  - **Row 355** (portion 3), 8 tasks: the same rewording of `eb98793d52`. Their verdicts are as stored.
+  - **Row 310** (M1), all 7 tasks: the static state of `org.threeten.bp.chrono.Chronology` is the one a JVM left
+    "after initializing the selected roots" where the stored proofs say "after initializing the class first
+    thing". The words changed in `c7e7dedd7d` of 21 November, and the stored answers are of 20 November. Since
+    that commit the state can be taken after several classes were initialized in order, and each further one gets
+    a sentence of its own. None of the seven proofs has one. **The user accepted this wording for a proof with a
+    single root** on 27 December, as window 0 reported their answer. With more than one root, or for any other
+    assumption that differs, it is a question to the user again.
+- **Not compared anywhere:** the full stated list of a new proof of an example row, and the assumptions of the
+  older layout (portions 5 and 6) and of the selector rows (portion 7).
+
 ## What stays open
 
-- **Rows 287, 338 and 339** have no report in `verification/experiments/older-proofs-again/results/`: a failed job's
-  outputs are kept in its result folder and not applied. Each has to run again once its cause is settled.
-- **Row 313** has only its failed job of 26 December. It is one of the rows that now take a commit from a local
-  mirror ([what that is](recheck-mirrors-results.md)).
-- **Not run when this was written:** the answers outside the receipts and the experiment statements (portions 7
-  and 8), 19 rows that take a commit from a local mirror, and 5 rows that can't be prepared yet.
-- VF-055 stays open until those have run and the three rows above are settled.
+- **Eight rows have to run again** once their cause is settled, and none of that is released: 287 and 326 (the time
+  limit), 339, 345, 347 and 316 (the default charset), 338 (the receipt), 370 (with the repaired tool). The jobs
+  of the failed ones left no report in `verification/experiments/older-proofs-again/results/`: a failed job's
+  outputs are kept in its result folder and not applied.
+- **Only row 287's stored answers are marked** as not confirmed in their example, by the user's decision. The
+  stored answers of the other tasks without an answer are unchanged and unmarked.
+- **13 rows have not run at all:** 8 whose commits are in no mirror yet (285, 309, 321, 327, 328, 329, 307-1,
+  307-2) and 5 that can't be prepared without a download (286-1, 287-1, 289-1, 290-1, 105)
+  ([what is missing](recheck-mirrors-results.md#what-is-missing-with-its-source)).
+- **The receipt schema** that refused row 338's answer is not this round's to repair.
+- VF-055 stays open until those have run and the rows above are settled.
 
 ## The report of row 197
 
@@ -128,3 +234,5 @@ three verdicts. They differ in the checker's commit and the times.
 Outside the repository, on this machine: `~/.cache/in-the-loop/reports/prf-4-portions.md` has a line of each of the
 two for every portion, and `~/.cache/in-the-loop/reports/prf-4/` has their counts (`prf-portion-N.md`,
 `pr-r-portion-N.md`) and the records of the attempts of rows 287, 338 and 339, copied from the jobs' work folders.
+The jobs of portion 7 are under `verification/results/2026/12/25/`, as are those of portion 8. The jobs of M0 to
+M2 are under `2026/12/23/`, beside the earlier jobs of their batch.
