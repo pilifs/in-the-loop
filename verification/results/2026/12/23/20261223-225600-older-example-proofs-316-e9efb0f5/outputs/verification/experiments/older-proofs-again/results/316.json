@@ -1,0 +1,824 @@
+{
+ "example": "316-commons-csv-row-limit-equality",
+ "buildExit": 1,
+ "tasks": {
+  "equals-fix": {
+   "before": {
+    "claimKey": "cc8ae0d21f898b22",
+    "revisions": {
+     "fix": "6d5993cb89f4f723ae416123b20f361bd863c484"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T084607Z-5fd516a0",
+    "checker": "839479e49d3d5a79c622ed624d1e3a100a20f450989d3af26d018f67365f1e51"
+   },
+   "after": {
+    "claimKey": "cc8ae0d21f898b22",
+    "revisions": {
+     "fix": "6d5993cb89f4f723ae416123b20f361bd863c484"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122443Z-5d6b01a8",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "csvgrid.Projection#equal(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.0 s; loops unwound 24 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 0.033656133,
+      "properties": 1,
+      "unwind": 24,
+      "max_array_length": 12,
+      "stage": null,
+      "native": {
+       "paths": 10,
+       "merges": 0,
+       "solver_calls": 19,
+       "solving_seconds": 8.6171e-05,
+       "gates_evaluated": 41,
+       "evaluating_seconds": 4.6778e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 9,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 19,
+        "backing": 0,
+        "bitwuzla": 0,
+        "fallback": "bitwuzla",
+        "fallbackUsed": false
+       },
+       "variables": 76,
+       "clauses": 1,
+       "seconds": 0.03169274,
+       "loading_seconds": 0.002238556,
+       "decoding_seconds": 0.000463098,
+       "encoding_seconds": 0.000456553,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 60.0,
+        "seconds": 0.032,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.002,
+         "lowering": 0.0,
+         "symbolic": 0.028,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 76,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 59.966,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 9,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.091,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.04,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.05
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "mirrors": {
+    "fix": {
+     "fetchedFrom": "local-mirror:commons-csv.git",
+     "mirror": {
+      "name": "commons-csv.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-csv.git",
+      "origin": "https://github.com/apache/commons-csv.git",
+      "of": "https://github.com/apache/commons-csv"
+     }
+    }
+   },
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 9"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "equals-parent": {
+   "before": {
+    "claimKey": "cc8ae0d21f898b22",
+    "revisions": {
+     "parent": "69248ba0bed03c71454b71ec0c79805f48f5c447"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T084602Z-82365940",
+    "checker": "839479e49d3d5a79c622ed624d1e3a100a20f450989d3af26d018f67365f1e51"
+   },
+   "after": {
+    "claimKey": "cc8ae0d21f898b22",
+    "revisions": {
+     "parent": "69248ba0bed03c71454b71ec0c79805f48f5c447"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T122455Z-2935a2f1",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 0.6
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "csvgrid.Projection#equal(int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.1 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 0.059598646,
+      "properties": 1,
+      "unwind": 24,
+      "max_array_length": 12,
+      "stage": "[0:20]",
+      "native": {
+       "paths": 2,
+       "merges": 0,
+       "solver_calls": 10,
+       "solving_seconds": 9.695e-05,
+       "gates_evaluated": 17,
+       "evaluating_seconds": 3.145e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 10,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 10,
+        "backing": 0,
+        "bitwuzla": 0,
+        "fallback": "bitwuzla",
+        "fallbackUsed": false
+       },
+       "variables": 78,
+       "clauses": 1,
+       "seconds": 0.057372841,
+       "loading_seconds": 0.007361068,
+       "decoding_seconds": 0.000522155,
+       "encoding_seconds": 0.00066389,
+       "witness_seconds": 1.8145e-05
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 60.0,
+        "seconds": 0.057,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.007,
+         "lowering": 0.001,
+         "symbolic": 0.049,
+         "encoding": 0.001,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 78,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.356,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.057,
+       "replay": 0.022,
+       "jvm": 0.218,
+       "other": 0.058
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "mirrors": {
+    "parent": {
+     "fetchedFrom": "local-mirror:commons-csv.git",
+     "mirror": {
+      "name": "commons-csv.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-csv.git",
+      "origin": "https://github.com/apache/commons-csv.git",
+      "of": "https://github.com/apache/commons-csv"
+     }
+    }
+   },
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 9"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "hash-contract-fix": {
+   "before": {
+    "claimKey": "57ad584ba9edcaf1",
+    "revisions": {
+     "fix": "6d5993cb89f4f723ae416123b20f361bd863c484"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T084615Z-073328bd",
+    "checker": "839479e49d3d5a79c622ed624d1e3a100a20f450989d3af26d018f67365f1e51"
+   },
+   "after": {
+    "claimKey": "57ad584ba9edcaf1",
+    "revisions": {
+     "fix": "6d5993cb89f4f723ae416123b20f361bd863c484"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122513Z-3c498e3f",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 0.7
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "csvgrid.Projection#hashContract(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.2 s; loops unwound 24 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 0.198067869,
+      "properties": 1,
+      "unwind": 24,
+      "max_array_length": 12,
+      "stage": null,
+      "native": {
+       "paths": 13,
+       "merges": 0,
+       "solver_calls": 13,
+       "solving_seconds": 0.027952151,
+       "gates_evaluated": 119,
+       "evaluating_seconds": 4.1447e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 95,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 6,
+        "backing": 7,
+        "bitwuzla": 7,
+        "fallback": "bitwuzla",
+        "fallbackUsed": true,
+        "limitReached": "inputs"
+       },
+       "variables": 2862,
+       "clauses": 1,
+       "seconds": 0.187858808,
+       "loading_seconds": 0.00483622,
+       "decoding_seconds": 0.000558152,
+       "encoding_seconds": 0.099137284,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 60.0,
+        "seconds": 0.188,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.001,
+         "symbolic": 0.055,
+         "encoding": 0.099,
+         "solving": 0.028,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2862,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 59.802,
+        "seconds": 0.026,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.025,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 9,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.359,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.214,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.145
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "mirrors": {
+    "fix": {
+     "fetchedFrom": "local-mirror:commons-csv.git",
+     "mirror": {
+      "name": "commons-csv.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-csv.git",
+      "origin": "https://github.com/apache/commons-csv.git",
+      "of": "https://github.com/apache/commons-csv"
+     }
+    }
+   },
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 9"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "hash-contract-parent": {
+   "before": {
+    "claimKey": "57ad584ba9edcaf1",
+    "revisions": {
+     "parent": "69248ba0bed03c71454b71ec0c79805f48f5c447"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T084611Z-106ddc08",
+    "checker": "839479e49d3d5a79c622ed624d1e3a100a20f450989d3af26d018f67365f1e51"
+   },
+   "after": {
+    "claimKey": "57ad584ba9edcaf1",
+    "revisions": {
+     "parent": "69248ba0bed03c71454b71ec0c79805f48f5c447"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122525Z-e243c1b7",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": "bitwuzla-finite"
+   },
+   "statistics": [
+    {
+     "target": "csvgrid.Projection#hashContract(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.1 s; loops unwound 24 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (Bitwuzla)",
+      "seconds": 0.095806134,
+      "properties": 1,
+      "unwind": 24,
+      "max_array_length": 12,
+      "stage": null,
+      "native": {
+       "paths": 19,
+       "merges": 0,
+       "solver_calls": 19,
+       "solving_seconds": 0.010040686,
+       "gates_evaluated": 317,
+       "evaluating_seconds": 6.4994e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "word_operations": 251,
+       "finite_queries": {
+        "strategy": "bitwuzla-finite",
+        "limits": {
+         "maxInputs": 18,
+         "maxNodes": 750000,
+         "maxCache": 500000
+        },
+        "diagrams": 6,
+        "backing": 13,
+        "bitwuzla": 13,
+        "fallback": "bitwuzla",
+        "fallbackUsed": true,
+        "limitReached": "inputs"
+       },
+       "variables": 7860,
+       "clauses": 1,
+       "seconds": 0.088317498,
+       "loading_seconds": 0.002472005,
+       "decoding_seconds": 0.000510102,
+       "encoding_seconds": 0.036160604,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 60.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 60.0,
+        "seconds": 0.088,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.002,
+         "lowering": 0.001,
+         "symbolic": 0.039,
+         "encoding": 0.036,
+         "solving": 0.01,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 7860,
+         "clauses": 1
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 59.904,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 9,
+         "clauses": 1
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.145,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.096,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.048
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "mirrors": {
+    "parent": {
+     "fetchedFrom": "local-mirror:commons-csv.git",
+     "mirror": {
+      "name": "commons-csv.git",
+      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/commons-csv.git",
+      "origin": "https://github.com/apache/commons-csv.git",
+      "of": "https://github.com/apache/commons-csv"
+     }
+    }
+   },
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 9"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "rows-fix": {
+   "before": {
+    "claimKey": "f81d92b256df4635",
+    "revisions": {
+     "fix": "6d5993cb89f4f723ae416123b20f361bd863c484"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T084621Z-ecec6cda",
+    "checker": "839479e49d3d5a79c622ed624d1e3a100a20f450989d3af26d018f67365f1e51"
+   },
+   "after": null,
+   "same": false,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": null
+   },
+   "statistics": null,
+   "said": [
+    "316-commons-csv-row-limit-equality: task rows-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/rows-fix/20261227T122536Z-18965161/result.json"
+   ]
+  },
+  "rows-parent": {
+   "before": {
+    "claimKey": "f81d92b256df4635",
+    "revisions": {
+     "parent": "69248ba0bed03c71454b71ec0c79805f48f5c447"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T084618Z-5545ec6a",
+    "checker": "839479e49d3d5a79c622ed624d1e3a100a20f450989d3af26d018f67365f1e51"
+   },
+   "after": null,
+   "same": false,
+   "solver": {
+    "before": "bitwuzla-finite",
+    "after": null
+   },
+   "statistics": null,
+   "said": [
+    "316-commons-csv-row-limit-equality: task rows-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/rows-parent/20261227T122550Z-a686a56f/result.json"
+   ]
+  }
+ },
+ "changed": [
+  "rows-fix",
+  "rows-parent"
+ ],
+ "withoutStatistics": [],
+ "otherAssumptions": [],
+ "rewordedAssumptions": [],
+ "helperProofAssumptions": [],
+ "nothingStoredAssumptions": [],
+ "refutedUnderOtherAssumptions": []
+}

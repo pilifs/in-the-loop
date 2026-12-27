@@ -1,0 +1,860 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-316-e9efb0f5",
+  "title": "Decide 6 older tasks of example 316 again",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2",
+  "attention": [
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-316-e9efb0f5.json",
+    "sha256": "c9d5527d0839636eaa8e30a95066b6098d5e03059e3c642877366155898abbe5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-316-e9efb0f5",
+      "title": "Decide 6 older tasks of example 316 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 316-commons-csv-row-limit-equality that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "316",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "316",
+        "work": "e9efb0f540f5d9977a4653361bbf0c70dc7679125901ecb8d1f3d8b445aab799"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "8c98ae9397b0345b5a5cad0102a477eb71872728"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        },
+        {
+          "readiness": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "TARGETS_GIT_MIRRORS": "/home/filip/.cache/in-the-loop/git-mirrors"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 316 equals-fix,equals-parent,hash-contract-fix,hash-contract-parent,rows-fix,rows-parent 60"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/316.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-316-215755f1"
+    }
+  },
+  "sourceCommit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+  "runnerRoles": {
+    "source": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+        "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        },
+        {
+          "key": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-045445-resolve-5161bcdbb9e4-read-the-local-git",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+        "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T12:15:19+00:00",
+  "finishedAt": "2026-12-27T12:26:02+00:00",
+  "wallSeconds": 643.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d61eb33a8ba04c5f8577e20b34efae8e",
+      "sequence": 13,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 60678737920
+        }
+      ]
+    },
+    "code": {
+      "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+      "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 588079104,
+    "wallSeconds": 79.5,
+    "cpuSeconds": 70.5,
+    "memoryOfEstimate": 0.27,
+    "durationOfEstimate": 0.27
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 316 equals-fix,equals-parent,hash-contract-fix,hash-contract-parent,rows-fix,rows-parent 60",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 79.34302393102553,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 79.544,
+      "cpuSeconds": 70.459,
+      "cpuThrottledSeconds": 0.092,
+      "peakMemoryBytes": 588079104,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 15,
+        "bytes": 1606,
+        "sha256": "6eb1c049acbbfa2befbd7b1c94c8db8f340da5c3fbf287a7685efe0781427d4e",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-as-expected": 4,
+        "example:task-unexpected": 2
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 2,
+          "text": "316-commons-csv-row-limit-equality: task equals-fix: established (completed; as expected), receipt receipts/equals-fix/20261227T122443Z-5d6b01a8/result.json",
+          "groups": [
+            "316",
+            "equals-fix",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 4,
+          "text": "316-commons-csv-row-limit-equality: task equals-parent: refuted (completed; as expected), receipt receipts/equals-parent/20261227T122455Z-2935a2f1/result.json",
+          "groups": [
+            "316",
+            "equals-parent",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 6,
+          "text": "316-commons-csv-row-limit-equality: task hash-contract-fix: established (completed; as expected), receipt receipts/hash-contract-fix/20261227T122513Z-3c498e3f/result.json",
+          "groups": [
+            "316",
+            "hash-contract-fix",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 8,
+          "text": "316-commons-csv-row-limit-equality: task hash-contract-parent: established (completed; as expected), receipt receipts/hash-contract-parent/20261227T122525Z-e243c1b7/result.json",
+          "groups": [
+            "316",
+            "hash-contract-parent",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 10,
+          "text": "316-commons-csv-row-limit-equality: task rows-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/rows-fix/20261227T122536Z-18965161/result.json",
+          "groups": [
+            "316",
+            "rows-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 12,
+          "text": "316-commons-csv-row-limit-equality: task rows-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/rows-parent/20261227T122550Z-a686a56f/result.json",
+          "groups": [
+            "316",
+            "rows-parent",
+            "unresolved",
+            "established"
+          ]
+        }
+      ],
+      "tail": [
+        "316-commons-csv-row-limit-equality: running task equals-fix (target route)",
+        "316-commons-csv-row-limit-equality: task equals-fix: established (completed; as expected), receipt receipts/equals-fix/20261227T122443Z-5d6b01a8/result.json",
+        "316-commons-csv-row-limit-equality: running task equals-parent (target route)",
+        "316-commons-csv-row-limit-equality: task equals-parent: refuted (completed; as expected), receipt receipts/equals-parent/20261227T122455Z-2935a2f1/result.json",
+        "316-commons-csv-row-limit-equality: running task hash-contract-fix (target route)",
+        "316-commons-csv-row-limit-equality: task hash-contract-fix: established (completed; as expected), receipt receipts/hash-contract-fix/20261227T122513Z-3c498e3f/result.json",
+        "316-commons-csv-row-limit-equality: running task hash-contract-parent (target route)",
+        "316-commons-csv-row-limit-equality: task hash-contract-parent: established (completed; as expected), receipt receipts/hash-contract-parent/20261227T122525Z-e243c1b7/result.json",
+        "316-commons-csv-row-limit-equality: running task rows-fix (target route)",
+        "316-commons-csv-row-limit-equality: task rows-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/rows-fix/20261227T122536Z-18965161/result.json",
+        "316-commons-csv-row-limit-equality: running task rows-parent (target route)",
+        "316-commons-csv-row-limit-equality: task rows-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/rows-parent/20261227T122550Z-a686a56f/result.json",
+        "",
+        "build.py exited 1",
+        "316-commons-csv-row-limit-equality: 4 of 6 verdicts are the same; changed or missing: rows-fix, rows-parent"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/316.json",
+      "change": "added",
+      "bytes": 21311,
+      "sha256": "22ade21557fbdb334d71d2df39a4d71ce154460a5064f3690088eca96c23c783",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "6b988d557fa5314e04f9f11603810d2ea56ce7714fc43f8c7bb9aab46b89b410",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/plan.json",
+      "change": "added",
+      "bytes": 9386,
+      "sha256": "666db0559ad3ecb4626f9b8d2753d8c2be4698e259d22c47d682788e6b4bdafa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 1164,
+      "sha256": "f063de6425f005fe80c15e5cd8e2f292c6e67368c4185a1c6e7a3efb3f672468",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/controls.json",
+      "change": "added",
+      "bytes": 7148,
+      "sha256": "a197318e7bc41b3ad1feec93d35ac64d12ac3c4e16d108781456c948761b7bc0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/execution.json",
+      "change": "added",
+      "bytes": 63903,
+      "sha256": "7a83574181fad05a69c48371b4bede00fd9588c384268de5b26130cdb4d9b0d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/streams.json",
+      "change": "added",
+      "bytes": 1943,
+      "sha256": "a8248ae99d72acf45c93f727f5b2472dde68a7c717d07a02c04d366a6ac076dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 234,
+      "sha256": "962e3621b85aa3145cddc19ce72a4b7a5336e9617e1c5b2266ea84f96105418b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.json",
+      "change": "added",
+      "bytes": 55118,
+      "sha256": "0407a5d01662e17bd55444af2b13dad11b255460c7f739077835289443b602e9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.stdout",
+      "change": "added",
+      "bytes": 6081,
+      "sha256": "8657f6434e258151b11cfef882bd57229c73aa39edb9f3ee3c9dc20e81b8fe7c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/result.json",
+      "change": "added",
+      "bytes": 16075,
+      "sha256": "d6441955d69016cf357d3796781b8b8a2e3d39645c8a7b56cdf1348669c908cc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "a4595e0394e2a5ea3eb451306acfbdee892dad982f5252027c3b5c8867e331b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/plan.json",
+      "change": "added",
+      "bytes": 9289,
+      "sha256": "1f717890f11ac4a43c44de2cc346ba1052ff3f110ae51a76408019b8ef75b66a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 1158,
+      "sha256": "b88555e8d85c103b8f0737db2021552a7bc94b917776061bd1151bc7452e169b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/controls.json",
+      "change": "added",
+      "bytes": 7175,
+      "sha256": "96bae1a3c1abaeabe3ea5230f8ff173aa6a82fc3cc4cd622b9c88c9ce7800e95",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/execution.json",
+      "change": "added",
+      "bytes": 63990,
+      "sha256": "38a31ca4d03446eddc48d35a6f5e0bea9106ee4b803e06bb0d890dec54256467",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/streams.json",
+      "change": "added",
+      "bytes": 1967,
+      "sha256": "4a06a70e3bada2a333343a29579fd5101da5c2be9dfd22b5cc9f79e7186156ec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 234,
+      "sha256": "962e3621b85aa3145cddc19ce72a4b7a5336e9617e1c5b2266ea84f96105418b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.json",
+      "change": "added",
+      "bytes": 55196,
+      "sha256": "9dca67dbad5dc0dd2314d1d978631b73a9a811946cb2bd9c121afc2dcce5206c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.stdout",
+      "change": "added",
+      "bytes": 6080,
+      "sha256": "c1101ec66d948cde64d75f78a32ca35afa2a280f52a8d26cbf432aa2b2cd3ec1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/result.json",
+      "change": "added",
+      "bytes": 16144,
+      "sha256": "11fab5a4174805a91db3e8d73a76cb2993cb478dc1db282e29114b84d9d8a3b2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T12:38:26+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/316.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/result.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/control-parent-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/control-parent-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/result.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/316.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-fix/20261227T122536Z-18965161/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/control-parent-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/control-parent-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/316-commons-csv-row-limit-equality/rows-parent/20261227T122550Z-a686a56f/result.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "51bd344db3ef80e761dc2283c5cc8177d318044ad469eec41a49faed98092b87",
+    "disk": {
+      "resultBytes": 860160,
+      "retainedBytes": 4805976064
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-316-e9efb0f5/001-dcd035",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    },
+    {
+      "key": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/5161bcdbb9e40ed6",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/5161bcdbb9e40ed6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/5161bcdbb9e40ed6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-316-e9efb0f5/20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035/readiness/5161bcdbb9e40ed6/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T04:56:12+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-045445-resolve-5161bcdbb9e4-read-the-local-git",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d5ef968619fe313baf806ae0bce48ea1c622e216/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 562.4,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/316.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 24
+      },
+      "producer": "20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 307159.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 643.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 562.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 79.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 70.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 79.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T12:13:29+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T12:15:19+00:00",
+      "admittedAt": "2026-12-27T12:15:19+00:00",
+      "startedAt": "2026-12-27T12:15:19+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 110.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 4,
+      "unexpected": 2
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T122602Z-606147c91e9ce05e",
+      "outputs": "20261227T122602Z-709034e1dc1e72e0",
+      "diff": "20261227T122602Z-76510973243b46f0",
+      "workdir": "20261227T123118Z-384853fc917a8fd9"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-316-e9efb0f5.001.dcd035",
+    "generation": "35e5655aff22596e72705f52330dded0",
+    "access": "ordinary",
+    "review": {
+      "members": 1294,
+      "bytes": 497350057,
+      "allocation": "70cc5831f20889e5a34bd5669e9162b9",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 206563983360,
+    "peakBytes": 4805943296,
+    "endBytes": 4805943296,
+    "retainedBytes": 4805943296,
+    "samples": 48,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4805922816,
+        "bytes": 4805922816,
+        "inodes": 162232
+      }
+    }
+  }
+}

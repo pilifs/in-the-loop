@@ -12,29 +12,32 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T12:32:03Z",
-  "duration_seconds": 15630,
+  "ended": "2026-12-27T12:38:58Z",
+  "duration_seconds": 16045,
   "stats": {
     "turns": 1,
-    "api_calls": 49,
-    "tool_calls": 74,
+    "api_calls": 57,
+    "tool_calls": 86,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 319366,
+    "peak_context_tokens": 368028,
     "usage": {
-      "input_tokens": 553044,
-      "output_tokens": 103472,
-      "cache_read_input_tokens": 8581588,
+      "input_tokens": 606211,
+      "output_tokens": 137486,
+      "cache_read_input_tokens": 11341694,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 37,
-    "Bash": 30,
-    "update_steps": 4,
-    "Write": 3
+    "Read": 40,
+    "Bash": 33,
+    "update_steps": 6,
+    "Write": 5,
+    "Edit": 2
   },
   "files_touched": [
+    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/README.md",
+    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/check.rs",
     "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
     "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/lean/recipe.json"
@@ -43,24 +46,24 @@
     {
       "index": 0,
       "started": "2026-12-27T08:11:33Z",
-      "ended": "2026-12-27T12:32:03Z",
+      "ended": "2026-12-27T12:38:58Z",
       "turns": 1,
-      "api_calls": 49,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 553044,
-        "output_tokens": 103472,
-        "cache_read_input_tokens": 8581588,
+        "input_tokens": 606211,
+        "output_tokens": 137486,
+        "cache_read_input_tokens": 11341694,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 319366
+      "peak_context_tokens": 368028
     }
   ],
   "log": {
-    "sha256": "4a63a478e7cc3cf612239e82899fdb17ee47cd8f84417d3f254005b76a3ab786",
-    "bytes": 889386,
-    "lines": 135,
+    "sha256": "54bb9bd48a81340852e9b108698ae54e1fd676901f2ed1729162b5b3cfe38921",
+    "bytes": 995297,
+    "lines": 159,
     "gzip_bytes": null,
-    "cutId": "37be7ccb980f0b87656c658f6f3e55d966b8fc3d49f493f68afd137844b00222",
+    "cutId": "4f966301f2a3c47a76c3445537f97e588483c855cff4f417c26ad7576ae56bf7",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -97,6 +100,14 @@
       "summary": "older-example-proofs · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-338-3d0ca1b9: passed: 1 passed step(s) in 26.5s, peak 163.5 MiB (estimated 6m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×6 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "4a63a478e7cc3cf612239e82899fdb17ee47cd8f84417d3f254005b76a3ab786"
+    },
+    {
+      "change_id": "psovzkuxvprpnxrxlnwlqlmmtzulsypt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed, 3 failed",
+      "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
+      "log_sha256": "54bb9bd48a81340852e9b108698ae54e1fd676901f2ed1729162b5b3cfe38921"
     }
   ],
   "logs": {
@@ -133,6 +144,15 @@
       "lines": 135,
       "gzip_bytes": null,
       "cutId": "37be7ccb980f0b87656c658f6f3e55d966b8fc3d49f493f68afd137844b00222",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "54bb9bd48a81340852e9b108698ae54e1fd676901f2ed1729162b5b3cfe38921": {
+      "url": null,
+      "bytes": 995297,
+      "lines": 159,
+      "gzip_bytes": null,
+      "cutId": "4f966301f2a3c47a76c3445537f97e588483c855cff4f417c26ad7576ae56bf7",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
