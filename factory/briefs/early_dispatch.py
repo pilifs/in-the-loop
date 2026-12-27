@@ -417,17 +417,18 @@ def _launch(api, root, candidate, budget):
     except ERRORS as exc:
         # A transport failure can follow a successful launch. Keep its exact
         # reservation until the next look can recover the controller or writer intent.
+        attention = "reconcile the ambiguous writer launch"
         try:
             ambiguous = _controller(api, root, run)[0] == "running" or _unresolved(root, run)
-        except _Unread:
-            ambiguous = True
+        except _Unread as unread:
+            ambiguous, attention = True, UNREAD + str(unread)
         if not ambiguous:
             budget.release(run)
         with api.locked(root) as current:
             e = _entry(current, candidate["name"])
             if e and e.get("preparation", {}).get("run") == run and e["preparation"]["state"] == "reserved":
                 if ambiguous:
-                    early.change(e, "reserved", attention="reconcile the ambiguous writer launch")
+                    early.change(e, "reserved", attention=attention)
                 else:
                     _block(e, exc)
         return {"run": run, "blocked": str(exc)}

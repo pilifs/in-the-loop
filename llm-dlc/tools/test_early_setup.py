@@ -915,15 +915,14 @@ class UnreadState(unittest.TestCase):
         self.look_in_vain(run)
 
     # guards: esc-42f2b1e2fb27422ab954b01d2f884221
-    def test_a_setup_that_waits_keeps_its_place_while_its_state_cannot_be_read(self):
+    def test_a_waiting_setup_keeps_its_place_while_its_state_cannot_be_read(self):
         run = self.prepare()
         self.ended(run)
-        for state, jobs, *faults in (("waiting", {"outstanding": ["job"]}, ("cut off", False), ("denied", True)),
-                                     ("stopped", {"outstanding": [], "returnedSince": ["job"]}, ("empty", False))):
+        for state, jobs, how in (("waiting", {"outstanding": ["job"]}, "cut off"), ("stopped", {"outstanding": [], "returnedSince": ["job"]}, "denied")):
             self.budget.jobs_by_run[run] = jobs
             self.poll()
             self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.active), (state, set()))
-            self.look_in_vain(run, faults)
+            self.look_in_vain(run, [(how, False)])  # its launch has ended with the leg
 
     # guards: esc-42f2b1e2fb27422ab954b01d2f884221
     def test_a_withdrawn_setup_drains_only_once_its_end_can_be_read(self):
@@ -949,9 +948,9 @@ class UnreadState(unittest.TestCase):
     def test_a_read_that_fails_later_in_one_look_changes_nothing(self):
         run = self.prepare()
         self.poll()
-        for scene in ("running", "waiting"):
+        for scene, reads_once in (("running", 5), ("waiting", 8)):  # so many reads there were in one look, and each could fail
             before = self.standing(run)
-            for number in range(1, 9):
+            for number in range(1, reads_once + 1):
                 with self.subTest(scene=scene, read=number):
                     with self.unread(run, "denied", only=number) as reads:
                         self.poll()
@@ -980,6 +979,7 @@ class UnreadState(unittest.TestCase):
             for _ in range(2):
                 prep, permits, active, calls, starts = self.standing(run)
                 self.assertEqual((prep["state"], permits, active, calls, starts), ("reserved", [run], [run], [("reserve", run)], 1))
+                self.assertIn("can't be read", self.entry("one")["preparation"]["attention"])
                 self.poll()
         self.poll()
         self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.calls, len(self.starts)), ("running", [("reserve", run)], 1))

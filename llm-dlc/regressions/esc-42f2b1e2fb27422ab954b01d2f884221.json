@@ -38,7 +38,7 @@
       }
     },
     {
-      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_setup_that_waits_keeps_its_place_while_its_state_cannot_be_read",
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_waiting_setup_keeps_its_place_while_its_state_cannot_be_read",
       "strategy": "deterministic test",
       "claim": "A setup that waits for its jobs or for the watcher keeps its place and its permit, and no other setup starts.",
       "control": "It goes on with the first look that can read the state.",
@@ -84,5 +84,6 @@
     "fixed": "All five pass.",
     "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#the-tests-with-faults"
   },
-  "next": "Nothing is open. Two neighbouring defects have their own records."
+  "next": "Nothing is open. Three neighbouring defects have their own records.",
+  "fix": "23b2e27b75758141524245192136efa5711e30c9"
 }

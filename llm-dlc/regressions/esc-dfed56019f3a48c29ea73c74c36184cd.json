@@ -1,0 +1,30 @@
+{
+  "id": "esc-dfed56019f3a48c29ea73c74c36184cd",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Early setup",
+  "paths": [
+    "factory/briefs/early_dispatch.py"
+  ],
+  "symbols": [
+    "factory/briefs/early_dispatch.py::take"
+  ],
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "integrated": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "lab-q83, found by the reviewer",
+  "symptom": "The made-up state of a prepared setup was removed right after its check at the brief's turn. `next` stopped with KeyError: 'queue' and didn't say that the state is missing.",
+  "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#three-more-defects-only-recorded",
+  "expected": "The handoff is refused with the reason, and nothing is adopted.",
+  "cause": "The handoff reads the state again after the check and uses its queue record without looking whether there is one.",
+  "invariant": "A record that is read again after a check is checked again.",
+  "miss": "missing scenario",
+  "whyMissed": "No test removes the state between the check and the adoption.",
+  "lesson": "Where a second read is needed, treat a missing file as an answer too.",
+  "guards": [],
+  "gap": "A state that vanishes in this moment still ends `next` with an exception. Nothing is adopted, and no reservation is open.",
+  "owner": "Early setup maintainer",
+  "next": "Refuse the handoff with the reason if the second read finds no queue record.",
+  "settledBy": "With the state removed after the check, `next` names the missing state, and the setup is neither adopted nor started."
+}

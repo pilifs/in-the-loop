@@ -17,7 +17,7 @@
   "originalRun": "unknown",
   "detectingRun": "lab-q83",
   "symptom": "In a made-up look between the reservation for a setup's next leg and the entry of that leg in the run's state, the new reservation was given back. The leg then worked without one.",
-  "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#two-more-defects-only-recorded",
+  "evidence": "llm-dlc/loops/setup-reservation-lab-q83-results.md#three-more-defects-only-recorded",
   "expected": "A reservation made for a new leg stays until that leg has ended.",
   "cause": "The look sees the end of the leg before and gives back whatever is reserved under the run's name, without asking whether a newer launch is open.",
   "invariant": "Only the end of the leg that a reservation was made for gives it back.",
