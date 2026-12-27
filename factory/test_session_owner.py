@@ -371,6 +371,18 @@ class Refusals(Here):
         self.assertEqual(two.bytes(second[0])["sha256"], rendered("another"))
 
     @cost("tool")
+    def test_every_owner_has_the_guard_and_only_a_reopened_one_can_refuse_through_it(self):
+        one, _ = self.first()
+        with capture.rehearsal(one.state) as plain:
+            self.assertIsNone(plain.guard())                    # a reader calls it without asking which owner it has
+        self.assertIsNone(one.owner.guard())
+        two = self.stage()
+        two.open(takeover=True)
+        for owner, refusal in ((one.owner, owners.Fenced), (two.owner, owners.Paused)):
+            with self.assertRaises(refusal):
+                owner.guard()
+
+    @cost("tool")
     def test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it(self):
         one, _ = self.first()
         early = one.owner.journal.read()

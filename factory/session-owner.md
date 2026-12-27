@@ -63,6 +63,8 @@ admits one. An attempt Git refused stays refused. A waiting intent under a super
 - **Generation.** `owner.generation` only grows. Every connection of an owner carries triggers that compare it
   inside each write's own transaction, so a former owner fails in the database (`Fenced`), not only in Python.
   `guard()` asks the same before the journal, before each Git request and admission, and before bytes leave.
+  The plain `Captures` has the same method and it asks nothing, so a reader of protected bytes calls
+  `owner.guard()` when it opens and before each block without knowing which owner it has.
   The adapter's fence asks once more inside the writer's lock. An admission that is stopped there is a refusal
   of the writer, and the next owner asks again on purpose (`submit_prepared(…, replaces=…)`).
 - **Lease.** A lock file per generation shows a live holder: a dead process cannot keep it, and `reopen` beside a

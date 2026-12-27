@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T14:35:02.848Z",
-  "duration_seconds": 155949,
+  "ended": "2026-12-27T14:38:11.865Z",
+  "duration_seconds": 156138,
   "stats": {
     "turns": 59,
-    "api_calls": 1965,
-    "tool_calls": 1945,
+    "api_calls": 1970,
+    "tool_calls": 1950,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 566784,
     "usage": {
-      "input_tokens": 4140,
-      "output_tokens": 2239457,
-      "cache_read_input_tokens": 623879234,
-      "cache_creation_input_tokens": 5570427
+      "input_tokens": 4150,
+      "output_tokens": 2246644,
+      "cache_read_input_tokens": 625923102,
+      "cache_creation_input_tokens": 5580683
     }
   },
   "tools": {
-    "Bash": 1853,
+    "Bash": 1858,
     "SendMessage": 40,
     "Read": 27,
     "Write": 17,
@@ -200,24 +200,24 @@
     {
       "index": 10,
       "started": "2026-12-27T13:42:14.172Z",
-      "ended": "2026-12-27T14:35:02.848Z",
+      "ended": "2026-12-27T14:38:11.865Z",
       "turns": 0,
-      "api_calls": 74,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 148,
-        "output_tokens": 185094,
-        "cache_read_input_tokens": 20861194,
-        "cache_creation_input_tokens": 722588
+        "input_tokens": 158,
+        "output_tokens": 192281,
+        "cache_read_input_tokens": 22905062,
+        "cache_creation_input_tokens": 732844
       },
-      "peak_context_tokens": 404056
+      "peak_context_tokens": 414312
     }
   ],
   "log": {
-    "sha256": "5f21d09af6eb8043e41d296d7dca10d01cbf933dce20bb112f8936b2af83099d",
-    "bytes": 13527256,
-    "lines": 14798,
+    "sha256": "ba3b79c2218ebd927361c32cb0d9c10f799e0e8a5de54d184329b2018eb9f46e",
+    "bytes": 13561429,
+    "lines": 14835,
     "gzip_bytes": null,
-    "cutId": "7facdf3ba8f62cb701e7d6eaf41a3bf66a3a50f076e9f9c036fb5408e78029f6",
+    "cutId": "b6e8a16a1d81e430c67ea7812ccce7e94f78406ddaa669bc1845bf6253eec579",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -838,6 +838,14 @@
       "summary": "Reopen, fence and snapshot a disposable session owner (off)",
       "body": "Round prf-q174 (Q174). A new module, factory/services/session_owner.py, lets a fresh process continue the commit rehearsal's capture from what is on disk: the ITL journal, the Git writer and the private custody. Creation and reopening are separate entries. Reopening creates no table, journal or database, checks the place, the owner's row, the journal and the policy history, and takes the next owner generation. The reopened state is paused until establish() has held custody against the journal, verified every sealed cut and rebuilt the running hash of each original. Triggers on each owner's own connection compare the generation inside every write, so a former owner fails in the database; a lock file per generation shows a live holder, and a lease with a term can run out. checkpoint() declares a boundary under the fence and copies while capture goes on (SQLite backup, itl work backup, the segment stores, git bundle); an increment names its predecessor; restore() takes the chain under names its keeper holds and leaves the place empty if it stops.\n\nNothing selects it: no command, setting, hook or live journal. session_capture.py gets two small hooks (the custody tables as one constant, and where the sources are opened) and Providers a keyword for folders that exist; the existing Captures and Commits behave as before. session_commits.py, session_journal.py and session_events.py are not touched. The guide is factory/session-owner.md, with the restart and catch-up procedure, each refusal and what an operator does about it, the measured scratch and the limits.\n\nVerified with 24 tool-tier tests in factory/test_session_owner.py on made-up data in an isolated scratch: independent processes killed by SIGKILL at eleven fault points and reopened, a second process that stands still, snapshots taken during appends and restored after the whole state was removed. 31 planted faults: 30 caught, one redundant check has no test of its own and the guide says so. Quick run 9e053ff1bfcf402c859b5013c6fb4c33 clean (4 files, 53 tests, 229 replays). One existing slower test ran once by name (Recovery.test_recover_a_merge_and_all_parents_after_the_producer_is_gone, passed); the other 19 of factory/test_session_commits.py and all other slower tests have not run.",
       "log_sha256": "5f21d09af6eb8043e41d296d7dca10d01cbf933dce20bb112f8936b2af83099d"
+    },
+    {
+      "change_id": "nulynmsluttusvwktpskksruswvwpqpm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give every session owner the guard a reader of protected bytes calls",
+      "body": "Round prf-q174 (Q174), a follow-up to b835ef5c5d5b. The pair of Q175 (archive work) agreed to call owner.guard() when its reader opens and before each block, and asked for the route from Commits, whose owner is a plain Captures today. Captures now has guard() too, and it asks nothing there: one owner inside one process has nobody to ask. The reopened owner of session_owner.py overrides it with its generation, its lease and its pause, as before. So a reader calls owner.guard() without knowing which owner it has.\n\nOne test, Refusals.test_every_owner_has_the_guard_and_only_a_reopened_one_can_refuse_through_it, and a sentence in factory/session-owner.md. Quick run cad2a7f29bf444649c53a87a8de8a58a clean (4 files, 54 tests, 229 replays). No slower test ran for this.",
+      "log_sha256": "ba3b79c2218ebd927361c32cb0d9c10f799e0e8a5de54d184329b2018eb9f46e"
     }
   ],
   "logs": {
@@ -1414,6 +1422,15 @@
       "lines": 14798,
       "gzip_bytes": null,
       "cutId": "7facdf3ba8f62cb701e7d6eaf41a3bf66a3a50f076e9f9c036fb5408e78029f6",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "ba3b79c2218ebd927361c32cb0d9c10f799e0e8a5de54d184329b2018eb9f46e": {
+      "url": null,
+      "bytes": 13561429,
+      "lines": 14835,
+      "gzip_bytes": null,
+      "cutId": "b6e8a16a1d81e430c67ea7812ccce7e94f78406ddaa669bc1845bf6253eec579",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

@@ -101,6 +101,10 @@ class Captures:
         db.executescript(TABLES)
         return db
 
+    def guard(self):
+        """Ask before an effect or before bytes leave. One owner inside one process has nobody to ask.
+        A [reopened owner](session_owner.py) checks its generation, its lease and its pause here."""
+
     def alias(self, *subject):
         identity = encoded(subject)
         self.db.execute("INSERT OR IGNORE INTO names VALUES(?,?)", (identity, opaque()))
