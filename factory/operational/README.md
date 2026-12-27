@@ -271,9 +271,12 @@ right before it saves a local reading. Relevant changes cause `restart-required`
 last good reading in place. Let the checkout catch up before restarting.
 When status can read the writer head, `follower_start` compares this checkout against the reported
 `head.tip_line`, even while ingestion lags. It checks the declaration and the code a supervised start
-would use for the declared sources. For example, an edit to `jobs/pipeline.py`, or to its rules for lost
-claims and unreadable staging (`jobs/claim_owner.py`, `jobs/staged_workspaces.py`), requires a restart
-with `local` or `briefing` declared. A writer-only checkout stays ready for that edit. Declaring
+would use for the declared sources. With `local` or `briefing`, that includes the rules for lost
+claims and unreadable staging, registered project and result inputs, last admission refusals
+and which files identify the runner. The pipeline loads anew, but a helper it calls can stay
+in memory across readings. When moving a decision, check the [restart paths](revision.py)
+and [exercise the decision twice](test_observe.py). A writer-only checkout stays ready for
+changes to those local helpers. Declaring
 `pairs` adds the Pairs inputs. A flag such as `--local` adds inputs only for that invocation.
 `ready` covers code alone. It makes no claim about ownership, tools or permits.
 Unrelated edits and landings can continue. No periodic job scans or automatic installation are involved.
