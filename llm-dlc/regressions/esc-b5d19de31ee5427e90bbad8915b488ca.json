@@ -1,0 +1,48 @@
+{
+  "id": "esc-b5d19de31ee5427e90bbad8915b488ca",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Operational store follower",
+  "paths": [
+    "factory/operational/revision.py",
+    "factory/operational/test_observe.py",
+    "factory/base/brief_record.py",
+    "jobs/storage_copy.py",
+    "jobs/assembly_records.py"
+  ],
+  "head": "8389d905c8ebdc7c76774dbd064efe6372226de9",
+  "firstFailure": "8389d905c8ebdc7c76774dbd064efe6372226de9",
+  "submitted": "8389d905c8ebdc7c76774dbd064efe6372226de9",
+  "symptom": "A warm follower saved the former job state after isolated changes to brief delivery, setup batch identity or storage mount decisions. A fresh process disagreed on both local and briefing readings.",
+  "expected": "A change to a retained decision stops the follower before it saves another observation.",
+  "invariant": "A follower never saves an answer by other rules than those among the answer's inputs.",
+  "cause": "Three more local decisions used cached helpers outside the selected restart paths.",
+  "miss": "missing scenario",
+  "whyMissed": "The first guard supplied already committed jobs, no early setup batch and no storage volume. Those inputs bypassed the affected calls.",
+  "lesson": "Exercise brief binding, an early setup batch and a configured volume through the reader when checking retained decisions.",
+  "evidence": "llm-dlc/loops/follower-reload-results.md#three-more-local-decisions",
+  "related": [
+    "esc-911713ea0451432e88ce514730ddc756"
+  ],
+  "next": "Exercise new decisions through the job view with varied job and configuration inputs before relying on restart coverage.",
+  "strategy": "follower-running",
+  "differential": {
+    "kind": "historical",
+    "failure": "A warm local or briefing follower saved a stale decision after any of three isolated edits. The first guard never called the affected helpers.",
+    "fixed": "All three helpers are covered. The same trials stop before saving, and the extended test detects their omission.",
+    "evidence": "llm-dlc/loops/follower-reload-results.md#three-more-local-decisions"
+  },
+  "guards": [
+    {
+      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "strategy": "unit",
+      "claim": "Retained decisions about a delivered brief, an early setup batch and a configured volume contribute to restart selection for local and briefing.",
+      "control": "The same jobs are read with no configured volume and with a rejected mount. A delivered brief releases the job, a changed command stays invalid and the early setup still needs a permit.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/follower-reload-results.md#three-more-local-decisions"
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -248,26 +249,37 @@ class Kept(unittest.TestCase):
                 if name.startswith(prefix) and not Path(name).name.startswith("test_"):
                     called[name[len(prefix):], id(frame.f_globals)] = frame.f_globals
 
+        def reasons():
+            rows = observe.read(root, (A,), sides={}, at=AT)["jobs"]
+            return {row["id"]: row["reason_code"] for row in rows}
+
         with patch.object(observe, "pipeline", return_value=reader):
             previous = sys.getprofile()
             sys.setprofile(record)
             try:
-                rows = observe.read(root, (A,), sides={}, at=AT)["jobs"]
+                ordinary = reasons()
+                # A root outside the configured mount exercises the refusal before any host lookup.
+                config = reader.load_config()
+                config["runner"].update(data_root=str(root / "volume"), storage_journal=str(root / "journal"),
+                                        storage_mount=str(root / "elsewhere"), storage_uuid="fixture")
+                with patch.object(reader, "load_config", return_value=config):
+                    waiting = reasons()
             finally:
                 sys.setprofile(previous)
-        self.assertEqual({r["id"]: r["reason_code"] for r in rows}, {ONE: "last-refusal", TWO: "queued", THREE: "invalid"})
+        self.assertEqual(ordinary, {ONE: "last-refusal", TWO: "queued", THREE: "invalid", self.setup: "setup-permit"})
+        self.assertEqual(waiting, {**ordinary, TWO: "storage", self.setup: "storage"})
         return called
 
     def decisions(self, root):
         # A registration and an exited runner in another checkout. Only the first
-        # refusal matches. The second job consumes a prior result and the third
-        # has changed the registered command.
+        # refusal matches. The second job needs a delivered brief and a prior
+        # result. The third has changed its command. The setup batch needs a permit.
         import result_inputs
         owner, shared = root / "other", root / "shared"
         shared.mkdir()
         (owner / "verification/.state/results").mkdir(parents=True)
         (shared / "verification-runner.lock").write_text(f"pid {ABSENT_PID}, {owner}\n")
-        put(owner / "jobs/schema/job-format.json", {"level": 8})
+        put(owner / "jobs/schema/job-format.json", {"level": 13})
         reader = observe.pipeline(root)
 
         def contents(paths):
@@ -281,29 +293,46 @@ class Kept(unittest.TestCase):
         for job in jobs[:2]:
             job["steps"] = [dict(run=f"python3 llm-dlc/tools/project_worker.py example {key}")]
         receipt = b'{"id":"prior"}'
-        jobs[1].update(format=8, resultInputs=[dict(job="prior", canonicalCommit=A,
-                                                   receiptSha256=hashlib.sha256(receipt).hexdigest())])
+        pin = dict(job="prior", canonicalCommit=A, receiptSha256=hashlib.sha256(receipt).hexdigest())
+        jobs[1].update(format=13, resultInputs=[pin], links={"afterBriefs": ["demo"]})
+        self.setup = "20261224-120000-setup"
+        setup = spec(self.setup, format=9, labels={"early-setup": ["a"*32], "proof-producer": ["run-1"]})
+        setup["batch"] = dict(id="batch", row="fixture", work=reader.batch.work_identity(setup))
+        jobs.append(setup)
         digest = reader.code_digest(owner)
         refused = {job["id"]: reader.admission_history.decision(
             job, source, digest, "invalid", "missing registered project input: example")
             for job, source in zip(jobs, (A, B))}
         put(owner / "verification/.state/last-admission.json", dict(runner=digest, jobs=refused))
 
+        bodies = {reader.layout.job_rel(job["id"]): json.dumps(job).encode() for job in jobs}
+        delivery = dict(schema="durable-brief-delivery/v1", briefId="demo",
+                        results=dict(status="completed", resultRevision=A),
+                        runs=[dict(phase="domain", status="established", landedRevision=A)])
+        page = "<!-- durable-brief:delivery:start -->\n```json\n" + json.dumps(delivery) + (
+            "\n```\n<!-- durable-brief:delivery:end -->")
+
+        def git(command, *args, **kwargs):
+            output = {"show": page, "log": A, "merge-base": "", "--literal-pathspecs": b""}
+            return SimpleNamespace(returncode=0, stdout=output[command])
+
         def read(p):
-            # Supply Git and machine inputs in process. Keep the actual lifecycle decisions.
-            p.committed_jobs = lambda *_a, **_kw: [(job, p.layout.job_rel(job["id"]), A) for job in jobs]
+            # Supply Git and machine inputs in process. Let committed_jobs resolve the brief.
             p.load_priorities = lambda *_a, **_kw: {}
             p.starting_checkout = lambda: owner
             p.validate = lambda job, _: p.job_problems(job)
-            p.show_many = lambda rev, paths: contents(paths)
-            p.git = Mock(return_value=Mock(stdout=b""))
+            p.show_many = lambda rev, paths, listing=None: bodies if listing is not None else contents(paths)
+            p.git = git
             p.fetch_grants = p.fetch_replacements = lambda: []
             return self.reading(root, p)
 
         with (patch.dict(os.environ, VERIFY_MACHINE_CONFIG="", VERIFY_CONFIG="", VERIFY_REPO_STORE=str(shared),
-                         VERIFY_READINESS_DIR=str(root / "readiness")), patch.object(job_report, "Reads"),
+                         VERIFY_READINESS_DIR=str(root / "readiness")), patch.object(job_report, "Reads") as report,
               patch.object(result_inputs, "Authority") as authority,
               patch.object(result_inputs, "receipt", return_value=("prior", receipt))):
+            report.return_value.listing.return_value = dict.fromkeys(bodies, A)
+            report.return_value.last_commits.return_value = dict.fromkeys(bodies, (A, "fixture"))
+            report.return_value.resolve.return_value = A
             authority.return_value.ref.return_value = A
             authority.return_value.replacements.return_value = {}
             authority.return_value.ancestor.return_value = True
@@ -311,7 +340,7 @@ class Kept(unittest.TestCase):
             second = read(observe.pipeline(root))
         return {name for name, _ in first.keys() & second.keys()}
 
-    # guards: esc-acc2a19b75c7409fa28ee403fd4ba9c6 esc-911713ea0451432e88ce514730ddc756
+    # guards: esc-acc2a19b75c7409fa28ee403fd4ba9c6 esc-911713ea0451432e88ce514730ddc756 esc-b5d19de31ee5427e90bbad8915b488ca
     def test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         retained = self.decisions(root)

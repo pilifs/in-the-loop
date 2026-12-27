@@ -272,8 +272,9 @@ last good reading in place. Let the checkout catch up before restarting.
 When status can read the writer head, `follower_start` compares this checkout against the reported
 `head.tip_line`, even while ingestion lags. It checks the declaration and the code a supervised start
 would use for the declared sources. With `local` or `briefing`, that includes the rules for lost
-claims and unreadable staging, registered project and result inputs, last admission refusals
-and which files identify the runner. The pipeline loads anew, but a helper it calls can stay
+claims and unreadable staging, project and result inputs, last admission refusals, runner
+identity, delivered briefs, early setup batches and storage mounts. The pipeline loads anew,
+but a helper it calls can stay
 in memory across readings. When moving a decision, check the [restart paths](revision.py)
 and [exercise the decision twice](test_observe.py). A writer-only checkout stays ready for
 changes to those local helpers. Declaring

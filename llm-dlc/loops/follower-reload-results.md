@@ -94,3 +94,26 @@ An imported but unused helper and one loaded afresh on each decision did not app
 This guard covers the branches the fixture exercises. A saved job report alone cannot reveal what Python
 kept in memory. Extend the fixture when adding a new kind of decision. The multi-process comparisons
 above are separate from the selected quick tests.
+
+## Three more local decisions
+
+Review of `8389d905c8ebdc7c76774dbd064efe6372226de9` found three paths the first fixture never exercised.
+It supplied jobs after source binding, with no early setup and no configured volume.
+In separate disposable trials the same warm save disagreed with a fresh process for each file below,
+under both local and briefing declarations.
+
+| File changed alone | First reading and stale save | Fresh reading |
+| --- | --- | --- |
+| `factory/base/brief_record.py` | A completed delivery released a queued job | Without that delivery the job waits for its brief |
+| `jobs/assembly_records.py` | The batch identity matched and the job was queued awaiting a setup permit | A different identity makes the job invalid |
+| `jobs/storage_copy.py` | The job was queued on a bound disposable volume | A change that refuses its simulated mount makes the job wait for storage |
+
+The independent storage trial changed the outcome in the opposite direction, from waiting to queued.
+With the three paths selected, changing any of them now stops the follower before the save.
+The new process agrees with the fresh reading. A test edit and an unrelated runner file still permit progress.
+
+The same test now supplies a Git listing and job bodies so the real reader resolves the delivery.
+It checks a tagged batch and reads with and without a configured volume. A root outside the stated mount
+exercises the refusal before any host lookup. With the preceding selection, the additional calls revealed
+all three absent files. This check concerns local decisions, including those implied by briefing.
+It does not cover the separate projection of brief and run activity.
