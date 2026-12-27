@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T14:37:08Z",
-  "duration_seconds": 23016,
+  "ended": "2026-12-27T17:23:02Z",
+  "duration_seconds": 32970,
   "stats": {
-    "turns": 1,
-    "api_calls": 295,
-    "tool_calls": 412,
-    "tool_errors": 19,
-    "compactions": 2,
+    "turns": 2,
+    "api_calls": 374,
+    "tool_calls": 512,
+    "tool_errors": 20,
+    "compactions": 3,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 2001707,
-      "output_tokens": 525919,
-      "cache_read_input_tokens": 83824163,
+      "input_tokens": 2652086,
+      "output_tokens": 686022,
+      "cache_read_input_tokens": 100360669,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 184,
-    "Bash": 149,
-    "Edit": 28,
-    "update_steps": 22,
-    "Write": 20,
-    "manage_task": 9
+    "Read": 242,
+    "Bash": 173,
+    "Edit": 34,
+    "update_steps": 27,
+    "Write": 24,
+    "manage_task": 12
   },
   "files_touched": [
     "lib/tests/summary_adapter_routes.rs",
@@ -50,7 +50,8 @@
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-3.txt",
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason.txt",
     "~/.cache/in-the-loop/reports/lc-5-q118-L-C-5.md",
-    "~/.cache/in-the-loop/reports/lc-5-q144-L-C-5.md"
+    "~/.cache/in-the-loop/reports/lc-5-q144-L-C-5.md",
+    "~/.cache/in-the-loop/reports/lc-5-q170-L-C-5.md"
   ],
   "context_windows": [
     {
@@ -84,24 +85,38 @@
     {
       "index": 2,
       "started": "2026-12-27T13:12:58Z",
-      "ended": "2026-12-27T14:37:08Z",
+      "ended": "2026-12-27T14:47:42Z",
       "turns": 0,
-      "api_calls": 113,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 586054,
-        "output_tokens": 157462,
-        "cache_read_input_tokens": 34082374,
+        "input_tokens": 639073,
+        "output_tokens": 219456,
+        "cache_read_input_tokens": 38395591,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457350
+      "peak_context_tokens": 504575
+    },
+    {
+      "index": 3,
+      "started": "2026-12-27T14:47:42Z",
+      "ended": "2026-12-27T17:23:02Z",
+      "turns": 1,
+      "api_calls": 70,
+      "usage": {
+        "input_tokens": 597360,
+        "output_tokens": 98109,
+        "cache_read_input_tokens": 12223289,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 291676
     }
   ],
   "log": {
-    "sha256": "4aeca07fcccb46c95046b4d6a62f4a008b592e807774b3ebf590c39afb714ff4",
-    "bytes": 4269964,
-    "lines": 770,
+    "sha256": "0b36f2e46c6564749e27fd90d73bb686d6609fd4b62c456222195bcf575287e4",
+    "bytes": 5372653,
+    "lines": 962,
     "gzip_bytes": null,
-    "cutId": "ddb1c1c0b7797456fbca679cf574f399ac0544c77366d6fad18fd3a1decfc91d",
+    "cutId": "059db0832fdc19627360729b4cbeaa24d6f6fd4382dc86a34051b5bef45aaf1e",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -178,6 +193,14 @@
       "summary": "Add offline three-arm study of multi-parent watcher landings",
       "body": "Add a self-contained, isolated three-arm empirical comparison under verification/experiments/watcher-topology/ for Q170 (advisor/watcher-topology, Edition 1), keeping all production code, schemas, and live dark-run state unchanged. The study compares sequential one-head two-parent admissions (Arm 1), sequential two-parent admissions with coalesced post-burst immediate projections (Arm 2), and a disposable multi-parent prototype with atomic per-member lookup aliases (Arm 3) across 14 scenarios, cold and warm caches, Q130 second-parent job announcement checks, and unmodified downstream readers (pair_evidence, Core Integration v1 / itl why, CaptureStore, trace_publication, merge_resolution, dark_box/dark_run, writer_gc, writer_recovery, and cut-off step settlement).\n\nRecommend retaining the current two-parent single-head writer (and using Arm 2 projection coalescing if burst render volume grows): realistic 24h traffic (114 merges / 24h) offers minimal grouping headroom, Arm 2 captures all burst projection render savings without topology changes, Arm 3 degrades conflict/combined-interaction latency and rebuild cost, and unmodified readers fail across six contracts. Verified with check_topology.py (6/6 passed), doc_links.py --changed, test_costs.py lint, isolated scratch-cache test_costs.py run --changed (175 quick tests and 228 replays matched; test_workflow_replay blocked only by nested bwrap), factory test escapes --changed, and sync.py scan.",
       "log_sha256": "4aeca07fcccb46c95046b4d6a62f4a008b592e807774b3ebf590c39afb714ff4"
+    },
+    {
+      "change_id": "soznznnpslrovqoypptknztroxqltsqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refine Q170 watcher topology study metrics, isolation, and reader audit",
+      "body": "Incorporate reviewer advice across run_study.py, check_topology.py, results.json, and README.md: classify canonical commits directly from journal descriptors and record projection causal because counts; enforce strict env allowlist isolation, TMPDIR honoring, and required python-case-seconds.json quick-test selection checks; fold multi-parent structured inputs across stepwise LCAs and verify ordered merge parents; exercise real test_costs.changed_selection on touched-then-reverted and renamed dependencies, real itl why Integration v1 attribution on 3-parent merges, flat and sharded Q130 second-parent job omissions, and interrupted 7-ref prototype transaction recovery; and record verified 4 GiB/0-swap/choom-500/300s cgroup v2 execution evidence.",
+      "log_sha256": "0b36f2e46c6564749e27fd90d73bb686d6609fd4b62c456222195bcf575287e4"
     }
   ],
   "logs": {
@@ -259,6 +282,15 @@
       "lines": 770,
       "gzip_bytes": null,
       "cutId": "ddb1c1c0b7797456fbca679cf574f399ac0544c77366d6fad18fd3a1decfc91d",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "0b36f2e46c6564749e27fd90d73bb686d6609fd4b62c456222195bcf575287e4": {
+      "url": null,
+      "bytes": 5372653,
+      "lines": 962,
+      "gzip_bytes": null,
+      "cutId": "059db0832fdc19627360729b4cbeaa24d6f6fd4382dc86a34051b5bef45aaf1e",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }

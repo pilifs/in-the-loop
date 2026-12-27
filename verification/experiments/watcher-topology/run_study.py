@@ -17,10 +17,10 @@ Compares:
      conflict-isolation rebuilds, and concrete reader incompatibilities.
 
 No production code, history formats, or live dark-run/journal state are touched.
-All environment paths (`HOME`, `XDG_*`, `TMPDIR`, `ITL_ORIGINALS_HOME`,
-`ITL_ORIGINALS_CACHE`, `ITL_ORIGINALS_STORE`, Git/jj config) are isolated to a
-disposable folder under `~/.cache/in-the-loop/` before importing or invoking
-any repository tools.
+Before importing or invoking any repository tools, process environment variables
+are replaced by a strict minimal allowlist plus disposable scratch paths (honoring
+an existing non-`/tmp`, non-checkout `TMPDIR` or allocating under
+`~/.cache/in-the-loop/`).
 """
 from __future__ import annotations
 
@@ -28,7 +28,6 @@ import argparse
 import contextlib
 from dataclasses import dataclass, field
 import gzip
-import hashlib
 import io
 import json
 import os
@@ -50,43 +49,51 @@ HOST_CACHE_ROOT = Path(os.environ.get("XDG_CACHE_HOME") or str(HOST_HOME / ".cac
 HOST_CASE_SECONDS = HOST_CACHE_ROOT / "python-case-seconds.json"
 HOST_ITL_BIN = shutil.which("itl") or str(HOST_HOME / ".local/bin/itl")
 
-CREDENTIAL_ENV_PREFIXES = (
-    "ANTIGRAVITY_",
-    "CLAUDE_",
-    "CODEX_",
-    "CLOUDFLARE_",
-    "WRANGLER_",
-    "R2_",
-    "AWS_",
-    "LANGFUSE_",
-    "OPENAI_",
-    "GEMINI_",
-    "GITHUB_",
-    "GH_",
-    "ITL_EVENT_",
+# Only safe system/locale/execution keys are retained from the caller environment.
+# All home, XDG, ITL, Git, jj, transfer, test-run, and credential variables are reset.
+SAFE_ENV_ALLOWLIST = (
+    "PATH",
+    "LANG",
+    "LC_ALL",
+    "LC_CTYPE",
+    "TERM",
+    "TZ",
+    "PYTHONHASHSEED",
+    "Q170_KEEP_SCRATCH",
 )
 
 
 def create_scratch_root(prefix: str = "q170-watcher-topology-") -> Path:
-    """Allocate a disposable scratch directory under ~/.cache/in-the-loop/ (never /tmp or checkout)."""
-    HOST_CACHE_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
-    scratch = Path(tempfile.mkdtemp(prefix=f"{prefix}{os.getpid()}-", dir=HOST_CACHE_ROOT)).resolve()
+    """Honor an existing valid TMPDIR (outside /tmp and checkout), else allocate under ~/.cache/in-the-loop/."""
+    given_tmp = os.environ.get("TMPDIR")
+    base_dir: Path | None = None
+    if given_tmp:
+        cand = Path(given_tmp).expanduser().resolve()
+        if cand.is_dir() and not cand.is_relative_to(Path("/tmp")) and not cand.is_relative_to(REPO_ROOT):
+            base_dir = cand
+    if base_dir is None:
+        HOST_CACHE_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+        base_dir = HOST_CACHE_ROOT
+    scratch = Path(tempfile.mkdtemp(prefix=f"{prefix}{os.getpid()}-", dir=base_dir)).resolve()
     if scratch.is_relative_to(Path("/tmp")) or scratch.is_relative_to(REPO_ROOT):
         raise RuntimeError(f"unsafe scratch location: {scratch}")
     return scratch
 
 
 def isolate_process_environment(scratch: Path) -> dict[str, object]:
-    """Isolate HOME, config, state, journals, remotes, stores, and all caches before first check."""
+    """Replace os.environ with a small allowlist + explicit scratch paths before first check."""
     dirs = {
         "home": scratch / "home",
         "config": scratch / "config",
         "state": scratch / "state",
         "cache": scratch / "cache",
+        "data": scratch / "data",
         "tmp": scratch / "tmp",
         "originals_home": scratch / "originals-home",
         "originals_cache": scratch / "originals-cache",
         "originals_store": scratch / "originals-store",
+        "transfers_home": scratch / "transfers-home",
+        "test_runs": scratch / "test-runs",
     }
     for folder in dirs.values():
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -96,30 +103,26 @@ def isolate_process_environment(scratch: Path) -> dict[str, object]:
     jjconfig = dirs["config"] / "jj-config.toml"
     jjconfig.write_text('[user]\nname = "Made Up"\nemail = "made-up@example.com"\n')
 
-    stripped = []
-    for key_name in list(os.environ):
-        if key_name.startswith(CREDENTIAL_ENV_PREFIXES) or key_name in (
-            "SSH_AUTH_SOCK",
-            "GIT_ASKPASS",
-            "SSH_ASKPASS",
-            "ITL_ORIGINALS_OFF",
-        ):
-            os.environ.pop(key_name, None)
-            stripped.append(key_name)
+    preserved = {k: os.environ[k] for k in SAFE_ENV_ALLOWLIST if k in os.environ}
+    dropped_count = len(set(os.environ) - set(preserved))
 
     isolated_vars = {
         "HOME": str(dirs["home"]),
         "XDG_CONFIG_HOME": str(dirs["config"]),
         "XDG_STATE_HOME": str(dirs["state"]),
         "XDG_CACHE_HOME": str(dirs["cache"]),
+        "XDG_DATA_HOME": str(dirs["data"]),
         "TMPDIR": str(dirs["tmp"]),
         "ITL_ORIGINALS_HOME": str(dirs["originals_home"]),
         "ITL_ORIGINALS_CACHE": str(dirs["originals_cache"]),
         "ITL_ORIGINALS_STORE": f"dir:{dirs['originals_store']}",
         "ITL_ORIGINALS_RESERVE": "0",
         "ITL_ORIGINALS_UPLOAD": "manual",
+        "ITL_TRANSFERS_HOME": str(dirs["transfers_home"]),
+        "ITL_TEST_RUNS": str(dirs["test_runs"]),
         "ITL_LANDING_RELAY": "off",
         "ITL_HOOKS": "off",
+        "VERIFY_MACHINE_CONFIG": "",
         "GIT_CONFIG_GLOBAL": str(gitconfig),
         "GIT_CONFIG_NOSYSTEM": "1",
         "JJ_CONFIG": str(jjconfig),
@@ -131,17 +134,21 @@ def isolate_process_environment(scratch: Path) -> dict[str, object]:
         "GIT_COMMITTER_EMAIL": "made-up@example.com",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
+    os.environ.clear()
+    os.environ.update(preserved)
     os.environ.update(isolated_vars)
 
-    # Verify isolation invariants before importing any repository code.
     for var_name in (
         "HOME",
         "XDG_CONFIG_HOME",
         "XDG_STATE_HOME",
         "XDG_CACHE_HOME",
+        "XDG_DATA_HOME",
         "TMPDIR",
         "ITL_ORIGINALS_HOME",
         "ITL_ORIGINALS_CACHE",
+        "ITL_TRANSFERS_HOME",
+        "ITL_TEST_RUNS",
         "GIT_CONFIG_GLOBAL",
         "JJ_CONFIG",
     ):
@@ -152,11 +159,12 @@ def isolate_process_environment(scratch: Path) -> dict[str, object]:
         raise RuntimeError("ITL_ORIGINALS_STORE escaped scratch root")
 
     return {
-        "scratchRoot": scratch.name,
+        "scratchParent": scratch.parent.name,
         "outsideTmp": not scratch.is_relative_to(Path("/tmp")),
         "outsideCheckout": not scratch.is_relative_to(REPO_ROOT),
+        "retainedAllowlistKeys": sorted(preserved),
         "isolatedEnvKeys": sorted(isolated_vars),
-        "strippedCredentialEnvCount": len(stripped),
+        "droppedInheritedEnvCount": dropped_count,
         "originalsStoreScheme": "dir",
         "liveHomeUntouched": Path(os.environ["HOME"]).resolve() != HOST_HOME,
     }
@@ -201,10 +209,82 @@ def _total_rusage_cpu() -> tuple[float, float]:
     return self_ru.ru_utime + self_ru.ru_stime, child_ru.ru_utime + child_ru.ru_stime
 
 
-def _peak_rss_kb() -> int:
+def _cumulative_process_maxrss_kb() -> int:
     self_ru = resource.getrusage(resource.RUSAGE_SELF)
     child_ru = resource.getrusage(resource.RUSAGE_CHILDREN)
     return max(int(self_ru.ru_maxrss), int(child_ru.ru_maxrss))
+
+
+def inspect_execution_caps(elapsed_seconds: float) -> dict[str, object]:
+    """Distinguish required CLAUDE.md inline probe settings from inspected /proc and /sys/fs/cgroup runtime facts."""
+    required_mem_bytes = 4 * 1024**3
+    cgroup_rel = ""
+    mem_max_raw = "unavailable"
+    swap_max_raw = "unavailable"
+    mem_peak_raw = "unavailable"
+    mem_max_bytes: int | None = None
+    swap_max_bytes: int | None = None
+    oom_score_adj: int | None = None
+
+    with contextlib.suppress(OSError):
+        for line in Path("/proc/self/cgroup").read_text().splitlines():
+            parts = line.split(":", 2)
+            if len(parts) == 3 and parts[0] == "0":
+                cgroup_rel = parts[2].strip()
+                break
+    if cgroup_rel.startswith("/"):
+        cg_dir = Path("/sys/fs/cgroup") / cgroup_rel.lstrip("/")
+        with contextlib.suppress(OSError):
+            mem_max_raw = (cg_dir / "memory.max").read_text().strip()
+            if mem_max_raw.isdigit():
+                mem_max_bytes = int(mem_max_raw)
+        with contextlib.suppress(OSError):
+            swap_max_raw = (cg_dir / "memory.swap.max").read_text().strip()
+            if swap_max_raw.isdigit():
+                swap_max_bytes = int(swap_max_raw)
+        with contextlib.suppress(OSError):
+            if (cg_dir / "memory.peak").is_file():
+                mem_peak_raw = (cg_dir / "memory.peak").read_text().strip()
+
+    with contextlib.suppress(OSError, ValueError):
+        oom_score_adj = int(Path("/proc/self/oom_score_adj").read_text().strip())
+
+    cgroup_4g_active = mem_max_bytes == required_mem_bytes and swap_max_bytes == 0
+    choom_500_active = oom_score_adj is not None and oom_score_adj >= 500
+    rlimit_as = list(resource.getrlimit(resource.RLIMIT_AS))
+
+    return {
+        "requiredInlineProbeSettings": {
+            "prescribedCommandWrapper": "systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300",
+            "requiredWallTimeoutSeconds": 300,
+            "requiredCgroupMemoryMaxBytes": required_mem_bytes,
+            "requiredCgroupMemorySwapMaxBytes": 0,
+            "requiredOomScoreAdj": 500,
+        },
+        "observedRuntimeEnvironment": {
+            "cgroupV2ScopeUnit": Path(cgroup_rel).name if cgroup_rel else "unavailable",
+            "cgroupMemoryMaxRaw": mem_max_raw,
+            "cgroupMemorySwapMaxRaw": swap_max_raw,
+            "cgroupMemoryPeakRaw": mem_peak_raw,
+            "cgroupFourGiBCapActive": cgroup_4g_active,
+            "oomScoreAdj": oom_score_adj,
+            "choom500Active": choom_500_active,
+            "rlimitAddressSpaceBytes": rlimit_as,
+            "observedElapsedSeconds": elapsed_seconds,
+            "within300sWallBudget": elapsed_seconds <= 300.0,
+            "observedCumulativeMaxRssKb": _cumulative_process_maxrss_kb(),
+            "qualification": (
+                "Prescribed 4 GiB MemoryMax and 0 MemorySwapMax cgroup v2 scope verified active via /sys/fs/cgroup."
+                if cgroup_4g_active
+                else (
+                    "4 GiB cgroup v2 scope was NOT active in this process environment "
+                    f"(memory.max={mem_max_raw!r}, memory.swap.max={swap_max_raw!r}; user D-Bus scope unavailable in "
+                    "container sandbox). Direct timeout or observed RSS does not substitute for the required 4 GiB "
+                    "cgroup scope; verify with the prescribed systemd-run --user wrapper in a host/reviewer session."
+                )
+            ),
+        },
+    }
 
 
 @dataclass
@@ -214,8 +294,13 @@ class ProducerMember:
     branch_base: str
     depends_on: list[str] = field(default_factory=list)
     arrival_offset_ms: float = 0.0
-    expected_disposition: str = "accepted"
+    expected_disposition: str | tuple[str, ...] = "accepted"
     notes: str = ""
+
+    def matches_disposition(self, actual_state: str) -> bool:
+        if isinstance(self.expected_disposition, tuple):
+            return actual_state in self.expected_disposition
+        return actual_state == self.expected_disposition
 
 
 @dataclass
@@ -226,6 +311,7 @@ class ArmOutcome:
     final_tree: str
     post_landing_line: str
     post_landing_tree: str
+    admitted_merge_parents: list[str]
     member_dispositions: dict[str, dict[str, object]]
     metrics: dict[str, object]
     projection_summary: dict[str, object]
@@ -262,35 +348,23 @@ class StudyArena:
         self._run_cmd(root, env, "jj", "--quiet", "git", "init", "--colocate")
         self._run_cmd(root, env, "git", "remote", "add", "origin", str(remote))
 
-        # Copy minimal real tools so real projections (finding-numbers, candidate-page,
-        # script-inventory, test-costs) run natively inside disposable checkouts.
-        tool_names = (
-            "case_selection",
-            "child_processes",
-            "code_units",
-            "cost_events",
-            "cost_inventory",
-            "cost_observations",
-            "cost_tier",
-            "default_run",
-            "javac_cache",
-            "process_usage",
-            "quick_tests",
-            "replay",
-            "replay_inputs",
-            "run_evidence",
-            "rust_test_run",
-            "test_costs",
-            "unittest_evidence",
-        )
+        lib_tools_dir = REPO_ROOT / "lib/tools"
         copied_paths = [
-            *(f"lib/tools/{name}.py" for name in tool_names if (REPO_ROOT / f"lib/tools/{name}.py").is_file()),
+            *(
+                f"lib/tools/{p.name}"
+                for p in sorted(lib_tools_dir.glob("*.py"))
+                if p.name == "test_costs.py"
+                or (not p.name.startswith("test_") and p.name != "tests_leave_nothing.py")
+            ),
+            "llm-dlc/tools/git_objects.py",
             "verification/layout.py",
             "jobs/immutable.py",
             "jobs/script_inventory.py",
             "jobs/factory/__init__.py",
             "factory/base/__init__.py",
             "factory/base/person.py",
+            "factory/briefs/__init__.py",
+            "factory/briefs/regression_record.py",
             ".itl/events/landings.toml",
             ".itl/events/pairs.toml",
             ".itl/events/pair-dispatch.toml",
@@ -334,11 +408,13 @@ class StudyArena:
                 '[profile.test-fast]\ninherits = "dev"\n'
             ),
             "lib/src/lib.rs": "pub fn baseline_value() -> i32 { 7 }\n",
+            "checks/dep_input.py": "FEATURE_VALUE = 4\n",
             "checks/test_slice.py": (
-                "import unittest\n\n"
+                "import unittest\n"
+                "import dep_input\n\n"
                 "class SliceCheck(unittest.TestCase):\n"
                 "    def test_baseline(self):\n"
-                "        self.assertEqual(2 + 2, 4)\n"
+                "        self.assertEqual(dep_input.FEATURE_VALUE, 4)\n"
             ),
             "lib/tests/costs.json": json.dumps(
                 {
@@ -410,7 +486,7 @@ class StudyArena:
         shutil.copytree(self.template_dir / "root", root, symlinks=True)
         shutil.copytree(self.template_dir / "remote.git", remote, symlinks=True)
         subprocess.run(["git", "-C", str(root), "remote", "set-url", "origin", str(remote)], check=True)
-        for sub in ("state", "cache", "tmp", "originals-home", "originals-cache", "originals-store"):
+        for sub in ("state", "cache", "data", "tmp", "originals-home", "originals-cache", "originals-store"):
             (box / sub).mkdir(mode=0o700, parents=True, exist_ok=True)
         return {
             "box": box,
@@ -418,6 +494,7 @@ class StudyArena:
             "remote": remote,
             "state": box / "state",
             "cache": box / "cache",
+            "data": box / "data",
             "tmp": box / "tmp",
             "originals_home": box / "originals-home",
             "originals_cache": box / "originals-cache",
@@ -443,13 +520,15 @@ class StudyArena:
                 shutil.copytree(src, dst, symlinks=True)
             else:
                 dst.mkdir(mode=0o700, parents=True, exist_ok=True)
-        (box / "tmp").mkdir(mode=0o700, parents=True, exist_ok=True)
+        for sub in ("data", "tmp"):
+            (box / sub).mkdir(mode=0o700, parents=True, exist_ok=True)
         return {
             "box": box,
             "root": box / "root",
             "remote": box / "remote.git",
             "state": box / "state",
             "cache": box / "cache",
+            "data": box / "data",
             "tmp": box / "tmp",
             "originals_home": box / "originals-home",
             "originals_cache": box / "originals-cache",
@@ -469,6 +548,7 @@ def bind_box_context(box_paths: dict[str, Path]):
     env_patch = {
         "XDG_STATE_HOME": str(state),
         "XDG_CACHE_HOME": str(box_paths["cache"]),
+        "XDG_DATA_HOME": str(box_paths["data"]),
         "TMPDIR": str(box_paths["tmp"]),
         "ITL_ORIGINALS_HOME": str(box_paths["originals_home"]),
         "ITL_ORIGINALS_CACHE": str(box_paths["originals_cache"]),
@@ -520,33 +600,86 @@ def make_commit_on(
     renames: tuple[tuple[str, str], ...] = (),
     extra_parents: tuple[str, ...] = (),
 ) -> str:
-    """Create an immutable producer commit on `parent_rev` (or multi-parent) and return integration @ to tip."""
-    from factory.landing.commit_writer import Authority, LINE
-
-    authority = Authority(root)
-    tip = authority.ref(LINE) or parent_rev
-    parents = [parent_rev, *extra_parents]
-    jj_run(root, "new", *parents)
-    for old_rel, new_rel in renames:
-        src = root / old_rel
-        dst = root / new_rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_bytes(src.read_bytes())
-        src.unlink()
-    for rel in deletes:
-        (root / rel).unlink(missing_ok=True)
-    for rel, content in (writes or {}).items():
-        target = root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(content, bytes):
-            target.write_bytes(content)
-        else:
-            target.write_text(content)
-    jj_run(root, "describe", "-m", message)
-    commit_sha = jj_run(root, "log", "--no-graph", "-r", "@", "-T", "commit_id")
-    # Return default workspace @ back onto canonical tip so producer head stays an independent candidate.
-    jj_run(root, "new", tip)
-    return commit_sha
+    """Create an immutable producer commit on `parent_rev` via Git index plumbing without touching working copy @."""
+    fd, idx_raw = tempfile.mkstemp(prefix="q170-idx-", dir=os.environ["TMPDIR"])
+    os.close(fd)
+    idx_path = Path(idx_raw)
+    idx_path.unlink(missing_ok=True)
+    env = {**os.environ, "GIT_INDEX_FILE": str(idx_path)}
+    try:
+        subprocess.run(
+            ["git", "--no-replace-objects", "read-tree", parent_rev],
+            cwd=root,
+            env=env,
+            check=True,
+            capture_output=True,
+        )
+        for old_rel, new_rel in renames:
+            ls_line = git_run(root, "ls-tree", parent_rev, "--", old_rel)
+            if not ls_line:
+                raise RuntimeError(f"rename source missing at {parent_rev}:{old_rel}")
+            meta = ls_line.split("\t", 1)[0].split()
+            mode, blob_oid = meta[0], meta[2]
+            subprocess.run(
+                ["git", "--no-replace-objects", "update-index", "--add", "--cacheinfo", f"{mode},{blob_oid},{new_rel}"],
+                cwd=root,
+                env=env,
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(
+                ["git", "--no-replace-objects", "update-index", "--force-remove", "--", old_rel],
+                cwd=root,
+                env=env,
+                check=True,
+                capture_output=True,
+            )
+        for rel in deletes:
+            subprocess.run(
+                ["git", "--no-replace-objects", "update-index", "--force-remove", "--", rel],
+                cwd=root,
+                env=env,
+                check=True,
+                capture_output=True,
+            )
+        for rel, content in (writes or {}).items():
+            raw = content if isinstance(content, bytes) else content.encode()
+            blob_oid = subprocess.run(
+                ["git", "--no-replace-objects", "hash-object", "-w", "--stdin"],
+                cwd=root,
+                env=env,
+                input=raw,
+                check=True,
+                capture_output=True,
+            ).stdout.decode().strip()
+            subprocess.run(
+                ["git", "--no-replace-objects", "update-index", "--add", "--cacheinfo", f"100644,{blob_oid},{rel}"],
+                cwd=root,
+                env=env,
+                check=True,
+                capture_output=True,
+            )
+        tree_oid = subprocess.run(
+            ["git", "--no-replace-objects", "write-tree"],
+            cwd=root,
+            env=env,
+            check=True,
+            capture_output=True,
+        ).stdout.decode().strip()
+        parent_args = [arg for p in (parent_rev, *extra_parents) for arg in ("-p", p)]
+        commit_sha = subprocess.run(
+            ["git", "--no-replace-objects", "commit-tree", tree_oid, *parent_args],
+            cwd=root,
+            env=env,
+            input=message.encode(),
+            check=True,
+            capture_output=True,
+        ).stdout.decode().strip()
+        git_run(root, "update-ref", f"refs/heads/q170-p-{commit_sha[:12]}-{uuid.uuid4().hex[:6]}", commit_sha)
+        jj_run(root, "--ignore-working-copy", "git", "import")
+        return commit_sha
+    finally:
+        idx_path.unlink(missing_ok=True)
 
 
 def seal_trace_cut(
@@ -631,16 +764,18 @@ IMMEDIATE_PROJECTIONS = ("finding-numbers", "test-costs", "script-inventory", "c
 
 
 class Instrumentation:
-    """Measures CPU, wall time, disk bytes, peak writer scratch bytes, checks, renders, and latencies."""
+    """Measures CPU, wall time, disk footprint proxies, writer scratch snapshots, checks, renders, and latencies."""
 
     def __init__(self, box_paths: dict[str, Path]):
         self.box_paths = box_paths
         self.verification_checks = 0
         self.combined_gate_checks = 0
+        self.renderer_attempts: dict[str, int] = {}
         self.renderer_executed: dict[str, int] = {}
         self.renderer_covered: dict[str, int] = {}
-        self.peak_scratch_bytes = 0
-        self.cumulative_scratch_bytes = 0
+        self.renderer_failed: dict[str, int] = {}
+        self.peak_single_scratch_dir_bytes = 0
+        self.exited_scratch_bytes_sum = 0
         self.retries = 0
         self.rebuilds = 0
         self._t0 = 0.0
@@ -670,9 +805,9 @@ class Instrumentation:
                     yield tmp_str
                 finally:
                     used = _dir_bytes(Path(tmp_str))
-                    self.cumulative_scratch_bytes += used
-                    if used > self.peak_scratch_bytes:
-                        self.peak_scratch_bytes = used
+                    self.exited_scratch_bytes_sum += used
+                    if used > self.peak_single_scratch_dir_bytes:
+                        self.peak_single_scratch_dir_bytes = used
 
         def tracked_evaluate(ev_self, request, satisfied):
             self.verification_checks += 1
@@ -680,7 +815,12 @@ class Instrumentation:
 
         def tracked_render(services, authority, event, acts=lambda: True):
             handler = event["handler"]
-            res = real_render(services, authority, event, acts)
+            self.renderer_attempts[handler] = self.renderer_attempts.get(handler, 0) + 1
+            try:
+                res = real_render(services, authority, event, acts)
+            except Exception:
+                self.renderer_failed[handler] = self.renderer_failed.get(handler, 0) + 1
+                raise
             if isinstance(res, dict) and res.get("state") in ("covered", "not-applicable"):
                 self.renderer_covered[handler] = self.renderer_covered.get(handler, 0) + 1
             else:
@@ -711,12 +851,14 @@ class Instrumentation:
     def finalize(
         self,
         *,
-        initial_line: str,
-        post_landing_line: str,
-        final_line: str,
+        authority,
+        initial_journal: str,
         member_latencies_ms: dict[str, float],
     ) -> dict[str, object]:
+        from factory.landing.commit_writer import JOURNAL
+
         wall_s = time.perf_counter() - self._t0
+        batch_settled_ms = round(wall_s * 1000.0, 3)
         cpu_self1, cpu_child1 = _total_rusage_cpu()
         cpu_self = max(0.0, cpu_self1 - self._cpu0[0])
         cpu_child = max(0.0, cpu_child1 - self._cpu0[1])
@@ -730,11 +872,40 @@ class Instrumentation:
             if (wchar1 is not None and self._wchar0 is not None)
             else None
         )
-        disk_delta = max(0, disk1 - self._disk0) + self.cumulative_scratch_bytes
+        net_footprint_plus_scratch = max(0, disk1 - self._disk0) + self.exited_scratch_bytes_sum
         git_objs_delta = max(0, self._count_git_objects() - self._git_objs0)
 
-        adm_commits = int(git_run(self.box_paths["root"], "rev-list", "--count", "--first-parent", f"{initial_line}..{post_landing_line}"))
-        proj_commits = int(git_run(self.box_paths["root"], "rev-list", "--count", "--first-parent", f"{post_landing_line}..{final_line}"))
+        # Classify every canonical descriptor added since initial_journal by its actual submission kind!
+        final_journal = authority.ref(JOURNAL)
+        new_j_oids = (
+            git_run(self.box_paths["root"], "rev-list", "--reverse", "--first-parent", f"{initial_journal}..{final_journal}").split()
+            if final_journal != initial_journal
+            else []
+        )
+        adm_commits = 0
+        proj_commits = 0
+        interloper_commits = 0
+        satisfied_descriptors = 0
+        for _, desc in authority.descriptors(new_j_oids):
+            sub = desc.get("submission", "")
+            if desc.get("kind") == "SubmissionSatisfied":
+                satisfied_descriptors += 1
+            elif desc.get("kind") == "CommitLanded":
+                if sub.startswith("projection/"):
+                    proj_commits += 1
+                elif sub.startswith("land-interloper/"):
+                    interloper_commits += 1
+                else:
+                    adm_commits += 1
+
+        # Also inspect LandingRequested records for projection/* to count causal `because` inputs per render commit!
+        proj_because_counts: list[int] = []
+        with contextlib.suppress(Exception):
+            rec_rows = authority.record.read()["records"]
+            landed_ids = {r["id"] for r in rec_rows if r["kind"] == "CommitLanded" and not r["data"].get("submission", "").startswith("projection/")}
+            for r in rec_rows:
+                if r["kind"] == "LandingRequested" and r["data"].get("submission", "").startswith("projection/"):
+                    proj_because_counts.append(sum(1 for inp in r.get("inputs", ()) if inp in landed_ids))
 
         lat_values = list(member_latencies_ms.values())
         lat_summary = (
@@ -744,34 +915,48 @@ class Instrumentation:
                 "mean_ms": round(statistics.mean(lat_values), 3),
                 "p50_ms": round(statistics.median(lat_values), 3),
                 "max_ms": round(max(lat_values), 3),
+                "batch_settled_ms": batch_settled_ms,
                 "by_member_ms": {k: round(v, 3) for k, v in member_latencies_ms.items()},
             }
             if lat_values
-            else {"count": 0, "first_ms": None, "mean_ms": None, "p50_ms": None, "max_ms": None, "by_member_ms": {}}
+            else {
+                "count": 0,
+                "first_ms": None,
+                "mean_ms": None,
+                "p50_ms": None,
+                "max_ms": None,
+                "batch_settled_ms": batch_settled_ms,
+                "by_member_ms": {},
+            }
         )
         return {
             "wall_seconds": round(wall_s, 6),
             "cpu_self_seconds": round(cpu_self, 6),
             "cpu_children_seconds": round(cpu_child, 6),
             "cpu_total_seconds": round(cpu_self + cpu_child, 6),
-            "disk_bytes_written": disk_delta,
+            "net_footprint_plus_scratch_bytes": net_footprint_plus_scratch,
             "parent_proc_wchar_bytes": wchar_delta,
             "child_block_write_bytes": "unavailable (POSIX wait4 rusage omits per-child storage write byte counters)",
-            "peak_scratch_bytes": self.peak_scratch_bytes,
-            "cumulative_scratch_bytes": self.cumulative_scratch_bytes,
-            "peak_rss_kb": _peak_rss_kb(),
+            "peak_single_scratch_dir_bytes": self.peak_single_scratch_dir_bytes,
+            "exited_scratch_bytes_sum": self.exited_scratch_bytes_sum,
+            "cumulative_process_maxrss_kb": _cumulative_process_maxrss_kb(),
             "verification_checks": self.verification_checks,
             "combined_gate_checks": self.combined_gate_checks,
+            "renderer_attempts_total": sum(self.renderer_attempts.values()),
             "renderer_invocations_total": sum(self.renderer_executed.values()),
             "renderer_executed_by_kind": dict(sorted(self.renderer_executed.items())),
             "renderer_covered_by_kind": dict(sorted(self.renderer_covered.items())),
+            "renderer_failed_by_kind": dict(sorted(self.renderer_failed.items())),
             "admission_commits_on_line": adm_commits,
             "projection_commits_on_line": proj_commits,
-            "total_commits_on_line": adm_commits + proj_commits,
+            "injected_interloper_commits": interloper_commits,
+            "satisfied_descriptors": satisfied_descriptors,
+            "total_commits_on_line": adm_commits + proj_commits + interloper_commits,
+            "projection_causal_because_counts": proj_because_counts,
             "git_objects_created": git_objs_delta,
             "retries": self.retries,
             "rebuilds": self.rebuilds,
-            "per_member_latency_ms": lat_summary,
+            "per_member_admission_latency_ms": lat_summary,
         }
 
 
@@ -797,7 +982,6 @@ def _schedule_new_landings(authority, scheduled_ids: set[str]) -> list[dict]:
 
 
 def _due_immediate_projections(authority) -> list[str]:
-    """Query due immediate projection consumers in one SQLite pass (matching writer_effects._due_consumers)."""
     placeholders = ",".join("?" for _ in IMMEDIATE_PROJECTIONS)
     now = time.time()
     with authority.ledger() as ledger:
@@ -812,7 +996,7 @@ def _due_immediate_projections(authority) -> list[str]:
 
 
 def _drain_projections_arm1(services, authority) -> list[dict]:
-    """Arm 1: standard immediate projection consumption after each landing (including cascading candidate-page)."""
+    """Arm 1: standard immediate projection consumption after each landing."""
     from factory.landing import writer_effects
 
     receipts = []
@@ -929,7 +1113,6 @@ def _optional_combined_gate(
     inst: Instrumentation,
     combined_check: Callable[[Path, str], str | None] | None,
 ):
-    """Run an optional combined-tree semantic verification gate inside Evidence.evaluate BEFORE admit moves LINE."""
     from factory.landing import writer_checks
     from factory.landing.commit_writer import WriterError
 
@@ -963,14 +1146,14 @@ def run_sequential_arm(
     stale_inject: Callable[[Path], None] | None = None,
 ) -> ArmOutcome:
     """Execute Arm 1 (per-landing projection drain) or Arm 2 (burst-coalesced projection drain)."""
-    from factory.landing.commit_writer import Authority, LINE, WriterError
+    from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
     from factory.landing import writer_workspace
     from factory.older.sync_commands import writer as writer_cmd
 
     arm_name = "arm2_sequential_coalesced" if coalesce_projections else "arm1_sequential_baseline"
     with bind_box_context(box_paths) as (services, _):
         authority = Authority(box_paths["root"])
-        initial_line = authority.ref(LINE)
+        initial_journal = authority.ref(JOURNAL)
         inst = Instrumentation(box_paths)
         dispositions: dict[str, dict[str, object]] = {}
         member_latencies_ms: dict[str, float] = {}
@@ -978,6 +1161,7 @@ def run_sequential_arm(
         scheduled_ids: set[str] = set()
         notes: list[str] = []
         stale_fired = False
+        last_admission_line = authority.ref(LINE)
 
         real_submit = writer_cmd.submit
 
@@ -1005,6 +1189,8 @@ def run_sequential_arm(
                         "blockedBy": [d for d in member.depends_on if d in isolated_names],
                     }
                     continue
+                prior_receipt = authority.receipt("land-candidate/" + member.rev)
+                journal_before = authority.ref(JOURNAL)
                 try:
                     res = writer_workspace.land_candidate(
                         services,
@@ -1012,19 +1198,25 @@ def run_sequential_arm(
                         member.rev,
                         message=[f"Merge {member.name}"],
                     )
-                    state = res["state"]
+                    journal_after = authority.ref(JOURNAL)
+                    reused_prior = prior_receipt is not None and journal_after == journal_before
+                    state = "reused-prior-receipt" if reused_prior else res["state"]
                     dispositions[member.name] = {
                         "state": state,
                         "rev": member.rev,
                         "submission": res.get("submission"),
                         "after": res.get("after"),
                         "descriptor": res.get("descriptor"),
+                        "reusedPriorReceipt": reused_prior,
                         **({"reason": res.get("reason")} if res.get("reason") else {}),
                     }
-                    if state in ("accepted", "satisfied"):
-                        member_latencies_ms[member.name] = max(0.0, inst.elapsed_ms() - member.arrival_offset_ms)
-                        with contextlib.suppress(WriterError):
-                            writer_workspace.refresh(authority)
+                    if state in ("accepted", "satisfied", "reused-prior-receipt"):
+                        if not reused_prior:
+                            member_latencies_ms[member.name] = max(0.0, inst.elapsed_ms() - member.arrival_offset_ms)
+                            last_admission_line = authority.ref(LINE)
+                        if not coalesce_projections:
+                            with contextlib.suppress(WriterError):
+                                writer_workspace.refresh(authority)
                         _schedule_new_landings(authority, scheduled_ids)
                         if run_projections and not coalesce_projections:
                             _drain_projections_arm1(services, authority)
@@ -1039,7 +1231,7 @@ def run_sequential_arm(
                         "detail": str(exc),
                     }
 
-            post_landing_line = authority.ref(LINE)
+            post_landing_line = authority.ref(LINE) if coalesce_projections or not run_projections else last_admission_line
             if run_projections:
                 if coalesce_projections:
                     _drain_projections_coalesced(services, authority)
@@ -1050,12 +1242,12 @@ def run_sequential_arm(
             final_line = authority.ref(LINE)
 
         metrics = inst.finalize(
-            initial_line=initial_line,
-            post_landing_line=post_landing_line,
-            final_line=final_line,
+            authority=authority,
+            initial_journal=initial_journal,
             member_latencies_ms=member_latencies_ms,
         )
         proj_summary = _projection_ledger_summary(authority)
+        merge_parents = git_run(box_paths["root"], "show", "-s", "--format=%P", post_landing_line).split()
         return ArmOutcome(
             arm=arm_name,
             cache_mode=cache_mode,
@@ -1063,6 +1255,7 @@ def run_sequential_arm(
             final_tree=git_run(box_paths["root"], "rev-parse", f"{final_line}^{{tree}}"),
             post_landing_line=post_landing_line,
             post_landing_tree=git_run(box_paths["root"], "rev-parse", f"{post_landing_line}^{{tree}}"),
+            admitted_merge_parents=merge_parents,
             member_dispositions=dispositions,
             metrics=metrics,
             projection_summary=proj_summary,
@@ -1142,29 +1335,35 @@ def _fold_structured_inputs_multiparent(authority, services, old: str, heads: li
         base_bytes = read_at(common_base)
         old_bytes = read_at(old)
         acc_bytes = old_bytes
-        sides_changed = 1 if old_bytes != base_bytes else 0
+        changed_sides = sum(1 for p in parents if read_at(p) != base_bytes)
+        folded_parents = [old]
         for head in heads:
-            pair_bases = authority.call("merge-base", "--all", old, head).decode().split()
-            if len(pair_bases) != 1:
-                raise WriterError(f"ambiguous pairwise base for {path}", reason="conflict")
-            pair_base_bytes = read_at(pair_bases[0])
+            candidate_bases: set[str] = set()
+            for prev in folded_parents:
+                candidate_bases.update(authority.call("merge-base", "--all", prev, head).decode().split())
+            step_bases = (
+                authority.call("merge-base", "--independent", *sorted(candidate_bases)).decode().split()
+                if len(candidate_bases) > 1
+                else list(candidate_bases)
+            )
+            if len(step_bases) != 1:
+                raise WriterError(f"ambiguous step merge base for {path}", reason="conflict")
+            step_base_bytes = read_at(step_bases[0])
             right_bytes = read_at(head)
-            if right_bytes == pair_base_bytes or right_bytes == acc_bytes:
+            folded_parents.append(head)
+            if right_bytes == step_base_bytes or right_bytes == acc_bytes:
                 continue
-            sides_changed += 1
-            if acc_bytes == pair_base_bytes:
-                # `old` (and all prior heads) had not modified `path` since `pair_base`; adopt first modifier.
+            if acc_bytes == step_base_bytes:
                 acc_bytes = right_bytes
                 continue
-            step_base = pair_base_bytes if acc_bytes == old_bytes else base_bytes
             if path in shared_briefs:
-                if not step_base or not durable_brief.is_durable_text(step_base.decode()):
+                if not step_base_bytes or not durable_brief.is_durable_text(step_base_bytes.decode()):
                     continue
                 if acc_bytes is None or right_bytes is None:
                     raise WriterError(f"competing deletion at {path}", reason="conflict")
                 try:
                     merged_str = durable_brief.merge_deliveries(
-                        step_base.decode(), acc_bytes.decode(), right_bytes.decode()
+                        step_base_bytes.decode(), acc_bytes.decode(), right_bytes.decode()
                     )
                 except (durable_brief.Problem, ValueError, TypeError, KeyError, AttributeError) as exc:
                     raise WriterError(f"cannot reconcile brief deliveries at {path}: {exc}", reason="conflict") from None
@@ -1173,12 +1372,12 @@ def _fold_structured_inputs_multiparent(authority, services, old: str, heads: li
             if acc_bytes is None or right_bytes is None:
                 raise WriterError(f"competing deletion at {path}", reason="conflict")
             merged_str = resolver.MERGES[resolver.kind(path)](
-                (step_base or b"").decode(), acc_bytes.decode(), right_bytes.decode()
+                (step_base_bytes or b"").decode(), acc_bytes.decode(), right_bytes.decode()
             )
             if merged_str is None:
                 raise WriterError(f"competing edits at {path}", reason="conflict")
             acc_bytes = merged_str.encode()
-        if sides_changed >= 2 and acc_bytes is not None:
+        if changed_sides >= 2 and acc_bytes is not None:
             updates[path] = acc_bytes.decode()
     return updates
 
@@ -1190,7 +1389,6 @@ def _build_multiparent_candidate(
     heads: list[str],
     message: list[str],
 ) -> str:
-    """Create a disposable (1 + len(heads))-parent merge commit in scratch without moving producer checkouts."""
     from factory.landing import merge_resolution as resolver
     from factory.landing.commit_writer import WriterError
     from factory.landing.writer_commit import preparation
@@ -1231,6 +1429,7 @@ def _admit_multiparent_atomic(
     satisfied_members: list[ProducerMember],
     *,
     write_member_aliases: bool = True,
+    attach_v1_integration_for_first_head: bool = False,
 ) -> dict[str, object]:
     """Perform one atomic multi-parent acceptance updating LINE, JOURNAL, checked/, and per-member accepted/ refs."""
     from factory.landing.commit_writer import CONTROL, FORMAT, JOURNAL, LINE, PREFIX, WriterError, key
@@ -1290,6 +1489,17 @@ def _admit_multiparent_atomic(
     if authorization["mode"] != "active":
         raise WriterError("writer admission is paused", reason="paused")
 
+    integration_meta = None
+    if attach_v1_integration_for_first_head and active_members:
+        first_inc = active_members[0].rev
+        integration_meta = {
+            "version": 1,
+            "incoming": first_inc,
+            "resolutions": [],
+            "generated": candidate != first_inc,
+            "candidate": candidate,
+        }
+
     with authority.admission_lock():
         checked_ref = PREFIX + "checked/" + candidate
         accepted_batch_ref = PREFIX + "accepted/" + key(batch_submission)
@@ -1338,6 +1548,7 @@ def _admit_multiparent_atomic(
             before=old,
             candidate=candidate,
             process={"pid": os.getpid(), "started": 1, "boot": "study", "host": "0" * 64, "space": 1},
+            integration=integration_meta,
         )
         records.add(doc["kind"], batch_submission, request["attempt"], inputs=[asked["id"]], landing=oid, line=doc["after"])
         tx_lines = [
@@ -1361,14 +1572,15 @@ def run_multiparent_arm(
     combined_check: Callable[[Path, str], str | None] | None = None,
     stale_inject: Callable[[Path], None] | None = None,
     write_member_aliases: bool = True,
+    attach_v1_integration: bool = False,
 ) -> ArmOutcome:
     """Execute Arm 3 disposable multi-parent prototype with conflict/dependant isolation and atomic acceptance."""
-    from factory.landing.commit_writer import Authority, LINE, WriterError
+    from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
     from factory.landing import writer_workspace
 
     with bind_box_context(box_paths) as (services, _):
         authority = Authority(box_paths["root"])
-        initial_line = authority.ref(LINE)
+        initial_journal = authority.ref(JOURNAL)
         inst = Instrumentation(box_paths)
         dispositions: dict[str, dict[str, object]] = {}
         member_latencies_ms: dict[str, float] = {}
@@ -1377,7 +1589,7 @@ def run_multiparent_arm(
         stale_fired = False
 
         with inst.active(), _optional_combined_gate(authority, inst, combined_check):
-            for retry_round in range(3):
+            for _ in range(3):
                 old = authority.ref(LINE)
                 satisfied_members: list[ProducerMember] = []
                 distinct_active: list[ProducerMember] = []
@@ -1386,6 +1598,16 @@ def run_multiparent_arm(
 
                 for m in members:
                     if m.name in dispositions and dispositions[m.name]["state"] in ("refused", "isolated-dependant"):
+                        continue
+                    prior = batch_member_lookup(authority, f"land-candidate/{m.rev}")
+                    if prior is not None:
+                        dispositions[m.name] = {
+                            "state": "reused-prior-receipt",
+                            "rev": m.rev,
+                            "after": prior["after"],
+                            "descriptor": prior["descriptor"],
+                            "reusedPriorReceipt": True,
+                        }
                         continue
                     if authority.ancestor(m.rev, old):
                         satisfied_members.append(m)
@@ -1419,13 +1641,13 @@ def run_multiparent_arm(
                             distinct_active,
                             satisfied_members,
                             write_member_aliases=write_member_aliases,
+                            attach_v1_integration_for_first_head=attach_v1_integration,
                         )
                         if admitted["state"] == "stale":
                             inst.retries += 1
                             writer_workspace.abandon_candidate(authority.root, candidate_sha)
                             candidate_sha = None
-                            break  # retry outer loop against new LINE
-                        # Atomic acceptance succeeded!
+                            break
                         now_ms = inst.elapsed_ms()
                         for m in distinct_active:
                             member_latencies_ms[m.name] = max(0.0, now_ms - m.arrival_offset_ms)
@@ -1448,13 +1670,13 @@ def run_multiparent_arm(
                         for dup_name, primary_name in duplicate_of.items():
                             if primary_name in dispositions and dispositions[primary_name]["state"] == "accepted":
                                 dup_member = next(x for x in members if x.name == dup_name)
-                                member_latencies_ms[dup_name] = max(0.0, now_ms - dup_member.arrival_offset_ms)
                                 dispositions[dup_name] = {
-                                    "state": "accepted-duplicate",
+                                    "state": "deduplicated-in-batch",
                                     "rev": dup_member.rev,
                                     "deduplicatedTo": primary_name,
                                     "after": admitted["after"],
                                     "descriptor": admitted["descriptor"],
+                                    "lookup": bool(batch_member_lookup(authority, f"land-candidate/{dup_member.rev}")),
                                 }
                         break
                     except WriterError as batch_exc:
@@ -1464,8 +1686,7 @@ def run_multiparent_arm(
                         inst.rebuilds += 1
                         notes.append(f"batch({len(distinct_active)}) failed ({batch_exc}); isolating offending head(s)")
 
-                        # Step 1: Test each active member individually against `old` to isolate direct failures.
-                        bad_members: list[ tuple[ProducerMember, str] ] = []
+                        bad_members: list[tuple[ProducerMember, str]] = []
                         for m in list(distinct_active):
                             if any(_is_dependant(m, b) for b, _ in bad_members):
                                 continue
@@ -1495,9 +1716,6 @@ def run_multiparent_arm(
                                 if probe_sha and probe_sha != m.rev:
                                     writer_workspace.abandon_candidate(authority.root, probe_sha, failed=True)
 
-                        # Step 2: If every member passed individually against `old`, the failure is a multi-change
-                        # interaction (or octopus base ambiguity across the pair/group). Greedily keep the maximal
-                        # ordered compatible subset and isolate the member that breaks compatibility!
                         if not bad_members:
                             kept_prefix: list[ProducerMember] = []
                             for m in distinct_active:
@@ -1534,7 +1752,6 @@ def run_multiparent_arm(
                                         writer_workspace.abandon_candidate(authority.root, probe_sha, failed=True)
 
                         if not bad_members:
-                            # Unisolatable batch error; refuse all remaining.
                             for m in distinct_active:
                                 dispositions[m.name] = {"state": "refused", "rev": m.rev, "detail": str(batch_exc)}
                             distinct_active = []
@@ -1564,7 +1781,6 @@ def run_multiparent_arm(
                         distinct_active = next_active
 
                 else:
-                    # Only satisfied members (or all active members were isolated).
                     if satisfied_members:
                         admitted = _admit_multiparent_atomic(
                             authority,
@@ -1607,12 +1823,12 @@ def run_multiparent_arm(
             final_line = authority.ref(LINE)
 
         metrics = inst.finalize(
-            initial_line=initial_line,
-            post_landing_line=post_landing_line,
-            final_line=final_line,
+            authority=authority,
+            initial_journal=initial_journal,
             member_latencies_ms=member_latencies_ms,
         )
         proj_summary = _projection_ledger_summary(authority)
+        merge_parents = git_run(box_paths["root"], "show", "-s", "--format=%P", post_landing_line).split()
         return ArmOutcome(
             arm="arm3_multiparent_prototype",
             cache_mode=cache_mode,
@@ -1620,6 +1836,7 @@ def run_multiparent_arm(
             final_tree=git_run(box_paths["root"], "rev-parse", f"{final_line}^{{tree}}"),
             post_landing_line=post_landing_line,
             post_landing_tree=git_run(box_paths["root"], "rev-parse", f"{post_landing_line}^{{tree}}"),
+            admitted_merge_parents=merge_parents,
             member_dispositions=dispositions,
             metrics=metrics,
             projection_summary=proj_summary,
@@ -1639,12 +1856,16 @@ def compare_three_arms(
     stale_inject_factory: Callable[[], Callable[[Path], None]] | None = None,
 ) -> dict[str, object]:
     """Prepare one deterministic input repository, fork identically for all 3 arms, and compare outcomes."""
-    from factory.landing.commit_writer import Authority
+    from factory.landing.commit_writer import Authority, LINE
 
     seed_box = arena.instantiate(f"{scenario_id}-seed")
     with bind_box_context(seed_box):
-        Authority(seed_box["root"]).initialize(arena.base_sha, f"repo-{scenario_id}")
         members, meta = prepare_fn(seed_box)
+        initial_line = str(meta.pop("_initialLine", "") or "")
+        auth = Authority(seed_box["root"])
+        if not auth.ref(LINE):
+            auth.initialize(initial_line or arena.base_sha, f"repo-{scenario_id}")
+        jj_run(seed_box["root"], "--ignore-working-copy", "git", "import")
 
     runs_by_cache: dict[str, dict[str, object]] = {}
     for cache_mode in cache_modes:
@@ -1686,10 +1907,18 @@ def compare_three_arms(
             stale_inject=stale_inject_factory() if stale_inject_factory else None,
         )
 
+        mismatches = []
+        for arm_tag, outcome in (("arm1", out1), ("arm2", out2), ("arm3", out3)):
+            for m in members:
+                actual_st = str(outcome.member_dispositions.get(m.name, {}).get("state", "missing"))
+                if not m.matches_disposition(actual_st):
+                    mismatches.append({"arm": arm_tag, "member": m.name, "expected": m.expected_disposition, "actual": actual_st})
+
         runs_by_cache[cache_mode] = {
             "arm1": {
                 "post_landing_tree": out1.post_landing_tree,
                 "final_tree": out1.final_tree,
+                "admitted_merge_parents": out1.admitted_merge_parents,
                 "dispositions": out1.member_dispositions,
                 "metrics": out1.metrics,
                 "projections": out1.projection_summary,
@@ -1697,6 +1926,7 @@ def compare_three_arms(
             "arm2": {
                 "post_landing_tree": out2.post_landing_tree,
                 "final_tree": out2.final_tree,
+                "admitted_merge_parents": out2.admitted_merge_parents,
                 "dispositions": out2.member_dispositions,
                 "metrics": out2.metrics,
                 "projections": out2.projection_summary,
@@ -1704,18 +1934,27 @@ def compare_three_arms(
             "arm3": {
                 "post_landing_tree": out3.post_landing_tree,
                 "final_tree": out3.final_tree,
+                "admitted_merge_parents": out3.admitted_merge_parents,
                 "dispositions": out3.member_dispositions,
                 "metrics": out3.metrics,
                 "projections": out3.projection_summary,
                 "notes": out3.notes,
             },
             "parity": {
+                "arm1_interleaved_projections_before_last_admission": bool(run_projections and len(members) >= 2),
                 "arm1_vs_arm2_post_landing_tree_equal": out1.post_landing_tree == out2.post_landing_tree,
                 "arm1_vs_arm2_final_tree_equal": out1.final_tree == out2.final_tree,
                 "arm1_vs_arm3_post_landing_tree_equal": out1.post_landing_tree == out3.post_landing_tree,
                 "arm1_vs_arm3_final_tree_equal": out1.final_tree == out3.final_tree,
                 "arm2_vs_arm3_post_landing_tree_equal": out2.post_landing_tree == out3.post_landing_tree,
                 "arm2_vs_arm3_final_tree_equal": out2.final_tree == out3.final_tree,
+                "publishedViewsEqual": (
+                    out1.projection_summary["publishedViews"]
+                    == out2.projection_summary["publishedViews"]
+                    == out3.projection_summary["publishedViews"]
+                ),
+                "expectedDispositionsMatched": len(mismatches) == 0,
+                "dispositionMismatches": mismatches,
             },
         }
 
@@ -1730,7 +1969,11 @@ def compare_three_arms(
                     "rev": m.rev,
                     "branchBase": m.branch_base,
                     "dependsOn": m.depends_on,
-                    "expectedDisposition": m.expected_disposition,
+                    "expectedDisposition": (
+                        list(m.expected_disposition)
+                        if isinstance(m.expected_disposition, tuple)
+                        else m.expected_disposition
+                    ),
                 }
                 for m in members
             ],
@@ -1741,48 +1984,51 @@ def compare_three_arms(
 
 
 # ---------------------------------------------------------------------------
-# Required Scenarios (S01 - S16)
+# Required Scenarios (S01 - S14)
 # ---------------------------------------------------------------------------
 
 
-def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
+def build_scenarios(
+    arena: StudyArena,
+    *,
+    only_scenarios: set[str] | None = None,
+) -> list[dict[str, object]]:
     from factory.briefs import durable_brief
     from factory.landing.commit_writer import Authority, LINE
 
     scenarios: list[dict[str, object]] = []
 
-    # S01: Singleton admission (no grouping possible; baseline overhead check).
+    def wanted(sid: str) -> bool:
+        return only_scenarios is None or sid in only_scenarios
+
+    # S01: Singleton admission (no grouping possible; baseline overhead check, cold + warm).
     def prep_s01(box: dict[str, Path]):
         root = box["root"]
-        tip = Authority(root).ref(LINE)
-        # Advance line once so incoming requires a merge rather than fast-forward.
+        tip = arena.base_sha
         line1 = make_commit_on(root, tip, "Line advance before singleton", writes={"src/line_note.txt": "line-1\n"})
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line1, message=["Advance line"])
-            writer_workspace.refresh(Authority(root))
         h1 = make_commit_on(
             root,
             tip,
             "Singleton producer change",
             writes={"verification/singleton_helper.py": "#!/usr/bin/env python3\nprint('singleton')\n"},
         )
-        return [ProducerMember("singleton-1", h1, tip)], {"category": "singleton"}
+        return [ProducerMember("singleton-1", h1, tip)], {"category": "singleton", "_initialLine": line1}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S01_singleton",
-            "Singleton diverged producer head touching one verification script (no batching benefit).",
-            prep_s01,
-            cache_modes=("cold", "warm"),
+    if wanted("S01_singleton"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S01_singleton",
+                "Singleton diverged producer head touching one verification script (no batching benefit).",
+                prep_s01,
+                cache_modes=("cold", "warm"),
+            )
         )
-    )
 
-    # S02: Small 2-head case where grouping brings NO projection benefit (disjoint projections).
+    # S02: Small 2-head case where grouping brings NO projection benefit (disjoint finding-numbers/candidate-page vs test-costs).
     def prep_s02(box: dict[str, Path]):
         root = box["root"]
-        tip = Authority(root).ref(LINE)
+        tip = arena.base_sha
         findings_base = (root / "verification/findings.md").read_text()
         h1 = make_commit_on(
             root,
@@ -1806,21 +2052,22 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             ProducerMember("disjoint-testcosts", h2, tip),
         ], {"category": "small-no-benefit", "sharedProjections": 0}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S02_small_no_grouping_benefit",
-            "Two heads triggering completely disjoint projections (finding-numbers vs test-costs): zero redundant renders.",
-            prep_s02,
-            cache_modes=("cold",),
+    if wanted("S02_small_no_grouping_benefit"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S02_small_no_grouping_benefit",
+                "Two heads triggering completely disjoint projections (finding-numbers/candidate-page vs test-costs): zero redundant renders.",
+                prep_s02,
+                cache_modes=("cold",),
+            )
         )
-    )
 
-    # S03: Realistic 3-head burst touching overlapping projection triggers (cold + warm).
+    # S03: Realistic 3-head burst touching overlapping script-inventory projection triggers (cold + warm).
     def prep_s03(box: dict[str, Path]):
         root = box["root"]
-        tip = Authority(root).ref(LINE)
-        findings_base = (root / "verification/findings.md").read_text()
+        tip = arena.base_sha
+        line1 = make_commit_on(root, tip, "Line advance before burst3", writes={"src/line_b3.txt": "b3\n"})
         members = []
         for idx in range(1, 4):
             rev = make_commit_on(
@@ -1829,70 +2076,66 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
                 f"Burst-3 producer {idx}",
                 writes={
                     f"verification/burst3_script_{idx}.py": f"#!/usr/bin/env python3\nVALUE = {idx}\n",
-                    f"checks/helper_{idx}.py": f"def helper_{idx}():\n    return {idx}\n",
-                    "verification/findings.md": findings_base
-                    + f"\n## VF-NEW-burst3-{idx}: Burst 3 finding {idx}\n\nDetails for {idx}.\n",
                 },
             )
             members.append(ProducerMember(f"burst3-{idx}", rev, tip))
-        return members, {"category": "burst-3", "sharedProjections": ["finding-numbers", "script-inventory", "test-costs"]}
+        return members, {"category": "burst-3", "sharedProjections": ["script-inventory"], "_initialLine": line1}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S03_burst_3_overlapping",
-            "Realistic 3-head burst where every member triggers finding-numbers, test-costs, and script-inventory.",
-            prep_s03,
-            cache_modes=("cold", "warm"),
+    if wanted("S03_burst_3_overlapping"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S03_burst_3_overlapping",
+                "Realistic 3-head burst where every member triggers script-inventory (`[1, 1, 1]` vs `[3]` vs `[1]` causal links).",
+                prep_s03,
+                cache_modes=("cold", "warm"),
+            )
         )
-    )
 
-    # S04: 6-head burst with CaptureStore trace cuts + shared projections (cold + warm).
+    # S04: 4-head traced burst with verified CaptureStore cuts + overlapping script-inventory + metrics scheduling.
     def prep_s04(box: dict[str, Path]):
         root = box["root"]
-        tip = Authority(root).ref(LINE)
+        tip = arena.base_sha
+        line1 = make_commit_on(root, tip, "Line advance before burst4", writes={"src/line_b4.txt": "b4\n"})
         members = []
-        for idx in range(1, 7):
+        for idx in range(1, 5):
             sid = f"22222222-3333-4444-8555-{idx:012d}"
             cut_sha, manifest = seal_trace_cut(
                 box,
                 sid,
-                [f"Producer {idx} trace turn 1", f"Producer {idx} trace turn 2"],
+                [f"Trace turn 1 ({idx})", f"Trace turn 2 ({idx})"],
                 ended=f"2026-12-27T01:00:{idx:02d}Z",
-                change_id=f"chgburst600{idx}",
-                summary=f"Burst-6 traced commit {idx}",
+                change_id=f"chgburst400{idx}",
+                summary=f"Burst-4 traced commit {idx}",
             )
             rev = make_commit_on(
                 root,
                 tip,
-                f"Burst-6 traced commit {idx}\n\nLLM-Trace: {sid} sha256:{cut_sha}",
+                f"Burst-4 traced commit {idx}\n\nLLM-Trace: {sid} sha256:{cut_sha}",
                 writes={
-                    f"verification/burst6_tool_{idx}.py": f"#!/usr/bin/env python3\nSTEP = {idx}\n",
+                    f"verification/burst4_tool_{idx}.py": f"#!/usr/bin/env python3\nSTEP = {idx}\n",
                     f"llm-dlc/traces/{sid}/manifest.json": json.dumps(manifest, indent=2) + "\n",
                 },
             )
-            members.append(ProducerMember(f"burst6-{idx}", rev, tip))
-        return members, {"category": "burst-6-traced", "traceCuts": 6}
+            members.append(ProducerMember(f"burst4-{idx}", rev, tip))
+        return members, {"category": "burst-4-traced", "traceCuts": 4, "_initialLine": line1}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S04_burst_6_traced",
-            "6-head burst with verified CaptureStore cuts and overlapping script-inventory + metrics triggers.",
-            prep_s04,
-            cache_modes=("cold",),
+    if wanted("S04_burst_4_traced"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S04_burst_4_traced",
+                "4-head burst with verified CaptureStore cuts and overlapping script-inventory + deferred metrics triggers.",
+                prep_s04,
+                cache_modes=("cold",),
+            )
         )
-    )
 
     # S05: Dependent heads (B descends from A) + duplicate head (A submitted twice).
     def prep_s05(box: dict[str, Path]):
         root = box["root"]
-        tip = Authority(root).ref(LINE)
-        line1 = make_commit_on(root, tip, "Line advance s05", writes={"src/line_s05.txt": "moved\n"})
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line1, message=["Move line"])
-            writer_workspace.refresh(Authority(root))
+        tip = arena.base_sha
+        line_after = make_commit_on(root, tip, "Line advance s05", writes={"src/line_s05.txt": "moved\n"})
         head_a = make_commit_on(root, tip, "Head A base feature", writes={"src/chain.py": "STEP = 1\n"})
         head_b = make_commit_on(
             root,
@@ -1901,62 +2144,69 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             writes={"src/chain.py": "STEP = 2\n", "src/chain_ext.py": "EXT = True\n"},
         )
         return [
-            ProducerMember("head-A", head_a, tip),
-            ProducerMember("head-B-child-of-A", head_b, head_a, depends_on=["head-A"]),
-            ProducerMember("head-A-duplicate", head_a, tip, expected_disposition="satisfied-or-duplicate"),
-        ], {"category": "dependent-and-duplicate"}
+            ProducerMember("head-A", head_a, tip, expected_disposition="accepted"),
+            ProducerMember("head-B-child-of-A", head_b, head_a, depends_on=["head-A"], expected_disposition="accepted"),
+            ProducerMember(
+                "head-A-duplicate",
+                head_a,
+                tip,
+                expected_disposition=("reused-prior-receipt", "deduplicated-in-batch"),
+            ),
+        ], {
+            "category": "dependent-and-duplicate",
+            "expectedArm3Parents": [line_after, head_a, head_b],
+            "_initialLine": line_after,
+        }
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S05_dependent_and_duplicate_heads",
-            "Batch [A, B (child of A), A (duplicate)] verifying deduplication and descendant tree parity.",
-            prep_s05,
-            run_projections=False,
+    if wanted("S05_dependent_and_duplicate_heads"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S05_dependent_and_duplicate_heads",
+                "Batch [A, B (child of A), A (duplicate)] verifying exact ordered parents [old, A, B], deduplication, and prior-receipt distinction.",
+                prep_s05,
+                run_projections=False,
+            )
         )
-    )
 
-    # S06: Already-included member (`satisfied`) alongside a new head.
+    # S06: Already-included member (`satisfied` via SubmissionSatisfied, NOT prior receipt cache!) alongside a new head.
     def prep_s06(box: dict[str, Path]):
         root = box["root"]
+        Authority(root).initialize(arena.base_sha, "repo-S06")
         tip0 = Authority(root).ref(LINE)
-        already = make_commit_on(root, tip0, "Already landed commit", writes={"src/already.txt": "present\n"})
+        anc = make_commit_on(root, tip0, "Ancestor commit without direct receipt", writes={"src/already.txt": "present\n"})
+        child_of_anc = make_commit_on(root, anc, "Child landing ancestor onto line", writes={"src/already_child.txt": "child\n"})
         with bind_box_context(box) as (svc, _):
             from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), already, message=["Land already"])
-            writer_workspace.refresh(Authority(root))
+            writer_workspace.land_candidate(svc, Authority(root), child_of_anc, message=["Land child"])
+        line_now = Authority(root).ref(LINE)
         fresh = make_commit_on(root, tip0, "Fresh sibling commit", writes={"src/fresh.txt": "new\n"})
         return [
-            ProducerMember("already-on-line", already, tip0, expected_disposition="satisfied"),
+            ProducerMember("already-on-line", anc, tip0, expected_disposition="satisfied"),
             ProducerMember("fresh-head", fresh, tip0, expected_disposition="accepted"),
-        ], {"category": "already-included"}
+        ], {
+            "category": "already-included",
+            "expectedArm3Parents": [line_now, fresh],
+        }
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S06_already_included_member",
-            "Batch containing an already-admitted ancestor alongside an unlanded diverged head.",
-            prep_s06,
-            run_projections=False,
+    if wanted("S06_already_included_member"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S06_already_included_member",
+                "Batch containing an ancestor on LINE without a direct receipt (exercising true SubmissionSatisfied) plus a fresh head.",
+                prep_s06,
+                run_projections=False,
+            )
         )
-    )
 
     # S07: Staggered branch points along the canonical line.
     def prep_s07(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            l1 = make_commit_on(root, c0, "Line step 1", writes={"src/stagger_line1.txt": "L1\n"})
-            c1 = writer_workspace.land_candidate(svc, Authority(root), l1)["after"]
-            writer_workspace.refresh(Authority(root))
-            l2 = make_commit_on(root, c1, "Line step 2", writes={"src/stagger_line2.txt": "L2\n"})
-            c2 = writer_workspace.land_candidate(svc, Authority(root), l2)["after"]
-            writer_workspace.refresh(Authority(root))
-            l3 = make_commit_on(root, c2, "Line step 3", writes={"src/stagger_line3.txt": "L3\n"})
-            _ = writer_workspace.land_candidate(svc, Authority(root), l3)["after"]
-            writer_workspace.refresh(Authority(root))
-
+        c0 = arena.base_sha
+        c1 = make_commit_on(root, c0, "Line step 1", writes={"src/stagger_line1.txt": "L1\n"})
+        c2 = make_commit_on(root, c1, "Line step 2", writes={"src/stagger_line2.txt": "L2\n"})
+        c3 = make_commit_on(root, c2, "Line step 3", writes={"src/stagger_line3.txt": "L3\n"})
         h1 = make_commit_on(root, c0, "Branched at c0", writes={"src/from_c0.txt": "from-c0\n"})
         h2 = make_commit_on(root, c1, "Branched at c1", writes={"src/from_c1.txt": "from-c1\n"})
         h3 = make_commit_on(root, c2, "Branched at c2", writes={"src/from_c2.txt": "from-c2\n"})
@@ -1964,25 +2214,25 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             ProducerMember("from-c0", h1, c0),
             ProducerMember("from-c1", h2, c1),
             ProducerMember("from-c2", h3, c2),
-        ], {"category": "staggered-branch-points"}
+        ], {"category": "staggered-branch-points", "_initialLine": c3}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S07_staggered_branch_points",
-            "Three producer heads branched from staggered canonical commits c0, c1, and c2.",
-            prep_s07,
-            run_projections=False,
+    if wanted("S07_staggered_branch_points"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S07_staggered_branch_points",
+                "Three producer heads branched from staggered canonical commits c0, c1, and c2.",
+                prep_s07,
+                run_projections=False,
+            )
         )
-    )
 
     # S08: Ambiguous criss-cross merge bases (`git merge-base --all --octopus` returns 2 bases).
     def prep_s08(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
+        c0 = arena.base_sha
         b1 = make_commit_on(root, c0, "Criss-cross base 1", writes={"src/cc_b1.txt": "b1\n"})
         b2 = make_commit_on(root, c0, "Criss-cross base 2", writes={"src/cc_b2.txt": "b2\n"})
-        # Line merges b1 and b2; producer head ALSO independently merged b1 and b2, creating 2 common merge bases (b1, b2)!
         line_cc = make_commit_on(
             root,
             b1,
@@ -1990,11 +2240,6 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             writes={"src/cc_line.txt": "line\n"},
             extra_parents=(b2,),
         )
-        with bind_box_context(box) as (svc, _):
-            from factory.older.sync_commands import writer as writer_cmd
-            from factory.landing import writer_workspace
-            writer_cmd.submit(svc, Authority(root), f"land-candidate/{line_cc}", c0, line_cc)
-            writer_workspace.refresh(Authority(root))
         prod_cc = make_commit_on(
             root,
             b1,
@@ -2005,28 +2250,24 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
         bases = git_run(root, "merge-base", "--all", "--octopus", line_cc, prod_cc).split()
         return [
             ProducerMember("crisscross-head", prod_cc, c0, expected_disposition="refused"),
-        ], {"category": "ambiguous-merge-bases", "octopusBaseCount": len(bases)}
+        ], {"category": "ambiguous-merge-bases", "octopusBaseCount": len(bases), "_initialLine": line_cc}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S08_ambiguous_merge_bases",
-            "Criss-cross history with 2 minimal common bases: verifies refusal of ambiguous merge bases.",
-            prep_s08,
-            run_projections=False,
+    if wanted("S08_ambiguous_merge_bases"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S08_ambiguous_merge_bases",
+                "Criss-cross history with 2 minimal common bases: verifies refusal of ambiguous merge bases.",
+                prep_s08,
+                run_projections=False,
+            )
         )
-    )
 
     # S09: Renamed file + reverted change across concurrent heads.
     def prep_s09(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
-        # Land a feature X first so a producer can revert X while another renames docs/old_guide.md.
-        add_x = make_commit_on(root, c0, "Introduce temporary flag", writes={"src/temp_flag.py": "ENABLED = True\n"})
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            c1 = writer_workspace.land_candidate(svc, Authority(root), add_x)["after"]
-            writer_workspace.refresh(Authority(root))
+        c0 = arena.base_sha
+        c1 = make_commit_on(root, c0, "Introduce temporary flag", writes={"src/temp_flag.py": "ENABLED = True\n"})
         h_rename = make_commit_on(
             root,
             c1,
@@ -2045,28 +2286,30 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
         return [
             ProducerMember("rename-guide", h_rename, c1),
             ProducerMember("revert-temp-flag", h_revert, c1),
-        ], {"category": "rename-and-revert"}
+        ], {"category": "rename-and-revert", "_initialLine": c1}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S09_renamed_and_reverted",
-            "Concurrent file rename (`docs/old_guide.md` -> `docs/new_guide.md`) and revert of a prior commit.",
-            prep_s09,
-            run_projections=False,
+    if wanted("S09_renamed_and_reverted"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S09_renamed_and_reverted",
+                "Concurrent file rename (`docs/old_guide.md` -> `docs/new_guide.md`) and revert of a prior commit.",
+                prep_s09,
+                run_projections=False,
+            )
         )
-    )
 
-    # S10: Clean structured rule merges: shared-session trace cuts, findings.md, queue.jsonl, durable-brief deliveries.
+    # S10: Clean structured rule merges: shared-session trace cuts, findings.md, queue.jsonl, durable-brief deliveries
+    # including the case where `old` did NOT edit queue.jsonl/durable-brief while both heads A and B edited them!
     def prep_s10(box: dict[str, Path]):
         root = box["root"]
+        Authority(root).initialize(arena.base_sha, "repo-S10")
         c0 = Authority(root).ref(LINE)
         shared_sid = "33333333-4444-4555-8666-000000000010"
         findings_base = (root / "verification/findings.md").read_text()
         queue_base = (root / "llm-dlc/loops/queue.jsonl").read_text()
         brief_base = durable_brief.parse((root / "briefs/accepted/study-brief.md").read_text())
 
-        # Line advances with first cut of shared_sid, finding A, queue line A, and durable brief review note A.
         cut_a, man_a = seal_trace_cut(
             box,
             shared_sid,
@@ -2075,7 +2318,6 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             change_id="chgs10line01",
             summary="Line structured update",
         )
-        brief_a, _ = durable_brief.add_review_notes(brief_base, "review-run-alpha", "Alpha review note.", "2026-12-27T02:00:01Z")
         line_upd = make_commit_on(
             root,
             c0,
@@ -2083,98 +2325,93 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             writes={
                 f"llm-dlc/traces/{shared_sid}/manifest.json": json.dumps(man_a, indent=2) + "\n",
                 "verification/findings.md": findings_base + "\n## VF-NEW-s10-line: Line finding\n\nLine body.\n",
-                "llm-dlc/loops/queue.jsonl": queue_base + '{"time":"2026-12-27T02:00:01Z","event":"queued","entry":"alpha"}\n',
-                "briefs/accepted/study-brief.md": brief_a["raw"],
             },
         )
         with bind_box_context(box) as (svc, _):
             from factory.landing import writer_workspace
             writer_workspace.land_candidate(svc, Authority(root), line_upd, message=["Land line structured"])
-            writer_workspace.refresh(Authority(root))
 
-        # Producer 1 (branched at c0): second cut of shared_sid, finding B, queue line B, durable brief note B.
         cut_b, man_b = seal_trace_cut(
             box,
             shared_sid,
-            ["Turn 1 on canonical line", "Turn 2 in producer 1"],
+            ["Turn 1 on canonical line", "Turn 2 in head 1"],
             ended="2026-12-27T02:00:05Z",
             change_id="chgs10prod01",
-            summary="Producer 1 structured update",
+            summary="Head 1 structured update",
         )
         brief_b, _ = durable_brief.add_review_notes(brief_base, "review-run-beta", "Beta review note.", "2026-12-27T02:00:05Z")
         h1 = make_commit_on(
             root,
             c0,
-            f"Producer 1 structured update\n\nLLM-Trace: {shared_sid} sha256:{cut_b}",
+            f"Head 1 structured update\n\nLLM-Trace: {shared_sid} sha256:{cut_b}",
             writes={
                 f"llm-dlc/traces/{shared_sid}/manifest.json": json.dumps(man_b, indent=2) + "\n",
-                "verification/findings.md": findings_base + "\n## VF-NEW-s10-p1: Producer 1 finding\n\nP1 body.\n",
+                "verification/findings.md": findings_base + "\n## VF-NEW-s10-p1: Head 1 finding\n\nP1 body.\n",
                 "llm-dlc/loops/queue.jsonl": queue_base + '{"time":"2026-12-27T02:00:05Z","event":"queued","entry":"beta"}\n',
                 "briefs/accepted/study-brief.md": brief_b["raw"],
             },
         )
 
-        # Producer 2 (branched at c0): third cut of shared_sid, finding C, queue line C, durable brief note C.
         cut_c, man_c = seal_trace_cut(
             box,
             shared_sid,
-            ["Turn 1 on canonical line", "Turn 2 in producer 1", "Turn 3 in producer 2"],
+            ["Turn 1 on canonical line", "Turn 2 in head 1", "Turn 3 in head 2"],
             ended="2026-12-27T02:00:09Z",
             change_id="chgs10prod02",
-            summary="Producer 2 structured update",
+            summary="Head 2 structured update",
         )
         brief_c, _ = durable_brief.add_review_notes(brief_base, "review-run-gamma", "Gamma review note.", "2026-12-27T02:00:09Z")
         h2 = make_commit_on(
             root,
             c0,
-            f"Producer 2 structured update\n\nLLM-Trace: {shared_sid} sha256:{cut_c}",
+            f"Head 2 structured update\n\nLLM-Trace: {shared_sid} sha256:{cut_c}",
             writes={
                 f"llm-dlc/traces/{shared_sid}/manifest.json": json.dumps(man_c, indent=2) + "\n",
-                "verification/findings.md": findings_base + "\n## VF-NEW-s10-p2: Producer 2 finding\n\nP2 body.\n",
+                "verification/findings.md": findings_base + "\n## VF-NEW-s10-p2: Head 2 finding\n\nP2 body.\n",
                 "llm-dlc/loops/queue.jsonl": queue_base + '{"time":"2026-12-27T02:00:09Z","event":"queued","entry":"gamma"}\n',
                 "briefs/accepted/study-brief.md": brief_c["raw"],
             },
         )
         return [
-            ProducerMember("structured-p1", h1, c0),
-            ProducerMember("structured-p2", h2, c0),
+            ProducerMember("structured-p1", h1, c0, expected_disposition="accepted"),
+            ProducerMember("structured-p2", h2, c0, expected_disposition="accepted"),
         ], {"category": "structured-rule-merges"}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S10_structured_rule_merges_clean",
-            "Three-way & multi-way clean reconciliation of trace cuts, findings.md, queue.jsonl, and durable-brief deliveries.",
-            prep_s10,
-            run_projections=False,
+    if wanted("S10_structured_rule_merges_clean"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S10_structured_rule_merges_clean",
+                "Clean multi-way reconciliation of trace cuts, findings.md, queue.jsonl, and durable-brief deliveries (including old == base).",
+                prep_s10,
+                run_projections=False,
+            )
         )
-    )
 
     # S11: Ambiguous reconciliation refused across findings.md, queue.jsonl, and durable-brief.
     def prep_s11(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
+        c0 = arena.base_sha
         findings_base = (root / "verification/findings.md").read_text()
+        queue_base = (root / "llm-dlc/loops/queue.jsonl").read_text()
         brief_text = (root / "briefs/accepted/study-brief.md").read_text()
+        brief_doc = durable_brief.parse(brief_text)
+        brief_line_note, _ = durable_brief.add_review_notes(brief_doc, "run-s11", "Line note", "2026-12-27T03:01:00Z")
 
-        # Line modifies VF-001 and mutates base queue.jsonl.
-        line_edit = make_commit_on(
+        line_all = make_commit_on(
             root,
             c0,
-            "Line edits VF-001",
+            "Line edits VF-001, appends queue, and adds brief delivery",
             writes={
                 "verification/findings.md": findings_base.replace(
                     "Baseline finding entry in the disposable fixture.",
                     "Line rewrote VF-001 body.",
-                )
+                ),
+                "llm-dlc/loops/queue.jsonl": queue_base
+                + '{"time":"2026-12-27T03:00:00Z","event":"queued","entry":"q-line"}\n',
+                "briefs/accepted/study-brief.md": brief_line_note["raw"],
             },
         )
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line_edit)
-            writer_workspace.refresh(Authority(root))
-
-        # h_bad_findings: competing edit to same VF-001 section.
         h_bad_findings = make_commit_on(
             root,
             c0,
@@ -2182,45 +2419,16 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             writes={
                 "verification/findings.md": findings_base.replace(
                     "Baseline finding entry in the disposable fixture.",
-                    "Producer rewrote VF-001 differently.",
+                    "Sibling rewrote VF-001 differently.",
                 )
             },
         )
-        # h_bad_queue: rewrites/deletes an existing base line in queue.jsonl (not an append) while line also appends.
-        line_q = make_commit_on(
-            root,
-            Authority(root).ref(LINE),
-            "Line appends queue",
-            writes={
-                "llm-dlc/loops/queue.jsonl": (root / "llm-dlc/loops/queue.jsonl").read_text()
-                + '{"time":"2026-12-27T03:00:00Z","event":"queued","entry":"q-line"}\n'
-            },
-        )
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line_q)
-            writer_workspace.refresh(Authority(root))
-
         h_bad_queue = make_commit_on(
             root,
             c0,
             "Mutate base queue line",
             writes={"llm-dlc/loops/queue.jsonl": '{"time":"2026-12-27T00:00:01Z","event":"TAMPERED","entry":"base-1"}\n'},
         )
-        # h_bad_brief: competing durable-brief body/definition tamper vs delivery on line.
-        brief_doc = durable_brief.parse(brief_text)
-        brief_line_note, _ = durable_brief.add_review_notes(brief_doc, "run-s11", "Line note", "2026-12-27T03:01:00Z")
-        line_b = make_commit_on(
-            root,
-            Authority(root).ref(LINE),
-            "Line brief delivery",
-            writes={"briefs/accepted/study-brief.md": brief_line_note["raw"]},
-        )
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line_b)
-            writer_workspace.refresh(Authority(root))
-
         h_bad_brief = make_commit_on(
             root,
             c0,
@@ -2243,23 +2451,23 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             ProducerMember("ambiguous-queue", h_bad_queue, c0, expected_disposition="refused"),
             ProducerMember("ambiguous-brief", h_bad_brief, c0, expected_disposition="refused"),
             ProducerMember("clean-sibling-s11", h_clean_sibling, c0, expected_disposition="accepted"),
-        ], {"category": "ambiguous-reconciliation-refusal"}
+        ], {"category": "ambiguous-reconciliation-refusal", "_initialLine": line_all}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S11_ambiguous_reconciliation_refused",
-            "Refuses competing VF-001 edits, non-append queue.jsonl edits, and mismatched durable-brief definitions while landing clean sibling.",
-            prep_s11,
-            run_projections=False,
+    if wanted("S11_ambiguous_reconciliation_refused"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S11_ambiguous_reconciliation_refused",
+                "Refuses competing VF-001 edits, non-append queue.jsonl edits, and mismatched durable-brief definitions while landing clean sibling.",
+                prep_s11,
+                run_projections=False,
+            )
         )
-    )
 
     # S12: Authored (`work`) conflict + dependant isolation + generated conflict resolution.
     def prep_s12(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
-        # Line edits src/shared.py and verification/scripts.md (generated by jobs/script_inventory.py --write).
+        c0 = arena.base_sha
         line_move = make_commit_on(
             root,
             c0,
@@ -2269,17 +2477,12 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
                 "verification/scripts.md": "# Script inventory\n\nLine render.\n",
             },
         )
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line_move)
-            writer_workspace.refresh(Authority(root))
-
         c1_clean = make_commit_on(root, c0, "Clean head 1", writes={"src/clean_1.py": "A = 1\n"})
         c2_conflict = make_commit_on(
             root,
             c0,
             "Authored conflict on src/shared.py",
-            writes={"src/shared.py": "VALUE = 'conflicting-producer-edit'\n"},
+            writes={"src/shared.py": "VALUE = 'conflicting-edit'\n"},
         )
         c3_dependant = make_commit_on(
             root,
@@ -2293,7 +2496,7 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             "Generated conflict on verification/scripts.md",
             writes={
                 "src/clean_4.py": "B = 4\n",
-                "verification/scripts.md": "# Script inventory\n\nStale producer render.\n",
+                "verification/scripts.md": "# Script inventory\n\nStale render.\n",
             },
         )
         return [
@@ -2301,29 +2504,24 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             ProducerMember("c2-authored-conflict", c2_conflict, c0, expected_disposition="refused"),
             ProducerMember("c3-dependant-of-c2", c3_dependant, c2_conflict, depends_on=["c2-authored-conflict"], expected_disposition="isolated-dependant"),
             ProducerMember("c4-generated-conflict", c4_gen_conflict, c0, expected_disposition="accepted"),
-        ], {"category": "conflict-and-dependant-isolation"}
+        ], {"category": "conflict-and-dependant-isolation", "_initialLine": line_move}
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S12_conflict_and_dependant_isolation",
-            "Isolates authored conflict and its dependant while automatically resolving generated conflict and landing clean siblings.",
-            prep_s12,
-            run_projections=False,
+    if wanted("S12_conflict_and_dependant_isolation"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S12_conflict_and_dependant_isolation",
+                "Isolates authored conflict and its dependant while automatically resolving generated conflict and landing clean siblings.",
+                prep_s12,
+                run_projections=False,
+            )
         )
-    )
 
     # S13: Interaction visible ONLY after combining several changes (zero Git textual conflicts!).
     def prep_s13(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
+        c0 = arena.base_sha
         line_step = make_commit_on(root, c0, "Line unrelated note", writes={"src/s13_note.txt": "ok\n"})
-        with bind_box_context(box) as (svc, _):
-            from factory.landing import writer_workspace
-            writer_workspace.land_candidate(svc, Authority(root), line_step)
-            writer_workspace.refresh(Authority(root))
-
-        # H1 renames parse_entry_v1 -> parse_entry_v2 in src/lib_mod.py and updates existing_caller.
         h1_refactor = make_commit_on(
             root,
             c0,
@@ -2337,7 +2535,6 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
                 )
             },
         )
-        # H2 adds a new module calling parse_entry_v1. Clean on c0 alone, clean Git merge with H1, fails combined import check!
         h2_caller = make_commit_on(
             root,
             c0,
@@ -2358,12 +2555,11 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
         )
         return [
             ProducerMember("h1-api-rename", h1_refactor, c0, expected_disposition="accepted"),
-            ProducerMember("h2-stale-api-caller", h2_caller, c0, expected_disposition="refused"),
+            ProducerMember("h2-stale-api-caller", h2_caller, c0, expected_disposition=("blocked", "refused")),
             ProducerMember("h3-independent", h3_independent, c0, expected_disposition="accepted"),
-        ], {"category": "multi-change-combined-interaction"}
+        ], {"category": "multi-change-combined-interaction", "_initialLine": line_step}
 
     def combined_python_src_check(repo_root: Path, candidate_rev: str) -> str | None:
-        """Materialize `src/*.py` from candidate_rev into a scratch dir and import every module to detect semantic breakage."""
         listing = git_run(repo_root, "ls-tree", "-r", "--name-only", candidate_rev, "--", "src").splitlines()
         with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"], prefix="combined-gate-") as tmp:
             tmp_path = Path(tmp)
@@ -2375,8 +2571,7 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
                         check=True,
                         capture_output=True,
                     ).stdout
-                    out_file = tmp_path / Path(rel).name
-                    out_file.write_bytes(blob)
+                    (tmp_path / Path(rel).name).write_bytes(blob)
             code = (
                 "import importlib, pathlib, sys\n"
                 "sys.path.insert(0, sys.argv[1])\n"
@@ -2388,21 +2583,22 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
                 return (done.stderr or done.stdout).strip().splitlines()[-1]
         return None
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S13_combined_only_interaction",
-            "Semantic API break visible only after combining H1 (renames function) and H2 (adds caller of old function), with zero textual conflict.",
-            prep_s13,
-            run_projections=False,
-            combined_check=combined_python_src_check,
+    if wanted("S13_combined_only_interaction"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S13_combined_only_interaction",
+                "Semantic API break visible only after combining H1 (renames function) and H2 (adds caller of old function), with zero textual conflict.",
+                prep_s13,
+                run_projections=False,
+                combined_check=combined_python_src_check,
+            )
         )
-    )
 
-    # S14: Rerun against a changed base (stale race injection) + deterministic ordering check.
+    # S14: Rerun against a changed base (stale race injection, charging interloper commit separately).
     def prep_s14(box: dict[str, Path]):
         root = box["root"]
-        c0 = Authority(root).ref(LINE)
+        c0 = arena.base_sha
         h1 = make_commit_on(root, c0, "Stale-race head 1", writes={"src/race_1.py": "R1 = 1\n"})
         h2 = make_commit_on(root, c0, "Stale-race head 2", writes={"src/race_2.py": "R2 = 2\n"})
         return [
@@ -2425,26 +2621,26 @@ def build_scenarios(arena: StudyArena) -> list[dict[str, object]]:
             auth = Authority(repo_root)
             cur = auth.ref(LINE)
             interloper = make_commit_on(repo_root, cur, "Concurrent canonical landing", writes={"src/interloper.txt": "moved-base\n"})
-            writer_cmd.submit(sync.services(), auth, f"land-candidate/{interloper}", cur, interloper)
+            writer_cmd.submit(sync.services(), auth, f"land-interloper/{interloper}", cur, interloper)
 
         return inject
 
-    scenarios.append(
-        compare_three_arms(
-            arena,
-            "S14_changed_base_rerun",
-            "Concurrent canonical tip advancement mid-admission forces stale candidate discard and rerun against changed base.",
-            prep_s14,
-            run_projections=False,
-            stale_inject_factory=make_stale_injector,
+    if wanted("S14_changed_base_rerun"):
+        scenarios.append(
+            compare_three_arms(
+                arena,
+                "S14_changed_base_rerun",
+                "Concurrent canonical tip advancement mid-admission forces stale candidate discard and rerun against changed base.",
+                prep_s14,
+                run_projections=False,
+                stale_inject_factory=make_stale_injector,
+            )
         )
-    )
 
     return scenarios
 
 
 def check_deterministic_ordering(arena: StudyArena) -> dict[str, object]:
-    """Verify canonical deterministic ordering produces identical parent lists and trees regardless of arrival permutation."""
     from factory.landing.commit_writer import Authority, LINE
 
     box_a = arena.instantiate("det-order-a")
@@ -2452,7 +2648,6 @@ def check_deterministic_ordering(arena: StudyArena) -> dict[str, object]:
         Authority(box_a["root"]).initialize(arena.base_sha, "repo-det-order")
         c0 = Authority(box_a["root"]).ref(LINE)
         queue_base = (box_a["root"] / "llm-dlc/loops/queue.jsonl").read_text()
-        # Two queue entries with identical timestamp tie-break by parent order; deterministic key sorting stabilizes it.
         h_alpha = make_commit_on(
             box_a["root"],
             c0,
@@ -2480,111 +2675,190 @@ def check_deterministic_ordering(arena: StudyArena) -> dict[str, object]:
     b_perm2 = arena.fork_prepared_box(box_a, "det-perm2")
     b_unsorted = arena.fork_prepared_box(box_a, "det-unsorted")
 
-    out_sorted_1 = run_multiparent_arm(b_perm1, sorted(members_ab, key=canonical_key), cache_mode="cold")
-    out_sorted_2 = run_multiparent_arm(b_perm2, sorted(members_ba, key=canonical_key), cache_mode="cold")
-    out_unsorted = run_multiparent_arm(b_unsorted, members_ba, cache_mode="cold")
-
-    parents_1 = git_run(b_perm1["root"], "show", "-s", "--format=%P", out_sorted_1.post_landing_line).split()
-    parents_2 = git_run(b_perm2["root"], "show", "-s", "--format=%P", out_sorted_2.post_landing_line).split()
+    out_sorted_1 = run_multiparent_arm(b_perm1, sorted(members_ab, key=canonical_key), cache_mode="cold", run_projections=False)
+    out_sorted_2 = run_multiparent_arm(b_perm2, sorted(members_ba, key=canonical_key), cache_mode="cold", run_projections=False)
+    out_unsorted = run_multiparent_arm(b_unsorted, members_ba, cache_mode="cold", run_projections=False)
 
     return {
-        "canonicalSortProducesIdenticalParents": parents_1 == parents_2,
+        "canonicalSortProducesIdenticalParents": out_sorted_1.admitted_merge_parents == out_sorted_2.admitted_merge_parents,
         "canonicalSortProducesIdenticalTree": out_sorted_1.final_tree == out_sorted_2.final_tree,
         "tieBreakSensitiveWithoutCanonicalOrder": out_sorted_1.final_tree != out_unsorted.final_tree,
+        "canonicalParents": out_sorted_1.admitted_merge_parents,
         "canonicalTree": out_sorted_1.final_tree,
         "reversedOrderTree": out_unsorted.final_tree,
     }
 
 
 # ---------------------------------------------------------------------------
-# S15: Second-Parent Job Announcement Gap (Q130) Measured Without Repairing
+# S15: Second-Parent Job Announcement Gap (Q130) — Both Flat and Sharded Job Paths
 # ---------------------------------------------------------------------------
 
 
 def measure_second_parent_job_gap(arena: StudyArena) -> dict[str, object]:
-    """Check a job introduced on a second/non-first parent against an independent expected list (Q130)."""
+    """Check both flat and date-sharded jobs introduced on a non-first parent against an independent expected list."""
     from factory.landing.commit_writer import Authority, LINE
     import records
 
     pipeline = records.load("study_jobs_pipeline", REPO_ROOT / "jobs/pipeline.py")
-    job_id = "20261227-120000-q170-second-parent"
-    job_rel = f"verification/jobs/{job_id}.json"
-    job_doc = json.dumps(
-        {
-            "id": job_id,
-            "title": "Invented Q170 second-parent announcement check",
-            "status": "pending",
-            "submitted": {"at": "2026-12-27T12:00:00Z"},
-        },
-        indent=2,
-    ) + "\n"
+    flat_id = "20261227-120000-q170-flat-job"
+    sharded_id = "20261227-120001-q170-sharded-job"
+    flat_rel = f"verification/jobs/{flat_id}.json"
+    sharded_rel = f"verification/jobs/2026/12/27/{sharded_id}.json"
+    expected_ids = sorted([flat_id, sharded_id])
+    job_writes = {
+        flat_rel: json.dumps({"id": flat_id, "title": "Flat Q170 job", "status": "pending", "submitted": {"at": "2026-12-27T12:00:00Z"}}) + "\n",
+        sharded_rel: json.dumps({"id": sharded_id, "title": "Sharded Q170 job", "status": "pending", "submitted": {"at": "2026-12-27T12:00:01Z"}}) + "\n",
+    }
 
-    # Case A: Fast-forward (1-parent commit on line) control.
     ff_box = arena.instantiate("q130-ff")
     with bind_box_context(ff_box):
         Authority(ff_box["root"]).initialize(arena.base_sha, "q130-ff-repo")
         c0 = Authority(ff_box["root"]).ref(LINE)
-        h_ff = make_commit_on(ff_box["root"], c0, "Introduce job via fast-forward", writes={job_rel: job_doc})
-    out_ff = run_sequential_arm(ff_box, [ProducerMember("job-ff", h_ff, c0)], coalesce_projections=True, cache_mode="cold")
+        h_ff = make_commit_on(ff_box["root"], c0, "Introduce jobs via fast-forward", writes=job_writes)
+    out_ff = run_sequential_arm(ff_box, [ProducerMember("job-ff", h_ff, c0)], coalesce_projections=True, cache_mode="cold", run_projections=False)
 
-    # Case B: Diverged landing (2-parent merge in Arm 1/2, 3-parent merge in Arm 3).
     seed = arena.instantiate("q130-merge-seed")
-    with bind_box_context(seed) as (svc, _):
-        from factory.landing import writer_workspace
-        Authority(seed["root"]).initialize(arena.base_sha, "q130-merge-repo")
-        c0 = Authority(seed["root"]).ref(LINE)
+    with bind_box_context(seed):
+        c0 = arena.base_sha
         l1 = make_commit_on(seed["root"], c0, "Advance canonical line", writes={"src/q130_line.txt": "line\n"})
-        writer_workspace.land_candidate(svc, Authority(seed["root"]), l1)
-        writer_workspace.refresh(Authority(seed["root"]))
-        h_other = make_commit_on(seed["root"], c0, "Sibling producer without job", writes={"src/q130_sib.txt": "sib\n"})
-        h_job = make_commit_on(seed["root"], c0, "Producer introducing job on non-first parent", writes={job_rel: job_doc})
+        Authority(seed["root"]).initialize(l1, "q130-merge-repo")
+        h_other = make_commit_on(seed["root"], c0, "Sibling without job", writes={"src/q130_sib.txt": "sib\n"})
+        h_job = make_commit_on(seed["root"], c0, "Introduce flat+sharded jobs on non-first parent", writes=job_writes)
 
     members = [ProducerMember("sibling", h_other, c0), ProducerMember("job-producer", h_job, c0)]
     b_arm2 = arena.fork_prepared_box(seed, "q130-arm2")
     b_arm3 = arena.fork_prepared_box(seed, "q130-arm3")
-    out_arm2 = run_sequential_arm(b_arm2, members, coalesce_projections=True, cache_mode="cold")
-    out_arm3 = run_multiparent_arm(b_arm3, members, cache_mode="cold")
+    out_arm2 = run_sequential_arm(b_arm2, members, coalesce_projections=True, cache_mode="cold", run_projections=False)
+    out_arm3 = run_multiparent_arm(b_arm3, members, cache_mode="cold", run_projections=False)
 
     def inspect_announced(repo_root: Path, before_rev: str, landed_rev: str) -> dict[str, object]:
-        # Independent ground-truth expected list: jobs added/modified between old canonical line and new canonical line.
         expected_raw = git_run(
             repo_root, "diff-tree", "-r", "--name-only", "--diff-filter=AM", before_rev, landed_rev, "--", "verification/jobs/"
         ).splitlines()
         expected = sorted({pipeline.layout.job_id_of(p) for p in expected_raw if pipeline.layout.job_id_of(p)})
         with mock.patch.object(pipeline, "ROOT", repo_root):
             actual = pipeline.announced_jobs(landed_rev)
-        in_tree = bool(git_run(repo_root, "ls-tree", landed_rev, "--", job_rel))
+        in_tree = all(bool(git_run(repo_root, "ls-tree", landed_rev, "--", rel)) for rel in (flat_rel, sharded_rel))
         parents = git_run(repo_root, "show", "-s", "--format=%P", landed_rev).split()
         return {
             "commit": landed_rev,
             "parentCount": len(parents),
-            "jobPresentInTree": in_tree,
+            "jobsPresentInTree": in_tree,
             "independentExpectedJobs": expected,
             "pipelineAnnouncedJobs": actual,
             "missedJobs": sorted(set(expected) - set(actual)),
         }
 
-    ff_before = arena.base_sha
-    merge_before = Authority(seed["root"]).ref(LINE)
-    arm2_job_merge = out_arm2.member_dispositions["job-producer"]["after"]
-    arm3_batch_merge = out_arm3.post_landing_line
-
     return {
         "preExistingDefect": True,
+        "expectedJobIds": expected_ids,
         "rootCause": (
             "jobs/pipeline.py:announced_jobs runs `git diff-tree --no-commit-id --name-only -r --diff-filter=AM <rev> -- verification/jobs/` "
-            "without `-m --first-parent` (or `<before> <after>`). Git `diff-tree` on any merge commit (`parents >= 2`) outputs zero paths "
-            "by default, so jobs introduced on parent 2..k record no `announced` moment in job_times.py (though periodic queue rescans find the file in tree)."
+            "without `-m --first-parent`. Git `diff-tree` on any merge commit (`parents >= 2`) outputs zero paths by default, omitting both "
+            "flat and date-sharded job files introduced on parent 2..k from job_times.py `announced` records."
         ),
-        "fastForwardSingleParentControl": inspect_announced(ff_box["root"], ff_before, out_ff.post_landing_line),
-        "twoParentMergeArm1And2": inspect_announced(b_arm2["root"], out_arm2.member_dispositions["sibling"]["after"], arm2_job_merge),
-        "multiParentMergeArm3": inspect_announced(b_arm3["root"], merge_before, arm3_batch_merge),
+        "fastForwardSingleParentControl": inspect_announced(ff_box["root"], arena.base_sha, out_ff.post_landing_line),
+        "twoParentMergeArm1And2": inspect_announced(b_arm2["root"], out_arm2.member_dispositions["sibling"]["after"], out_arm2.member_dispositions["job-producer"]["after"]),
+        "multiParentMergeArm3": inspect_announced(b_arm3["root"], Authority(seed["root"]).ref(LINE), out_arm3.post_landing_line),
     }
 
 
 # ---------------------------------------------------------------------------
-# S16: Reader Parity, Provenance, Dark Run, Retention, Backup/Recovery & Cut-Off Step
+# S16: Reader Parity, Real Changed-Test Selector, Provenance, Dark Run, GC, Recovery & Prototype Cut-Off
 # ---------------------------------------------------------------------------
+
+
+def audit_changed_test_selector(arena: StudyArena) -> dict[str, object]:
+    """Compare real test_costs.changed_paths + changed_selection across touched-then-reverted and renamed inputs."""
+    from factory.landing.commit_writer import Authority, LINE
+    import test_costs
+
+    # Case 1: Head 1 modifies `checks/dep_input.py` (imported by `checks/test_slice.py`), Head 2 reverts it back to base!
+    rev_box = arena.instantiate("selector-revert")
+    with bind_box_context(rev_box):
+        c0 = arena.base_sha
+        orig_dep = (rev_box["root"] / "checks/dep_input.py").read_text()
+        base_line = make_commit_on(rev_box["root"], c0, "Line advance", writes={"src/sel_line.txt": "1\n"})
+        Authority(rev_box["root"]).initialize(base_line, "sel-rev")
+        h_touch = make_commit_on(rev_box["root"], c0, "Modify dep_input", writes={"checks/dep_input.py": "FEATURE_VALUE = 99\n"})
+        h_revert = make_commit_on(rev_box["root"], h_touch, "Revert dep_input", writes={"checks/dep_input.py": orig_dep})
+
+    b_seq = arena.fork_prepared_box(rev_box, "sel-rev-seq")
+    b_mp = arena.fork_prepared_box(rev_box, "sel-rev-mp")
+    members = [ProducerMember("touch", h_touch, c0), ProducerMember("revert", h_revert, h_touch, depends_on=["touch"])]
+    out_seq = run_sequential_arm(b_seq, members, coalesce_projections=True, cache_mode="cold", run_projections=False)
+    out_mp = run_multiparent_arm(b_mp, members, cache_mode="cold", run_projections=False)
+
+    def select_at(root: Path, from_rev: str | None, target_rev: str, *, as_merge_working_copy: bool = False) -> tuple[list[str], list[str]]:
+        costs_doc = json.loads((root / "lib/tests/costs.json").read_text())
+        if as_merge_working_copy:
+            parents = git_run(root, "show", "-s", "--format=%P", target_rev).split()
+            paths_set: set[str] = set()
+            tpl = r'source.path() ++ "\0" ++ target.path() ++ "\0"'
+            for p in parents:
+                out = jj_run(root, "diff", "--ignore-working-copy", "-T", tpl, "--from", p, "--to", target_rev)
+                paths_set.update(filter(None, out.split("\0")))
+            paths = sorted(paths_set)
+        else:
+            tpl = r'source.path() ++ "\0" ++ target.path() ++ "\0"'
+            out = jj_run(root, "diff", "--ignore-working-copy", "-T", tpl, "--from", from_rev, "--to", target_rev)
+            paths = sorted(set(filter(None, out.split("\0"))))
+        _, py_selected = test_costs.changed_selection(root, costs_doc, paths)
+        return paths, sorted(py_selected)
+
+    m1_after = str(out_seq.member_dispositions["touch"]["after"])
+    m2_after = str(out_seq.member_dispositions["revert"]["after"])
+    _, seq_step1_tests = select_at(b_seq["root"], base_line, m1_after)
+    _, seq_step2_tests = select_at(b_seq["root"], m1_after, m2_after)
+    seq_union_tests = sorted(set(seq_step1_tests) | set(seq_step2_tests))
+
+    mp_endpoint_paths, mp_endpoint_tests = select_at(b_mp["root"], base_line, out_mp.post_landing_line)
+    mp_per_parent_paths, mp_per_parent_tests = select_at(b_mp["root"], None, out_mp.post_landing_line, as_merge_working_copy=True)
+
+    # Case 2: Renamed test dependency (`checks/dep_input.py` -> `checks/dep_renamed.py`), verifying both rename endpoints reach `checks/test_slice.py`!
+    ren_box = arena.instantiate("selector-rename")
+    with bind_box_context(ren_box):
+        c0_r = arena.base_sha
+        base_r = make_commit_on(ren_box["root"], c0_r, "Line advance", writes={"src/ren_line.txt": "1\n"})
+        Authority(ren_box["root"]).initialize(base_r, "sel-ren")
+        h_ren = make_commit_on(ren_box["root"], c0_r, "Rename dep_input", renames=(("checks/dep_input.py", "checks/dep_renamed.py"),))
+        h_sib = make_commit_on(ren_box["root"], c0_r, "Sibling", writes={"src/ren_sib.txt": "2\n"})
+
+    b_ren_seq = arena.fork_prepared_box(ren_box, "sel-ren-seq")
+    b_ren_mp = arena.fork_prepared_box(ren_box, "sel-ren-mp")
+    ren_members = [ProducerMember("ren", h_ren, c0_r), ProducerMember("sib", h_sib, c0_r)]
+    out_ren_seq = run_sequential_arm(b_ren_seq, ren_members, coalesce_projections=True, cache_mode="cold", run_projections=False)
+    out_ren_mp = run_multiparent_arm(b_ren_mp, ren_members, cache_mode="cold", run_projections=False)
+
+    r1_after = str(out_ren_seq.member_dispositions["ren"]["after"])
+    r2_after = str(out_ren_seq.member_dispositions["sib"]["after"])
+    ren_p1, ren_t1 = select_at(b_ren_seq["root"], base_r, r1_after)
+    ren_p2, ren_t2 = select_at(b_ren_seq["root"], r1_after, r2_after)
+    ren_mp_paths, ren_mp_tests = select_at(b_ren_mp["root"], base_r, out_ren_mp.post_landing_line)
+
+    return {
+        "touchedThenRevertedInput": {
+            "sequentialStep1Tests": seq_step1_tests,
+            "sequentialStep2Tests": seq_step2_tests,
+            "sequentialPerStepUnionTests": seq_union_tests,
+            "multiparentNetEndpointPaths": mp_endpoint_paths,
+            "multiparentNetEndpointTests": mp_endpoint_tests,
+            "multiparentPerParentUnionPaths": mp_per_parent_paths,
+            "multiparentPerParentUnionTests": mp_per_parent_tests,
+            "finding": (
+                "When Head 1 edits a test dependency and Head 2 reverts it in the same batch, sequential per-step "
+                "selection runs `checks/test_slice.py` on Step 1, whereas a batch `--from before` net-endpoint diff "
+                "sees zero net change on `checks/dep_input.py` and omits `checks/test_slice.py` unless selection unions "
+                "diffs across all merge parents."
+            ),
+        },
+        "renamedDependencyEndpoints": {
+            "bothRenameEndpointsPresentInBatch": {"checks/dep_input.py", "checks/dep_renamed.py"} <= set(ren_mp_paths),
+            "sequentialUnionTests": sorted(set(ren_t1) | set(ren_t2)),
+            "multiparentBatchTests": ren_mp_tests,
+            "equalSelection": sorted(set(ren_t1) | set(ren_t2)) == ren_mp_tests,
+        },
+    }
 
 
 def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
@@ -2622,10 +2896,10 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
         writer_workspace.refresh(Authority(seed["root"]))
 
         cut1, man1 = seal_trace_cut(
-            seed, sid1, ["Audit producer 1 work"], ended="2026-12-27T05:00:01Z", change_id="chgaudit0001", summary="Audit head 1"
+            seed, sid1, ["Audit head 1 work"], ended="2026-12-27T05:00:01Z", change_id="chgaudit0001", summary="Audit head 1"
         )
         cut2, man2 = seal_trace_cut(
-            seed, sid2, ["Audit producer 2 work"], ended="2026-12-27T05:00:02Z", change_id="chgaudit0002", summary="Audit head 2"
+            seed, sid2, ["Audit head 2 work"], ended="2026-12-27T05:00:02Z", change_id="chgaudit0002", summary="Audit head 2"
         )
         h1 = make_commit_on(
             seed["root"],
@@ -2652,9 +2926,18 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
     b_arm3_aliased = arena.fork_prepared_box(seed, "audit-arm3-aliased")
     b_arm3_noalias = arena.fork_prepared_box(seed, "audit-arm3-noalias")
 
-    out2 = run_sequential_arm(b_arm2, members, coalesce_projections=True, cache_mode="cold")
-    out3_aliased = run_multiparent_arm(b_arm3_aliased, members, cache_mode="cold", write_member_aliases=True)
-    out3_noalias = run_multiparent_arm(b_arm3_noalias, members, cache_mode="cold", write_member_aliases=False)
+    out2 = run_sequential_arm(b_arm2, members, coalesce_projections=True, cache_mode="cold", run_projections=False)
+    # Attach a v1-shaped Integration record naming h1 on the 3-parent Arm 3 landing so the real Rust `itl why`
+    # binary evaluates `Integration::checked` directly against the 3-parent Git commit!
+    out3_aliased = run_multiparent_arm(
+        b_arm3_aliased,
+        members,
+        cache_mode="cold",
+        run_projections=False,
+        write_member_aliases=True,
+        attach_v1_integration=True,
+    )
+    out3_noalias = run_multiparent_arm(b_arm3_noalias, members, cache_mode="cold", run_projections=False, write_member_aliases=False)
 
     # 1. Direct Pairs receipts (`pair_evidence.inclusion`).
     def check_pair_inclusion(box: dict[str, Path]) -> dict[str, str]:
@@ -2670,11 +2953,9 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
     pairs_arm3_aliased = check_pair_inclusion(b_arm3_aliased)
     pairs_arm3_noalias = check_pair_inclusion(b_arm3_noalias)
 
-    # 2. Core Provenance (`Integration::checked` semantics + real `itl why` binary execution!).
+    # 2. Core Provenance: separate modeled 2-parent shape precondition from real `itl why` CLI attribution!
     def check_itl_provenance(box: dict[str, Path], target_rev: str) -> dict[str, object]:
         parents = git_run(box["root"], "show", "-s", "--format=%P", target_rev).split()
-        # Exact mirror of engine/cli/src/provenance/integration.rs:Integration::checked
-        integration_v1_valid = len(parents) == 2
         itl_cli_report: dict[str, object] = {"available": False}
         if Path(HOST_ITL_BIN).is_file():
             env = {
@@ -2683,9 +2964,9 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
                 "XDG_CONFIG_HOME": str(box["box"] / "cfg"),
                 "XDG_STATE_HOME": str(box["state"]),
                 "XDG_CACHE_HOME": str(box["cache"]),
+                "XDG_DATA_HOME": str(box["data"]),
                 "ITL_HOOKS": "off",
             }
-            # Initialize isolated work journal in disposable repo and relay landing records to it.
             init_run = subprocess.run([HOST_ITL_BIN, "work", "init"], cwd=box["root"], env=env, capture_output=True, text=True)
             kinds_run = subprocess.run(
                 [HOST_ITL_BIN, "work", "kinds", "update", "--by", "service:study"],
@@ -2698,8 +2979,15 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
                 with mock.patch.dict(os.environ, {**env, "ITL_LANDING_RELAY": "on"}):
                     from factory.landing import landing_relay
                     landing_relay.deliver(Authority(box["root"]), maintenance=True)
-            why_run = subprocess.run(
+            why_v2 = subprocess.run(
                 [HOST_ITL_BIN, "why", target_rev, "--json=v2"],
+                cwd=box["root"],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            origins_run = subprocess.run(
+                [HOST_ITL_BIN, "why", target_rev, "--origins", "--json"],
                 cwd=box["root"],
                 env=env,
                 capture_output=True,
@@ -2712,30 +3000,32 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
                 capture_output=True,
                 text=True,
             )
-            parsed = json.loads(why_run.stdout) if why_run.returncode == 0 and why_run.stdout.strip().startswith("{") else {}
+            parsed = json.loads(why_v2.stdout) if why_v2.returncode == 0 and why_v2.stdout.strip().startswith("{") else {}
             landings_rows = parsed.get("landings") or []
-            matched_integrations = [
+            verified_integrations = [
                 row.get("integration")
                 for row in landings_rows
                 if isinstance(row, dict) and row.get("integration") is not None
             ]
             itl_cli_report = {
                 "available": True,
-                "whyJsonV2Exit": why_run.returncode,
+                "whyJsonV2Exit": why_v2.returncode,
+                "originsJsonExit": origins_run.returncode,
                 "collaborationExit": collab_run.returncode,
                 "gitParentsReported": (parsed.get("git") or {}).get("parents"),
-                "verifiedIntegrationRecords": len(matched_integrations),
+                "verifiedIntegrationRecords": verified_integrations,
+                "verifiedIntegrationCount": len(verified_integrations),
                 "coverage": parsed.get("coverage"),
                 "gaps": parsed.get("gaps"),
             }
         return {
             "commit": target_rev,
             "parentCount": len(parents),
-            "coreIntegrationV1CheckedPasses": integration_v1_valid,
-            "itlCli": itl_cli_report,
+            "modeledIntegrationV1TwoParentShapePrecondition": len(parents) == 2,
+            "realItlCliAttribution": itl_cli_report,
         }
 
-    prov_arm2 = check_itl_provenance(b_arm2, out2.member_dispositions["audit-h2"]["after"])
+    prov_arm2 = check_itl_provenance(b_arm2, str(out2.member_dispositions["audit-h2"]["after"]))
     prov_arm3 = check_itl_provenance(b_arm3_aliased, out3_aliased.post_landing_line)
 
     # 3. Trace custody & 3-sided jj merge tool / merged_manifests check.
@@ -2756,7 +3046,6 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
     custody_arm2 = check_trace_custody_and_tools(b_arm2)
     custody_arm3 = check_trace_custody_and_tools(b_arm3_aliased)
 
-    # Direct empirical test of `trace_publication.merged_manifests` and `merge_resolution._by_tool` on a 3-parent jj merge:
     tool_box = arena.fork_prepared_box(seed, "audit-3way-tools")
     with bind_box_context(tool_box):
         c_line = Authority(tool_box["root"]).ref(LINE)
@@ -2766,10 +3055,9 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
                 tool_box["root"],
                 lambda *a: subprocess.run(["jj", "--quiet", *a], cwd=tool_box["root"], capture_output=True, text=True),
                 set(),
-                lambda s, d: f"https://example.invalid/{s}/{d}",
+                lambda s, d: f"https://example.com/{s}/{d}",
             )
         )
-        # Create a 3-sided conflict in verification/findings.md and invoke merge_resolution._by_tool!
         f_base = (tool_box["root"] / "verification/findings.md").read_text()
         jj_run(tool_box["root"], "new", c_line)
         p_a = make_commit_on(tool_box["root"], arena.base_sha, "FA", writes={"verification/findings.md": f_base + "\n## VF-NEW-ta: A\n"})
@@ -2780,11 +3068,10 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
         by_tool_ok, by_tool_msg = merge_resolution._by_tool(tool_box["root"], "verification/findings.md", "findings")
         jj_run(tool_box["root"], "new", c_line)
 
-    # 4. Changed-test coverage parity (`authority.changes(before, after)`).
-    changed_arm2 = Authority(b_arm2["root"]).changes(Authority(seed["root"]).ref(LINE), out2.post_landing_line)
-    changed_arm3 = Authority(b_arm3_aliased["root"]).changes(Authority(seed["root"]).ref(LINE), out3_aliased.post_landing_line)
+    # 4. Real changed-test selector audit (touched-then-reverted + rename endpoints).
+    selector_audit = audit_changed_test_selector(arena)
 
-    # 5. Dark-run feed & single-descriptor uniqueness check (`dark_box` + `dark_run.answers`) in isolated journal!
+    # 5. Dark-run feed & single-descriptor uniqueness check (`dark_box` + `dark_run.answers`).
     def check_dark_box(box: dict[str, Path], inject_duplicate_descriptor: bool = False) -> dict[str, object]:
         from factory.rules import files as rule_files
 
@@ -2802,7 +3089,6 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
             fed = dark_box.feed(work)
             decided = dark_box.decide(work, rule_files.Files(box["root"]))
             if inject_duplicate_descriptor:
-                # Demonstrate dark_run.answers() rejection if two CommitLanded events ever name the same Git descriptor!
                 auth = Authority(box["root"])
                 desc_oid = auth.ref(JOURNAL)
                 tip = auth.ref(LINE)
@@ -2848,62 +3134,57 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
     dark_arm3_single = check_dark_box(b_arm3_aliased, inject_duplicate_descriptor=False)
     dark_arm3_dup_rejected = check_dark_box(b_arm3_aliased, inject_duplicate_descriptor=True)
 
-    # 6. Retention (`writer_gc.select`), Backup & Recovery (`writer_recovery.backup` / `restore`), Interrupted Step (`settle_step`).
-    def check_gc_and_recovery(box: dict[str, Path], label: str) -> dict[str, object]:
+    # 6. Retention (`writer_gc.select`) & Backup/Restore (`writer_recovery.backup` / `restore`).
+    def check_gc_and_recovery(box: dict[str, Path], label: str, *, run_backup_restore: bool = True) -> dict[str, object]:
         with bind_box_context(box):
             auth = Authority(box["root"])
             with auth.ledger() as ledger:
                 auth.reconcile(ledger)
             auth.set_mode("paused")
-            gc_result: dict[str, object]
             try:
                 with auth.ledger() as ledger:
                     plan, _ = writer_gc.select(auth, ledger, keep_days=0, now=time.time() + 86400 * 10)
-                gc_result = {"status": "ok", "refsBefore": plan["refsBefore"], "prunableCount": plan["count"]}
+                gc_result: dict[str, object] = {"status": "ok", "refsBefore": plan["refsBefore"], "prunableCount": plan["count"]}
             except WriterError as exc:
                 gc_result = {"status": "rejected", "error": str(exc)}
 
-            backup_dir = box["box"] / f"backup-{label}"
-            saved = writer_recovery.backup(auth, backup_dir, box["state"])
-            _, _, held_refs = writer_recovery.verify_backup(auth, backup_dir)
-
-            # Restore into a fresh empty repository and fresh originals home!
-            restore_target = box["box"] / f"restored-repo-{label}"
-            restore_originals = box["box"] / f"restored-originals-{label}"
-            restore_target.mkdir(mode=0o700)
-            restore_originals.mkdir(mode=0o700)
-            subprocess.run(["git", "init", "-q"], cwd=restore_target, check=True)
-            restored_auth = Authority(restore_target)
-            with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(restore_originals)}):
-                restored = writer_recovery.restore(restored_auth, backup_dir, box["state"])
+            recovery_info: dict[str, object] = {"skipped": True}
+            if run_backup_restore:
+                backup_dir = box["box"] / f"backup-{label}"
+                saved = writer_recovery.backup(auth, backup_dir, box["state"])
+                _, _, held_refs = writer_recovery.verify_backup(auth, backup_dir)
+                restore_target = box["box"] / f"restored-repo-{label}"
+                restore_originals = box["box"] / f"restored-originals-{label}"
+                restore_target.mkdir(mode=0o700)
+                restore_originals.mkdir(mode=0o700)
+                subprocess.run(["git", "init", "-q"], cwd=restore_target, check=True)
+                restored_auth = Authority(restore_target)
+                with mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(restore_originals)}):
+                    restored = writer_recovery.restore(restored_auth, backup_dir, box["state"])
+                recovery_info = {
+                    "backupFiles": saved["files"],
+                    "verifiedRefsCount": len(held_refs),
+                    "restoreState": restored["state"],
+                    "restoredTipMatches": restored["commit"] == auth.ref(LINE),
+                }
             auth.set_mode("active")
-            return {
-                "gc": gc_result,
-                "backupFiles": saved["files"],
-                "verifiedRefsCount": len(held_refs),
-                "restoreState": restored["state"],
-                "restoredTipMatches": restored["commit"] == auth.ref(LINE),
-            }
+            return {"gc": gc_result, **recovery_info}
 
-    ops_arm2 = check_gc_and_recovery(b_arm2, "arm2")
-    ops_arm3_aliased = check_gc_and_recovery(b_arm3_aliased, "arm3-aliased")
-    ops_arm3_noalias = check_gc_and_recovery(b_arm3_noalias, "arm3-noalias")
+    ops_arm2 = check_gc_and_recovery(b_arm2, "arm2", run_backup_restore=True)
+    ops_arm3_aliased = check_gc_and_recovery(b_arm3_aliased, "arm3-aliased", run_backup_restore=True)
+    ops_arm3_noalias = check_gc_and_recovery(b_arm3_noalias, "arm3-noalias", run_backup_restore=False)
 
-    # 7. Interrupted acceptance (`step.json` + leftover `.lock` files settled by `Authority.settle_step()`).
-    cutoff_box = arena.fork_prepared_box(seed, "audit-cutoff")
-    cutoff_outcomes = []
-    with bind_box_context(cutoff_box), mock.patch.object(commit_writer, "LEFT_OVER", 0):
-        auth = Authority(cutoff_box["root"])
-        usual_cmd = Authority.command
+    # 7. Interrupted multi-parent prototype transaction (`_admit_multiparent_atomic` cut off mid-step across 7 refs!).
+    mp_cutoff_outcomes = []
+    for cut_after in (0, 2):
+        cbox = arena.fork_prepared_box(seed, f"audit-mp-cutoff-{cut_after}")
+        with bind_box_context(cbox) as (svc, _), mock.patch.object(commit_writer, "LEFT_OVER", 0):
+            auth = Authority(cbox["root"])
+            old_tip = auth.ref(LINE)
+            cand_sha = _build_multiparent_candidate(auth, svc, old_tip, [h1, h2], [f"MP cutoff {cut_after}"])
+            usual_cmd = Authority.command
 
-        for cut_after in (0, 2, 4):
-            tip_before = auth.ref(LINE)
-            c_next = make_commit_on(
-                cutoff_box["root"], tip_before, f"Cutoff probe {cut_after}", writes={f"src/cut_{cut_after}.txt": "x\n"}
-            )
-            req = auth.request(f"commit/cut-{cut_after}", tip_before, c_next)
-
-            def partial_kill(self_auth, *args, data=None, **options):
+            def partial_mp_kill(self_auth, *args, data=None, **options):
                 if args[0] != "update-ref" or JOURNAL not in (data or b"").decode():
                     return usual_cmd(self_auth, *args, data=data, **options)
                 changes = [ln.split() for ln in data.decode().splitlines() if ln.startswith(("create ", "update "))]
@@ -2913,24 +3194,29 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
                     lk = self_auth.directory.parent / (name + ".lock")
                     lk.parent.mkdir(parents=True, exist_ok=True)
                     lk.touch()
-                raise RuntimeError("simulated hard kill mid-transaction")
+                raise RuntimeError("simulated hard kill mid-prototype-batch-transaction")
 
-            with mock.patch.object(Authority, "command", partial_kill):
+            with mock.patch.object(Authority, "command", partial_mp_kill):
                 with contextlib.suppress(RuntimeError):
-                    auth.admit(req["attempt"], lambda *_: {})
+                    _admit_multiparent_atomic(auth, svc, old_tip, cand_sha, members, [], write_member_aliases=True)
 
             step_existed = (auth.directory / "step.json").is_file()
             with contextlib.redirect_stderr(io.StringIO()), auth.lock():
-                pass  # lock acquisition runs settle_step()
-            settled_receipt = auth.receipt(f"commit/cut-{cut_after}")
-            locks_remaining = [str(p) for p in (cutoff_box["root"] / ".git/refs").rglob("*.lock")]
+                pass  # lock acquisition settles step.json across LINE, batch receipt, both member aliases, JOURNAL, checked/, CHAIN!
+            m1_lookup = batch_member_lookup(auth, f"land-candidate/{h1}")
+            m2_lookup = batch_member_lookup(auth, f"land-candidate/{h2}")
+            locks_remaining = [str(p) for p in (cbox["root"] / ".git/refs").rglob("*.lock")]
             journal_matches_line = auth.read(auth.ref(JOURNAL))[0]["after"] == auth.ref(LINE)
             record_consistent = auth.look(landing_record.CHAIN)[landing_record.CHAIN][1]["journal"] == auth.ref(JOURNAL)
-            cutoff_outcomes.append(
+            expected_landed = cut_after > 0
+            mp_cutoff_outcomes.append(
                 {
                     "refsMovedBeforeKill": cut_after,
                     "stepFileSaved": step_existed,
-                    "landedAfterRecovery": bool(settled_receipt),
+                    "atomicAllOrNothingOutcome": (bool(m1_lookup) == expected_landed and bool(m2_lookup) == expected_landed),
+                    "member1LookupPresent": bool(m1_lookup),
+                    "member2LookupPresent": bool(m2_lookup),
+                    "lineAtCandidate": (auth.ref(LINE) == cand_sha) == expected_landed,
                     "locksRemaining": len(locks_remaining),
                     "journalMatchesLine": journal_matches_line,
                     "landingRecordConsistent": record_consistent,
@@ -2938,30 +3224,19 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
             )
 
     return {
-        "treeAndChangedPathsParity": {
+        "treeParity": {
             "postLandingTreeEqual": out2.post_landing_tree == out3_aliased.post_landing_tree,
-            "finalProjectedTreeEqual": out2.final_tree == out3_aliased.final_tree,
-            "changedPathsEqual": changed_arm2 == changed_arm3,
-            "changedPathCount": len(changed_arm2),
+            "finalTreeEqual": out2.final_tree == out3_aliased.final_tree,
         },
+        "changedTestSelectorParity": selector_audit,
         "directPairsReceipts": {
             "arm2Sequential": pairs_arm2,
             "arm3WithPerMemberAcceptedAliases": pairs_arm3_aliased,
             "arm3WithoutMemberAliases": pairs_arm3_noalias,
-            "finding": (
-                "Unmodified pair_evidence.inclusion returns 'accepted' for every head in Arm 1/2, "
-                "but returns 'indirect' without per-member accepted/ aliases in Arm 3 and 'unknown' "
-                "with aliases because Authority.receipt rejects non-review-batch shared descriptors."
-            ),
         },
         "coreProvenanceAndCollaboration": {
             "arm2TwoParentMerge": prov_arm2,
-            "arm3MultiParentMerge": prov_arm3,
-            "finding": (
-                "engine/cli/src/provenance/integration.rs:Integration (v1, deny_unknown_fields) stores a scalar "
-                "`incoming: Oid` and `Integration::checked` requires exact 2-parent ancestry `[before, tip]`. "
-                "Any >=3-parent generated merge cannot satisfy Integration v1."
-            ),
+            "arm3MultiParentMergeWithV1IntegrationAttempt": prov_arm3,
         },
         "traceCustodyAndMergeTools": {
             "arm2Custody": custody_arm2,
@@ -2969,47 +3244,44 @@ def audit_readers_and_subsystems(arena: StudyArena) -> dict[str, object]:
             "mergedManifestsOn3ParentWorkingCopy": len(mm_out),
             "threeSidedConflictDetectedByJj": three_sided_conflicts,
             "jjMergeToolOn3SidedFindingsConflict": {"succeeded": by_tool_ok, "diagnostic": by_tool_msg},
-            "finding": (
-                "CaptureStore segment custody works across all arms when manifests are pre-folded, "
-                "but trace_publication.merged_manifests returns early when len(parents) != 2 and "
-                "jj's 3-way merge-tool invocation (`$base $left $right`) refuses >=3-sided conflicts."
-            ),
         },
         "darkRunComparison": {
             "arm2": dark_arm2,
             "arm3SingleBatchDescriptor": dark_arm3_single,
             "arm3SyntheticPerMemberEventsOnOneDescriptor": dark_arm3_dup_rejected,
-            "finding": (
-                "dark_run.answers enforces 1-to-1 uniqueness between CommitLanded events and Git descriptors "
-                "(`more than one CommitLanded names the same Git descriptor`). Emitting one batch CommitLanded "
-                "preserves descriptor uniqueness and job-receipt observations, but omits per-member landing/<submission> items."
-            ),
         },
         "retentionBackupRecovery": {
             "arm2": ops_arm2,
             "arm3WithPerMemberAcceptedAliases": ops_arm3_aliased,
             "arm3WithoutMemberAliases": ops_arm3_noalias,
-            "interruptedStepRecovery": cutoff_outcomes,
-            "finding": (
-                "writer_recovery.backup/restore and Authority.settle_step recover cleanly, but unmodified "
-                "writer_gc.descriptors rejects extra accepted/<member> alias refs (`unknown writer ref ownership`) "
-                "unless extended beyond review_aliases."
-            ),
+            "prototypeMultiParentInterruptedStepRecovery": mp_cutoff_outcomes,
         },
+        "demonstratedReaderFailures": [
+            "factory/services/pair_evidence.py:inclusion returns 'indirect' without per-member accepted/ aliases and 'unknown' with aliases because Authority.receipt rejects non-review-batch shared descriptors.",
+            "Real `itl why <REV> --json=v2` rejects a v1 Integration record attached to a 3-parent generated merge (`verifiedIntegrationCount: 0` with `invalid-integration` gap, whereas 2-parent Arm 2 reports `verifiedIntegrationCount: 1`), and v1 schema has no field for second/later incoming heads.",
+            "lib/tools/test_costs.py `--from <before>` net-endpoint changed-test selection omits tests for files touched by one batch member and reverted by a later batch member, unlike sequential per-step selection or per-parent merge diff union.",
+            "factory/services/dark_run.py:answers raises `Problem: more than one CommitLanded names the same Git descriptor` if per-member CommitLanded events reference a shared batch descriptor, while one batch CommitLanded omits per-member landing/land-candidate/<sha> items.",
+            "factory/services/writer_gc.py:descriptors raises `WriterError: unknown writer ref ownership` when per-member accepted/<key> aliases point to a batch landing descriptor.",
+            "llm-dlc/tools/trace_publication.py:merged_manifests exits immediately when `len(parents) != 2`, and `jj resolve --tool` fails on >=3-sided conflicts (`At most 2 sides are supported`).",
+        ],
+        "inferredRolloutRisks": [
+            "Coordinating atomic cutover of external `itl` CLI binaries (`Integration` v2), Python writer/GC readers (`itl-commit-writer/v2`), and dark-run journal `FORM` (`4 -> 5`) across standing watcher and pair workspaces without split-brain history interpretation.",
+            "Higher tail admission latency and wasted multi-way merge/verification work under realistic conflict or semantic-interaction rates.",
+        ],
     }
 
 
 # ---------------------------------------------------------------------------
-# 24h Traffic Profile Model Grounded in Prompt Baseline (`d24c42602dc8`)
+# Hypothetical 24h Traffic Model Grounded in Prompt Aggregate Counts (`d24c42602dc8`)
 # ---------------------------------------------------------------------------
 
 
 def model_24h_baseline(scenarios: list[dict[str, object]]) -> dict[str, object]:
-    """Combine measured per-operation costs with the 24h writer traffic profile through d24c42602dc8."""
+    """Hypothetical 24h arrival-clustering model anchored to observed aggregate counts through d24c42602dc8."""
     by_id = {s["scenario"]: s for s in scenarios}
     s1_warm = by_id["S01_singleton"]["results"]["warm"]
     s3_warm = by_id["S03_burst_3_overlapping"]["results"]["warm"]
-    s4_cold = by_id["S04_burst_6_traced"]["results"]["cold"]
+    s4_cold = by_id["S04_burst_4_traced"]["results"]["cold"]
     s12_cold = by_id["S12_conflict_and_dependant_isolation"]["results"]["cold"]
     s13_cold = by_id["S13_combined_only_interaction"]["results"]["cold"]
 
@@ -3019,17 +3291,16 @@ def model_24h_baseline(scenarios: list[dict[str, object]]) -> dict[str, object]:
         "observedFirstParentCommits": 246,
         "observedMerges": 114,
         "observedRenderCommits": 43,
-        "derivedDirectAdmissions": 246 - 43 - 114,
-        "derivedProducerAdmissions": 246 - 43,
-        "observedRendersPerProducerAdmission": round(43 / (246 - 43), 3),
-        "meanSecondsBetweenProducerAdmissions": round(86400 / (246 - 43), 2),
+        "observedNonRenderFirstParentCommits": 246 - 43,
+        "noteOnAggregateLimits": (
+            "Aggregate 24h counts alone cannot establish exact inter-arrival burst clustering or prove that all "
+            "203 non-render first-parent commits were distinct external producer admissions. The burst mixes below "
+            "are therefore explicit hypothetical sensitivity bounds over the 114 observed merges."
+        ),
         "meanSecondsBetweenMerges": round(86400 / 114, 2),
         "metricsCoalescingWindowSeconds": 1800,
     }
 
-    # For k=1 (singleton), multi-parent grouping is a no-op (1 incoming parent -> standard 2-parent merge in all 3 arms).
-    # Use the mean measured warm singleton cost across all three identical k=1 runs so transient host I/O jitter on k=1
-    # never fabricates batching differences where k=1 has no batching.
     k1_wall_mean = statistics.mean(s1_warm[a]["metrics"]["wall_seconds"] for a in ("arm1", "arm2", "arm3"))
     k1_cpu_mean = statistics.mean(s1_warm[a]["metrics"]["cpu_total_seconds"] for a in ("arm1", "arm2", "arm3"))
 
@@ -3038,7 +3309,7 @@ def model_24h_baseline(scenarios: list[dict[str, object]]) -> dict[str, object]:
         singletons: int,
         clean_burst2: int,
         clean_burst3: int,
-        clean_burst6: int,
+        clean_burst4: int,
         conflicted_burst3: int,
     ) -> dict[str, object]:
         wall_totals: dict[str, float] = {}
@@ -3055,7 +3326,7 @@ def model_24h_baseline(scenarios: list[dict[str, object]]) -> dict[str, object]:
                 singletons * k1_wall_mean
                 + clean_burst2 * b2_w
                 + clean_burst3 * s3_w
-                + clean_burst6 * s4_w
+                + clean_burst4 * s4_w
                 + conflicted_burst3 * bad3_w,
                 3,
             )
@@ -3063,24 +3334,25 @@ def model_24h_baseline(scenarios: list[dict[str, object]]) -> dict[str, object]:
                 singletons * k1_cpu_mean
                 + clean_burst2 * b2_c
                 + clean_burst3 * s3_c
-                + clean_burst6 * s4_c
+                + clean_burst4 * s4_c
                 + conflicted_burst3 * bad3_c,
                 3,
             )
             s3_r = s3_warm[arm]["metrics"]["renderer_invocations_total"]
             s4_r = s4_cold[arm]["metrics"]["renderer_invocations_total"]
-            b2_r = 8 if arm == "arm1" else 4
-            renders_totals[arm] = singletons * 1 + clean_burst2 * b2_r + clean_burst3 * s3_r + clean_burst6 * s4_r
+            b2_r = 2 if arm == "arm1" else 1
+            renders_totals[arm] = singletons * 1 + clean_burst2 * b2_r + clean_burst3 * s3_r + clean_burst4 * s4_r
 
         return {
+            "hypothetical": True,
             "batchCounts": {
                 "singleton": singletons,
                 "cleanBurst2": clean_burst2,
                 "cleanBurst3": clean_burst3,
-                "cleanBurst6": clean_burst6,
+                "cleanBurst4": clean_burst4,
                 "conflictedOrInteractionBurst3": conflicted_burst3,
             },
-            "totalMergedHeads": singletons + 2 * clean_burst2 + 3 * clean_burst3 + 6 * clean_burst6 + 3 * conflicted_burst3,
+            "totalMergedHeads": singletons + 2 * clean_burst2 + 3 * clean_burst3 + 4 * clean_burst4 + 3 * conflicted_burst3,
             "modeledFixtureScaleCpuSeconds24h": cpu_totals,
             "modeledFixtureScaleWallSeconds24h": wall_totals,
             "modeledProjectionRenders24h": renders_totals,
@@ -3095,18 +3367,18 @@ def model_24h_baseline(scenarios: list[dict[str, object]]) -> dict[str, object]:
         }
 
     return {
-        "kind": "modeled-from-measured-unit-arms-and-24h-baseline",
+        "kind": "hypothetical-sensitivity-model-from-measured-arms-and-24h-aggregate-counts",
         "baseline24h": traffic,
-        "realistic24hMix": project_mix(
-            singletons=84, clean_burst2=9, clean_burst3=2, clean_burst6=0, conflicted_burst3=2
+        "hypotheticalLowClustering24hMix": project_mix(
+            singletons=84, clean_burst2=9, clean_burst3=2, clean_burst4=0, conflicted_burst3=2
         ),
-        "stressBurst24hMix": project_mix(
-            singletons=30, clean_burst2=15, clean_burst3=6, clean_burst6=4, conflicted_burst3=4
+        "hypotheticalHighBurst24hMix": project_mix(
+            singletons=30, clean_burst2=14, clean_burst3=8, clean_burst4=5, conflicted_burst3=4
         ),
     }
 
 
-def run_full_study() -> dict[str, object]:
+def run_full_study(*, execution_caps: dict[str, object] | None = None) -> dict[str, object]:
     scratch = create_scratch_root()
     try:
         isolation = isolate_process_environment(scratch)
@@ -3118,6 +3390,7 @@ def run_full_study() -> dict[str, object]:
         q130_gap = measure_second_parent_job_gap(arena)
         reader_audit = audit_readers_and_subsystems(arena)
         traffic_model = model_24h_baseline(scenarios)
+        elapsed = round(time.perf_counter() - t_start, 3)
 
         return {
             "schema": "itl-watcher-topology-study/v1",
@@ -3125,35 +3398,37 @@ def run_full_study() -> dict[str, object]:
             "handoff": "advisor/watcher-topology",
             "edition": 1,
             "studyBaseRevision": "1fa29ed1da80d02498c9d7a94112c11c6bb689f0",
-            "studyElapsedSeconds": round(time.perf_counter() - t_start, 3),
+            "studyElapsedSeconds": elapsed,
+            "withinInlineProbeBudget300s": elapsed <= 300.0,
+            "executionCaps": execution_caps or inspect_execution_caps(elapsed),
             "isolationAudit": isolation,
             "quantityClassification": {
                 "measured": [
-                    "wall_seconds",
-                    "cpu_self_seconds",
-                    "cpu_children_seconds",
-                    "cpu_total_seconds",
-                    "disk_bytes_written (repo + state + originals + cumulative writer scratch before cleanup)",
+                    "wall_seconds and batch_settled_ms",
+                    "cpu_self_seconds, cpu_children_seconds, cpu_total_seconds (getrusage deltas)",
                     "parent_proc_wchar_bytes (/proc/self/io wchar delta of study driver)",
-                    "peak_scratch_bytes (exact peak bytes inside disposable writer scratch workspaces)",
-                    "peak_rss_kb",
-                    "verification_checks (Evidence.evaluate calls)",
-                    "combined_gate_checks",
-                    "renderer_invocations_total and per-kind executed vs covered counts",
-                    "admission_commits_on_line, projection_commits_on_line, git_objects_created",
-                    "retries (stale base) and rebuilds (multi-parent conflict/interaction isolation)",
-                    "per_member_latency_ms (first, mean, p50, max, per-member)",
+                    "verification_checks (Evidence.evaluate calls) and combined_gate_checks",
+                    "renderer_attempts_total, renderer_invocations_total, and per-kind executed / covered / failed counts",
+                    "descriptor-classified admission_commits_on_line, projection_commits_on_line, injected_interloper_commits, satisfied_descriptors, and projection_causal_because_counts",
+                    "git_objects_created, retries (stale base), and rebuilds (multi-parent conflict/interaction isolation)",
+                    "per_member_admission_latency_ms (first, mean, p50, max, per-member) and batch_settled_ms",
+                ],
+                "measuredProxiesWithLimitations": [
+                    "net_footprint_plus_scratch_bytes (net directory size delta across repo/state/originals plus sum of exited places.scratch workspace snapshots; does not capture overwritten or unlinked intermediate files inside a command)",
+                    "peak_single_scratch_dir_bytes (high-water mark of individual places.scratch directories sampled at context exit, not concurrent multi-directory sum)",
+                    "cumulative_process_maxrss_kb (getrusage lifetime high-water RSS across the study process and waited children, not reset between arms)",
                 ],
                 "modeled": [
-                    "24h cumulative wall-time savings across realistic and stress burst distributions grounded in the 246-commit / 114-merge / 43-render 24h baseline through d24c42602dc8",
+                    "modeledIntegrationV1TwoParentShapePrecondition (necessary len(parents)==2 shape check, paired with actual `itl why` CLI attribution output)",
+                    "workloadModel24h hypothetical low-clustering and high-burst 24h sensitivity projections anchored to the 246-commit / 114-merge / 43-render aggregate counts through d24c42602dc8",
                 ],
                 "unavailable": [
-                    "child_block_write_bytes (POSIX getrusage/wait4 does not expose per-child storage block write byte counters after child exit; measured exact filesystem bytes written instead)",
-                    "live 24h inter-arrival timestamps from production journals (excluded by offline-only isolation rule; modeled from the frozen 24h aggregate counts)",
+                    "child_block_write_bytes (POSIX wait4/getrusage omits per-child storage block write byte counters)",
+                    "live 24h inter-arrival timestamps and per-commit producer identities from production journals (excluded by offline-only isolation rule)",
                 ],
             },
             "standIns": [
-                "Disposable colocated git+jj repository seeded with a 1-test Python/Rust stand-in inventory and minimal baseline.json.gz so real test_costs.py estimate, script_inventory.py, finding_numbers.py, review_candidates.py, durable_brief.py, CaptureStore, and Archive execute in ~20s without scanning the full 79-experiment repository tree.",
+                "Disposable colocated git+jj repository seeded with a 1-test Python/Rust stand-in inventory (`checks/test_slice.py` importing `checks/dep_input.py`) and minimal `test-cost-baseline/v1` `baseline.json.gz`.",
                 "Local directory archive store (`ITL_ORIGINALS_STORE=dir:...`) standing in for remote R2 object storage.",
             ],
             "scenarios": scenarios,
@@ -3186,6 +3461,11 @@ def run_full_study() -> dict[str, object]:
                     "why": "Integration v1 (`#[serde(deny_unknown_fields)]`) holds a single `incoming: Oid` and `Integration::checked` enforces exact 2-parent slice `[before, tip]`. Multi-parent merges require an ordered `incoming: Vec<Oid>` + per-parent resolution chain and coordinated `itl` binary rollout.",
                 },
                 {
+                    "contract": "Changed-test selector per-parent union rule for `--from` ranges",
+                    "files": ["lib/tools/test_costs.py"],
+                    "why": "Net endpoint diff (`--from before --to batch_merge`) drops files modified by one batch parent and reverted by another; batch pre-merge gates must union per-parent diffs.",
+                },
+                {
                     "contract": "Dark-run feed & comparison schema (FORM 4 -> 5)",
                     "files": ["factory/services/dark_box.py", "factory/services/dark_run.py"],
                     "why": "dark_run.answers rejects multiple CommitLanded events naming one Git descriptor, while dark_box.descriptor requires 1-to-1 submission equality.",
@@ -3203,12 +3483,21 @@ def run_full_study() -> dict[str, object]:
                 {
                     "contract": "Non-first-parent job announcement diff (Q130, independent of Arm 3)",
                     "files": ["jobs/pipeline.py"],
-                    "why": "announced_jobs uses `git diff-tree <rev>` without `-m --first-parent`, omitting jobs introduced on parent 2..k of any merge commit.",
+                    "why": "announced_jobs uses `git diff-tree <rev>` without `-m --first-parent`, omitting flat and sharded jobs introduced on parent 2..k of any merge commit.",
                 },
             ],
             "openIntegrationChecks": [
-                "Full-repository scale measurement of Arm 2 projection coalescing (`ledger.cover` for finding-numbers, test-costs, script-inventory, candidate-page) under live watcher traffic.",
-                "Separate repair brief for Q130 (`jobs/pipeline.py:announced_jobs` first-parent diff across merges).",
+                {
+                    "item": "Full-repository scale benchmark of multi-cascade projection bursts (exceeds 300s inline probe cap; left open for pipeline queue if needed)",
+                    "command": "python3 jobs/pipeline.py submit --purpose measurement --title 'Q170 extended full-cascade topology benchmark' ...",
+                    "estimatedResources": {"cpus": 2, "memory": "2 GiB", "duration": "10-15 minutes"},
+                },
+                {
+                    "item": "Full-repository timing of Arm 2 immediate-projection coalescing (`ledger.cover` for finding-numbers, test-costs, script-inventory, candidate-page)",
+                },
+                {
+                    "item": "Separate repair brief for Q130 (`jobs/pipeline.py:announced_jobs` first-parent diff across merges)",
+                },
             ],
             "recommendation": {
                 "decision": "retain-current-two-parent-writer",
@@ -3216,14 +3505,14 @@ def run_full_study() -> dict[str, object]:
                 "summary": (
                     "Retain the current two-parent single-head writer (`Watcher-runner keeps single-revision admission`). "
                     "Do NOT implement multi-parent landings: (1) under the 24h baseline (246 first-parent commits, 114 merges, "
-                    "43 render commits; ~1 merge every 12.6 minutes, with metrics already coalesced over 30 minutes), multi-parent "
-                    "grouping opportunities are small and infrequent; (2) Arm 2 (coalescing redundant immediate projection renders "
-                    "on top of sequential two-parent admissions, matching the `ledger.cover` pattern `metrics` already uses) captures "
-                    "nearly all burst wall-time, CPU, renderer, and projection-commit savings without changing Git history topology; "
-                    "(3) Arm 3 increases first-member latency, pays costly multi-way rebuilds whenever one member in a burst has an "
-                    "authored conflict or combined-only semantic failure, and breaks unmodified `pair_evidence.inclusion`, Core "
-                    "`Integration::checked` v1 provenance, `dark_run` per-member tracking, `writer_gc` ref ownership, "
-                    "`trace_publication.merged_manifests`, and `jj` 3-way merge tools across six versioned contracts."
+                    "43 render commits; ~1 merge every 12.6 minutes, with metrics already coalesced over 30 minutes), grouping "
+                    "headroom is modest; (2) Arm 2 (coalescing redundant immediate projection renders on top of sequential "
+                    "two-parent admissions, matching the `ledger.cover` pattern `metrics` already uses) captures all burst "
+                    "projection render savings without changing Git history topology and remains compatible with all readers "
+                    "audited in S16; (3) Arm 3 increases first-member latency and rebuild overhead on conflicts or combined-only "
+                    "semantic interactions, and fails across unmodified `pair_evidence.inclusion`, Core `itl why` `Integration` v1, "
+                    "`test_costs.py --from` net-diff selection on touched-then-reverted inputs, `dark_run` per-member tracking, "
+                    "`writer_gc` ref ownership, `trace_publication.merged_manifests`, and `jj` 3-way merge tools."
                 ),
             },
         }
@@ -3233,19 +3522,22 @@ def run_full_study() -> dict[str, object]:
 
 
 def verify_against_saved(fresh: dict[str, object], saved: dict[str, object]) -> list[str]:
-    """Verify deterministic behavioral, parity, and architectural conclusions across runs."""
+    """Verify deterministic behavioral, parity, disposition, and audit invariants across runs."""
     problems = []
     for field_name in ("schema", "question", "studyBaseRevision"):
         if fresh.get(field_name) != saved.get(field_name):
             problems.append(f"mismatch on {field_name}: {fresh.get(field_name)} != {saved.get(field_name)}")
     if fresh["recommendation"]["decision"] != saved["recommendation"]["decision"]:
         problems.append("recommendation decision changed")
-    if fresh["deterministicOrdering"] != saved["deterministicOrdering"]:
-        problems.append("deterministic ordering invariants differed")
-    if fresh["secondParentJobGapQ130"]["twoParentMergeArm1And2"]["missedJobs"] != ["20261227-120000-q170-second-parent"]:
-        problems.append("Q130 two-parent job gap check did not reproduce expected missed job")
-    if fresh["secondParentJobGapQ130"]["multiParentMergeArm3"]["missedJobs"] != ["20261227-120000-q170-second-parent"]:
-        problems.append("Q130 multi-parent job gap check did not reproduce expected missed job")
+    if fresh["deterministicOrdering"]["canonicalSortProducesIdenticalParents"] is not True:
+        problems.append("canonical sort failed parent determinism")
+    if fresh["deterministicOrdering"]["canonicalSortProducesIdenticalTree"] is not True:
+        problems.append("canonical sort failed tree determinism")
+    expected_q130 = ["20261227-120000-q170-flat-job", "20261227-120001-q170-sharded-job"]
+    if fresh["secondParentJobGapQ130"]["twoParentMergeArm1And2"]["missedJobs"] != expected_q130:
+        problems.append("Q130 two-parent job gap check did not reproduce expected flat+sharded missed jobs")
+    if fresh["secondParentJobGapQ130"]["multiParentMergeArm3"]["missedJobs"] != expected_q130:
+        problems.append("Q130 multi-parent job gap check did not reproduce expected flat+sharded missed jobs")
 
     fresh_s = {s["scenario"]: s for s in fresh["scenarios"]}
     saved_s = {s["scenario"]: s for s in saved["scenarios"]}
@@ -3256,8 +3548,23 @@ def verify_against_saved(fresh: dict[str, object], saved: dict[str, object]) -> 
     for name, f_scen in fresh_s.items():
         s_scen = saved_s[name]
         for cm in f_scen["results"]:
-            if f_scen["results"][cm]["parity"] != s_scen["results"][cm]["parity"]:
-                problems.append(f"{name} ({cm}): tree parity booleans differed")
+            f_par = f_scen["results"][cm]["parity"]
+            s_par = s_scen["results"][cm]["parity"]
+            if not f_par.get("expectedDispositionsMatched"):
+                problems.append(f"{name} ({cm}): expected dispositions mismatch: {f_par.get('dispositionMismatches')}")
+            for req_equal in (
+                "arm1_vs_arm2_final_tree_equal",
+                "arm1_vs_arm3_final_tree_equal",
+                "arm2_vs_arm3_final_tree_equal",
+                "arm2_vs_arm3_post_landing_tree_equal",
+                "publishedViewsEqual",
+            ):
+                if f_par.get(req_equal) is not True:
+                    problems.append(f"{name} ({cm}): divergent tree or projection view on {req_equal}: {f_par}")
+            if not f_par.get("arm1_interleaved_projections_before_last_admission") and f_par.get("arm1_vs_arm3_post_landing_tree_equal") is not True:
+                problems.append(f"{name} ({cm}): unexpected pre-projection tree divergence in arm1: {f_par}")
+            if f_par != s_par:
+                problems.append(f"{name} ({cm}): parity block differed: {f_par} != {s_par}")
             for arm in ("arm1", "arm2", "arm3"):
                 f_states = {k: v["state"] for k, v in f_scen["results"][cm][arm]["dispositions"].items()}
                 s_states = {k: v["state"] for k, v in s_scen["results"][cm][arm]["dispositions"].items()}
@@ -3266,9 +3573,13 @@ def verify_against_saved(fresh: dict[str, object], saved: dict[str, object]) -> 
                 for exact_metric in (
                     "verification_checks",
                     "combined_gate_checks",
+                    "renderer_attempts_total",
                     "renderer_invocations_total",
                     "admission_commits_on_line",
                     "projection_commits_on_line",
+                    "injected_interloper_commits",
+                    "satisfied_descriptors",
+                    "projection_causal_because_counts",
                     "retries",
                     "rebuilds",
                 ):
@@ -3279,6 +3590,54 @@ def verify_against_saved(fresh: dict[str, object], saved: dict[str, object]) -> 
     return problems
 
 
+QUICK_VERIFY_SCENARIOS = {
+    "S01_singleton",
+    "S03_burst_3_overlapping",
+    "S05_dependent_and_duplicate_heads",
+    "S10_structured_rule_merges_clean",
+    "S12_conflict_and_dependant_isolation",
+    "S13_combined_only_interaction",
+}
+
+
+def run_quick_verification_slice(saved: dict[str, object]) -> tuple[list[str], float]:
+    """Run a fast (<90s) representative verification slice in fresh scratch and check against saved results.json."""
+    scratch = create_scratch_root("q170-quick-verify-")
+    try:
+        isolate_process_environment(scratch)
+        _bootstrap_imports()
+        t_start = time.perf_counter()
+        arena = StudyArena(scratch)
+        fresh_scenarios = build_scenarios(arena, only_scenarios=QUICK_VERIFY_SCENARIOS)
+        ordering = check_deterministic_ordering(arena)
+        q130_gap = measure_second_parent_job_gap(arena)
+        selector = audit_changed_test_selector(arena)
+        elapsed = round(time.perf_counter() - t_start, 3)
+
+        subset_saved = {
+            **saved,
+            "scenarios": [s for s in saved["scenarios"] if s["scenario"] in QUICK_VERIFY_SCENARIOS],
+        }
+        subset_fresh = {
+            "schema": saved.get("schema"),
+            "question": saved.get("question"),
+            "studyBaseRevision": saved.get("studyBaseRevision"),
+            "recommendation": saved.get("recommendation"),
+            "deterministicOrdering": ordering,
+            "secondParentJobGapQ130": q130_gap,
+            "scenarios": fresh_scenarios,
+        }
+        problems = verify_against_saved(subset_fresh, subset_saved)
+        if "checks/test_slice.py" not in selector["touchedThenRevertedInput"]["sequentialPerStepUnionTests"]:
+            problems.append("selector check failed sequential touched-then-reverted coverage")
+        if selector["touchedThenRevertedInput"]["multiparentNetEndpointTests"] != []:
+            problems.append("selector check failed net-endpoint touched-then-reverted omission")
+        return problems, elapsed
+    finally:
+        if os.environ.get("Q170_KEEP_SCRATCH") != "1":
+            shutil.rmtree(scratch, ignore_errors=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -3287,11 +3646,24 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(__file__).resolve().with_name("results.json"),
         help="Path to write or verify results.json",
     )
-    parser.add_argument("--verify-only", action="store_true", help="Run study in fresh scratch and verify against --out")
+    parser.add_argument("--quick-verify", action="store_true", help="Run fast (<90s) representative slice and verify against --out")
+    parser.add_argument("--verify-only", action="store_true", help="Run bounded full study (<300s) in fresh scratch and verify against --out")
     parser.add_argument("--keep-scratch", action="store_true", help="Retain disposable scratch folder for inspection")
     args = parser.parse_args(argv)
     if args.keep_scratch:
         os.environ["Q170_KEEP_SCRATCH"] = "1"
+
+    if args.quick_verify:
+        saved = json.loads(args.out.read_text())
+        problems, elapsed = run_quick_verification_slice(saved)
+        if problems:
+            for item in problems:
+                print(f"QUICK VERIFY FAILED: {item}", file=sys.stderr)
+            return 1
+        print(
+            f"quick-verified {len(QUICK_VERIFY_SCENARIOS)} representative scenarios + ordering + Q130 + selector against {args.out} in {elapsed}s"
+        )
+        return 0
 
     fresh = run_full_study()
     if args.verify_only:
@@ -3301,7 +3673,7 @@ def main(argv: list[str] | None = None) -> int:
             for item in problems:
                 print(f"VERIFY FAILED: {item}", file=sys.stderr)
             return 1
-        print(f"verified {len(fresh['scenarios'])} scenarios and all reader/audit checks against {args.out}")
+        print(f"verified {len(fresh['scenarios'])} scenarios and all reader/audit checks against {args.out} in {fresh['studyElapsedSeconds']}s")
         return 0
 
     args.out.write_text(json.dumps(fresh, indent=2, sort_keys=False) + "\n")
