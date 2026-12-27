@@ -74,6 +74,10 @@ def edition():
         return key([digest((ROOT/path).read_bytes()), codes])
 
     constants = [getattr(script_inventory,n) for n in ("SCHEMA","SHARED","ENTRY","RECORDS","CLASSES","RUN_RECORDS")]
+    # The compiled selector can change in memory independently of the file on disk.
+    selector = script_inventory._RESULT_INDEX
+    require(isinstance(selector, re.Pattern), "unknown-index-selector")
+    constants.append([selector.pattern, selector.flags])
     classifier = digest(Path(script_inventory.__file__).read_bytes())
     require(getattr(script_inventory,"SOURCE_SHA256",classifier) == classifier, "module-source-moved")
     return dict(classifier=classifier,
@@ -129,13 +133,51 @@ def _segment(before, after, rows):
     return (type(after) is int and before <= after <= before + LIMIT and len(rows) == after-before)
 
 
+STREAMS = ("ledger","records","mirror","shadow","attempts","controls")
+
+
+def verify_pin(interval, pin):
+    require(len(encoded(interval)) <= BUDGET and key(interval) == pin
+            and interval["end"]["chain"] == interval_key(interval), "wrong-interval-pin")
+
+
+def successor(interval, previous_end):
+    """Check one bounded successor independently of how much prior evidence the reader keeps."""
+    base, end = interval["previous"], interval["end"]
+    require(base == previous_end and type(end["form"]) is int and end["form"] == FORM, "interval-discontinuous")
+    require(not base or all(base[k] == end[k] for k in ("repository","origin","base","edition","source")),
+            "interval-incompatible")
+    require(end["source"] == "fixture", "unsupported-source")
+    for name in STREAMS:
+        rows = interval[name]
+        if name in ("mirror","shadow"):
+            prior = base and base[name]
+            if prior:
+                require(prior["repository"] == end[name]["repository"] and
+                        (prior == end[name] or end[name]["seq"] > prior["seq"]), "prefix-replaced")
+            first = prior["seq"] if prior else 0
+            last = end[name]["seq"]
+        else:
+            first = base[name] if base else 0
+            last = end[name]
+        require(type(rows) is list and _segment(first, last, rows), "interval-size")
+    require(end["mirror"]["repository"] != end["shadow"]["repository"], "journal-identities")
+    records = interval["records"]
+    require(interval["first"] == (records[0]["oid"] if records else None), "first-record")
+    previous = base["last"] if base else None
+    for record in records:
+        require(record["previous"] == previous, "record-gap")
+        previous = record["oid"]
+    require(previous == end["last"], "record-truncated")
+
+
 class Series:
     """Apply contiguous frozen intervals. Full input pins stay outside the bytes being checked."""
 
     def __init__(self):
         self.end = None
         self.seals = set()
-        self.events = {k:[] for k in ("ledger","records","mirror","shadow","attempts","controls")}
+        self.events = {k:[] for k in STREAMS}
         self.deliveries = {}
         self._verified = self._digest()
 
@@ -144,34 +186,11 @@ class Series:
 
     def extend(self, interval, pin):
         require(self._digest() == self._verified, "prefix-changed")
-        require(len(encoded(interval)) <= BUDGET and key(interval) == pin
-                and interval["end"]["chain"] == interval_key(interval), "wrong-interval-pin")
+        verify_pin(interval, pin)
         if pin in self.seals:
             return False
-        base, end = interval["previous"], interval["end"]
-        require(base == self.end and end["form"] == FORM, "interval-discontinuous")
-        require(not base or all(base[k] == end[k] for k in ("repository","origin","base","edition","source")),
-                "interval-incompatible")
-        require(end["source"] == "fixture", "unsupported-source")
-        for name in self.events:
-            rows = interval[name]
-            if name in ("mirror","shadow"):
-                prior = base and base[name]
-                if prior:
-                    require(prior["repository"] == end[name]["repository"] and
-                            (prior == end[name] or end[name]["seq"] > prior["seq"]), "prefix-replaced")
-                last = end[name]["seq"]
-            else:
-                last = end[name]
-            require(_segment(len(self.events[name]), last, rows), "interval-size")
-        require(end["mirror"]["repository"] != end["shadow"]["repository"], "journal-identities")
-        records = interval["records"]
-        require(interval["first"] == (records[0]["oid"] if records else None), "first-record")
-        previous = base["last"] if base else None
-        for record in records:
-            require(record["previous"] == previous, "record-gap")
-            previous = record["oid"]
-        require(previous == end["last"], "record-truncated")
+        successor(interval, self.end)
+        end = interval["end"]
         merged = {k:old + deepcopy(interval[k]) for k,old in self.events.items()}
         for name in ("ledger","mirror","shadow"):
             _indexed(merged[name])
@@ -199,13 +218,20 @@ def _commit(git, rev):
     return header.splitlines()[0].split()[1].decode(), parents, body
 
 
-def _history(git, end, records):
+def _history(git, end, records, *, prior=None, closed=False):
     """Check the Git record chain against the separate admission journal, including satisfaction."""
-    initial, _ = git.read(end["origin"])
-    require(initial["repository"] == end["repository"] and initial["after"] == end["base"], "wrong-origin")
-    line, journal = end["base"], end["origin"]
-    previous, asks, admissions = None, {}, []
-    for index, item in enumerate(records):
+    if prior is None:
+        initial, _ = git.read(end["origin"])
+        require(initial["repository"] == end["repository"] and initial["after"] == end["base"], "wrong-origin")
+        line, journal, previous, offset = end["base"], end["origin"], None, 0
+    else:
+        line, journal = prior["line"], prior["journal"]
+        previous, offset = prior["last"], prior["records"]
+    from factory.landing import landing_record
+
+    asks, admissions = {}, []
+    pending, immediate = {}, {}
+    for index, item in enumerate(records, offset):
         oid = item["oid"]
         _, parents, raw = _commit(git, oid)
         require((parents[0] if parents else None) == previous == item["previous"], "record-parent")
@@ -213,6 +239,16 @@ def _history(git, end, records):
         event = json.loads(raw)
         k, d = event["kind"], event["data"]
         require(event["schema"] == dark_box.NEWER and event["version"] == 1, "record-format")
+        if closed:
+            # A refusal can answer just one of several callers of the same attempt.
+            landing_record.fold(pending, [dict(event, id=oid)])
+            if not d.get("attempt"):
+                if k == landing_record.ASKED:
+                    immediate[oid] = d["submission"]
+                elif k == landing_record.REFUSED:
+                    for link in event["inputs"]:
+                        if immediate.get(link) == d["submission"]:
+                            immediate.pop(link)
         if index == 0:
             require(k == "LandingRecordStarted" and d == dict(landing=journal,line=line), "record-origin")
         elif k == "LandingRequested":
@@ -242,6 +278,8 @@ def _history(git, end, records):
         else:
             require(k in ("CommitPrepared","LandingRefused","LandingGivenUp","LandingRestarted"), "unknown-record")
     require(previous == end["last"] and line == end["line"] and journal == end["journal"], "journal-truncated")
+    require(not immediate and not any(r["kind"] == landing_record.ASKED
+                                      for rows in pending.values() for r in rows), "open-landing-request")
     return admissions
 
 
@@ -443,7 +481,7 @@ class _Pass:
         """Reverse the join, so an unexpected projection or output cannot disappear."""
         def check(actual, expected, why):
             if actual - expected:
-                self.gap(len(self.events["records"]),why)
+                self.gap(self.end["records"],why)
 
         requests = lambda index: {k for k,v in index.items() if v["kind"] == "ProjectionRequested" and v["item"] == ITEM}
         check(requests(self.shadow),self.dark,"extra-dark-request")
@@ -459,6 +497,16 @@ class _Pass:
                and set(doc["paths"]).intersection(PATHS)},
               {self.ledger[o]["cause"] for o in self.published if o in self.ledger},"unlinked-receipt")
 
+    def _admissions(self, records, *, prior=None, closed=False):
+        admissions = _history(self.git,self.end,records,prior=prior,closed=closed)
+        for at,_,event,_ in admissions:
+            require(event["submission"] not in self.accepted,"submission-ambiguous")
+            self.accepted[event["submission"]] = event
+            if event["kind"] == "CommitLanded":
+                self.lines[event["after"]] = at
+        for at, oid, event, pin in admissions:
+            self._landing(at,oid,event,pin)
+
     def decide(self):
         records = self.events["records"]
         where = {row["oid"]:n for n,row in enumerate(records,1)}
@@ -469,15 +517,8 @@ class _Pass:
             self.gap(self.through+1,"relay-lag")
         if self.end["replacements"]:
             self.gap(1,"replacement-ambiguous")
-        admissions = _history(self.git,self.end,records)
         self.lines, self.outputs = {self.end["base"]:0}, []
-        for at,_,event,_ in admissions:
-            require(event["submission"] not in self.accepted,"submission-ambiguous")
-            self.accepted[event["submission"]] = event
-            if event["kind"] == "CommitLanded":
-                self.lines[event["after"]] = at
-        for at, oid, event, pin in admissions:
-            self._landing(at,oid,event,pin)
+        self._admissions(records)
         self._extras()
         self.counts["distinctRequests"] = sum(r["kind"] == "ProjectionRequested" and r.get("handler") == HANDLER
                                                for r in self.ledger.values())
@@ -492,7 +533,7 @@ class _Pass:
                     gaps=[dict(record=n,reason=why) for n,why in gaps],
                     complete=not gaps and not self.counts["pending"] and not self.counts["unacknowledged"] and not self.counts["differing"]
                     and len(self.outputs) == self.counts["sameCode"],
-                    historicalOutputs=0, realInputs=0, prospectiveInputs=0, activeUtcDates=0, authorized=False)
+                    historicalOutputs=0, realInputs=0, prospectiveInputs=0, authorized=False)
 
 
 def inspect(fixture, series):
