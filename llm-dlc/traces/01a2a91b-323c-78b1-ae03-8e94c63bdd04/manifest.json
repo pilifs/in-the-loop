@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T02:12:37.913Z",
-  "duration_seconds": 204062,
+  "ended": "2026-12-27T02:13:42.739Z",
+  "duration_seconds": 204127,
   "stats": {
     "turns": 22,
-    "api_calls": 1912,
-    "tool_calls": 3662,
+    "api_calls": 1921,
+    "tool_calls": 3676,
     "tool_errors": 39,
     "compactions": 5,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3559180,
-      "output_tokens": 690556,
-      "cache_read_input_tokens": 478336281,
+      "input_tokens": 3561919,
+      "output_tokens": 691592,
+      "cache_read_input_tokens": 481800282,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1862,
-    "Bash": 1626,
-    "apply_patch": 148,
+    "exec": 1871,
+    "Bash": 1630,
+    "apply_patch": 149,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -201,24 +201,24 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-27T02:12:37.913Z",
+      "ended": "2026-12-27T02:13:42.739Z",
       "turns": 4,
-      "api_calls": 296,
+      "api_calls": 305,
       "usage": {
-        "input_tokens": 703064,
-        "output_tokens": 92909,
-        "cache_read_input_tokens": 73189534,
+        "input_tokens": 705803,
+        "output_tokens": 93945,
+        "cache_read_input_tokens": 76653535,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 383572
+      "peak_context_tokens": 386226
     }
   ],
   "log": {
-    "sha256": "04b6b5573d98a5b3681599272c681253d09a1b3c34b271252d714140e72ebb12",
-    "bytes": 20124810,
-    "lines": 15172,
+    "sha256": "8de5d2a348164e4a647fa417aa459a3a38437703e50f9ae3eb75c0674870d404",
+    "bytes": 20155468,
+    "lines": 15241,
     "gzip_bytes": null,
-    "cutId": "51ea813c1c1d9be8e67986048269c9af7d4543e8a095495f288931ce792d9526",
+    "cutId": "3326f82349142e76c6b3e45b105522d07aa3db57c94f6870318e3554b6027bb7",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -559,6 +559,14 @@
       "summary": "Distinguish an exited owner from PID zero in attempt tests",
       "body": "The briefing fixture used zero to represent an exited process. Since 86591fafd605 an invalid PID leaves ownership uncertain. Use a valid absent number and retain zero as a control. Check finished, interrupted and running independently of agreement between the three readers. The two history fixtures now show an interruption in the live view before it is recorded on disk.\n\nThe briefing test passed by name. In isolated copies it rejected eight planted faults, including a finished or interrupted attempt reported as running. The quick selection passed 58 tests and matched 215 replays. Only the fixtures and their regression evidence changed.",
       "log_sha256": "04b6b5573d98a5b3681599272c681253d09a1b3c34b271252d714140e72ebb12"
+    },
+    {
+      "change_id": "ottvzwtmpttzyxsplxpvytmlvxomupvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the briefing test escape to the fixture repair",
+      "body": "Record 38c5c6bf8aa5 as the fix while preserving the original failure and the planted-fault evidence. The metadata change passed all 28 selected quick tests and 215 replays.",
+      "log_sha256": "8de5d2a348164e4a647fa417aa459a3a38437703e50f9ae3eb75c0674870d404"
     }
   ],
   "logs": {
@@ -892,6 +900,15 @@
       "lines": 15172,
       "gzip_bytes": null,
       "cutId": "51ea813c1c1d9be8e67986048269c9af7d4543e8a095495f288931ce792d9526",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "8de5d2a348164e4a647fa417aa459a3a38437703e50f9ae3eb75c0674870d404": {
+      "url": null,
+      "bytes": 20155468,
+      "lines": 15241,
+      "gzip_bytes": null,
+      "cutId": "3326f82349142e76c6b3e45b105522d07aa3db57c94f6870318e3554b6027bb7",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
