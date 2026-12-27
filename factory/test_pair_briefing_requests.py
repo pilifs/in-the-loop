@@ -11,7 +11,8 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
-from threading import Barrier
+from threading import Barrier, Event
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -706,7 +707,8 @@ class Reviews(unittest.TestCase):
             self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
             self.assertIsNone(self.broker._active())
 
-    def test_the_part_restarts_goes_off_and_comes_back_without_a_second_review(self):
+    def part(self):
+        """The launcher's own part without a socket. Its supervisor only waits, so that a test decides what happens when."""
         self.broker.close()
         open_doors, clock = [], lambda: self.now
 
@@ -717,11 +719,43 @@ class Reviews(unittest.TestCase):
             open_doors.remove(handle)
 
         for name, stand_in in dict(Source=partial(Source, clock=clock), Broker=partial(Broker, clock=clock),
-                                   Journal=lambda home: self.work, Thread=Mock()).items():
+                                   Journal=lambda home: self.work).items():
             self.enterContext(patch.object(rehearsal, name, stand_in))
         self.enterContext(patch.object(rehearsal.transport, "running", running))
+        self.enterContext(patch.object(rehearsal.Pump, "run", lambda pump, stop: stop.wait()))
         part = rehearsal.Briefing(self.home, self.home / "socket", self.policy)
         part.start()
+        self.addCleanup(lambda: part.parts and part.stop())
+        return part, open_doors
+
+    def test_a_restart_waits_for_a_command_that_outlives_its_socket(self):
+        part, open_doors = self.part()
+        self.broker, accept = part.pump.broker, self.work.accept
+        self.token = self.pair()
+        self.broker = SimpleNamespace(handle=open_doors[0])
+        reached, answer = Event(), Event()
+
+        def slow(*order):
+            reached.set()
+            self.assertTrue(answer.wait(5))
+            accept(*order)
+
+        with ThreadPoolExecutor() as pool, patch.object(self.work, "accept", slow):
+            asked = pool.submit(self.submit, self.intent())
+            self.assertTrue(reached.wait(5))
+            restarted = pool.submit(part.line, "restart")
+            self.assertRaises(TimeoutError, restarted.result, timeout=.02)
+            answer.set()
+            self.assertEqual(asked.result()["state"], "queued")
+            self.assertEqual(restarted.result(), "ok")
+        self.assertRaises(RuntimeError, self.submit, self.intent(2))  # The old socket leads nowhere any more.
+        self.broker = part.pump.broker
+        self.token = self.pair()
+        self.assertEqual([r["state"] for r in self.receipts()], ["queued"])
+        self.assertEqual(len(self.work.orders), 1)
+
+    def test_the_part_restarts_goes_off_and_comes_back_without_a_second_review(self):
+        part, open_doors = self.part()
 
         def say(*words):
             answers = [part.line(word) for word in words]

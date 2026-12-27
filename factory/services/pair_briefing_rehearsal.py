@@ -1,6 +1,7 @@
 """Stand-alone, synthetic Pairs source. Only the inherited control pipes operate the scene."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import json
@@ -165,12 +166,14 @@ class Briefing:
         with ExitStack() as parts:
             broker = Broker(self.home, Source(self.home), Journal(self.home), self.policy)
             parts.callback(broker.close)
+            # A command can outlive its caller and its socket. Everything that writes to the ledger runs in this pool.
+            # Leaving it waits for all of them, however long, so that no older answer replaces what a new broker wrote.
+            pool = parts.enter_context(ThreadPoolExecutor())
             pump, stop = Pump(broker, self.pace), Event()
-            worker = Thread(target=pump.run, args=(stop,), daemon=True)
-            worker.start()
-            parts.callback(worker.join, 3)
+            pool.submit(pump.run, stop)
             parts.callback(stop.set)
-            parts.enter_context(transport.running(self.path, broker.handle))
+            parts.enter_context(transport.running(
+                self.path, lambda *request, **headers: pool.submit(broker.handle, *request, **headers).result()))
             self.pump, self.parts = pump, parts.pop_all()
 
     def stop(self):

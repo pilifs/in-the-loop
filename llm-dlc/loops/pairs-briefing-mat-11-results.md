@@ -7,22 +7,29 @@ current document by version and digest. No HTTP operation, contract or pin has c
 
 ## Restarts and switching off
 
-Six sources ran side by side for 70 seconds each with a review that takes 2.5 seconds.
+Six sources ran side by side for 60 seconds each with a review that takes 2.5 seconds.
 A client asked for reviews and restarted the source or switched it off at random moments,
 while a second reader polled the board's socket every 50 ms.
 
 | Observation | Count |
 |---|---|
-| Reviews accepted | 75 |
-| Ended as failed, because a restart met the advisor at work | 44 |
-| Published or partly published | 31 |
+| Reviews accepted | 53 |
+| Ended as failed, because a restart met the advisor at work | 36 |
+| Published or partly published | 17 |
 | Reviews that ended twice, went back a step or stayed open | 0 |
-| Board reads, all with the same scope, epoch and socket | 9,136 |
+| Board reads, all with the same scope, epoch and socket | 7,890 |
 
 After every restart the old session was refused, scope and epoch stayed, and the version
 never went back. Each digest from `published` matched the document that a session received
-in the same version. The longest restart took 0.49 seconds.
+in the same version. The longest restart took 0.44 seconds.
 The clients are Factory's own. This says nothing about the viewer or a browser.
+
+A command can take longer than its caller waits. An earlier draft of `restart` gave up on
+such a command after four seconds and opened the ledger again. The late command then wrote
+over the newer state, and an ended review showed as queued after the next restart. MAT found
+this with an acceptance delayed by 5.5 seconds. A restart now waits for every command and for
+the supervisor before it opens the ledger. The same delay then took 5.7 seconds, and the
+review kept its one result through the next restart.
 
 ## A client that is ended itself
 

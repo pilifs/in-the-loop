@@ -168,7 +168,8 @@
       "strategy": "deterministic test",
       "claim": "The terminal can restart the briefing, switch it off and on, and name the current publication. No review reaches the advisor twice.",
       "tests": [
-        "factory/test_pair_briefing_requests.py::Reviews.test_the_part_restarts_goes_off_and_comes_back_without_a_second_review"
+        "factory/test_pair_briefing_requests.py::Reviews.test_the_part_restarts_goes_off_and_comes_back_without_a_second_review",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_restart_waits_for_a_command_that_outlives_its_socket"
       ],
       "reason": "A fixed clock and a counted journal stand-in show the moment of each restart and every claim. This fixture has no socket and no real Work journal.",
       "alternative": "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_briefing_restart_and_withdrawal_leave_the_same_board_serving"

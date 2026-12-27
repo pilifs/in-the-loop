@@ -3,6 +3,7 @@ from contextlib import closing
 import os
 from pathlib import Path
 import secrets
+import select
 import signal
 import socket
 import subprocess
@@ -132,6 +133,7 @@ class Rehearsal(unittest.TestCase):
                                                            stdin=subprocess.PIPE, stdout=subprocess.PIPE)))
                    for name in (signal.SIGTERM, signal.SIGHUP)]
         for name, process in started:
+            until(lambda: select.select([process.stdout], [], [], 0)[0], process, seconds=8)
             home = Path(process.stdout.readline().strip().split("=", 1)[1]).parent.parent
             self.assertTrue(home.is_dir())
             os.killpg(process.pid, name)
