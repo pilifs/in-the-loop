@@ -58,6 +58,15 @@
       ],
       "reason": "Control random choices and timing minima in a single invocation, then check its private choices and both real summaries.",
       "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_the_invocation_draw_survives_a_different_preview_and_a_skip"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A file edit does not imply every method changed and a discovery marker cannot bind a slot.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_edits_are_per_method_and_discovery_does_not_assert_membership"
+      ],
+      "reason": "Change one method then simulate a parser failure. Keep a stale name and a discovered row outside the registered roster.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_inclusion_by_edit_an_empty_selection_and_named_files_draw_nothing"
     }
   ]
 }

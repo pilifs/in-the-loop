@@ -323,7 +323,7 @@ def roster(rows, files):
     """Order the registered identities of each reached file. Discovery markers never identify a method."""
     groups = defaultdict(list)
     for row in rows:
-        if row["file"] in files and row["name"]:
+        if row.get("file") in files and row.get("name"):
             groups[row["file"]].append((row["name"], row.get("tier"), row.get("retier") == "pending"))
     for file, methods in groups.items():
         # Reordering the register is harmless. A change of identity, tier or membership must not shift a slot.

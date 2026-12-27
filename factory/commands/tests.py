@@ -265,6 +265,8 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
             why = "" if choice["state"] == choice["reason"] else " · " + choice["reason"]
             timing = f" · minimum {choice['minimumSeconds']} s in {choice['samples']}" if choice.get("samples") else ""
             lines.append(f"    Selection {choice['state']}{why}{timing}")
+            if "warning" in choice:
+                lines.append("    " + choice["warning"])
     return Answer(lines, data, code=0 if all(r["evidence"] == "first pass" for r in rows) else NO)
 
 

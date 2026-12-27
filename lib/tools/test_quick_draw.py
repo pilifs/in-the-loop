@@ -215,6 +215,28 @@ class QuickDraw(unittest.TestCase):
         self.assertEqual(doc["quickSelection"]["drawCount"], 0)
         self.assertEqual(list(doc["quickSelection"]["files"].values()), [[["filtered",3,0.4]]]*2)
 
+    def test_edits_are_per_method_and_discovery_does_not_assert_membership(self):
+        names = ("Twin.test_first", "Twin.test_second")
+        rows = [dict(file=self.a, name=name, tier="unit") for name in (*names, "", "Twin.test_new")]
+        runs = [(self.a, [], {}, self.root)]
+        known = {self.a: {name: [0.4]*3 for name in (*names, "Twin.test_stale")}}
+        for result, reasons in (({names[1]}, ["filtered", "edited"]), (SyntaxError(), ["unknown", "unknown"])):
+            record = {}
+            with patch.object(quick_tests, "rewritten", side_effect=[result]):
+                kept, _, _ = quick_tests.only(runs, dict(python=rows), [self.a], ["base"], self.root,
+                                               known, {}, record=(3, record))
+            self.assertEqual(len(kept), 1)
+            _, key, expected = next(quick_tests.roster(rows[:2], {self.a}))
+            self.assertEqual(expected, list(names))
+            self.assertEqual([value[0] for value in record["files"][key]], reasons)
+
+        # An edited file starts even when the selector filters every registered method.
+        with patch.object(quick_tests, "rewritten", return_value=set()):
+            kept, _, _ = quick_tests.only(runs, dict(python=rows[:2]), [self.a], ["base"], self.root,
+                                           known, {}, record=(2, record))
+        self.assertEqual(len(kept), 1)
+        self.assertEqual([value[0] for value in record["files"][key]], ["filtered"]*2)
+
     def test_missing_and_legacy_reports_cannot_turn_console_text_into_a_draw(self):
         noise = "  usually left out, now measured again: test_decoy.py::False.test_case\n"
         report = dict(schema="test-evidence/v2", run="old", suites=[])

@@ -229,7 +229,8 @@ The run ID and slot identify the private attempt record without printing its pat
 
 For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), read each method's `selection`.
 `filtered` means the quick filter excluded it, even when the whole file disappeared. `drawn` means remeasurement.
-`included` gives another reason, such as an edit or an unconditional file. `unknown` names the gap.
+`included` gives another reason, such as an edit or an unconditional file. `other tier` identifies a method
+outside the quick profile. A recorded draw or filter still stands on its own for such a method. `unknown` names the gap.
 `invocation.drawCount` counts the entire draw. A missing count leaves the draw unknown.
 Selection establishes neither launch nor permission. Use the attempts for execution and the assignment for permission.
 

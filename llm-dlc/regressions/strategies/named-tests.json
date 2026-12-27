@@ -84,6 +84,43 @@
       ],
       "reason": "Change the recorded run, scope, tree or format while retaining real attempts. A missing field cannot assert an empty draw.",
       "alternative": "lib/tools/test_named_tests.py::Named.test_the_command_takes_names_and_gives_the_same_as_data"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The named reader distinguishes a quick inclusion from a skip reserved for another tier.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_the_filter_cannot_include_a_method_reserved_for_another_tier"
+      ],
+      "reason": "Keep the timing short and compare proof and timing registrations with a tool test and a pending proof test.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_a_test_of_a_slower_tier_needs_a_run_of_that_tier"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A registration without a file cannot take a valid neighboring method out of the answer.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_an_unrelated_registration_without_a_file_cannot_hide_a_named_attempt"
+      ],
+      "reason": "Retain a matched attempt and its recorded choice while inserting an unrelated registration with no file.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_registration_and_attempt_references_stay_local_to_their_own_file"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A choice that disagrees with its timing, scope, draw or attempts cannot silently settle a claim.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_inconsistent_selections_never_supply_a_method_decision",
+        "lib/tools/test_named_tests.py::Named.test_positive_attempt_evidence_survives_a_conflicting_selection"
+      ],
+      "reason": "Vary the fields individually. A passing observation survives a contradictory filter and a drawn method can be absent from the attempt.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_missing_short_and_invalid_selection_keep_separate_attempt_facts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The named query alone adds attempt identifiers.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_private_slots_stay_out_of_the_two_comparison_answers"
+      ],
+      "reason": "Look up both attempts of a retry by name. Check both comparison answers for those exact identifiers.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_it_opens_only_the_receipt_and_the_attempts_of_the_named_files"
     }
   ]
 }

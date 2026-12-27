@@ -32,6 +32,8 @@ def _invocation(doc, covered):
         info["selectionGap"] = "not a quick selection" if scope in other else "selection not recorded"
         return info, {}
     q = doc["quickSelection"]
+    # Version 1 uses three samples and a strict 0.2 second threshold. A policy change needs a new
+    # format version. Never interpret an older selection using the current machine's settings.
     if (not isinstance(q, dict) or type(q.get("version")) is not int or q["version"] != 1
             or scope not in quick or "tree" not in q or "tree" not in doc or doc["tree"] != info["testedTree"]
             or (q.get("run"), q.get("tree"), q.get("scope")) != (doc["id"], info["testedTree"], scope)
@@ -53,7 +55,7 @@ def _selection(info, files, group, row, selected):
     key, names = group
     choices = files.get(key)
     if choices is None:
-        return _unknown("no matching roster for this file")
+        return _unknown("file not reached or registration changed")
     method = row["selector"].partition("::")[2]
     pos = names.index(method)
     if not isinstance(choices, list) or len(choices) != len(names):
@@ -75,6 +77,8 @@ def _selection(info, files, group, row, selected):
             or not isinstance(selected, list) or why != "filtered" and row["target"] not in selected):
         return _unknown("inconsistent selection record")
     state = why if why in ("filtered", "drawn", "unknown") else "included"
+    if state == "included" and not guard_evidence._in_tier(row, {"TEST_COST": "tool"}):
+        state = "other tier"
     if why == "timing":
         why = "no usable samples" if not count else "short history" if high is None else "within limit"
     return dict(state=state, reason=why, samples=count, minimumSeconds=least, overLimit=high,
@@ -114,6 +118,13 @@ def read(root, run, rev, selectors):
     for row in found:
         row["selection"] = _selection(info, files, groups[row["target"]], row, doc.get("selected"))
         observed = failed_again._case(attempts, row["target"], row["name"], references=True)
+        choice = row["selection"]
+        first = observed[0]
+        if choice["state"] == "filtered" and (first.get("observed") or first["status"] in
+                                              ("passed", "failed", "error", "skipped")):
+            choice.update(recordedState="filtered", state="unknown", reason="filter conflicts with observed attempt")
+        if choice["state"] == "drawn" and first["status"] == "case absent":
+            choice["warning"] = "drawn method absent from the completed attempt"
         if not info["covered"]:
             # Keep observations on the run's own tree apart from evidence for the requested revision.
             row["uncreditedAttempts"] = observed
