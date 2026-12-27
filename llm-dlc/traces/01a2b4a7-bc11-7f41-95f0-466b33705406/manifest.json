@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2026-12-27T01:06:21.099Z",
-  "duration_seconds": 4150,
+  "ended": "2026-12-27T01:07:12.373Z",
+  "duration_seconds": 4201,
   "stats": {
     "turns": 2,
-    "api_calls": 120,
-    "tool_calls": 222,
+    "api_calls": 127,
+    "tool_calls": 235,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 228930,
+    "peak_context_tokens": 233999,
     "usage": {
-      "input_tokens": 220566,
-      "output_tokens": 41820,
-      "cache_read_input_tokens": 18234386,
+      "input_tokens": 225698,
+      "output_tokens": 42909,
+      "cache_read_input_tokens": 19849994,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 119,
-    "Bash": 87,
-    "apply_patch": 16
+    "exec": 126,
+    "Bash": 92,
+    "apply_patch": 17
   },
   "files_touched": [
     "engine/cli/README.md",
@@ -46,24 +46,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:11.558Z",
-      "ended": "2026-12-27T01:06:21.099Z",
+      "ended": "2026-12-27T01:07:12.373Z",
       "turns": 2,
-      "api_calls": 120,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 220566,
-        "output_tokens": 41820,
-        "cache_read_input_tokens": 18234386,
+        "input_tokens": 225698,
+        "output_tokens": 42909,
+        "cache_read_input_tokens": 19849994,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228930
+      "peak_context_tokens": 233999
     }
   ],
   "log": {
-    "sha256": "13d7cda8c66eae518dd2a10a8e0182a14c5458ed7b6520a6e2627243934b34ab",
-    "bytes": 1730211,
-    "lines": 928,
+    "sha256": "89fb17438beddfbd20920ad9f1d48dbc92292a968fb5d99bfc20adb1c556deb8",
+    "bytes": 1773553,
+    "lines": 986,
     "gzip_bytes": null,
-    "cutId": "2fa06d4ec27aa93f46fd17b9b94f5c577b54e226ff3c8e8cd737558645f753d9",
+    "cutId": "0bcf7d969e05f0954a56be3663fe2cb8f25ff4a5b1c4a58fc3080249d2cce250",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -84,6 +84,14 @@
       "summary": "Preserve why a caller or journal could not be checked",
       "body": "The collaboration report now distinguishes six reasons for an unavailable caller. A failed journal remains distinguishable from a journal with a colliding prefix. The report identifies discovery and writer descriptor failures separately.\n\nTwo focused guards failed on the first handoff and passed on this change. Replaying one synthetic report with six receipts and an unavailable worktree journal showed each reason and the one remaining link. The quick series passed 511 tests, matched 215 replays and matched six regression guards. Ten slower tests stayed out.",
       "log_sha256": "13d7cda8c66eae518dd2a10a8e0182a14c5458ed7b6520a6e2627243934b34ab"
+    },
+    {
+      "change_id": "wunmmmvuzkplusukrkvswowkmzwxllxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both collaboration regression records to the verified fix",
+      "body": "Record the exact revision that restored the missing receipt reasons and source identities. All six linked guards matched in a quick run from the original base, with 511 tests passing and 215 saved replays agreeing.",
+      "log_sha256": "89fb17438beddfbd20920ad9f1d48dbc92292a968fb5d99bfc20adb1c556deb8"
     }
   ],
   "logs": {
@@ -102,6 +110,15 @@
       "lines": 928,
       "gzip_bytes": null,
       "cutId": "2fa06d4ec27aa93f46fd17b9b94f5c577b54e226ff3c8e8cd737558645f753d9",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "89fb17438beddfbd20920ad9f1d48dbc92292a968fb5d99bfc20adb1c556deb8": {
+      "url": null,
+      "bytes": 1773553,
+      "lines": 986,
+      "gzip_bytes": null,
+      "cutId": "0bcf7d969e05f0954a56be3663fe2cb8f25ff4a5b1c4a58fc3080249d2cce250",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }
