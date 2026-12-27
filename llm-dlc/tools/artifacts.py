@@ -192,9 +192,15 @@ def run_records_notes(which: list) -> list[Path]:
 
 def run_records_owed() -> list[list]:
     """The folders that are noted, each once. A note that can't be read, or that no longer has the content its name was made
-    from, stands for its folder and is never `there`."""
-    owed = {}
-    for note in sorted((home() / "run-records-owed").glob("*.json")):
+    from, stands for its folder and is never `there`. So does the place of the notes itself."""
+    place, owed = home() / "run-records-owed", {}
+    try:
+        notes = sorted(note for note in place.iterdir() if note.suffix == ".json")
+    except FileNotFoundError:
+        return []
+    except OSError:
+        return [[str(place), None, None]]
+    for note in notes:
         try:
             text = note.read_bytes()
         except FileNotFoundError:
@@ -3301,7 +3307,12 @@ def main(argv: list[str] | None = None) -> int:
                 if status["marks_waiting"]:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
                 for folder, there in status["run_records_owed"]:
-                    print(f"  run records not archived yet: {folder}, " + ("the next commit or sync tries again" if there else "gone, replaced or not readable"))
+                    print(f"  run records not archived yet: {folder}, " + (
+                        "the next commit or sync tries again. Don't rewrite or delete its files until then" if there else
+                        "gone, replaced or not readable. Whether its records can still be archived is unknown"))
+                if status["run_records_owed"]:
+                    print("    A retry archives only what it still finds. Once a folder is no longer named here, its files were read again. "
+                          "That doesn't show whether an earlier version was lost before")
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":

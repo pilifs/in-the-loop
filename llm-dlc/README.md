@@ -227,7 +227,7 @@ An `In-The-Loop-Runtime` trailer identifies an untraced contribution from the
 
 [`tools/feature-loop.sh`](tools/feature-loop.sh) is the loop under a run. It gives one session a text, lets its turn end, asks the run's watcher whether there is another, and compacts the session, cycle after cycle. It has one kind, `single-agent`, which [`tools/single_run.py`](../factory/briefs/single_run.py) starts for [`/orchestrate-run`](#a-single-agents-run); nobody starts it by hand. Until 2026-11-27 the same script also ran loops by name or from a brief's file: the moonshots of the repo's first days (`features`, `tla`, `spring`, `relational`), templated moonshots over a list of examples (`prove-examples`, and `prove-change` under the proof run), and briefs with their own loop settings. Those kinds are retired, and the script refuses their names: [`retired.md`](retired.md#loops-by-hand) says what each was and where to read it as it was.
 
-Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. The record of a single run stays private (the user, 2026-12-24): it goes to the private archive with each commit, and nothing publishes it. What is public of a run is its commits, decisions, results page and redacted session logs. The records of the loops of before 2026-11-19 were published, as copies redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session each names. `check` still scans those copies as it scans an unpublished log. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
+Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line for each commit as it lands, so it survives a restart, and how the run ended. The folder is gitignored, because a record holds local paths. The record of a single run stays private (the user, 2026-12-24): it goes to the private archive with each commit ([when that fails](#run-records-that-are-not-archived-yet)), and nothing publishes it. What is public of a run is its commits, decisions, results page and redacted session logs. The records of the loops of before 2026-11-19 were published, as copies redacted by the transcripts' rules, at `llm-dlc/traces/<session-id>/runs/<record>.md` beside the session each names. `check` still scans those copies as it scans an unpublished log. When the run ends, the loop asks the session for one more turn that only reports: a summary of the run's commits, the verification jobs still pending or failed, and the `sync.py check` warnings to judge before pushing. That summary goes at the end of the record.
 
 It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE` or `FEATURE_LOOP_MEMORY_MAX` changes that), so a proof that exhausts memory is killed alone and the session sees it fail. The scope is named after the run, `feature-loop-single-NAME.scope`, so different runs can go on at once. A loop won't start if less memory than its cap is available, or while a loop or an agent is at work in its own scope; what an ended loop left there (a build daemon, say) is stopped first.
 
@@ -253,6 +253,22 @@ A cycle under way always finishes, compact included. When the count reaches 0 th
 It commits locally and pushes nothing. It has no spending limit.
 
 **The verification queue** ([`../verification/README.md`](../verification/README.md)) is kept by the watcher of a run: `single_run.py wait` batches ordinary successful results for up to 30 minutes, collects urgent work early and starts the runner (`pipeline.py run`, no model) when jobs wait and none is at work. A session with no watcher runs [`/run-verification`](../.claude/skills/run-verification/SKILL.md), which runs, collects, triages, resubmits and commits until the queue is clear. Until 2026-11-27 a loop of its own, `verification-loop.sh`, started a fresh Sonnet session for that whenever the queue had work; it is retired ([`retired.md`](retired.md#verification-loop)).
+
+### Run records that are not archived yet
+
+When a commit or a sync says `run records NOT archived yet`, don't rewrite or delete a file in the
+`llm-dlc/loop-summaries/` of the workspace it means. Adding to the end of one is safe. The commit itself stands.
+
+- **When it is over:** a later `sync.py commit` or sync in that workspace no longer says it. If nothing was rewritten or
+  deleted in between, what failed is archived now.
+- **What a retry can't show:** it archives what it finds and then says nothing. If a version was gone by then, it is in no archive,
+  and neither the quiet retry nor the empty status tells you. Treat what became of it as unknown.
+- **Who tries again:** the next commit or sync of any workspace, if a retry is noted. `python3 llm-dlc/tools/artifacts.py status`
+  names those folders, also after a commit that was killed. If the message says that no retry is noted, commit or sync in
+  that same workspace.
+- **When nothing warns you:** a commit that is killed, a file that disappears while it is being archived, a plain `jj commit` in
+  Antigravity, whose hook has to answer with nothing, and a commit that the queue, its keeper or a setup step makes for you.
+  The status shows it if a retry was noted before.
 
 ### Retired loops
 

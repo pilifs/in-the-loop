@@ -577,6 +577,15 @@ class Commits(unittest.TestCase):
         self.assertIsNone(answer.data["left"])
         self.assertIn("refresh failed", answer.lines[-1])
 
+    def test_a_commit_passes_on_at_once_that_run_records_are_not_archived(self):
+        warning = "run records NOT archived yet (1 OSError). What is committed stands. " + "Don't rewrite or delete them. " * 20
+        said = "\n".join([warning.strip(), *(f"in the commit: {n}" for n in range(9)), json.dumps(self.RECEIPT)])
+        for code in (0, 1):  # 1: made, but a named file was held back
+            answer, _ = self.commit(Said(code, said, Path("/l")), m=["Do it"])
+            self.assertIn(warning.strip(), answer.lines)
+        self.assertEqual(self.commit(Said(0, said, Path("/l")), m=["Do it"])[0].data["notArchived"], warning.strip())
+        self.assertNotIn("notArchived", self.commit(Said(0, json.dumps(self.RECEIPT), Path("/l")), m=["Do it"])[0].data)
+
     def test_a_refused_commit_says_so_in_the_tools_words(self):
         for text in ("no receipt\n", "{truncated\n"):
             done, _ = self.commit(Said(0, text, Path("/l")), m=["Do it"])

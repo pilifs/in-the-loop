@@ -2304,8 +2304,9 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
 
     Nothing here fails a sync or a commit. What can't be sealed is counted on stderr and in `missed`, without a name since
     session logs become public. The hook log has the details. The folder stays owed in the archive (artifacts.run_records_owed),
-    also when this process is killed, and the next commit or sync of any workspace tries it again."""
-    sealed, failed = 0, []  # each failure with what it hit, and whether that is this workspace's
+    also when this process is killed, and the next commit or sync of any workspace tries it again. A retry reads what it finds:
+    a version that was rewritten or deleted before it is lost, and nothing shows that later. So the text says it at once."""
+    own, sealed, failed = None, 0, []  # each failure with what it hit, and whether that is this workspace's
     try:
         if folder is None and LOOP_SUMMARIES != OWN_LOOP_SUMMARIES or artifacts.off():
             return 0
@@ -2324,8 +2325,16 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
         failed.append((exc, "the archive", True))
     if failed:
         kinds = Counter(type(exc).__name__ + ("" if own else " in another workspace") for exc, _, own in failed)
+        mine, theirs = (any(own is which for *_, own in failed) for which in (True, False))
+        try:
+            noted = own in artifacts.run_records_owed()
+        except Exception:
+            noted = False
         text = (f"run records NOT archived yet ({', '.join(f'{n} {kind}' for kind, n in kinds.items())}). What is committed stands. "
-                "The next commit or sync tries again, and the hook log has the details")
+                f"Don't rewrite or delete the run records of {'either' if mine and theirs else 'this' if mine else 'the other'} workspace: "
+                "a retry archives only what it still finds. "
+                + ("NO retry is noted, only this workspace's next commit or sync is sure to try. " if mine and not noted else
+                   "Any workspace's next commit or sync tries again (artifacts.py status). ") + "The hook log has the details")
         if missed is not None:
             missed.append(text)
         with contextlib.suppress(OSError):
