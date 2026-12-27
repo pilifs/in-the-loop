@@ -5,7 +5,7 @@
     "factory/services/session_owner.py",
     "factory/session_owner_fixture.py"
   ],
-  "blocker": "No replay: the facility is off and has no caller but its tests, so no real run has a record of it. The first replay can be saved when Q106 rehearses the move with it. Until then the claims rest on made-up processes that are killed and restarted, and on thirty-one planted faults.",
+  "blocker": "No replay: the facility is off and has no caller but its tests, so no real run has a record of it. The first replay can be saved when Q106 rehearses the move with it. Until then the claims rest on made-up processes that are killed and restarted, and on forty-six planted faults, of which two checks have no test of their own.",
   "claims": [
     {
       "strategy": "deterministic test",
@@ -34,7 +34,8 @@
       "tests": [
         "factory/test_session_owner.py::Refusals.test_reopening_refuses_wrong_missing_truncated_or_mixed_state_and_creates_nothing",
         "factory/test_session_owner.py::Refusals.test_a_lost_segment_is_a_missing_old_cut_by_name_and_is_never_returned",
-        "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
+        "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it",
+        "factory/test_session_owner.py::Refusals.test_every_owner_has_the_guard_and_only_a_reopened_one_can_refuse_through_it"
       ],
       "reason": "Fourteen refusals on one made-up owner, each undone before the next, and the state opens at the end.",
       "alternative": "factory/test_session_owner.py::Restarts.test_a_fresh_process_continues_capture_and_projects_a_landing_without_asking_git_again"
@@ -47,7 +48,9 @@
         "factory/test_session_owner.py::Fence.test_two_processes_that_reopen_at_once_do_not_both_get_the_next_generation",
         "factory/test_session_owner.py::Fence.test_a_lease_that_ran_out_stops_its_holder_and_lets_the_next_owner_in",
         "factory/test_session_owner.py::Fence.test_the_owner_is_asked_again_inside_the_writers_lock_before_the_line_moves",
-        "factory/test_session_owner.py::Restarts.test_a_process_that_stood_still_is_passed_on_purpose_and_can_change_nothing_when_it_goes_on"
+        "factory/test_session_owner.py::Restarts.test_a_process_that_stood_still_is_passed_on_purpose_and_can_change_nothing_when_it_goes_on",
+        "factory/test_session_owner.py::Fence.test_no_entry_of_the_adapter_or_of_the_originals_writes_before_the_owner_is_asked",
+        "factory/test_session_owner.py::Fence.test_another_journal_of_the_same_length_is_refused_before_a_generation_is_taken"
       ],
       "reason": "Two owners with their own connections and lock descriptors in one process behave as two processes do for SQLite and flock; one test uses a real second process that stands still.",
       "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
@@ -57,7 +60,9 @@
       "claim": "A recovery read changes nothing, a new policy does not send old work, and an earlier refusal and the warning of a missed original outlive the process.",
       "tests": [
         "factory/test_session_owner.py::Fence.test_a_recovery_read_changes_nothing_and_a_new_policy_does_not_send_old_work",
-        "factory/test_session_owner.py::Fence.test_an_earlier_refusal_and_a_warning_of_a_missed_original_outlive_the_process"
+        "factory/test_session_owner.py::Fence.test_an_earlier_refusal_and_a_warning_of_a_missed_original_outlive_the_process",
+        "factory/test_session_owner.py::Fence.test_establishing_writes_nothing_on_a_lease_that_ran_out_and_is_all_or_nothing",
+        "factory/test_session_owner.py::Fence.test_custody_that_lost_a_sealed_row_or_holds_a_changed_preparation_is_not_established"
       ],
       "reason": "The custody file's digest and the journal's length are compared around the read.",
       "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"
@@ -72,7 +77,9 @@
         "factory/test_session_owner.py::Snapshots.test_an_accepted_loss_keeps_its_stream_from_being_captured_and_the_others_go_on",
         "factory/test_session_owner.py::Snapshots.test_a_snapshot_put_together_from_two_moments_restores_nothing_and_leaves_the_place_empty",
         "factory/test_session_owner.py::Snapshots.test_a_chain_is_restored_only_under_the_kept_names_and_in_its_order",
-        "factory/test_session_owner.py::Snapshots.test_a_copy_that_lacks_a_sealed_cut_gets_no_name_and_a_changed_one_restores_nothing"
+        "factory/test_session_owner.py::Snapshots.test_a_copy_that_lacks_a_sealed_cut_gets_no_name_and_a_changed_one_restores_nothing",
+        "factory/test_session_owner.py::Snapshots.test_a_restore_holds_git_against_the_boundary_and_never_goes_over_a_checkout",
+        "factory/test_session_owner.py::Snapshots.test_a_stream_whose_writer_was_killed_in_the_middle_of_a_write_is_still_copied_whole"
       ],
       "reason": "The whole protected state and the checkout are removed before each restore, and the restoring process is a new one in the process tests.",
       "alternative": "factory/test_session_owner.py::Refusals.test_a_position_is_continued_only_by_a_journal_that_holds_all_of_it"

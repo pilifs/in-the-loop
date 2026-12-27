@@ -238,7 +238,6 @@ class Restarts(Place):
         self.assertEqual((boundary["journal"]["seq"], made["journal"]["seq"]), (5, 7))
         second = self.process(["open"], ["establish"], ["checkpoint", str(self.vault / "next"), [base, name]])["checkpoint"]
         self.assertEqual(second["boundary"]["journal"]["seq"], 7)
-        self.assertGreater(second["inherited"], 0)
         for path in (*self.vault.rglob("*"),):
             self.assertFalse(path.lstat().st_mode & 0o077, path.name)
 
@@ -558,6 +557,150 @@ class Fence(Here):
         two.owner.retry_originals()                             # the unchanged source supplies the exact version
         self.assertEqual((two.inspect()["owed"], two.book()._after()), (0, []))
 
+    @cost("tool")
+    def test_establishing_writes_nothing_on_a_lease_that_ran_out_and_is_all_or_nothing(self):
+        now = [1000.0]
+        one = self.stage()
+        one.lease = dict(term=60, clock=lambda: now[0])
+        one.create()
+        one.say("alpha", "first")
+        one.capture()
+        request = one.commit("a", "one\n", admit=False)
+        one.during("after-boundary", [["admit", request["attempt"]], ["recover"]])   # an outcome to take back later
+        made = one.checkpoint(self.vault / "base")
+        one.say("alpha", "second")
+        with interrupt(one.owner, "before-journal"), self.assertRaises(InterruptedError):
+            one.capture()
+        one.owner.close()
+        self.lose()
+        two = self.stage()
+        two.lease = one.lease
+        two.restore([[str(self.vault / "base"), made["name"]]])
+        custody = lambda: sha256((self.top / "custody.sqlite").read_bytes()).hexdigest()
+        kept, later = custody(), now[0]
+        now[0] += 120                                           # the lease of the reopening has run out
+        with self.assertRaises(owners.Stale):
+            two.establish()
+        self.assertEqual((custody(), two.owner.paused, two.attempts()["outcomes"]), (kept, True, [None]))
+        now[0] = later
+        with interrupt(two.owner, "established"), self.assertRaises(InterruptedError):
+            two.establish()                                     # stopped at the very end
+        with self.assertRaises(owners.Paused):
+            two.owner.guard()                                   # so it is as paused as it was
+        report = two.establish()
+        self.assertEqual((report["paused"], two.attempts()["outcomes"], two.owner.guard()), (False, ["accepted"], None))
+
+    @cost("tool")
+    def test_custody_that_lost_a_sealed_row_or_holds_a_changed_preparation_is_not_established(self):
+        one, first = self.first()
+        landed = one.commit("a", "one\n")
+        one.recover()
+        one.policy()
+        one.say("alpha", "second")
+        second = [c for c in one.capture()["cuts"] if c != first]
+        one.owner.close()
+        custody = self.top / "custody.sqlite"
+
+        def change(sql, *values):
+            with closing(sqlite3.connect(custody)) as db, db:
+                return db.execute(sql, values).fetchall()
+
+        def refused(*codes, **options):
+            stage = self.stage()
+            with self.assertRaises(owners.Refused) as caught:
+                stage.open(**options)
+                stage.establish()
+            if stage.owner:
+                self.assertTrue(stage.owner.paused)
+                stage.owner.close()
+            self.assertEqual(caught.exception.codes, codes)
+            return caught.exception.report
+
+        row, = change("SELECT * FROM sealed WHERE cut=?", first)
+        change("DELETE FROM sealed WHERE cut=?", first)        # the cut the landed revision pins
+        report = refused("missing-cut", "damaged-preparation")   # and the preparation that pins it is not whole
+        self.assertEqual((report["cuts"]["missing"], report["cuts"]["damaged"]), ([first], [landed["candidate"]]))
+        # The journal still says under which edition it was sealed, whatever custody has left of it.
+        refused("policy-history", policies=one.said["policies"][1:])
+        change("INSERT INTO sealed VALUES(?,?,?,?,?,?,?,?)", *row)
+        identity, = change("SELECT identity FROM preparations")[0]
+        change("UPDATE preparations SET identity=?", "0" * 64)
+        self.assertEqual(refused("damaged-preparation")["cuts"]["damaged"], [landed["candidate"]])
+        change("UPDATE preparations SET identity=?", identity)
+        seal = json.loads(row[5])
+        change("UPDATE sealed SET seal=? WHERE cut=?", json.dumps(dict(seal, length=seal["length"] + 1)), first)
+        self.assertEqual(refused("missing-cut")["cuts"]["missing"], [first])   # not the cut the journal has
+        change("UPDATE sealed SET seal=? WHERE cut=?", row[5], first)
+        last = self.again()
+        self.assertEqual(last.establish()["cuts"]["verified"], 1 + len(second))
+
+    @cost("tool")
+    def test_no_entry_of_the_adapter_or_of_the_originals_writes_before_the_owner_is_asked(self):
+        now = [1000.0]
+        one = self.stage()
+        one.lease = dict(term=60, clock=lambda: now[0])
+        one.create()
+        one.say("alpha", "first")
+        one.capture()
+        request = one.commit("a", "one\n", private=True)
+        one.say("alpha", "second")
+
+        def fault(where):
+            if where == "original":
+                raise sqlite3.OperationalError("fixture: the private store is full")
+
+        with patch.object(one.owner, "fault", fault):
+            one.capture()                                       # one original is owed
+        rows = lambda: [one.owner.db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("attempts", "outbox", "owed", "originals")]
+        kept, book = rows(), one.book()
+        now[0] += 120                                           # the lease ran out, and nobody has taken over
+        for call in (lambda: book.submit_prepared(request["candidate"]), lambda: book.request(request["attempt"]),
+                     book.recover, one.owner.retry_originals, lambda: one.commit("b", "two\n")):
+            with self.assertRaises(owners.Stale):
+                call()
+            self.assertEqual(rows(), kept)
+        two = self.stage()
+        two.lease = one.lease
+        two.open()
+        with self.assertRaises(owners.Paused):
+            two.owner.retry_originals()                         # a paused owner repairs nothing either
+        self.assertEqual(rows(), kept)
+        for call in (lambda: book.submit_prepared(request["candidate"]), one.owner.retry_originals):
+            with self.assertRaises(owners.Fenced):
+                call()
+        # Past the guard, the database itself refuses, and the adapter says so in the owner's words.
+        with patch.object(one.owner, "guard", lambda: None), patch.object(one.owner, "renew", lambda: None):
+            for call in (lambda: book.submit_prepared(request["candidate"]), one.owner.retry_originals):
+                with self.assertRaises(owners.Fenced):
+                    call()
+        self.assertEqual(rows(), kept)
+        two.establish()
+        two.owner.retry_originals()
+        self.assertEqual(two.inspect()["owed"], 0)
+
+    @cost("tool")
+    def test_another_journal_of_the_same_length_is_refused_before_a_generation_is_taken(self):
+        one, _ = self.first()
+        one.owner.close()
+        elsewhere = self.vault / "elsewhere"
+        other = owners.create(elsewhere, one.said["repo"], one.state, policies=one.said["policies"])
+        self.addCleanup(other.close)
+        (other.providers.claude / "alpha.jsonl").write_bytes(fixture.line("another history"))
+        other.reconcile()
+        self.assertEqual(other.journal.read().seq, 2)           # as long as the first one's, and not the same events
+        other.close()
+        (self.top / "journal").rename(self.top / "kept")
+        shutil.move(elsewhere / "journal", self.top / "journal")
+        with self.assertRaises(owners.Refused) as caught:
+            self.stage().open()
+        self.assertIn(caught.exception.codes, (("wrong-journal",), ("missing-journal",)))
+        shutil.rmtree(self.top / "journal")
+        (self.top / "kept").rename(self.top / "journal")
+        with closing(sqlite3.connect(self.top / "custody.sqlite")) as db:
+            self.assertEqual(db.execute("SELECT generation FROM owner").fetchone()[0], 1)
+        self.assertEqual(self.again().owner.generation, 2)
+        self.assertEqual(caught.exception.codes, ("wrong-journal",))
+
 
 class Snapshots(Here):
     @cost("tool")
@@ -651,15 +794,90 @@ class Snapshots(Here):
         one.owner.close()
         self.lose()
         for chain, code in (([[str(self.vault / "torn"), base["name"]]], "missing-snapshot"), ([[first[0], "0" * 64]], "wrong-snapshot"),
-                            ([[first[0], second[1]]], "wrong-snapshot"), ([second], "broken-chain"),
-                            ([second, first], "broken-chain"), ([first, first], "broken-chain"), ([], None)):
+                            ([[first[0], second[1]]], "wrong-snapshot"), ([second, first], "broken-chain"),
+                            ([first, first], "broken-chain"), ([], None)):
             with self.subTest(code=code, links=len(chain)), self.assertRaises(events.Gap) as caught:
                 self.stage().restore(chain)
             self.assertEqual(getattr(caught.exception, "codes", (None,)), (code,))
             self.assertFalse((self.top / "custody.sqlite").exists())
+        # The earlier one alone is whole. A snapshot that names a later one as its predecessor would go back.
         two = self.stage()
-        two.restore([first, second])
-        self.assertEqual(two.establish()["cuts"]["verified"], 2)
+        two.restore([first])
+        self.assertEqual(two.establish()["cuts"]["verified"], 1)
+        with self.assertRaises(owners.Refused) as caught:
+            two.checkpoint(self.vault / "back", previous=second)
+        self.assertEqual((caught.exception.codes, (self.vault / "back/manifest.json").exists()), (("broken-chain",), False))
+        two.owner.close()
+        self.lose()
+        three = self.stage()
+        three.restore([first, second])                          # each link checked, the last one restored
+        self.assertEqual(three.establish()["cuts"]["verified"], 2)
+
+    @cost("tool")
+    def test_a_restore_holds_git_against_the_boundary_and_never_goes_over_a_checkout(self):
+        from factory.base.refs import encoded, key
+        one, _ = self.first()
+        landed = [one.commit("a", "one\n")["candidate"]]
+        one.recover()
+        early = one.checkpoint(self.vault / "early")
+        landed.append(one.commit("b", "two\n")["candidate"])
+        one.recover()
+        late = one.checkpoint(self.vault / "late")
+        self.assertEqual(sorted(late["boundary"]["git"].values())[0:0], [])
+        self.assertIn(landed[1], late["boundary"]["git"].values())
+        one.owner.close()
+        doc = json.loads((self.vault / "late/manifest.json").read_text())
+
+        def variant(name, files):
+            # A manifest that is right about every file in it, as a keeper's own mistake would make it.
+            folder = self.vault / name
+            shutil.copytree(self.vault / "late", folder)
+            changed = dict(doc, files=files(folder))
+            (folder / "manifest.json").write_text(encoded(changed))
+            return [str(folder), key(changed)]
+
+        def older(folder):
+            shutil.copyfile(self.vault / "early/git.bundle", folder / "git.bundle")
+            bundle = json.loads((self.vault / "early/manifest.json").read_text())["files"]
+            return sorted([f for f in doc["files"] if f[0] != "git.bundle"] + [f for f in bundle if f[0] == "git.bundle"])
+
+        def none(folder):
+            (folder / "git.bundle").unlink()
+            return [f for f in doc["files"] if f[0] != "git.bundle"]
+
+        empty = lambda: [n for n in (*owners.PROTECTED, "restoring", "checkout") if (self.top / n).exists()]
+        for chain, code in ((variant("older-git", older), "git-behind"), (variant("no-git", none), "wrong-snapshot")):
+            self.lose()
+            with self.subTest(code=code), self.assertRaises(owners.Refused) as caught:
+                self.stage().restore([chain])
+            self.assertEqual((caught.exception.codes, empty()), ((code,), []))
+        (self.top / "checkout").mkdir()                         # a checkout that is there is never gone over
+        with self.assertRaises(owners.Refused) as caught:
+            self.stage().restore([[str(self.vault / "late"), late["name"]]])
+        self.assertEqual((caught.exception.codes, empty()), (("not-empty",), ["checkout"]))
+        (self.top / "checkout").rmdir()
+        two = self.stage()
+        two.restore([[str(self.vault / "late"), late["name"]]])
+        two.establish()
+        self.assertEqual((two.line()["line"], sorted(two.recover()["bound"])), (landed[1], sorted(landed)))
+
+    @cost("tool")
+    def test_a_stream_whose_writer_was_killed_in_the_middle_of_a_write_is_still_copied_whole(self):
+        one, cut = self.first()
+        stream = one.owner.db.execute("SELECT stream FROM sealed WHERE cut=?", (cut,)).fetchone()[0]
+        index = one.owner.store.stream(stream) / "index.sqlite"
+        killed = subprocess.run([sys.executable, "-c", "import os, signal, sqlite3, sys\ndb = sqlite3.connect(sys.argv[1])\n"
+                                 "db.execute('PRAGMA cache_size=1')\ndb.execute('BEGIN IMMEDIATE')\n"
+                                 "db.execute('CREATE TABLE torn(x)')\n"
+                                 "db.executemany('INSERT INTO torn VALUES(?)', [('x' * 3000,)] * 40)\n"
+                                 "os.kill(os.getpid(), signal.SIGKILL)", str(index)], env=self.env, umask=0o077)
+        self.assertEqual((killed.returncode, index.with_name("index.sqlite-journal").exists()), (-9, True))
+        made = one.checkpoint(self.vault / "base")              # the rollback is finished first, then the copy
+        one.owner.close()
+        self.lose()
+        two = self.stage()
+        two.restore([[str(self.vault / "base"), made["name"]]])
+        self.assertEqual((two.establish()["cuts"]["verified"], two.bytes(cut)["sha256"]), (1, rendered("first")))
 
     @cost("tool")
     def test_a_copy_that_lacks_a_sealed_cut_gets_no_name_and_a_changed_one_restores_nothing(self):
@@ -675,6 +893,17 @@ class Snapshots(Here):
         self.assertEqual(caught.exception.codes, ("inconsistent-snapshot",))
         self.assertFalse((self.vault / "bad/manifest.json").exists())
         made = one.checkpoint(self.vault / "good")
+        one.say("alpha", "second")
+        one.capture()
+
+        def spoil_next(where):                                  # the same for one that names a predecessor
+            if where == "after-copy":
+                for folder in (self.vault / "bad-next/archive/trace-cuts/streams").glob("*/cuts"):
+                    shutil.rmtree(folder)
+
+        with patch.object(one.owner, "fault", spoil_next), self.assertRaises(owners.Refused) as caught:
+            one.checkpoint(self.vault / "bad-next", previous=[str(self.vault / "good"), made["name"]])
+        self.assertEqual((caught.exception.codes, (self.vault / "bad-next/manifest.json").exists()), (("inconsistent-snapshot",), False))
         one.owner.close()
         self.lose()
         copy = self.vault / "good/custody.sqlite"

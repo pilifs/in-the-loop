@@ -12,6 +12,7 @@ import subprocess
 import time
 
 import capture_store
+from capture_index import CaptureIndex
 from factory.base.refs import JOURNAL, LINE, WriterError, encoded, key
 from factory.services import dark_box, session_events as events, session_journal
 from factory.services.session_capture import TABLES, Captures, require
@@ -29,7 +30,8 @@ COPIED = ("archive", "offline-segments")
 SERVICE = "service:session-rehearsal"
 OWNER = """
     CREATE TABLE owner (one INTEGER PRIMARY KEY CHECK (one = 1), repo TEXT NOT NULL, workspace TEXT NOT NULL,
-                        schema INTEGER NOT NULL, generation INTEGER NOT NULL, seq INTEGER NOT NULL, until REAL);
+                        schema INTEGER NOT NULL, generation INTEGER NOT NULL, seq INTEGER NOT NULL, until REAL,
+                        position TEXT NOT NULL);
 """
 
 
@@ -156,21 +158,23 @@ def _lease(top, generation, *, wait=False):
     return lock
 
 
-def _editions(db):
+def _editions(db, view=None):
+    """In order of first use: what the journal's cuts were sealed under, then what custody still holds."""
     seen = []
-    for row in db.execute("SELECT json_extract(seal,'$.decisions') FROM sealed ORDER BY rowid"):
-        if row[0] not in seen:
-            seen.append(row[0])
+    said = [e["data"].get("decisions") for e in view.events.values() if e["kind"] in ("CutSealed", "CutRevised")] if view else []
+    for edition in (*said, *(row[0] for row in db.execute("SELECT json_extract(seal,'$.decisions') FROM sealed ORDER BY rowid"))):
+        if edition is not None and edition not in seen:
+            seen.append(edition)
     return seen
 
 
-def _history(db, policies, current):
-    """Custody's own order of policy editions against the caller's independently kept one."""
+def _history(db, policies, current, view=None):
+    """The order of policy editions in journal and custody against the caller's independently kept one."""
     policies = list(policies)
     state = current()
     known = iter(policies)
     if (len(set(policies)) != len(policies) or not policies or state.policy.edition != policies[-1]
-            or not all(edition in known for edition in _editions(db))):
+            or not all(edition in known for edition in _editions(db, view))):
         raise Refused("policy-history")
 
 
@@ -210,12 +214,16 @@ class Owner(Captures):
         row = self.db.execute("SELECT generation FROM owner").fetchone()
         return bool(row) and row[0] == self.generation
 
-    def guard(self):
-        """Before any effect or any bytes leave. Q175's reader calls it at the start and before each block."""
+    def alive(self):
+        """The generation and the lease. Also asked before a paused owner writes anything while it establishes."""
         if not self.held():
             raise Fenced(FENCED)
         if self.until is not None and self.clock() >= self.until:
             raise Stale("this owner's lease ran out")
+
+    def guard(self):
+        """Before any effect or any bytes leave. Q175's reader calls it at the start and before each block."""
+        self.alive()
         if self.paused:
             raise Paused("paused until the reopened state is established")
         self._fence()
@@ -236,7 +244,7 @@ class Owner(Captures):
         """Keep the lease while working. Its own committed step, never inside another transaction."""
         if self.term is None or self.db.in_transaction:
             return
-        self.guard()
+        self.alive()
         until = self.clock() + self.term
         with self.db:
             self.db.execute("UPDATE owner SET until=? WHERE generation=?", (until, self.generation))
@@ -246,11 +254,16 @@ class Owner(Captures):
     def book(self, authority, services):
         """The only way to a commit adapter over this owner: its tables are fenced from the first write, and
         every request and admission asks the owner again right before Git is reached."""
-        from factory.services.session_commits import Commits
         self.guard()
-        book = Commits(self, _Guarded(authority, self), services)
+        book = _book()(self, _Guarded(authority, self), services)
         self._fence()
         return book
+
+    def retry_originals(self):
+        self.renew()
+        self.guard()
+        super().retry_originals()
+        self.alive()                                       # the store swallows a failed write, also a fenced one
 
     def prompt(self, session):
         self.renew()
@@ -275,7 +288,8 @@ class Owner(Captures):
             prefix = self._ours(super().flush)
             if prefix is not None:
                 with self.db:
-                    self.db.execute("UPDATE owner SET seq=max(seq,?) WHERE generation=?", (prefix.seq, self.generation))
+                    self.db.execute("UPDATE owner SET seq=?, position=? WHERE generation=? AND seq<=?",
+                                    (prefix.seq, encoded(position(prefix)), self.generation, prefix.seq))
             return prefix
 
     def verify(self, cut, *, materialize=False):
@@ -341,8 +355,17 @@ class Owner(Captures):
                            after=[k for k in after if k not in adopted], adopted=adopted,
                            reordered=order != [k for k in said if k in view.events])
             aliases = {r[0] for r in self.db.execute("SELECT alias FROM names")}
-            cuts, before = dict(sealed=0, verified=0, missing=[], unnamed=[]), self.work["verified"]
+            cuts, before = dict(sealed=0, verified=0, missing=[], unnamed=[], damaged=[]), self.work["verified"]
+            held = {r["cut"]: json.loads(r["seal"]) for r in self.db.execute("SELECT cut, seal FROM sealed")}
+            # Every cut this custody put into the journal must still be here, as the journal has it.
+            for name, event in said.items():
+                if event["kind"] in ("CutSealed", "CutRevised") and name in view.events:
+                    occurrence = view.cut(name)
+                    if name not in held or any(occurrence.get(k) != v for k, v in held[name].items()):
+                        cuts["missing"].append(name)
             for row in self.db.execute("SELECT cut, seal FROM sealed ORDER BY rowid").fetchall():
+                if row["cut"] in cuts["missing"]:
+                    continue
                 seal = Seal(**json.loads(row["seal"]))
                 cuts["sealed"] += 1
                 if not {seal.session, seal.stream, seal.normalizer, seal.redaction} <= aliases:
@@ -357,9 +380,18 @@ class Owner(Captures):
                 for row in self.db.execute("SELECT recorded, outcome, json_extract(intent,'$.private') FROM attempts"):
                     attempts[row[1] or ("unrequested" if row[0] is None else "private" if row[2] else "open")] += 1
             if "preparations" in tables:
-                for row in self.db.execute("SELECT json_extract(details,'$.change') FROM preparations"):
-                    if row[0] not in aliases:
-                        cuts["unnamed"].append("preparation")
+                for row in self.db.execute("SELECT * FROM preparations").fetchall():
+                    try:
+                        detail = json.loads(row["details"])
+                        whole = (key(detail) == row["identity"] and detail["revision"] == row["revision"]
+                                 and all(pin["cut"] in held for pin in detail["pins"] + detail["retained"])
+                                 and all(cut in held and held[cut]["digest"] == digest for _, digest, cut in detail["links"]))
+                        if whole and detail["change"] not in aliases:
+                            cuts["unnamed"].append(row["revision"])
+                    except (ValueError, KeyError, TypeError):
+                        whole = False
+                    if not whole:
+                        cuts["damaged"].append(row["revision"])   # a Git revision: no private name
             return dict(generation=self.generation, paused=self.paused, journal=journal, cuts=cuts,
                         owed=self.db.execute("SELECT count(*) FROM owed").fetchone()[0],
                         inputs=self.db.execute("SELECT count(*) FROM inputs").fetchone()[0],
@@ -380,44 +412,59 @@ class Owner(Captures):
                 codes.append("missing-cut")
             if cuts["unnamed"]:
                 codes.append("missing-alias")
-            _history(self.db, self.policies, self.current)
+            if cuts["damaged"]:
+                codes.append("damaged-preparation")
+            view = self.journal.read().view
+            _history(self.db, self.policies, self.current, view)
             if codes:
                 raise Refused(*codes, report=report)
-            report["originals"] = dict(self._rebuild())
-            view = self.journal.read().view
             lost = [view.events[k] for k in journal["after"]]
-            self._ahead = frozenset(e["data"]["stream"] if "stream" in e["data"] else view.cut(e["id"])["stream"]
-                                    for e in lost if e["kind"] in ("CutObserved", "CutGap", "CutSealed", "CutRevised"))
-            if journal["adopted"]:
+            ahead = frozenset(e["data"]["stream"] if "stream" in e["data"] else view.cut(e["id"])["stream"]
+                              for e in lost if e["kind"] in ("CutObserved", "CutGap", "CutSealed", "CutRevised"))
+            self.alive()                                  # the generation and the lease, before the first write
+            self.renew()
+            try:
                 with self.db:
                     for name in journal["adopted"]:
                         event = view.events[name]
                         self.db.execute("INSERT INTO outbox(id,event,sent) VALUES(?,?,1)", (name, encoded(event)))
                         self.db.execute("UPDATE attempts SET outcome=? WHERE id=? AND outcome IS NULL",
                                         (event["data"]["outcome"], event["data"]["attempt"]))
-            self.paused = False
-            self.flush()                                  # a lost acknowledgment: the same events under the same IDs
+                report["originals"] = dict(self._rebuild())
+                self._ahead, self.paused = ahead, False
+                self.flush()                              # a lost acknowledgment: the same events under the same IDs
+                self.fault("established")
+            except BaseException as error:
+                # Established means all of it. An owner that stopped halfway is as paused as it was.
+                self.paused = True
+                self._prefixes.clear()
+                if isinstance(error, sqlite3.IntegrityError) and FENCED in str(error):
+                    raise Fenced(FENCED) from None
+                raise
             report["paused"] = False
             return report
 
     def checkpoint(self, folder, *, authority=None, previous=None):
-        """Declare a boundary under the fence, then copy while capture goes on. The name is kept by the caller."""
+        """Declare a boundary under the fence, then copy while capture goes on. The name is kept by the caller.
+        Every snapshot is whole. One that names a predecessor must continue it, and that is all the link says."""
         folder = _place(folder)
         self.guard()
         earlier = _manifest(*previous) if previous else None
-        known = {path: (size, digest, holder or previous[1]) for path, size, digest, holder in earlier["files"]} if earlier else {}
         folder.mkdir(mode=0o700)
         with self.lock:
             self.guard()
             self.flush()
             require(not self.db.in_transaction, "unfinished custody transaction")
             prefix = self.journal.read()
+            if earlier and (earlier["boundary"]["repo"] != self.repo or earlier["boundary"]["generation"] > self.generation
+                            or not extends(earlier["boundary"]["journal"], prefix)):
+                raise Refused("broken-chain")
             self.fault("before-boundary")
             os.close(_file(folder / "custody.sqlite"))
             with closing(sqlite3.connect(folder / "custody.sqlite")) as copy:
                 self.db.backup(copy)
             boundary = dict(form=FORM, repo=self.repo, generation=self.generation, journal=position(prefix),
-                            policy=_editions(self.db),
+                            policy=_editions(self.db, prefix.view),
                             git=authority and {name: authority.ref(name) for name in (JOURNAL, LINE)})
         self.fault("after-boundary")                      # from here on appends are after the boundary
         (folder / "journal-backup").mkdir(mode=0o700)
@@ -426,23 +473,19 @@ class Owner(Captures):
             raise Refused("journal-unavailable")
         made = json.loads(done.stdout)
         taken = dict(path=str(Path(made["path"]).relative_to(folder)), head=made["head"], entries=made["entries"])
-        counts, inherited = Counter(), {}
         for name in COPIED:
             if (self.top / name).is_dir():
-                _copy(self.top / name, folder / name, name, known, inherited, counts)
+                _copy(self.top / name, folder / name)
         if authority:
             authority.call("bundle", "create", "-q", str(folder / "git.bundle"), "--all")
             os.chmod(folder / "git.bundle", 0o600)
         self.fault("after-copy")
-        _check(folder, inherited, previous)
-        files = sorted([str(p.relative_to(folder)), p.stat().st_size, _digest(p), None]
-                       for p in folder.rglob("*") if p.is_file())
-        files = sorted(files + [[path, size, digest, holder] for path, (size, digest, holder) in inherited.items()])
+        _check(folder)
+        files = sorted([str(p.relative_to(folder)), p.stat().st_size, _digest(p)] for p in folder.rglob("*") if p.is_file())
         manifest = dict(form=FORM, boundary=boundary, previous=previous[1] if previous else None, journal=taken, files=files)
         with open(_file(folder / "manifest.json"), "w") as out:
             out.write(encoded(manifest))
-        return dict(name=key(manifest), files=len(files), written=sum(f[1] for f in files if f[3] is None),
-                    inherited=sum(f[1] for f in files if f[3]), boundary=boundary)
+        return dict(name=key(manifest), files=len(files), written=sum(f[1] for f in files), boundary=boundary)
 
 
 class _Guarded:
@@ -464,32 +507,47 @@ class _Guarded:
         return self._authority.admit(*args, **options)
 
 
-def _copy(source, target, relative, known, inherited, counts):
-    """One folder at a time. A stream is copied under its own shared lock, so it is whole and the others go on."""
+def _book():
+    """The commit adapter with the owner asked at every entry. Made late: its imports are the writer's."""
+    from factory.services.session_commits import Commits
+
+    def asked(name):
+        def call(self, *args, **options):
+            self.owner.renew()
+            self.owner.guard()
+            return self.owner._ours(getattr(Commits, name), self, *args, **options)
+        return call
+
+    return type("Book", (Commits,), {name: asked(name) for name in
+                                     ("prepare", "request", "admit", "submit_prepared", "recover", "archive_source")})
+
+
+def _copy(source, target):
+    """One folder at a time. A stream is copied under its own lock, so it is whole and the others go on."""
     target.mkdir(mode=0o700)
     lock = None
     if (source / "capture.lock").is_file():
         lock = open(source / "capture.lock", "ab")
+        if (source / "index.sqlite-journal").exists():
+            # A writer of this stream was killed. Finish its rollback first, as every reader of the store does.
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            CaptureIndex.recover_journal(source)
         fcntl.flock(lock, fcntl.LOCK_SH)
     try:
         for item in sorted(source.iterdir()):
-            name = f"{relative}/{item.name}"
             if item.is_symlink() or item.name == "tmp" or item.name.endswith(("-journal", "-wal", "-shm")):
                 continue
             if item.is_dir():
-                _copy(item, target / item.name, name, known, inherited, counts)
+                _copy(item, target / item.name)
             elif item.name.endswith(".lock"):
                 os.close(_file(target / item.name))
             elif item.name.endswith((".sqlite", ".db")):
                 os.close(_file(target / item.name))
-                with closing(sqlite3.connect(item.as_uri() + "?mode=ro", uri=True)) as old, \
+                # A stream's index is read only, under its lock. Elsewhere SQLite rolls back what a killed writer left.
+                with closing(sqlite3.connect(item.as_uri() + ("?mode=ro" if lock else ""), uri=True, timeout=5)) as old, \
                         closing(sqlite3.connect(target / item.name)) as new:
                     old.backup(new)
             else:
-                size, digest = item.stat().st_size, _digest(item)
-                if known.get(name, ())[:2] == (size, digest):
-                    inherited[name] = known[name]            # immutable and already held by an earlier snapshot
-                    continue
                 with open(item, "rb") as old, open(_file(target / item.name), "wb") as new:
                     shutil.copyfileobj(old, new)
     finally:
@@ -511,31 +569,31 @@ def _manifest(folder, name):
 
 
 def _chain(chain):
-    """Base first. Each increment names the one before it, and every file is where its manifest says."""
-    found, previous = {}, None
+    """Oldest first. Each snapshot names the one before it and does not go back behind it. The last is restored."""
+    previous = earlier = None
     for folder, name in chain:
         doc = _manifest(folder, name)
-        if doc["previous"] != previous:
+        if earlier is not None and (doc["previous"] != previous
+                                    or doc["boundary"]["repo"] != earlier["boundary"]["repo"]
+                                    or doc["boundary"]["generation"] < earlier["boundary"]["generation"]
+                                    or doc["boundary"]["journal"]["seq"] < earlier["boundary"]["journal"]["seq"]):
             raise Refused("broken-chain")
-        found[name], previous = (Path(folder), doc), name
-    require(found, "no snapshot")
-    folder, last = found[previous]
+        previous, earlier, last = name, doc, Path(folder)
+    require(earlier, "no snapshot")
     places = []
-    for path, size, digest, holder in last["files"]:
+    for path, size, digest in earlier["files"]:
         part = Path(path)
-        if part.is_absolute() or ".." in part.parts or (holder or previous) not in found:
-            raise Refused("broken-chain")
-        source = found[holder or previous][0] / part
+        source = last / part
+        if part.is_absolute() or ".." in part.parts:
+            raise Refused("wrong-snapshot")
         if not source.is_file() or source.is_symlink() or source.stat().st_size != size or _digest(source) != digest:
             raise Refused("damaged-snapshot")
         places.append((path, source))
-    return previous, last, places
+    return previous, earlier, places
 
 
-def _check(folder, inherited, previous):
+def _check(folder):
     """Every sealed cut of the copied custody restores from the copied store, before the snapshot gets a name."""
-    if inherited:
-        return                                             # an increment is checked whole, through its chain, at restore
     store = capture_store.CaptureStore(folder / "archive/trace-cuts")
     with closing(_connect(folder / "custody.sqlite", readonly=True)) as db:
         for row in db.execute("SELECT * FROM sealed"):
@@ -569,8 +627,8 @@ def create(top, repo, current, *, policies, excluded=(), term=None, clock=time.t
     db = _connect(top / "custody.sqlite")
     db.executescript(TABLES + OWNER)
     with db:
-        db.execute("INSERT INTO owner VALUES(1,?,?,?,1,0,?)",
-                   (repo, str(top / "checkout"), SCHEMA, None if term is None else clock() + term))
+        db.execute("INSERT INTO owner VALUES(1,?,?,?,1,0,?,?)", (repo, str(top / "checkout"), SCHEMA,
+                   None if term is None else clock() + term, encoded(position(journal.read()))))
     _history(db, policies, current)
     return Owner(top, journal, itl, current, db, 1, _lease(top, 1), policies, excluded=excluded, paused=False,
                  term=term, clock=clock)
@@ -582,7 +640,7 @@ def reopen(top, repo, current, *, policies, takeover=False, excluded=(), term=No
     if not top.is_dir():
         raise Refused("missing-custody")
     _private(top)
-    db = _connect(top / "custody.sqlite")
+    db, live, lease = _connect(top / "custody.sqlite"), None, None
     try:
         tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         row = db.execute("SELECT * FROM owner").fetchone() if "owner" in tables else None
@@ -593,11 +651,14 @@ def reopen(top, repo, current, *, policies, takeover=False, excluded=(), term=No
         journal, itl = _journal(top / "journal", repo, create=False)
         try:
             prefix = journal.read()
-        except events.Invalid:
+            recorded = json.loads(row["position"])
+        except (events.Invalid, ValueError):
             raise Refused("wrong-journal") from None
         if prefix.seq < row["seq"]:
             raise Refused("journal-behind")
-        _history(db, policies, current)
+        if not extends(recorded, prefix):
+            raise Refused("wrong-journal")                 # as long as custody saw it, but not the same events
+        _history(db, policies, current, prefix.view)
         # One writer at a time takes the next generation. The loser sees the winner's lease.
         db.execute("BEGIN IMMEDIATE")
         generation, until = db.execute("SELECT generation, until FROM owner").fetchone()
@@ -606,6 +667,8 @@ def reopen(top, repo, current, *, policies, takeover=False, excluded=(), term=No
         if live is None and not takeover and not (until is not None and clock() >= until):
             raise Held("a live owner holds this session")
         lease = _lease(top, generation + 1)
+        if lease is None:
+            raise Held("another process is taking this session")
         db.execute("UPDATE owner SET generation=?, until=?",
                    (generation + 1, None if term is None else clock() + term))
         db.commit()
@@ -614,6 +677,9 @@ def reopen(top, repo, current, *, policies, takeover=False, excluded=(), term=No
     except BaseException:
         db.rollback()
         db.close()
+        for lock in (live, lease):
+            if lock:
+                lock.close()
         raise
     return Owner(top, journal, itl, current, db, generation + 1, lease, policies, excluded=excluded, term=term,
                  clock=clock)
@@ -625,8 +691,11 @@ def restore(chain, top, repo, current, *, policies, excluded=(), term=None, cloc
     name, last, places = _chain(chain)
     if last["boundary"]["repo"] != repo:
         raise Refused("wrong-owner")
+    git = last["boundary"]["git"]
+    if git and "git.bundle" not in [path for path, _ in places]:
+        raise Refused("wrong-snapshot")                    # a boundary that names Git's refs comes with Git's objects
     top.mkdir(mode=0o700, exist_ok=True)
-    if any((top / part).exists() for part in (*MADE, "restoring")):
+    if any((top / part).exists() for part in (*MADE, "restoring", *(("checkout",) if git else ()))):
         raise Refused("not-empty")
     _private(top)
     made = [top / part for part in (*PROTECTED, "restoring", "checkout") if not (top / part).exists()]
@@ -653,13 +722,21 @@ def _restore(last, places, top, repo, current, **options):
             raise Refused("wrong-owner")                   # another place is a migration, which is not this facility
     (top / "journal").mkdir(mode=0o700)
     _journal(top / "journal", repo, create=False, backup=staging / last["journal"]["path"])
-    bundle = staging / "git.bundle"
-    if bundle.is_file() and not (top / "checkout").exists():
+    git = last["boundary"]["git"]
+    if git:
         (top / "checkout").mkdir(mode=0o700)
         env = session_journal._environment(top)
-        for command in (["git", "init", "-q", "--template="], ["git", "fetch", "-q", str(bundle), "+refs/*:refs/*"]):
-            subprocess.run(command, cwd=top / "checkout", env=env, stdin=subprocess.DEVNULL, capture_output=True,
-                           check=True, timeout=30)
+
+        def run(*command):
+            return subprocess.run(["git", *command], cwd=top / "checkout", env=env, stdin=subprocess.DEVNULL,
+                                  capture_output=True, text=True, timeout=30)
+
+        if run("init", "-q", "--template=").returncode or run("fetch", "-q", str(staging / "git.bundle"), "+refs/*:refs/*").returncode:
+            raise Refused("damaged-snapshot")
+        # The bundle is taken after the boundary. It may be ahead of it, and never behind or beside it.
+        for name, oid in git.items():
+            if oid and run("merge-base", "--is-ancestor", oid, name).returncode:
+                raise Refused("git-behind")
     shutil.rmtree(staging)
     owner = reopen(top, repo, current, **options)
     if not extends(last["boundary"]["journal"], owner.journal.read()):

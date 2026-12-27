@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T14:38:11.865Z",
-  "duration_seconds": 156138,
+  "ended": "2026-12-27T15:01:06.238Z",
+  "duration_seconds": 157512,
   "stats": {
-    "turns": 59,
-    "api_calls": 1970,
-    "tool_calls": 1950,
+    "turns": 60,
+    "api_calls": 1986,
+    "tool_calls": 1965,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 566784,
     "usage": {
-      "input_tokens": 4150,
-      "output_tokens": 2246644,
-      "cache_read_input_tokens": 625923102,
-      "cache_creation_input_tokens": 5580683
+      "input_tokens": 4184,
+      "output_tokens": 2291474,
+      "cache_read_input_tokens": 632881137,
+      "cache_creation_input_tokens": 5634519
     }
   },
   "tools": {
-    "Bash": 1858,
-    "SendMessage": 40,
+    "Bash": 1872,
+    "SendMessage": 41,
     "Read": 27,
     "Write": 17,
     "ToolSearch": 5,
@@ -200,24 +200,24 @@
     {
       "index": 10,
       "started": "2026-12-27T13:42:14.172Z",
-      "ended": "2026-12-27T14:38:11.865Z",
-      "turns": 0,
-      "api_calls": 79,
+      "ended": "2026-12-27T15:01:06.238Z",
+      "turns": 1,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 158,
-        "output_tokens": 192281,
-        "cache_read_input_tokens": 22905062,
-        "cache_creation_input_tokens": 732844
+        "input_tokens": 192,
+        "output_tokens": 237111,
+        "cache_read_input_tokens": 29863097,
+        "cache_creation_input_tokens": 786680
       },
-      "peak_context_tokens": 414312
+      "peak_context_tokens": 468148
     }
   ],
   "log": {
-    "sha256": "ba3b79c2218ebd927361c32cb0d9c10f799e0e8a5de54d184329b2018eb9f46e",
-    "bytes": 13561429,
-    "lines": 14835,
+    "sha256": "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9",
+    "bytes": 13709008,
+    "lines": 14955,
     "gzip_bytes": null,
-    "cutId": "b6e8a16a1d81e430c67ea7812ccce7e94f78406ddaa669bc1845bf6253eec579",
+    "cutId": "423ca3f07b68d2aeedef8cc651eb5147a4402d237c9720defaca8ea3883ac944",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -846,6 +846,14 @@
       "summary": "Give every session owner the guard a reader of protected bytes calls",
       "body": "Round prf-q174 (Q174), a follow-up to b835ef5c5d5b. The pair of Q175 (archive work) agreed to call owner.guard() when its reader opens and before each block, and asked for the route from Commits, whose owner is a plain Captures today. Captures now has guard() too, and it asks nothing there: one owner inside one process has nobody to ask. The reopened owner of session_owner.py overrides it with its generation, its lease and its pause, as before. So a reader calls owner.guard() without knowing which owner it has.\n\nOne test, Refusals.test_every_owner_has_the_guard_and_only_a_reopened_one_can_refuse_through_it, and a sentence in factory/session-owner.md. Quick run cad2a7f29bf444649c53a87a8de8a58a clean (4 files, 54 tests, 229 replays). No slower test ran for this.",
       "log_sha256": "ba3b79c2218ebd927361c32cb0d9c10f799e0e8a5de54d184329b2018eb9f46e"
+    },
+    {
+      "change_id": "zrpnumxtvquoxkyoowokpmozvtxymvkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct seven defects of the session owner that the review reproduced",
+      "body": "Round prf-q174 (Q174), after pr-r's first review of b835ef5c5d5b (its report: seven blockers, each reproduced in an isolated scratch). Nothing of this has landed, and the facility stays off. (1) A restore now holds Git against the boundary: it refuses a place with a checkout, a snapshot without Git's objects, and refs that are behind or beside the boundary's. (2) Every snapshot is whole and checked against its own custody before it gets a name; leaving out a predecessor's files saved 6 KB of 1,190 KB and let an unchecked copy through, so it is taken out. A snapshot that names a predecessor must continue it. (3) establish() asks the generation and the lease before its first write and is all or nothing: an owner stopped halfway is as paused as it was. (4) A cut custody put into the journal must still be in custody as the journal has it, every preparation must be what its identity says and pin cuts that are there, and the policy history is also read from the journal's cuts. (5) Every entry of the commit adapter and the retry of owed originals ask the owner first, and a refusal of the database is reported as the owner's. (6) A stream whose writer was killed in the middle of a write has its rollback finished before it is copied. (7) Custody records the journal position it saw, and reopening refuses another journal of the same length before it takes a generation; lock descriptors are closed on a refusal.\n\nSeven new tests and two extended ones, 31 in all, run by themselves in the isolated scratch (96 s). 46 planted faults, 44 caught; two checks have no test of their own and the guide names both. Quick run 2e7e2bcbb65d4922a38af830983197fc clean (4 files, 39 tests, 229 replays). No slower test of another file ran for this, also not by name.",
+      "log_sha256": "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9"
     }
   ],
   "logs": {
@@ -1431,6 +1439,15 @@
       "lines": 14835,
       "gzip_bytes": null,
       "cutId": "b6e8a16a1d81e430c67ea7812ccce7e94f78406ddaa669bc1845bf6253eec579",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9": {
+      "url": null,
+      "bytes": 13709008,
+      "lines": 14955,
+      "gzip_bytes": null,
+      "cutId": "423ca3f07b68d2aeedef8cc651eb5147a4402d237c9720defaca8ea3883ac944",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
