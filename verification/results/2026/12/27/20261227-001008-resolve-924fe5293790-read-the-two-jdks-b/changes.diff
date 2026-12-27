@@ -1,0 +1,220 @@
+--- /dev/null
++++ b/verification/readiness/receipts/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57.json
+@@ -0,0 +1,217 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Read the two JDKs, Bitwuzla and the cached JARs that the older example answers were decided with",
++    "consumer": "older-proofs-again",
++    "describes": {
++      "project": "in-the-loop",
++      "finding": "VF-055",
++      "task": "inputs of the recheck of older proofs",
++      "jdks": [
++        "jdk-21.0.13+9 (Temurin)",
++        "jdk-25.0.5+8 (Temurin)"
++      ],
++      "solver": "Bitwuzla 0.8.2",
++      "platform": "linux-x86_64"
++    },
++    "level": "readable",
++    "base": {
++      "path": "/usr/share/base-files",
++      "why": "Nothing is fetched and nothing is built here. A job of the recheck reads what November's jobs read under the home folder: the JDK its answers name (21) and the one build.py compiles with (25, also at `current`, where the runner's search path finds javac), Bitwuzla for the answers that were decided with it, the eleven JARs that the experiment scripts of 370, 371 and 373 were run on, and the cache of JARs of the example tools, in which every file is named by its SHA-256 and checked again when it is taken."
++    },
++    "repositories": [],
++    "reads": [
++      {
++        "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++        "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
++      },
++      {
++        "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++        "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
++      },
++      "~/.sdkman/candidates/java/current",
++      {
++        "path": "~/tools/bitwuzla",
++        "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6"
++      },
++      {
++        "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
++        "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4"
++      },
++      "~/.cache/in-the-loop/targets"
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "Confirm the JDKs, Bitwuzla and the two folders of JARs",
++          "run": "set -eu\ntest -x \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\"\ntest -x \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac\"\ntest -x \"$HOME/.sdkman/candidates/java/current/bin/javac\"\ntest -r \"$HOME/tools/bitwuzla/current/lib/x86_64-linux-gnu/libbitwuzla.so\"\ntest -d \"$HOME/.cache/in-the-loop/targets/sha256\"\ntest -r \"$HOME/.cache/in-the-loop/spring-java-data/artifacts/vavr-1829-parent.jar\""
++        }
++      ]
++    },
++    "resources": {
++      "cpus": 1,
++      "memory": "512M",
++      "duration": "2m"
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/usr/share/base-files",
++          "/home/filip/.cache/in-the-loop/readiness/staging/924fe52937903b94-5f83c269",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/.sdkman/candidates/java/current",
++          "/home/filip/tools/bitwuzla",
++          "/home/filip/.cache/in-the-loop/spring-java-data/artifacts",
++          "/home/filip/.cache/in-the-loop/targets"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "Confirm the JDKs, Bitwuzla and the two folders of JARs",
++        "run": "set -eu\ntest -x \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\"\ntest -x \"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac\"\ntest -x \"$HOME/.sdkman/candidates/java/current/bin/javac\"\ntest -r \"$HOME/tools/bitwuzla/current/lib/x86_64-linux-gnu/libbitwuzla.so\"\ntest -d \"$HOME/.cache/in-the-loop/targets/sha256\"\ntest -r \"$HOME/.cache/in-the-loop/spring-java-data/artifacts/vavr-1829-parent.jar\"",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 59,
++        "logEnd": 59
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261227-001008-resolve-924fe5293790-read-the-two-jdks-b/20261227-001008-resolve-924fe5293790-read-the-two-jdks-b.001.79ab57/resolution/924fe52937903b94-5416f0c6/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/usr/share/base-files",
++    "without": [],
++    "reconstructed": false,
++    "why": "Nothing is fetched and nothing is built here. A job of the recheck reads what November's jobs read under the home folder: the JDK its answers name (21) and the one build.py compiles with (25, also at `current`, where the runner's search path finds javac), Bitwuzla for the answers that were decided with it, the eleven JARs that the experiment scripts of 370, 371 and 373 were run on, and the cache of JARs of the example tools, in which every file is named by its SHA-256 and checked again when it is taken."
++  },
++  "reads": [
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": true,
++      "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
++      "files": 454,
++      "bytes": 361757417
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": true,
++      "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
++      "files": 399,
++      "bytes": 316636509
++    },
++    {
++      "path": "~/.sdkman/candidates/java/current",
++      "verified": false
++    },
++    {
++      "path": "~/tools/bitwuzla",
++      "verified": true,
++      "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
++      "files": 14,
++      "bytes": 5724432
++    },
++    {
++      "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
++      "verified": true,
++      "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
++      "files": 11,
++      "bytes": 10088102
++    },
++    {
++      "path": "~/.cache/in-the-loop/targets",
++      "verified": false
++    }
++  ],
++  "startedAt": "2026-12-27T00:11:01+00:00",
++  "at": "2026-12-27T00:11:02+00:00",
++  "resolvedBy": {
++    "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
++    "host": "claude-vm",
++    "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
++  },
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 36864,
++    "endBytes": 36864,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
