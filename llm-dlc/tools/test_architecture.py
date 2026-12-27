@@ -531,6 +531,12 @@ class TheCheck(unittest.TestCase):
                 page = self.root / loops / name
                 page.write_text(page.read_text().replace("#vf-new-a-title", "#vf-12-a-title"))
             self.assertEqual((found(), found("one")), ((4, []), (4, [])))
+            log = self.root / loops / "queue.jsonl"
+            log.rename(self.root / "log")
+            log.symlink_to(self.root / "log")
+            with self.assertRaisesRegex(SystemExit, "through a link"):
+                found()
+            (self.root / "log").replace(log)
             # A merge answers only for what neither side had.
             line["two"] = before | {loops + "answers.md": "[dead](other.md)"}
             self.put(loops + "answers.md", "[dead](old.md) [dead](other.md) [new](merged.md)")

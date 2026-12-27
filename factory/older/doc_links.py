@@ -307,6 +307,9 @@ def run_pages(root: Path, changed: set[Path]) -> list[Path]:
     check, and nobody edits the queue's copies of briefs."""
     pages = {p for p in changed if p.parent == root / "llm-dlc/loops" and p.suffix == ".md" and p.is_file() and p.resolve() == p}
     if others := {p for p in pages if not is_report(root, p)}:
+        from factory.briefs import queue_state  # a partial checkout can lack it, see prompt_errors
+        if any(p.resolve() != p for p in (root / queue_state.JOURNAL, *queue_state.journal_files(root))):
+            raise SystemExit("The queue's log is reached through a link, so it can't say which pages are its copies of briefs.")
         pages -= others & {*guides(root), *(root / name for name in retired.queue_copies(root))}
     return sorted(pages)
 
