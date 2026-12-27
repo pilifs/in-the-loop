@@ -573,14 +573,14 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5199 | 7424 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1221 | 5906 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5205 | 7433 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1221 | 5915 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-27 01:09 UTC | [Main:46 queue status board](traces/ac16669a-b714-4ea6-9387-5b290e352fb4/summary.md) | 44 | 17 | open |
+| 2026-12-27 01:09 UTC | [Main:46 queue status board](traces/ac16669a-b714-4ea6-9387-5b290e352fb4/summary.md) | 63 | 26 | open |
 | 2026-12-27 00:50 UTC | [1d0b4f14-2230-42c7-a7f2-a9078d551b66](traces/1d0b4f14-2230-42c7-a7f2-a9078d551b66/summary.md) | 1 | 7 | open |
 | 2026-12-27 00:50 UTC | [01a2b4f2-efad-7630-8593-1eec7a24591f](traces/01a2b4f2-efad-7630-8593-1eec7a24591f/summary.md) | 4 | 6 | open |
 | 2026-12-27 00:47 UTC | [16290b95-f025-4e57-b638-eff96c118b28](traces/16290b95-f025-4e57-b638-eff96c118b28/summary.md) | 4 | 2 | open |
@@ -599,9 +599,9 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-26 23:56 UTC | [076af191-9430-48e3-99c3-e37efbd06797](traces/076af191-9430-48e3-99c3-e37efbd06797/summary.md) | 1 | 14 | open |
 | 2026-12-26 23:56 UTC | [01a2b4a7-b632-7c40-bff2-fb4a64f071fc](traces/01a2b4a7-b632-7c40-bff2-fb4a64f071fc/summary.md) | 4 | 11 | open |
 | 2026-12-25 19:42 UTC | [01a2aeb8-a925-76b2-9921-6ad7305b0e8e](traces/01a2aeb8-a925-76b2-9921-6ad7305b0e8e/summary.md) | 11 | 5 | open |
-| 2026-12-25 19:31 UTC | [d547660e-dec3-49e3-add2-cbe68bafb877](traces/d547660e-dec3-49e3-add2-cbe68bafb877/summary.md) | 13 | 40 | open |
-| 2026-12-25 19:15 UTC | [Older proofs recheck prf-1 round](traces/9765b748-a115-42f4-94b0-a9f97ba13441/summary.md) | 40 | 41 | open |
-| 2026-12-25 17:34 UTC | [Agent work time estimation](traces/69c4da30-e4a5-4d75-a497-da7584f8e426/summary.md) | 6 | 31 | open |
+| 2026-12-25 19:31 UTC | [d547660e-dec3-49e3-add2-cbe68bafb877](traces/d547660e-dec3-49e3-add2-cbe68bafb877/summary.md) | 13 | 46 | open |
+| 2026-12-25 19:15 UTC | [Older proofs recheck prf-1 round](traces/9765b748-a115-42f4-94b0-a9f97ba13441/summary.md) | 43 | 48 | open |
+| 2026-12-25 17:34 UTC | [Agent work time estimation](traces/69c4da30-e4a5-4d75-a497-da7584f8e426/summary.md) | 6 | 35 | open |
 | 2026-12-25 16:08 UTC | [01a2adf6-55c3-7362-b931-6886f6752877](traces/01a2adf6-55c3-7362-b931-6886f6752877/summary.md) | 8 | 53 | open |
 | 2026-12-25 15:18 UTC | [01a2adc8-9153-79b1-a69a-7f902061948f](traces/01a2adc8-9153-79b1-a69a-7f902061948f/summary.md) | 1 | 5 | open |
 | 2026-12-25 15:16 UTC | [1f5f4c7f-8301-4c49-b448-3e1617d5556b](traces/1f5f4c7f-8301-4c49-b448-3e1617d5556b/summary.md) | 2 | 1 | open |
@@ -622,7 +622,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](traces/01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 28 | 61 | open |
 | 2026-12-24 17:32 UTC | [SET-T proof job disk usage](traces/9885799a-bf32-45b8-a611-a1121b983774/summary.md) | 105 | 38 | open |
 | 2026-12-24 17:31 UTC | [01a2a91b-323c-78b1-ae03-8e94c63bdd04](traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | 22 | 44 | open |
-| 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 35 | 120 | open |
+| 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 35 | 129 | open |
 | 2026-12-24 17:17 UTC | [01a2a90c-8470-7a90-bf95-8dc5b2a3afe2](traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | 25 | 37 | open |
 | 2026-12-24 17:09 UTC | [MAT-V materialized view strategy](traces/1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 179 | 118 | open |
 | 2026-12-24 17:08 UTC | [Tmux new window working directory](traces/9da3a22c-e03d-40da-ab54-4879f67ce57e/summary.md) | 4 | 1 | open |
