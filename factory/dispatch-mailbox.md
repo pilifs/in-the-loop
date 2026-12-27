@@ -58,6 +58,7 @@ never promises that the next read or the private pages will be available.
   recovery pass use `read --next --recover`. New arrivals above the
   position appear on a fresh scan. Cursors carry a native position and
   a binding comparison. They confer no rights and contain no instruction.
+  A malformed or wrong-operation cursor is an argument error.
 - `complete` covers this page. `partial` retains verified neighbors when
   another check fails or more pages remain. Keep `held` (unmet landing)
   and `gap` (uncertain evidence) across pages. Never disclose details of
@@ -100,3 +101,22 @@ receipts, controlled races and [opt-in intake](planning-dispatch.md).
 They assume trusted host isolation, a truthful session identity, the
 existing verifier and journal, and a trustworthy clock and writer line.
 They cannot establish live sandbox access or client behavior.
+
+## Discovery after a change
+
+The first review of `8eef839983422f8c07f3e297d86507e005fea259` found two
+problems before integration. In a disposable trial, leaving an unread
+delivery behind at a change of assignment made a healthy new mailbox
+report `unavailable`. A new activation had the same effect even past
+expiry because scope is checked first. A malformed cursor or one from
+another operation incorrectly reported a change of ownership.
+
+Three checks reproduced those results on the submitted implementation
+and passed after the corrections. The new round can be empty, then show
+only its current delivery. A role change removes that delivery too.
+An earlier activation stays out before and after expiry. A group or
+grant rejection that could also mean damaged evidence remains a gap
+unless the dispatcher confirms the draft belongs to another activation.
+Unknown failures still count as gaps. Incorrect cursors fail before
+any attempt to read. A matching operation with a stale binding still
+ends continuation.

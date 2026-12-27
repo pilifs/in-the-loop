@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import fcntl
 import os
+import re
 import stat
 import time
 
@@ -123,18 +124,12 @@ def _cursor(binding, lane, position):
     return f"{lane}.{position:x}." + key([binding, lane, position])
 
 
-def _resume(binding, lane, token):
+def _position(lane, token):
     if not token:
         return 0
-    fields = token.split(".")
-    if len(fields) == 3 and len(fields[1]) <= 16:
-        try:
-            pos = int(fields[1], 16)
-            if pos > 0 and token == _cursor(binding, lane, pos):
-                return pos
-        except ValueError:
-            pass
-    return None
+    match = re.fullmatch(lane + r"\.([1-9a-f][0-9a-f]{0,15})\.[0-9a-f]{64}", token)
+    require(match, "use a cursor from the same mailbox operation")
+    return int(match[1], 16)
 
 
 def _page(status, *, binding="", items=(), cursor="", held=False, gap=False, text=None, fresh=True):
@@ -147,13 +142,44 @@ def _page(status, *, binding="", items=(), cursor="", held=False, gap=False, tex
     return result
 
 
-def _refusal(error):
+OLD_DRAFT = "draft from another activation, ask for a new line"
+
+
+def _prior_activation(desk, row):
+    """A grant or group can fail before the native reader reaches the draft.
+
+    Ask the dispatcher about that exact draft. A compound refusal alone cannot
+    distinguish a retired activation from bad evidence on the current one.
+    """
+    try:
+        delivery = pairing.event(desk.work, identity(row["event"]["id"]), "DispatchDelivery")
+        approval = desk.work.show(identity(delivery["data"]["batch"]))["event"]
+        desk.d.proposal(identity(approval["data"]["draft"]))
+    except Problem as error:
+        return str(error) == OLD_DRAFT
+    except EVIDENCE_ERRORS:
+        pass
+    return False
+
+
+def _refusal(desk, row, error):
     """Only a known negative can disappear. Never relay ticket diagnostics, identities or conditions."""
-    from . import dispatch_blanket, dispatch_standing, dispatch_list, dispatch_permission
+    from . import dispatch_blanket, dispatch_close, dispatch_standing, dispatch_list, dispatch_permission
     why = str(error)
     if why.startswith("waiting for the landing of "):
         return "held"
+    if isinstance(error, dispatch_close.Finished) or (
+            why.startswith("recipient changed for ") and why.endswith(", exclude that seat or refresh the draft")):
+        return "ended"
+    if why in ("wrong list or activation", "wrong group or activation", "invalid blanket window or activation",
+               "not a standing permission", "not a permission for this dispatcher"):
+        return "ended" if _prior_activation(desk, row) else "gap"
     if why in ("delivery cancelled or superseded", "section withdrawn", "approval expired",
+               OLD_DRAFT, "message from another activation, ask for a new draft",
+               "delivery is no longer selected", "only the intended session may collect this message",
+               "only the original Claude actions session can handle this message",
+               "outside the opening seats or changed recipient", "this question was already answered",
+               "close replaced", "work already assigned", "pair has other work",
                "This round is already closed. Nothing to do.", dispatch_standing.LAPSED,
                "This unread notice ended with its standing permission. Nothing to do.",
                dispatch_blanket.ENDED, dispatch_list.CLOSED, dispatch_permission.CLOSED, "chat permission expired"):
@@ -208,15 +234,15 @@ def mailbox(desk, actor, *, collect=False, recover=False, cursor="", limit=16, d
     lanes = ["available"]
     if collect:
         lanes = [RECOVERY] if recover or cursor.startswith(RECOVERY + ".") else [UNREAD, RECOVERY]
+    position = _position(lanes[0], cursor)
     try:
         if late():
             return _page("unavailable")
         binding = _binding(desk, actor)
+        if cursor and cursor != _cursor(binding, lanes[0], position):
+            return _page("ownership-changed")
         owner = pairing.session(actor).split("/")[-1]
         for lane in lanes:
-            position = _resume(binding, lane, cursor)
-            if position is None:
-                return _page("ownership-changed")
             if late():
                 return _page("unavailable")
             rows = _candidates(desk, owner, lane, position, limit)
@@ -235,7 +261,7 @@ def mailbox(desk, actor, *, collect=False, recover=False, cursor="", limit=16, d
                     if collect and lane != state:
                         continue  # A concurrent reader took this item. Recovery is separate.
                 except Problem as error:
-                    reason = _refusal(error)
+                    reason = _refusal(desk, row, error)
                     held |= reason == "held"
                     gap |= reason == "gap"
                     continue

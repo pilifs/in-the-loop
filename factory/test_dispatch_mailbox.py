@@ -22,7 +22,7 @@ from factory.rules.pair_dispatch import canonical
 from factory.services import dispatch_delivery as deliveries, dispatch_recipient as recipient
 from factory.services import dispatch_permission as permission
 from factory.services.dispatch_lab import rehearsal
-from factory.services.pair_dispatch import CONTROL, slot
+from factory.services.pair_dispatch import CONTROL, roster, slot
 from factory.test_dispatch_groups import DispatchFixture
 
 CASES = json.loads((ROOT / "factory/contracts/pairs_mailbox_v1/examples.json").read_text())
@@ -154,6 +154,38 @@ class Mailbox(DispatchFixture, unittest.TestCase):
             self.assertNotIn("text", recipient.mailbox(self.desk, actor, collect=True))
         self.assertEqual(self.work.apply.call_count, 1)
 
+    # guards: esc-81e94bda96f8443eba1b6f18ae4b08a0
+    def test_expired_assignment_leaves_complete_evidence_for_the_new_round(self):
+        self.values[pairing.active("Birch-W")] = (key("later"), 3)
+        for operation in (self.page, self.take):
+            page = operation()
+            self.assertEqual((page["status"], page["gap"], page["empty"]), ("complete", False, True))
+        later = self.another(2)
+        current = self.docs[key(["batch", 2])]
+        current["recipients"][0].update(roster(self.work, ["Birch-W"])[0][0][0])
+        self.records[later]["event"]["data"]["manifest"] = key(current)
+        page = self.page()
+        self.assertEqual((page["status"], page["gap"]), ("complete", False))
+        self.assertEqual([i["identity"] for i in page["items"]], [later])
+        self.records[key("later")]["event"]["data"]["role"] = "reviewer"
+        self.assertTrue(self.page()["empty"])
+        self.assertFalse(self.work.apply.called)
+
+    # guards: esc-542412d6f82e4c51b5f3a6634d9524ac
+    def test_invalid_cursor_is_not_an_ownership_change(self):
+        self.another(2)
+        available = self.page(limit=1)["cursor"]
+        for operation, token in ((self.page, "bad"), (self.page, "available.1.x"), (self.take, available)):
+            with self.assertRaisesRegex(Problem, "cursor"):
+                operation(cursor=token)
+        self.assertFalse(self.work.apply.called)
+        unread = self.take()["cursor"]
+        with self.assertRaisesRegex(Problem, "cursor"):
+            self.take(recover=True, cursor=unread)
+        self.values[pairing.active("Birch-W")] = (key("later"), 3)
+        self.assertEqual(self.page(cursor=available)["status"], "ownership-changed")
+        self.assertEqual(self.work.apply.call_count, 1)
+
     def test_cancelled_or_unreadable_neighbour_has_no_locator_or_body(self):
         hidden = self.another(2)
         self.values[slot(self.docs[key(["batch", 2])]["draft"])] = ("cancelled", 3)
@@ -254,6 +286,20 @@ class Mailbox(DispatchFixture, unittest.TestCase):
                 self.assertNotIn("text", self.take())
         self.assertFalse(self.work.apply.called)
 
+    def test_final_refusals_and_temporary_conditions_are_distinct(self):
+        for why in ("close replaced", "work already assigned", "pair has other work",
+                    "this question was already answered", "delivery is no longer selected",
+                    "only the intended session may collect this message",
+                    "only the original Claude actions session can handle this message",
+                    "outside the opening seats or changed recipient"):
+            with self.subTest(why), patch.object(self.desk, "ticket", side_effect=Problem(why)):
+                self.assertTrue(self.page()["empty"])
+        for why in ("workspace moving for Birch-W", "cannot check the writer line for a",
+                    "wrong list or activation", "unknown verification failure"):
+            with self.subTest(why), patch.object(self.desk, "ticket", side_effect=Problem(why)):
+                self.assertTrue(self.page()["gap"])
+        self.assertFalse(self.work.apply.called)
+
     def test_timeout_and_unavailable_source_never_report_empty(self):
         with patch.object(recipient.time, "monotonic", return_value=20):
             page = self.page(deadline=20)
@@ -276,6 +322,8 @@ class Mailbox(DispatchFixture, unittest.TestCase):
             with self.assertRaisesRegex(Problem, "root conversation"):
                 dispatch.read(next_=True)
             os.environ["CODEX_THREAD_ID"] = "reader"
+            with self.assertRaises(Problem):
+                dispatch.inbox(available=True, seconds=True)
             for args in (dict(), dict(delivery=self.ref, next_=True), dict(delivery=self.ref, recover=True)):
                 with self.assertRaises(Problem):
                     dispatch.read(**args)
@@ -289,6 +337,34 @@ class Mailbox(DispatchFixture, unittest.TestCase):
 
 
 class Bundle(unittest.TestCase):
+    # guards: esc-81e94bda96f8443eba1b6f18ae4b08a0
+    @cost("tool")
+    def test_prior_activation_stays_out_even_after_expiry(self):
+        with rehearsal(2) as lab:
+            d, actor = lab.dispatch, lab.actors["Birch-W"]
+            d.clock = lambda: 100
+            raw = canonical(d.review(lab.draft(), 300))
+            d.release(raw, lab.sign(raw))
+            desk = deliveries.Deliveries(d)
+            self.assertEqual(len(recipient.mailbox(desk, actor)["items"]), 1)
+            cut = d.work.ask({"status": {}})["head"]
+            with patch.object(desk, "ticket", side_effect=Problem("wrong group or activation")):
+                self.assertTrue(recipient.mailbox(desk, actor)["gap"])
+            d.scope = key("fresh trial")
+            with patch.object(desk, "ticket", side_effect=Problem("wrong group or activation")):
+                self.assertTrue(recipient.mailbox(desk, actor)["empty"])
+            for now in (150, 301):
+                d.clock = lambda: now
+                for collect in (False, True):
+                    page = recipient.mailbox(desk, actor, collect=collect)
+                    self.assertEqual((page["status"], page["gap"], page["empty"]), ("complete", False, True))
+            self.assertEqual(d.work.ask({"status": {}})["head"], cut)
+            folder = lab.packet.parent
+            root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=folder / "git",
+                                           env=dict(PATH="/usr/bin:/bin", HOME=str(folder), GIT_CONFIG_NOSYSTEM="1"),
+                                           text=True, timeout=4)
+            self.assertEqual(Path(root.strip()), folder / "git")
+
     @cost("tool")
     def test_all_three_clients_collect_from_the_isolated_bundle_without_a_notice(self):
         with rehearsal() as lab:

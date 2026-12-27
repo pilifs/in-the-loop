@@ -1,0 +1,45 @@
+{
+  "id": "esc-542412d6f82e4c51b5f3a6634d9524ac",
+  "paths": [
+    "factory/services/dispatch_recipient.py"
+  ],
+  "stage": "review",
+  "head": "8eef839983422f8c07f3e297d86507e005fea259",
+  "firstFailure": "8eef839983422f8c07f3e297d86507e005fea259",
+  "submitted": "8eef839983422f8c07f3e297d86507e005fea259",
+  "date": "2026-12-27",
+  "symptom": "A malformed continuation or an availability cursor passed to collection reported a change of ownership for the same caller.",
+  "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change",
+  "next": "Reject syntax and operation mismatches separately from changes of ownership.",
+  "classification": "escape",
+  "component": "Pairs dispatch mailbox",
+  "landingEvidence": "factory/dispatch-mailbox.md#discovery-after-a-change",
+  "landedAtDetection": "no",
+  "originalRun": "da5ab53dba7146af88b918c7ce92175e",
+  "detectingRun": "tec-q190 disposable reader review",
+  "strategy": "dispatch-mailbox",
+  "expected": "Invalid syntax or a cursor for another operation is rejected before reading.",
+  "invariant": "An invalid request cannot establish ownership loss.",
+  "cause": "One failed comparison covered both cursor parsing and binding changes.",
+  "miss": "missing scenario",
+  "whyMissed": "The continuation check only tried a previously valid token after changing assignment.",
+  "lesson": "Vary cursor syntax, operation and binding separately and check the reason for each refusal.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_mailbox.py::Mailbox.test_invalid_cursor_is_not_an_ownership_change",
+      "strategy": "unit",
+      "claim": "Malformed or wrong-operation cursors are invalid arguments and cannot record a read.",
+      "control": "A well-formed token from the same mode fails with ownership-changed after a new assignment.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/dispatch-mailbox.md#discovery-after-a-change",
+    "failure": "The invalid cursor check expected an argument refusal but received a result reporting ownership loss.",
+    "fixed": "The invalid tokens raise a cursor refusal and the changed binding still reports ownership loss."
+  }
+}

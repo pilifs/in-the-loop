@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T20:32:47.928Z",
-  "duration_seconds": 70966,
+  "ended": "2026-12-27T20:46:03.053Z",
+  "duration_seconds": 71761,
   "stats": {
     "turns": 18,
-    "api_calls": 1104,
-    "tool_calls": 2042,
-    "tool_errors": 35,
+    "api_calls": 1154,
+    "tool_calls": 2153,
+    "tool_errors": 37,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2284876,
-      "output_tokens": 360039,
-      "cache_read_input_tokens": 313449173,
+      "input_tokens": 2319796,
+      "output_tokens": 373348,
+      "cache_read_input_tokens": 320424900,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1085,
-    "Bash": 871,
-    "apply_patch": 86
+    "exec": 1135,
+    "Bash": 922,
+    "apply_patch": 96
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -68,9 +68,11 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4a9d792d29ce4bbcb385272810604b22.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-4b1af724bf2c4d84861168bd93d84250.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-542412d6f82e4c51b5f3a6634d9524ac.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-5c25b7daf0f04e03901f41b19d60fac3.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-62b5e82c00ec4a54b047d4e7f217c508.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-81e94bda96f8443eba1b6f18ae4b08a0.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-926768f0bb184940b8b1e2370eb49389.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-a9e41d9598d247f9a7e3d9f5d01d3159.json",
@@ -122,24 +124,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T20:32:47.928Z",
+      "ended": "2026-12-27T20:46:03.053Z",
       "turns": 0,
-      "api_calls": 67,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 113270,
-        "output_tokens": 19319,
-        "cache_read_input_tokens": 6014015,
+        "input_tokens": 148190,
+        "output_tokens": 32628,
+        "cache_read_input_tokens": 12989742,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 119435
+      "peak_context_tokens": 153938
     }
   ],
   "log": {
-    "sha256": "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12",
-    "bytes": 10665779,
-    "lines": 8892,
+    "sha256": "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf",
+    "bytes": 11029713,
+    "lines": 9295,
     "gzip_bytes": null,
-    "cutId": "9bc7e4a6229ff8d103b722ebb434aa1b4c63580d9c2b31ab09df23d5e09369dd",
+    "cutId": "724c2834c41013a79ab9d11326ba5abf17918e373f0d04e0a2c083cbf1ac5c4c",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -368,6 +370,14 @@
       "summary": "Collect verified Pairs instructions without a delivery ID",
       "body": "Give the protected inbox an owner-scoped availability probe and let read --next prefer unread work or recover a previous read. Preserve direct attribution, native ticket gates and explicit acknowledgment. A failed presentation can leave a durable receipt, so stop after one delivery and use the original reader for recovery.\n\nCompared the isolated bundle for all three clients, signed intake trials, changed owners, races, a conditional landing and earlier receipt and paste guards. Quick tests passed across 281 targets and 238 saved replays agreed. The final named selection excluded slower tests, including the previously exercised bundle case. No deployment or client change.",
       "log_sha256": "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12"
+    },
+    {
+      "change_id": "nurwvuxzwryuykwopnpsypsmloypuvkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep retired deliveries out of mailbox gap reports",
+      "body": "A retired assignment or a previous activation could leave a working inbox reporting unavailable indefinitely. Count definite native exclusions as ended. When an activation check can also indicate missing evidence, ask the dispatcher about the original draft. Keep unknown refusals and transient failures visible.\n\nReject malformed and wrong-operation continuations before comparing ownership. Verified the three failing checks from the initial review and the controls for current work, ambiguous evidence and stale bindings. Quick run 4d0ebe070dbb4c239519b8e608e29408 passed 281 targets, five exact guards and 238 saved replays. Slower tests stayed out.",
+      "log_sha256": "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf"
     }
   ],
   "logs": {
@@ -593,6 +603,15 @@
       "lines": 8892,
       "gzip_bytes": null,
       "cutId": "9bc7e4a6229ff8d103b722ebb434aa1b4c63580d9c2b31ab09df23d5e09369dd",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf": {
+      "url": null,
+      "bytes": 11029713,
+      "lines": 9295,
+      "gzip_bytes": null,
+      "cutId": "724c2834c41013a79ab9d11326ba5abf17918e373f0d04e0a2c083cbf1ac5c4c",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

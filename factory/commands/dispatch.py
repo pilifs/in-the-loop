@@ -254,7 +254,7 @@ def status(desk, actor, batch):
 def _mailbox(desk, actor, *, collect=False, recover=False, cursor="", limit=16, seconds=0):
     import time
     from ..services.dispatch_recipient import mailbox
-    if not 0 <= seconds <= 300:
+    if type(seconds) is not int or not 0 <= seconds <= 300:
         raise Refused("Use a probe budget of at most 300 seconds.")
     page = mailbox(desk, actor, collect=collect, recover=recover, cursor=cursor, limit=limit,
                    deadline=time.monotonic() + seconds if seconds else None)
