@@ -451,7 +451,7 @@ class Recovery(DispatchFixture, unittest.TestCase):
         groups.recover(self.desk, self.selection)
         self.assertEqual(self.desk.status(self.batch)[0]["state"], "accepted")
 
-        def earlier(d, operation, *args):
+        def earlier(d, operation, *args, strict=False):
             return None if operation == "merge-base" else b"earlier"
 
         with patch.object(line, "git", side_effect=earlier):

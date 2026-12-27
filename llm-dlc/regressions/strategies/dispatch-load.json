@@ -1,0 +1,51 @@
+{
+  "id": "dispatch-load",
+  "behavior": "How do concurrent recipients recover a first read without reusing evidence?",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_line.py"
+  ],
+  "blocker": "The receipt does not record a refused competing write, a failed attempt to acquire a local lock or a Git process that missed its deadline. Check these before a receipt and compare the effects in an isolated signed trial.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Only the retry following a head conflict coordinates first reads. It starts before collecting a new ticket and releases the lock even on refusal.",
+      "tests": [
+        "factory/test_dispatch_load.py::Contention.test_retry_excludes_the_competing_reader_and_rechecks_the_ticket",
+        "factory/test_dispatch_load.py::Contention.test_replacement_after_conflict_refuses_and_releases_the_lock",
+        "factory/test_dispatch_load.py::Contention.test_timeout_under_another_lock_makes_no_second_attempt"
+      ],
+      "reason": "Use independent file descriptors on the private directory to model a competing first receipt at every uncoordinated attempt. A flag cannot establish exclusion or cleanup.",
+      "alternative": "factory/test_dispatch_load.py::Contention.test_five_conflicts_with_an_independent_writer_still_stop",
+      "shrink": "A real directory lock with a controlled clock and a single simulated sibling, plus separately timed disposable installations."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An independent writer can still invalidate all five attempts.",
+      "tests": [
+        "factory/test_dispatch_load.py::Contention.test_five_conflicts_with_an_independent_writer_still_stop"
+      ],
+      "reason": "Count refused writes and inspect the pending command. A fixed schedule cannot establish eventual progress with a permanently busy writer.",
+      "alternative": "factory/test_dispatch_load.py::Contention.test_retry_excludes_the_competing_reader_and_rechecks_the_ticket"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A timeout or failed ancestry probe provides no evidence of a pending landing.",
+      "tests": [
+        "factory/test_dispatch_load.py::Ancestry.test_a_timed_out_ancestry_probe_is_not_a_negative_answer"
+      ],
+      "reason": "Vary the result of the Git operation with the same two commits. A subprocess stand-in cannot measure a real timeout. The disposable trial separately substitutes a delay.",
+      "alternative": "factory/test_dispatch_landings.py::Conditions.test_unknown_and_moving_tips_never_suffice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An advisory Git failure keeps the batch pending and the wait open without permitting a read.",
+      "tests": [
+        "factory/test_dispatch_load.py::Observations.test_unavailable_ancestry_preserves_the_batch_and_its_wait"
+      ],
+      "reason": "Vary the tip and ancestry probes. Compare the status, wait result and history with the refused read of the same command. A controlled subprocess answer cannot exercise a live background session.",
+      "alternative": "factory/test_dispatch_load.py::Ancestry.test_a_timed_out_ancestry_probe_is_not_a_negative_answer"
+    }
+  ]
+}

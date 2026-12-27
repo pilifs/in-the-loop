@@ -1,8 +1,9 @@
 """Only a new, durable attempt may offer a notice. Retrieval verifies the signed bytes again."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 from dataclasses import dataclass
-from functools import wraps
+from functools import partial, wraps
 import os
 import time
 
@@ -33,16 +34,24 @@ def recipient_actor():
     return actor
 
 
-def reconcile(operation):
+def reconcile(operation, *, reader=False):
     """Retry only refused journal transitions. Never repeat a transport call."""
     @wraps(operation)
-    def run(*args, **kwargs):
-        for n in range(5):
-            try:
-                return operation(*args, **kwargs)
-            except itl.Refused as exc:
-                if n == 4 or exc.reason not in ("stateMoved", "generationMoved", "headMoved"):
-                    raise
+    def run(self, *args, **kwargs):
+        with ExitStack() as retry:
+            coordinate = reader and not kwargs.get("acknowledge")
+            for n in range(5):
+                try:
+                    return operation(self, *args, **kwargs)
+                except itl.Refused as exc:
+                    if n == 4 or exc.reason not in ("stateMoved", "generationMoved", "headMoved"):
+                        raise
+                    if coordinate and exc.reason == "headMoved":
+                        # The first read can itself be the offer. Keep the head
+                        # check and start again with a fresh ticket inside the lock.
+                        from .dispatch_recipient import retrying
+                        retry.enter_context(retrying(self.d))
+                        coordinate = False
     return run
 
 
@@ -316,7 +325,7 @@ class Deliveries:
             accepted = False
         self.finish(delivery, "accepted" if accepted else "unknown")
 
-    @reconcile
+    @partial(reconcile, reader=True)
     def read(self, delivery, actor, *, acknowledge=False, with_receipt=False):
         """The participant view adds a receipt to the header without changing the original message."""
         require(actor is not None, "a reader needs a session")

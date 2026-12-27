@@ -1,0 +1,42 @@
+{
+  "id": "esc-7b5c32e10f4042b4874653c60c2f47ca",
+  "paths": [
+    "factory/services/dispatch_delivery.py"
+  ],
+  "date": "2026-12-27",
+  "head": "9fdd3d0d358cd3cf636820b50804c2af17783dc5",
+  "firstFailure": "9fdd3d0d358cd3cf636820b50804c2af17783dc5",
+  "stage": "use",
+  "component": "Pairs signed receipt",
+  "evidence": "factory/dispatch-load.md#observations",
+  "symptom": "Only five of twelve simultaneous first reads from pending reached a read receipt in an isolated dispatcher trial. The other seven exhausted the five retries with headMoved.",
+  "next": "Coordinate retries after a conflicting first read without reusing the earlier ticket or dropping the journal check.",
+  "classification": "pre-existing",
+  "detectingRun": "Q224 disposable reader comparison",
+  "invariant": "A conflicting first read rechecks eligibility and can finish without competing with other retried reads.",
+  "expected": "A conflicting first read rechecks eligibility and can finish without competing with other retried reads.",
+  "cause": "Every reader immediately competed for the same head on each of its five attempts.",
+  "miss": "missing scenario",
+  "whyMissed": "Earlier checks exercised conflicting writes on an already offered message. A first read from pending also guards the whole head.",
+  "lesson": "Synchronize a group of first reads and inspect both fresh tickets and durable receipt counts.",
+  "strategy": "dispatch-load",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_load.py::Contention.test_retry_excludes_the_competing_reader_and_rechecks_the_ticket",
+      "strategy": "unit",
+      "claim": "A conflicting first read rechecks eligibility and can finish without competing with other retried reads.",
+      "control": "The initial attempt has no lock. Independent writers can still move the head on the next attempt.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-load.md#observations"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/dispatch-load.md#observations",
+    "failure": "Each of five attempts encountered a competing write and the original delivery stayed pending.",
+    "fixed": "A fresh protected attempt committed after one collision. The competitor could acquire the lock again on return."
+  },
+  "fix": "8dd4561961c6dea71eb6e4b4e53e328752545da8"
+}
