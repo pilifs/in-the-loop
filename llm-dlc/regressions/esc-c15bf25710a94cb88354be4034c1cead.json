@@ -1,0 +1,44 @@
+{
+  "id": "esc-c15bf25710a94cb88354be4034c1cead",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "paths": [
+    "factory/rules/watcher_gates.py"
+  ],
+  "symptom": "A moving line appeared to require a new operator permission.",
+  "next": "Send changed tips and prior inclusion to the runner with distinct recovery instructions.",
+  "evidence": "llm-dlc/loops/watcher-gates-results.md#movement",
+  "classification": "escape",
+  "component": "Ordinary watcher gates",
+  "submitted": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "firstFailure": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "originalRun": "3b46ae7815234229a560a9639f8e3feb",
+  "detectingRun": "jet-q165 independent first review",
+  "expected": "The runner can distinguish rebuilding from checking a receipt.",
+  "invariant": "Line movement and existing inclusion give different runner actions.",
+  "cause": "A moved line shared the writer permission diagnostic.",
+  "miss": "weak assertion",
+  "whyMissed": "Only refusal was asserted, without checking the next action.",
+  "lesson": "Compare owner and next action on line movement and prior inclusion.",
+  "strategy": "watcher-gates",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_gates.py::ReviewCases.test_line_movement_and_prior_inclusion_ask_the_runner_for_different_actions",
+      "claim": "Line movement and existing inclusion give different runner actions.",
+      "strategy": "unit",
+      "control": "Supply a later line and the exact proposed head as current line. Neither can authorize a write.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/watcher-gates-results.md#movement"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/watcher-gates-results.md#movement",
+    "failure": "A moving line appeared to require a new operator permission.",
+    "fixed": "The runner can distinguish rebuilding from checking a receipt."
+  },
+  "fix": "eb6b16d996866b25e4b0728bd48a57beb6cd06c6"
+}

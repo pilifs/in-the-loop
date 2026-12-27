@@ -1,0 +1,449 @@
+{
+  "id": "watcher-gates",
+  "behavior": "Which exact ordinary handoff may proceed to a separate, immediate writer check?",
+  "paths": [
+    "factory/test_watcher_gates.py",
+    "factory/rules/watcher_gate_holds.py",
+    "factory/rules/watcher_gates.py",
+    "factory/services/watcher_gate_fixture.py",
+    "factory/services/watcher_gate_git.py",
+    "factory/services/watcher_gate_lab.py",
+    "factory/services/watcher_gate_paths.py",
+    "factory/services/watcher_gates.py"
+  ],
+  "blocker": "The pilot has no live reader or grant. A production replay cannot establish present authority, private holds or the current writer lock. Use synthetic observations and a disposable Git repository.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the current ordinary assignments and exact reviewed scope qualify.",
+      "reason": "Hold the handoff constant and vary roster, phase, identities and cancellation separately. The live roster remains external.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_every_required_reviewer_must_be_present_and_clear"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An affirmative response is required from every assigned reviewer.",
+      "reason": "Remove or duplicate one reviewer and vary a blocker, evidence ID and disposition. Only the verdict reader verifies report contents.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_every_required_reviewer_must_be_present_and_clear"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_a_passed_series_still_has_to_match_the_reviewed_digest_and_range"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The final series must match its trusted digest and exact range.",
+      "reason": "Substitute the run, then give another revision a self-consistent pass. An actual series receipt is supplied by the runner.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_a_passed_series_still_has_to_match_the_reviewed_digest_and_range"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_writer_policy_grant_and_clock_must_all_be_current"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The current writer generation, policy and bounded approval are independent checks.",
+      "reason": "Change one pinned input or clock endpoint while all the other inputs remain valid.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_writer_policy_grant_and_clock_must_all_be_current"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_an_explicit_remote_stop_is_independent_of_a_local_freeze_or_idle_wait"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Push restrictions are separate from idle periods and local stops.",
+      "reason": "A push-only restriction leaves local checks possible. Move the time one tick before the idle boundary and add a freeze independently.",
+      "tests": [
+        "factory/test_watcher_gates.py::Evidence.test_an_explicit_remote_stop_is_independent_of_a_local_freeze_or_idle_wait"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Holds.test_a_changed_seat_cannot_move_or_hide_the_original_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A hold follows the original round and handoff ancestry across seat changes.",
+      "reason": "Change the displayed current tip while retaining the original ancestor. A proven unrelated assignment remains possible.",
+      "tests": [
+        "factory/test_watcher_gates.py::Holds.test_a_changed_seat_cannot_move_or_hide_the_original_hold"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Holds.test_only_the_verified_exact_personal_release_settles_a_known_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an exact verified personal release can remove a historical hold.",
+      "reason": "Vary each original signed field, the actor and the trusted result. A missing start between checks cannot count as a release.",
+      "tests": [
+        "factory/test_watcher_gates.py::Holds.test_only_the_verified_exact_personal_release_settles_a_known_hold"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Holds.test_a_failed_partial_or_ambiguous_hold_answer_blocks_the_group"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An incomplete installed answer bars unattended work for the group.",
+      "reason": "Compare a complete answer with different status, incomplete history, duplicate keys, extra text or another installation.",
+      "tests": [
+        "factory/test_watcher_gates.py::Holds.test_a_failed_partial_or_ambiguous_hold_answer_blocks_the_group"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_a_reverted_rename_is_present_even_after_the_path_disappears"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A protected rename still counts after reversal.",
+      "reason": "Compare both intermediate edges with the net diff, then remove an edge entirely.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_a_reverted_rename_is_present_even_after_the_path_disappears"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_scan_all_ownership_including_rewritten_ancestors_and_wait_pins"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Eligibility requires ordinary provenance and no personal exclusion at every introduced or rewritten ancestor.",
+      "reason": "Challenge a hidden parent and its predecessor with each separate reservation class, then omit its evidence.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_scan_all_ownership_including_rewritten_ancestors_and_wait_pins"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_trusted_definitions_cover_new_maintenance_sources_and_the_runner"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The maintenance source set and runner are outside the initial pilot.",
+      "reason": "Grow the trusted service definition with a new folder and a required file. A positive trusted scope alone cannot include them.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_trusted_definitions_cover_new_maintenance_sources_and_the_runner"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_modes_controls_jobs_and_uncertain_labels_need_judgment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Mode changes and sensitive or unclassified paths require judgment.",
+      "reason": "Keep the claimed path label ordinary and vary only the mode or spelling. Unclassified paths have no default clearance.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_modes_controls_jobs_and_uncertain_labels_need_judgment"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_only_trusted_generated_resolutions_and_the_cost_inventory_qualify"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Helper power is limited to the generated outputs and cost inventory.",
+      "reason": "Keep the same helper evidence for a journal, a finding, a brief and a mismatched renderer. None qualifies.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_only_trusted_generated_resolutions_and_the_cost_inventory_qualify"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_a_join_includes_the_actual_result_and_has_exactly_two_expected_parents"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The expected line and reviewed head must be the exact parents of a proposed join.",
+      "reason": "Add a result-only service definition and then a third parent. Neither can be hidden by the incoming diff.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_a_join_includes_the_actual_result_and_has_exactly_two_expected_parents"
+      ],
+      "alternative": "factory/test_watcher_gates.py::History.test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The real Git object reader exposes both sides of a reverted rename and the executable bit.",
+      "reason": "Use a bare disposable repository with three invented commits. Assertions inspect both edge coverage and combined modes.",
+      "tests": [
+        "factory/test_watcher_gates.py::History.test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_check_the_exact_writer_request_once_and_refresh_every_source"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An eligibility plan is distinct from a fresh, one-use successful writer predicate.",
+      "reason": "Count probes per input and compare the two evidence IDs. A second callback must refuse.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_check_the_exact_writer_request_once_and_refresh_every_source"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_every_actual_writer_field_is_compared_including_a_retry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The final call compares every actual field in the frozen request.",
+      "reason": "Remove one field, substitute the actual tree, parents or candidate, and add a retry link. None may use the old plan.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_every_actual_writer_field_is_compared_including_a_retry"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_a_hold_added_after_a_clear_plan_stops_this_attempt_and_the_next"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A held ancestor introduced after examination follows the candidate through a retry.",
+      "reason": "Change the installed and historical records between probes. A second examination cannot be made eligible by editing the report.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_a_hold_added_after_a_clear_plan_stops_this_attempt_and_the_next"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_an_unrelated_hold_allows_only_proven_independent_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A known unrelated hold need not block an independently owned handoff.",
+      "reason": "Keep the displayed revision equal to the proposed one, then remove both histories before the last check.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_an_unrelated_hold_allows_only_proven_independent_work"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_changed_approval_or_owner_is_refused_even_after_earlier_success"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed writer, approval, control, ownership or cancellation prevents a local yes.",
+      "reason": "Change each fact after an initial pass. A restriction on push alone must leave local eligibility unchanged.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_changed_approval_or_owner_is_refused_even_after_earlier_success"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_missing_or_replayed_observations_and_lost_last_lock_fail_closed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing, replayed or unstable observations cannot open the fence.",
+      "reason": "Omit each evidence channel, replay the earlier hold probe and return truthy non-Boolean stability claims.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_missing_or_replayed_observations_and_lost_last_lock_fail_closed"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_integrity_custody_resolution_and_guard_history_each_matter"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh successful preview must cover the whole proposal including trace custody and advice.",
+      "reason": "Vary the tree, issue count, history and proof of custody separately. Guard advice refers this pilot to judgment.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_integrity_custody_resolution_and_guard_history_each_matter"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_a_slow_or_moving_last_capture_is_never_current"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The evidence must still be current when the last check returns.",
+      "reason": "Advance time or change the actual request during the final source confirmation. Neither can reuse approval.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_a_slow_or_moving_last_capture_is_never_current"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_missing_intermediate_path_and_late_cancellation_do_not_match_the_cut"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Incomplete intermediate history and a cancellation during a probe cannot use an older preview.",
+      "reason": "Remove one edge path without changing the total diff. Change cancellation after the writer was read but before the hold check returned.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_missing_intermediate_path_and_late_cancellation_do_not_match_the_cut"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_the_writer_request_builder_and_the_fixture_agree_before_any_write"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The frozen fixture matches the ordinary writer\u2019s real request constructor.",
+      "reason": "Call it against an invented object transport and stop at composition before any writer lock or write. Use the captured body at the final call.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_the_writer_request_builder_and_the_fixture_agree_before_any_write"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_a_fresh_retry_still_needs_its_own_second_check"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh retry cannot reuse the original decision or skip a later hold inquiry.",
+      "reason": "Give the replacement its own attempt and predecessor before adding a hold between its two checks.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_a_fresh_retry_still_needs_its_own_second_check"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_an_unknown_or_missing_operator_input_is_never_a_default_no_stop"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every operator input must be supplied explicitly.",
+      "reason": "Remove each field in turn and vary the schema with an unknown field.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_an_unknown_or_missing_operator_input_is_never_a_default_no_stop"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_same_round_display_must_be_in_the_original_inventory"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A same-round display cannot contradict the original handoff inventory.",
+      "reason": "A different round may show the same other tip. Under an unchanged round require the original record.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_same_round_display_must_be_in_the_original_inventory"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_an_unreported_helper_overlap_still_requires_judgment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A potential helper merge can require review without an explicit conflict record.",
+      "reason": "Vary the overlap with a finding, journal and both brief locations. The ordinary two-parent comparison stays available.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_an_unreported_helper_overlap_still_requires_judgment"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_ordinary_label_and_submitted_scope_cannot_expand_pilot_paths"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The independent pilot scope limits even a positive path classification.",
+      "reason": "Give each unusual path its own submitted scope. Keep one plain documentation control.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_ordinary_label_and_submitted_scope_cannot_expand_pilot_paths"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_writer_and_pairs_have_independently_pinned_repository_ids"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The writer and Pairs journal use independent repository IDs.",
+      "reason": "Use distinct valid IDs for a passing example. Substitute an unrelated writer and a different Pairs owner separately.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_writer_and_pairs_have_independently_pinned_repository_ids"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_line_merge_excludes_inherited_paths_but_checks_the_pairs_own_merge"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the pair's changes count when it merges an admitted line.",
+      "reason": "Vary one inherited maintenance path in the merge and again in a private parent. Only the unchanged inherited version can be omitted.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_line_merge_excludes_inherited_paths_but_checks_the_pairs_own_merge"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_line_movement_and_prior_inclusion_ask_the_runner_for_different_actions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Line movement and existing inclusion give different runner actions.",
+      "reason": "Supply a later line and the exact proposed head as current line. Neither can authorize a write.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_line_movement_and_prior_inclusion_ask_the_runner_for_different_actions"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_the_lab_owns_only_its_disposable_store"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Git lab disposes its own store on scope exit.",
+      "reason": "Verify the bare Git store inside the context and the absence of its path after exit.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_the_lab_owns_only_its_disposable_store"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_proposal_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Without a complete valid proposal there is no positive decision.",
+      "reason": "Delete or replace each selector in turn. All other facts remain as in the positive control.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_proposal_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_verdict_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every nested verdict field is part of the evidence.",
+      "reason": "Remove and corrupt each individual response field and common binding. Keep an independently valid series.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_verdict_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_roster_or_series_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The roster and matching series receipt cannot omit their identity or checks.",
+      "reason": "Vary each fact independently, keeping the other reader's exact record.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_roster_or_series_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_permission_and_operator_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Approval and operator controls must be affirmative and well formed.",
+      "reason": "Delete and corrupt required facts including explicit empty lists, binding, clock and generation.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_permission_and_operator_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_history_and_owner_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Git ownership and every path need complete trusted coverage.",
+      "reason": "Drop and corrupt each entry of the graph, owner and path records. A real object case separately checks file modes.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_history_and_owner_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_preview_and_request_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The actual request and preview cannot contain missing or invalid facts.",
+      "reason": "Sweep request, preview and their nested fields while holding all other observations fixed.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_preview_and_request_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_wrong_hold_or_personal_release_fields"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "No malformed entry in a released hold can become an empty inventory.",
+      "reason": "Start from a verified historical release. Remove and corrupt each original record, proof or protocol value.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_wrong_hold_or_personal_release_fields"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_receipt_continuity_survives_only_append_or_verified_lift"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Continuity requires a stable assignment and original history even when a release appears.",
+      "reason": "Append another handoff, then check a missing one, owner or scope substitution and disappearance of a verified release.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_receipt_continuity_survives_only_append_or_verified_lift"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_final_capture_rejects_changed_records_even_with_well_formed_ids"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The last capture rejects substitutions that look like valid identifiers.",
+      "reason": "Hold the plan fixed. Supply other plausible IDs from fourteen bound locations, one per attempted call.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_final_capture_rejects_changed_records_even_with_well_formed_ids"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_contradictions_present_before_the_first_plan_cannot_hide_behind_stability"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Plausible contradictory facts already present before examination must fail their own checks.",
+      "reason": "Change individual counts, scanner identity, custody, history, owners and work scope while retaining valid wire types. Recompute the request digest for a changed scanner.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_contradictions_present_before_the_first_plan_cannot_hide_behind_stability"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_duplicate_or_disagreeing_originals_in_one_blanket_window"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A blanket window has one grant and scope with unique original handoffs.",
+      "reason": "Two independent starts in the same window qualify together. Vary their grant, scope or original record independently.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_duplicate_or_disagreeing_originals_in_one_blanket_window"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_unexplained_fields_at_each_observation_boundary_are_not_optional"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Unrecognized fields are refused at every observation boundary.",
+      "reason": "Insert one extra field in each complete record, including a nested hold, owner and response. Keep an otherwise valid control.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_unexplained_fields_at_each_observation_boundary_are_not_optional"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_writer_campaign_registry_preserves_ordinary_ownership_checks"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An enrolled campaign leaves unrelated ordinary revisions eligible without admitting campaign-owned work.",
+      "reason": "Give the writer a sorted registry, then vary ownership, malformed entries and a late registry change. The canonical writer still enforces campaign isolation.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_writer_campaign_registry_preserves_ordinary_ownership_checks"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_named_results_still_need_both_scopes_and_no_brief_helper"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a direct named result page with ordinary ownership and both positive scopes may qualify in the loops directory.",
+      "reason": "Compare a named report with a prompt ending in the same suffix, a nested page, operational files, another mode and a shared path. The writer identifies a durable brief by its contents.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_named_results_still_need_both_scopes_and_no_brief_helper"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
+    }
+  ]
+}

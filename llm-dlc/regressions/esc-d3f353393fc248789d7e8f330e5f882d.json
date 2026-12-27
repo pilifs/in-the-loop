@@ -1,0 +1,44 @@
+{
+  "id": "esc-d3f353393fc248789d7e8f330e5f882d",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "paths": [
+    "factory/services/watcher_gate_git.py"
+  ],
+  "symptom": "A helper joined a finding changed by both parents without appearing in the helper list.",
+  "next": "Check both sides of the actual merge base for possible implicit helper work.",
+  "evidence": "llm-dlc/loops/watcher-gates-results.md#helpers",
+  "classification": "escape",
+  "component": "Ordinary watcher gates",
+  "submitted": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "firstFailure": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "originalRun": "3b46ae7815234229a560a9639f8e3feb",
+  "detectingRun": "jet-q165 independent first review",
+  "expected": "The shared path alone refers the merge for judgment.",
+  "invariant": "A potential helper merge can require review without an explicit conflict record.",
+  "cause": "The helper inventory was accepted without checking both sides of the merge base.",
+  "miss": "missing scenario",
+  "whyMissed": "A helper was always declared in the negative tests.",
+  "lesson": "Omit helper attribution and compare the same finding on both sides.",
+  "strategy": "watcher-gates",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_gates.py::ReviewCases.test_an_unreported_helper_overlap_still_requires_judgment",
+      "claim": "A potential helper merge can require review without an explicit conflict record.",
+      "strategy": "unit",
+      "control": "Vary the overlap with a finding, journal and both brief locations. The ordinary two-parent comparison stays available.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/watcher-gates-results.md#helpers"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/watcher-gates-results.md#helpers",
+    "failure": "A helper joined a finding changed by both parents without appearing in the helper list.",
+    "fixed": "The shared path alone refers the merge for judgment."
+  },
+  "fix": "eb6b16d996866b25e4b0728bd48a57beb6cd06c6"
+}

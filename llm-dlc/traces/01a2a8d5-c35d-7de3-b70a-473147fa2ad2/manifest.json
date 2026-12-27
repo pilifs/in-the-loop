@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T10:58:53.763Z",
-  "duration_seconds": 221712,
+  "ended": "2026-12-27T16:08:57.662Z",
+  "duration_seconds": 240315,
   "stats": {
-    "turns": 35,
-    "api_calls": 3914,
-    "tool_calls": 7010,
-    "tool_errors": 118,
-    "compactions": 9,
+    "turns": 38,
+    "api_calls": 4256,
+    "tool_calls": 7616,
+    "tool_errors": 125,
+    "compactions": 10,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6358686,
-      "output_tokens": 1581222,
-      "cache_read_input_tokens": 1115039729,
+      "input_tokens": 6856634,
+      "output_tokens": 1696234,
+      "cache_read_input_tokens": 1230578815,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3862,
-    "Bash": 2993,
-    "apply_patch": 144,
+    "exec": 4200,
+    "Bash": 3250,
+    "apply_patch": 155,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -48,6 +48,8 @@
     "factory/rules/blanket.py",
     "factory/rules/campaign_dispatch.py",
     "factory/rules/pair_dispatch.py",
+    "factory/rules/watcher_gate_holds.py",
+    "factory/rules/watcher_gates.py",
     "factory/services/campaign_fixture.py",
     "factory/services/dispatch_approval.py",
     "factory/services/dispatch_blanket.py",
@@ -78,6 +80,11 @@
     "factory/services/dispatch_wait.py",
     "factory/services/dispatch_window.py",
     "factory/services/pair_dispatch.py",
+    "factory/services/watcher_gate_fixture.py",
+    "factory/services/watcher_gate_git.py",
+    "factory/services/watcher_gate_lab.py",
+    "factory/services/watcher_gate_paths.py",
+    "factory/services/watcher_gates.py",
     "factory/test_campaign_dispatch.py",
     "factory/test_dispatch_blanket.py",
     "factory/test_dispatch_groups.py",
@@ -85,10 +92,13 @@
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
     "factory/test_run.py",
+    "factory/test_watcher_gates.py",
+    "factory/watcher-gates.md",
     "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
-    "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
+    "llm-dlc/loops/pairs-dispatch-jet-q39-results.md",
+    "llm-dlc/loops/watcher-gates-results.md"
   ],
   "context_windows": [
     {
@@ -220,24 +230,38 @@
     {
       "index": 9,
       "started": "2026-12-27T09:55:14.633Z",
-      "ended": "2026-12-27T10:58:53.763Z",
-      "turns": 0,
-      "api_calls": 300,
+      "ended": "2026-12-27T14:22:59.582Z",
+      "turns": 2,
+      "api_calls": 541,
       "usage": {
-        "input_tokens": 308154,
-        "output_tokens": 91640,
-        "cache_read_input_tokens": 55246263,
+        "input_tokens": 553367,
+        "output_tokens": 186654,
+        "cache_read_input_tokens": 160825079,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 306213
+      "peak_context_tokens": 550011
+    },
+    {
+      "index": 10,
+      "started": "2026-12-27T14:22:59.597Z",
+      "ended": "2026-12-27T16:08:57.662Z",
+      "turns": 1,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 252735,
+        "output_tokens": 19998,
+        "cache_read_input_tokens": 9960270,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 153096
     }
   ],
   "log": {
-    "sha256": "6e9a2315c70d5bae8c1b7621aeb7900dacef79564ead0e0554ffda4710f62a65",
-    "bytes": 38619597,
-    "lines": 31674,
+    "sha256": "bf359b6d24ea01e6506933747d90f9db30f0dc11b95cd1e2ec8d8755887a7696",
+    "bytes": 41973938,
+    "lines": 34364,
     "gzip_bytes": null,
-    "cutId": "89c812e10acea8bb354cee517c087ea9ac53ab0b0db1a3266797da4374ed1497",
+    "cutId": "79fa47414afe1219d03cdd9b37016451a622f12c57fbacf13c7de4e804f717bf",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1426,6 +1450,110 @@
       "summary": "Keep campaign questions available when prerequisites change",
       "body": "A late dependency adds another reason for a task to wait. The original pair must still be able to account for work it has taken. Separate informational requests from work eligibility while retaining ownership and withdrawal checks.\n\nAn active attempt with a new prerequisite refused contact before this change. Both a question and an exception now succeed. An unrelated previous close leaves a different team ready. The quick selection passed 83 checks and 222 replays. The combined fixture passed 54 unit checks and the commissioned queue comparison.",
       "log_sha256": "6e9a2315c70d5bae8c1b7621aeb7900dacef79564ead0e0554ffda4710f62a65"
+    },
+    {
+      "change_id": "kkxypmorsolqrxyyyrlstxzvzqmopktv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the evidence for an ordinary Pairs handoff in isolation",
+      "body": "Compare the exact current roster and work scope with the affirmative verdict of every assigned reviewer and the series result. Require explicit operator inputs and distinguish a remote stop from an idle requirement or a local freeze. These are standalone policy checks for a future watcher, with no live reader or effect.\n\nThe dry selection included nine cases in the unconditional suites with all three recorded times over the quick limit. Left that selection unstarted. The scoped quick selection passed five tests, with all 228 replays, lint and guide links checked separately.",
+      "log_sha256": "e1a36c069aca974ff82a534219f6c3bbf8488d53a334dddf3cb210bc144ff79c"
+    },
+    {
+      "change_id": "lrxvpnvzswvmvlvrxxuwyrovpoztztux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match historical landing holds to their original rounds",
+      "body": "Check the exact installed command response against an independently bound history for each held assignment. A changed seat can show another revision. Preserve original handoffs across probes and require an exact verified personal release before retiring a hold.\n\nThe dry-selected isolated unit file passed eight checks and all 228 replays matched. The unconditional files remain deferred because the dry run includes slower cases.",
+      "log_sha256": "ebcb972fa2350aed5044d7603a20dc726e39b4e95598fcbf99aae262a686bbef"
+    },
+    {
+      "change_id": "ttuzurwunrmopktplunxnrxoxuxsyxml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Inspect the ordinary pilot’s introduced Git history and path scope",
+      "body": "Compare every incoming commit with its parents and inspect the combined result against the expected line. Keep renamed and reverted paths, modes, the owner of each private ancestor and preparations before rewrites. Derive service and generated file coverage from trusted definitions.\n\nAll 15 scoped tests and 228 replays passed in isolation. The disposable Git check compared the introduced revisions with Git's own range and found the intermediate instruction file and final executable bit. The broad dry selection remained deferred.",
+      "log_sha256": "f1cea2f09333aba3661998d62282f657570189f1f3ba0711727ec9372e696d1c"
+    },
+    {
+      "change_id": "mxkznwuklrmkynntnpsqwspxrvkpnnmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck ordinary eligibility against the actual writer request",
+      "body": "Separate a provisional examination from a one-use predicate compatible with the writer’s final lock. Collect a new installed hold result, historical attribution, controls, ownership, Git objects and preview through trusted interfaces each time. Recheck the capture through the final boundary and require a new examination even for a retry.\n\nOnly the in-memory fixture and disposable Git transport implement the contract here. No writer invokes it. The isolated quick selection passed 24 checks and all 228 replays. Removing each of 202 fields in turn gave no eligible answer.",
+      "log_sha256": "9d3e7e774d570d7732684d0b27e5b356e928011c882ca87409c00a398ced13d8"
+    },
+    {
+      "change_id": "rslvxozosvlovnzumkllqpzrxvnstklu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the writer wire format and give retries their own probe",
+      "body": "Compare the fixture to the ordinary writer request constructor before it can record anything. Give consumers a stable evidence digest alongside a unique observation. Check for inconsistent combined diffs, malformed graphs, replaced writer history and missing operator inputs.\n\nThe scoped quick selection passed 27 tests and 228 replays under isolated configuration. The independent Git exercise passed a clean join and refused work with a late hold or a sensitive transient path.",
+      "log_sha256": "524c40f9445d286164d03ee5dc0df5118fc9601c9bc0c38c99cc13302e73953a"
+    },
+    {
+      "change_id": "kslwwrwypzxwpnwuwuklwllkwwmprvkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document the ordinary watcher checks and open integration work",
+      "body": "Give the collector, runner and checkpoint owners reproducible fixtures and a rule matrix. Identify trusted inputs, current operator choices and evidence that the existing display cannot provide. Nothing in this exercise activates an unattended route.\n\nChecked guide links and inventory lint. All 27 dry-selected quick cases and 228 replays passed. The changed-file dry selection still includes nine slow cases in the unconditional files and was not started.",
+      "log_sha256": "9dd4b58266c70157fac99dab4457cbc201ea78c81438f9400b37ef9e971532fa"
+    },
+    {
+      "change_id": "osmnpvllymtokoovyrlnlrvzyyltzkum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both repository identities and unreported merge work",
+      "body": "Match Pairs and writer identities independently. Reconcile a displayed tip in the original held round. Require explicit pilot paths in addition to submitted scope, detect implicit helper merges from Git, and compare a worker merge with its admitted parent. Return distinct next actions for a moved line and existing inclusion.\n\nThe seven review cases failed before correction and passed in the isolated 34-case run. The Git lab now disposes its own store. All 228 replays, lint and links passed. The broad selection remained unstarted.",
+      "log_sha256": "3ad48bb6971212799c5150c4f743963ad2f75bbc1c2dc7d65758a0a52f9f2742"
+    },
+    {
+      "change_id": "woxvsmorluxvxxwnuzzxkszomrvxsloq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise missing and changed facts across both watcher checks",
+      "body": "Sweep required facts by channel, including the individual reviewer responses and the recorded personal release. Fail on changed identifiers even if their format still fits. Keep separate controls for a valid appended handoff and for a historical scope that has changed.\n\nLink all seven independent review findings to the correction. Document the distinction between a grant, its evaluation for a frozen attempt and the final predicate. All 43 dry-selected checks, 228 replays, lint and guide links passed under scratch configuration.",
+      "log_sha256": "8e02391195b3c542c5ef19537bcace61e470844ccc5c18ba72640b87cd4f5570"
+    },
+    {
+      "change_id": "nppkvmpsxtuxoyzxmnzmotrklskxquxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise contradictory watcher evidence before examination",
+      "body": "Vary valid-looking custody and count mismatches, policies, owners, operator controls, duplicated original handoffs and unknown fields before the first check. Keep the implementation unchanged. Earlier last-check tests could rely on stability to catch bad facts.\n\nThe isolated dry-selected quick file passed 46 checks, 228 replays, lint and links. The broad dry selection remains deferred.",
+      "log_sha256": "d70b133c9d7d94dc36dbaae8945ff96e96b2697d69675557ec68e665834b6136"
+    },
+    {
+      "change_id": "vnwlwllkwvrsunpttymrosxuzsvlxpzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize the writer's campaign registry on ordinary requests",
+      "body": "An unrelated enrollment on the new writer used to block the whole ordinary pilot. Accept its sorted distinct campaign keys while still requiring ordinary provenance, current control and an unchanged request. Keep campaign admission with the writer.\n\nThe new guard reproduced request.mode.unexpected before the change. All 47 dry-selected quick tests passed afterward, as did 228 replays, lint and guide links. The broad selection was left unstarted on timing evidence.",
+      "log_sha256": "c81ff899338df690ba90a872e6baefe1ef5da982e2286daa81039575a6bfa310"
+    },
+    {
+      "change_id": "xzurmzxtovzsxzwszotyqtoxrpsmrzoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the campaign registry guard to its verified fix",
+      "body": "Tie the rejection of an unrelated ordinary request to the corrected control reader. The isolated selection passed 47 quick checks, 228 replays, lint and links. The dry broad selection still contained slower checks and was left unstarted.",
+      "log_sha256": "faad58bb78f0c36895fc2ca7e18e6b673625201729d9c40df897c0eedc16fd4c"
+    },
+    {
+      "change_id": "uysxknkotwkwrmuzuslpsllkokkxpuyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish scoped result pages from loop instructions",
+      "body": "Use the run name and prompt definitions to identify a direct result page. It still needs both positive scopes, ordinary ownership, a regular mode and no other veto. Keep shared edits under review because the writer checks for a durable brief by its contents. Keep other loop inputs, including queue controls, outside the pilot.\n\nIn isolation 48 dry-selected quick checks, 228 replays, lint and links passed. The broad selection still contained slower tests and was left unstarted.",
+      "log_sha256": "bbe80549498d7d331367a24082f8d62fd0ea375543f0451bea4d9b85f1750190"
+    },
+    {
+      "change_id": "uyxxmvtuksskqqroqxtqrlnomvtskvyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line and keep both watcher guide entries",
+      "body": "Bring ba3ae9656075 into the reviewed Q165 revision 9008ef26b07d. Preserve the collector paragraph and the ordinary gate paragraph in that order. The repository resolver regenerated the inventory from both sides. No implementation changed.\n\nAll 48 gate checks, 32 collector checks and 233 replays passed in isolation. Lint and guide links passed. The broad preview still selected slower tests, so only the two dry-selected quick files ran.",
+      "log_sha256": "bf359b6d24ea01e6506933747d90f9db30f0dc11b95cd1e2ec8d8755887a7696"
     }
   ],
   "logs": {
@@ -2686,6 +2814,123 @@
       "lines": 31674,
       "gzip_bytes": null,
       "cutId": "89c812e10acea8bb354cee517c087ea9ac53ab0b0db1a3266797da4374ed1497",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "e1a36c069aca974ff82a534219f6c3bbf8488d53a334dddf3cb210bc144ff79c": {
+      "url": null,
+      "bytes": 39614682,
+      "lines": 32323,
+      "gzip_bytes": null,
+      "cutId": "a64987f2b4700970bdf345fe88bcb29efdebe4500b1b031c0e967d03fe11994f",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "ebcb972fa2350aed5044d7603a20dc726e39b4e95598fcbf99aae262a686bbef": {
+      "url": null,
+      "bytes": 39697442,
+      "lines": 32415,
+      "gzip_bytes": null,
+      "cutId": "480e61a7894a96cfa1637038b3408dce1e4c2d52915442e5bde3f98e56b7819f",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "f1cea2f09333aba3661998d62282f657570189f1f3ba0711727ec9372e696d1c": {
+      "url": null,
+      "bytes": 39879388,
+      "lines": 32612,
+      "gzip_bytes": null,
+      "cutId": "d779bff90dd3caf11a39c2f0c186978721cdc87107939ead2adae765a70e487e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "9d3e7e774d570d7732684d0b27e5b356e928011c882ca87409c00a398ced13d8": {
+      "url": null,
+      "bytes": 39993617,
+      "lines": 32741,
+      "gzip_bytes": null,
+      "cutId": "5600312b235a80a95665e4b77c2789cb9c7dd4a6f019eac3c16999fb1f37d7f3",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "524c40f9445d286164d03ee5dc0df5118fc9601c9bc0c38c99cc13302e73953a": {
+      "url": null,
+      "bytes": 40117166,
+      "lines": 32881,
+      "gzip_bytes": null,
+      "cutId": "d20a41a9071221e8a11846cf3717bc7c4c00cdb013950a38f426db531ae6c186",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "9dd4b58266c70157fac99dab4457cbc201ea78c81438f9400b37ef9e971532fa": {
+      "url": null,
+      "bytes": 40246939,
+      "lines": 33020,
+      "gzip_bytes": null,
+      "cutId": "ba1e00847e727d033fd8d9903a55e5f3124b3d78721fef0be2a93e8385b407ef",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "3ad48bb6971212799c5150c4f743963ad2f75bbc1c2dc7d65758a0a52f9f2742": {
+      "url": null,
+      "bytes": 40564663,
+      "lines": 33362,
+      "gzip_bytes": null,
+      "cutId": "7af1361c0c7347afcba0e0e69ab228b1a32a197f5a2dc130a8b43df945d9740c",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "8e02391195b3c542c5ef19537bcace61e470844ccc5c18ba72640b87cd4f5570": {
+      "url": null,
+      "bytes": 40661875,
+      "lines": 33465,
+      "gzip_bytes": null,
+      "cutId": "2fbc0e9c4a8e08d9fa51e71f339d288e6ebd216c2ddcb33cd42d6a738448fc7b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d70b133c9d7d94dc36dbaae8945ff96e96b2697d69675557ec68e665834b6136": {
+      "url": null,
+      "bytes": 40911789,
+      "lines": 33637,
+      "gzip_bytes": null,
+      "cutId": "d2bf4b83bc4bc75d07139a73c321be034b67d5256bc875c22c395e7c8ae10693",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "c81ff899338df690ba90a872e6baefe1ef5da982e2286daa81039575a6bfa310": {
+      "url": null,
+      "bytes": 41191490,
+      "lines": 33764,
+      "gzip_bytes": null,
+      "cutId": "5062e49acc72769a7c8bd071c4200cd22a8e87f773d4bcb2acb61863778c90c8",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "faad58bb78f0c36895fc2ca7e18e6b673625201729d9c40df897c0eedc16fd4c": {
+      "url": null,
+      "bytes": 41378886,
+      "lines": 33854,
+      "gzip_bytes": null,
+      "cutId": "897ef0fb82f033bcf6a59338d335d2da94534b2a8bf132c2e4ec8bbadf7c0b32",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "bbe80549498d7d331367a24082f8d62fd0ea375543f0451bea4d9b85f1750190": {
+      "url": null,
+      "bytes": 41495321,
+      "lines": 33949,
+      "gzip_bytes": null,
+      "cutId": "307a72abc78079c2c573f7150b6bdd6220a25c00d1f4a70364df2b18075942c7",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "bf359b6d24ea01e6506933747d90f9db30f0dc11b95cd1e2ec8d8755887a7696": {
+      "url": null,
+      "bytes": 41973938,
+      "lines": 34364,
+      "gzip_bytes": null,
+      "cutId": "79fa47414afe1219d03cdd9b37016451a622f12c57fbacf13c7de4e804f717bf",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
