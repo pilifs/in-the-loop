@@ -1,0 +1,870 @@
+{
+ "example": "358-commons-codec-partitioned-base16",
+ "buildExit": 0,
+ "tasks": {
+  "bytes-fix": {
+   "before": {
+    "claimKey": "958dd16eba464cf2",
+    "revisions": {
+     "fix": "7ccbc3d0c39aaf49ff70f19d85f173f98550d0fb"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261121T160943Z-61b4b0f1",
+    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
+   },
+   "after": {
+    "claimKey": "958dd16eba464cf2",
+    "revisions": {
+     "fix": "7ccbc3d0c39aaf49ff70f19d85f173f98550d0fb"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T011648Z-e62fefed",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 3.0
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.HexWrites#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 2.4 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 2.369079112,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 8192,
+      "stage": null,
+      "native": {
+       "paths": 2050,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 3,
+       "inputs_tried": 2048,
+       "calls_tried": 4095,
+       "solving_seconds": 3.2551e-05,
+       "gates_evaluated": 99,
+       "evaluating_seconds": 0.026289953,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 5120,
+       "variables": 61,
+       "clauses": 118,
+       "seconds": 2.367630456,
+       "loading_seconds": 0.003755251,
+       "decoding_seconds": 0.000675035,
+       "encoding_seconds": 0.181196334,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 2.368,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.004,
+         "lowering": 0.001,
+         "symbolic": 2.182,
+         "encoding": 0.181,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 61,
+         "clauses": 118
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 597.631,
+        "seconds": 0.006,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.005,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 107,
+         "clauses": 223
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 2.452,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 2.374,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.078
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "bytes-parent": {
+   "before": {
+    "claimKey": "958dd16eba464cf2",
+    "revisions": {
+     "parent": "b22276db7282efa0794e2cca02a32006c0bca0dd"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261121T160942Z-66f09554",
+    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
+   },
+   "after": {
+    "claimKey": "958dd16eba464cf2",
+    "revisions": {
+     "parent": "b22276db7282efa0794e2cca02a32006c0bca0dd"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T011659Z-d692b63e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.HexWrites#bytes(int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.1 s searching inputs in [-100000:100000] as bytes(code=2045), shrunk to the input above in 20 interpreter runs, replayed in the interpreter; domain code: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.08389045,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 8192,
+      "stage": "[-100000:100000]",
+      "native": {
+       "paths": 70,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 3,
+       "inputs_tried": 2048,
+       "calls_tried": 177,
+       "solving_seconds": 4.5154e-05,
+       "gates_evaluated": 89,
+       "evaluating_seconds": 0.001283655,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 156,
+       "variables": 61,
+       "clauses": 118,
+       "seconds": 0.082415935,
+       "loading_seconds": 0.001617259,
+       "decoding_seconds": 0.000590546,
+       "encoding_seconds": 0.00566044,
+       "witness_seconds": 0.000316864
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.082,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.002,
+         "lowering": 0.001,
+         "symbolic": 0.074,
+         "encoding": 0.006,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 61,
+         "clauses": 118
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.127,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.082,
+       "replay": 0.023,
+       "jvm": 0.0,
+       "other": 0.021
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "controls-fix": {
+   "before": {
+    "claimKey": "70972e5d9235df76",
+    "revisions": {
+     "fix": "7ccbc3d0c39aaf49ff70f19d85f173f98550d0fb"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261121T160946Z-e087468f",
+    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
+   },
+   "after": {
+    "claimKey": "70972e5d9235df76",
+    "revisions": {
+     "fix": "7ccbc3d0c39aaf49ff70f19d85f173f98550d0fb"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T011704Z-dcb8309a",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.HexWrites#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.012240374,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 8192,
+      "stage": null,
+      "native": {
+       "paths": 4,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 4,
+       "inputs_tried": 2,
+       "calls_tried": 3,
+       "solving_seconds": 3.773e-05,
+       "gates_evaluated": 125,
+       "evaluating_seconds": 2.6161e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 6,
+       "variables": 152,
+       "clauses": 358,
+       "seconds": 0.011085379,
+       "loading_seconds": 0.001169132,
+       "decoding_seconds": 0.000430728,
+       "encoding_seconds": 0.000453376,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.011,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 152,
+         "clauses": 358
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.988,
+        "seconds": 0.009,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 257,
+         "clauses": 673
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.035,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.02,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.015
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "controls-parent": {
+   "before": {
+    "claimKey": "70972e5d9235df76",
+    "revisions": {
+     "parent": "b22276db7282efa0794e2cca02a32006c0bca0dd"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261121T160946Z-76d73dca",
+    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
+   },
+   "after": {
+    "claimKey": "70972e5d9235df76",
+    "revisions": {
+     "parent": "b22276db7282efa0794e2cca02a32006c0bca0dd"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T011705Z-a970bdc1",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.HexWrites#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.014941159,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 8192,
+      "stage": null,
+      "native": {
+       "paths": 4,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 4,
+       "inputs_tried": 2,
+       "calls_tried": 3,
+       "solving_seconds": 3.4966e-05,
+       "gates_evaluated": 125,
+       "evaluating_seconds": 3.5015e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 6,
+       "variables": 152,
+       "clauses": 358,
+       "seconds": 0.01364075,
+       "loading_seconds": 0.002035706,
+       "decoding_seconds": 0.000545668,
+       "encoding_seconds": 0.000418562,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.014,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.002,
+         "lowering": 0.001,
+         "symbolic": 0.011,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 152,
+         "clauses": 358
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.985,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.007,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 257,
+         "clauses": 673
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.053,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.022,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.031
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "ten-fix": {
+   "before": {
+    "claimKey": "2263e8645181900d",
+    "revisions": {
+     "fix": "7ccbc3d0c39aaf49ff70f19d85f173f98550d0fb"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261121T160946Z-0774f207",
+    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
+   },
+   "after": {
+    "claimKey": "2263e8645181900d",
+    "revisions": {
+     "fix": "7ccbc3d0c39aaf49ff70f19d85f173f98550d0fb"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T011706Z-77feb77c",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.3
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.HexWrites#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.018938315,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 8192,
+      "stage": null,
+      "native": {
+       "paths": 3,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 3,
+       "inputs_tried": 1,
+       "calls_tried": 1,
+       "solving_seconds": 4.5556e-05,
+       "gates_evaluated": 62,
+       "evaluating_seconds": 1.7021e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 5,
+       "variables": 132,
+       "clauses": 298,
+       "seconds": 0.017785674,
+       "loading_seconds": 0.004774971,
+       "decoding_seconds": 0.000495457,
+       "encoding_seconds": 0.000282188,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.018,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.005,
+         "lowering": 0.0,
+         "symbolic": 0.012,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 132,
+         "clauses": 298
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.981,
+        "seconds": 0.009,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 237,
+         "clauses": 613
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.044,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.027,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.017
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  },
+  "ten-parent": {
+   "before": {
+    "claimKey": "2263e8645181900d",
+    "revisions": {
+     "parent": "b22276db7282efa0794e2cca02a32006c0bca0dd"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261121T160945Z-23d0088a",
+    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
+   },
+   "after": {
+    "claimKey": "2263e8645181900d",
+    "revisions": {
+     "parent": "b22276db7282efa0794e2cca02a32006c0bca0dd"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T011707Z-34f0647e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+    "seconds": 0.3
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "organic.HexWrites#bytes(int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000], replayed in the interpreter; domain code: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.017019226,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 8192,
+      "stage": "[-100000:100000]",
+      "native": {
+       "paths": 3,
+       "merges": 0,
+       "solver_calls": 2,
+       "conflicts": 3,
+       "inputs_tried": 1,
+       "calls_tried": 4,
+       "solving_seconds": 5.4783e-05,
+       "gates_evaluated": 62,
+       "evaluating_seconds": 4.5075e-05,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 4,
+       "variables": 132,
+       "clauses": 298,
+       "seconds": 0.01237148,
+       "loading_seconds": 0.00166346,
+       "decoding_seconds": 0.000595677,
+       "encoding_seconds": 0.00030978,
+       "witness_seconds": 2.9025e-05
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.012,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.002,
+         "lowering": 0.001,
+         "symbolic": 0.01,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 132,
+         "clauses": 298
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.055,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.012,
+       "replay": 0.02,
+       "jvm": 0.0,
+       "other": 0.022
+      }
+     },
+     "checker": {
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
+      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

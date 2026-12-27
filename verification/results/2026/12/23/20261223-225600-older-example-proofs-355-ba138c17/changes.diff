@@ -1,0 +1,1523 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/355.json
+@@ -0,0 +1,1520 @@
++{
++ "example": "355-avro-writable-buffer-limit",
++ "buildExit": 0,
++ "tasks": {
++  "bounds-fix-lookup-startup": {
++   "before": {
++    "claimKey": "1041ad1f9448692f",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T160956Z-f4085a4c",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "1041ad1f9448692f",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011638Z-95584d52",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 2.1
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#bounds(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 1.1 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 1.1317609100000001,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 13,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 4,
++       "inputs_tried": 21,
++       "calls_tried": 26,
++       "solving_seconds": 5.4201e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 9.9607e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 20,
++       "variables": 92,
++       "clauses": 178,
++       "seconds": 0.07161538,
++       "loading_seconds": 0.023952883,
++       "decoding_seconds": 0.000807913,
++       "encoding_seconds": 0.001168345,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 598.968,
++        "seconds": 0.072,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.024,
++         "lowering": 0.001,
++         "symbolic": 0.046,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 92,
++         "clauses": 178
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 598.868,
++        "seconds": 0.033,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.016,
++         "lowering": 0.0,
++         "symbolic": 0.016,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 127,
++         "clauses": 283
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.264,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.105,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 1.159
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "bounds-parent-lookup-startup": {
++   "before": {
++    "claimKey": "1041ad1f9448692f",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261121T160939Z-1dd740c8",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "1041ad1f9448692f",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T011704Z-750704a6",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 4.8
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#bounds(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 1.0 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.989359372,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 2,
++       "merges": 0,
++       "solver_calls": 3,
++       "conflicts": 7,
++       "inputs_tried": 21,
++       "calls_tried": 5,
++       "solving_seconds": 7.9549e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 4.5667e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 2,
++       "variables": 284,
++       "clauses": 785,
++       "seconds": 0.050882732,
++       "loading_seconds": 0.020816456,
++       "decoding_seconds": 0.000698805,
++       "encoding_seconds": 0.000856717,
++       "witness_seconds": 1.7243e-05,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.091,
++        "seconds": 0.051,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.021,
++         "lowering": 0.001,
++         "symbolic": 0.028,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 284,
++         "clauses": 785
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 4.265,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.051,
++       "replay": 0.009,
++       "jvm": 3.181,
++       "other": 1.023
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "direct-limit-fix-writable-startup": {
++   "before": {
++    "claimKey": "90ed9b1fa5b6d6ed",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T161130Z-6d4eb406",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "90ed9b1fa5b6d6ed",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011727Z-0fe35588",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.5
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#directLimit(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.9 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.868174883,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 8,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 4,
++       "inputs_tried": 21,
++       "calls_tried": 16,
++       "solving_seconds": 5.0846e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 4.4925e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 15,
++       "variables": 92,
++       "clauses": 178,
++       "seconds": 0.040572087,
++       "loading_seconds": 0.016401249,
++       "decoding_seconds": 0.00028692,
++       "encoding_seconds": 0.000596401,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 196 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.2,
++        "seconds": 0.041,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.016,
++         "lowering": 0.0,
++         "symbolic": 0.023,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 92,
++         "clauses": 178
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.132,
++        "seconds": 0.027,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.016,
++         "lowering": 0.0,
++         "symbolic": 0.011,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 127,
++         "clauses": 283
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.99,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.068,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.921
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "direct-limit-parent-writable-startup": {
++   "before": {
++    "claimKey": "90ed9b1fa5b6d6ed",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261121T161118Z-dad66b7f",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "90ed9b1fa5b6d6ed",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T011739Z-c2d0c256",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 4.1
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#directLimit(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.7 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.683819374,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 2,
++       "merges": 0,
++       "solver_calls": 3,
++       "conflicts": 7,
++       "inputs_tried": 21,
++       "calls_tried": 5,
++       "solving_seconds": 8.6893e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 2.3324e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 2,
++       "variables": 284,
++       "clauses": 785,
++       "seconds": 0.033673781,
++       "loading_seconds": 0.015409337,
++       "decoding_seconds": 0.000212465,
++       "encoding_seconds": 0.000378647,
++       "witness_seconds": 1.4308e-05,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 196 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.375,
++        "seconds": 0.034,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.015,
++         "lowering": 0.0,
++         "symbolic": 0.018,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 284,
++         "clauses": 785
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 3.674,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.034,
++       "replay": 0.006,
++       "jvm": 2.896,
++       "other": 0.739
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "full-length-fix-lookup-startup": {
++   "before": {
++    "claimKey": "44142f49120182c2",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T161055Z-4f464aa3",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "44142f49120182c2",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011756Z-449fd139",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.4
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#bounds(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.8 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.810927421,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 3,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 3,
++       "inputs_tried": 1,
++       "solving_seconds": 6.7126e-05,
++       "gates_evaluated": 88,
++       "evaluating_seconds": 1.1171e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 148,
++       "clauses": 346,
++       "seconds": 0.045784674,
++       "loading_seconds": 0.021088149,
++       "decoding_seconds": 0.000718824,
++       "encoding_seconds": 0.000654345,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.261,
++        "seconds": 0.046,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.021,
++         "lowering": 0.001,
++         "symbolic": 0.023,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 148,
++         "clauses": 346
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.189,
++        "seconds": 0.029,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.015,
++         "lowering": 0.0,
++         "symbolic": 0.014,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 183,
++         "clauses": 451
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.922,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.075,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.847
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "full-length-parent-lookup-startup": {
++   "before": {
++    "claimKey": "44142f49120182c2",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T161046Z-d9748941",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "44142f49120182c2",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011803Z-50f816c7",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.3
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#bounds(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.7 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.734769122,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 3,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 3,
++       "inputs_tried": 1,
++       "solving_seconds": 3.4626e-05,
++       "gates_evaluated": 88,
++       "evaluating_seconds": 5.249e-06,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 148,
++       "clauses": 346,
++       "seconds": 0.046877223,
++       "loading_seconds": 0.021265347,
++       "decoding_seconds": 0.000862461,
++       "encoding_seconds": 0.000693776,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.338,
++        "seconds": 0.047,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.021,
++         "lowering": 0.001,
++         "symbolic": 0.024,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 148,
++         "clauses": 346
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.265,
++        "seconds": 0.031,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.017,
++         "lowering": 0.0,
++         "symbolic": 0.014,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 183,
++         "clauses": 451
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.85,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.078,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.772
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "prefix-fix-lookup-startup": {
++   "before": {
++    "claimKey": "41f47d747d3a3434",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T161038Z-4456524b",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "41f47d747d3a3434",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011810Z-6591e781",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.2
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#prefix(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.7 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.673445231,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 23,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 4,
++       "inputs_tried": 21,
++       "calls_tried": 31,
++       "solving_seconds": 5.373e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 9.8143e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 25,
++       "variables": 92,
++       "clauses": 178,
++       "seconds": 0.063772449,
++       "loading_seconds": 0.019679945,
++       "decoding_seconds": 0.000685342,
++       "encoding_seconds": 0.001055065,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.413,
++        "seconds": 0.064,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.02,
++         "lowering": 0.001,
++         "symbolic": 0.042,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 92,
++         "clauses": 178
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.327,
++        "seconds": 0.025,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.015,
++         "lowering": 0.0,
++         "symbolic": 0.011,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 127,
++         "clauses": 283
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.772,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.089,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.683
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "prefix-parent-lookup-startup": {
++   "before": {
++    "claimKey": "41f47d747d3a3434",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T161029Z-b8505479",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "41f47d747d3a3434",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011816Z-524b078f",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.5
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#prefix(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.9 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.874358392,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 23,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 4,
++       "inputs_tried": 21,
++       "calls_tried": 21,
++       "solving_seconds": 5.1867e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 0.000110485,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 25,
++       "variables": 92,
++       "clauses": 178,
++       "seconds": 0.079115444,
++       "loading_seconds": 0.021629005,
++       "decoding_seconds": 0.001064755,
++       "encoding_seconds": 0.001407723,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.229,
++        "seconds": 0.079,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.022,
++         "lowering": 0.001,
++         "symbolic": 0.055,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 92,
++         "clauses": 178
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.126,
++        "seconds": 0.033,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.019,
++         "lowering": 0.0,
++         "symbolic": 0.014,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 127,
++         "clauses": 283
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.007,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.112,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.895
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "rejected-fix-lookup-startup": {
++   "before": {
++    "claimKey": "2c13167201297fac",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261121T161021Z-3d7dd1b3",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "2c13167201297fac",
++    "revisions": {
++     "fix": "f3bb10eaea1f03eb17893bc779eb26213da8177c"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T011823Z-0adf9d52",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.6
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#rejected(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.9 s; loops unwound 64 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.944689882,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++       "paths": 8,
++       "merges": 0,
++       "solver_calls": 2,
++       "conflicts": 4,
++       "inputs_tried": 21,
++       "calls_tried": 16,
++       "solving_seconds": 5.0193e-05,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 7.6845e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 10,
++       "variables": 92,
++       "clauses": 178,
++       "seconds": 0.058814412,
++       "loading_seconds": 0.022328769,
++       "decoding_seconds": 0.000850682,
++       "encoding_seconds": 0.001028568,
++       "witness_seconds": 0.0,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.144,
++        "seconds": 0.059,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.022,
++         "lowering": 0.001,
++         "symbolic": 0.035,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 92,
++         "clauses": 178
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 599.055,
++        "seconds": 0.033,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.018,
++         "lowering": 0.0,
++         "symbolic": 0.015,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 127,
++         "clauses": 283
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 1.067,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.092,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.975
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  },
++  "rejected-parent-lookup-startup": {
++   "before": {
++    "claimKey": "2c13167201297fac",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261121T161009Z-f3143dee",
++    "checker": "6b60043b7c651f33ec748bf0ae94068c3fa11f290fbb917196eb8de87582cdb9"
++   },
++   "after": {
++    "claimKey": "2c13167201297fac",
++    "revisions": {
++     "parent": "cc134b3ff6016d86a5f97798afc77ef1a47b7d73"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T011830Z-7ce4d5f6",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 4.5
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "organic.WritableBuffer#rejected(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.8 s searching inputs in [0:20], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.813265233,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": "[0:20]",
++      "native": {
++       "paths": 2,
++       "merges": 0,
++       "solver_calls": 3,
++       "conflicts": 7,
++       "inputs_tried": 21,
++       "calls_tried": 7,
++       "solving_seconds": 0.000120136,
++       "gates_evaluated": 123,
++       "evaluating_seconds": 6.0742e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "quotients": 2,
++       "variables": 317,
++       "clauses": 884,
++       "seconds": 0.064815457,
++       "loading_seconds": 0.026227622,
++       "decoding_seconds": 0.000907376,
++       "encoding_seconds": 0.001085034,
++       "witness_seconds": 2.0739e-05,
++       "assumed": [
++        "org.apache.hadoop.io.BytesWritable was startup root 2 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.mapred.JobConf was startup root 3 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "org.apache.hadoop.security.Credentials was startup root 4 in the same JVM as org.apache.avro.Schema, before the checked entry",
++        "the check runs on one thread, whose context class loader is the class loader of the check's class path: nothing has set another (Thread.setContextClassLoader), as on a JVM started with that class path",
++        "the class initializer of org.apache.avro.Schema was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 93abb1fcb588), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties slf4j.detectLoggerNameMismatch, not set; slf4j.provider, not set; slf4j.internal.report.stream, not set; slf4j.internal.verbosity, not set; line.separator = \"\\n\"; com.ctc.wstx.returnNullForDefaultNamespace, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 219 other initialized application classes [com.ctc.wstx.api.CommonConfig, com.ctc.wstx.api.ReaderConfig, com.ctc.wstx.api.WstxInputProperties, com.ctc.wstx.api.WstxInputProperties$ParsingMode, com.ctc.wstx.stax.WstxInputFactory, com.ctc.wstx.util.DefaultXmlSymbolTable, com.ctc.wstx.util.SymbolTable, com.ctc.wstx.util.SymbolTable$Bucket, com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility, com.fasterxml.jackson.annotation.JsonFormat$Features, com.fasterxml.jackson.annotation.JsonFormat$Shape, com.fasterxml.jackson.annotation.JsonFormat$Value, com.fasterxml.jackson.annotation.JsonInclude$Include, com.fasterxml.jackson.annotation.JsonInclude$Value, com.fasterxml.jackson.annotation.JsonSetter$Value, com.fasterxml.jackson.annotation.Nulls, com.fasterxml.jackson.core.Base64Variant, com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour, com.fasterxml.jackson.core.Base64Variants, com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonParser$NumberType, com.fasterxml.jackson.core.ObjectCodec, com.fasterxml.jackson.core.PrettyPrinter, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.TreeCodec, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.type.ResolvedType, com.fasterxml.jackson.core.util.DefaultIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter, com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.Separators, com.fasterxml.jackson.core.util.Separators$Spacing, com.fasterxml.jackson.databind.AnnotationIntrospector, com.fasterxml.jackson.databind.BeanDescription, com.fasterxml.jackson.databind.DatabindContext, com.fasterxml.jackson.databind.DeserializationConfig, com.fasterxml.jackson.databind.DeserializationContext, com.fasterxml.jackson.databind.DeserializationFeature, com.fasterxml.jackson.databind.JavaType, com.fasterxml.jackson.databind.JsonSerializer, com.fasterxml.jackson.databind.MapperFeature, com.fasterxml.jackson.databind.ObjectMapper, com.fasterxml.jackson.databind.SerializationConfig, com.fasterxml.jackson.databind.SerializationFeature, com.fasterxml.jackson.databind.SerializerProvider, com.fasterxml.jackson.databind.cfg.BaseSettings, com.fasterxml.jackson.databind.cfg.CoercionAction, com.fasterxml.jackson.databind.cfg.CoercionConfig, com.fasterxml.jackson.databind.cfg.CoercionConfigs, com.fasterxml.jackson.databind.cfg.CoercionInputShape, com.fasterxml.jackson.databind.cfg.ConfigOverride, com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty, com.fasterxml.jackson.databind.cfg.ConfigOverrides, com.fasterxml.jackson.databind.cfg.ContextAttributes, com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl, com.fasterxml.jackson.databind.cfg.DatatypeFeatures, com.fasterxml.jackson.databind.cfg.DatatypeFeatures$DefaultHolder, com.fasterxml.jackson.databind.cfg.DefaultCacheProvider, com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig, com.fasterxml.jackson.databind.cfg.EnumFeature, com.fasterxml.jackson.databind.cfg.JsonNodeFeature, com.fasterxml.jackson.databind.cfg.MapperConfig, com.fasterxml.jackson.databind.cfg.MapperConfigBase, com.fasterxml.jackson.databind.cfg.MutableCoercionConfig, com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig, com.fasterxml.jackson.databind.deser.BasicDeserializerFactory, com.fasterxml.jackson.databind.deser.BeanDeserializerFactory, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext, com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl, com.fasterxml.jackson.databind.deser.DeserializerCache, com.fasterxml.jackson.databind.deser.DeserializerFactory, com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers, com.fasterxml.jackson.databind.ext.Java7Support, com.fasterxml.jackson.databind.ext.Java7SupportImpl, com.fasterxml.jackson.databind.introspect.AccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.Annotated, com.fasterxml.jackson.databind.introspect.AnnotatedClass, com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators, com.fasterxml.jackson.databind.introspect.AnnotatedClassResolver, com.fasterxml.jackson.databind.introspect.AnnotationCollector, com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations, com.fasterxml.jackson.databind.introspect.BasicBeanDescription, com.fasterxml.jackson.databind.introspect.BasicClassIntrospector, com.fasterxml.jackson.databind.introspect.ClassIntrospector, com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider, com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector, com.fasterxml.jackson.databind.introspect.SimpleMixInResolver, com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator, com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator$Base, com.fasterxml.jackson.databind.jsontype.SubtypeResolver, com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator, com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver, com.fasterxml.jackson.databind.node.JsonNodeFactory, com.fasterxml.jackson.databind.ser.BasicSerializerFactory, com.fasterxml.jackson.databind.ser.BeanSerializerFactory, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider, com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl, com.fasterxml.jackson.databind.ser.SerializerCache, com.fasterxml.jackson.databind.ser.SerializerFactory, com.fasterxml.jackson.databind.ser.impl.FailingSerializer, com.fasterxml.jackson.databind.ser.impl.UnknownSerializer, com.fasterxml.jackson.databind.ser.std.BooleanSerializer, com.fasterxml.jackson.databind.ser.std.CalendarSerializer, com.fasterxml.jackson.databind.ser.std.DateSerializer, com.fasterxml.jackson.databind.ser.std.DateTimeSerializerBase, com.fasterxml.jackson.databind.ser.std.NullSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers, com.fasterxml.jackson.databind.ser.std.NumberSerializers$Base, com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer, com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer, com.fasterxml.jackson.databind.ser.std.StdJdkSerializers, com.fasterxml.jackson.databind.ser.std.StdScalarSerializer, com.fasterxml.jackson.databind.ser.std.StdSerializer, com.fasterxml.jackson.databind.ser.std.StringSerializer, com.fasterxml.jackson.databind.ser.std.ToEmptyObjectSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializer, com.fasterxml.jackson.databind.ser.std.ToStringSerializerBase, com.fasterxml.jackson.databind.ser.std.UUIDSerializer, com.fasterxml.jackson.databind.type.LogicalType, com.fasterxml.jackson.databind.type.SimpleType, com.fasterxml.jackson.databind.type.TypeBase, com.fasterxml.jackson.databind.type.TypeBindings, com.fasterxml.jackson.databind.type.TypeFactory, com.fasterxml.jackson.databind.type.TypeParser, com.fasterxml.jackson.databind.util.ClassUtil, com.fasterxml.jackson.databind.util.LRUMap, com.fasterxml.jackson.databind.util.LookupCache, com.fasterxml.jackson.databind.util.RootNameLookup, com.fasterxml.jackson.databind.util.StdDateFormat, com.fasterxml.jackson.databind.util.internal.LinkedDeque, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$Builder, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$1, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$2, com.fasterxml.jackson.databind.util.internal.PrivateMaxEntriesMap$DrainStatus$3, org.apache.avro.JsonProperties, org.apache.avro.JsonProperties$1, org.apache.avro.JsonProperties$Null, org.apache.avro.Schema$Type, org.apache.avro.util.internal.Accessor, org.apache.avro.util.internal.Accessor$JsonPropertiesAccessor, org.apache.avro.util.internal.ThreadLocalWithInitial, org.apache.commons.collections4.collection.AbstractCollectionDecorator, org.apache.commons.collections4.iterators.AbstractIteratorDecorator, org.apache.commons.collections4.iterators.AbstractUntypedIteratorDecorator, org.apache.commons.collections4.keyvalue.AbstractMapEntryDecorator, org.apache.commons.collections4.map.AbstractIterableMap, org.apache.commons.collections4.map.AbstractMapDecorator, org.apache.commons.collections4.map.UnmodifiableEntrySet, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntry, org.apache.commons.collections4.map.UnmodifiableEntrySet$UnmodifiableEntrySetIterator, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.commons.collections4.set.AbstractSetDecorator, org.apache.hadoop.conf.Configuration, org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo, org.apache.hadoop.conf.Configuration$DeprecationContext, org.apache.hadoop.conf.Configuration$DeprecationDelta, org.apache.hadoop.io.BinaryComparable, org.apache.hadoop.io.BytesWritable, org.apache.hadoop.io.BytesWritable$Comparator, org.apache.hadoop.io.WritableComparator, org.apache.hadoop.mapred.JobConf, org.apache.hadoop.mapreduce.Mapper, org.apache.hadoop.mapreduce.OutputFormat, org.apache.hadoop.mapreduce.Partitioner, org.apache.hadoop.mapreduce.lib.map.RegexMapper, org.apache.hadoop.mapreduce.lib.output.FileOutputFormat, org.apache.hadoop.mapreduce.lib.output.FilterOutputFormat, org.apache.hadoop.mapreduce.lib.output.LazyOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileAsBinaryOutputFormat, org.apache.hadoop.mapreduce.lib.output.SequenceFileOutputFormat, org.apache.hadoop.mapreduce.lib.output.TextOutputFormat, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedComparator, org.apache.hadoop.mapreduce.lib.partition.KeyFieldBasedPartitioner, org.apache.hadoop.mapreduce.util.ConfigUtil, org.apache.hadoop.security.Credentials, org.apache.hadoop.util.Preconditions, org.codehaus.stax2.XMLInputFactory2, org.slf4j.Logger, org.slf4j.LoggerFactory, org.slf4j.helpers.BasicMDCAdapter, org.slf4j.helpers.BasicMDCAdapter$1, org.slf4j.helpers.BasicMarkerFactory, org.slf4j.helpers.NOPLogger, org.slf4j.helpers.NOPLoggerFactory, org.slf4j.helpers.NOPMDCAdapter, org.slf4j.helpers.NOP_FallbackServiceProvider, org.slf4j.helpers.NamedLoggerBase, org.slf4j.helpers.Reporter, org.slf4j.helpers.Reporter$Level, org.slf4j.helpers.Reporter$TargetChoice, org.slf4j.helpers.SubstituteLoggerFactory, org.slf4j.helpers.SubstituteServiceProvider, org.slf4j.helpers.ThreadLocalMapOfStacks, org.slf4j.helpers.Util], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call). Exact weak maps recorded with only null values retain that invariant while the collector may remove keys. The joint heap includes requested objects of classes [java.util.HashMap, java.util.concurrent.atomic.AtomicReference, org.apache.commons.collections4.map.UnmodifiableMap, org.apache.hadoop.conf.Configuration$DeprecationContext].",
++        "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
++       ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.289,
++        "seconds": 0.065,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.026,
++         "lowering": 0.001,
++         "symbolic": 0.036,
++         "encoding": 0.001,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 317,
++         "clauses": 884
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 3.959,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.065,
++       "replay": 0.01,
++       "jvm": 3.045,
++       "other": 0.838
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b"
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
