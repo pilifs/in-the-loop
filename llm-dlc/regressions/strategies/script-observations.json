@@ -1,0 +1,37 @@
+{
+  "id": "script-observations",
+  "behavior": "What can a cold script inventory comparison establish about a writer attempt?",
+  "paths": [
+    "factory/services/script_observations.py",
+    "factory/services/script_observation_lab.py",
+    "factory/script_observations_example.py"
+  ],
+  "blocker": "The legacy publication lacks the executing edition and interrupted attempts. A saved landing decision cannot recreate those facts. The opt-in exercise runs a disposable producer and terminates it before a separate reader checks the pinned interval.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the disposable observer accepts an attempt, and its bounded record excludes lease material, raw failures and unknown output paths.",
+      "tests": [
+        "factory/test_script_observations.py::Producer.test_ordinary_objects_cannot_start_observation",
+        "factory/test_script_observations.py::Producer.test_log_omits_the_lease_and_raw_failure",
+        "factory/test_script_observations.py::Producer.test_only_fixed_fields_and_opaque_references_can_be_saved",
+        "factory/test_script_observations.py::Producer.test_unexpected_output_never_adds_its_path_to_evidence"
+      ],
+      "reason": "Invented fields identify what survives serialization. The separate parity exercise compares actual writer results, event ordering and delivery state.",
+      "alternative": "factory/test_script_observations.py::Producer.test_the_storage_bound_stops_capture_without_truncating_a_row"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Loss, truncation, an edition change or a changed pin cannot establish completeness. A second attempt can have the same lease ordinal.",
+      "tests": [
+        "factory/test_script_observations.py::Producer.test_the_storage_bound_stops_capture_without_truncating_a_row",
+        "factory/test_script_observations.py::Producer.test_loss_or_reordering_is_visible_even_if_the_last_attempt_survives",
+        "factory/test_script_observations.py::Producer.test_a_changed_edition_stays_a_gap_after_the_code_changes_back",
+        "factory/test_script_observations.py::Producer.test_the_interval_keeps_a_repeated_ordinal_after_release",
+        "factory/test_script_observations.py::Producer.test_external_pin_is_required_and_the_file_cannot_claim_real_credit"
+      ],
+      "reason": "A fixed reference and one changed observation distinguish order, identity and loss. Only the real disposable worker demonstrates how release affects the next claim. No real observation qualifies.",
+      "alternative": "factory/test_script_dark.py::Histories.test_a_later_success_cannot_cover_an_earlier_unknown_edition_or_attempt"
+    }
+  ]
+}
