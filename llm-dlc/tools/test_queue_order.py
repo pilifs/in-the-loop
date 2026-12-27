@@ -245,7 +245,7 @@ class QueueFile(unittest.TestCase):
         for p in (mock.patch.object(queue, "commit", lambda root, paths, title, body: self.commits.append((title, list(paths)))),
                   mock.patch.object(queue.run_common, "enclosing_loop", lambda *a: None),  # the watcher asks, also when a run's agent tests
                   mock.patch.object(queue, "line", lambda root: "line-1"),
-                  mock.patch.object(queue, "run_state", lambda root, run: "running" if run in self.running else "stopped"),
+                  mock.patch.object(queue, "run_state", lambda root, run, data=None: "running" if run in self.running else "stopped"),
                   mock.patch.object(queue.single_run, "person_at_terminal", lambda: self.person),
                   mock.patch.object(queue.machine_budget, "HostBudget", lambda root: SimpleNamespace(release=self.released.append))):
             self.enterContext(p)
@@ -289,7 +289,7 @@ class EndedReview(QueueFile):
             brief("first", "review", done=["domain-start", "review-start"], runs={"domain": "first", "review": self.RUN}, deadLetter=aside,
                   history=[{"at": hold["since"], "action": "dead-lettered", "blocker": blocker, "commit": "line-1", "hold": hold}])])
         self.states, self.parents, self.writer = {"first": "stopped", self.RUN: "stopped"}, [self.HEAD], mock.Mock(return_value=None)
-        for p in (mock.patch.object(queue, "run_state", lambda root, run: self.states.get(run, "none")),
+        for p in (mock.patch.object(queue, "run_state", lambda root, run, data=None: self.states.get(run, "none")),
                   mock.patch.object(queue.run_common, "workspaces", lambda root: {"ws": self.root}),
                   mock.patch.object(queue.run_common, "working_parents", lambda folder: list(self.parents)),
                   mock.patch.object(queue.landing, "is_ancestor", lambda folder, a, b: (a, b) == (self.BASE, self.HEAD)),
@@ -566,6 +566,91 @@ class EndedReview(QueueFile):
         with contextlib.redirect_stderr(io.StringIO()) as said:
             self.assertEqual(queue.single_run.main(["start", name], root=self.root), 1)
         return said.getvalue()
+
+
+class UnreadRuns(QueueFile):
+    """The commands that take a brief out of its place, with the real reader of its runs' states."""
+    COMMANDS = (("hold", "first", "--reason", "a look"), ("move", "first", "--after", "second"), ("remove", "first"))
+    FILTER = ("hold", "first", "--policy", "provider-filter-stop", "--reason", "made up")
+
+    def setUp(self):
+        real = queue.run_state
+        super().setUp()
+        self.enterContext(mock.patch.object(queue, "run_state", real))
+        self.record = queue.single_run.Run(self.root, "first-setup")
+        self.at_work = {"session": "s", "loop": {"pid": os.getpid()}}
+        self.record.update(**self.at_work)
+
+    def refused(self, *command):
+        before = (self.root / queue.QUEUE).read_bytes()
+        said = self.run_queue(*command, status=1)
+        self.assertEqual(((self.root / queue.QUEUE).read_bytes(), self.released, self.logged(), self.commits), (before, [], [], []), command)
+        return said
+
+    # guards: esc-3bffa76fe65249aabe30ae7aa4c7b6b2
+    def test_a_brief_keeps_its_place_while_nobody_can_say_whether_its_agent_is_at_work(self):
+        whole = self.record.path.read_text()
+        for command in self.COMMANDS:
+            self.assertIn("under way", self.refused(*command))
+            for left in (whole[:len(whole) // 2], "", "[]"):
+                self.record.path.write_text(left)
+                said = self.refused(*command)
+                self.assertIn("the run's state can't be read: llm-dlc/loop-summaries/single-first-setup/watch.json", said)
+                self.assertIn("first cannot", said)
+                self.assertEqual(self.record.path.read_text(), left)
+            self.record.path.write_text(whole)
+
+    # guards: esc-3bffa76fe65249aabe30ae7aa4c7b6b2
+    def test_each_read_of_a_command_can_fail_without_a_change(self):
+        self.record.update(loop={"pid": os.getpid(), "ended": "then", "status": 0})
+        real, reads = Path.read_text, []
+
+        def read_text(file, *args, **kwargs):
+            if file == self.record.path:
+                reads.append(1)
+                if len(reads) == self.fails:
+                    raise PermissionError(13, "Permission denied")
+            return real(file, *args, **kwargs)
+        with mock.patch.object(Path, "read_text", read_text):
+            for command in (*self.COMMANDS, self.FILTER):
+                for self.fails in (1, 2, 3)[:2 + (command == self.FILTER)]:  # whether it is at work, what it may give back, and whom to flag
+                    reads.clear()
+                    self.assertIn("(Permission denied)", self.refused(*command))
+                    self.assertEqual(len(reads), self.fails)
+            self.fails = None
+            self.run_queue(*self.COMMANDS[0])
+            self.released.clear(), self.commits.clear(), reads.clear()
+            aside, self.fails, rows = (self.root / queue.QUEUE).read_bytes(), 1, self.logged()
+            self.assertIn("the session of first cannot be flagged", self.run_queue(*self.FILTER, status=1))
+            self.assertEqual(((self.root / queue.QUEUE).read_bytes(), self.logged()), (aside, rows), "a stopped session is flagged or the hold is refused")
+
+    # guards: esc-3bffa76fe65249aabe30ae7aa4c7b6b2
+    def test_a_launch_that_cannot_be_read_keeps_a_brief_that_has_not_begun(self):
+        launched = queue.single_run.Run(self.root, "second-setup")
+        launched.update(session="s", queue={"entry": "second"})
+        self.assertIn("reconcile the launch of second-setup", self.refused("move", "second", "--first"))
+        launched.path.write_text("{")
+        self.assertIn("single-second-setup/watch.json", self.refused("move", "second", "--first"))
+
+    def test_a_stopped_run_and_one_without_a_state_let_the_brief_go(self):
+        before = (self.root / queue.QUEUE).read_bytes()
+        self.record.update(loop={"pid": os.getpid(), "ended": "then", "status": 0})
+        self.run_queue("hold", "first", "--reason", "a look")
+        (self.root / queue.QUEUE).write_bytes(before)
+        self.record.path.unlink()
+        self.run_queue("remove", "first")
+        self.assertEqual(self.released, ["first-setup"] * 2)
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_a_brief_that_leaves_its_turn_keeps_the_reservation_of_a_leg_that_is_being_started(self):
+        over, died = {"pid": os.getpid(), "ended": "then", "status": 0}, {"pid": 0, "launchIntent": "old"}
+        for launch, named, loop, back in (("new", "old", over, False), ("old", "old", over, True), (False, "old", over, True), ("old", "old", died, True),
+                                          ("new", "new", None, False), ("new", "new", {}, False), ("new", "new", died, False)):
+            self.released.clear()
+            self.record.update(launchIntent=named, loop=loop)
+            with mock.patch("factory.briefs.early_dispatch._unresolved", return_value=launch):
+                queue.give_back(self.root, self.data()["entries"][0])
+            self.assertEqual(self.released, ["first-setup"] * back, (launch, named, loop))
 
 
 class Commands(QueueFile):

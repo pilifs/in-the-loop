@@ -3,11 +3,14 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import io
 import json
 import os
 from pathlib import Path
+import sqlite3
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -41,6 +44,8 @@ class Capacity:
 
 
 class Advance(unittest.TestCase):
+    briefs = "active", "one", "two", "three"
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         # These tests exercise selection, journal replay and ownership. The
@@ -63,7 +68,7 @@ class Advance(unittest.TestCase):
         template = self.root / run_record.SETUP_TEMPLATE
         template.parent.mkdir(parents=True)
         template.write_text("setup template")
-        for name in ("active", "one", "two", "three"):
+        for name in self.briefs:
             path = self.root / f"{name}.md"
             path.write_text(f"# {name}\n")
             q.add(self.root, path, name, over={"earlySetup": "no" if name == "active" else "yes", "session": "new"})
@@ -531,7 +536,7 @@ class Advance(unittest.TestCase):
         self.assertNotIn("domain", self.entry("one")["runs"])
 
     def withheld_fixture(self):
-        from unittest.mock import Mock
+        from unittest.mock import MagicMock
         import setup_permits
         name = self.prepare()
         self.ended(name)
@@ -557,7 +562,7 @@ class Advance(unittest.TestCase):
             f = record.folder / rel
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(json.dumps(data).encode())
-        host = Mock()
+        host = MagicMock()
         host.ref.return_value = "c"*40
         host.call.side_effect = lambda command, kind, source: json.dumps(files[source.split(":", 1)[1]]).encode()
         self.enterContext(patch("factory.landing.writer_workspace.configured", return_value=host))
@@ -851,11 +856,21 @@ class Calls(Capacity):
         super().release(run)
 
 
+@functools.cache
+def empty_ledger():
+    """The file of a new ledger. To make one waits for the disk a dozen times, to copy it doesn't."""
+    from factory.landing.writer_ledger import Ledger
+    with tempfile.TemporaryDirectory() as folder:
+        with Ledger(Path(folder) / "events.sqlite"):
+            pass
+        return (Path(folder) / "events.sqlite").read_bytes()
+
+
 class UnreadState(unittest.TestCase):
     """The same queue and controllers, with the real reader of a run's state. `Advance` answers for it, so nothing there
     notices what a failed read does."""
     poll, entry, prepare, control, permitted = Advance.poll, Advance.entry, Advance.prepare, Advance.control, Advance.permitted
-    run_state, ended = Advance.run_state, Advance.ended
+    run_state, ended, briefs = Advance.run_state, Advance.ended, Advance.briefs
 
     def setUp(self):
         Advance.setUp(self)
@@ -1054,6 +1069,199 @@ class UnreadState(unittest.TestCase):
                 self.assertIn("can't be read", out["next"])
         q.cmd_next(self.root, False)
         self.assertEqual(self.entry("one")["preparation"]["state"], "consumed")
+
+
+    # guards: esc-dfed56019f3a48c29ea73c74c36184cd
+    def test_a_state_that_is_gone_or_replaced_after_its_check_refuses_the_handoff(self):
+        run = self.prepare()
+        self.ended(run)
+        early_dispatch.accept(q, self.root, run)
+        with q.locked(self.root) as data:
+            queue_state.transition(data["entries"][0], "remove", "person", "test finished active")
+            for other in data["entries"][2:]:
+                queue_state.settings_of(other)["earlySetup"] = "no"
+        before, path = self.entry("one"), run_record.Run(self.root, run).path
+        real, whole = Path.read_text, path.read_text()
+        other = lambda **fields: json.dumps({**json.loads(whole), **fields})
+        for left, why in ((None, "is gone"), ("{}", "is gone"), *((left, "has changed") for left in (
+                other(queue=None), other(queue={}), other(session=None), other(session="another"), other(workspace="another"), other(legs=[{}, {}]),
+                other(loop={"pid": os.getpid()})))):
+            with self.subTest(why, left=left):
+                path.write_text(whole)
+
+                def read_text(file, *args, **kwargs):  # the first read is the check
+                    text = real(file, *args, **kwargs)
+                    if file == path and text == whole:
+                        path.unlink() if left is None else path.write_text(left)
+                    return text
+                with patch.object(Path, "read_text", read_text):
+                    out = q.cmd_next(self.root, False)
+                self.assertEqual(out["waitingFor"], run)
+                self.assertIn(f"the state of {run} {why} since its check: llm-dlc/loop-summaries/single-{run}/watch.json", out["next"])
+                self.assertEqual({**self.entry("one"), "preparation": {**self.entry("one")["preparation"], "foregroundAt": None}},
+                                 {**before, "preparation": {**before["preparation"], "foregroundAt": None}})
+                self.assertEqual((len(self.starts), self.budget.active, ("land", run) in self.actions), (1, set(), False))
+
+
+class Launches:
+    """The writer's real ledger in a file of the test's own, and what the writer does with a run's launch."""
+    name = "made-up"
+
+    def keep_ledger(self, folder):
+        self.path = folder / "events.sqlite"
+        self.path.write_bytes(empty_ledger())
+        self.writer = self.enterContext(patch("factory.landing.writer_workspace.configured", return_value=SimpleNamespace(ledger=self.ledger)))
+        self.enterContext(self.ledger())  # an open one spares each of the others its clean-up
+        self.enterContext(patch.object(self.budget, "release", self.release))
+
+    def release(self, run):
+        """The budget's own, at a moment in which the writer can't reserve for a new launch."""
+        with contextlib.closing(sqlite3.connect(self.path, timeout=0, isolation_level=None)) as other:
+            with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                other.execute("BEGIN IMMEDIATE")
+        Capacity.release(self.budget, run)
+
+    def ledger(self):
+        from factory.landing.writer_ledger import Ledger
+        ledger = Ledger(self.path)
+        ledger.db.execute("PRAGMA synchronous=OFF")  # nothing here has to survive a crash
+        return ledger
+
+    def launch(self, leg, state):
+        """What the writer knows of this leg. With its reservation it takes the run's share of the machine."""
+        with self.ledger() as ledger, ledger.transaction():
+            ledger.issue("made-up", leg, "ContinueRun", "run/" + self.name, {"run": self.name, "leg": leg}, [])
+            if state == "launching":
+                self.budget.reserve(self.name, "setup")
+            ledger.answer(leg, state, {"state": state})
+
+
+class Released(Launches, unittest.TestCase):
+    """The rule by itself: what a stopped run holds goes back only if no other launch of it is open."""
+    def setUp(self):
+        self.budget = Capacity()
+        self.keep_ledger(Path(self.enterContext(tempfile.TemporaryDirectory())))
+
+    def after(self, leg):
+        """Whether the end of LEG gives the reservation back, by the answer and by the budget, which have to agree."""
+        self.budget.active = {self.name}
+        info = leg and {"launchIntent": leg, "loop": {"ended": "then"}}
+        answer = early_dispatch.released(self.root, self.name, self.budget, info)
+        self.assertEqual(self.budget.active, set() if answer else {self.name})
+        return answer
+    root = None  # the stand-in for the writer doesn't ask for it
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_only_an_open_launch_of_another_leg_keeps_the_reservation(self):
+        self.assertTrue(self.after("first"), "the writer knows no launch at all")
+        for state, open_ in (("recorded", False), ("preparing", False), ("launching", True), ("launch_unknown", True), ("started", True), ("completed", False)):
+            self.launch("second", state)
+            self.assertEqual([self.after(leg) for leg in ("first", None, "second")], [not open_, not open_, True], state)
+        self.launch("third", "launching")
+        self.launch("third", "cancelled")
+        self.assertTrue(self.after("second"), "one that was given up holds nothing")
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_no_launch_comes_between_the_question_and_the_release(self):
+        self.assertTrue(self.after("first"), "`release` looks at the ledger's lock")
+        self.writer.assert_called_once_with(None)  # one connection asks and holds the lock
+        with contextlib.closing(sqlite3.connect(self.path, isolation_level=None)) as other:
+            other.execute("BEGIN IMMEDIATE")  # and the other way round: the writer is reserving
+            with patch("sqlite3.connect", lambda *args, real=sqlite3.connect, **kwargs: real(*args, **{**kwargs, "timeout": 0})):
+                self.assertFalse(self.after("first"))
+            other.execute("ROLLBACK")
+        from factory.landing.writer_ledger import Ledger
+        for step in ("__init__", "selected"):
+            with patch.object(Ledger, step, side_effect=sqlite3.OperationalError("made up")):
+                self.assertFalse(self.after("first"), step)
+        self.assertTrue(self.after("first"))
+
+
+class NextLeg(Launches, unittest.TestCase):
+    """The queue while a setup's next leg is being started: the writer has reserved for it, and the run's state shows the leg before."""
+    poll, entry, prepare, control, permitted = Advance.poll, Advance.entry, Advance.prepare, Advance.control, Advance.permitted
+    run_state, ended, controller = Advance.run_state, Advance.ended, UnreadState.controller
+    briefs = "active", "one"
+
+    def setUp(self):
+        UnreadState.setUp(self)
+        self.keep_ledger(self.root)
+        self.name = self.prepare()
+        run_record.Run(self.root, self.name).update(launchIntent="first")
+        self.ended(self.name)
+        self.launch("first", "completed")
+        self.budget.jobs_by_run[self.name] = {"outstanding": [], "returnedSince": ["job"]}
+        self.poll()
+        self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.active), ("stopped", set()), "the end of a leg gives its own back")
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_a_leg_that_is_being_started_keeps_its_reservation(self):
+        before = self.entry("one")["preparation"]
+        self.launch("second", "launching")
+        event, = self.poll()
+        self.assertIn(f"single_run.py stop {self.name}", event["attention"])
+        self.launch("second", "started")
+        self.assertEqual((self.poll(), self.budget.active), ([], {self.name}), "said once")
+        self.assertEqual(self.entry("one")["preparation"], {**before, "attention": event["attention"]})
+        run_record.Run(self.root, self.name).update(launchIntent="second", legs=[{}, {}], loop={"pid": os.getpid()})
+        self.poll()
+        prep = self.entry("one")["preparation"]
+        self.assertEqual((prep["state"], prep["attention"], self.budget.active), ("running", None, {self.name}))
+        run_record.Run(self.root, self.name).update(loop={"ended": "2026-12-15T10:00:00Z", "status": 0})
+        self.poll()  # the end of the same leg, although the writer hasn't heard of it yet
+        self.assertEqual((self.entry("one")["preparation"]["legs"], self.budget.active), (2, set()))
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_a_launch_without_an_answer_keeps_its_reservation_if_the_writer_knows_of_it(self):
+        self.control("--skip", "one", "--reason", "made up")
+        for known, state in ((False, "blocked"), (True, "reserved")):
+            self.control("--retry", "one")
+            def lost(root, entry, settings, run, common):
+                self.name = run
+                if known:
+                    self.launch("lost", "launching")
+                raise q.Problem("transport lost")
+            with patch.object(q, "launch_setup", lost):
+                self.assertIn("transport lost", self.poll()[-1]["blocked"])
+            self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.active), (state, {self.name} if known else set()))
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_a_landing_gives_back_only_what_the_landed_leg_held(self):
+        def land(root, action, run):
+            if meanwhile:
+                self.launch(meanwhile, "launching")
+            return {"commit": "e"*40}
+        for meanwhile, kept in ((None, set()), ("second", {self.name})):
+            self.budget.active = {self.name}
+            with q.locked(self.root) as data, patch.object(q, "run_tool", land), patch.object(q.landing, "pending_decision_paths", return_value=[]):
+                data["entries"][0].update(state="setup", done=["setup-start"], runs={"setup": self.name})
+                self.assertIsNone(q.land_phase(self.root, data, data["entries"][0], "setup-land", True))
+            self.assertEqual(self.budget.active, kept)
+
+    def launched_after(self, step, leg):
+        """The writer reserves for LEG right after this step of a command."""
+        real = getattr(early_dispatch, step)
+
+        def then_a_launch(*args):
+            out = real(*args)
+            self.launch(leg, "launching")
+            return out
+        return patch.object(early_dispatch, step, then_a_launch)
+
+    # guards: esc-d6388db654734e61890097106335b333
+    def test_a_setup_is_not_accepted_while_its_next_leg_starts_and_a_skip_takes_nothing_from_it(self):
+        self.budget.jobs_by_run.clear()
+        before = self.entry("one")
+        for step in ("_controller", "_receipt"):  # before the evidence is read, and after it
+            with self.launched_after(step, "second"), self.assertRaisesRegex(q.Problem, f"next leg is being started.*stop {self.name}"):
+                early_dispatch.accept(q, self.root, self.name)
+            self.assertEqual((self.entry("one"), self.budget.active), (before, {self.name}))
+        with self.assertRaisesRegex(q.Problem, "wait for"):
+            self.control("--skip", "one", "--reason", "made up")
+        self.launch("second", "cancelled")
+        with self.launched_after("configure", "third"):
+            self.control("--skip", "one", "--reason", "made up")
+        self.assertEqual((self.entry("one")["preparation"]["state"], self.budget.active), ("cancelled", {self.name}))
 
 
 class HostBudgetQueueReads(unittest.TestCase):

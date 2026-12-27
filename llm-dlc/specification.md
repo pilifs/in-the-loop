@@ -267,6 +267,8 @@ The order is a person’s or the watcher’s to change, and nothing else changes
 - **Moving a brief.** `brief_queue.py move` also takes one that has begun, while no run of it is at work and nothing of
   it waits to land. The entry is then marked `parked` with the time and who moved it, and the brief waits at its new
   place. When it has the turn again the mark ends.
+- **An agent that may be at work** keeps its brief in place. `move`, `hold NAME` and `remove` refuse while a run is at work, and also
+  while the state of one can't be read. They name the file then and change nothing.
 - **An interrupted domain run** can wait the same way. The queue requires an immediate stop request for the selected leg,
   a matching completed writer command and exit 130 receipt for that generation, no live controller or loop lock, and a
   clean registered workspace. The workspace’s head must descend from the start revision and be on the admitted line. The

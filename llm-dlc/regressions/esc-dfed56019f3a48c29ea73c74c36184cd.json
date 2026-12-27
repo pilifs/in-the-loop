@@ -22,9 +22,24 @@
   "miss": "missing scenario",
   "whyMissed": "No test removes the state between the check and the adoption.",
   "lesson": "Where a second read is needed, treat a missing file as an answer too.",
-  "guards": [],
-  "gap": "A state that vanishes in this moment still ends `next` with an exception. Nothing is adopted, and no reservation is open.",
-  "owner": "Early setup maintainer",
-  "next": "Refuse the handoff with the reason if the second read finds no queue record.",
-  "settledBy": "With the state removed after the check, `next` names the missing state, and the setup is neither adopted nor started."
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_state_that_is_gone_or_replaced_after_its_check_refuses_the_handoff",
+      "strategy": "deterministic test",
+      "claim": "A state that is gone or has changed after its check is named, and the setup is neither adopted, started nor landed.",
+      "control": "The preparation stays ready, exactly as it was.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    }
+  ],
+  "next": "Nothing is open.",
+  "strategy": "setup-reservation",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "Without the check the guard fails with KeyError: 'queue'.",
+    "fixed": "All of them pass.",
+    "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+  }
 }

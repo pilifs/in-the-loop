@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T09:10:55.675Z",
-  "duration_seconds": 350049,
+  "ended": "2026-12-27T09:42:49.609Z",
+  "duration_seconds": 351963,
   "stats": {
-    "turns": 113,
-    "api_calls": 1996,
-    "tool_calls": 2643,
+    "turns": 114,
+    "api_calls": 2044,
+    "tool_calls": 2704,
     "tool_errors": 42,
-    "compactions": 21,
+    "compactions": 22,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 4236,
-      "output_tokens": 3185416,
-      "cache_read_input_tokens": 620303233,
-      "cache_creation_input_tokens": 10979256
+      "input_tokens": 4336,
+      "output_tokens": 3290261,
+      "cache_read_input_tokens": 636616105,
+      "cache_creation_input_tokens": 11374389
     }
   },
   "tools": {
-    "Bash": 2585,
+    "Bash": 2646,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -346,24 +346,38 @@
     {
       "index": 21,
       "started": "2026-12-27T08:12:20.527Z",
-      "ended": "2026-12-27T09:10:55.675Z",
-      "turns": 10,
-      "api_calls": 108,
+      "ended": "2026-12-27T09:20:06.429Z",
+      "turns": 11,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 238,
-        "output_tokens": 211574,
-        "cache_read_input_tokens": 38032118,
-        "cache_creation_input_tokens": 482877
+        "input_tokens": 268,
+        "output_tokens": 226049,
+        "cache_read_input_tokens": 44776666,
+        "cache_creation_input_tokens": 541812
       },
-      "peak_context_tokens": 504428
+      "peak_context_tokens": 563363
+    },
+    {
+      "index": 22,
+      "started": "2026-12-27T09:20:08.122Z",
+      "ended": "2026-12-27T09:42:49.609Z",
+      "turns": 0,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 70,
+        "output_tokens": 90370,
+        "cache_read_input_tokens": 9568324,
+        "cache_creation_input_tokens": 336198
+      },
+      "peak_context_tokens": 357749
     }
   ],
   "log": {
-    "sha256": "847489f628166d24e3cccb518eb159de7c82fa96701f6357ec428066ab93ddbe",
-    "bytes": 23731641,
-    "lines": 21055,
+    "sha256": "d15abfb7aca6f242a4a2c628e78be5f7d94bb0bd5a498c5bef49b45aea048391",
+    "bytes": 24482636,
+    "lines": 21542,
     "gzip_bytes": null,
-    "cutId": "7d31a93366cfbba7c36f6e5ed289ac8714e00a5ea969474d094b9caed04a936e",
+    "cutId": "eabb4faab5063ab48757b865f35a7f73f236b2532828748940130c816267a17a",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2096,6 +2110,14 @@
       "summary": "Name the whole repair in the record of the late correction",
       "body": "The record esc-19203d6993a34a7da9de423ba096248c names the commit after which all its guards pass. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "847489f628166d24e3cccb518eb159de7c82fa96701f6357ec428066ab93ddbe"
+    },
+    {
+      "change_id": "qprsznknqpspulsqutsxkqkvoqlnwsky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a reservation with the leg it was made for",
+      "body": "The writer reserves a share of the machine for a setup's next leg, and a moment later the run's state gets that leg. A look in between gave the new reservation back. Nothing gives it back now while the writer has another launch open than the one that the state shows. The question and the release share one transaction of the writer's ledger. Looks, acceptance, skip, a lost launch, hold, move, remove and the landing all follow this rule, and a setup isn't accepted while its next leg is being started (esc-d6388db654734e61890097106335b333).\n\nhold, move and remove refuse if the state of a run can't be read. They name the file and change nothing (esc-3bffa76fe65249aabe30ae7aa4c7b6b2).\n\nThe handoff at a brief's turn adopts only the state that was checked. If it is gone or has changed, next names the file, and the setup stays ready (esc-dfed56019f3a48c29ea73c74c36184cd).\n\nThe user decided all three. 12 new quick tests, of which 11 fail on the code before. Each of 27 parts was taken out by itself, and a test noticed each. The quick series passed on the working copy before the tests were made faster. Tests over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d15abfb7aca6f242a4a2c628e78be5f7d94bb0bd5a498c5bef49b45aea048391"
     }
   ],
   "logs": {
@@ -3725,6 +3747,15 @@
       "lines": 21055,
       "gzip_bytes": null,
       "cutId": "7d31a93366cfbba7c36f6e5ed289ac8714e00a5ea969474d094b9caed04a936e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d15abfb7aca6f242a4a2c628e78be5f7d94bb0bd5a498c5bef49b45aea048391": {
+      "url": null,
+      "bytes": 24482636,
+      "lines": 21542,
+      "gzip_bytes": null,
+      "cutId": "eabb4faab5063ab48757b865f35a7f73f236b2532828748940130c816267a17a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

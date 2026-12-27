@@ -1693,8 +1693,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
         queue_state.remember_landing(entry, run, landed_commit)
         with contextlib.suppress(Exception):
             budget = machine_budget.HostBudget(root)
-            for controller in filter(None, (run, review_run, final)):
-                budget.release(controller)
+            for controller in filter(None, (run, review_run, final)):  # another leg can have been started during the landing
+                early_dispatch.released(root, controller, budget, known[controller])
     for controller in filter(None, (review_run, final)):
         revision = landed or landed_commit
         queue_state.remember_landing(entry, controller, revision)
@@ -2112,9 +2112,9 @@ def line(root: Path) -> str | None:
 
 def set_aside(root: Path, data: dict, entry: dict, blocker: dict, hold: dict) -> dict:
     """Take a brief out of turn and record why. The caller commits the log."""
+    give_back(root, entry)  # first, since it refuses while a state can't be read
     mark = dead_letter.put(data, entry, recordable(root, blocker), commit=line(root), at=now(), hold=hold)
     log(root, "dead-letter", entry["name"], blocker=blocker, line=mark["commit"], position=mark["position"], held=hold)
-    give_back(root, entry)
     return mark
 
 
@@ -2572,7 +2572,7 @@ def movable(root: Path, data: dict, name: str) -> dict:
                       f"kept. `brief_queue.py release {name}` returns it")
     if e["state"] == "done":
         raise Problem(f"{name} cannot move: it is done")
-    running = [r for r in (e.get("runs") or {}).values() if run_state(root, r) == "running"]
+    running = at_work(root, e, f"{name} cannot move")
     if running:
         raise Problem(f"{name} cannot move: its run {running[0]} is under way. Wait for the run's end, or stop it "
                       f"(`single_run.py stop {running[0]}`)")
@@ -2581,7 +2581,7 @@ def movable(root: Path, data: dict, name: str) -> dict:
             run = domain_run_name(e) if phase == "domain" else f"{name}-{phase}"
             if not single_run.NAME.fullmatch(run):
                 continue
-            record = single_run.Run(root, run).read()
+            record = run_states(root, [run], f"{name} cannot move")[run]
             if record.get("session") and (record.get("queue") or {}).get("entry") == name:
                 raise Problem(f"{name} cannot move: reconcile the launch of {run} with brief_queue.py next first")
     if queue_order.begun(e):
@@ -2592,16 +2592,32 @@ def movable(root: Path, data: dict, name: str) -> dict:
     return e
 
 
+def run_states(root: Path, runs, refused: str) -> dict[str, dict]:
+    """The states of these runs, for a command that takes their brief out of its place. If one can't be read, nobody can say
+    whether its agent is at work: a Problem then, which begins with REFUSED and names the file."""
+    try:
+        return {run: single_run.Run(root, run).read(strict=True) for run in runs if run}
+    except Problem as exc:
+        raise Problem(f"{refused}: {exc}") from None
+
+
+def at_work(root: Path, e: dict, refused: str) -> list[str]:
+    """The runs of a brief whose agent is at work."""
+    states = run_states(root, (e.get("runs") or {}).values(), refused)
+    return [run for run, state in states.items() if run_state(root, run, state) == "running"]
+
+
 def give_back(root: Path, e: dict) -> None:
     """A brief that leaves its turn with a phase stopped and not landed gives its session reservation back. The phase
-    reserves again when it is continued."""
-    stopped = [run for run in (e.get("runs") or {}).values() if run and run_state(root, run) != "running"]
+    reserves again when it is continued. A leg that is being started keeps what was reserved for it."""
+    states = run_states(root, (e.get("runs") or {}).values(), f"{e['name']} cannot give its reservation back")
+    stopped = {run: state for run, state in states.items() if run_state(root, run, state) != "running"}
     if not stopped:
         return
     with contextlib.suppress(Exception):
         budget = machine_budget.HostBudget(root)
-        for run in stopped:
-            budget.release(run)
+        for run, state in stopped.items():
+            early_dispatch.released(root, run, budget, state)
 
 
 def actor_role():
@@ -2640,6 +2656,10 @@ def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None
         where, e = found
         if e.get("intake", {}).get("pending"):
             raise Problem("resume the pending intake before holding this entry")
+        if policy == "provider-filter-stop":  # read first: a hold that is refused changes nothing
+            runs, stage = e.get("runs") or {}, e[dead_letter.LIST]["blocker"].get("stage") if where == dead_letter.LIST else e["state"]
+            run = runs.get(stage) or next(reversed(list(runs.values())), None)
+            session = (run_states(root, [run], f"the session of {name} cannot be flagged").get(run) or {}).get("session")
         if where == dead_letter.LIST:
             mark = e[dead_letter.LIST]
             if str((mark.get("hold") or {}).get("by") or "").startswith("a person"):
@@ -2654,7 +2674,7 @@ def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None
         else:
             if e["state"] == "done":
                 raise Problem(f"{name} is done: nothing of it is left to hold")
-            running = [r for r in (e.get("runs") or {}).values() if run_state(root, r) == "running"]
+            running = at_work(root, e, f"{name} cannot leave the queue")
             if running:
                 raise Problem(f"{name} cannot leave the queue while its run {running[0]} is under way: wait for its end, or "
                               f"stop it (`single_run.py stop {running[0]}`)")
@@ -2669,10 +2689,7 @@ def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None
                 kept = data["hold"]
         if policy == "provider-filter-stop":
             # The session the filter stopped is flagged for good: nothing continues it (VF-046).
-            runs = e.get("runs") or {}
-            run = runs.get(e[dead_letter.LIST]["blocker"].get("stage")) or next(reversed(list(runs.values())), None)
-            queue_state.flag_session(data, single_run.Run(root, run).read().get("session") if run else None,
-                                     entry=name, why=recordable(root, reason), at=now())
+            queue_state.flag_session(data, session, entry=name, why=recordable(root, reason), at=now())
         if where == dead_letter.LIST:
             log(root, "hold-entry", name, reason=reason, **({"policy": policy} if policy else {}))
     commit(root, [LOG], f"Set {name} aside",
@@ -2991,7 +3008,7 @@ def cli_remove(root: Path, args: argparse.Namespace):
         e = found[1]
         if e.get("intake", {}).get("pending"):
             raise Problem("resume the pending intake before removing this entry")
-        if any(run_state(root, r) == "running" for r in e.get("runs", {}).values()):
+        if at_work(root, e, f"{args.name} cannot be removed"):
             raise Problem(f"a run of {args.name} is under way: stop it first (`single_run.py stop`)")
         give_back(root, e)
         if e.get(dead_letter.LIST):

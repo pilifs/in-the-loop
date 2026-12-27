@@ -128,6 +128,14 @@ its reservation and its permit, `attention` names the file, and the first poll t
 The queue never changes the file. If it stays damaged, the user decides about it. Once it is gone, the
 preparation counts as one without a controller.
 
+A reservation belongs to the leg that it was made for. While the writer has a newer launch open than the leg that the run's state
+shows, no poll, acceptance, skip, hold, move, removal or landing gives it back, and `--finished` isn't accepted. The preparation keeps its state and
+`attention` says that the next leg is being started. If nobody starts one, `single_run.py stop RUN` cancels the launch and
+frees the reservation.
+
+If the state is gone or has changed between the check at the brief's turn and the handoff, `next` names the file and
+adopts nothing. The preparation stays ready, and the next `next` checks it from the start.
+
 An interrupted reservation with no confirmed
 controller requires inspection. Reconcile an ambiguous launch with the writer before retrying.
 Never launch a replacement by hand. A blocked handoff waits for the watcher when it reaches
