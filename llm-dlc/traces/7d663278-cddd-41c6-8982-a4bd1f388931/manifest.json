@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T13:07:52.619Z",
-  "duration_seconds": 487043,
+  "ended": "2026-12-27T13:17:41.521Z",
+  "duration_seconds": 487632,
   "stats": {
-    "turns": 166,
-    "api_calls": 2867,
-    "tool_calls": 4378,
+    "turns": 168,
+    "api_calls": 2882,
+    "tool_calls": 4394,
     "tool_errors": 64,
     "compactions": 43,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 6078,
-      "output_tokens": 5061103,
-      "cache_read_input_tokens": 836579576,
-      "cache_creation_input_tokens": 21251545
+      "input_tokens": 6112,
+      "output_tokens": 5087063,
+      "cache_read_input_tokens": 844758338,
+      "cache_creation_input_tokens": 21293822
     }
   },
   "tools": {
-    "Bash": 4264,
+    "Bash": 4280,
     "Read": 31,
     "Write": 23,
     "TaskStop": 17,
@@ -672,24 +672,24 @@
     {
       "index": 43,
       "started": "2026-12-27T09:09:11.684Z",
-      "ended": "2026-12-27T13:07:52.619Z",
-      "turns": 6,
-      "api_calls": 81,
+      "ended": "2026-12-27T13:17:41.521Z",
+      "turns": 8,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 182715,
-        "cache_read_input_tokens": 23626717,
-        "cache_creation_input_tokens": 1012890
+        "input_tokens": 214,
+        "output_tokens": 208675,
+        "cache_read_input_tokens": 31805479,
+        "cache_creation_input_tokens": 1055167
       },
-      "peak_context_tokens": 523613
+      "peak_context_tokens": 565890
     }
   ],
   "log": {
-    "sha256": "ee28897c6e1bf7673040f04b8e3e158e1b31caad24a2a85c9ab88fa029f206a8",
-    "bytes": 44477125,
-    "lines": 33975,
+    "sha256": "9ac0fd6c357e2705ea24d72cdb89551293b33d5348358b65d849a03ba047a5c0",
+    "bytes": 44610628,
+    "lines": 34104,
     "gzip_bytes": null,
-    "cutId": "70d647667973fea8bce74a7d585b34d2f9f56a628884903e688ed08f3cc30a59",
+    "cutId": "516374e5bd7d980bdb3c0c04bf683e72ee86c60829ab0f5f4024de088a49c6c4",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2360,6 +2360,14 @@
       "summary": "Land a finished campaign once, in isolated tests",
       "body": "The canonical writer can keep the private work of a campaign off the line, on every way to it, and take the campaign only as its one reviewed combined return. It does so for campaigns that its control state enrolls. None is enrolled in this repository, no command enrolls one, and without one nothing more is read.\n\nAn attempt is recorded before the writer hears of it. The writer looks again under its own lock and the one that a pause, a hold and a new verdict also take, so a pause comes before the decision or finds the one receipt. The step that moves the line also names the receipt by the campaign's parent, so a second return can't land. An uncertain attempt is settled from the writer's records only, and disagreeing records stop.\n\nThe private integration now keeps every revision that a member reports, makes a new freeze after a settled one and lets a campaign close only after its return was accepted.\n\nVerified with the quick tests of the change and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run, among them most of the writer's own.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ee28897c6e1bf7673040f04b8e3e158e1b31caad24a2a85c9ab88fa029f206a8"
+    },
+    {
+      "change_id": "uwqlxzmtvxuxztnsrxxxnuolmrnyzzky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep commits prepared in a campaign's workspace off the line",
+      "body": "The writer looked for private work where the reserved workspaces stand and in what the campaign had pinned. A commit prepared there with the writer's own tools could land as ordinary work once the workspace had moved on. zi-r found this after the handoff.\n\nThe writer now also reads its own landing record. What was prepared in a workspace between its reservation and its release is the campaign's, wherever that workspace stands. Earlier, later and other commits stay ordinary.\n\nVerified with the quick tests of the whole round and all replays. The guard fails without the fix. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9ac0fd6c357e2705ea24d72cdb89551293b33d5348358b65d849a03ba047a5c0"
     }
   ],
   "logs": {
@@ -3719,6 +3727,15 @@
       "lines": 33975,
       "gzip_bytes": null,
       "cutId": "70d647667973fea8bce74a7d585b34d2f9f56a628884903e688ed08f3cc30a59",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "9ac0fd6c357e2705ea24d72cdb89551293b33d5348358b65d849a03ba047a5c0": {
+      "url": null,
+      "bytes": 44610628,
+      "lines": 34104,
+      "gzip_bytes": null,
+      "cutId": "516374e5bd7d980bdb3c0c04bf683e72ee86c60829ab0f5f4024de088a49c6c4",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

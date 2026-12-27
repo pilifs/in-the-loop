@@ -9,7 +9,7 @@ import json
 from factory.base.refs import WriterError, encoded, full_sha, key
 
 REFS = "refs/itl/campaign/v1/"
-SEATS = "seats"  # a blob with the workspaces that the campaign has reserved. Each other name is a commit it keeps
+SEATS = "seats"  # a blob, see `seats`. Each other name is a commit that the campaign keeps
 
 
 def ref(campaign, name="head"):
@@ -32,31 +32,61 @@ def kept(authority, campaign):
 
 
 def seats(authority, oid):
-    """The name of the campaign and its reserved workspaces."""
+    """What the campaign has reserved: its name, its WORKSPACES with the identity of each checkout, and the RELEASED ones by that
+    identity. SINCE and each release are places in the writer's landing record. A commit prepared in between is the campaign's."""
     try:
         doc = json.loads(authority.call("cat-file", "blob", oid))
-        name, workspaces = doc["campaign"], doc["workspaces"]
-        if doc.keys() != {"campaign", "workspaces"} or not isinstance(workspaces, list) or not all(isinstance(w, str) for w in [name, *workspaces]):
+        said = lambda value: value is None or isinstance(value, str)  # noqa: E731
+        if (doc.keys() != {"campaign", "since", "workspaces", "released"} or not isinstance(doc["campaign"], str) or not said(doc["since"])
+                or not all(isinstance(doc[part], dict) and all(map(said, doc[part].values())) for part in ("workspaces", "released"))):
             raise ValueError
-        return name, workspaces
-    except (KeyError, TypeError, ValueError) as exc:
+        return doc
+    except (AttributeError, TypeError, ValueError) as exc:
         raise WriterError("the reserved workspaces of a campaign can't be read", reason="trouble") from exc
 
 
 def reserve(authority, campaign, workspaces):
-    """Tell the writer which workspaces are the campaign's now, and enroll the campaign. It answers whether that was news.
-    The caller holds the writer's lock. A new generation makes every landing that is being prepared look again."""
-    name, identity = ref(campaign, SEATS), key(campaign)
-    new = authority.call("hash-object", "-w", "-t", "blob", "--stdin",
-                         data=encoded({"campaign": campaign, "workspaces": sorted(workspaces)}).encode()).decode().strip()
+    """Tell the writer which workspaces, {name: folder}, are the campaign's now, and enroll the campaign. It answers whether that
+    was news. The caller holds the writer's lock. A new generation makes every landing that is being prepared look again."""
+    from factory.landing.commit_origin import place
+    from factory.landing.landing_record import CHAIN
+
+    name, identity, here = ref(campaign, SEATS), key(campaign), authority.ref(CHAIN)
     enrolled = authority.mode().get("campaigns", [])
-    old = kept(authority, identity)[SEATS] if identity in enrolled else authority.ref(name)
+    old = kept(authority, identity)[SEATS] if identity in enrolled else None
+    try:
+        before = seats(authority, old) if old else {"since": here, "workspaces": {w: place(folder) for w, folder in workspaces.items()}, "released": {}}
+    except OSError as exc:
+        raise WriterError("a workspace to reserve can't be identified") from exc
+    if more := sorted(workspaces.keys() - before["workspaces"].keys()):
+        raise WriterError("a campaign reserves its workspaces before it starts, not later: " + more[0])
+    gone = {before["workspaces"][w]: here or "" for w in before["workspaces"].keys() - workspaces.keys()}
+    doc = {"campaign": campaign, "since": before["since"], "workspaces": {w: before["workspaces"][w] for w in workspaces},
+           "released": {**before["released"], **gone}}
+    new = authority.call("hash-object", "-w", "-t", "blob", "--stdin", data=encoded(doc).encode()).decode().strip()
     if new != old:
-        authority.call("update-ref", "--no-deref", name, new, old or "0" * len(new))
+        authority.call("update-ref", "--no-deref", name, new, old or authority.ref(name) or "0" * len(new))
     kept(authority, identity)
     if identity not in enrolled:
         authority.enroll([*enrolled, identity])
     return new != old
+
+
+def _prepared(authority, doc):
+    """What was committed with the writer's tools in a workspace while it was reserved, wherever the workspace stands now."""
+    from factory.landing.landing_record import CHAIN, PREPARED
+
+    inside = set(doc["workspaces"].values()) | {place for place, until in doc["released"].items() if until != (doc["since"] or "")}
+    found = []
+    if not inside or not authority.ref(CHAIN) and not doc["since"]:
+        return found
+    for row in authority.record.read(after=doc["since"])["records"]:
+        if row["kind"] == PREPARED and (row.get("origin") or {}).get("workspace") in inside:
+            found.append(row["data"]["candidate"])
+        inside -= {place for place, until in doc["released"].items() if until == row["id"]}
+    # Git may have cleaned up a commit that nobody kept. Then nothing can contain it either.
+    known = authority.call("cat-file", "--batch-check=%(objecttype)", data="".join(oid + "\n" for oid in found).encode()).decode().splitlines()
+    return [oid for oid, kind in zip(found, known) if kind == "commit"]
 
 
 def _commits(authority, tips, base):
@@ -86,11 +116,12 @@ def holding(authority, old, new, campaigns):
     (commits, _), placed = _commits(authority, [new], old), _placed(authority, old, new)
     for campaign in campaigns:
         refs = kept(authority, campaign)
-        name, workspaces = seats(authority, refs.pop(SEATS))
-        if missing := sorted(set(workspaces) - parents.keys()):
+        doc = seats(authority, refs.pop(SEATS))
+        name, workspaces = doc["campaign"], doc["workspaces"]
+        if missing := sorted(workspaces.keys() - parents.keys()):
             raise WriterError(f"the campaign {name} has reserved the workspace {missing[0]}, which is gone. Nothing can land before "
                               "somebody has settled what was in it", reason="owner")
-        tips = {tip for tip in set(refs.values()).union(*(parents[w] for w in workspaces)) if not authority.ancestor(tip, old)}
+        tips = {tip for tip in set(refs.values()).union(_prepared(authority, doc), *(parents[w] for w in workspaces)) if not authority.ancestor(tip, old)}
         if not tips:
             continue
         private, single = _commits(authority, tips, old)

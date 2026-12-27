@@ -57,7 +57,10 @@ class Admission:
             line = self.authority.ref(LINE)
             require(line and line == pair_moves.line(self.work.root) and self.authority.ancestor(view["base"], line),
                     "the campaign and the writer have different lines")
-            news = campaign_line.reserve(self.authority, self.name, self._reserved(view))
+            known = pair_moves.run_common.workspaces(self.work.root)
+            wanted = {name: known.get(name) for name in self._reserved(view)}
+            require(all(wanted.values()), "a reserved workspace is gone")
+            news = campaign_line.reserve(self.authority, self.name, wanted)
             if view["state"] not in TERMINAL:
                 row, = pairing.values(self.work, campaigns.protection(view, "writer"))
                 self.work.apply(itl.put(row["name"], campaigns.binding(view, view["control"]), row["generation"]), expect=view["snapshot"])
@@ -71,7 +74,8 @@ class Admission:
         rules.complete(ready)
         view = self.i.branch.inspect(self.name)
         seats = campaign_line.kept(self.authority, key(self.name))[campaign_line.SEATS]
-        require(campaign_line.seats(self.authority, seats) == (self.name, sorted(self._reserved(view))), "the writer has other reservations")
+        seats = campaign_line.seats(self.authority, seats)
+        require(seats["campaign"] == self.name and seats["workspaces"].keys() == self._reserved(view), "the writer has other reservations")
         return dict(ready, coverage=self._coverage(ready), replaces=self._replaces(frozen))
 
     def _replaces(self, frozen):

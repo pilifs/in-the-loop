@@ -6,18 +6,20 @@ whose writer has enrolled none the checks below read nothing and change nothing.
 
 `campaign_fixture.canonical(journal)` gives the workshop a throwaway writer with the real admission checks
 and an empty redaction policy. [Workshop.begin](test_campaign_admission.py) shows the whole setup.
+[What it showed](../llm-dlc/loops/campaign-admission-results.md) comes from an invented campaign.
 
 ## Keep private work off the line
 
 `Admission(journal, campaign, authority, services).reserve(DISPATCHER)` tells the writer which workspaces the
 campaign has reserved and enrolls it in the writer's control state. That gives CAM-01's `writer` protection, so
-a campaign can't start without it. Call `reserve` again after each release, or the released pair stays blocked.
+a campaign can't start without it. Call `reserve` again right after each release. What the released pair commits before that stays private.
 
 From then on the [writer](landing/campaign_line.py) refuses private work on every way to the line, also in a new process
 and in a preview. It looks before its checks and again under its lock, right before the line moves. Private is
 
 - each commit that the campaign keeps: its heads, trials, pins and every revision that a member has reported
 - what the reserved workspaces stand on, reported or not
+- what was committed in a reserved workspace with the writer's tools until its release, by the writer's own landing record
 - each descendant, partial merge, rebase or squash of these
 - another commit with a complete copy of one of these changes. One equal file alone is no copy.
 
@@ -71,7 +73,7 @@ The writer's landing record has the same link.
 
 ## Limits
 
-- A commit in a reserved workspace that nobody reported and that the workspace has left again isn't recognized.
+- A commit that was made with plain jj, that nobody reported and that its workspace has left again isn't recognized.
 - A change that was copied and then edited isn't recognized as a copy.
 - A stop of the whole journal or of dispatch is read at step 4. It has no lock of its own, so one that comes in the instant after can be too late.
 - Each landing compares with everything the enrolled campaigns keep. With many campaigns that takes time.

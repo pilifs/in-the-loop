@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import test_campaign_integration as private
 from factory.base.problem import Problem
 from factory.base.refs import LINE, WriterError, encoded, key
-from factory.landing import campaign_line, commit_writer, landing_record
+from factory.landing import campaign_line, commit_origin, commit_writer, landing_record
 from factory.older.sync_commands import writer as canonical
 from factory.rules import campaign_admission as rules, campaign_queue as queue
 from factory.services import campaign_fixture as lab, pair_moves, writer_gc
@@ -129,13 +129,53 @@ class Line(unittest.TestCase):
         def answer(mine):
             def placed(_, base, tip):
                 return mine if tip == NEW else private if tip == GOOD else set()
-            with (patch.object(campaign_line, "_workspaces", return_value={}), patch.object(campaign_line, "seats", return_value=("atlas", [])),
+            with (patch.object(campaign_line, "_workspaces", return_value={}), patch.object(campaign_line, "seats", return_value=dict(campaign="atlas", since=None, workspaces={}, released={})),
                   patch.object(campaign_line, "_commits", side_effect=lambda _, tips, base: ({*tips}, [[GOOD, OLD]] if GOOD in tips else [])),
                   patch.object(campaign_line, "_placed", side_effect=placed), patch.object(campaign_line, "_fork", return_value=OLD)):
                 return campaign_line.holding(self.writer((self.HEAD, "commit", GOOD, ""), (self.SEATS, "blob", OLD, "")), OLD, NEW, ON["campaigns"])
         self.assertEqual(answer({("LICENSE", "2"), ("mine", "3")}), {})
         self.assertEqual(answer(set()), {})
         self.assertRegex(answer(private | {("mine", "3")})[key("atlas")][1], "copy")
+
+    # guards: esc-19a02d54493f4dffbc446354ab5c2ff9
+    def test_what_was_prepared_in_a_reserved_workspace_stays_private_wherever_it_stands_now(self):
+        here, there, commits = key("Ash-W"), key("Yew-W"), [letter * 40 for letter in "12345"]
+        rows = [dict(id=key(n), kind=landing_record.PREPARED, data=dict(candidate=commit), origin=dict(workspace=where))
+                for n, (commit, where) in enumerate(zip(commits, (here, there, here, here, here)))]
+        rows[3]["kind"] = "LandingRequested"
+        del rows[1]["origin"]
+
+        def private(since=None, workspaces=None, released=None, gone=()):
+            def read(after):
+                return dict(records=rows[[None, *(r["id"] for r in rows)].index(after):])
+            def call(*_, data):
+                return "".join("missing\n" if oid in gone else "commit\n" for oid in data.decode().split()).encode()
+            writer = SimpleNamespace(ref=lambda _: rows[-1]["id"], record=SimpleNamespace(read=read), call=call)
+            return campaign_line._prepared(writer, dict(since=since, workspaces=workspaces or {}, released=released or {}))
+        self.assertEqual(private(workspaces={"Ash-W": here}), [commits[0], commits[2], commits[4]])
+        self.assertEqual(private(workspaces={"Yew-W": there}), [])
+        self.assertEqual(private(since=rows[0]["id"], workspaces={"Ash-W": here}), [commits[2], commits[4]])  # Not what was there before.
+        self.assertEqual(private(released={here: rows[2]["id"]}), [commits[0], commits[2]])  # Nor what came after the release.
+        self.assertEqual([private(released={here: ""}), private(since=rows[1]["id"], released={here: rows[1]["id"]})], [[], []])
+        self.assertEqual(private(workspaces={"Ash-W": here}, gone=commits[:1]), [commits[2], commits[4]])
+        # And that is what the decision goes by. Neither the head nor a workspace leads to this commit.
+        seated = dict(campaign="atlas", since=None, workspaces={"Ash-W": here}, released={})
+        writer = self.writer((self.HEAD, "commit", OLD, ""), (self.SEATS, "blob", OLD, ""))
+        writer.ancestor, writer.ref = lambda revision, _: revision == OLD, lambda _: rows[-1]["id"]
+        writer.record, listed = SimpleNamespace(read=lambda after: dict(records=rows)), writer.call
+        writer.call = lambda *args, data=None: b"commit\n" * 3 if args[0] == "cat-file" else listed(*args)
+        with (patch.object(campaign_line, "_workspaces", return_value={"Ash-W": [OLD]}), patch.object(campaign_line, "seats", return_value=seated),
+              patch.object(campaign_line, "_commits", side_effect=lambda _, tips, base: ({*tips}, [])), patch.object(campaign_line, "_placed", return_value=set()),
+              patch.object(campaign_line, "_fork", return_value=OLD)):
+            self.assertRegex(campaign_line.holding(writer, OLD, commits[4], ON["campaigns"])[key("atlas")][1], "commits")
+            self.assertEqual(campaign_line.holding(writer, OLD, commits[1], ON["campaigns"]), {})
+
+    def test_a_campaign_reserves_no_workspace_later(self):
+        seated = dict(campaign="atlas", since=None, workspaces={"Ash-W": key("place")}, released={})
+        writer = self.writer((self.HEAD, "commit", OLD, ""), (self.SEATS, "blob", OLD, ""))
+        writer.ref, writer.mode = lambda _: None, lambda: ON
+        with patch.object(campaign_line, "seats", return_value=seated), self.assertRaisesRegex(WriterError, "not later: Birch-W"):
+            campaign_line.reserve(writer, "atlas", {"Ash-W": Path("/a"), "Birch-W": Path("/b")})
 
     def test_a_private_commit_counts_until_the_line_has_it(self):
         def answer(landed):
@@ -144,7 +184,7 @@ class Line(unittest.TestCase):
             def commits(_, tips, base):
                 self.assertFalse(landed & {*tips})
                 return {*tips, GOOD}, []
-            with (patch.object(campaign_line, "_workspaces", return_value={}), patch.object(campaign_line, "seats", return_value=("atlas", [])),
+            with (patch.object(campaign_line, "_workspaces", return_value={}), patch.object(campaign_line, "seats", return_value=dict(campaign="atlas", since=None, workspaces={}, released={})),
                   patch.object(campaign_line, "_commits", side_effect=commits), patch.object(campaign_line, "_placed", return_value=set())):
                 return campaign_line.holding(writer, OLD, NEW, ON["campaigns"])
         self.assertRegex(answer(set())[key("atlas")][1], "commits")
@@ -153,14 +193,17 @@ class Line(unittest.TestCase):
     def test_reservations_that_cannot_be_read_are_not_taken_for_none(self):
         def seats(text):
             return campaign_line.seats(SimpleNamespace(call=lambda *_: text.encode()), OLD)
-        self.assertEqual(seats(encoded(dict(campaign="atlas", workspaces=["a", "b"]))), ("atlas", ["a", "b"]))
-        for text in ("", "[]", "{}", '{"campaign":"atlas"}', '{"campaign":1,"workspaces":[]}', '{"campaign":"atlas","workspaces":"a"}',
-                     '{"campaign":"atlas","workspaces":[1]}', '{"campaign":"atlas","workspaces":[],"more":1}'):
+        good = dict(campaign="atlas", since=OLD, workspaces=dict(a=key("a")), released={key("b"): ""})
+        self.assertEqual(seats(encoded(good)), good)
+        self.assertEqual(seats(encoded(dict(good, since=None)))["since"], None)
+        for text in ("", "[]", "{}", *(encoded({k: v for k, v in good.items() if k != left}) for left in good),
+                     *(encoded(dict(good, **wrong)) for wrong in (dict(campaign=1), dict(since=1), dict(workspaces=["a"]), dict(workspaces=dict(a=1)),
+                                                                  dict(released=[]), dict(released=dict(b=1)), dict(more=1)))):
             with self.subTest(text), self.assertRaisesRegex(WriterError, "can't be read"):
                 seats(text)
 
     def test_a_missing_reserved_workspace_stops_the_landing(self):
-        with (patch.object(campaign_line, "seats", return_value=("atlas", ["Ash-W"])), patch.object(campaign_line, "_workspaces", return_value={}),
+        with (patch.object(campaign_line, "seats", return_value=dict(campaign="atlas", since=None, workspaces={"Ash-W": key("place")}, released={})), patch.object(campaign_line, "_workspaces", return_value={}),
               patch.object(campaign_line, "_commits", return_value=(set(), [])), patch.object(campaign_line, "_placed", return_value=set())):
             with self.assertRaisesRegex(WriterError, "Ash-W, which is gone"):
                 campaign_line.check(self.writer((self.HEAD, "commit", GOOD, ""), (self.SEATS, "blob", OLD, "")), ON, OLD, NEW)
@@ -227,6 +270,14 @@ class Workshop(unittest.TestCase):
 
     def land(self, revision, name="ordinary/"):
         return canonical.submit(self.services, self.writer, name + revision, self.line(), revision)
+
+    def prepare(self, place, **edits):
+        """A commit with the writer's own tools, which leave a record of the workspace. Then the workspace moves on."""
+        before, revision = pair_moves.inspect(place).parent, self.make(place, **edits)
+        origin = commit_origin.Operation.start(place).selected(1, revision, revision, sorted(edits), [])
+        self.writer.request("commit/" + key(revision), before, revision, prepared=True, origin=origin)
+        pair_moves.jj(place, "new", before, snapshot=True)
+        return revision
 
     def refused(self, revision, why="private work of the campaign atlas", direct=True):
         before = self.line()
@@ -347,15 +398,18 @@ class Return(Workshop):
             self.assertRaises(Problem, self.change, blocked[0], **blocked[1])
         self.change("resume")
         self.b.protect(M, "atlas")
+        ours = self.prepare(self.j.homes / "Ash-W", ours=1)
+        self.refused(ours)
         self.change("close")
         self.change("release", team="Ash")
         self.assertTrue(self.a.reserve(D))
         self.assertFalse(self.a.reserve(D))
+        self.refused(ours)
         # Ash is an ordinary pair again. Birch isn't yet.
         for team, free in (("Ash", True), ("Birch", False)):
             place = self.j.homes / (team + "-W")
             pair_moves.jj(place, "new", self.line(), snapshot=True)
-            made = self.make(place, **{team: 1})
+            made = self.prepare(place, **{team: 1})
             if free:
                 self.assertEqual(self.land(made)["state"], "accepted")
             else:

@@ -104,6 +104,12 @@ def observe(root, actor):
     return caller
 
 
+def place(root):
+    """The identity of a checkout. Reusing the path of a deleted one must not continue its sequence."""
+    mark = (root / ".git").lstat()
+    return key([str(root.resolve()), mark.st_dev, mark.st_ino])
+
+
 @dataclass(frozen=True)
 class Operation:
     operation: str
@@ -114,9 +120,7 @@ class Operation:
     def start(cls, root):
         workspace = None
         try:
-            # Reusing the path of a deleted checkout must not continue its sequence.
-            mark = (root / ".git").lstat()
-            workspace = key([str(root.resolve()), mark.st_dev, mark.st_ino])
+            workspace = place(root)
             caller = observe(root, person.actor())
         except Exception:  # An interrupted observer cannot refuse a commit or trigger a second one.
             caller = gap("unavailable")
