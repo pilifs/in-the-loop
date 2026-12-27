@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:12:33Z",
-  "ended": "2026-12-27T12:39:38Z",
-  "duration_seconds": 16025,
+  "ended": "2026-12-27T13:44:39Z",
+  "duration_seconds": 19926,
   "stats": {
     "turns": 1,
-    "api_calls": 122,
-    "tool_calls": 173,
-    "tool_errors": 4,
-    "compactions": 1,
+    "api_calls": 210,
+    "tool_calls": 319,
+    "tool_errors": 8,
+    "compactions": 2,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 1093278,
-      "output_tokens": 235861,
-      "cache_read_input_tokens": 36513915,
+      "input_tokens": 1884660,
+      "output_tokens": 527005,
+      "cache_read_input_tokens": 57300934,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 74,
-    "Read": 55,
-    "Edit": 17,
-    "Write": 15,
-    "update_steps": 7,
-    "manage_task": 5
+    "Read": 126,
+    "Bash": 118,
+    "Edit": 30,
+    "Write": 21,
+    "update_steps": 15,
+    "manage_task": 9
   },
   "files_touched": [
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
@@ -43,6 +43,10 @@
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-terminal-shape.txt",
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt",
     "~/.cache/in-the-loop/reports/lc-4-q117-L-C-4.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/evidence-recheck/README.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/evidence-recheck/check_recheck.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/evidence-recheck/fixtures/baseline-tools.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/evidence-recheck/recheck_evidence.py",
     "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/README.md",
     "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/produce_certificate.py",
     "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/requests/offset-i64-max.json",
@@ -68,24 +72,38 @@
     {
       "index": 1,
       "started": "2026-12-27T12:28:13Z",
-      "ended": "2026-12-27T12:39:38Z",
+      "ended": "2026-12-27T13:20:13Z",
       "turns": 0,
-      "api_calls": 12,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 67601,
-        "output_tokens": 6127,
-        "cache_read_input_tokens": 478871,
+        "input_tokens": 539475,
+        "output_tokens": 211959,
+        "cache_read_input_tokens": 14130488,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 60079
+      "peak_context_tokens": 499579
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T13:20:13Z",
+      "ended": "2026-12-27T13:44:39Z",
+      "turns": 0,
+      "api_calls": 41,
+      "usage": {
+        "input_tokens": 319508,
+        "output_tokens": 85312,
+        "cache_read_input_tokens": 7135402,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 252490
     }
   ],
   "log": {
-    "sha256": "8a5c6aa8d247aa5ab8352498e57f03d8ec6b8a01063ef34bafc7823a44e5232b",
-    "bytes": 1390936,
-    "lines": 328,
+    "sha256": "3cf076c1d5c8f3da8cae0250cd88191b02f0a6fbe0383a8fddcd0a16748c9a79",
+    "bytes": 3351724,
+    "lines": 579,
     "gzip_bytes": null,
-    "cutId": "3f615fff98cfacc548b107c97bd15f9912208c3e6ff158d0333995bda14f889c",
+    "cutId": "d539c434a47137a64f9ff2cf5cdb395534ce8d0617c2abbb81f31c9f470ae9ed",
     "generation": 1,
     "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
   },
@@ -154,6 +172,14 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "8a5c6aa8d247aa5ab8352498e57f03d8ec6b8a01063ef34bafc7823a44e5232b"
+    },
+    {
+      "change_id": "zqqozxplzxszqyomlwwvlzzozmnvqsoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add offline Q114/Q118 evidence invalidation recheck and controls (Q143)",
+      "body": "Add verification/experiments/evidence-recheck/ (, , , , and ) to compare candidate snapshots or declared change sets offline against the landed Q114 (3a400fa58ec8) Lean proof receipt and Q118 (ba5139737f9b) JVM comparison receipt across five separate slices (, , , , and ).\n\nDerive expected source routes independently from , Rust module and / edges (), Lean recipe module/import boundaries ( and ), and  reflection; cross-check pins per receipt, tool identities,  digests, and slice-scoped historical payloads; and document scratch-preserving settling checks and minimal evidence additions without altering retained receipts.\n\nVerified offline across 35 baseline, mutation, removal, tool-identity, declared-change-set, and receipt-integrity cases under a runtime zero-subprocess guard with isolated  fixtures, , , and  (ITL test run f24dcdc4997043c88a19ddab6967bff5).",
+      "log_sha256": "3cf076c1d5c8f3da8cae0250cd88191b02f0a6fbe0383a8fddcd0a16748c9a79"
     }
   ],
   "logs": {
@@ -226,6 +252,15 @@
       "lines": 328,
       "gzip_bytes": null,
       "cutId": "3f615fff98cfacc548b107c97bd15f9912208c3e6ff158d0333995bda14f889c",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "3cf076c1d5c8f3da8cae0250cd88191b02f0a6fbe0383a8fddcd0a16748c9a79": {
+      "url": null,
+      "bytes": 3351724,
+      "lines": 579,
+      "gzip_bytes": null,
+      "cutId": "d539c434a47137a64f9ff2cf5cdb395534ce8d0617c2abbb81f31c9f470ae9ed",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     }
