@@ -30,6 +30,7 @@ class Member:
     original: str
     original_bytes: int
     sources: tuple
+    aliases: tuple
     body: str
     item: Object
     cut: str | None
@@ -101,6 +102,14 @@ def freeze(git, prefix, census, pin):
     for rev in revisions:
         pins = [p["cut"] for p in view.required(rev)["pins"]] if rev in view.bindings else []
         check(doc["coverage"][rev] == pins, "accepted pins differ")
+    # Every CutRevised inherits the root observation, including revisions of revisions.
+    # These aliases are symmetric. A previous boundary only affects its extensions.
+    families = {}
+    for row in rows.values():
+        if row["cut"]:
+            fact = view.cut(row["cut"])
+            families.setdefault(fact["observation"], set()).add(address(aliases[row["session"]], fact["digest"]))
+
     members, accounted, keys = [], set(), {}
     for name, row in rows.items():
         sid, sha, cut = aliases[row["session"]], row["sha256"], row["cut"]
@@ -133,18 +142,20 @@ def freeze(git, prefix, census, pin):
         check((material == name) == (obj.sha256 == sha), "correction needs a new identity")
         check(not cut or name == cut, "custody occurrence differs")
         check(keys.setdefault(obj.key, obj) == obj, "ambiguous representation")
-        ancestors = [source]
+        family = families[view.cut(cut)["observation"]] if cut else {source}
+        ancestors = set(family)
         if cut:
             prior = view.cut(cut).get("previous")
             while prior:
                 fact = view.cut(prior)
                 if fact["generation"] != row["generation"]:
                     break
-                ancestors.append(address(sid, fact["digest"]))
+                ancestors.update(families[fact["observation"]])
                 prior = fact.get("previous")
         decision = _grant(view, cut, obj, route) if cut else None
         check(type(row["bytes"]) is int, "missing original length")
-        members.append(Member(name, row["session"], source, row["bytes"], tuple(ancestors), material, obj, cut, decision))
+        members.append(Member(name, row["session"], source, row["bytes"], tuple(sorted(ancestors)),
+                              tuple(sorted(family)), material, obj, cut, decision))
     check(accounted == logs and len(members) == len(approvals), "missing legacy name or extra decision")
     return Plan(base, head, revisions, view.repo, prefix, tuple(members), len(rows) - len(members),
                 originals, route, staging, pin, workspaces, frozenset(address(*pair) for pair in denied))
@@ -157,7 +168,7 @@ def affected(members, keys):
         prior = len(found)
         for entry in members:
             if entry.item.key in found or found.intersection(entry.sources):
-                found.update((entry.original, entry.item.key))
+                found.update((entry.original, entry.item.key, *entry.aliases))
         if len(found) == prior:
             return found
 
@@ -206,7 +217,7 @@ class Release:
         check(rows == self.events[:len(rows)], "missing original prefix")
         return events.replay(p.repo, self.events)
 
-    def _permit(self, only=None):
+    def _permit(self, only=None, *, drained=False):
         check(self.complete, "incomplete restore")
         p, rights = self.plan, self.current()
         check((self.delivery.selected, self.delivery.generation) == p.route, "new serving generation")
@@ -228,6 +239,12 @@ class Release:
             self.delivery.fence(withdrawn, "withdrawn")
             self.notices.append(dict(keys=sorted(withdrawn), reason="withdrawn"))
             self._close_public_reads(withdrawn, True)
+        if self.delivery.pending:
+            check(not drained, "denials changed during cleanup")
+            self.delivery.cleanup()
+            check(not self.delivery.pending, "removal still pending")
+            # Both served checks may wait. Discard the pre-cleanup rights snapshot.
+            return self._permit(only, drained=True)
         blocked = affected(p.members, set(self.delivery.denied) | rights["closed"])
         view = self._view()
         for m in p.members:
@@ -290,6 +307,7 @@ class Release:
                 target = observed.events[m.grant]["data"]["target"]
                 check(observed.verification(target), "public readback missing")
         self._permit()
+        check(not self.delivery.pending, "removal still pending")
         self.events.extend(additions)
         self.git.promote(p.base, p.head, p.receipt())
         if "git" in self.delivery.fail:

@@ -126,3 +126,20 @@ in-flight cache fills. Before any real use separately verify private review and 
 decisions, all historical aliases and withdrawals, leases and restore boundaries, provider
 gzip support, origin isolation, cache invalidation and rollback on the actual infrastructure.
 No activation, public origin, preview route, backfill or cleanup follows from this rehearsal.
+
+## Review controls
+
+On the first submission `ea5ffb30eab3`, the two added [withdrawal checks](test_session_release.py)
+failed on the original implementation. The expanded Worker exercise also failed before selecting
+a route. All three observations used invented addresses. The original handler remains unchanged.
+
+- A revised address could leave its original and later extension reachable. Every ITL revision
+  now shares the aliases of its root observation. Each of three names for the same observed
+  boundary reaches all three names and the longer prefix. A denial of only the longer prefix
+  still leaves the earlier boundary available.
+- A withdrawal in a second workspace could leave the staged correction in place. An interrupted
+  purge for an unrelated address could persist across promotion. The rehearsal now completes
+  outstanding deletion, purge and absence checks before advancing, then takes a fresh authority
+  snapshot. Recovering an already accepted Git transaction only acknowledges that outcome.
+- Purge could fail before first selection or immediately after a failed selection.
+  An absent cache now needs no operation and the address stays denied.

@@ -267,4 +267,4 @@ class Delivery:
             answers = self._fetch(name, self.generation, keys, {}, (("HEAD", ""), ("GET", ""), ("GET", "?alias=1")))
             check(len(answers) == 3 * len(keys) and all(a["status"] == 404 for a in answers), "absence unverified")
             self.effects.extend(("absent", name, key) for key in keys)
-        self.pending.clear()
+        self.pending.difference_update(keys)

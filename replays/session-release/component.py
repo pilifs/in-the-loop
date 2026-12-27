@@ -12,6 +12,6 @@ def history():
 
 
 def answer(given):
-    members = [SimpleNamespace(original=source[0], sources=source, item=SimpleNamespace(key=target))
+    members = [SimpleNamespace(original=source[0], aliases=(source[0],), sources=source, item=SimpleNamespace(key=target))
                for source, target in given["representations"]]
     return [sorted(session_release.affected(members, [key])) for key in given["withdrawals"]]

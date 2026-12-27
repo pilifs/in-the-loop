@@ -99,6 +99,14 @@ async function exercise() {
     try { call(); } catch { checked++; return; }
     throw new Error("configuration accepted");
   }
+  const idle = start(legacy, replacement);
+  idle.deny(key);
+  idle.purge(key);
+  idle.select("legacy", 1, rights(old));
+  rejected(() => idle.select("legacy", 1, rights(old)));
+  idle.purge(key);
+  await expect(ask(idle, key), 404);
+
   rejected(() => start(legacy, legacy));
   rejected(() => releaseTrial({ legacy, replacement }, { legacy: replacement.reader, replacement: legacy.reader }, gunzipSync));
   rejected(() => worker.select("legacy", undefined, rights(old)));

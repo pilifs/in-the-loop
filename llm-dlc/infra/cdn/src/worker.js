@@ -127,7 +127,7 @@ export function releaseTrial(origins, readers, gunzip) {
     },
     purge(key) {
       if (!denied.has(key)) throw new Error("deny before purge");
-      route.cache.delete(key);
+      route?.cache.delete(key);
     },
     stats() { return { ...totals, cached: route?.cache.size ?? 0 }; },
   };

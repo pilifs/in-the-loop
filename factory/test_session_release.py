@@ -10,7 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.session_release_fixture import ONE, TWO, REPO, alias, example, ref
+from factory.session_release_fixture import ONE, TWO, REPO, alias, binding, event, example, ref, request
 from factory.base.places import scratch
 from factory.services import session_journal, session_events, session_release as release, session_release_git
 from factory.services.session_history import Incomplete, digest, encode
@@ -30,11 +30,13 @@ class Promotion(unittest.TestCase):
                                         cwd=root, timeout=5)
         self.assertEqual(json.loads(empty), [])
 
+    # guards: esc-94b9a4cadc024edba35fbc3a8c7e384d
     @cost("tool")
     def test_actual_worker_including_cache_races_and_rollback(self):
         result = worker()
         self.assertIs(result["passed"], True)
-        self.assertGreaterEqual(result["checked"], 30)
+        self.assertGreaterEqual(result["checked"], 33)
+        self.assertEqual(result["hits"], 1)
         self.assertEqual(result["cached"], 0)
 
     @cost("tool")
@@ -253,6 +255,66 @@ class Promotion(unittest.TestCase):
             self.assertEqual(fresh.promote(person=True), "recovered")
             self.assertFalse(fresh.delivery.attempts)
             self.assertFalse(fresh.delivery.served)
+
+    # guards: esc-94d3f11c7c1447179823819516a1d584
+    @cost("tool")
+    def test_withdrawal_follows_revisions_both_ways_then_only_longer_cuts(self):
+        with example("events") as t:
+            previous = ref(11)
+            for number in (120, 160):
+                data = encode({"corrected": number}) + b"\n"
+                new = t.git.commit((t.head,))
+                release.checkpoint(t.git, t.head, new, new)
+                t.head = new
+                cut = ref(number)
+                t.events.append(event(number, "CutRevised", revises=previous, normalizer=ref(101),
+                                      redaction=ref(number+1), decisions=ref(103), length=len(data), digest=digest(data)))
+                t.events.extend(binding(number+2, cut, new, new))
+                t.events.extend(list(session_events.replay(REPO, t.events).joins()))
+                t.custody.put(cut, data)
+                accepted = session_events.replay(REPO, t.events).required(new)["binding"]
+                t.events.extend(request(number+10, cut, accepted, data))
+                t.add(cut, 2, data, "itl", [new], kind="successor", current=False)
+                t.doc["coverage"][new] = [cut]
+                previous = cut
+            view = session_events.replay(REPO, t.events)
+            prefix = session_journal.Prefix(digest(encode(t.events)), len(t.events), view)
+            t.prefix = prefix.export()
+            t.doc.update(eventHead=prefix.head, seq=prefix.seq, prefix=prefix.digest(), revision=t.head,
+                         revisions=list(t.git.range(t.base, t.head)), required=list(t.grants))
+            t.pin = digest(encode(t.doc))
+            plan = t.freeze()
+            family = {m.item.key for m in plan.members if m.cut}
+            tail = t.member(ref(31)).item.key
+            for key in sorted(family - {tail}):
+                self.assertEqual(release.affected(plan.members, {key}), family)
+            self.assertEqual(release.affected(plan.members, {tail}), {tail})
+
+    # guards: esc-2ab6eb93729f4378a12a1298fd02fb4b
+    @cost("tool")
+    def test_workspace_marks_and_interrupted_removals_drain_before_promotion(self):
+        with example("legacy") as t:
+            service, d = t.service, t.delivery
+            service.stage("legacy")
+            old = t.member("old")
+            t.rights["workspaces"]["two"].add(old.original)
+            with self.assertRaises(Blocked):
+                service.promote(person=True)
+            self.assertNotIn(old.item.key, d.origins["legacy"].objects)
+            self.assertFalse(d.pending)
+        with example("events") as t:
+            service, d = t.service, t.delivery
+            unknown = approved(alias(200), ONE).key
+            d.fail.add("purge")
+            with self.assertRaises(Interrupted):
+                service.remove(unknown, person=True, withdrawal=True)
+            with self.assertRaises(Interrupted):
+                service.promote(person=True)
+            self.assertEqual(t.git.refs(), (t.base, t.head))
+            d.fail.clear()
+            self.assertEqual(service.promote(person=True), "promoted")
+            self.assertFalse(d.pending)
+            self.assertEqual(d.denied[unknown], "withdrawn")
 
     @cost("tool")
     def test_missing_restricted_custody_still_denies(self):

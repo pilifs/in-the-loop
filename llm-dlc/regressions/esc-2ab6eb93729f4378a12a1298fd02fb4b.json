@@ -1,0 +1,46 @@
+{
+  "id": "esc-2ab6eb93729f4378a12a1298fd02fb4b",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session release rehearsal",
+  "head": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "submitted": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "firstFailure": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "originalRun": "sha-q105",
+  "detectingRun": "sha-q105 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-release.md",
+  "paths": [
+    "factory/services/session_release.py"
+  ],
+  "symptom": "A workspace withdrawal could leave a staged object undeleted and a pending removal could survive an otherwise successful promotion.",
+  "evidence": "factory/session-release.md#review-controls",
+  "next": "Finish pending removals in both origins and check absence before advancing.",
+  "strategy": "session-release",
+  "invariant": "Advancement requires verified cleanup of every pending withdrawal in both origins.",
+  "cause": "Observing a workspace mark installed the fence without draining its pending effects.",
+  "miss": "missing scenario",
+  "whyMissed": "The controls checked refusal of a new upload without first staging that object.",
+  "lesson": "Stage a copy before withdrawing it and interrupt an unrelated removal before attempting promotion.",
+  "expected": "Advancement requires verified cleanup of every pending withdrawal in both origins.",
+  "guards": [
+    {
+      "selector": "factory/test_session_release.py::Promotion.test_workspace_marks_and_interrupted_removals_drain_before_promotion",
+      "strategy": "tool",
+      "claim": "Advancement requires verified cleanup of every pending withdrawal in both origins.",
+      "control": "A failed purge stops the transaction. Retrying after recovery completes the removal first.",
+      "reason": "The controls checked refusal of a new upload without first staging that object.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-release.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The old correction remained stored in the staged origin. An unrelated interrupted purge did not stop promotion.",
+    "fixed": "Both copies are removed before advancing. An incomplete purge still blocks promotion.",
+    "evidence": "factory/session-release.md#review-controls"
+  }
+}

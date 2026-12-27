@@ -1,0 +1,46 @@
+{
+  "id": "esc-94d3f11c7c1447179823819516a1d584",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session release rehearsal",
+  "head": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "submitted": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "firstFailure": "ea5ffb30eab3804f9a8e8c4c230ca888a30ae08f",
+  "originalRun": "sha-q105",
+  "detectingRun": "sha-q105 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-release.md",
+  "paths": [
+    "factory/services/session_release.py"
+  ],
+  "symptom": "Withdrawing a revised cut missed its original and longer prefixes. Withdrawing the original missed the revised cut.",
+  "evidence": "factory/session-release.md#review-controls",
+  "next": "Join every revision of a boundary before following stream extensions.",
+  "strategy": "session-release",
+  "invariant": "Withdrawing a revision blocks every alias of its source boundary and all longer cuts depending on it.",
+  "cause": "The dependency walk followed only the previous stream boundary.",
+  "miss": "missing scenario",
+  "whyMissed": "The correction control covered a legacy alias and missed a chain of ITL revisions.",
+  "lesson": "Group cuts by their original observation before following extensions.",
+  "expected": "Withdrawing a revision blocks every alias of its source boundary and all longer cuts depending on it.",
+  "guards": [
+    {
+      "selector": "factory/test_session_release.py::Promotion.test_withdrawal_follows_revisions_both_ways_then_only_longer_cuts",
+      "strategy": "tool",
+      "claim": "Withdrawing a revision blocks every alias of its source boundary and all longer cuts depending on it.",
+      "control": "Withdrawing the longer cut alone leaves both revisions of the shorter boundary intact.",
+      "reason": "The correction control covered a legacy alias and missed a chain of ITL revisions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-release.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A revised address remained independent of the other two names and the longer cut.",
+    "fixed": "All three boundary names reach the same four addresses. The longer cut alone reaches one.",
+    "evidence": "factory/session-release.md#review-controls"
+  }
+}
