@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T19:58:15.247Z",
-  "duration_seconds": 68893,
+  "ended": "2026-12-27T19:59:25.749Z",
+  "duration_seconds": 68964,
   "stats": {
     "turns": 16,
-    "api_calls": 959,
-    "tool_calls": 1757,
+    "api_calls": 966,
+    "tool_calls": 1772,
     "tool_errors": 33,
     "compactions": 1,
     "peak_context_tokens": 548623,
     "usage": {
-      "input_tokens": 2075977,
-      "output_tokens": 302999,
-      "cache_read_input_tokens": 269111505,
+      "input_tokens": 2078994,
+      "output_tokens": 304015,
+      "cache_read_input_tokens": 272306102,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 943,
-    "Bash": 740,
-    "apply_patch": 74
+    "exec": 950,
+    "Bash": 747,
+    "apply_patch": 75
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -103,24 +103,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:13.058Z",
-      "ended": "2026-12-27T19:58:15.247Z",
+      "ended": "2026-12-27T19:59:25.749Z",
       "turns": 3,
-      "api_calls": 507,
+      "api_calls": 514,
       "usage": {
-        "input_tokens": 779940,
-        "output_tokens": 149420,
-        "cache_read_input_tokens": 129533798,
+        "input_tokens": 782957,
+        "output_tokens": 150436,
+        "cache_read_input_tokens": 132728395,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 454949
+      "peak_context_tokens": 457887
     }
   ],
   "log": {
-    "sha256": "1b5300f48b4d9993522083c257e5e6db9ce50b08dc7854ae1ea781010f27fce8",
-    "bytes": 8858751,
-    "lines": 7731,
+    "sha256": "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a",
+    "bytes": 8892998,
+    "lines": 7791,
     "gzip_bytes": null,
-    "cutId": "e8893557154c16385cf777464b4878c42a7fa267ba9f946e2500b678a0955726",
+    "cutId": "f81f43087aee76d44ba877db93a275818256d13f3a9cc93ea03b366535dcc34f",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -333,6 +333,14 @@
       "summary": "Count initial jobs and require a single announcement commit",
       "body": "Compare an initial commit with the empty tree, as the nudge trigger does. Resolve an explicit revision before reading the parent header so a range cannot yield partial announcements. Correct the result field description and distinguish the two earlier observations of a superseded checkout tip.\n\nThe new root and range cases failed on the first handoff and passed after the correction. Only announcedAt.description changed in the schema. All 283 quick targets passed with 2,946 executions, 15 skips and 236 matching saved replays. The time filter omitted 2,435 slower tests.",
       "log_sha256": "1b5300f48b4d9993522083c257e5e6db9ce50b08dc7854ae1ea781010f27fce8"
+    },
+    {
+      "change_id": "zxznquwutowwoyxyurwwworzlznorrqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the verified root, range and guide correction",
+      "body": "Link both new controls and the expanded documentation check to their verified correction. All three guards matched that revision. The record update passed 29 quick tests and 236 saved replays.",
+      "log_sha256": "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a"
     }
   ],
   "logs": {
@@ -540,6 +548,15 @@
       "lines": 7731,
       "gzip_bytes": null,
       "cutId": "e8893557154c16385cf777464b4878c42a7fa267ba9f946e2500b678a0955726",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a": {
+      "url": null,
+      "bytes": 8892998,
+      "lines": 7791,
+      "gzip_bytes": null,
+      "cutId": "f81f43087aee76d44ba877db93a275818256d13f3a9cc93ea03b366535dcc34f",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
