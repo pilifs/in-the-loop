@@ -62,7 +62,7 @@ records and name it as a stand-in, whether the run says so or not. Such a run do
 and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. An ordinary message is free text, so the reader
 can't say what it asked for. No record names the work of an ordinary round either, so the rehearsal names each round after its work.
 
-[records](records) has what the parts wrote in four of the runs and in three shorter sequences of single steps. The tests read them, and change one thing in them at a time.
+[records](records) has what the parts wrote in five of the runs and in three shorter sequences of single steps. The tests read them, and change one thing in them at a time.
 
 A contribution can be reviewed during a pause only if the queue had it in review before. Otherwise the two reports of the pair are kept, and the review follows after the pause.
 

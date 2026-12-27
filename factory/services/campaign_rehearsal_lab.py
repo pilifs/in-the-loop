@@ -11,6 +11,7 @@ Nothing of this works outside its own temporary folder, and a scenario takes up 
 """
 from __future__ import annotations
 
+import datetime
 from contextlib import contextmanager, nullcontext
 from functools import partial
 import json
@@ -879,8 +880,6 @@ def side_by_side(record):
 
 
 STEPS = {"the-return": the_return, "two-pauses": two_pauses, "side-by-side": side_by_side}
-# What the rehearsal itself said in place of a part. Nobody may take these sequences for a demonstration.
-STAND_INS = ("the transport of a message and whether it arrived", "every participant, the operator's key and the clock", "the watcher, who asks the writer")
 
 
 def main(words):
@@ -896,7 +895,8 @@ def main(words):
             record = Record(trial)
             steps(record)
             rows = record.catch_up()
-        kept = dict(steps=name, scenario=None, standIns=STAND_INS, tree=evidence.tree(), versions={part: found[0] for part, found in versions.items()}, sources=rows)
+        # Without a scenario nobody can take it for a demonstration
+        kept = dict(at=datetime.date.today().isoformat(), scenario=None, sources=rows, versions=dict({part: found[0] for part, found in versions.items()}, tree=evidence.tree()))
         (Path(words[0]) / f"{name}.json").write_text(json.dumps(kept, separators=(",", ":"), sort_keys=True) + "\n")
         print(f"{name}: {len(rows)} records")
     return 0

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T15:42:32.270Z",
-  "duration_seconds": 373546,
+  "ended": "2026-12-27T16:06:01.812Z",
+  "duration_seconds": 374956,
   "stats": {
-    "turns": 116,
-    "api_calls": 2354,
-    "tool_calls": 3083,
+    "turns": 117,
+    "api_calls": 2391,
+    "tool_calls": 3126,
     "tool_errors": 48,
     "compactions": 26,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 4968,
-      "output_tokens": 3904353,
-      "cache_read_input_tokens": 752702905,
-      "cache_creation_input_tokens": 13893656
+      "input_tokens": 5044,
+      "output_tokens": 3967880,
+      "cache_read_input_tokens": 761338746,
+      "cache_creation_input_tokens": 14052389
     }
   },
   "tools": {
-    "Bash": 3024,
+    "Bash": 3067,
     "TaskStop": 23,
     "ToolSearch": 15,
     "Write": 7,
@@ -416,24 +416,24 @@
     {
       "index": 26,
       "started": "2026-12-27T15:39:11.442Z",
-      "ended": "2026-12-27T15:42:32.270Z",
-      "turns": 0,
-      "api_calls": 6,
+      "ended": "2026-12-27T16:06:01.812Z",
+      "turns": 1,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 12,
-        "output_tokens": 5194,
-        "cache_read_input_tokens": 787900,
-        "cache_creation_input_tokens": 137048
+        "input_tokens": 88,
+        "output_tokens": 68721,
+        "cache_read_input_tokens": 9423741,
+        "cache_creation_input_tokens": 295781
       },
-      "peak_context_tokens": 158599
+      "peak_context_tokens": 317332
     }
   ],
   "log": {
-    "sha256": "249d5830e2d69cf6742626c135a83cfe14639fe88875da10526786aced148fd6",
-    "bytes": 28973022,
-    "lines": 24658,
+    "sha256": "cf5c3fad8aa9b472da28024d6967df4b2e9ad5b9c9a927aeffa8148a26442ea1",
+    "bytes": 29454989,
+    "lines": 24980,
     "gzip_bytes": null,
-    "cutId": "c5834673d302d800e2634eb2c8d35a6271d6c5a65269e5ed30d0053032639a4b",
+    "cutId": "88ab6b79bad05df320154d850d71396523cb5c565eea6c208d17dc5601887ade",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2238,6 +2238,14 @@
       "summary": "Rehearse campaigns with the queue fed by recorded receipts",
       "body": "The campaign rehearsal told the queue about each delivery itself, so none of its runs could count as a demonstration, and four of twelve scenarios stopped early. The reviewed connection of Q146 (d08d62244253) reads those steps from the records of the messages and of the pairs. The scenarios use it now. Rounds are closed by message, a pair gets its second task, and an assignment is taken back through Q146.\n\nThe judge had a defect that was already on the line. It counted a round as closed when the seat had only read the message about it. Now only the seat's own close counts. The record is esc-4cb3d93c8dd94981856593c91e86c629. The first joint rehearsal isn't affected, because every pair closed by itself there.\n\nThe reader accepts a parent message from the advisor, which FAC had found missing, and each step of the queue has to name records that exist. A kept result of another version of the rehearsal is named as such and not called unusable.\n\nChecked with the quick series 053a465169ef4d4fa69119664969f212, 54 targets and 558 tests, clean. Its time filter left out guards in the rehearsal's own test file. Each of 13 checks was cut out once in a scratch copy, and a test noticed every cut. No whole scenario has run on this version yet, that comes next. No slow test ran. Everything stays in isolated folders with invented participants.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "249d5830e2d69cf6742626c135a83cfe14639fe88875da10526786aced148fd6"
+    },
+    {
+      "change_id": "rpkpnxzpprklpyuolmyzowkopyrumssm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tie each queue step in the rehearsal to its own records",
+      "body": "la-r changed records of a real run one at a time. The queue could count a mere delivery as work, or name another campaign's connection, and the run still counted as a demonstration. The reader now works out for each step which records of the assignment make it true. It compares the list and its order, the version of the task and the digest, and it checks the connection itself. All steps of the twelve runs on 0ec0334e6485 agree with it.\n\nThe judge accepted a next task, and the end of a campaign, while a finished round of the pair was still open. The dispatcher of the campaign refuses both. This was on the line since the first edition and is recorded as esc-b7b0da44a49a4190b1d6a64681db49f6. Two invented runs broke the rule and are corrected. The nineteen real records keep it.\n\nTwo mistakes of the second joint rehearsal are repaired. The script of selective-review didn't close its last two rounds, so the campaign couldn't finish. The reader didn't repeat at the start of the work what a task needs, so three-pairs lacked one observation. The kept records were refreshed. In 0ec0334e6485 three of them had new records beside the revisions of older parts, and a test now asks for a revision of every part.\n\nChecked with the quick series 19546842c21148dcb7210247aea2d321, 54 targets and 567 tests, clean. Its time filter left out 11 guard entries in the rehearsal's own test file. 47 cuts, one for each new condition and earlier ones, were each noticed by a test. The joint rehearsal has to run again on this revision. No slow test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cf5c3fad8aa9b472da28024d6967df4b2e9ad5b9c9a927aeffa8148a26442ea1"
     }
   ],
   "logs": {
@@ -3939,6 +3947,15 @@
       "lines": 24658,
       "gzip_bytes": null,
       "cutId": "c5834673d302d800e2634eb2c8d35a6271d6c5a65269e5ed30d0053032639a4b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cf5c3fad8aa9b472da28024d6967df4b2e9ad5b9c9a927aeffa8148a26442ea1": {
+      "url": null,
+      "bytes": 29454989,
+      "lines": 24980,
+      "gzip_bytes": null,
+      "cutId": "88ab6b79bad05df320154d850d71396523cb5c565eea6c208d17dc5601887ade",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

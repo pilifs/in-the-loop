@@ -367,6 +367,8 @@ def selective_review(r):
     c.asks_too_early(c.takes_in_the_line())
     merge(c, c.start("Birch", "birch-2"), {"legend.py": 'SIGNS = {"red": "steep", "blue": "easy", "green": "flat"}\n'})
     merge(c, c.start("Cedar", "cedar-2"), {"check_signpost.py": CAMPAIGN["signpost"]["check_signpost.py"] + 'assert sign("green") == "green: flat"\n'})
+    for task in ("legend", "signpost"):
+        c.close(task)
     r.trouble("the objective changes", "the manager")
     fewer = {full: key(["check", task]) for task, full in c.tasks.items() if task != "title"}
     c.refused(MANAGER, "expected one nonempty commission", c.changing("commission", required=fewer),

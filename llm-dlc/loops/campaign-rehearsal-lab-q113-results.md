@@ -227,6 +227,12 @@ LAB's own check showed one wrong claim: that no ordinary round can wait for the 
 Q146 counts only the seat's own close, and the first single step with it showed the difference. In a run where all five pairs read the message and nobody closes, `5baaf9638ed0` and `a74acbd6bab8` both say that every round is closed.
 Now that run lacks the evidence. The first joint rehearsal isn't affected, because no message could ask for a close there and every pair closed by itself.
 
+**A pair could begin its next task while a finished round of it was still open.** The record is [esc-b7b0da44a49a4190b1d6a64681db49f6](../regressions/esc-b7b0da44a49a4190b1d6a64681db49f6.json), and la-r found it. The judge asked for open rounds only when a seat was given back. The dispatcher of the campaign
+had refused such a start all along, and two of the invented good runs did it. Now the judge refuses it too, and also a campaign that finishes with an open round.
+
+**A step of the queue named records, and nobody asked whether they were the right ones.** la-r let the queue count a mere delivery as work, and the run still was a demonstration. This was in `0ec0334e6485` only, which never landed. The reader now works out
+for each step which records of the assignment make it true and compares the list, its order, the version of the task and the digest.
+
 FAC found that the reader took every message of a campaign for one by its manager. The parent message comes from the advisor, and it can be read now. No run has sent one.
 
 ### Not run in edition 2
