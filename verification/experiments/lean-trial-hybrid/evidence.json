@@ -1,0 +1,187 @@
+{
+  "schema": "lean-trial-hybrid-evidence/v3",
+  "recordKind": "dated_observed_snapshot",
+  "observedAtUtc": "2026-12-27T12:58:34Z",
+  "regenerationNote": "Manually recorded from single-claim probes run on 2026-12-27. check.rs has no static --write-evidence generator; if any pinned source or proof input changes, re-run the individual single-claim probes listed in README.md and update these observed measurements and digests by hand after human review.",
+  "question": "Q116",
+  "trialReferenceRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+  "workspaceBaseCommit": "906e102609b9a99047f4e0d1cf0e24415ec2508b",
+  "libSrcTreeSha1": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+  "tools": {
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "leanExecutableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "leanTreeSha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+    "kani": "Kani Rust Verifier 0.69.0 (standalone)",
+    "cbmc": "CBMC 6.11.0 (CaDiCaL 3.0.0)",
+    "kaniBundledRustc": "rustc 1.102.0-beta.1 (0330530c0 2026-12-21)",
+    "projectRustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  },
+  "boundProductionSources": [
+    {"path": "lib/Cargo.toml", "gitBlobSha1": "018c659ce0c6def549a42530518f46f3280970cd", "sha256": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171"},
+    {"path": "lib/Cargo.lock", "gitBlobSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976", "sha256": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038"},
+    {"path": "lib/src/bmc/bits/cycles.rs", "gitBlobSha1": "666951a8ed545000db32a2091f1431af496fcd27", "sha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"},
+    {"path": "lib/src/bmc/cycles.rs", "gitBlobSha1": "9206b8b8e98e3e494c3d071c2936f825e2f175f8", "sha256": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65"},
+    {"path": "lib/src/bmc/bits/bounds.rs", "gitBlobSha1": "ac6fa15ea1306ad924f63ad282125e7229248838", "sha256": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759"},
+    {"path": "lib/src/bmc/sums.rs", "gitBlobSha1": "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1", "sha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965"},
+    {"path": "lib/src/bmc/bits.rs", "gitBlobSha1": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699", "sha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc"},
+    {"path": "lib/src/bmc/sat.rs", "gitBlobSha1": "dea4c8b33031047373c57c31be17483e028aea6c", "sha256": "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245"},
+    {"path": "lib/tests/fixtures/arithmetic/Whole.java", "gitBlobSha1": "cf485e12d3276e480865a0b9c714ed5219634756", "sha256": "085879b5ed52e5cd23ed3fe99935cbb6b32f3a26c96f38a0036aa5e86cc5743c"}
+  ],
+  "pinnedProofInputs": {
+    "leanSourceSha256": "994025ea0d53ca58b41d05f8e35d36c8177eaa066e91691ce77fcbbfef3e8133",
+    "leanRecipeSha256": "d140f3757a3e4e15f4c6137d96961654aa506517896e356691397ad6b7c1d5d3",
+    "kaniHarnessSha256": "b6e886e4b0e1ac536a7e6421c7f57e72be8ccc922fdb18e4d7a9050d96378828",
+    "leanValidatedModelId": "5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672",
+    "leanValidatedReceiptSha256": "ca0c69ddb656a8ca183e260c31c8aff015aced51acf9f1fbb352f0fef3f8e615",
+    "requiredLeanDeclarations": [
+      "CyclesHybrid.ediv_vs_tdiv_at_minus_one",
+      "CyclesHybrid.cycled_zero_origin_complete",
+      "CyclesHybrid.boundary_witnesses_64",
+      "CyclesHybrid.unfallback_max_offset_empty",
+      "CyclesHybrid.hybrid_target_from_halves"
+    ]
+  },
+  "sharedPremiseContract": {
+    "width": 64,
+    "signedRange": ["-9223372036854775808", "9223372036854775807"],
+    "divisionConvention": "euclidean",
+    "cycleSize": 3,
+    "unitSize": 2,
+    "unitConstant": 0,
+    "extraWords": 0,
+    "acceptedOffsets": [0, "9223372036854775807"],
+    "selectedEffectiveOrigin": 0,
+    "cycleBounds": ["-1537228672809129302", "1537228672809129301"],
+    "carrierWidths": {"cyclesSignedBits": 62, "positionUnsignedBits": 2, "unitUnsignedBits": 1},
+    "carrierPreimageSurjectivityAsserted": true,
+    "sumConstant": 0
+  },
+  "observedProbes": [
+    {
+      "probe": "--structural",
+      "wallSeconds": 0.04,
+      "peakRssMiB": 14.0,
+      "outcome": "passed (9 production pins, 5 Lean declarations, mirror gate model 4/4/3 retained conditions, 4 premise-mismatch controls, forged empty-receipt rejection)"
+    },
+    {
+      "probe": "--probe-lean",
+      "wallSeconds": 22.01,
+      "moduleCompileOnlySeconds": 1.56,
+      "peakRssMiB": 1574.8,
+      "outcome": "completed (5/5 declarations checked under foundational-v1, negative control false proposition rejected, receipt sha256 ca0c69ddb656a8ca183e260c31c8aff015aced51acf9f1fbb352f0fef3f8e615)"
+    },
+    {
+      "probe": "--probe-kani kani_ordinary_offset_zero_contract",
+      "wallSeconds": 11.70,
+      "peakRssMiB": 159.1,
+      "outcome": "passed (** 0 of 481 failed, 2 unreachable in core::num::div_euclid, 0 user assertions unreachable)"
+    },
+    {
+      "probe": "--probe-kani kani_fallback_offset_max_contract",
+      "wallSeconds": 14.30,
+      "peakRssMiB": 159.1,
+      "outcome": "passed (** 0 of 482 failed, recursion unwind 1, loop unwind 5, 2 unreachable in core::num::div_euclid, 0 user assertions unreachable)"
+    },
+    {
+      "probe": "--probe-kani kani_mutated_missing_origin_guard_loses_all_encodings",
+      "wallSeconds": 1.29,
+      "peakRssMiB": 155.0,
+      "outcome": "passed (** 0 of 241 failed, 1 unreachable in core::num::div_euclid, 0 surviving encodings across 2^66 mirror carrier tuples)"
+    },
+    {
+      "probe": "--probe-kani kani_deliberate_minus_one_has_no_alternative_encoding",
+      "wallSeconds": 1.02,
+      "peakRssMiB": 155.0,
+      "outcome": "passed (** 0 of 233 failed, 1 unreachable in core::num::div_euclid, 0 alternative -1 encodings across 2^65 mirror carrier tuples)"
+    },
+    {
+      "probe": "--probe-kani kani_premise_control_width32_local_pass",
+      "wallSeconds": 3.21,
+      "peakRssMiB": 155.0,
+      "outcome": "passed locally across offsets 0 and i64::MAX (** 0 of 347 failed); rejected by check_premise_agreement against 64-bit Lean"
+    },
+    {
+      "probe": "--probe-kani kani_negative_control_mutated_safeguard_rejected",
+      "wallSeconds": 1.05,
+      "peakRssMiB": 155.0,
+      "outcome": "failed_property:witness_for_zero_must_survive (** 1 of 233 failed)"
+    },
+    {
+      "probe": "--probe-kani kani_negative_control_deliberate_minus_one_excluded",
+      "wallSeconds": 0.93,
+      "peakRssMiB": 155.0,
+      "outcome": "failed_property:witness_for_minus_one_must_survive (** 1 of 233 failed)"
+    },
+    {
+      "probe": "--probe-refactor <LEAN_MODEL_JSON> kani_ordinary_offset_zero_contract",
+      "wallSeconds": 10.26,
+      "leanExecutions": 0,
+      "peakRssMiB": 159.1,
+      "outcome": "passed (** 0 of 481 failed) reusing validated Lean receipt after wrap(origin, width) != origin refactor"
+    },
+    {
+      "probe": "--probe-refactor <LEAN_MODEL_JSON> kani_fallback_offset_max_contract",
+      "wallSeconds": 13.44,
+      "leanExecutions": 0,
+      "peakRssMiB": 159.1,
+      "outcome": "passed (** 0 of 482 failed) reusing validated Lean receipt after wrap(origin, width) != origin refactor"
+    },
+    {
+      "probe": "--probe-native",
+      "wallSeconds": 93.04,
+      "peakRssMiB": 3060.8,
+      "outcome": "passed on disposable git-archive export of 3452baff566016cbe55e4701094d2ba9606e7d02: intact 0/MAX retries=0/1 defs=803 retained=4 sum_const=0 SAT at [MIN,-1,0,1,6,MAX]; deleted origin guard at MAX retries=0 defs=1177 retained=3 sum_const=-2 unconstrained CaDiCaL UNSAT"
+    }
+  ],
+  "repeatCostsByChangeKind": [
+    {
+      "change": "Pin, declaration inventory, forged-receipt, and premise-agreement recheck only",
+      "commands": ["$WORK/check --structural"],
+      "wallSeconds": 0.04,
+      "peakRssMiB": 14.0,
+      "manualSteps": 0
+    },
+    {
+      "change": "Lean proof/tactic edit preserving closed proposition types and 14-field contract",
+      "commands": ["$WORK/check --probe-lean"],
+      "wallSeconds": 22.01,
+      "moduleCompileOnlySeconds": 1.56,
+      "peakRssMiB": 1574.8,
+      "kaniExecutions": 0,
+      "manualSteps": "update pinned Lean source/recipe/receipt SHA-256 and dated snapshot after human review"
+    },
+    {
+      "change": "Rust-only guard/encoding refactor preserving the 14-field contract (reusing validated Lean model.json)",
+      "commands": [
+        "$WORK/check --probe-refactor $MODEL_JSON kani_ordinary_offset_zero_contract",
+        "$WORK/check --probe-refactor $MODEL_JSON kani_fallback_offset_max_contract"
+      ],
+      "wallSeconds": 23.70,
+      "peakRssMiB": 159.1,
+      "leanExecutions": 0,
+      "manualSteps": "human review of mirror-to-production correspondence if production Blaster changed"
+    },
+    {
+      "change": "Repeat all five distinguishing Kani mutation, negative-property, and premise-mismatch controls",
+      "commands": [
+        "$WORK/check --probe-kani kani_negative_control_mutated_safeguard_rejected",
+        "$WORK/check --probe-kani kani_mutated_missing_origin_guard_loses_all_encodings",
+        "$WORK/check --probe-kani kani_negative_control_deliberate_minus_one_excluded",
+        "$WORK/check --probe-kani kani_deliberate_minus_one_has_no_alternative_encoding",
+        "$WORK/check --probe-kani kani_premise_control_width32_local_pass"
+      ],
+      "wallSeconds": 7.50,
+      "peakRssMiB": 155.0,
+      "leanExecutions": 0,
+      "manualSteps": 0
+    },
+    {
+      "change": "Disposable native production Blaster::cycled + CaDiCaL check",
+      "commands": ["$WORK/check --probe-native"],
+      "wallSeconds": 93.04,
+      "peakRssMiB": 3060.8,
+      "manualSteps": 0
+    }
+  ],
+  "universalNativeToMirrorEquivalenceStatus": "open_trusted_assumption"
+}

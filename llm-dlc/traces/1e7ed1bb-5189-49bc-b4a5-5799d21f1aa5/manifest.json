@@ -12,58 +12,74 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T12:49:16Z",
-  "duration_seconds": 16663,
+  "ended": "2026-12-27T13:16:27Z",
+  "duration_seconds": 18294,
   "stats": {
     "turns": 1,
-    "api_calls": 69,
-    "tool_calls": 99,
+    "api_calls": 103,
+    "tool_calls": 142,
     "tool_errors": 6,
-    "compactions": 0,
-    "peak_context_tokens": 414152,
+    "compactions": 1,
+    "peak_context_tokens": 486431,
     "usage": {
-      "input_tokens": 731094,
-      "output_tokens": 160553,
-      "cache_read_input_tokens": 15905313,
+      "input_tokens": 1134256,
+      "output_tokens": 266422,
+      "cache_read_input_tokens": 25203938,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 42,
-    "Bash": 41,
-    "update_steps": 6,
-    "Edit": 5,
-    "Write": 5
+    "Bash": 57,
+    "Read": 53,
+    "Edit": 10,
+    "Write": 10,
+    "update_steps": 9,
+    "manage_task": 3
   },
   "files_touched": [
-    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/README.md",
-    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/check.rs",
-    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
-    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
-    "~/code/in-the-loop-lc-3/verification/experiments/lean-trial-hybrid/lean/recipe.json"
+    "verification/experiments/lean-trial-hybrid/README.md",
+    "verification/experiments/lean-trial-hybrid/check.rs",
+    "verification/experiments/lean-trial-hybrid/evidence.json",
+    "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
+    "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
+    "verification/experiments/lean-trial-hybrid/lean/recipe.json"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-27T08:11:33Z",
-      "ended": "2026-12-27T12:49:16Z",
+      "ended": "2026-12-27T13:09:08Z",
       "turns": 1,
-      "api_calls": 69,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 731094,
-        "output_tokens": 160553,
-        "cache_read_input_tokens": 15905313,
+        "input_tokens": 820679,
+        "output_tokens": 251989,
+        "cache_read_input_tokens": 24124823,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 414152
+      "peak_context_tokens": 486431
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T13:09:08Z",
+      "ended": "2026-12-27T13:16:27Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 313577,
+        "output_tokens": 14433,
+        "cache_read_input_tokens": 1079115,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 106343
     }
   ],
   "log": {
-    "sha256": "4131fa0fd3fa1f17496c6a074c49619d56cad29ee44b7937524bbd08d18791a6",
-    "bytes": 1058654,
-    "lines": 189,
+    "sha256": "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba",
+    "bytes": 1575447,
+    "lines": 277,
     "gzip_bytes": null,
-    "cutId": "121381138112af2b4516529892112be97fb8042bc614fe35dbc5c63b6a82d5b4",
+    "cutId": "caae4e03cb6967effe641b1bb9218bc35a84d49fb9e47a937727a20a4190b94f",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -116,65 +132,133 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "4131fa0fd3fa1f17496c6a074c49619d56cad29ee44b7937524bbd08d18791a6"
+    },
+    {
+      "change_id": "rokplzyzrukorsxwypkqptyloyvnuknm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Lean and Kani hybrid cycled-input trial (Q116)",
+      "body": "Demonstrate how a Lean 4.36.0 integer representation theorem and a Kani 0.69.0 (CBMC 6.11.0) bounded Rust check together verify Blaster::cycled on 64-bit signed inputs for cycle size 3 and unit size 2 (constant 0, no extra words) at offsets 0 and i64::MAX under verification/experiments/lean-trial-hybrid/. Lean proves Euclidean decomposition, explicit boundary witnesses (MIN, -1, 0, 1, MAX), mutated-safeguard emptiness, and Modus Ponens composition under foundational-v1; Kani verifies branch selection, carrier bit widths, Sums modular wrapping, sum_fits, 64-bit reconstruction without wrap, and safeguard-removal and -1-exclusion controls. check.rs binds the seven common trial Git objects, checks 803-node gate-DAG correspondence, enforces 14-field premise agreement, rejects mismatched local proofs, and demonstrates zero-Lean-execution reuse across a Rust-only guard refactor. Verified with check.rs, doc_links.py --changed, sync.py scan, and test_costs.py run --changed (54/55 quick suites and 222 replays passed; test_workflow_replay bwrap namespace creation unavailable inside outer sandbox; --slow omitted per quick-tests-only rule).",
+      "log_sha256": "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211"
+    },
+    {
+      "change_id": "owztnykoryqxypmquzlstwlsvxuvvxun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Assert carrier preimage surjectivity and both-offset 32-bit control",
+      "body": "Adopt reviewer lc-r-3 advice on cycled_harness.rs so every mathematical carrier tuple quantified by Lean's hKani (-2^61 <= c <= 2^61 - 1, 0 <= p < 4, 0 <= r < 2) is asserted to survive the 62/2/1-bit sext/zext carrier decoding unchanged and satisfy the condition-iff and reconstruction equations directly on the raw preimage, ruling out a collapsed decoder. Also verify both offset 0 and offset i64::MAX in kani_premise_control_width32_local_pass so signed width is the sole changed premise. Verified with check.rs --write-evidence, doc_links.py --changed, sync.py scan, and test_costs.py run --changed --from 906e102609b9a99047f4e0d1cf0e24415ec2508b.",
+      "log_sha256": "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c"
+    },
+    {
+      "change_id": "yroxtmvtklvxtzunwkmlnvvunmquvyyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Address review advice on TMPDIR probes, pins, and native scope",
+      "body": "Adopt reviewer lc-r-3 advice across check.rs, cycled_harness.rs, README.md, and evidence.json: allocate fresh never-deleted TMPDIR subfolders per invocation and expose single-claim probe modes (--probe-lean, --probe-kani, --probe-refactor, --probe-native) beside fast default --structural checks; pin working-tree bytes of nine production files (including sums.rs, bits.rs, sat.rs) plus all five required Lean declarations individually including CyclesHybrid.hybrid_target_from_halves; assert zero unreachable user Kani checks and exact expected failed property names on negative controls; use wrap(origin, width) != origin across both offsets for zero-Lean-execution reuse; and add a disposable native Blaster::cycled + CaDiCaL probe while explicitly keeping universal mirror-to-production gate equivalence open.",
+      "log_sha256": "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92"
+    },
+    {
+      "change_id": "tupzrxnmwqknmvxoykwxlnmrqmzskpvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate retained Lean receipts and keep dated evidence snapshot",
+      "body": "Require full recipe, policy, declaration, negative-control, diagnostic-log, and SHA-256 validation before reusing a retained Lean model.json receipt in check.rs --probe-refactor (rejecting forged empty or partial receipts). Remove the static --write-evidence path so evidence.json stands strictly as a dated recorded snapshot with repeat-cost tables, and assert matching (803, 4) intact and (1177, 3) mutated gate/condition counts in MirrorGateModel alongside production Blaster. Verified with check --structural, --probe-lean, negative no-facts.json CLI check, both --probe-refactor offsets, doc_links.py --changed, sync.py scan, and test_costs.py run --changed (run 9d1db0ce58534cda80f1d7d70c361bf4).",
+      "log_sha256": "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba"
     }
   ],
   "logs": {
-    "abc1dfd846a6bf4d1b730819412651401cc362181f1cb06ba0c6c96c0b73852e": {
-      "url": null,
-      "bytes": 685883,
-      "lines": 103,
+    "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92": {
+      "bytes": 1188328,
+      "lines": 214,
       "gzip_bytes": null,
-      "cutId": "fc44e520fa7cbe3c7563bbea838e84575df1436acabf80bd84be39b880d84ad9",
+      "url": null,
+      "cutId": "4146f3f96e1c8a19f1b9f47cabc29c431a6ca5e10dee4ddeb132a4ee5c677862",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "4131fa0fd3fa1f17496c6a074c49619d56cad29ee44b7937524bbd08d18791a6": {
+      "bytes": 1058654,
+      "lines": 189,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "121381138112af2b4516529892112be97fb8042bc614fe35dbc5c63b6a82d5b4",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     },
     "48cedd4249eaab129f7f6c102a35ec530b0cd983158791a60a62a83075597d3c": {
-      "url": null,
       "bytes": 750970,
       "lines": 106,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ae4841eba9a04c4dda3bcc24d90bb3b95b49f664df9db8db9c6ff16e857785f0",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     },
-    "becbe7ab5513d1a7228e10cd40e29bc2f2965ac078a62ad9890fd392abe8931d": {
-      "url": null,
-      "bytes": 751047,
-      "lines": 107,
-      "gzip_bytes": null,
-      "cutId": "dc42c10f3a72d6259cfd812d2a1d535b796ec17413c63cfb4f6341928fe801cd",
-      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
-      "generation": 1
-    },
     "4a63a478e7cc3cf612239e82899fdb17ee47cd8f84417d3f254005b76a3ab786": {
-      "url": null,
       "bytes": 889386,
       "lines": 135,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "37be7ccb980f0b87656c658f6f3e55d966b8fc3d49f493f68afd137844b00222",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     },
     "54bb9bd48a81340852e9b108698ae54e1fd676901f2ed1729162b5b3cfe38921": {
-      "url": null,
       "bytes": 995297,
       "lines": 159,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "4f966301f2a3c47a76c3445537f97e588483c855cff4f417c26ad7576ae56bf7",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     },
-    "4131fa0fd3fa1f17496c6a074c49619d56cad29ee44b7937524bbd08d18791a6": {
-      "url": null,
-      "bytes": 1058654,
-      "lines": 189,
+    "6b5a4b644e2efe13989e6ea8b3e4935845c50da6e4b6f0a0498cfe8bcdcad4ba": {
+      "bytes": 1575447,
+      "lines": 277,
       "gzip_bytes": null,
-      "cutId": "121381138112af2b4516529892112be97fb8042bc614fe35dbc5c63b6a82d5b4",
+      "url": null,
+      "cutId": "caae4e03cb6967effe641b1bb9218bc35a84d49fb9e47a937727a20a4190b94f",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c": {
+      "bytes": 1041543,
+      "lines": 181,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0366df128ea2d11d6aa61d1e33fd2712208f96805162fac3ad9c4c1d5a770805",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "abc1dfd846a6bf4d1b730819412651401cc362181f1cb06ba0c6c96c0b73852e": {
+      "bytes": 685883,
+      "lines": 103,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc44e520fa7cbe3c7563bbea838e84575df1436acabf80bd84be39b880d84ad9",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "becbe7ab5513d1a7228e10cd40e29bc2f2965ac078a62ad9890fd392abe8931d": {
+      "bytes": 751047,
+      "lines": 107,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dc42c10f3a72d6259cfd812d2a1d535b796ec17413c63cfb4f6341928fe801cd",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211": {
+      "bytes": 1010290,
+      "lines": 168,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4635c895075eafc4fddbcdee4c5bb059bd0ecb4933967a008d3e1ac58b5e2547",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
   },
   "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-lc-3"
 }
