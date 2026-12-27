@@ -21,15 +21,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-213: U4/16 landing · a proof across the formatting and loop rules
-
-- **Importance**: 1
-- **Status**: open
-- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-u4-65ff409d`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u4-65ff409d/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: open → proof against [`20261225-023200-proof-03-buffers-law-u4-a7ff402a`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-u4-a7ff402a/result.json). The former stop at `String.format` is gone. The proof also uses a loop summary. All 17,498 JVM points passed.
-- **Needs**: A reviewer of both rules should check the exception conditions and the loop invariant together, including a control that can throw.
-- **Closes when**: An independent review records whether both rules apply to this proof.
-
 ### VF-212: L1/34 landing · the JVM default charset blocks the proof
 
 - **Importance**: 2
@@ -814,6 +805,48 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-213: U4/16 landing · a proof across the formatting and loop rules
+
+- **Status**: closed on 27 December 2026 for `U4.content-slices-far` on **separate arrays**. The loop invariant excludes premature end of input. No feasible path to the proved result uses the formatting shortcut.
+- **Raised**: 26 December, [merged U4](../verification/results/2026/12/26/20261226-155039-ask-merged-io-u4-65ff409d/result.json) on `a9502fa5cfe7` against the [earlier job](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-u4-a7ff402a/result.json).
+- **Found**: With the same [question](experiments/proof-03-stateful-io/registration.json) and class path, the earlier checker stopped on **reading** the string returned by `String.format`. The [merged checker](experiments/proof-03-stateful-io/runs/merged/U4/result.json) proved `result` with no exception allowed. The [stored answer](experiments/proof-03-stateful-io/runs/merged/U4/raw.tar.gz) (`U4.content-slices-far.fix.json`, SHA-256 `369f21c1d905…`) is strict, complete and non-vacuous. Both JVM sweeps passed 17,498 points.
+
+**Domain.** [Streams](experiments/proof-03-stateful-io/cases/U4/Streams.java) supplies all `n` bytes to HttpCore 5.3.6 and advertises `0 ≤ m ≤ n`. The prefix length `0 ≤ p ≤ n + 1` fits an `int` under the recorded HotSpot ceiling of 2,147,483,645 elements. The run assumes initialized JDK classes and one executing thread.
+
+The stored domain requires non-null arrays with `shared_arrays = false`. The guard alone allows aliasing. With `[65, 66]` as both arrays, `m = 2`, `p = 0`, `off = len = 1` and `cell = 0`, the JVM returned false. The copy changes the second expected byte to 65 while the buffer still holds 66. A separate destination passed. The independent reviewer also obtained a checker refutation for the shared-array variant.
+
+**Loop.** At [Promise.reads](experiments/proof-03-stateful-io/shared/Promise.java) PC 2, let `i` count iterations, `a` be the expected cursor, `s` the source position, `h` the buffer position and `b` its filled length. The recorded relations give body position `a`, `a ≤ m`, `a ≤ i ≤ p` and either `i = a` or `a ≥ m`. Hence `a = min(i, m)`. The buffer holds a piece of the text starting at `s − b = a − h`, with `0 ≤ h ≤ b ≤ 2` and `b ≤ s ≤ n`.
+
+All positions start at zero. Below `m` the next unread byte is `text[a]`. If the buffer is empty, `s = a < n` and one refill supplies one or two bytes. The body and the reference both use its unsigned value and advance the two cursors together. At `m` the stream returns −1 without advancing. Each comparison succeeds, and `i` reaches `p` without wrapping.
+
+**Slice and last read.** For destination length `D`, `0 ≤ off ≤ D`, `1 ≤ len ≤ D − off` and `0 ≤ cell < D`. At `a = m` the bulk and final reads both return −1 and nothing is written. Otherwise the body caps the request at `k = min(len, m − a)` using long arithmetic. Capacity and direct-read threshold are both two.
+
+| State | Returned count | [JVM inputs](experiments/proof-03-stateful-io/registry.py) classified by branch |
+|---|---|---:|
+| Advertised end | −1 | 12,431 |
+| Unread buffer | `min(k, b − h)` | 1,680 |
+| Empty buffer, `k > 2` | `k` directly from the source | 95 |
+| Empty buffer, `k ≤ 2` | `k` after one refill | 3,292 |
+
+An empty buffer leaves at least `m − a` source bytes. A direct read leaves the buffer empty. A buffered copy leaves any unread suffix aligned with the new cursor. For positive count `g`, `1 ≤ g ≤ len`, `off + g ≤ D` and `a + g ≤ m`. Thus `cell − off` cannot wrap. When this difference lies in `[0, g)`, the cell receives the source byte at `a + (cell − off)`. Every other cell keeps its old value, including the unused tail of a short read. After advancing by `g` the single-read argument applies again.
+
+**Checker review.** In [loops.rs](../lib/src/bmc/loops.rs), `buffered` and `places` track the piece. [Array copy](../lib/src/bmc/arraycopy.rs) checks both ranges. [fills.rs](../lib/src/bmc/fills.rs) tracks the buffered contents and selects the old value outside a copy. In `covered` the checker varies written state, checks preservation on back edges and checks entry with `shown`. A weaker entry requires another round. Exits, exceptions and violations carry forward. A gap in the final round prevents coverage. The receipt reports 214 relations at unwind 1. It lists no assumption that the loop terminates.
+
+**Exception boundary.** Nothing closes the stream. The prefix and last read can construct `ConnectionClosedException` at PC 60 of `ContentLengthInputStream.read()`, the bulk read at PC 102 of `read(byte[], int, int)`. All require −1 below `m`, excluded above.
+
+Both sites use a constant with two plain `%d` conversions and a fresh two-slot array of boxed `Long` values, length then position. In [formats.rs](../lib/src/bmc/formats.rs), `asked_by` selects slots 0 and 1. `Takes::Whole` accepts both arguments and `format_string` checks every class alternative. None of the 20 pinned jars registers a decimal-symbol or number-format provider. The [dispatcher](../lib/src/bmc/mod.rs) permits this strict rule outside purity and frame checks. It returns a fresh string with opaque text. `HttpException.clean` immediately calls `toCharArray`, which stops strict checking on that text. The receipt gives no count of format calls during the search.
+
+**Throwing control.** [ShortBody.contentSlices](experiments/proof-03-stateful-io/review/ShortBody.java) withholds byte 67 of `[65, 66, 67]` while advertising three bytes. With a separate five-byte destination and `off = len = cell = 1`, the JVM threw on the final read for `p = 1`, in the bulk read for `p = 2` and in the prefix for `p = 3`. All three threw `ConnectionClosedException`. The full source passed all three.
+
+For `p = 2` with those lengths and free byte values, checker `13c2c588cc0e` stopped at the formatted-text read before covering a loop. The reviewer tested the same construction with variable lengths, valid slice arguments and `m = n ≥ 6`. Both controls below covered `Promise.reads` at PC 2 (native, `--gaps strict --assert result --unwind 1 --max-array-length 2147483647`).
+
+| Prefix and request | Final read | Checker |
+|---|---|---|
+| `p = n − 2`, `len = 1` | The slice took the last available byte. The body promises one more and throws. | Open at the formatted-text read, 344 relations |
+| `0 ≤ p ≤ n − 3`, `1 ≤ len ≤ n − 2 − p` | At least one byte remains even if the slice fills the request. | Verified, 441 relations |
+
+For lengths 6 through 13 the JVM threw on all eight final reads in the first case. All 60 checks with the largest safe request in the second case passed.
 
 ### VF-158: 30 older example answers are in no recheck after the checker fixes of 23 November
 
