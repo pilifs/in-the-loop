@@ -31,3 +31,14 @@ landing, and the pair available for a second start. The CLI uses one
 advisory file lock per landing wait. The test observes that lock from
 another file descriptor and observes its release after return. An
 ordinary inbox wait uses a different file.
+
+## Questions across a restart
+
+In the four-hour window exercise the actions advisor noted a waiting
+member's report and an unsigned message. The same source kept its ID
+through a duplicate and an edit. A second reader found both versions.
+A different pair's release succeeded. The member's later working report
+and the withdrawal of the message changed the evidence without erasing
+either note. Returning to review early kept the original permission and
+deadline. A replacement started in the ordinary interactive mode.
+An independent run reached the exact deadline and restored review.

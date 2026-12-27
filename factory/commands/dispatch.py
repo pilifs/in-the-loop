@@ -51,6 +51,38 @@ def window(desk, actor, number="", *, group=0):
     return Answer(lines, lines, whole=True)
 
 
+@command("dispatch decisions")
+@participant
+def decisions(desk, actor, number=""):
+    """Show deferred questions for this window or B1. Use --full for earlier versions."""
+    from ..services.dispatch_decisions import listing
+    details = []
+    lines = listing(desk.d, actor, number, details=details)
+    return Answer(lines, lines + details, whole=True, details=tuple(details))
+
+
+@command("dispatch park", CHANGE)
+@participant
+def park(desk, actor, number, file):
+    """Record a decision for later review in B1. Never answers or dispatches it.
+
+    Supply JSON with source, reason, decision and resume. The source is a
+    waiting report ID, GROUP-N or GROUP-direct-N from the same window.
+    """
+    from ..services.dispatch_decisions import park as record
+    text = record(desk.d, actor, number, file)
+    return Answer([text], text)
+
+
+@command("dispatch resume", CHANGE)
+@participant
+def resume(desk, actor, number):
+    """Restore interactive review for B1 without changing any grant, delivery or hold."""
+    from ..services.dispatch_decisions import resume as restore
+    text = restore(desk.d, actor, number)
+    return Answer([text], text)
+
+
 @command("dispatch list", CHANGE)
 @participant
 def work_list(desk, actor, file):
@@ -243,11 +275,8 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
     if landings:
         if draft or group:
             raise Refused("--landings covers all open messages, omit --draft and --group")
-        from ..services.dispatch_wait import wait as watch, advisor
-        from ..services.dispatch_recipient import waiting
-        advisor(desk.d, actor)
-        with waiting(desk.d, actor, landings=True):
-            lines, more = watch(desk, actor, seconds)
+        from ..services.dispatch_wait import background
+        lines, more = background(desk, actor, seconds)
         return Answer(lines, dict(lines=lines, waitAgain=more), whole=True)
     if group:
         if draft:

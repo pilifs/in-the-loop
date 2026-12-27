@@ -951,3 +951,90 @@ class ShiftWindow(unittest.TestCase):
                 with self.assertRaises(Problem), recipient.waiting(d, actor, landings=True):
                     self.fail("overlapping waits")
             self.assertEqual(recipient.collection(d, owner, landings=True), "not running")
+
+
+class ShiftDecisions(unittest.TestCase):
+    def test_collection_ends_at_the_deadline_or_an_earlier_return_to_review(self):
+        from factory.services import dispatch_decisions as notes
+        d = Mock()
+        grant = dict(until=20, collectDecisions=True)
+        d.work.value.return_value = (None, 0)
+        d.clock.return_value = 19
+        self.assertTrue(notes.collecting(d, grant, "ref", True))
+        self.assertFalse(notes.collecting(d, dict(until=20), "new", True))
+        self.assertFalse(notes.collecting(d, grant, "ref", False))
+        d.clock.return_value = 20
+        self.assertFalse(notes.collecting(d, grant, "ref", True))
+        d.clock.return_value = 19
+        d.work.value.return_value = (True, 1)
+        self.assertFalse(notes.collecting(d, grant, "ref", True))
+
+    def test_a_decision_note_changes_only_its_history_and_has_a_stable_source(self):
+        from factory.services import dispatch_decisions as notes
+        from factory.rules.pair_dispatch import canonical
+        from factory.base.refs import key
+        d = Mock()
+        g = dict(number="B1", until=50, origin=dict(assignment="advisor"), collectDecisions=True)
+        head, blobs = {}, {}
+        def save(raw):
+            blobs[key(raw.hex())] = raw
+            return key(raw.hex())
+        def apply(*changes, expect):
+            self.assertEqual(expect, "snapshot")
+            self.assertEqual([set(c) for c in changes], [{"check"}, {"put"}])
+            row = changes[-1]["put"]
+            self.assertEqual(row["name"], notes.marker("ref"))
+            head[row["name"]] = (row["value"], row["expect"]+1)
+        d.clock.return_value = 10
+        d.work.ask.return_value = dict(head="snapshot")
+        d.work.value.side_effect = lambda name: head.get(name, (None, 0))
+        d.work.apply.side_effect = apply
+        d.vault.save.side_effect = save
+        d.vault.read.side_effect = blobs.__getitem__
+        body = dict(source="1-1", reason="Two colors", decision="Which one?", resume="Choose the color")
+        observed = dict(status="open", origin="draft", evidence="page", work="Birch")
+        with (patch.object(notes.view, "lookup", return_value=(g, "ref")),
+              patch.object(notes.audit, "state", return_value=(True, "")),
+              patch.object(notes.window, "active", return_value=("advisor", [])),
+              patch.object(notes, "observe", return_value=observed),
+              patch.object(notes, "read_file", side_effect=lambda _: canonical(body))):
+            def record():
+                return notes.park(d, "advisor", "B1", "file")
+            self.assertIn("B1/1-1", record())
+            self.assertIn("Already recorded", record())
+            body["decision"] = "Which two?"
+            self.assertIn("B1/1-1", record())
+            observed["status"] = "withdrawn"
+            with self.assertRaises(Problem):
+                record()
+            self.assertEqual(d.work.apply.call_count, 2)
+        self.assertEqual([n["decision"] for n in notes.history(d, g, "ref")], ["Which two?", "Which one?"])
+        self.assertEqual(list(notes.latest(d, g, "ref")), ["1-1"])
+
+    def test_a_window_note_cannot_claim_an_answer_or_supersede_a_message(self):
+        from factory.services import dispatch_decisions as notes
+        from factory.rules.pair_dispatch import canonical
+        body = dict(source="1-1", reason="Two colors", decision="Which one?", resume="Choose colors")
+        for extra in (dict(answer="red"), dict(status="superseded"), dict(reason="first\nsecond")):
+            with self.subTest(extra=extra), self.assertRaises(Problem):
+                notes.parse(canonical(dict(body, **extra)))
+        d = Mock()
+        d.work.value.return_value = ("another-window", 1)
+        with self.assertRaisesRegex(Problem, "outside"):
+            notes.observe(d, {}, "ref", "1-1")
+        d.work.apply.assert_not_called()
+
+    def test_unreachable_journal_preserves_the_wait_command_but_a_stop_ends_it(self):
+        from factory.services import dispatch_wait as watch
+        d = Mock()
+        d.work.value.side_effect = itl.WorkError("unavailable")
+        with patch.object(watch, "watch_line", return_value="dispatch wait --landings"):
+            lines, more = watch.background(d, "advisor", 1)
+        self.assertTrue(more)
+        self.assertIn("Journal", lines[0])
+        self.assertIn("dispatch wait --landings", lines[-1])
+        d.work.value.side_effect = None
+        d.work.value.return_value = (True, 2)
+        lines, more = watch.background(d, "advisor", 1)
+        self.assertFalse(more)
+        self.assertIn("interactive review", lines[0])

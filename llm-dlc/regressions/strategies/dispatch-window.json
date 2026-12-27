@@ -2,6 +2,9 @@
   "id": "dispatch-window",
   "behavior": "What can proceed while a signed blanket window has unanswered questions?",
   "paths": [
+    "factory/services/dispatch_decisions.py",
+    "factory/services/dispatch_approval.py",
+    "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_window.py",
     "factory/services/dispatch_history.py",
     "factory/services/dispatch_recipient.py",
@@ -84,6 +87,42 @@
       "reason": "Check actual file locks and release after exit. The lock only identifies a wait and cannot certify attention.",
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftWindow.test_two_landing_waits_cannot_claim_the_same_session"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftDecisions.test_collection_ends_at_the_deadline_or_an_earlier_return_to_review"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Question collection is only for this active window and ends immediately on request or expiry.",
+      "reason": "Cross the exact deadline, drop the option on replacement and set the manual return marker. No clock or preference can extend the existing grant.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftDecisions.test_collection_ends_at_the_deadline_or_an_earlier_return_to_review"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftDecisions.test_a_decision_note_changes_only_its_history_and_has_a_stable_source"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stable source keeps its notes and no other journal writes occur.",
+      "reason": "Inspect every proposed change and the exact journal head, retry an unchanged note, change one field and inspect the version chain after withdrawal.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftDecisions.test_a_decision_note_changes_only_its_history_and_has_a_stable_source"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftDecisions.test_a_window_note_cannot_claim_an_answer_or_supersede_a_message"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An advisor cannot assert that an answer is signed or move another window\u2019s message.",
+      "reason": "Refuse extra decision fields and foreign selections before a write. An actual receipt is required to report delivery.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftDecisions.test_a_window_note_cannot_claim_an_answer_or_supersede_a_message"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftDecisions.test_unreachable_journal_preserves_the_wait_command_but_a_stop_ends_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The initial journal error and an explicit stop leave different instructions.",
+      "reason": "Fail the first lookup before acquiring the local lock, then return a real stop. Only the transient failure may recommend rearming.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftDecisions.test_unreachable_journal_preserves_the_wait_command_but_a_stop_ends_it"
       ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }

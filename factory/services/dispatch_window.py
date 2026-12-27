@@ -196,6 +196,7 @@ def drafts(d, view, number=0):
 
 
 def summary(desk, actor, number="", *, group=0, returning=False):
+    from .dispatch_decisions import mode
     d = desk.d
     audit.access(d, actor)
     grant, ref = lookup(d, number)
@@ -215,6 +216,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     left = view.rounds()
     lines = [title, f"Messages remaining {view.remaining}/{cap['messages']} · "
              f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source"]
+    lines.extend(mode(d, grant, ref, view.active))
     lines.append(brief("Rounds by team", (f"{name} {n}" for name, n in sorted(left.items())), 6))
     lines.extend(progress(d, seats))
     lines.append(brief("Blocked pairs", (f"{t} {why}" for t, why in sorted(blocked.items()))))

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T07:15:30.517Z",
-  "duration_seconds": 208308,
+  "ended": "2026-12-27T07:21:15.888Z",
+  "duration_seconds": 208654,
   "stats": {
     "turns": 34,
-    "api_calls": 3235,
-    "tool_calls": 5768,
+    "api_calls": 3258,
+    "tool_calls": 5811,
     "tool_errors": 96,
     "compactions": 8,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5365517,
-      "output_tokens": 1328860,
-      "cache_read_input_tokens": 916697685,
+      "input_tokens": 5388120,
+      "output_tokens": 1340301,
+      "cache_read_input_tokens": 921908488,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3185,
-    "Bash": 2494,
-    "apply_patch": 78,
+    "exec": 3208,
+    "Bash": 2511,
+    "apply_patch": 81,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -51,6 +51,7 @@
     "factory/services/dispatch_blanket_limits.py",
     "factory/services/dispatch_clients.py",
     "factory/services/dispatch_close.py",
+    "factory/services/dispatch_decisions.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_entry.py",
     "factory/services/dispatch_groups.py",
@@ -195,24 +196,24 @@
     {
       "index": 8,
       "started": "2026-12-27T06:23:15.142Z",
-      "ended": "2026-12-27T07:15:30.517Z",
+      "ended": "2026-12-27T07:21:15.888Z",
       "turns": 0,
-      "api_calls": 134,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 209914,
-        "output_tokens": 43098,
-        "cache_read_input_tokens": 17134407,
+        "input_tokens": 232517,
+        "output_tokens": 54539,
+        "cache_read_input_tokens": 22345210,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 213950
+      "peak_context_tokens": 236413
     }
   ],
   "log": {
-    "sha256": "c5c7ca2a2924b4dceb3af99ae20ad8d98614037e4eb05ee6609259abdb940709",
-    "bytes": 32999872,
-    "lines": 26083,
+    "sha256": "f4dfb14e58b737b40a757eb005084204807478bf54c4151491eed182868637cd",
+    "bytes": 33200714,
+    "lines": 26267,
     "gzip_bytes": null,
-    "cutId": "4372a8ace0eba13b115910063b2ea40416d476477119370b8ce5f2e06f3f6c86",
+    "cutId": "8a248b27880d057d7c7f52387788b280131299a60a79a809d9ab8dc470710bc3",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1177,6 +1178,14 @@
       "summary": "Show available work when the advisor’s landing wait returns",
       "body": "Report signed limits, current rounds, unresolved reports, landing state and the next queue choices without another polling loop. Add a separate advisory lock so a restarted conversation can distinguish an existing landing wait. A signed list from an earlier activation can no longer interrupt checks of the current one.\n\nExercised list replacement, closure, landing, an independent blocked report and a quiet return in isolated journals. Eight pairs with ten entries gave an eight-line readiness view. The quick run passed 2,522 checks, 218 replays and 17 linked regressions. No slow tests ran.",
       "log_sha256": "c5c7ca2a2924b4dceb3af99ae20ad8d98614037e4eb05ee6609259abdb940709"
+    },
+    {
+      "change_id": "xxquwvpswptwxksqprsxqvnwyrosxpun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unanswered decisions across dispatcher restarts",
+      "body": "Allow the operator to opt into collecting decisions only through the signed window. Give the actions advisor an immutable note history keyed by report or frozen selection. The journal marker does not authorize any send. Early return to interactive review does not change a grant or hold.\n\nChecked a delayed question, independent release, repeated note, changed report, withdrawal, restart, replacement and expiry with fictional actors. A lost journal at wait startup still gives the next command. All 2,530 quick checks and 218 replays passed. No slow tests ran.",
+      "log_sha256": "f4dfb14e58b737b40a757eb005084204807478bf54c4151491eed182868637cd"
     }
   ],
   "logs": {
@@ -2185,6 +2194,15 @@
       "lines": 26083,
       "gzip_bytes": null,
       "cutId": "4372a8ace0eba13b115910063b2ea40416d476477119370b8ce5f2e06f3f6c86",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "f4dfb14e58b737b40a757eb005084204807478bf54c4151491eed182868637cd": {
+      "url": null,
+      "bytes": 33200714,
+      "lines": 26267,
+      "gzip_bytes": null,
+      "cutId": "8a248b27880d057d7c7f52387788b280131299a60a79a809d9ab8dc470710bc3",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

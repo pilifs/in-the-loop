@@ -201,6 +201,10 @@ def updates(d, actor, *, pairs=None):
         lines.append(status + " · check dispatch show blanket")
         changes.append(itl.put(marker, current, version))
     if running:
+        from .dispatch_decisions import notifications
+        extra, writes = notifications(d, grant, ref)
+        lines.extend(extra)
+        changes.extend(writes)
         if pairs is not None:
             from .dispatch_close import window_pairs
             pairs.extend(window_pairs(grant))

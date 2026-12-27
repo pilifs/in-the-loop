@@ -13,7 +13,7 @@ from .dispatch_approval import executable
 from .dispatch_delivery import Notice, STATES
 from .dispatch_routes import destination, offer
 from .dispatch_terminal import availability
-from .pair_dispatch import roster
+from .pair_dispatch import CONTROL, roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
           "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed",
@@ -160,6 +160,23 @@ def watch_line(service):
     return f"{executable(service)} wait --landings --seconds 28800"
 
 
+def stopped():
+    return ["Dispatch stopped · return to interactive review. No landing wait needed."], False
+
+
+def background(desk, actor, seconds):
+    """The advisor lookup and lock acquisition can encounter the same outage as the wait."""
+    from .dispatch_recipient import waiting
+    try:
+        if desk.work.value(CONTROL)[0]:
+            return stopped()
+        advisor(desk.d, actor)
+        with waiting(desk.d, actor, landings=True):
+            return wait(desk, actor, seconds)
+    except itl.WorkError:
+        return ["Journal temporarily unavailable. Check the overview.", f"{AGAIN} {watch_line(desk.d)}"], True
+
+
 def needs_watch(rows):
     return any(r["state"] == "waiting" and (r["availability"] in ("awaiting landing", "moving") or
                (r["availability"] == "open" and (r.get("landed") or r.get("route") == "paste")))
@@ -271,6 +288,8 @@ def wait(desk, actor, seconds, *, submit=None):
     revisit = 0
     while True:
         try:
+            if desk.work.value(CONTROL)[0]:
+                return stopped()
             pending = list(batches(desk.work, pending=True, since=desk.d.clock() - 2 * 86400))
             from .dispatch_history import updates
             from .dispatch_blanket_audit import updates as window_updates

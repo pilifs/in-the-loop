@@ -45,6 +45,7 @@ def verify(d, ref, *, historical=False):
             and (historical or g["scope"] == d.scope)
             and g["origin"]["name"] == permission.advisor(d) and g["origin"]["role"] == "actions"
             and 0 < g["until"] - g["start"] <= 86400 and type(g["hold"]) is bool
+            and type(g.get("collectDecisions", False)) is bool
             and d.work.value(window(g["number"])) == (ref, 1), "invalid blanket window or activation")
     policy.limits(g["limits"])
     return g
@@ -98,6 +99,10 @@ def opening(d, grant, book, waiting, previous=None):
              "Your decisions, authority, rules, permissions and product direction stay with you.",
              "No watcher, landing, push, publication, installation, slow tests or exceptions to holds or reviews.",
              "A misleading report can still cause unwanted work. The shared administrator account is trusted."]
+    if grant.get("collectDecisions"):
+        lines.extend(["Collect decisions · main:18 defers interactive questions only for this window.",
+                      "Leave the affected work waiting. No implied answers. Resume interactive review at the end.",
+                      "To restore it earlier use dispatch resume " + grant["number"]])
     if previous:
         from .dispatch_blanket_audit import state
         from .dispatch_blanket_limits import approvals
@@ -156,7 +161,7 @@ def targets(d, requested):
     return result, checks
 
 
-def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=()):
+def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False):
     from . import dispatch_approval as terminal, dispatch_groups as groups
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 24, "open a blanket window for 1 to 24 hours")
@@ -195,6 +200,8 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
                      public=public, signer=path.name, line=sources.tip(d), seq=d.work.ask({"status": {}})["seq"],
                      list=number, book=key(book) if book else None, hold=hold, limits=limits, waiting=group,
                      excluded=sorted(set(excluded)), omitted=omitted)
+        if collect:
+            grant["collectDecisions"] = True
         terminal.display("\n".join(opening(d, grant, book, waiting, previous)))
         ref = permission.signed(d, grant)
         current_origin, _, snap = permission.origin(d)

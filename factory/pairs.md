@@ -483,6 +483,42 @@ sender, seats, end, list, waiting group and limits on screen before signing.
 The window may cover more than 32 seats. Each message can reach at most 32.
 Replacing a window ends its pending offers. It never extends a prior decision.
 
+#### Defer interactive decisions for one window
+
+The person can add `--collect-decisions` to `open --blanket`. This signs
+a preference about conversation timing. It adds no authority. The person
+can give main:18 this instruction before leaving.
+
+> While this window says “Collect decisions”, record each unresolved
+> question with `dispatch park B1 FILE`, using the actual window number.
+> Leave that work waiting. Continue independent eligible work. Keep one
+> landing wait running. After compaction or restart check `dispatch window`
+> and `dispatch decisions B1` first. Resume interactive review when I ask,
+> when collection stops or when this window ends or is replaced.
+
+Use the source number in the window, a direct item such as `12-direct-1`,
+or the exact ID of a waiting or blocked report. Supply one JSON file.
+
+```json
+{"source":"12-2","reason":"Two colors are possible","decision":"Which color?","resume":"Choose the color for Birch"}
+```
+
+The window and source give the question its stable ID. Repeating identical
+notes changes nothing. To add context, use the same source with new text.
+`dispatch decisions B1 --full` preserves earlier versions and shows the
+latest evidence, including a withdrawn message or a superseding report.
+The notes are the advisor's words. They cannot sign an answer, change
+a hold or affect release. Do not release a question awaiting a decision.
+Check `dispatch show B1` for the original frozen selection. Other queues
+keep their own procedure.
+
+On request the person or advisor can run `dispatch resume B1` to restore
+interactive review early. This leaves permissions unchanged. Check older
+questions by their original window number. A replacement starts in
+interactive mode unless the person chooses collection anew. The CLI
+cannot resume a conversation already waiting inside a dialog. The person
+must dismiss that dialog or answer it before the advisor can continue.
+
 By default window 0's existing landing procedure applies. With `--hold-landings`,
 only starts released by this blanket window require the person's separate release.
 Before every landing, window 0 must run `dispatch holds`. Require a successful,
