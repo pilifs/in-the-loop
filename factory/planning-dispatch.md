@@ -28,7 +28,11 @@ discover work.
 A landing condition can delay delivery. It cannot add an objective or extend the
 deadline. The reader displays the source and permitted part separately from the
 schedule. A question, answer or close uses fixed wording. A direct item outside
-the numbered messages cannot authorize a start. Records for independent work in
+the numbered messages cannot authorize a start. For an attended close, submit
+a numbered group so the matching review and landing stay bound through the
+remaining participant's first read. No window is needed for that close. A held
+message shows its number without its contents or approval commands. Select any
+unaffected message by its own number. Records for independent work in
 this fixture stand in for a trusted operator, agreed queue and Factory provider.
 They contain exact goals and assignments. Real providers remain an installation
 dependency. Existing recorded follow-ups use the writer line and pair evidence.

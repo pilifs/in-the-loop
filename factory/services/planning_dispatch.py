@@ -227,7 +227,8 @@ class Gate:
             if any(requests):
                 from .dispatch_blanket import current
                 grant, ref = current(self.d)
-                need(grant and ref, "no current permission for recorded sources")
+                if any(r and r.get("category") != "close" for r in requests):
+                    need(grant and ref, "no current permission for recorded sources")
                 targets = roster(self.work, packet["seats"])[0]
                 probe = dict(packet=packet, recipients=[seat[0] for seat in targets],
                              group=dict(requests=requests, pages=[]))
@@ -251,7 +252,7 @@ class Gate:
                    for req in doc.get("group", {}).get("requests", []))
 
     @checked
-    def validate(self, doc, use, member=None):
+    def validate(self, doc, use, member=None, *, checks=None, batch=None):
         if "standing" in doc:
             from factory.rules import standing
             from .dispatch_history import DAY
@@ -266,6 +267,22 @@ class Gate:
             need(not group.get("pages"), "unbound attachments")
             requests = group.get("requests", [{} for _ in doc["packet"]["sections"]])
             stamp = self.preflight(doc["packet"], requests, use=use, member=member)
+            # A personal close uses the same review and landing as the recorded one.
+            # The first freeze supplies its evidence through sources.check.
+            if "checked" in group or checks is not None:
+                for index, req in enumerate(requests):
+                    if req.get("category") != "close":
+                        continue
+                    names = doc["packet"]["sections"][index]["members"]
+                    if member and member not in names:
+                        continue
+                    from . import dispatch_close as closing
+                    proof = group["checked"]["sections"][index]
+                    seats = [s for s in doc["recipients"] if s["name"] in names]
+                    state = closing.inspect(self.d, seats, batch=batch, revision=proof["revision"], review=proof["review"])
+                    need(state.remaining and member not in state.closed, "close already settled")
+                    if checks is not None:
+                        checks.extend(state.checks)
         need(doc.get("intake") == stamp, "missing, stale or pre-transition approval")
         return stamp
 
@@ -273,7 +290,7 @@ class Gate:
     def issue(self, doc, manifest, batch):
         from .dispatch_standing import reservation
         checks = self.guards()
-        stamp = self.validate(doc, "issue")
+        stamp = self.validate(doc, "issue", checks=checks)
         need(manifest["proposal"] == key(doc) and manifest["sections"] == doc["packet"]["sections"]
              and manifest["message"] == doc["packet"]["message"] and manifest["everybody"] == doc["packet"]["everybody"]
              and not manifest.get("edited") and not manifest.get("currentRounds") and not manifest.get("renewed"),
@@ -328,7 +345,7 @@ class Gate:
             # The window reconstructs the same intake scope as part of checking its own evidence.
             check_sections(self.d, doc, grant, ref, batch=batch, name=seat["name"], use=use)
         else:
-            self.validate(doc, use, seat["name"])
+            self.validate(doc, use, seat["name"], checks=checks, batch=batch)
         for handle in doc["intake"]["units"]:
             unit = self.unit(handle)
             if seat["name"] not in unit["members"] or unit["kind"] in rule.INFORMATION:

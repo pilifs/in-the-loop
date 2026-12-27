@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T12:01:06.948Z",
-  "duration_seconds": 43433,
+  "ended": "2026-12-27T12:21:48.659Z",
+  "duration_seconds": 44675,
   "stats": {
     "turns": 9,
-    "api_calls": 544,
-    "tool_calls": 977,
-    "tool_errors": 12,
+    "api_calls": 592,
+    "tool_calls": 1070,
+    "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 549924,
     "usage": {
-      "input_tokens": 826397,
-      "output_tokens": 251072,
-      "cache_read_input_tokens": 135186290,
+      "input_tokens": 864046,
+      "output_tokens": 264987,
+      "cache_read_input_tokens": 145571925,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 535,
-    "Bash": 391,
-    "apply_patch": 51
+    "exec": 583,
+    "Bash": 434,
+    "apply_patch": 53
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
@@ -39,6 +39,7 @@
     "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
@@ -68,7 +69,8 @@
     "~/code/in-the-loop-fac/factory/services/selection_sources.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
-    "~/code/in-the-loop-fac/factory/test_planning_selection.py"
+    "~/code/in-the-loop-fac/factory/test_planning_selection.py",
+    "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md"
   ],
   "context_windows": [
     {
@@ -88,24 +90,24 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T12:01:06.948Z",
+      "ended": "2026-12-27T12:21:48.659Z",
       "turns": 0,
-      "api_calls": 90,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 191156,
-        "output_tokens": 35553,
-        "cache_read_input_tokens": 11864920,
+        "input_tokens": 228805,
+        "output_tokens": 49468,
+        "cache_read_input_tokens": 22250555,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 197481
+      "peak_context_tokens": 234812
     }
   ],
   "log": {
-    "sha256": "4a5c9ce22f1e85b3345aa164894941722e6d239bbeb4441fff66004c43a589cb",
-    "bytes": 6171881,
-    "lines": 4451,
+    "sha256": "2842af805f957763e72d284185308b2e92c17f962795eb9178679544dde2b10e",
+    "bytes": 6513854,
+    "lines": 4822,
     "gzip_bytes": null,
-    "cutId": "56c142ad6cf1f801c7b6a119578f0583a4a575b30844c2a7e18605621f0de1bc",
+    "cutId": "ac47c9a9656353e45e09edb2ff5aa8c4dd0173ab71f967ebeb7ddb265e4ae5d3",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -230,6 +232,14 @@
       "summary": "Bind dispatch and round starts to verified intake in rehearsal",
       "body": "A signature over an operational list or group cannot establish that a planner handed work to Factory. Enroll the selection reader with the disposable dispatch and campaign journal, reconstruct each actionable scope, and guard issue, recipient reads and new joins against current evidence and separate permissions. Preserve historical receipts and show shortages without selecting planning work.\n\nThe joint rehearsal covers unselected pages, a signed legacy window, independent work and a later finding, simultaneous release, interrupted delivery, campaign allocation and reversal. Quick run ce532818a2054cad9fba6f51eff98b34 passed 252 targets including 24 new cases. All 227 replays matched. The slower tier was excluded. No installed behavior or live authority is changed.",
       "log_sha256": "4a5c9ce22f1e85b3345aa164894941722e6d239bbeb4441fff66004c43a589cb"
+    },
+    {
+      "change_id": "wumpkllqxpnxrmslnmumopmxyullsvvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep personal closes and independent group choices available",
+      "body": "A fixed close needs its original review and landing even without a blanket window. Bind those checks through the first read, including a pair with one side already closed. Suppress text and approval suggestions for an unavailable message while keeping an unrelated message selectable by its own number.\n\nIndependent review reproduced both failures on b87a83a7a45ceab2a45566c8189a2626d0cc35a3. The added guards failed there in 19694c9e504c46e88d4f643aeed05b07 and both passed in eec6b508383f4f73ab2f42bb02b40a9f. Series c4820bdc617441dd9a479495619b9397 passed all 252 quick targets and 227 saved replays. No slower tier or live actions ran.",
+      "log_sha256": "2842af805f957763e72d284185308b2e92c17f962795eb9178679544dde2b10e"
     }
   ],
   "logs": {
@@ -365,6 +375,15 @@
       "lines": 4451,
       "gzip_bytes": null,
       "cutId": "56c142ad6cf1f801c7b6a119578f0583a4a575b30844c2a7e18605621f0de1bc",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "2842af805f957763e72d284185308b2e92c17f962795eb9178679544dde2b10e": {
+      "url": null,
+      "bytes": 6513854,
+      "lines": 4822,
+      "gzip_bytes": null,
+      "cutId": "ac47c9a9656353e45e09edb2ff5aa8c4dd0173ab71f967ebeb7ddb265e4ae5d3",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

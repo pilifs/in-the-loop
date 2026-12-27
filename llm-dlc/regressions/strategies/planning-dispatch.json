@@ -77,6 +77,26 @@
       "shrink": "Reopen an old signed group, remove the reader, change a mapping and reverse the transition."
     },
     {
+      "strategy": "real boundary",
+      "claim": "A personal or attended chat decision can close a reviewed and landed round without a blanket window.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Routes.test_personal_and_chat_close_without_a_window"
+      ],
+      "reason": "A saved decision cannot exercise the original signer, independent receipt reader and concurrent ITL commands.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "shrink": "Use one closed participant, then invalidate the review before the remaining read. Compare with an unchanged close."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A stale message cannot suppress valid independent choices or receive any approval suggestion.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Routes.test_held_message_does_not_hide_the_next_personal_selection"
+      ],
+      "reason": "A saved decision cannot exercise the original signer, independent receipt reader and concurrent ITL commands.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "shrink": "Hold the first of two accepted sources and approve the second by its own number."
+    },
+    {
       "strategy": "deterministic test",
       "reason": "The replay contains one known shortage. Plain flags exercise the other possible reasons.",
       "alternative": "replay:planning-dispatch:made-up/shortage",

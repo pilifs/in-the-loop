@@ -301,7 +301,8 @@ def listing(d, number, *, drafting=False):
     from . import dispatch_blanket as blanket
     from factory.rules.blanket import APPROVAL
     group, docs = frozen(d, number)
-    require(not intake(d) or not group["yours"], "pre-transition direct items are not proposals")
+    gate = intake(d)
+    require(not gate or not group["yours"], "pre-transition direct items are not proposals")
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
     if "queue" in group:
@@ -309,11 +310,19 @@ def listing(d, number, *, drafting=False):
         old = d.work.value(taken(group["queue"]))[0]
         if old:
             lines.append(f"Earlier assignment of {group['queue']} · " + assignment(d, old))
-    pending, unavailable = [], False
+    pending, unavailable, held = [], False, set()
     for doc in docs:
         state = d.work.value(slot(doc["draft"]))[0]
         personal = personal_status(d, doc) if state == "open" else None
-        lines.extend(describe(d, doc, personal=personal))
+        try:
+            lines.extend(describe(d, doc, personal=personal))
+        except Problem:
+            if not gate or state != "open":
+                raise
+            held.add(label(doc))
+            lines.append(f"{label(doc)} · held · source unavailable")
+            unavailable = True
+            continue
         if state == "open":
             if personal[1]:
                 pending.append(label(doc))
@@ -327,7 +336,7 @@ def listing(d, number, *, drafting=False):
     if group["yours"]:
         lines.extend(["Yours · outside the numbered messages", *(quoted(t) for t in group["yours"])])
     if drafting:
-        missing = [label(doc) for doc in docs if needs_start_fields(doc)]
+        missing = [label(doc) for doc in docs if label(doc) not in held and needs_start_fields(doc)]
         if missing:
             lines.append(", ".join(missing) + " · no structured start · later work from these rounds cannot be traced")
         if group["yours"]:
@@ -339,7 +348,7 @@ def listing(d, number, *, drafting=False):
             lines.append(str(exc))
         else:
             grant, ref = blanket.current(d)
-            if grant and d.work.value(blanket.keep(int(number)))[0] == ref:
+            if grant and not held and d.work.value(blanket.keep(int(number)))[0] == ref:
                 lines.append(f"main:18 · release checked messages with {executable(d)} release {number}-all")
             for word in pending if unavailable else [f"{number}-all", *pending]:
                 lines.extend([f"/dispatch-approve {word}", f"{executable(d)} approve {word}"])

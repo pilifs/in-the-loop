@@ -282,8 +282,10 @@ class Routes(unittest.TestCase):
         self.assertNotIn("approval", " ".join(lines))
         with self.assertRaises(Problem):
             groups.prepare(t.d, f"{number}-all")
-        with self.assertRaises(Problem):
-            groups.listing(t.d, number)
+        display = "\n".join(groups.listing(t.d, number))
+        self.assertIn(f"{number}-1 · held", display)
+        self.assertNotIn("approval", display)
+        self.assertNotIn("approve", display)
         self.assertFalse(list(t.journal.events(kind="DispatchDelivery")))
 
     @cost("tool")
@@ -752,3 +754,61 @@ class Routes(unittest.TestCase):
             self.join(t, "Birch-W", "Birch-q75")
         self.assertEqual(t.journal.ask({"status": {}})["head"], before)
         self.assertFalse(list(t.journal.events(kind="DispatchReceipt")))
+
+    # guards: esc-4eaaf9b9227a424ab904b2378b1f606b
+    @cost("tool")
+    def test_personal_and_chat_close_without_a_window(self):
+        t = self.trial()
+        for team in ("Birch", "Cedar"):
+            packet = t.packet(t.gate.information("close", team))
+            with self.assertRaises(Problem):
+                t.group(packet)
+            for suffix, state in (("-W", "handoff"), ("-R", "reviewed")):
+                name = team + suffix
+                member = pairing.member(t.journal, name)
+                facts = dict(member=member.id, state=state, phase="notes", base=t.journal.base, revision=sources.tip(t.d))
+                event = key(facts)
+                t.journal.apply(itl.record(event, "PairHandoff", 1, "pairs/" + event, facts,
+                                           actor=t.actors[name], inputs=[member.id]))
+            t.close(team + "-W")
+            group = t.group(packet)
+            if team == "Cedar":
+                t.authorize("chat")
+            batch = t.approve(group, chat=team == "Cedar")[0][1]
+            first, last = t.desk.manifest(batch)["recipients"]
+            with self.assertRaises(Problem):
+                t.desk.read(first["delivery"], t.actors[first["name"]])
+            if team == "Cedar":
+                self.assertIn("close this round", t.desk.read(last["delivery"], t.actors[last["name"]]))
+            else:
+                facts = dict(facts, state="working")
+                event = key(facts)
+                t.journal.apply(itl.record(event, "PairHandoff", 1, "pairs/" + event, facts,
+                                           actor=t.actors[name], inputs=[member.id]))
+                with self.assertRaises(Problem):
+                    t.desk.read(last["delivery"], t.actors[last["name"]])
+        self.assertIsNone(t.journal.value(blanket.GRANT)[0])
+
+    # guards: esc-808bb4d6b0934541bd878225b9702e22
+    @cost("tool")
+    def test_held_message_does_not_hide_the_next_personal_selection(self):
+        t = self.trial()
+        first = t.accepted("factory/first")
+        second = t.accepted("core/second", "Cedar")
+        group = t.group(t.packet(t.gate.plan(first)), t.packet(t.gate.plan(second)))
+        t.selection.desk.hold(first, "check first")
+        with patch.object(t.gate, "contents", wraps=t.gate.contents) as contents:
+            lines = groups.listing(t.d, group)
+        self.assertEqual([call.args[1] for call in contents.call_args_list], ["Cedar-W"])
+        self.assertTrue(any(f"{group}-1 · held" in line for line in lines))
+        self.assertNotIn("factory/first", "\n".join(lines))
+        self.assertIn("core/second", "\n".join(lines))
+        self.assertEqual([line for line in lines if line.startswith("/dispatch-approve")],
+                         [f"/dispatch-approve {group}-2"])
+        with self.assertRaises(Problem):
+            t.approve(group)
+        selector = f"{group}-2"
+        raw = groups.prepare(t.d, selector)[2]
+        groups.release(t.d, selector, raw, t.signer.sign(raw))
+        self.assertFalse(t.gate.reconcile(first["receipt"])["deliveries"])
+        self.assertEqual(len(t.gate.reconcile(second["receipt"])["deliveries"]), 2)
