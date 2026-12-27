@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T10:30:05.450Z",
-  "duration_seconds": 219983,
+  "ended": "2026-12-27T10:35:43.219Z",
+  "duration_seconds": 220321,
   "stats": {
     "turns": 35,
-    "api_calls": 3825,
-    "tool_calls": 6847,
+    "api_calls": 3850,
+    "tool_calls": 6896,
     "tool_errors": 118,
     "compactions": 9,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6286791,
-      "output_tokens": 1549867,
-      "cache_read_input_tokens": 1090463316,
+      "input_tokens": 6315177,
+      "output_tokens": 1562535,
+      "cache_read_input_tokens": 1096795710,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3773,
-    "Bash": 2931,
-    "apply_patch": 132,
+    "exec": 3798,
+    "Bash": 2950,
+    "apply_patch": 137,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -40,6 +40,7 @@
   "files_touched": [
     "docs/architecture.md",
     "factory/campaign-dispatch.md",
+    "factory/campaigns.md",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
     "factory/dispatch_bundle.py",
@@ -53,6 +54,7 @@
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
     "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_campaign_evidence.py",
     "factory/services/dispatch_campaign_lab.py",
     "factory/services/dispatch_clients.py",
     "factory/services/dispatch_close.py",
@@ -218,24 +220,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:55:14.633Z",
-      "ended": "2026-12-27T10:30:05.450Z",
+      "ended": "2026-12-27T10:35:43.219Z",
       "turns": 0,
-      "api_calls": 211,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 236259,
-        "output_tokens": 60285,
-        "cache_read_input_tokens": 30669850,
+        "input_tokens": 264645,
+        "output_tokens": 72953,
+        "cache_read_input_tokens": 37002244,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235694
+      "peak_context_tokens": 263817
     }
   ],
   "log": {
-    "sha256": "2542b4d3a838b81c17694dcdfe102107ed0806fd5ed22be948ed9545a346330b",
-    "bytes": 38010430,
-    "lines": 30915,
+    "sha256": "05e6099bd3e79561ac0ae095396dc476de2202148dcf9443d720c64907acc236",
+    "bytes": 38244312,
+    "lines": 31143,
     "gzip_bytes": null,
-    "cutId": "58b27bb8b2c4f6824402bc473e5721bb5385de90d855495ef6300a09e88b157d",
+    "cutId": "7cd036e9fb975a71d2b103842b286248b570e41e475ffdece9e54ce19a17a1d7",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1384,6 +1386,14 @@
       "summary": "Recognize equivalent renewals only for verified prior readers",
       "body": "Use the currently selected grant for continuation of acknowledged or unconfirmed work. Preserve the original command and its grant for every first read. Inactive work now gives the reason and asks the reader to pause and check with the person.\n\nThe same journal with a fresh grant previously rejected the confirmed member. It now lets only that member resume, retaining one charge. Revocation and a changed objective prevent continuation. Quick selection passed 75 checks and 222 replays.",
       "log_sha256": "2542b4d3a838b81c17694dcdfe102107ed0806fd5ed22be948ed9545a346330b"
+    },
+    {
+      "change_id": "muttuozvuwkvvmwxyskvzlpqzpppukmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Dispatch from the commissioned campaign queue when available",
+      "body": "Use the held item, its opening decision and private base. Recheck the actual task and any pending decision on each first read. Preserve the queue's own reservation and keep an informational question or exception possible. Require the same origin for a discovery and its supporting finding.\n\nThe quick selection passed 78 checks and 222 replays. With the CAM-04 modules from d9ccd8f26842, all 49 unit cases and the commissioned two-manager comparison passed. An input change, an unanswered decision and a settlement outside the queue prevented stale starts.",
+      "log_sha256": "05e6099bd3e79561ac0ae095396dc476de2202148dcf9443d720c64907acc236"
     }
   ],
   "logs": {
@@ -2599,6 +2609,15 @@
       "lines": 30915,
       "gzip_bytes": null,
       "cutId": "58b27bb8b2c4f6824402bc473e5721bb5385de90d855495ef6300a09e88b157d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "05e6099bd3e79561ac0ae095396dc476de2202148dcf9443d720c64907acc236": {
+      "url": null,
+      "bytes": 38244312,
+      "lines": 31143,
+      "gzip_bytes": null,
+      "cutId": "7cd036e9fb975a71d2b103842b286248b570e41e475ffdece9e54ce19a17a1d7",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

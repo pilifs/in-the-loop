@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from factory.base import pairing
-from factory.base.refs import key
+from factory.base.refs import full_sha, key
 from factory.rules import blanket, campaigns
 from factory.rules.pair_dispatch import canonical, prose, require
 
@@ -105,7 +105,7 @@ def review(doc):
     return "\n".join([*lines, "Exact document", canonical(doc).decode("ascii")])
 
 
-def ticket(view, queue):
+def ticket(view, queue, *, held=False):
     """CAM-01's queue wire format. The item covers every assignment field."""
     require(isinstance(queue, dict) and set(queue) == set(SCOPE) | {
         "membership", "task", "attempt", "team", "round", "phase", "base", "item"}, "expected a CAM-01 queue item")
@@ -116,11 +116,36 @@ def ticket(view, queue):
     for name in ("round", "phase"):
         label(queue[name], name)
     require(type(queue["attempt"]) is int and queue["attempt"] > 0, "invalid attempt")
-    require(queue["base"] == view["base"], "wrong campaign base")
+    # A commissioned queue has replayed the private branch as it stood
+    # at assignment. The earlier stand-in has only the admission base.
+    full_sha(queue["base"])
+    require(held or queue["base"] == view["base"], "wrong campaign base")
     return core
 
 
-def assignment(view, item, read):
+def queued(view, item, opened, queue, *, asking):
+    """Read CAM-04's held task. Its queue-wide reservation is not a second assignment."""
+    require(scope(queue) == scope(view) and queue["base"] == view["base"] and queue["eligible"],
+            "different campaign queue")
+    matches = [t for t in queue["tasks"].values() if t["held"] and t["held"]["work"]["item"] == item]
+    require(len(matches) == 1, "no unique held task for this item")
+    task = matches[0]
+    held = task["held"]
+    work = ticket(view, held["work"], held=True)
+    require(task["task"] == work["task"] and held["version"] == task["version"]
+            and held["reason"] == opened["evidence"] and held["status"] != "withdrawn",
+            "queue assignment changed")
+    waits = set(task["waitingFor"]) - {"unknown"}
+    if asking:
+        waits.discard(task["decision"])
+    require(not waits and (asking or not task["decision"]), "queue task blocked")
+    exceptions = queue["summary"]["exceptions"]
+    require("released-queue-reservation" not in exceptions and not any(
+        view["outstanding"].get(other) == work["team"] for other in exceptions), "queue reservation changed")
+    return work, task["reason"] if task["origin"] else None
+
+
+def assignment(view, item, read, *, queue=None, asking=False):
     """Look up the actual outstanding offer. An old queue row alone cannot start work."""
     campaigns.digest(item)
     require(item in view["outstanding"], "assignment no longer outstanding")
@@ -129,17 +154,20 @@ def assignment(view, item, read):
         if event.get("action") == "open":
             opens[event["item"]] = event
     event = opens[item]
-    data = read(event["evidence"])
-    require(set(data) == {"queue", "source"}, "missing queue evidence")
-    work = ticket(view, data["queue"])
-    require(data["queue"]["item"] == item and event["previous"] == work["membership"]
+    if queue is not None:
+        work, source = queued(view, item, event, queue, asking=asking)
+    else:
+        data = read(event["evidence"])
+        require(set(data) == {"queue", "source"}, "missing queue evidence")
+        work, source = ticket(view, data["queue"]), data["source"]
+        for other, team in view["outstanding"].items():
+            if other != item:
+                prior = read(opens[other]["evidence"])["queue"]
+                require(team != work["team"] and prior["task"] != work["task"], "ambiguous active assignment")
+    require(key(work) == item and event["previous"] == work["membership"]
             and view["outstanding"][item] == event["team"] == work["team"]
             and event["generation"] == view["generation"], "queue and membership disagree")
-    for other, team in view["outstanding"].items():
-        if other != item:
-            prior = read(opens[other]["evidence"])["queue"]
-            require(team != work["team"] and prior["task"] != work["task"], "ambiguous active assignment")
-    return work, event["id"], data["source"]
+    return work, event["id"], source
 
 
 def question(work, seat, text):

@@ -104,7 +104,7 @@ protections, so the fixture needs fresh evidence before any work can resume.
 ## Use the contract in CAM-02 through CAM-07
 
 For an isolated message path, see [Campaign dispatch](campaign-dispatch.md).
-Its private queue and acceptance records are stand-ins.
+It supports the isolated CAM-04 queue and uses private acceptance stand-ins.
 
 The [executable example](services/campaign_fixture.py) produces three views of the
 same commission. Its invented references illustrate the interfaces without exercising

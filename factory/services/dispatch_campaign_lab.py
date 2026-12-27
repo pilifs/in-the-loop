@@ -27,11 +27,21 @@ class Trial:
     def advisor(self):
         return self.operator.actors[dispatch_lab.ADVISOR]
 
-    def admit(self, campaign="atlas", parent="Q801", teams=lab.TEAMS[:2]):
+    def admit(self, campaign="atlas", parent="Q801", teams=lab.TEAMS[:2], *, specs=()):
         service = Permissions(self.d).campaigns
-        initial = service.admit(DISPATCHER, lab.proposal(self.d.work, teams, campaign=campaign, parent=parent))
+        proposal = lab.proposal(self.d.work, teams, campaign=campaign, parent=parent)
+        if specs:
+            from factory.rules.campaign_queue import commission
+            from .campaign_queue import CampaignQueue
+            required = {s["task"]: s["check"] for s in specs}
+            proposal["frozen"] = commission(proposal, required)
+        initial = service.admit(DISPATCHER, proposal)
         self.d.work.protect(service.inspect(campaign))
         service.change(DISPATCHER, campaign, initial, 1, "start", key(["trial", initial]))
+        if specs:
+            manager, queue = lab.agent(campaign), CampaignQueue(self.d.work)
+            queue.change(manager, queue.inspect(campaign), "commission", key(required), required=required)
+            queue.change(manager, queue.inspect(campaign), "plan", key(specs), specs=list(specs))
         return service.inspect(campaign)
 
     def assign(self, campaign, team, task, round, *, phase="links", attempt=1, source=None):
@@ -76,7 +86,23 @@ def rehearsal(teams=lab.TEAMS[:5]):
             yield trial
 
 
-def comparison():
+def _spec(campaign, name):
+    return dict(task=f"{campaign}/task/{name}", check=key(["check", name]), content=key(["input", name]),
+                priority=1, needs=[], canonical=[], shares=[name])
+
+
+def _queued(trial, campaign, team, task, round_name, *, source=None):
+    from .campaign_queue import CampaignQueue
+    manager, queue = lab.agent(campaign), CampaignQueue(trial.d.work)
+    if source:
+        queue.change(manager, queue.inspect(campaign), "discover", source, source=campaign+"/task/index",
+                     scope="within", specs=[_spec(campaign, task.split("/")[-1])])
+    queue.change(manager, queue.inspect(campaign), "assign", key([task, round_name]),
+                 team=team, round=round_name, phase="links")
+    return queue.inspect(campaign)["tasks"][task]["held"]["work"]["item"]
+
+
+def comparison(*, use_queue=False):
     """Exercise a stopped seat, its active partner, a second campaign and ordinary delivery together."""
     from .dispatch_campaign import CampaignDispatch
     from .dispatch_delivery import Deliveries
@@ -84,14 +110,17 @@ def comparison():
     from factory.rules.pair_dispatch import require
 
     with rehearsal() as x:
-        x.admit()
-        x.admit("orchard", "Q802", lab.TEAMS[2:4])
+        x.admit(specs=[_spec("atlas", "index")] if use_queue else ())
+        x.admit("orchard", "Q802", lab.TEAMS[2:4], specs=[_spec("orchard", "index")] if use_queue else ())
+        def assign(*args, **fields):
+            return _queued(x, *args, **fields) if use_queue else x.assign(*args, **fields)
+
         manager, other = lab.agent("atlas"), lab.agent("orchard")
         desk = CampaignDispatch(x.d)
         grants = {name:x.sign(x.proposal(name)) for name in ("atlas", "orchard")}
         a, b = grants["atlas"], grants["orchard"]
-        origin = x.assign("atlas", "Ash", "atlas/task/index", "Ash-7")
-        neighbor = x.assign("orchard", "Elm", "orchard/task/index", "Elm-3")
+        origin = assign("atlas", "Ash", "atlas/task/index", "Ash-7")
+        neighbor = assign("orchard", "Elm", "orchard/task/index", "Elm-3")
 
         def send(actor, grant, kind, **args):
             raw = desk.draft(actor, grant, kind, **args)
@@ -147,7 +176,7 @@ def comparison():
         def evidence(kind, actor, **fields):
             return desk.evidence.supply("atlas", origin, kind, actor, **fields)
         finding = evidence("finding", lab.agent("Ash-W"), area="leaves", issue="mismatch")
-        follow = x.assign("atlas", "Birch", "atlas/task/leaf", "Birch-4", source=finding)
+        follow = assign("atlas", "Birch", "atlas/task/leaf", "Birch-4", source=finding)
         pair(send(manager, a, "follow-up", item=follow), manager)
         handoff = evidence("handoff", lab.agent("Ash-W"), revision="a"*40)
         review = evidence("review", lab.agent("Ash-R"), handoff=handoff, positive=True)

@@ -435,6 +435,33 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_renewal_keeps_the_current_work_for_a_prior_reader_only"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_queue_assignment_uses_the_held_base_and_ignores_the_commission_marker"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A commissioned CAM-04 assignment uses the current held item and original private base instead of treating the queue reservation as another task.",
+      "reason": "Move the private head after selection. Reject changed reasons, versions, membership and missing holds while keeping the same item digest.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_queue_assignment_uses_the_held_base_and_ignores_the_commission_marker"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_unanswered_queue_decision_stops_work_but_keeps_questions_and_reports"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A decision between offer and collection blocks new work while a queue question or exception can still go through.",
+      "reason": "Hold the same assignment on a decision and on uncertainty alone. Then distinguish a stale attempt, a missing reservation and an outstanding prerequisite.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_unanswered_queue_decision_stops_work_but_keeps_questions_and_reports"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_the_queue_discovery_and_the_dispatch_finding_must_name_the_same_origin"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A discovered task in CAM-04 needs the same original task in its linked finding.",
+      "reason": "Keep the finding and its task constant, then change only the source in the inspected queue.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_the_queue_discovery_and_the_dispatch_finding_must_name_the_same_origin"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

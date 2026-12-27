@@ -18,6 +18,14 @@ discards the fixture. It requires the existing local ITL client.
 python3 lib/tools/experiment.py -- python3 -B -c 'from factory.services.dispatch_campaign_lab import comparison; print(comparison())'
 ```
 
+Where the CAM-04 modules are present, repeat the same scenario with
+the commissioned queue in both campaigns. The base used to develop
+CAM-02 predates that queue.
+
+```sh
+python3 lib/tools/experiment.py -- python3 -B -c 'from factory.services.dispatch_campaign_lab import comparison; print(comparison(use_queue=True))'
+```
+
 Atlas starts Ash. The worker reads the message and the reviewer stops
 before confirming. The manager records an exception. Orchard starts Elm
 while Fir collects an ordinary message. The recovered manager reconciles
@@ -185,7 +193,27 @@ notice can no longer be collected for the first time. A correction
 needs another handoff, review and private acceptance. The new review
 gets its own close. The old delivery remains visible in the history.
 
-### Queue and local integration stand-ins
+### Commissioned queue and local integration evidence
+
+The basic comparison supplies queue records in the fixture vault.
+With CAM-04, give `trial.admit` the required task `specs`. Use
+`CampaignQueue.change` to assign work, then pass
+`tasks[task]["held"]["work"]["item"]` from the inspection to the
+dispatcher. Use the recorded finding ID as the reason for a discovery
+and name the task that produced that finding.
+
+Commissioning selects this path for the whole campaign. The dispatcher
+reads the held work and checks its opening, version, membership and
+reason. The opening may name a newer private base than the admission.
+Later changes to the branch leave that assignment's base intact. The
+reservation for the queue itself takes no work slot on the first team.
+There is no fallback to the vault for a missing or stale assignment.
+
+An unresolved decision prevents a new start or first read. A question
+about an existing assignment and an exception can still reach their
+recipients. Delivery uncertainty alone never means the task stopped.
+The queue's observations of delivery, activity and branch inclusion
+are separate fixture inputs. Dispatch does not advance those states.
 
 `desk.evidence.supply(campaign, item, kind, actor, **fields)` in the
 [evidence fixture](services/dispatch_campaign_evidence.py) returns a

@@ -109,9 +109,32 @@ The original grant had one message and the renewed grant had zero.
 Revoking that grant or signing a different objective each prevented
 continuation. The reader explained why.
 
+## Queue
+
+CAM-04 reached the writer line while CAM-02 was under review. With
+the queue from `d9ccd8f26842`, dispatch at `e69cc0cf2c9c` tried to
+read the manager's reason as a vault document. The first draft failed.
+This was reproduced with the combined fixture and again with an
+independently constructed held item at `f3937e29077e`.
+
+With the corrected reader, both versions of the comparison counted
+six Atlas decisions and one Orchard decision. The commissioned queue
+also exercised a decision between offer and read. Both a first read
+and the partner's pending offer stopped. A report and another pair's
+start went through. After the decision, an unknown transport outcome
+still allowed collection. An informational question remained available
+on a blocked active assignment. Changing the input version prevented
+either member from receiving a stale start.
+
+A discovery from the first pair reached the second. A close waited
+for the private acceptance stand-in. The next assignment used a new
+branch tip. The focused checks retain the assigned base even after
+the branch advances again.
+
 ## Limits
 
-Queue selections and local writer receipts are stand-ins. An actual
+The basic comparison uses a queue stand-in. Both comparisons use
+synthetic local writer receipts and stopped recipients. An actual
 merge, canonical admission, live publication, installation and operating
 approval are outside this comparison. The fixture uses conservative
 per-grant limits and structured discoveries. A replacement manager

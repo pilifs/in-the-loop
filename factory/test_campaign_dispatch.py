@@ -140,6 +140,7 @@ class Send(unittest.TestCase):
         self.d = Mock(work=object.__new__(fixture.Journal), programs=None)
         self.d.clock.return_value = 20
         self.c = channel.CampaignDispatch(self.d)
+        self.queue = self.enterContext(patch.object(self.c, "_queue", return_value=None))
         self.enterContext(patch.object(self.c.evidence, "closed", return_value=set()))
         self.grant = dict(commission=policy.identity(dict(self.view, control={})), limits=policy.MAXIMUM,
                           operations=policy.ACTIONS + policy.EXCHANGE, start=10, until=100,
@@ -922,3 +923,70 @@ class Send(unittest.TestCase):
             with self.assertRaises(Problem):
                 self.c.read(reader, "notice")
             check.assert_called_once_with(self.actor, "grant", doc, recipient)
+
+    def held(self):
+        work = dict(self.sample["queue"], base="b"*40)
+        work.pop("item")
+        item = key(work)
+        work["item"] = item
+        self.opened.update(item=item, evidence=key("selection reason"))
+        marker = key("commission")
+        self.view.update(outstanding={item:"Ash", marker:"Ash"}, head=self.opened["id"])
+        task = dict(task=work["task"], origin=[], reason=key("plan"), version=1, decision=None, waitingFor=[],
+                    held=dict(work=work, version=1, reason=self.opened["evidence"], status="assigned"))
+        self.queue.return_value = dict(policy.scope(self.view), head=key("queue head"), membership=self.view["head"],
+                                       eligible=True, base=self.view["base"], branch="c"*40,
+                                       summary=dict(exceptions=[]), tasks={task["task"]:task})
+        return item, task
+
+    # guards: esc-d9db36f50a5d4cfea2d33fc78de0f027
+    def test_a_queue_assignment_uses_the_held_base_and_ignores_the_commission_marker(self):
+        item, task = self.held()
+        def start():
+            return decode(self.c.draft(self.actor, "grant", "start", item=item))
+        doc = start()
+        self.assertEqual(doc["assignment"]["base"], "b"*40)
+        self.assertEqual(key(doc["assignment"]), item)
+        self.read.assert_not_called()
+        for change in (dict(reason=key(9)), dict(version=2)):
+            with self.subTest(change=change), patch.dict(task["held"], change), self.assertRaises(Problem):
+                start()
+        with patch.dict(task, held=None), self.assertRaises(Problem):
+            start()
+        with patch.dict(self.queue.return_value, membership=key(5)), self.assertRaises(itl.Refused):
+            start()
+        self.read.assert_not_called()
+
+    def test_an_unanswered_queue_decision_stops_work_but_keeps_questions_and_reports(self):
+        item, task = self.held()
+        self.grant.update(membership=self.view["head"], origin=dict(name="Sketch", owner=key("advisor")))
+        doc = decode(self.c.draft(self.actor, "grant", "start", item=item))
+        recipient = doc["recipients"][0]["owner"]
+        def deliver():
+            return self.c._recheck(self.actor, "grant", doc, recipient)
+        with patch.dict(task, waitingFor=["unknown"]):
+            self.assertEqual(deliver(), (self.grant, "cut"))
+        for reason in ("stale-attempt", "released-outside-queue", "withdrawn", "prerequisite"):
+            with self.subTest(reason=reason), patch.dict(task, waitingFor=[reason]), self.assertRaises(Problem):
+                deliver()
+        task.update(decision=key(1), waitingFor=[key(1), "unknown"])
+        with self.assertRaisesRegex(Problem, "queue task blocked"):
+            deliver()
+        with self.assertRaisesRegex(Problem, "queue task blocked"):
+            self.c.draft(self.actor, "grant", "start", item=item)
+        self.c.draft(self.actor, "grant", "exception", item=item, reason="decision")
+        with patch.object(self.c, "started", return_value="batch"):
+            self.c.draft(self.actor, "grant", "question", item=item, seat="Ash-W", question="Which leaf?")
+        task["waitingFor"].append("stale-attempt")
+        with self.assertRaisesRegex(Problem, "queue task blocked"):
+            self.c.draft(self.actor, "grant", "exception", item=item, reason="decision")
+
+    def test_the_queue_discovery_and_the_dispatch_finding_must_name_the_same_origin(self):
+        item, task = self.held()
+        task.update(origin=["atlas/task/leaf"], reason=key("finding"))
+        with patch.object(self.c.evidence, "get", return_value=({},dict(task="atlas/task/leaf"))) as get:
+            self.assertEqual(self.c.assignment(self.view, item, "follow-up")[2], task["reason"])
+            get.assert_called_once_with(task["reason"], "finding")
+            task["origin"] = ["atlas/task/other"]
+            with self.assertRaisesRegex(Problem, "different discovery origin"):
+                self.c.assignment(self.view, item, "follow-up")

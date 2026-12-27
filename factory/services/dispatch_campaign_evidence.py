@@ -84,7 +84,7 @@ class Evidence:
         c = CampaignDispatch(self.d)
         view = self.registry.inspect(campaign)
         require(view["eligible"], "campaign inactive or held")
-        work, _, _ = rules.assignment(view, item, c.document)
+        work, _, _ = c.assignment(view, item, kind)
         pair = rules.recipients(view, work["team"])
         batch = c.started(item, pair)
         expected = {"handoff": {"revision"}, "review": {"handoff", "positive"},

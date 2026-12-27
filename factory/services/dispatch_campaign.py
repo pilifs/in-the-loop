@@ -158,6 +158,35 @@ class CampaignDispatch(Permissions):
         signed = self.signed(grant)
         return self._check(signed["commission"]["campaign"], grant, signed)
 
+    def _queue(self, view):
+        """Only a journal without a commissioned CAM-04 queue uses the document stand-in."""
+        campaign = view["campaign"]
+        ref, generation = self.work.value("campaign-queue/v1/" + campaign)
+        if generation == 0 and ref is None:
+            return None
+        from .campaign_queue import CampaignQueue
+        try:
+            queue = CampaignQueue(self.work).inspect(campaign)
+        except Problem as exc:
+            if self.work.ask({"status": {}})["head"] != view["snapshot"]:
+                raise itl.Refused("headMoved", str(exc)) from None
+            raise
+        if ref != queue["head"]:
+            raise itl.Refused("headMoved", "queue selection changed")
+        require(ref, "missing queue selection")
+        return queue
+
+    def assignment(self, view, item, kind):
+        queue = self._queue(view)
+        if queue is not None and queue["membership"] != view["head"]:
+            raise itl.Refused("headMoved", "queue and membership observed at different times")
+        work, opened, source = rules.assignment(view, item, self.document, queue=queue,
+                                                asking=kind in ("exception", "question"))
+        if queue is not None and source and kind == "follow-up":
+            _, finding = self.evidence.get(source, "finding")
+            require(queue["tasks"][work["task"]]["origin"] == [finding["task"]], "different discovery origin")
+        return work, opened, source
+
     def _authorize(self, view, actor, team):
         try:
             cut = self.campaigns.authorize(actor, view["campaign"], view["head"], view["generation"], team)
@@ -183,7 +212,7 @@ class CampaignDispatch(Permissions):
             if kind == "exception":
                 require(set(args) == {"item", "reason"} and args["reason"] in ("scope", "authority", "decision", "uncertain"),
                         "name the affected item and one exception category")
-                work, opened, _ = rules.assignment(view, args["item"], self.document)
+                work, opened, _ = self.assignment(view, args["item"], kind)
                 team = work["team"]
                 evidence.append(opened)
                 body = (f"Exception for {work['task']} · {args['reason']}. Leave this decision with the person. "
@@ -228,7 +257,7 @@ class CampaignDispatch(Permissions):
         require(owner(actor) == view["manager"], "only the selected campaign manager can author this message")
         require("item" in args, "name the exact outstanding item")
         item = args["item"]
-        work, opened, source = rules.assignment(view, item, self.document)
+        work, opened, source = self.assignment(view, item, kind)
         team = work["team"]
         cut = self._authorize(view, actor, team)
         pair = rules.recipients(view, team)
