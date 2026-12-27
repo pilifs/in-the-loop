@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import run
 from factory.commands import pairs as commands
 from factory.rules import pair_updates, pairs, review_continuity
-from factory.services import pair_evidence, pair_updates as updates
+from factory.services import pair_evidence, pair_review, pair_updates as updates
 from factory.test_pair_updates import BASE, HEAD, OTHER, OUTSIDE, LANDED, HAND, REVIEW, WORKER, REVIEWER, W, R, journal
 
 NOW = 1_800_000
@@ -42,11 +42,11 @@ class Continuity(unittest.TestCase):
         desk, update = observe(cut)
         room = Mock()
         room.status.return_value = HANDOFF.id
-        with patch.object(pair_evidence, "read", return_value=desk) as read:
+        with patch.object(pair_review, "read", return_value=desk) as read:
             receipt = status(room)
         self.assertEqual(receipt.lines[0], "part  handoff  h")
         self.assertEqual(json.loads(run.render(receipt, as_json=True)), {"event": "h"})
-        read.assert_called_once_with(room.root)
+        read.assert_called_once_with(room, HANDOFF.id)
         self.assertEqual(room.method_calls, [call.status("handoff", "part", HEAD, BASE, "private-report")])
         for text in (run.render(receipt), *render((desk, update))):
             for expected in ("wood/first", HEAD[:12], "Matching review due from Oak", "incomplete before handoff",
@@ -187,7 +187,7 @@ class Continuity(unittest.TestCase):
         room.status.return_value = HANDOFF.id
         newer = replace(HANDOFF, id="new", seq=7, revision=OTHER)
         view = observe(journal(HANDOFF, newer))[0]
-        with patch.object(pair_evidence, "read", side_effect=[OSError(), view]):
+        with patch.object(pair_review, "read", side_effect=[OSError(), view]):
             for _ in range(2):
                 receipt = status(room)
                 self.assertEqual(receipt.data, {"event": "h"})
@@ -233,3 +233,73 @@ class Continuity(unittest.TestCase):
             full = run.render(answer, full=True)
             for i in range(17):
                 self.assertIn(f"Matching review due from r{i}.", full)
+
+    # guards: esc-b2c47ca4bc3047ddbc7935b5a4d0d116
+    def test_unrelated_writes_do_not_hide_the_committed_round_from_the_worker(self):
+        from engine.python import itl_work
+        from factory.base import pairing
+        from factory.base.refs import key
+        from unittest.mock import MagicMock
+
+        work = Mock()
+        root = MagicMock()
+        (root / "itl/repository").read_text.return_value = "1"*32
+        records, values = [], {}
+        for seat, role in (("Cedar", "worker"), ("Oak", "reviewer")):
+            actor = itl_work.agent("codex", "invented-" + seat)
+            owner = pairing.session(actor)
+            member = key(["assignment", seat, "wood", "first"])
+            values.update({pairing.active(seat): member, "pairs/owner/"+seat: owner, owner: seat})
+            data = dict(team="wood", round="first", role=role, seat=seat)
+            records.append(dict(kind="PairAssigned", id=member, actor=actor, data=data))
+        for record, state in ((records[1], "incomplete"), (records[0], "handoff")):
+            data = dict(member=record["id"], state=state, phase="part", report={"id": "private"})
+            if state == "handoff":
+                data.update(base=BASE, revision=HEAD)
+            records.append(dict(kind="PairHandoff", id=key(state), actor=record["actor"], data=data))
+        rows = [dict(seq=i, recorded=dict(at=1000), event=dict(record, version=1)) for i, record in enumerate(records, 1)]
+        def events(*, after=0, newest=False, limit=None, **keys):
+            selected = [r for r in rows if r["seq"] > after and
+                        all(r["event"].get(k, r["event"]["data"].get(k)) == v for k, v in keys.items())]
+            return iter((selected[::-1] if newest else selected)[:limit])
+
+        def ask(*questions):
+            # An unrelated team advances the global cut at every read.
+            seq = len(rows) + work.ask.call_count
+            answers = []
+            for question in questions:
+                if "status" in question:
+                    answers.append(dict(events=seq, paused=False, consumers=[]))
+                elif "value" in question:
+                    name = question["value"]
+                    answers.append(dict(name=name, value=values.get(name), generation=int(name in values)))
+                else:
+                    q = question["list"]
+                    answers.append(dict(events=list(events(**q["keys"], after=q.get("after", 0),
+                                        newest=q.get("newest", False), limit=q.get("limit"))), after=None))
+            return dict(answers=answers, head=key(seq), seq=seq)
+
+        def changed(*questions):
+            answers = ask(*questions)
+            for query, answer in zip(questions, answers["answers"]):
+                if query.get("list", {}).get("keys", {}).get("kind") == "PairHandoff":
+                    answer["events"] = []
+            return answers
+
+        work.ask.side_effect = ask
+        work.events.side_effect = events
+        work.show.side_effect = {r["event"]["id"]: r for r in rows}.get
+        room = Mock(work=work)
+        room.status.return_value = key("handoff")
+        with (patch.object(pairing, "common_dir", return_value=root), patch.object(itl_work, "Work", return_value=work),
+              patch.object(pair_evidence, "writer", return_value=OUTSIDE), patch.object(pair_evidence, "LocalAuthority")):
+            receipt = status(room)
+            self.assertEqual(receipt.data, {"event": key("handoff")})
+            self.assertIn("Matching review due from Oak", run.render(receipt))
+            self.assertIn("incomplete before handoff", run.render(receipt))
+            values["pairs/owner/Oak"] = pairing.session(itl_work.agent("codex", "invented-successor"))
+            self.assertIn("verify the assignment", run.render(status(room)))
+            self.assertNotIn("needs a return", run.render(status(room)))
+            work.ask.side_effect = changed
+            self.assertIn("Handoff recorded. Check", run.render(status(room)))
+        work.apply.assert_not_called()

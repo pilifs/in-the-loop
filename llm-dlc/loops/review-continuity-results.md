@@ -42,3 +42,21 @@ When the report matches, the desk still leaves verdicts and readiness open.
   The private report body, live availability and the cause of silence remain
   outside the observation. No reminder, client action or new permission is
   created.
+
+## Missing detail on the first handoff
+
+The first submitted implementation `a68bf0d29d1201be8ad09ca57b346b2b19e09fad`
+recorded the handoff and returned the ordinary fallback to the full desk.
+The short receipt lacked the reviewer. The observation gave no cause.
+The worker did not repeat the write. The follow-up check uses invented
+records to distinguish a moving unrelated round from an actual change
+to the assignment being checked.
+
+In run `b33aba0e3ed748ea83fc3a09f497a609` an unrelated change on every read
+reproduced the missing reviewer on the original implementation. The same
+invented round in `8a2340dd5cff4b52bf742b70f97257cd` showed the missing
+review. Changing the owner instead left a request to verify the assignment.
+The observer now checks just this team's roster and this round's progress
+against the latest immutable events. It reads the current owners, reverse
+session bindings, workspaces and declared boundaries in one observation.
+The general desk retains its independent evidence checks.

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T13:23:18.679Z",
-  "duration_seconds": 48365,
+  "ended": "2026-12-27T13:32:32.639Z",
+  "duration_seconds": 48919,
   "stats": {
     "turns": 13,
-    "api_calls": 714,
-    "tool_calls": 1308,
-    "tool_errors": 16,
+    "api_calls": 750,
+    "tool_calls": 1379,
+    "tool_errors": 18,
     "compactions": 1,
     "peak_context_tokens": 549924,
     "usage": {
-      "input_tokens": 984943,
-      "output_tokens": 309778,
-      "cache_read_input_tokens": 181034561,
+      "input_tokens": 1014177,
+      "output_tokens": 326343,
+      "cache_read_input_tokens": 194390502,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 701,
-    "Bash": 545,
-    "apply_patch": 62
+    "exec": 737,
+    "Bash": 578,
+    "apply_patch": 64
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
@@ -63,6 +63,7 @@
     "~/code/in-the-loop-fac/factory/services/dispatch_wait.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_window.py",
     "~/code/in-the-loop-fac/factory/services/pair_dispatch.py",
+    "~/code/in-the-loop-fac/factory/services/pair_review.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
     "~/code/in-the-loop-fac/factory/services/planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/services/planning_dispatch_lab.py",
@@ -96,24 +97,24 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T13:23:18.679Z",
+      "ended": "2026-12-27T13:32:32.639Z",
       "turns": 4,
-      "api_calls": 260,
+      "api_calls": 296,
       "usage": {
-        "input_tokens": 349702,
-        "output_tokens": 94259,
-        "cache_read_input_tokens": 57713191,
+        "input_tokens": 378936,
+        "output_tokens": 110824,
+        "cache_read_input_tokens": 71069132,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 354961
+      "peak_context_tokens": 385922
     }
   ],
   "log": {
-    "sha256": "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0",
-    "bytes": 7590531,
-    "lines": 5809,
+    "sha256": "87cb806ab8acd7ecae3aea196a2aeb40267318d05987ba50d319c5e8bd3114fb",
+    "bytes": 7825744,
+    "lines": 6131,
     "gzip_bytes": null,
-    "cutId": "ef2f3d7f621cdaa3af69f608417486b7e1a242714d0ca6d9522588fb7cfa4c80",
+    "cutId": "39878917488d3c9eb3dffbb0275a134d79abdf5515b2c9e4e15d0ebd5b9c50da",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -286,6 +287,14 @@
       "summary": "Show who owes a matching review when a handoff arrives",
       "body": "The worker receipt, desk and one-round update now identify an uncovered range and each reviewer. A declared stop or incomplete watch can suggest checking for a return. Initial sync, silence, age and a later working report provide no evidence of availability or a verdict. An interrupted observation leaves the original handoff receipt intact.\n\nRun d8646a8598724b5aab0bc476cdf0ad40 passed 253 quick targets, including 12 new invented-history controls. All 229 replays matched. The timing filter omitted the previous briefing recovery guard. No slower tier or live trials ran.",
       "log_sha256": "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0"
+    },
+    {
+      "change_id": "qkonplkyllvoznqtyoqrlposqqzuprxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope the post-handoff review check to its recorded round",
+      "body": "A full desk read could leave the worker with only an event ID and a fallback when other teams moved the journal. Check this team's roster and the round's progress, then confirm the latest records and current bindings in a single read. Changed owners, missing evidence or a superseded handoff still cannot supply a match. Preserve the original status receipt.\n\nAn invented journal moving at every read reproduced the gap on a68bf0d29d1201be8ad09ca57b346b2b19e09fad. The new guard passed with the scoped reader, including the changed-owner and changed-report controls. Quick run fad619cd73ce4c97bdb81c270968b9aa passed all 253 targets with 229 matching replays. The cause of the first fallback remains unknown.",
+      "log_sha256": "87cb806ab8acd7ecae3aea196a2aeb40267318d05987ba50d319c5e8bd3114fb"
     }
   ],
   "logs": {
@@ -475,6 +484,15 @@
       "lines": 5809,
       "gzip_bytes": null,
       "cutId": "ef2f3d7f621cdaa3af69f608417486b7e1a242714d0ca6d9522588fb7cfa4c80",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "87cb806ab8acd7ecae3aea196a2aeb40267318d05987ba50d319c5e8bd3114fb": {
+      "url": null,
+      "bytes": 7825744,
+      "lines": 6131,
+      "gzip_bytes": null,
+      "cutId": "39878917488d3c9eb3dffbb0275a134d79abdf5515b2c9e4e15d0ebd5b9c50da",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

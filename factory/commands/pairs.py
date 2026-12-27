@@ -184,10 +184,10 @@ def withdraw(room, advice):
 def handoff_lines(room, identity):
     """Reporting succeeded already. A failed or superseded observation must never ask for a second write."""
     from ..rules.review_continuity import summary
-    from ..services import pair_evidence
+    from ..services import pair_evidence, pair_review
 
     try:
-        data = pair_evidence.read(room.root)
+        data = pair_review.read(room, identity)
         for row in data["rounds"]:
             for person in row["seats"]:
                 report = person["progress"] or {}
