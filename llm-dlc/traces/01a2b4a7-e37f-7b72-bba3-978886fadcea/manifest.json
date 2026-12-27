@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T18:30:54.094Z",
-  "duration_seconds": 66812,
+  "ended": "2026-12-27T18:51:16.599Z",
+  "duration_seconds": 68035,
   "stats": {
-    "turns": 12,
-    "api_calls": 517,
-    "tool_calls": 936,
-    "tool_errors": 8,
+    "turns": 14,
+    "api_calls": 562,
+    "tool_calls": 1027,
+    "tool_errors": 9,
     "compactions": 1,
     "peak_context_tokens": 549529,
     "usage": {
-      "input_tokens": 1440088,
-      "output_tokens": 204384,
-      "cache_read_input_tokens": 139779779,
+      "input_tokens": 1470763,
+      "output_tokens": 214181,
+      "cache_read_input_tokens": 149031429,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 504,
-    "Bash": 395,
-    "apply_patch": 36,
+    "exec": 547,
+    "Bash": 439,
+    "apply_patch": 40,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -43,7 +43,9 @@
     "factory/services/python_limit.py",
     "factory/test_campaign_pilot.py",
     "factory/test_python_limit.py",
+    "llm-dlc/regressions/capture-source-identity.md",
     "llm-dlc/regressions/esc-1985af9b18b14b2395d8fcd2f5eeabd2.json",
+    "llm-dlc/regressions/esc-cdfc9994b13e48a8acf9b552e13463d0.json",
     "llm-dlc/regressions/strategies/capture-decisions.json",
     "llm-dlc/specification.md",
     "llm-dlc/tools/artifacts.py",
@@ -70,24 +72,24 @@
     {
       "index": 1,
       "started": "2026-12-27T17:27:13.435Z",
-      "ended": "2026-12-27T18:30:54.094Z",
-      "turns": 2,
-      "api_calls": 142,
+      "ended": "2026-12-27T18:51:16.599Z",
+      "turns": 4,
+      "api_calls": 187,
       "usage": {
-        "input_tokens": 188152,
-        "output_tokens": 47013,
-        "cache_read_input_tokens": 17622568,
+        "input_tokens": 218827,
+        "output_tokens": 56810,
+        "cache_read_input_tokens": 26874218,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190296
+      "peak_context_tokens": 220614
     }
   ],
   "log": {
-    "sha256": "92460bc8117e93bdf9b605d833c227b53848a18c94b59a15a8c15b05831d555f",
-    "bytes": 6172110,
-    "lines": 4188,
+    "sha256": "5d7e472c3a4a100aabdd7b43c589c7725a6117f21b505ccc4117b32b04714961",
+    "bytes": 6476654,
+    "lines": 4542,
     "gzip_bytes": null,
-    "cutId": "557cf3b72008ea7139a38abf8a08bded6f705cc703aa00340906e2960a3265a3",
+    "cutId": "b95bfe047022d7638840fc5a023086b60a3698f1df12f537efc03eb89c9cbfa5",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -148,6 +150,22 @@
       "summary": "Link the campaign pilot regression to its correction",
       "body": "Record 6130219b4bca as the correction after checking all six pilot tests again. The gap in changed-test selection remains open.",
       "log_sha256": "92460bc8117e93bdf9b605d833c227b53848a18c94b59a15a8c15b05831d555f"
+    },
+    {
+      "change_id": "qwpqzyxpmtrutlusxtqqymyxoolzlvww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the source inode in the old checkpoint test",
+      "body": "The test recreated its missing source, so sometimes the store correctly started a new generation without a historical successor. Move the original aside, force a distinct file at the same path and put the original back before checking the correction. Assert that the source identity and generation survived.\n\nThe selected case failed before this change and passed afterwards. A separate control confirmed that a replacement with identical bytes advances the generation and has no successor. Both selected quick tests passed. The store is unchanged.",
+      "log_sha256": "af6f73b2e2ce81b5bb54b15c31a814bb7439926c4b3a234da6d12783d6c9336d"
+    },
+    {
+      "change_id": "prxvnpnsuooumvslqozpwkuuooomworv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the checkpoint regression to its test correction",
+      "body": "Record 5e386f908837 as the fix after the focused checks passed with an intervening inode. No other paths change.",
+      "log_sha256": "5d7e472c3a4a100aabdd7b43c589c7725a6117f21b505ccc4117b32b04714961"
     }
   ],
   "logs": {
@@ -211,6 +229,24 @@
       "lines": 4188,
       "gzip_bytes": null,
       "cutId": "557cf3b72008ea7139a38abf8a08bded6f705cc703aa00340906e2960a3265a3",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "af6f73b2e2ce81b5bb54b15c31a814bb7439926c4b3a234da6d12783d6c9336d": {
+      "url": null,
+      "bytes": 6429631,
+      "lines": 4477,
+      "gzip_bytes": null,
+      "cutId": "8f02c96e4bac0b98839281f2df98bd7b755c58d99e2006d71b3d8e1e76377226",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "5d7e472c3a4a100aabdd7b43c589c7725a6117f21b505ccc4117b32b04714961": {
+      "url": null,
+      "bytes": 6476654,
+      "lines": 4542,
+      "gzip_bytes": null,
+      "cutId": "b95bfe047022d7638840fc5a023086b60a3698f1df12f537efc03eb89c9cbfa5",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }
