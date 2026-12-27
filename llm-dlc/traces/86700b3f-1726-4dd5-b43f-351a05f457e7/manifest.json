@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T12:49:16Z",
-  "duration_seconds": 16544,
+  "ended": "2026-12-27T14:37:08Z",
+  "duration_seconds": 23016,
   "stats": {
     "turns": 1,
-    "api_calls": 176,
-    "tool_calls": 246,
-    "tool_errors": 10,
-    "compactions": 1,
+    "api_calls": 295,
+    "tool_calls": 412,
+    "tool_errors": 19,
+    "compactions": 2,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 1351906,
-      "output_tokens": 364854,
-      "cache_read_input_tokens": 47022597,
+      "input_tokens": 2001707,
+      "output_tokens": 525919,
+      "cache_read_input_tokens": 83824163,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 106,
-    "Bash": 88,
-    "Write": 17,
-    "update_steps": 16,
-    "Edit": 13,
-    "manage_task": 6
+    "Read": 184,
+    "Bash": 149,
+    "Edit": 28,
+    "update_steps": 22,
+    "Write": 20,
+    "manage_task": 9
   },
   "files_touched": [
     "lib/tests/summary_adapter_routes.rs",
@@ -43,6 +43,9 @@
     "verification/experiments/lean-trial-jvm/check_trial.py",
     "verification/experiments/lean-trial-jvm/probe_driver.rs",
     "verification/experiments/lean-trial-jvm/run_trial.py",
+    "verification/experiments/watcher-topology/README.md",
+    "verification/experiments/watcher-topology/check_topology.py",
+    "verification/experiments/watcher-topology/run_study.py",
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-2.txt",
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-3.txt",
     "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason.txt",
@@ -67,24 +70,38 @@
     {
       "index": 1,
       "started": "2026-12-27T09:00:07Z",
-      "ended": "2026-12-27T12:49:16Z",
+      "ended": "2026-12-27T13:12:58Z",
       "turns": 0,
-      "api_calls": 99,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 775811,
-        "output_tokens": 159318,
-        "cache_read_input_tokens": 25391837,
+        "input_tokens": 839558,
+        "output_tokens": 162921,
+        "cache_read_input_tokens": 28111029,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 444583
+      "peak_context_tokens": 504304
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T13:12:58Z",
+      "ended": "2026-12-27T14:37:08Z",
+      "turns": 0,
+      "api_calls": 113,
+      "usage": {
+        "input_tokens": 586054,
+        "output_tokens": 157462,
+        "cache_read_input_tokens": 34082374,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 457350
     }
   ],
   "log": {
-    "sha256": "5a6f1209e606446d30271b9258508993771ef16da9716b375b153083231edbda",
-    "bytes": 2507782,
-    "lines": 454,
+    "sha256": "4aeca07fcccb46c95046b4d6a62f4a008b592e807774b3ebf590c39afb714ff4",
+    "bytes": 4269964,
+    "lines": 770,
     "gzip_bytes": null,
-    "cutId": "1c42325cd17b345ba5b781fa72b5aea857ab5c243381e5da5eccd40fdbcbb71f",
+    "cutId": "ddb1c1c0b7797456fbca679cf574f399ac0544c77366d6fad18fd3a1decfc91d",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -153,6 +170,14 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "5a6f1209e606446d30271b9258508993771ef16da9716b375b153083231edbda"
+    },
+    {
+      "change_id": "koutmtvvlqsuqoxvnktvvkkqktumtumy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add offline three-arm study of multi-parent watcher landings",
+      "body": "Add a self-contained, isolated three-arm empirical comparison under verification/experiments/watcher-topology/ for Q170 (advisor/watcher-topology, Edition 1), keeping all production code, schemas, and live dark-run state unchanged. The study compares sequential one-head two-parent admissions (Arm 1), sequential two-parent admissions with coalesced post-burst immediate projections (Arm 2), and a disposable multi-parent prototype with atomic per-member lookup aliases (Arm 3) across 14 scenarios, cold and warm caches, Q130 second-parent job announcement checks, and unmodified downstream readers (pair_evidence, Core Integration v1 / itl why, CaptureStore, trace_publication, merge_resolution, dark_box/dark_run, writer_gc, writer_recovery, and cut-off step settlement).\n\nRecommend retaining the current two-parent single-head writer (and using Arm 2 projection coalescing if burst render volume grows): realistic 24h traffic (114 merges / 24h) offers minimal grouping headroom, Arm 2 captures all burst projection render savings without topology changes, Arm 3 degrades conflict/combined-interaction latency and rebuild cost, and unmodified readers fail across six contracts. Verified with check_topology.py (6/6 passed), doc_links.py --changed, test_costs.py lint, isolated scratch-cache test_costs.py run --changed (175 quick tests and 228 replays matched; test_workflow_replay blocked only by nested bwrap), factory test escapes --changed, and sync.py scan.",
+      "log_sha256": "4aeca07fcccb46c95046b4d6a62f4a008b592e807774b3ebf590c39afb714ff4"
     }
   ],
   "logs": {
@@ -225,6 +250,15 @@
       "lines": 454,
       "gzip_bytes": null,
       "cutId": "1c42325cd17b345ba5b781fa72b5aea857ab5c243381e5da5eccd40fdbcbb71f",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "4aeca07fcccb46c95046b4d6a62f4a008b592e807774b3ebf590c39afb714ff4": {
+      "url": null,
+      "bytes": 4269964,
+      "lines": 770,
+      "gzip_bytes": null,
+      "cutId": "ddb1c1c0b7797456fbca679cf574f399ac0544c77366d6fad18fd3a1decfc91d",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
