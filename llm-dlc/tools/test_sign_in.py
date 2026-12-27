@@ -25,8 +25,6 @@ from factory.briefs import single_run
 import test_single_run as base
 
 TOOLS = Path(__file__).resolve().parent
-sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -140,15 +138,10 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's turn %d"
       "total_cost_usd": 0.5, "session_id": session, "uuid": "standin-%d" % n})
 '''
 
-# The made-up checkout, the stand-ins on PATH and the helpers of test_single_run.py's fixture, without its tests.
-Fixture = type("Fixture", (unittest.TestCase,), {name: getattr(base.SingleRunTest, name) for name in (
-    "setUp", "jj", "end", "tool", "start", "wait", "calls", "record", "run_dir", "codex", "codex_calls")})
-
-
 @cost("tool")
-class TheLoop(Fixture):
+class TheLoop(base.SingleRunFixture):
     def setUp(self):
-        super().setUp()
+        self.prepare_run()
         (self.tmp / "bin/claude").write_text(STANDIN)
         self.told = self.tmp / "told.txt"
         teller = self.tmp / "bin/tell-a-person"

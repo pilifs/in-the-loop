@@ -810,7 +810,7 @@ def landing_has(root, commit):
 class BriefQueueReviewFlowTest(unittest.TestCase):
     """End-to-end pre-landing review flows in a real jj repository with the stand-in client."""
 
-    setUp_runs = test_single_run.SingleRunTest.setUp
+    setUp_runs = test_single_run.SingleRunFixture.prepare_run
     jj = test_single_run.SingleRunTest.jj
     end = test_single_run.SingleRunTest.end
     tool = test_single_run.SingleRunTest.tool
