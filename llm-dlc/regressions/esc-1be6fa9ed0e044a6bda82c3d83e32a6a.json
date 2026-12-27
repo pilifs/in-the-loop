@@ -1,0 +1,45 @@
+{
+  "id": "esc-1be6fa9ed0e044a6bda82c3d83e32a6a",
+  "paths": [
+    "factory/services/pair_receive.py",
+    "factory/test_pair_receive.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "firstFailure": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "submitted": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "originalRun": "fac-q189",
+  "detectingRun": "fac-q189 review",
+  "component": "Pairs receive",
+  "symptom": "A checkpoint note arriving during a one-second watch remained invisible until another call.",
+  "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+  "next": "Use a one-second watch with a checkpoint arrival during sleep and compare with a quiet watch.",
+  "expected": "Probe for a final change before reporting a quiet deadline.",
+  "invariant": "Probe for a final change before reporting a quiet deadline.",
+  "cause": "The final interval only slept and returned the previous result.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier test injected a change in the first interval of a three-second watch.",
+  "lesson": "Use a one-second watch with a checkpoint arrival during sleep and compare with a quiet watch.",
+  "strategy": "pair-receive",
+  "guards": [
+    {
+      "selector": "factory/test_pair_receive.py::Receive.test_one_second_watch_checks_arrivals_in_the_last_interval",
+      "strategy": "tool",
+      "claim": "Probe for a final change before reporting a quiet deadline.",
+      "control": "Use a one-second watch with a checkpoint arrival during sleep and compare with a quiet watch.",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-receive-results.md#first-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+    "failure": "A checkpoint note arriving during a one-second watch remained invisible until another call.",
+    "fixed": "Probe for a final change before reporting a quiet deadline."
+  }
+}

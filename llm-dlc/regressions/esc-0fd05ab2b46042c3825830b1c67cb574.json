@@ -1,0 +1,45 @@
+{
+  "id": "esc-0fd05ab2b46042c3825830b1c67cb574",
+  "paths": [
+    "factory/services/pair_receive.py",
+    "factory/test_pair_receive.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "firstFailure": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "submitted": "b2dca422f249e939a9d7c8a77015f30b573bfd56",
+  "originalRun": "fac-q189",
+  "detectingRun": "fac-q189 review",
+  "component": "Pairs receive",
+  "symptom": "The next wait missed status and writer changes that happened after a quiet timeout.",
+  "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+  "next": "Change a partner's report or confirmed inclusion between quiet watches and keep an equivalent repeat quiet.",
+  "expected": "A quiet timeout preserves a comparison fingerprint so the next watch can detect a change.",
+  "invariant": "A quiet timeout preserves a comparison fingerprint so the next watch can detect a change.",
+  "cause": "Only an immediate wake wrote a comparison fingerprint.",
+  "miss": "missing scenario",
+  "whyMissed": "Earlier tests always began with an attention signal before checking a second wait.",
+  "lesson": "Change a partner's report or confirmed inclusion between quiet watches and keep an equivalent repeat quiet.",
+  "strategy": "pair-receive",
+  "guards": [
+    {
+      "selector": "factory/test_pair_receive.py::Receive.test_quiet_timeout_keeps_the_baseline_between_watches",
+      "strategy": "tool",
+      "claim": "A quiet timeout preserves a comparison fingerprint so the next watch can detect a change.",
+      "control": "Change a partner's report or confirmed inclusion between quiet watches and keep an equivalent repeat quiet.",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-receive-results.md#first-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-receive-results.md#first-review",
+    "failure": "The next wait missed status and writer changes that happened after a quiet timeout.",
+    "fixed": "A quiet timeout preserves a comparison fingerprint so the next watch can detect a change."
+  }
+}

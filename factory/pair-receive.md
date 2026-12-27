@@ -35,8 +35,11 @@ It says nothing about a person's activity, approval or the merits of a change.
 Use `--full` for report IDs and full revisions or `--json` for the complete
 structured answer. The [Q157 explanation](rules/review_continuity.py) and
 writer evidence distinguish an earlier review, a changed candidate, a
-replaced base and known inclusion. An unverified or moving binding leaves
-a gap. Use the existing named view for a permitted report body.
+replaced base and known inclusion. A verified replacement can see the
+partner's report before making a first report. The predecessor's report
+supplies no coverage. A moving partner leaves the report visible with a
+move gap and no suggested next actor. A moving recipient cannot collect.
+Use the existing named view for a permitted report body.
 
 ## Recover and decide
 
@@ -89,9 +92,13 @@ separate from a verified empty result. Keep actual collection, presentation,
 rereads and acknowledgments with the protected reader. No installed code
 imports this adapter.
 
-The command uses one deadline across independent probes and sleeps. A local
-change fingerprint under the user's cache is scoped to the binding and
-watch mode. It suppresses repeat immediate signals across commands. It
+The command uses one deadline across independent probes and sleeps. It
+reserves time for a final probe based on the observed cost. A quiet
+timeout also saves the comparison baseline, so a change between watches
+can wake the next call. An unavailable initial assignment and a lost
+assignment during a watch are distinct gaps. A local change fingerprint
+under the user's cache is scoped to the binding and watch mode. It
+suppresses repeat immediate signals across commands. It
 contains no messages or receipt IDs and cannot suppress plain receive.
 There is no background listener. The CLI bounds probes on its main thread
 with a temporary timer and leaves an existing timer alone. An overrun of

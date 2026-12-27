@@ -293,6 +293,88 @@ class Receive(test_pairs.Sandbox):
             self.assertEqual(got, [item for group in self.reviewer.inbox() for item in group["ids"]])
 
 
+    def replace_owner(self, room, seat):
+        member = room.current()[0]
+        new = self.room("new-" + seat, room.root)
+        new.join(seat, *CASES["people"][seat], replace=member.id)
+        return new
+
+    # guards: esc-e7706b1b50334e4caa31f2d54f491f0d
+    @cost("tool")
+    def test_replacement_keeps_the_round_but_drops_predecessor_reports(self):
+        self.worker.status("handoff", "pass", FIRST, BASE, self.file)
+        self.reviewer.status("reviewed", "pass", FIRST, BASE, self.file)
+        other = self.replace_owner(self.reviewer, "Maple-R")
+        fresh = self.get(room=other)
+        self.assertIsNotNone(fresh["round"])
+        self.assertEqual(fresh["round"]["handoff"]["revision"], FIRST)
+        self.assertIn("current-owner-report", fresh["gaps"])
+        self.assertFalse(fresh["round"]["review"]["matches"])
+        self.assertIsNone(self.get()["round"])
+        seen = self.get(room=self.worker)
+        self.assertEqual(seen["gaps"], ["current-owner-report"])
+        peer, = seen["round"]["partners"]
+        self.assertEqual((peer["active"], peer["current"], peer["state"], peer["report"]), (True, False, "unknown", None))
+        other.status("working", "pass")
+        worker = self.replace_owner(self.worker, "Maple-W")
+        self.assertIsNone(self.get(room=other)["round"]["handoff"])
+        self.assertEqual(self.get(room=worker)["round"]["partners"][0]["state"], "working")
+
+    # guards: esc-3d9f26c4d6f34bd1a255d8585b7522ed
+    @cost("tool")
+    def test_partner_move_preserves_the_report_and_prevents_a_next_actor(self):
+        self.worker.status("handoff", "pass", FIRST, BASE, self.file)
+        prior = self.get()["round"]["handoff"]
+        self.worker.work.apply(itl.put("pairs/moving/Maple-W", "intent", 0))
+        moved = self.get()
+        self.assertIn("move", moved["gaps"])
+        self.assertEqual(moved["round"]["handoff"], prior)
+        self.assertTrue(moved["round"]["partners"][0]["moving"])
+        self.assertFalse(moved["round"]["next"])
+        self.assertEqual(self.get(room=self.worker)["gaps"], ["assignment-unavailable"])
+
+    # guards: esc-1be6fa9ed0e044a6bda82c3d83e32a6a
+    @cost("tool")
+    def test_one_second_watch_checks_arrivals_in_the_last_interval(self):
+        result, elapsed = self.wait(1, step=lambda: self.note("during-sleep"))
+        self.assertEqual(result["checkpoint"], 1)
+        self.assertEqual(result["result"], "changed")
+        self.assertFalse(result["advice"])
+        self.assertEqual(self.reviewer.waiting(), 1)
+        self.assertEqual(self.wait(1)[0]["result"], "timeout")
+
+    # guards: esc-f030797be99f4ddaa81263d2b6b35681
+    @cost("tool")
+    def test_initial_assignment_failure_differs_from_a_change_mid_watch(self):
+        nobody = self.room("not-joined")
+        self.assertEqual(self.wait(room=nobody)[0]["gaps"], ["assignment-unavailable"])
+        def moved():
+            self.replace_owner(self.reviewer, "Maple-R")
+        result, elapsed = self.wait(step=moved)
+        self.assertLess(elapsed, 3)
+        self.assertEqual(result["gaps"], ["assignment-changed"])
+        self.assertIsNone(result["round"])
+
+    # guards: esc-0fd05ab2b46042c3825830b1c67cb574
+    @cost("tool")
+    def test_quiet_timeout_keeps_the_baseline_between_watches(self):
+        self.worker.status("working", "pass")
+        self.assertEqual(self.wait(2)[0]["result"], "timeout")
+        self.worker.status("testing", "pass")
+        result, elapsed = self.wait(2)
+        self.assertEqual((result["result"], elapsed), ("changed", 0))
+        self.assertEqual(self.wait(2)[0]["result"], "timeout")
+        self.worker.status("handoff", "pass", FIRST, BASE, self.file)
+        self.reviewer.status("reviewed", "pass", FIRST, BASE, self.file)
+        with patch.dict(os.environ, XDG_CACHE_HOME=str(self.top / "again")):
+            self.assertEqual(self.wait(2)[0]["result"], "timeout")
+            landed = pairs.Writer("d"*40, "e"*40, (pairs.Inclusion(FIRST, "accepted", "d"*40, BASE, "d"*40, "e"*40),))
+            with patch.object(pair_evidence, "writer", return_value=landed):
+                result, elapsed = self.wait(2)
+                self.assertEqual((result["result"], elapsed), ("changed", 0))
+                self.assertEqual(result["round"]["integration"]["state"], "accepted")
+
+
 class Interface(unittest.TestCase):
     def test_receive_never_takes_a_target_and_rejects_mixed_circumstances(self):
         self.assertIn("pairs receive", run.TABLE)

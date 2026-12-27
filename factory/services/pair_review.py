@@ -77,6 +77,14 @@ def scoped(room, participant, *, hand=None, limit=None):
     else:
         line = pairs.Writer("", "")
     now = time.time_ns() // 1_000_000
+    if not hand:
+        # A new session can own the same assignment without a new report.
+        # Discover its reverse key, then verify both directions in the
+        # final observation. A moving owner must not supply the old report.
+        for owner in pairing.values(work, *("pairs/owner/" + p.seat for p in members)):
+            if owner["value"]:
+                require(re.fullmatch(r"pairs/session/[0-9a-f]{64}", owner["value"]))
+                names.add(owner["value"])
     queries.extend(latest("PairBoundary", member=p.id) for p in members)
     head, seq, answers = evidence.ask(work, [{"status": {}}, *queries, *({"value": k} for k in sorted(names))])
     status, *answers = answers
@@ -100,9 +108,11 @@ def scoped(room, participant, *, hand=None, limit=None):
                 or p.workspace and values["pairs/workspace/" + p.workspace]["value"] != p.seat):
             who = ""
         current = active["value"] == p.id
-        require(active["generation"] and not (current and values["pairs/moving/" + p.seat]["value"]))
+        move = values["pairs/moving/" + p.seat]
+        require(active["generation"] and not (hand and current and move["value"]))
         bindings.append(pairs.Binding(p.id, current, owner["generation"] if current else 0, who if current else "",
-                                      active_generation=active["generation"]))
+                                      moving=(move["value"] or "") if current else "",
+                                      move_generation=move["generation"], active_generation=active["generation"]))
     facts.sort(key=lambda e: e.seq)
     require(facts[-1].seq <= seq and len({e.seq for e in facts}) == len(facts))
     cut = pairs.Journal(repository, head, seq, tuple(facts), tuple(bindings))

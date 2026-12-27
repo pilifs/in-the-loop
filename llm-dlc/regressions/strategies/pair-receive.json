@@ -71,6 +71,56 @@
       ],
       "alternative": "replay:pair-receive:made-up/new-range",
       "shrink": "Replace one item, damage one private note beside a readable neighbor and change the owner of one assignment."
+    },
+    {
+      "claim": "A replacement sees the round while the predecessor's progress stays out of coverage.",
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_pair_receive.py::Receive.test_replacement_keeps_the_round_but_drops_predecessor_reports"
+      ],
+      "alternative": "replay:pair-receive:made-up/new-range",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "shrink": "Replace a reviewer and then a worker. Inspect both views, old access and the unconfirmed report."
+    },
+    {
+      "claim": "Preserve the scoped report with a move gap and withhold a next actor.",
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_pair_receive.py::Receive.test_partner_move_preserves_the_report_and_prevents_a_next_actor"
+      ],
+      "alternative": "replay:pair-receive:made-up/new-range",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "shrink": "Compare the handoff before and during a partner move, and refuse collection by the moving participant."
+    },
+    {
+      "claim": "Probe for a final change before reporting a quiet deadline.",
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_pair_receive.py::Receive.test_one_second_watch_checks_arrivals_in_the_last_interval"
+      ],
+      "alternative": "replay:pair-receive:made-up/new-range",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "shrink": "Use a one-second watch with a checkpoint arrival during sleep and compare with a quiet watch."
+    },
+    {
+      "claim": "Distinguish an unavailable initial binding from a lost binding during observation.",
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_pair_receive.py::Receive.test_initial_assignment_failure_differs_from_a_change_mid_watch"
+      ],
+      "alternative": "replay:pair-receive:made-up/new-range",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "shrink": "Compare a missing seat and a verified recipient whose session changes while waiting."
+    },
+    {
+      "claim": "A quiet timeout preserves a comparison fingerprint so the next watch can detect a change.",
+      "strategy": "real boundary",
+      "tests": [
+        "factory/test_pair_receive.py::Receive.test_quiet_timeout_keeps_the_baseline_between_watches"
+      ],
+      "alternative": "replay:pair-receive:made-up/new-range",
+      "reason": "Use native ITL bindings and history in the disposable Pairs fixture. Replaying prepared status cannot exercise these observations.",
+      "shrink": "Change a partner's report or confirmed inclusion between quiet watches and keep an equivalent repeat quiet."
     }
   ]
 }

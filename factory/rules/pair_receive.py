@@ -20,7 +20,7 @@ def describe(recipient, cut, writer, issues):
         item = peers[identity]
         partners.append(dict(seat=person["seat"], role=person["role"], assignment=identity,
                              generation=person["generation"], active=person["active"], current=person["current"],
-                             state=item.state, watch=item.watch or None,
+                             state=item.state, watch=item.watch or None, moving=bool(person["moving"]),
                              report=person["progress"] if person["current"] else None))
 
     gaps = list(row["problems"])
@@ -43,6 +43,8 @@ def describe(recipient, cut, writer, issues):
     if range_issue:
         gaps.append("range-" + range_issue)
     summary = review_continuity.summary(row)
+    if "move" in gaps:
+        summary = "A partner is moving workspaces. Recheck before acting on this report."
     if not workers and not summary and not gaps:
         summary = "The worker closed. Check your own remaining obligations."
     if range_issue:

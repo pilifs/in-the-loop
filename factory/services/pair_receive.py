@@ -149,7 +149,11 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
         incoming, notices, checks = dict(checkpoint=None, offers=None, advice=[], after=""), "", []
         gaps.append("advice-unavailable")
     # Recheck after private reads and independent probes, immediately before disclosure.
-    if binding(room)[0] != owner:
+    try:
+        current, _ = binding(room)
+    except FAILED:
+        return unavailable("assignment-changed", boundary), ""
+    if current != owner:
         return unavailable("assignment-changed", boundary), ""
     if checks:
         values = pairing.values(room.work, *(g["check"]["name"] for g in checks))
@@ -184,9 +188,12 @@ def watch(room, owner, me, deadline, availability, clock, sleep):
         previous = path.read_text()
     except FileNotFoundError:
         previous = ""
+    reserve = 0
     while True:
+        started = clock()
         result, stamp = observe(room, owner, me, 0, False, availability, deadline, None)
-        if clock() > deadline:
+        finished = clock()
+        if finished > deadline:
             return unavailable("watch-deadline")
         if not stamp:
             return result
@@ -196,10 +203,15 @@ def watch(room, owner, me, deadline, availability, clock, sleep):
             result["result"] = "changed" if previous else "attention"
             remember(path, stamp)
             return result
+        # Retain even a quiet baseline for changes between watch calls.
+        if not previous:
+            remember(path, stamp)
         previous = stamp
+        # Leave room for the last observation using measured probe time.
+        # An instantaneous probe can inspect the exact deadline.
+        reserve = max(reserve, 2 * (finished - started))
         left = deadline - clock()
-        if left <= 1:
-            # Finish within this budget, without starting one last probe at expiry.
+        if left <= reserve:
             if left > 0:
                 try:
                     sleep(left)
@@ -207,7 +219,7 @@ def watch(room, owner, me, deadline, availability, clock, sleep):
                     pass  # The deadline interrupted only the final sleep.
             result["result"] = "timeout"
             return result
-        sleep(1)
+        sleep(min(1, left - reserve))
 
 
 class Deadline(Exception):
@@ -251,7 +263,10 @@ def receive(room, point=None, *, request=None, wait=0, after="", availability=No
     if not plan.collect:
         try:
             with budget(deadline, clock):
-                owner, me = binding(room)
+                try:
+                    owner, me = binding(room)
+                except FAILED:
+                    return unavailable("assignment-unavailable")
                 return watch(room, owner, me, deadline, availability, clock, sleep)
         except Deadline:
             return unavailable("watch-deadline")
