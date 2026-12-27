@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T08:33:35.990Z",
-  "duration_seconds": 347810,
+  "ended": "2026-12-27T08:35:18.285Z",
+  "duration_seconds": 347912,
   "stats": {
     "turns": 107,
-    "api_calls": 1936,
-    "tool_calls": 2583,
+    "api_calls": 1942,
+    "tool_calls": 2590,
     "tool_errors": 42,
     "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 4102,
-      "output_tokens": 3096535,
-      "cache_read_input_tokens": 595260668,
-      "cache_creation_input_tokens": 10822937
+      "input_tokens": 4114,
+      "output_tokens": 3103780,
+      "cache_read_input_tokens": 597378678,
+      "cache_creation_input_tokens": 10839445
     }
   },
   "tools": {
-    "Bash": 2525,
+    "Bash": 2532,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -346,24 +346,24 @@
     {
       "index": 21,
       "started": "2026-12-27T08:12:20.527Z",
-      "ended": "2026-12-27T08:33:35.990Z",
+      "ended": "2026-12-27T08:35:18.285Z",
       "turns": 4,
-      "api_calls": 48,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 122693,
-        "cache_read_input_tokens": 12989553,
-        "cache_creation_input_tokens": 326558
+        "input_tokens": 116,
+        "output_tokens": 129938,
+        "cache_read_input_tokens": 15107563,
+        "cache_creation_input_tokens": 343066
       },
-      "peak_context_tokens": 348109
+      "peak_context_tokens": 364617
     }
   ],
   "log": {
-    "sha256": "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168",
-    "bytes": 23220108,
-    "lines": 20548,
+    "sha256": "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964",
+    "bytes": 23275160,
+    "lines": 20605,
     "gzip_bytes": null,
-    "cutId": "77b50c3461e35366a209acd6f68d1b026fb4754d1461b4ea68df2649d4bd710a",
+    "cutId": "5fa83366c79e4b203753132b3add5a186cf21bf81e8e5a16cc2e3cd27f5719f4",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2008,6 +2008,14 @@
       "summary": "Name the repair in the record of the wrong test tier",
       "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b names the commit that repaired it. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8933ee14cfb30dbbdc4a64e8ebf06122318185e0b4c45b0adb4045bfe2144168"
+    },
+    {
+      "change_id": "ullxowvklqvzyvzmoupnsqkqxpvyuryn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the rehearsal's class setup out of in-process runs",
+      "body": "la-r found that marking the tests wasn't enough. In a run that wants only tests in the process, all 15 tests on a repository were left out, and their class setup still made 10 repositories. The marks now stand on the two classes too, and such a run makes none. A second guard loads the test file as that run does and fails if the marks on the classes are missing.\n\nTried both ways with the 18 tests of the file. An in-process run leaves 15 out and makes no repository, an ordinary run passes all 18.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964"
     }
   ],
   "logs": {
@@ -3565,6 +3573,15 @@
       "lines": 20548,
       "gzip_bytes": null,
       "cutId": "77b50c3461e35366a209acd6f68d1b026fb4754d1461b4ea68df2649d4bd710a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964": {
+      "url": null,
+      "bytes": 23275160,
+      "lines": 20605,
+      "gzip_bytes": null,
+      "cutId": "5fa83366c79e4b203753132b3add5a186cf21bf81e8e5a16cc2e3cd27f5719f4",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

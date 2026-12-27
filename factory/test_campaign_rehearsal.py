@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -31,6 +33,7 @@ def fresh(case):
     return git
 
 
+@cost("tool")  # on the class, or its setup would run even if all its tests are left out
 class Objective(unittest.TestCase):
     """Real Git and real checks, on a few lines of invented code."""
 
@@ -297,6 +300,7 @@ def first_to(run, seat):
     return next(fact["id"] for fact in run if fact["kind"] == "message" and fact["to"] == seat)
 
 
+@cost("tool")
 class Judge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -453,6 +457,15 @@ class Words(unittest.TestCase):
     def test_the_tests_on_a_repository_are_seen_to_start_a_process(self):
         rows = cost_inventory.python_tests(files=[Path(__file__).resolve()])
         self.assertEqual({(row["name"].split(".")[0], *row["calls"]) for row in rows}, {("Objective", "process"), ("Judge", "process"), ("Words",)})
+
+    # guards: esc-9a0f71b9579745b9bf2e10b001edd77b
+    def test_no_repository_is_made_if_only_tests_in_process_are_wanted(self):
+        spec = importlib.util.spec_from_file_location("the_same_file_again", __file__)
+        again = importlib.util.module_from_spec(spec)
+        with patch.dict(os.environ, {"TEST_COST": "unit"}), patch.object(sys, "path", list(sys.path)):
+            spec.loader.exec_module(again)
+        left_out = {name: getattr(getattr(again, name), "__unittest_skip__", False) for name in ("Objective", "Judge", "Words")}
+        self.assertEqual(left_out, {"Objective": True, "Judge": True, "Words": False})
 
 
 if __name__ == "__main__":

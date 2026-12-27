@@ -43,9 +43,10 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "The tests of this file that work on a repository are seen to start a process.",
+      "claim": "The tests of this file that work on a repository are seen to start a process, and none is started if only tests in the process are wanted.",
       "tests": [
-        "factory/test_campaign_rehearsal.py::Words.test_the_tests_on_a_repository_are_seen_to_start_a_process"
+        "factory/test_campaign_rehearsal.py::Words.test_the_tests_on_a_repository_are_seen_to_start_a_process",
+        "factory/test_campaign_rehearsal.py::Words.test_no_repository_is_made_if_only_tests_in_process_are_wanted"
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Objective.test_a_folder_that_holds_something_is_left_alone",
       "reason": "The estimate is compared with what the fixtures of this file are known to do. It says nothing about other test files."

@@ -21,9 +21,13 @@ The fixture now asks Git itself whether the new repository is one of its own. Th
 | Test file | Tests on a repository | Tests without one |
 | --- | --- | --- |
 | At `2ac213b02fae` | 16, all registered as in process | none |
-| Repaired | 15, all registered as tool tests | 2, in process |
+| Repaired | 15, all registered as tool tests | 3, in process |
 
-With the question to Git taken out again, the guard fails, because the estimate then finds no process in the 15 tests.
+With the question to Git taken out again, the first guard fails, because the estimate then finds no process in the 15 tests.
+
+la-r's second look found that marking the tests wasn't enough. In a run that wants only tests in the process, all 15 were left out, and the class
+setup still made 10 repositories. The marks now stand on the two classes, and such a run makes none. A second guard loads the file as that run
+does and fails if the marks go back to the tests.
 
 ## Not run
 

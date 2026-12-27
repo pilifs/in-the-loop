@@ -31,14 +31,23 @@
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff"
       }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Words.test_no_repository_is_made_if_only_tests_in_process_are_wanted",
+      "strategy": "deterministic test",
+      "claim": "In a run that wants only tests in the process, the two classes with a repository are left out together with their setup.",
+      "control": "The class that needs no repository still runs.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff"
+      }
     }
   ],
   "differential": {
     "kind": "reconstruction",
-    "failure": "With the question to Git taken out of the fixture, the guard fails.",
-    "fixed": "It passes.",
+    "failure": "With the question to Git taken out of the fixture, the first guard fails. With the marks on the tests instead of on the classes, the second one fails.",
+    "fixed": "Both pass.",
     "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-after-the-handoff"
   },
-  "next": "Nothing is open. The guard looks at this file only. The estimate itself stays as it is.",
-  "fix": "f5d5f4fc9df1d3e353349b3ee3c2951a8c243a79"
+  "next": "Nothing is open. The guards look at this file only. The estimate itself stays as it is."
 }
