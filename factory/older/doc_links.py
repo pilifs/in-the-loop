@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -304,7 +305,7 @@ def parents(root: Path, base: str | None = None) -> list[str]:
 def run_pages(root: Path, changed: set[Path]) -> list[Path]:
     """The changed pages of runs: reports, and the tables and records beside them under any name. A guide there has its own
     check, and nobody edits the queue's copies of briefs."""
-    pages = {p for p in changed if p.parent == root / "llm-dlc/loops" and p.suffix == ".md" and p.is_file()}
+    pages = {p for p in changed if p.parent == root / "llm-dlc/loops" and p.suffix == ".md" and p.is_file() and p.resolve() == p}
     if others := {p for p in pages if not is_report(root, p)}:
         pages -= others & {*guides(root), *(root / name for name in retired.queue_copies(root))}
     return sorted(pages)
@@ -321,7 +322,7 @@ def broken_in_reports(root: Path, changed: set[Path], base: str | None = None) -
         listed = set(jj("list", "-r", revision, 'root-glob:"llm-dlc/loops/*.md"').splitlines())
         for page in pages:
             if (name := page.relative_to(root).as_posix()) in listed:
-                known[page] |= {target for _, target in links(jj("show", "-r", revision, f'root-file:"{name}"'))}
+                known[page] |= {target for _, target in links(jj("show", "-r", revision, "root-file:" + json.dumps(name, ensure_ascii=False)))}
     return len(pages), [error for page in pages for error in broken(page, root, known=known[page])]
 
 

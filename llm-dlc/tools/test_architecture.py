@@ -495,12 +495,12 @@ class TheCheck(unittest.TestCase):
     def test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name(self):
         loops, line = "llm-dlc/loops/", {}
         before = {"verification/findings.md": "### VF-12: A title", loops + "older.md": "[dead](old.md)", loops + "answers.md": "[dead](old.md)\n",
-                  loops + "trial-results.md": "[dead](old.md)\n", loops + "queue.jsonl": json.dumps({"brief": loops + "03-brief.md"})}
+                  loops + "trial-results.md": "[dead](old.md)\n", loops + 'odd "one".md': "[dead](old.md)", loops + "queue.jsonl": json.dumps({"brief": loops + "03-brief.md"})}
 
         def jj(args, **_):  # each revision is a dictionary of files. The tests below ask the real program
-            asked = args[-1].split('"')[1]
             if "log" in args:
                 return "\n".join(line)
+            asked = "diff" not in args and json.loads(args[-1].partition(":")[2])
             files = line[args[args.index("--from" if "diff" in args else "-r") + 1]]
             if "list" in args:
                 return "\n".join(name for name in files if Path(name).match(asked))
@@ -520,13 +520,17 @@ class TheCheck(unittest.TestCase):
                 self.put(loops + name, row.replace("old.md", "fresh.md") if name == "fresh.md" else row)
             for name in ("03-brief.md", "review-agent-template.md", "rounds/deeper.md"):
                 self.put(loops + name, "[another check or none](missing.md)")
+            self.put(loops + 'odd "one".md', "More of [dead](old.md)")
+            alias = self.root / loops / "alias.md"
+            alias.symlink_to(self.put("verification/elsewhere.md", "[outside the folder](missing.md)"))
+            self.assertEqual(broken_in_reports(self.root, {alias}, "one"), (0, []))
             wrong = [f"{loops}{name}:2: ../../verification/findings.md#vf-new-a-title: no such heading or anchor in verification/findings.md"
                      for name in ("answers.md", "fresh.md", "trial-results.md")]
-            self.assertEqual((found(), found("one")), ((3, wrong), (3, wrong)))
+            self.assertEqual((found(), found("one")), ((4, wrong), (4, wrong)))
             for name in ("answers.md", "trial-results.md", "fresh.md"):
                 page = self.root / loops / name
                 page.write_text(page.read_text().replace("#vf-new-a-title", "#vf-12-a-title"))
-            self.assertEqual((found(), found("one")), ((3, []), (3, [])))
+            self.assertEqual((found(), found("one")), ((4, []), (4, [])))
             # A merge answers only for what neither side had.
             line["two"] = before | {loops + "answers.md": "[dead](other.md)"}
             self.put(loops + "answers.md", "[dead](old.md) [dead](other.md) [new](merged.md)")
