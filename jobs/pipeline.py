@@ -377,15 +377,16 @@ def requested_readers(job):
                    and isinstance(reader := ((step.get("promises") or {}).get("tests") or {}).get("reader"), str)})
 
 
-def stamp_format(job, keep=True):
+def stamp_format(job, keep=True, operations=()):
     """Write into a job the level it needs, or take the word out of one that needs the first: a job that uses no
     later field is then read by every runner, of whatever line. A level the job states above what its words explain
-    stays (a manifest's or a newer line's own word for what it needs of the runner), unless KEEP is false."""
+    stays (a manifest's or a newer line's own word for what it needs of the runner), unless KEEP is false. OPERATIONS
+    are those of its requests that may have no file yet."""
     stated = job.pop("format", None)
     level, _ = format_needed(job)
     # What its readiness asks of the runner: the runner makes the view and the door the steps run behind, so an
     # operation with a word of a later level is a job of that level, whatever the job's own words are.
-    level = max(level, readiness_level(job))
+    level = max(level, readiness_level(job), *map(operation_level, operations))
     if keep and isinstance(stated, int) and not isinstance(stated, bool) and stated > level:
         level = stated
     # The word itself came with a level: a job that needs less is known by its words alone (`resources.disk`), and
@@ -7047,7 +7048,8 @@ def cmd_submit(args):
     if args.stop_on_failure is not None:
         job["stopOnFailure"] = args.stop_on_failure == "yes"
     setup_submission(job)
-    stamp_format(job)                 # the level of the job format it needs, where that is above the first
+    # The level of the job format it needs, where that is above the first. A new request gets its file only below.
+    stamp_format(job, operations=operations.values())
     if not supplied_id:
         work = (batch.work_identity(job) if v2 else sha256(json.dumps(
             {k: v for k, v in job.items() if k not in ("id", "submitted", "$schema")}, sort_keys=True).encode()))

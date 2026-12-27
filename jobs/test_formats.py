@@ -332,6 +332,35 @@ class Submission(unittest.TestCase):
         self.assertEqual(pipeline.main([*self.args, "--run", "true"]), 0)
         self.assertEqual(json.loads(there.read_text()), self.request)
 
+    # guards: esc-f307f6c4425d433093a700c1067986b3
+    def test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs(self):
+        """submit read the level from the request's file, which it writes only afterwards."""
+        words = {1: {}, 4: {"door": {"pins": [{"path": "g/a/1/a-1.pom", "sha256": "ab" * 32}]}},
+                 7: {"task": {"steps": [{"run": "true", "expectExit": 1}]}}, 12: {"door": {"names": ["https://repo.example.org/maven2/"]}}}
+        requests = {level: {**self.request, **more} for level, more in words.items()}
+        for level, request in requests.items():
+            (self.root / f"{level}.json").write_text(json.dumps(request))
+
+        def submit(*levels, more=()):
+            given = [word for level in levels for word in ("--needs-readiness", str(self.root / f"{level}.json"))]
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                pipeline.main([*self.args[:-2], *given, "--run", "true", *more])
+            return out.getvalue()
+
+        def previewed(*levels, more=()):
+            return json.loads(submit(*levels, more=(*more, "--dry-run"))).get("format")
+
+        reader = ("--tests", "1", "--test-reader", "repository-test-runner")      # words of the job itself, of level 5
+        self.assertEqual([previewed(1), previewed(7), previewed(4, more=reader), previewed(4, 7, 1, more=reader)], [None, 7, 5, 7])
+        for title in ("The first job", "The second job"):
+            submit(7, more=("--title", title))
+        jobs = [json.loads(path.read_text()) for path in pipeline.layout.jobs(self.root).values()]
+        self.assertEqual({job["title"]: job.get("format") for job in jobs}, {"The first job": 7, "The second job": 7})
+        # The request of level 7 has its file by now. A job that names it by its key can bring a new one along.
+        by_key = self.root / "job.json"
+        by_key.write_text(json.dumps({"needs": [{"readiness": pipeline.readiness.key(requests[7])}]}))
+        self.assertEqual([previewed(level, more=("--from-file", str(by_key))) for level in (4, 12)], [7, 12])
+
     def test_readiness_is_published_only_after_the_entire_submission_is_accepted(self):
         root, request, args, folder = self.root, self.request, self.args, self.folder
         later = root / "another.json"
