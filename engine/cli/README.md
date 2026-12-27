@@ -2638,6 +2638,26 @@ Zero links back means the starting record itself changed. The reading
 comparison below it answers a different question. For example, all 160 panel
 readings gained new citations, but only one had changed facts behind it.
 
+**Where does recorded evidence end?** Keep `--upstream` on the whole
+comparison. The counts for each side show how many cases reach a gap or
+opaque record, even beyond the nearest change. Each case counts once per
+side and kind. A case can reach both kinds and still appear under
+`unchanged` if the same uncertainty remains. A missing field on an
+ordinary record does not stop the walk.
+
+With `--json`, read the four case lists under `upstream.stops`. For example,
+`upstream.stops.before.gap` lists the cases reaching a gap on the left.
+Use `--upstream --case ID --json` to locate the records in
+`case.upstream.before.stops` and `case.upstream.after.stops`. The separate
+`--roster` option groups readings and cannot be combined with `--upstream`.
+
+Before reusing a source reading, check both inventories against the
+producer's roster, sources, dependency links and rule at each revision.
+An empty stop list cannot reveal an omitted link, even if every source ID
+is present. In the [review exercise](../../verification/experiments/tokens-review-recheck/README.md),
+`pine` reaches a gap on both sides. Finding the missing input behind
+`cedar` still requires the original `needs` lists.
+
 For one record visible on both sides, add `--values-for RECORD` to the case
 command. This explicitly prints its changed facts and gap reasons. A missing
 key differs from a key with value `null`. Review the output before sharing.

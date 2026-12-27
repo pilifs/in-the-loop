@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T18:38:46.031Z",
-  "duration_seconds": 237450,
+  "ended": "2026-12-27T20:04:24.586Z",
+  "duration_seconds": 242589,
   "stats": {
-    "turns": 37,
-    "api_calls": 2742,
-    "tool_calls": 4780,
-    "tool_errors": 59,
+    "turns": 39,
+    "api_calls": 2819,
+    "tool_calls": 4939,
+    "tool_errors": 64,
     "compactions": 6,
     "peak_context_tokens": 549868,
     "usage": {
-      "input_tokens": 4214115,
-      "output_tokens": 847027,
-      "cache_read_input_tokens": 797683694,
+      "input_tokens": 4441441,
+      "output_tokens": 873572,
+      "cache_read_input_tokens": 810634425,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2305,
-    "Bash": 2186,
+    "exec": 2380,
+    "Bash": 2264,
     "wait": 102,
     "followup_task": 76,
     "send_message": 75,
-    "apply_patch": 16,
+    "apply_patch": 22,
     "send_message_to_user_async": 6,
     "list_agents": 5,
     "sleep": 4,
@@ -42,6 +42,13 @@
     "request_user_input_async": 2
   },
   "files_touched": [
+    "~/code/in-the-loop-sha/engine/cli/README.md",
+    "~/code/in-the-loop-sha/engine/python/inference.md",
+    "~/code/in-the-loop-sha/engine/python/itl_catalog.py",
+    "~/code/in-the-loop-sha/engine/python/itl_catalog_render.py",
+    "~/code/in-the-loop-sha/engine/python/itl_inference.py",
+    "~/code/in-the-loop-sha/engine/python/test_catalog.py",
+    "~/code/in-the-loop-sha/engine/python/test_inference.py",
     "~/code/in-the-loop-sha/factory/landing/change_log.py",
     "~/code/in-the-loop-sha/lib/README.md",
     "~/code/in-the-loop-sha/lib/src/bmc/class_tables.rs",
@@ -146,24 +153,24 @@
     {
       "index": 6,
       "started": "2026-12-27T17:43:05.934Z",
-      "ended": "2026-12-27T18:38:46.031Z",
-      "turns": 1,
-      "api_calls": 52,
+      "ended": "2026-12-27T20:04:24.586Z",
+      "turns": 3,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 121415,
-        "output_tokens": 21709,
-        "cache_read_input_tokens": 3867352,
+        "input_tokens": 348741,
+        "output_tokens": 48254,
+        "cache_read_input_tokens": 16818083,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 121212
+      "peak_context_tokens": 221087
     }
   ],
   "log": {
-    "sha256": "bfd77e0fda67aee15162583471d5f244272a3fb1d8ca494ba2672501746c18c4",
-    "bytes": 28373187,
-    "lines": 21370,
+    "sha256": "892895936659dd7842f1a95df27693ed1e6cd30a4181071978a6887acc039e68",
+    "bytes": 29243679,
+    "lines": 21968,
     "gzip_bytes": null,
-    "cutId": "8ae406b4d990f8aefe0da4d8cccb6705124257bf4f12a18a862cbc943ed06dde",
+    "cutId": "90567d5ea934367bce9f09d4cf9c1af2c2f0f6588a6e275461425091cd65f647",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -744,6 +751,14 @@
       "summary": "Show when a reviewer needs to reopen a source after a revision",
       "body": "Generate two disposable boards with pinned sources, inventories and questions. Compare a diff and prior evidence with saved Core ITL readings in opposite orders. Follow the whole dependency path and recheck scope before reusing a fact. The exercise keeps review decisions and saved answers outside the checkout.\n\nReproduced both boards byte for byte, checked all twelve cases against the sources, replayed four answers and confirmed rejection with the wrong inventory. Documentation links passed. The timing-only preview still selected six slower methods in whole-repository checks, so the changed suite and its replays were left unstarted.",
       "log_sha256": "bfd77e0fda67aee15162583471d5f244272a3fb1d8ca494ba2672501746c18c4"
+    },
+    {
+      "change_id": "pwtksvtnyzrmuqznpzozuzwtowlkxwqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show cases reaching gaps and opaque inputs in upstream comparisons",
+      "body": "Report case membership separately for each side and kind of recorded stop. Share the dependency walk across cases, continue beyond the nearest change, and preserve the existing change witnesses and focused paths. Point reviewers to the producer's sources for missing links and changes of scope.\n\nThe isolated CLI replayed earlier answers and matched all 24 focused comparisons in four projects. Sixty generated comparisons preserved the original categories and matched 515 focused walks. The 201 focused quick tests, 236 saved replays, guide links and tier lint passed. The changed-test preview retained slower methods, so that selection was left unstarted.",
+      "log_sha256": "892895936659dd7842f1a95df27693ed1e6cd30a4181071978a6887acc039e68"
     }
   ],
   "logs": {
@@ -1284,6 +1299,15 @@
       "lines": 21370,
       "gzip_bytes": null,
       "cutId": "8ae406b4d990f8aefe0da4d8cccb6705124257bf4f12a18a862cbc943ed06dde",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "892895936659dd7842f1a95df27693ed1e6cd30a4181071978a6887acc039e68": {
+      "url": null,
+      "bytes": 29243679,
+      "lines": 21968,
+      "gzip_bytes": null,
+      "cutId": "90567d5ea934367bce9f09d4cf9c1af2c2f0f6588a6e275461425091cd65f647",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

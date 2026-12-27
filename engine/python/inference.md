@@ -409,7 +409,7 @@ Targets are distinct IDs in first-seen order. For matching nonempty starts,
 `changed` maps each affected case to one nearest changed record and its
 distance in links. Ties follow target order then link order. The remaining
 cases fall under `citation_only` or `unchanged`. A record change stops
-that branch of the scan. Unchanged branches share their nearest result
+the search for a witness on that branch. Unchanged branches share their nearest result
 across cases, so even a long chain needs only one visit per reached ID.
 
 When the lists differ, `target_changes[case]` reports counts for
@@ -436,7 +436,19 @@ Seven dependencies stay on the list. One of those, `stacker`,
 points to the changed `cc` record. The single-case walk gives the
 actual added and removed IDs and follows **both** full lists. Paths
 through different starting IDs can meet at a shared ancestor that
-the roster scan never visits.
+the nearest-change search never visits.
+
+Separately, `scan["stops"][side][kind]` lists case IDs in that side's
+roster order. Use `before` or `after` and `gap` or `opaque`. The scan
+includes all visible starts on that side, even for an added or removed case.
+Each list contains a case at most once. These lists can overlap each other
+and the change categories. For one case, compare with the **values** of
+`changes[side]["stops"]`, whose keys are the actual stopping records.
+
+This search continues beyond a change, sharing the reached stop kinds
+across starts in each visible view. A ledger with no gap or opaque records
+needs no extra walk. A field gap alone does not end a path. Check the
+producer's source list and links independently of these recorded stops.
 
 For all changes in a single case, use `case=` as above. To see the changed
 facts and gaps on one record reached on both sides, add `values_for=record_id`.

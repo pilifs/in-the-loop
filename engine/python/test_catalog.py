@@ -452,7 +452,7 @@ class Catalog(unittest.TestCase):
 
     def test_upstream_replays_both_studies_before_tracing_the_focused_case(self):
         old = Ledger()
-        old.add("ancestor", "source", "receipt")
+        old.add("ancestor", "source", "receipt", mode="opaque")
         old.add("item", "input", "test", links=[("from", "ancestor", "receipt")])
         for row in list(self.h.rows())[1:]:
             old.add(**row)
@@ -466,7 +466,11 @@ class Catalog(unittest.TestCase):
         self.assertNotIn("upstream", plain["case"])
         scan = self.ask(*cmd, "--upstream")
         self.assertEqual(scan["upstream"]["changed"], {"B": dict(record="item", distance=1)})
-        compact = cli.focused_upstream(scan)["comparison"]
+        summary = cli.focused_upstream(scan)
+        self.assertEqual(summary["upstream"]["stops"],
+                         dict(before=dict(gap=[], opaque=["B"]), after=dict(gap=[], opaque=[])))
+        self.assertNotIn("ancestor", str(summary["upstream"]))
+        compact = summary["comparison"]
         self.assertNotIn("details", compact)
         self.assertEqual(compact["pairs"][0]["before"], dict(changed=1, same=0, unresolved=0))
         args = ("--case", "B", "--upstream")
@@ -483,7 +487,8 @@ class Catalog(unittest.TestCase):
             cli.show(scan)
             cli.show(result)
             cli.show(self.ask("questions", "private"))
-        for text in ("--upstream", "--case=B", "nearest changed record item",
+        for text in ("--upstream", "--case=B", "nearest changed record item", "before opaque 1 · try --case=B",
+                     "after opaque 0", "omitted inputs",
                      "ancestor → item → z", "link 0", "No longer reached 1"):
             self.assertIn(text, output.getvalue())
         for flags in (("--upstream", "--withdraw-each"), ("--upstream", "--id", "A"), (*args, "--cross"),
@@ -530,8 +535,16 @@ class Catalog(unittest.TestCase):
         self.assertEqual(delta["left"], {"b": "withheld"})
         scan = self.ask("questions", "compare", "first", "next", "--upstream")
         self.assertEqual(scan["upstream"]["different_targets"], ["panel"])
+        self.assertEqual(scan["upstream"]["stops"],
+                         {side: dict(gap=["panel"], opaque=[]) for side in ("before", "after")})
         self.assertEqual(scan["upstream"]["target_changes"]["panel"],
                          dict(added=0, removed=1, shared=1, reordered=False, citation_only=False))
+        # The separate reading comparison below the scan describes existing
+        # visible gap reasons. The upstream summary adds only case membership.
+        with redirect_stdout(StringIO()) as summary:
+            cli.show_scan(scan["upstream"])
+        self.assertNotIn("unreadable", summary.getvalue())
+        self.assertIn("after gap 1 · try --case=panel", summary.getvalue())
         with redirect_stdout(StringIO()) as text:
             cli.show(scan)
             cli.show(result)
