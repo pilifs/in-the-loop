@@ -1,0 +1,45 @@
+{
+  "id": "esc-01c4f9ef25ea463eb883ffe5e8e9c614",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review continuity",
+  "head": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "firstFailure": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "submitted": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "originalRun": "fac-q157",
+  "detectingRun": "fac-q157 independent review",
+  "paths": [
+    "factory/rules/pairs.py"
+  ],
+  "symptom": "A missing reviewer binding hid a stop from the desk comparison key. Adding a missing report also left it unchanged.",
+  "expected": "The desk comparison changes when the explanation changes, independently of time and the chosen action label.",
+  "invariant": "The desk comparison changes when the explanation changes, independently of time and the chosen action label.",
+  "cause": "The version depended on emitted review actions and omitted the presence of a report.",
+  "miss": "missing scenario",
+  "whyMissed": "The controls used a complete roster or matched scopes.",
+  "lesson": "Compare a complete and partial roster while a current reviewer stops, then vary only the presence of a mismatched report.",
+  "evidence": "llm-dlc/loops/review-continuity-results.md#observation-version",
+  "next": "Retain the paired evidence and ordering controls.",
+  "strategy": "review-continuity",
+  "guards": [
+    {
+      "selector": "factory/test_review_continuity.py::Continuity.test_partial_roster_and_report_evidence_change_the_desk_version",
+      "strategy": "unit",
+      "claim": "The desk comparison changes when the explanation changes, independently of time and the chosen action label.",
+      "control": "Compare a complete and partial roster while a current reviewer stops, then vary only the presence of a mismatched report.",
+      "reason": "Ordered journal facts reproduce this observation without any live actions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-continuity-results.md#observation-version"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-continuity-results.md#observation-version",
+    "failure": "A missing reviewer binding hid a stop from the desk comparison key. Adding a missing report also left it unchanged.",
+    "fixed": "The desk comparison changes when the explanation changes, independently of time and the chosen action label."
+  },
+  "fix": "8b75d9fc65c34231d3b6f33eed4480d6ee26f3eb"
+}

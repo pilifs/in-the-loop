@@ -1,0 +1,45 @@
+{
+  "id": "esc-4029e101ccd3456c9182a0e3ecaef7d8",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review continuity",
+  "head": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "firstFailure": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "submitted": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "originalRun": "fac-q157",
+  "detectingRun": "fac-q157 independent review",
+  "paths": [
+    "factory/rules/pair_updates.py"
+  ],
+  "symptom": "A one-round update asked for a review and a possible return even though the base was known to be unrelated.",
+  "expected": "Keep the blocker and the base check while withholding the return suggestion until the range is usable.",
+  "invariant": "Keep the blocker and the base check while withholding the return suggestion until the range is usable.",
+  "cause": "The common suffix did not distinguish a contradicted range from missing writer evidence.",
+  "miss": "missing scenario",
+  "whyMissed": "Only a replaced base had a negative return control.",
+  "lesson": "Compare the same stopped reviewer with an unrelated base and a verified range.",
+  "evidence": "llm-dlc/loops/review-continuity-results.md#contradicted-range",
+  "next": "Retain the paired evidence and ordering controls.",
+  "strategy": "review-continuity",
+  "guards": [
+    {
+      "selector": "factory/test_review_continuity.py::Continuity.test_a_contradicted_base_needs_a_worker_check_before_any_return",
+      "strategy": "unit",
+      "claim": "Keep the blocker and the base check while withholding the return suggestion until the range is usable.",
+      "control": "Compare the same stopped reviewer with an unrelated base and a verified range.",
+      "reason": "Ordered journal facts reproduce this observation without any live actions.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-continuity-results.md#contradicted-range"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-continuity-results.md#contradicted-range",
+    "failure": "A one-round update asked for a review and a possible return even though the base was known to be unrelated.",
+    "fixed": "Keep the blocker and the base check while withholding the return suggestion until the range is usable."
+  },
+  "fix": "8b75d9fc65c34231d3b6f33eed4480d6ee26f3eb"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "esc-b2c47ca4bc3047ddbc7935b5a4d0d116",
+  "paths": [
+    "factory/commands/pairs.py",
+    "factory/services/pair_review.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "use",
+  "head": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "firstFailure": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "submitted": "a68bf0d29d1201be8ad09ca57b346b2b19e09fad",
+  "originalRun": "fac-q157",
+  "detectingRun": "fac-q157 handoff",
+  "component": "Review continuity",
+  "symptom": "The worker received a committed event and only a fallback to the desk, without the reviewer check.",
+  "evidence": "llm-dlc/loops/review-continuity-results.md#missing-detail-on-the-first-handoff",
+  "next": "Keep the scoped observation and refusal controls with the worker receipt.",
+  "expected": "The handoff observer can report the current review when unrelated activity moves the journal.",
+  "invariant": "The handoff observer can report the current review when unrelated activity moves the journal.",
+  "cause": "The first reader depended on a stable desk-wide cut. Unrelated writes reproduce the missing detail in isolation. The cause of the original fallback remains unknown.",
+  "miss": "missing integration",
+  "whyMissed": "The receipt test supplied an already assembled desk view, and the interruption test exercised a failed observation only.",
+  "lesson": "Advance unrelated state on every read and compare with a changed participant or newer report before consuming the result.",
+  "strategy": "review-continuity",
+  "guards": [
+    {
+      "selector": "factory/test_review_continuity.py::Continuity.test_unrelated_writes_do_not_hide_the_committed_round_from_the_worker",
+      "strategy": "unit",
+      "claim": "The handoff observer can report the current review when unrelated activity moves the journal.",
+      "control": "Advance unrelated state on every read and compare with a changed participant or newer report before consuming the result.",
+      "reason": "A changing in-process journal exercises the actual reader and renderer without client access.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-continuity-results.md#missing-detail-on-the-first-handoff"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-continuity-results.md#missing-detail-on-the-first-handoff",
+    "failure": "The worker received a committed event and only a fallback to the desk, without the reviewer check.",
+    "fixed": "The handoff observer can report the current review when unrelated activity moves the journal."
+  },
+  "fix": "161a39f79fc55476115af75dd6ae4c56ec298de5"
+}

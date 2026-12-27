@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T12:46:40.405Z",
-  "duration_seconds": 46167,
+  "ended": "2026-12-27T13:39:52.444Z",
+  "duration_seconds": 49359,
   "stats": {
-    "turns": 12,
-    "api_calls": 633,
-    "tool_calls": 1147,
-    "tool_errors": 14,
+    "turns": 13,
+    "api_calls": 783,
+    "tool_calls": 1446,
+    "tool_errors": 19,
     "compactions": 1,
     "peak_context_tokens": 549924,
     "usage": {
-      "input_tokens": 885391,
-      "output_tokens": 271150,
-      "cache_read_input_tokens": 155653210,
+      "input_tokens": 1038659,
+      "output_tokens": 337430,
+      "cache_read_input_tokens": 207509842,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 620,
-    "Bash": 474,
-    "apply_patch": 53
+    "exec": 770,
+    "Bash": 611,
+    "apply_patch": 65
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
@@ -39,10 +39,14 @@
     "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/commands/pairs.py",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
+    "~/code/in-the-loop-fac/factory/rules/pair_updates.py",
+    "~/code/in-the-loop-fac/factory/rules/pairs.py",
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
+    "~/code/in-the-loop-fac/factory/rules/review_continuity.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_blanket.py",
@@ -59,6 +63,7 @@
     "~/code/in-the-loop-fac/factory/services/dispatch_wait.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_window.py",
     "~/code/in-the-loop-fac/factory/services/pair_dispatch.py",
+    "~/code/in-the-loop-fac/factory/services/pair_review.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
     "~/code/in-the-loop-fac/factory/services/planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/services/planning_dispatch_lab.py",
@@ -70,7 +75,9 @@
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
-    "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md"
+    "~/code/in-the-loop-fac/factory/test_review_continuity.py",
+    "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
+    "~/code/in-the-loop-fac/replays/pairs/component.py"
   ],
   "context_windows": [
     {
@@ -90,24 +97,24 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T12:46:40.405Z",
-      "turns": 3,
-      "api_calls": 179,
+      "ended": "2026-12-27T13:39:52.444Z",
+      "turns": 4,
+      "api_calls": 329,
       "usage": {
-        "input_tokens": 250150,
-        "output_tokens": 55631,
-        "cache_read_input_tokens": 32331840,
+        "input_tokens": 403418,
+        "output_tokens": 121911,
+        "cache_read_input_tokens": 84188472,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 255918
+      "peak_context_tokens": 410015
     }
   ],
   "log": {
-    "sha256": "ce16b1d0e4a6b0042bac770c9c2939b20fc67366168d84f0b4d73b8169b7ed11",
-    "bytes": 6727923,
-    "lines": 5138,
+    "sha256": "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09",
+    "bytes": 8051886,
+    "lines": 6412,
     "gzip_bytes": null,
-    "cutId": "4cc1d37c64e9cf9e2c5667fce1eaae2eac70cd2beb4b3af514756de9df1df9ce",
+    "cutId": "e45fe2ef890a8d7953b8b7192abfc84f8b5c95cc231d5aa5571bd56cb7f9ee38",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -272,6 +279,38 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "ce16b1d0e4a6b0042bac770c9c2939b20fc67366168d84f0b4d73b8169b7ed11"
+    },
+    {
+      "change_id": "noysnvnmwnqnpoxuntwnxktxrsvltmkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show who owes a matching review when a handoff arrives",
+      "body": "The worker receipt, desk and one-round update now identify an uncovered range and each reviewer. A declared stop or incomplete watch can suggest checking for a return. Initial sync, silence, age and a later working report provide no evidence of availability or a verdict. An interrupted observation leaves the original handoff receipt intact.\n\nRun d8646a8598724b5aab0bc476cdf0ad40 passed 253 quick targets, including 12 new invented-history controls. All 229 replays matched. The timing filter omitted the previous briefing recovery guard. No slower tier or live trials ran.",
+      "log_sha256": "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0"
+    },
+    {
+      "change_id": "qkonplkyllvoznqtyoqrlposqqzuprxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope the post-handoff review check to its recorded round",
+      "body": "A full desk read could leave the worker with only an event ID and a fallback when other teams moved the journal. Check this team's roster and the round's progress, then confirm the latest records and current bindings in a single read. Changed owners, missing evidence or a superseded handoff still cannot supply a match. Preserve the original status receipt.\n\nAn invented journal moving at every read reproduced the gap on a68bf0d29d1201be8ad09ca57b346b2b19e09fad. The new guard passed with the scoped reader, including the changed-owner and changed-report controls. Quick run fad619cd73ce4c97bdb81c270968b9aa passed all 253 targets with 229 matching replays. The cause of the first fallback remains unknown.",
+      "log_sha256": "87cb806ab8acd7ecae3aea196a2aeb40267318d05987ba50d319c5e8bd3114fb"
+    },
+    {
+      "change_id": "nlnssywqyqlqzkmxswptqotovpyvmymw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retain active review stops and withhold stale return checks",
+      "body": "Use the same declared-stop lifetime as the seat view. Show a blocker without hiding the watch, distinguish missing review evidence even in a partial roster, and leave an unrelated base with its worker. Ignore a former participant's move in a later assignment when observing a handoff.\n\nFour controls reproduced independent review findings on the initial rules in ccff64c1f1124f4bb5ab8573e9eb3aa6. All 101 targeted checks passed in 46e76eeb014e48a8bb48f25535a3b8bb. Quick series 4139a586ef3346b897c64e8187a601d5 passed all 252 targets, all five Q157 guards and 229 saved replays. No slower tier ran.",
+      "log_sha256": "15693d7ab9df2ea20e9f17d11bda02bd5627cf66cb560f4a4b61e10690e742ab"
+    },
+    {
+      "change_id": "xryomlukwvuktrxoswrltysywmwwmuxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the four review continuity findings to their correction",
+      "body": "Keep the first failing handoff and identify 8b75d9fc65c34231d3b6f33eed4480d6ee26f3eb as the correction for each independent observation. Series b8ec78bcc070442a88bf56aa92c711b3 passed all 252 quick targets with 229 matching replays. The five Q157 guards matched. The older briefing guard was filtered by time.",
+      "log_sha256": "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09"
     }
   ],
   "logs": {
@@ -452,6 +491,42 @@
       "lines": 5138,
       "gzip_bytes": null,
       "cutId": "4cc1d37c64e9cf9e2c5667fce1eaae2eac70cd2beb4b3af514756de9df1df9ce",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0": {
+      "url": null,
+      "bytes": 7590531,
+      "lines": 5809,
+      "gzip_bytes": null,
+      "cutId": "ef2f3d7f621cdaa3af69f608417486b7e1a242714d0ca6d9522588fb7cfa4c80",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "87cb806ab8acd7ecae3aea196a2aeb40267318d05987ba50d319c5e8bd3114fb": {
+      "url": null,
+      "bytes": 7825744,
+      "lines": 6131,
+      "gzip_bytes": null,
+      "cutId": "39878917488d3c9eb3dffbb0275a134d79abdf5515b2c9e4e15d0ebd5b9c50da",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "15693d7ab9df2ea20e9f17d11bda02bd5627cf66cb560f4a4b61e10690e742ab": {
+      "url": null,
+      "bytes": 8022964,
+      "lines": 6366,
+      "gzip_bytes": null,
+      "cutId": "1500161c4c3d323419f2f8a7eb1704a060f68dd6907f36df25b404dfbeee14e7",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09": {
+      "url": null,
+      "bytes": 8051886,
+      "lines": 6412,
+      "gzip_bytes": null,
+      "cutId": "e45fe2ef890a8d7953b8b7192abfc84f8b5c95cc231d5aa5571bd56cb7f9ee38",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
