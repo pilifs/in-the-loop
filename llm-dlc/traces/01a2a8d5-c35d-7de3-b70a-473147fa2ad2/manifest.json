@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T22:47:00.933Z",
-  "duration_seconds": 264199,
+  "ended": "2026-12-27T22:49:36.526Z",
+  "duration_seconds": 264354,
   "stats": {
     "turns": 46,
-    "api_calls": 4849,
-    "tool_calls": 8740,
+    "api_calls": 4864,
+    "tool_calls": 8766,
     "tool_errors": 142,
     "compactions": 11,
     "peak_context_tokens": 550226,
     "usage": {
-      "input_tokens": 7506568,
-      "output_tokens": 1923724,
-      "cache_read_input_tokens": 1403557775,
+      "input_tokens": 7512091,
+      "output_tokens": 1926139,
+      "cache_read_input_tokens": 1407294187,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4783,
-    "Bash": 3758,
-    "apply_patch": 187,
+    "exec": 4798,
+    "Bash": 3768,
+    "apply_patch": 188,
     "send_message_to_user_async": 5,
     "wait": 4,
     "sleep": 2,
@@ -104,6 +104,7 @@
     "lib/tools/quick_tests.py",
     "lib/tools/run_evidence.py",
     "lib/tools/test_costs.py",
+    "lib/tools/test_handoff_evidence.py",
     "lib/tools/test_named_tests.py",
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_history.py",
@@ -272,24 +273,24 @@
     {
       "index": 11,
       "started": "2026-12-27T21:15:01.973Z",
-      "ended": "2026-12-27T22:47:00.933Z",
+      "ended": "2026-12-27T22:49:36.526Z",
       "turns": 2,
-      "api_calls": 206,
+      "api_calls": 221,
       "usage": {
-        "input_tokens": 242332,
-        "output_tokens": 62026,
-        "cache_read_input_tokens": 31533973,
+        "input_tokens": 247855,
+        "output_tokens": 64441,
+        "cache_read_input_tokens": 35270385,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 246215
+      "peak_context_tokens": 251606
     }
   ],
   "log": {
-    "sha256": "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72",
-    "bytes": 47393952,
-    "lines": 39059,
+    "sha256": "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5",
+    "bytes": 47454715,
+    "lines": 39174,
     "gzip_bytes": null,
-    "cutId": "04371f3eda309d80939913c1512e6e32a74c1a0e301dcf64b5c355a66cffcd6d",
+    "cutId": "79c20c6b9cfab177a52452a2bee13f22a68e47aa966386601be6da62ddd01e9a",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1670,6 +1671,14 @@
       "summary": "Link the two test handoff regressions to their correction",
       "body": "Preserve the submitted revision and the failing controls. Both records now name 6bb80610a320 as the fix. The metadata check passed the three automatic suites, 240 replays, lint and guide checks. No other slow test ran.",
       "log_sha256": "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72"
+    },
+    {
+      "change_id": "uwmprqossqpnkoznlvvtrskssttqyppp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify outstanding guard work in a test handoff",
+      "body": "Label outstanding register needs and check that an unmatched requested guard is visible before recorded matches. Vary a diagnostic and a replay status independently to check that free text stays out.\n\nThe 42 focused quick tests passed. The changed selection passed all 299 suites and 240 replays, with 2,363 slower registrations time-filtered. Lint and guide links passed.",
+      "log_sha256": "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5"
     }
   ],
   "logs": {
@@ -3146,6 +3155,15 @@
       "lines": 39059,
       "gzip_bytes": null,
       "cutId": "04371f3eda309d80939913c1512e6e32a74c1a0e301dcf64b5c355a66cffcd6d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5": {
+      "url": null,
+      "bytes": 47454715,
+      "lines": 39174,
+      "gzip_bytes": null,
+      "cutId": "79c20c6b9cfab177a52452a2bee13f22a68e47aa966386601be6da62ddd01e9a",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

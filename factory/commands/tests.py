@@ -338,7 +338,8 @@ def _handoff_lines(data):
             lines[-1] += f" · requested records with gaps {gaps}/{len(row['records'])}"
         for r in row["records"]:
             if r["problem"] or r["needs"]:
-                exceptions.append(f"{label} {r['id']} · {r['problem'] or ', '.join(r['needs'])}")
+                reason = r["problem"] or "register needs · " + ", ".join(r["needs"])
+                exceptions.append(f"{label} {r['id']} · {reason}")
             for g in r["guards"]:
                 into = details if g["execution"] == "matched" else exceptions
                 into.append(f"{label} checked {r['id']} {g['selector'] or '?'} · {g['execution']}")

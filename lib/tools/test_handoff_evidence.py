@@ -117,11 +117,15 @@ class Handoff(unittest.TestCase):
                 raise ValueError("changed definition")
             return g.rev, g.tree
         with patch.object(guard_evidence, "revision", side_effect=changed):
-            row, = self.read(ids=[g.key]).data["runs"]
+            report = self.read(ids=[g.key])
+            row, = report.data["runs"]
             checked = tests.compare(g.key, run=g.run, rev=g.rev).data["records"][0]
         self.assertEqual(row["recordedGuards"][0]["status"], "matched")
         self.assertEqual([s["execution"] for s in row["records"][0]["guards"]], [s["execution"] for s in checked["guards"]])
         self.assertEqual(row["records"][0]["guards"][0]["execution"], "unavailable")
+        text = cli.render(report, full=True)
+        self.assertIn("register needs · fix", text)
+        self.assertLess(text.index(g.selector+" · unavailable"), text.index("recorded guard #0"))
 
     def test_reject_bad_words_and_never_copy_diagnostics_or_log_paths(self):
         g = self.g
@@ -148,6 +152,10 @@ class Handoff(unittest.TestCase):
             self.assertNotIn(sentinel, text)
             self.assertNotIn("output.log", text)
             self.assertNotIn("Escapes none", text)
+        with patch.object(guard_evidence.guard_links, "_registered", side_effect=ValueError(sentinel)):
+            refused = self.read(selectors=[g.selector])
+        self.assertIn("named evidence unavailable", cli.render(refused))
+        self.assertNotIn(sentinel, cli.render(refused, as_json=True))
 
     def test_long_report_expands_without_changing_evidence(self):
         g = self.g
@@ -255,7 +263,7 @@ class Handoff(unittest.TestCase):
         saved.update(history="complete")
         self.assertIn("saved replays incomplete", cli.render(self.read()))
         del g.doc["replaySummary"]
-        for bad in (g.result, dict(g.result, status="free status")):
+        for bad in (g.result, dict(g.result, id="different", status="free status")):
             saved["cases"] = [g.result, bad]
             shown = self.read()
             row = shown.data["runs"][0]["replays"]
