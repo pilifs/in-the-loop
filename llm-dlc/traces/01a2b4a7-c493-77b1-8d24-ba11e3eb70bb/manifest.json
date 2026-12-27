@@ -12,67 +12,102 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T10:04:40.487Z",
-  "duration_seconds": 36447,
+  "ended": "2026-12-27T12:31:00.797Z",
+  "duration_seconds": 45227,
   "stats": {
-    "turns": 7,
-    "api_calls": 373,
-    "tool_calls": 650,
-    "tool_errors": 8,
-    "compactions": 0,
-    "peak_context_tokens": 395730,
+    "turns": 11,
+    "api_calls": 623,
+    "tool_calls": 1130,
+    "tool_errors": 13,
+    "compactions": 1,
+    "peak_context_tokens": 549924,
     "usage": {
-      "input_tokens": 480513,
-      "output_tokens": 151789,
-      "cache_read_input_tokens": 85112217,
+      "input_tokens": 881730,
+      "output_tokens": 270096,
+      "cache_read_input_tokens": 153110684,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 367,
-    "Bash": 249,
-    "apply_patch": 34
+    "exec": 612,
+    "Bash": 465,
+    "apply_patch": 53
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
+    "~/code/in-the-loop-fac/docs/architecture.md",
+    "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_blanket.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_campaign.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_delivery.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_groups.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_list.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_pages.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_permission.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_ready.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_sources.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_standing.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_terminal.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_wait.py",
+    "~/code/in-the-loop-fac/factory/services/dispatch_window.py",
+    "~/code/in-the-loop-fac/factory/services/pair_dispatch.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
+    "~/code/in-the-loop-fac/factory/services/planning_dispatch.py",
+    "~/code/in-the-loop-fac/factory/services/planning_dispatch_lab.py",
     "~/code/in-the-loop-fac/factory/services/planning_selection.py",
     "~/code/in-the-loop-fac/factory/services/selection_fixture.py",
     "~/code/in-the-loop-fac/factory/services/selection_ledger.py",
     "~/code/in-the-loop-fac/factory/services/selection_review.py",
     "~/code/in-the-loop-fac/factory/services/selection_sources.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
-    "~/code/in-the-loop-fac/factory/test_planning_selection.py"
+    "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
+    "~/code/in-the-loop-fac/factory/test_planning_selection.py",
+    "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T10:04:40.487Z",
-      "turns": 7,
-      "api_calls": 373,
+      "ended": "2026-12-27T11:44:15.957Z",
+      "turns": 9,
+      "api_calls": 454,
       "usage": {
-        "input_tokens": 480513,
-        "output_tokens": 151789,
-        "cache_read_input_tokens": 85112217,
+        "input_tokens": 635241,
+        "output_tokens": 215519,
+        "cache_read_input_tokens": 123321370,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 395730
+      "peak_context_tokens": 549924
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T11:44:15.967Z",
+      "ended": "2026-12-27T12:31:00.797Z",
+      "turns": 2,
+      "api_calls": 169,
+      "usage": {
+        "input_tokens": 246489,
+        "output_tokens": 54577,
+        "cache_read_input_tokens": 29789314,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 252287
     }
   ],
   "log": {
-    "sha256": "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053",
-    "bytes": 3254416,
-    "lines": 3065,
+    "sha256": "2ae10faff66f858b8c39d8dc56db9479b3b05176b18fe0e8dbc22bf292229893",
+    "bytes": 6689098,
+    "lines": 5063,
     "gzip_bytes": null,
-    "cutId": "a15306a37a2d0467c5fb17ef85d8c58a84a09923550c5a3032c585981a2c6319",
+    "cutId": "e1c950a6ca95802bb51c5302ab77a44e6fe01790839fa956f6c5dcb4d84ecbde",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -189,6 +224,14 @@
       "summary": "Record the repair for transitive planning prerequisites",
       "body": "Link the original failed example to 27d6fefbfa5f919db96d88448c485c257c3a0314. All eight guards matched in quick run 2f61e9fbf13f4f5da81d551450c4c3f7, with 211 tests passing and 223 replays agreeing. No slower tests or live intake.",
       "log_sha256": "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053"
+    },
+    {
+      "change_id": "xnyxstulxurqqwvsqmnvrnqumsznwvsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-338-3d0ca1b9: passed: 1 passed step(s) in 26.5s, peak 163.5 MiB (estimated 6m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×6 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2ae10faff66f858b8c39d8dc56db9479b3b05176b18fe0e8dbc22bf292229893"
     }
   ],
   "logs": {
@@ -315,6 +358,15 @@
       "lines": 3065,
       "gzip_bytes": null,
       "cutId": "a15306a37a2d0467c5fb17ef85d8c58a84a09923550c5a3032c585981a2c6319",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "2ae10faff66f858b8c39d8dc56db9479b3b05176b18fe0e8dbc22bf292229893": {
+      "url": null,
+      "bytes": 6689098,
+      "lines": 5063,
+      "gzip_bytes": null,
+      "cutId": "e1c950a6ca95802bb51c5302ab77a44e6fe01790839fa956f6c5dcb4d84ecbde",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

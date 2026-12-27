@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T09:28:12.929Z",
-  "duration_seconds": 31091,
+  "ended": "2026-12-27T12:27:50.245Z",
+  "duration_seconds": 41868,
   "stats": {
-    "turns": 8,
-    "api_calls": 320,
-    "tool_calls": 552,
-    "tool_errors": 14,
+    "turns": 11,
+    "api_calls": 429,
+    "tool_calls": 729,
+    "tool_errors": 17,
     "compactions": 0,
-    "peak_context_tokens": 417733,
+    "peak_context_tokens": 512667,
     "usage": {
-      "input_tokens": 748228,
-      "output_tokens": 98080,
-      "cache_read_input_tokens": 77043862,
+      "input_tokens": 1259954,
+      "output_tokens": 143220,
+      "cache_read_input_tokens": 127544076,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 313,
-    "Bash": 218,
-    "apply_patch": 21
+    "exec": 419,
+    "Bash": 281,
+    "apply_patch": 29
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -41,6 +41,9 @@
     "~/code/in-the-loop-tec/factory/base/headings.py",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
+    "~/code/in-the-loop-tec/jobs/README.md",
+    "~/code/in-the-loop-tec/jobs/script_inventory.py",
+    "~/code/in-the-loop-tec/jobs/test_script_inventory.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
@@ -49,30 +52,31 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
     "~/code/in-the-loop-tec/llm-dlc/tools/test_finding_numbers.py",
     "~/code/in-the-loop-tec/llm-dlc/tools/writer_projections.py",
-    "~/code/in-the-loop-tec/replays/numbers/component.py"
+    "~/code/in-the-loop-tec/replays/numbers/component.py",
+    "~/code/in-the-loop-tec/verification/README.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T09:28:12.929Z",
-      "turns": 8,
-      "api_calls": 320,
+      "ended": "2026-12-27T12:27:50.245Z",
+      "turns": 11,
+      "api_calls": 429,
       "usage": {
-        "input_tokens": 748228,
-        "output_tokens": 98080,
-        "cache_read_input_tokens": 77043862,
+        "input_tokens": 1259954,
+        "output_tokens": 143220,
+        "cache_read_input_tokens": 127544076,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 417733
+      "peak_context_tokens": 512667
     }
   ],
   "log": {
-    "sha256": "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546",
-    "bytes": 3615326,
-    "lines": 2515,
+    "sha256": "1553c172e8a1c1326ccf49dafa03c56e815a4afe883b04d603dd226d16c92104",
+    "bytes": 4378468,
+    "lines": 3435,
     "gzip_bytes": null,
-    "cutId": "62264054caedecf641cde2c252fc572b9a7ec1d75aaf84319fd5a7c79936c807",
+    "cutId": "59881cfa84968f4f834d8377f4c52ff67bb8ebe01caf04e8bbb3d483667bf89f",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -189,6 +193,14 @@
       "summary": "Remove the obsolete checkout commit for review candidates",
       "body": "Run landings require the canonical writer. Its candidate projection renders the admitted revision, while manual merge resolution still uses the render command. The checkout commit, dirty-file probe and commit diagnostic had no supported callers beyond their own tests.\n\nKeep coverage of malformed reviews alongside usable rows and exercise the manual check on a stale page. In isolated Git trees, the projection, manual renderer and merge command produced identical page bytes before and after. Decision files including an existing human decline and diagnostics also matched. The Viewer still refused to reuse an inventory with changed reader inputs.\n\nQuick run 61da2c2a738c4d07bfc44ebe40a063d8 passed all 241 selected targets and 222 saved replays. Slower tests and full replay history were left out.",
       "log_sha256": "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546"
+    },
+    {
+      "change_id": "xnyxstulxurqqwvsqmnvrnqumsznwvsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-338-3d0ca1b9: passed: 1 passed step(s) in 26.5s, peak 163.5 MiB (estimated 6m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×6 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "1553c172e8a1c1326ccf49dafa03c56e815a4afe883b04d603dd226d16c92104"
     }
   ],
   "logs": {
@@ -288,6 +300,15 @@
       "lines": 2515,
       "gzip_bytes": null,
       "cutId": "62264054caedecf641cde2c252fc572b9a7ec1d75aaf84319fd5a7c79936c807",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "1553c172e8a1c1326ccf49dafa03c56e815a4afe883b04d603dd226d16c92104": {
+      "url": null,
+      "bytes": 4378468,
+      "lines": 3435,
+      "gzip_bytes": null,
+      "cutId": "59881cfa84968f4f834d8377f4c52ff67bb8ebe01caf04e8bbb3d483667bf89f",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

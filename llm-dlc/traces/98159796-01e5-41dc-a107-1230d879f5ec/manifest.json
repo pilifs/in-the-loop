@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T07:25:44.493Z",
-  "duration_seconds": 470761,
+  "ended": "2026-12-27T12:29:29.324Z",
+  "duration_seconds": 488986,
   "stats": {
-    "turns": 135,
-    "api_calls": 4072,
-    "tool_calls": 6234,
-    "tool_errors": 79,
-    "compactions": 54,
+    "turns": 142,
+    "api_calls": 4231,
+    "tool_calls": 6468,
+    "tool_errors": 80,
+    "compactions": 55,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8416,
-      "output_tokens": 9035944,
-      "cache_read_input_tokens": 1377309669,
-      "cache_creation_input_tokens": 27165985
+      "input_tokens": 8760,
+      "output_tokens": 9282313,
+      "cache_read_input_tokens": 1437771092,
+      "cache_creation_input_tokens": 28601512
     }
   },
   "tools": {
-    "Bash": 6057,
-    "Write": 50,
+    "Bash": 6290,
+    "Write": 51,
     "Read": 35,
     "ToolSearch": 26,
     "Agent": 21,
@@ -61,6 +61,7 @@
     "~/.cache/in-the-loop/itl-init/tmp/review/fix_release_test.py",
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/itl-switch-2026-12-26.md",
+    "~/.cache/in-the-loop/reports/itl-switch-2026-12-27.md",
     "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
     "~/.cache/in-the-loop/reports/spy-2-spy.md",
@@ -850,24 +851,38 @@
     {
       "index": 54,
       "started": "2026-12-27T07:01:42.428Z",
-      "ended": "2026-12-27T07:25:44.493Z",
-      "turns": 0,
-      "api_calls": 43,
+      "ended": "2026-12-27T09:36:33.367Z",
+      "turns": 3,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 86,
-        "output_tokens": 102260,
-        "cache_read_input_tokens": 10477631,
-        "cache_creation_input_tokens": 314760
+        "input_tokens": 198,
+        "output_tokens": 179875,
+        "cache_read_input_tokens": 32031959,
+        "cache_creation_input_tokens": 943938
       },
-      "peak_context_tokens": 336311
+      "peak_context_tokens": 563007
+    },
+    {
+      "index": 55,
+      "started": "2026-12-27T09:39:05.502Z",
+      "ended": "2026-12-27T12:29:29.324Z",
+      "turns": 4,
+      "api_calls": 109,
+      "usage": {
+        "input_tokens": 232,
+        "output_tokens": 168754,
+        "cache_read_input_tokens": 38907095,
+        "cache_creation_input_tokens": 806349
+      },
+      "peak_context_tokens": 551425
     }
   ],
   "log": {
-    "sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba",
-    "bytes": 57872592,
-    "lines": 48280,
+    "sha256": "4a4db613f94e15ddabc75068597bfb336f97c944e88224b2b30b472398bddece",
+    "bytes": 59765561,
+    "lines": 50051,
     "gzip_bytes": null,
-    "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
+    "cutId": "ad42b3598926874023105e24405fbf6373118e5d77b3c4df03cfeda7c0be38d3",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3546,6 +3561,14 @@
       "summary": "Work out a manifest's digest only once when its jobs are written",
       "body": "The commits that a manifest's names meant are kept before its first job. The look at their file worked out the digest of the whole manifest again for every job, which is quadratic in the number of rows. Now it happens once for a submission. sp-r found it by counting.\n\nThe test of the merged-proof manifests names a made-up commit. Its stand-in for that commit now reads nothing, and before it took this checkout's request files.\n\nWriting 400 made-up rows takes as long as before the round. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba"
+    },
+    {
+      "change_id": "xnyxstulxurqqwvsqmnvrnqumsznwvsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-338-3d0ca1b9: passed: 1 passed step(s) in 26.5s, peak 163.5 MiB (estimated 6m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×6 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "4a4db613f94e15ddabc75068597bfb336f97c944e88224b2b30b472398bddece"
     }
   ],
   "logs": {
@@ -5661,6 +5684,15 @@
       "lines": 48280,
       "gzip_bytes": null,
       "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4a4db613f94e15ddabc75068597bfb336f97c944e88224b2b30b472398bddece": {
+      "url": null,
+      "bytes": 59765561,
+      "lines": 50051,
+      "gzip_bytes": null,
+      "cutId": "ad42b3598926874023105e24405fbf6373118e5d77b3c4df03cfeda7c0be38d3",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

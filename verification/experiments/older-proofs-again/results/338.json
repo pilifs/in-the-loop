@@ -1,0 +1,1012 @@
+{
+ "example": "338-commons-io-bom-reset",
+ "buildExit": 0,
+ "tasks": {
+  "bytes-fix": {
+   "before": {
+    "claimKey": "5008426585e68000",
+    "revisions": {
+     "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195057Z-abe53116",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "5008426585e68000",
+    "revisions": {
+     "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122443Z-5ec4977c",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 1.6
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "bom.Projection#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 1.2 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.218224331,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+       "paths": 598,
+       "merges": 65,
+       "solver_calls": 21,
+       "conflicts": 98,
+       "inputs_tried": 36,
+       "calls_tried": 1041,
+       "calls_mended": 2,
+       "solving_seconds": 0.007207781,
+       "gates_evaluated": 12770,
+       "evaluating_seconds": 0.01433108,
+       "divisions": 3,
+       "divisions_built": 2,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1977,
+       "clauses": 6571,
+       "seconds": 1.21357006,
+       "loading_seconds": 0.008244711,
+       "decoding_seconds": 0.003181226,
+       "encoding_seconds": 0.039208363,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 90.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 90.0,
+        "seconds": 1.214,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.008,
+         "lowering": 0.003,
+         "symbolic": 1.156,
+         "encoding": 0.039,
+         "solving": 0.007,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1977,
+         "clauses": 6571
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 88.782,
+        "seconds": 0.011,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.01,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 124,
+         "clauses": 274
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 1.247,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 1.225,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.022
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 36"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "bytes-parent": {
+   "before": {
+    "claimKey": "5008426585e68000",
+    "revisions": {
+     "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261120T195050Z-e78d3bc3",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "5008426585e68000",
+    "revisions": {
+     "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+    },
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "refuted"
+     }
+    ],
+    "attempt": "20261227T122450Z-e3661525",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 0.8
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "bom.Projection#bytes(int)",
+     "verdict": "violation",
+     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.4 s, run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.410080614,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+       "paths": 66,
+       "merges": 0,
+       "solver_calls": 26,
+       "conflicts": 232,
+       "inputs_tried": 36,
+       "calls_tried": 123,
+       "calls_mended": 19,
+       "solving_seconds": 0.016208343,
+       "gates_evaluated": 12257,
+       "evaluating_seconds": 0.002846932,
+       "divisions": 3,
+       "divisions_built": 2,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 2069,
+       "clauses": 6793,
+       "seconds": 0.186943151,
+       "loading_seconds": 0.008721339,
+       "decoding_seconds": 0.001395427,
+       "encoding_seconds": 0.009054246,
+       "witness_seconds": 5.7579e-05,
+       "needs_jvm": true
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 90.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 90.0,
+        "seconds": 0.187,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.009,
+         "lowering": 0.001,
+         "symbolic": 0.152,
+         "encoding": 0.009,
+         "solving": 0.016,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 2069,
+         "clauses": 6793
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.442,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.187,
+       "replay": 0.0,
+       "jvm": 0.218,
+       "other": 0.036
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 36"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "eof-fix": {
+   "before": {
+    "claimKey": "ec7710c3d0d496b1",
+    "revisions": {
+     "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195103Z-20b936d4",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "ec7710c3d0d496b1",
+    "revisions": {
+     "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122459Z-7b76528e",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 2.0
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "bom.Projection#eof(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 1.4 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 1.38841137,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+       "paths": 598,
+       "merges": 65,
+       "solver_calls": 16,
+       "conflicts": 92,
+       "inputs_tried": 36,
+       "calls_tried": 1004,
+       "calls_mended": 2,
+       "solving_seconds": 0.006444669,
+       "gates_evaluated": 12449,
+       "evaluating_seconds": 0.015872482,
+       "divisions": 3,
+       "divisions_built": 2,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1948,
+       "clauses": 6475,
+       "seconds": 1.3831579760000001,
+       "loading_seconds": 0.007659642,
+       "decoding_seconds": 0.001303252,
+       "encoding_seconds": 0.028414977,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 90.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 90.0,
+        "seconds": 1.383,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.008,
+         "lowering": 0.001,
+         "symbolic": 1.339,
+         "encoding": 0.028,
+         "solving": 0.006,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1948,
+         "clauses": 6475
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 88.612,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 124,
+         "clauses": 274
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 1.418,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 1.391,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.027
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 36"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "eof-parent": {
+   "before": {
+    "claimKey": "ec7710c3d0d496b1",
+    "revisions": {
+     "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195055Z-7a1660c7",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "ec7710c3d0d496b1",
+    "revisions": {
+     "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122502Z-1407952a",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 2.3
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "bom.Projection#eof(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 2.0 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 2.021680105,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+       "paths": 598,
+       "merges": 75,
+       "solver_calls": 12,
+       "conflicts": 84,
+       "inputs_tried": 36,
+       "calls_tried": 814,
+       "calls_mended": 2,
+       "solving_seconds": 0.0033814,
+       "gates_evaluated": 11620,
+       "evaluating_seconds": 0.015614534,
+       "divisions": 3,
+       "divisions_built": 2,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1944,
+       "clauses": 6459,
+       "seconds": 2.01646386,
+       "loading_seconds": 0.008145223,
+       "decoding_seconds": 0.001402924,
+       "encoding_seconds": 0.031300255,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 90.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 90.0,
+        "seconds": 2.016,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.008,
+         "lowering": 0.001,
+         "symbolic": 1.972,
+         "encoding": 0.031,
+         "solving": 0.003,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1944,
+         "clauses": 6459
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 87.978,
+        "seconds": 0.008,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.008,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 124,
+         "clauses": 274
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 2.052,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 2.024,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.028
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 36"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "explicit-mark-fix": {
+   "before": {
+    "claimKey": "2507076aa471ce42",
+    "revisions": {
+     "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195106Z-bc2acd6b",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "2507076aa471ce42",
+    "revisions": {
+     "fix": "4f1e3e564d0be5e2a01702039b1ddf3b5cea16ce"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122505Z-0ba80580",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 1.4
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "bom.Projection#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.9 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.927739496,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+       "paths": 291,
+       "merges": 0,
+       "solver_calls": 3,
+       "conflicts": 7,
+       "inputs_tried": 12,
+       "calls_tried": 647,
+       "calls_mended": 1,
+       "solving_seconds": 8.487e-05,
+       "gates_evaluated": 957,
+       "evaluating_seconds": 0.008822388,
+       "divisions": 3,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 562,
+       "clauses": 1616,
+       "seconds": 0.924523333,
+       "loading_seconds": 0.006075604,
+       "decoding_seconds": 0.002452424,
+       "encoding_seconds": 0.029151159,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 90.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 90.0,
+        "seconds": 0.925,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.006,
+         "lowering": 0.002,
+         "symbolic": 0.887,
+         "encoding": 0.029,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 562,
+         "clauses": 1616
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 89.072,
+        "seconds": 0.012,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.011,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 596,
+         "clauses": 1718
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.954,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.937,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.016
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 36 && code % 3 == 2"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  },
+  "explicit-mark-parent": {
+   "before": {
+    "claimKey": "2507076aa471ce42",
+    "revisions": {
+     "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261120T195058Z-9cbb5e62",
+    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
+   },
+   "after": {
+    "claimKey": "2507076aa471ce42",
+    "revisions": {
+     "parent": "16bcc65a493123dfc1eeba7b3943a69acf03e47c"
+    },
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result == 1",
+      "status": "established"
+     }
+    ],
+    "attempt": "20261227T122507Z-13caeea4",
+    "checker": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+    "seconds": 1.2
+   },
+   "same": true,
+   "solver": {
+    "before": null,
+    "after": null
+   },
+   "statistics": [
+    {
+     "target": "bom.Projection#bytes(int)",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.9 s; loops unwound 96 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.896450835,
+      "properties": 1,
+      "unwind": 96,
+      "max_array_length": 96,
+      "stage": null,
+      "native": {
+       "paths": 291,
+       "merges": 0,
+       "solver_calls": 3,
+       "conflicts": 7,
+       "inputs_tried": 12,
+       "calls_tried": 647,
+       "calls_mended": 1,
+       "solving_seconds": 8.7193e-05,
+       "gates_evaluated": 957,
+       "evaluating_seconds": 0.006993286,
+       "divisions": 3,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 562,
+       "clauses": 1616,
+       "seconds": 0.892224727,
+       "loading_seconds": 0.008855207,
+       "decoding_seconds": 0.001469618,
+       "encoding_seconds": 0.026046917,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 90.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 90.0,
+        "seconds": 0.892,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.009,
+         "lowering": 0.001,
+         "symbolic": 0.856,
+         "encoding": 0.026,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 562,
+         "clauses": 1616
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 89.104,
+        "seconds": 0.006,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.0,
+         "lowering": 0.0,
+         "symbolic": 0.005,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 596,
+         "clauses": 1718
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.93,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.898,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.031
+      }
+     },
+     "checker": {
+      "jvmcontract": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af",
+      "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+      "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216"
+     }
+    }
+   ],
+   "assumptions": {
+    "same": true,
+    "reworded": [],
+    "differ": [],
+    "stated": [
+     [
+      {
+       "kind": "precondition",
+       "basis": "stated",
+       "text": "code >= 0 && code < 36 && code % 3 == 2"
+      },
+      {
+       "kind": "initialization",
+       "basis": "engine",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+      }
+     ]
+    ]
+   }
+  }
+ },
+ "changed": [],
+ "withoutStatistics": [],
+ "otherAssumptions": [],
+ "rewordedAssumptions": [],
+ "helperProofAssumptions": [],
+ "nothingStoredAssumptions": [],
+ "refutedUnderOtherAssumptions": []
+}
