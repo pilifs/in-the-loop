@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T07:21:10.366Z",
-  "duration_seconds": 470487,
+  "ended": "2026-12-27T07:22:21.281Z",
+  "duration_seconds": 470558,
   "stats": {
     "turns": 135,
-    "api_calls": 4066,
-    "tool_calls": 6228,
+    "api_calls": 4067,
+    "tool_calls": 6229,
     "tool_errors": 79,
     "compactions": 54,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8404,
-      "output_tokens": 9022208,
-      "cache_read_input_tokens": 1375369869,
-      "cache_creation_input_tokens": 27145154
+      "input_tokens": 8406,
+      "output_tokens": 9024078,
+      "cache_read_input_tokens": 1375685347,
+      "cache_creation_input_tokens": 27147735
     }
   },
   "tools": {
-    "Bash": 6051,
+    "Bash": 6052,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 26,
@@ -850,24 +850,24 @@
     {
       "index": 54,
       "started": "2026-12-27T07:01:42.428Z",
-      "ended": "2026-12-27T07:21:10.366Z",
+      "ended": "2026-12-27T07:22:21.281Z",
       "turns": 0,
-      "api_calls": 37,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 74,
-        "output_tokens": 88524,
-        "cache_read_input_tokens": 8537831,
-        "cache_creation_input_tokens": 293929
+        "input_tokens": 76,
+        "output_tokens": 90394,
+        "cache_read_input_tokens": 8853309,
+        "cache_creation_input_tokens": 296510
       },
-      "peak_context_tokens": 315480
+      "peak_context_tokens": 318061
     }
   ],
   "log": {
-    "sha256": "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255",
-    "bytes": 57819668,
-    "lines": 48232,
+    "sha256": "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a",
+    "bytes": 57827690,
+    "lines": 48240,
     "gzip_bytes": null,
-    "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
+    "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3530,6 +3530,14 @@
       "summary": "Keep a manifest's commits even if its submission is cut off",
       "body": "A manifest that names a branch looked it up again after a first submission that was cut off. If the branch had moved, the jobs that were already written stayed without a row. What the names meant now goes into the batch's history (verification/batches/history/BATCH/commits) before the first job is written, and every later submission of the same manifest reads it there. A preview or a refused submission keeps nothing.\n\nA job's level and the look for a missing request now go by one read of the request at the named commit. If that read fails, the job is refused. Before, one failed read could give it too low a level.\n\nThe answer for each row has the commit of the job that the row really has, also if another manifest or a resubmission made it.\n\nsp-r found all three in the review of the first version. 42 planted faults were all noticed, and the answers for batches of the old code are the same as before. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "004535c9df18d86650511ebc6fca3bddb5edfee83027a3a682aba2bf6ac56255"
+    },
+    {
+      "change_id": "uzzvuponwtukwzutrqwowxlpknkslsvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the completed repair in both records of round spy-q89",
+      "body": "The records of the moved commit and its level now name e5066d565c67 as their fix. It has the guards for a submission that is cut off and for a failed read too.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a"
     }
   ],
   "logs": {
@@ -5627,6 +5635,15 @@
       "lines": 48232,
       "gzip_bytes": null,
       "cutId": "8e42e36b79252fe182cf04726e2009f84cd4cac652611d84217e05704aa54ccb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a": {
+      "url": null,
+      "bytes": 57827690,
+      "lines": 48240,
+      "gzip_bytes": null,
+      "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
