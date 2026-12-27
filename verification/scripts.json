@@ -6803,6 +6803,52 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/watcher-topology/check_topology.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/watcher-topology/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/watcher-topology/run_study.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/watcher-topology/check_topology.py"
+   ],
+   "pages": [
+    "verification/experiments/watcher-topology/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/generated-observers/campaign.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it, beside the jobs that ran it",
@@ -7104,11 +7150,12 @@
    "owner": "java-shortcuts",
    "jobs": 24,
    "lastJob": "20261227-134400-q126-repair-values-b1c17b74",
-   "lastJobStatus": null,
-   "lastWorkedAt": null,
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "9f8efd7c8378d92294359c7a8ccb05b4452b2196",
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "job",
+    "by": "20261227-134400-q126-repair-values-b1c17b74",
+    "at": "9f8efd7c8378d92294359c7a8ccb05b4452b2196"
    },
    "tests": [],
    "code": [],
@@ -7134,6 +7181,7 @@
    },
    "tests": [
     "factory/test_base.py",
+    "factory/test_watcher_gates.py",
     "jobs/test_script_inventory.py",
     "lib/benchmark/organic-java/test_run.py",
     "lib/tools/test_replay.py",
@@ -7170,6 +7218,7 @@
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/proof-backlog-stages-2-3/intake.py",
     "verification/experiments/redact-by-default/replay.py",
+    "verification/experiments/watcher-topology/run_study.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/replay/replay_workflows.py"
    ],
@@ -8211,6 +8260,7 @@
     "factory/operational/test_store.py",
     "factory/test_dark_jobs.py",
     "factory/test_dark_queue.py",
+    "factory/test_watcher_gates.py",
     "jobs/test_batch.py",
     "jobs/test_delayed_setup.py",
     "jobs/test_disk_admission.py",
@@ -8276,6 +8326,7 @@
     "factory/services/dark_queue.py",
     "factory/services/python_limit_start.py",
     "factory/services/rehearse_keeper.py",
+    "factory/services/watcher_gate_paths.py",
     "factory/services/writer_service.py",
     "jobs/attempts.py",
     "jobs/case_task.py",
@@ -8310,6 +8361,7 @@
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py",
     "verification/experiments/run-operations-recovery/reviews.py",
+    "verification/experiments/watcher-topology/run_study.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/storage/current-drive/exercise.py",
     "verification/storage/export_trial.py",
@@ -8327,7 +8379,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 57,
+   "pagesCount": 59,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -12822,12 +12874,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 471,
+  "of": 473,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 20,
-   "supported campaign replay": 314,
+   "supported campaign replay": 316,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
