@@ -65,9 +65,17 @@ fn makers(report: &Value, out: &mut impl Write) -> Result<()> {
     }
     if !known { writeln!(out, "Maker      not on record")?; }
     for origin in rows(&report["origins"]) {
-        if origin["receipt"]["caller"]["basis"] == "unavailable" {
-            writeln!(out, "  Writer receipt {}  ·  caller unavailable", short(&origin["record"]))?;
-        }
+        let caller = &origin["receipt"]["caller"];
+        if caller["basis"] != "unavailable" { continue; }
+        let reason = match caller["gap"].as_str() {
+            Some("excluded") => "caller recording excluded",
+            Some("service") => "service caller",
+            Some("managed") => "managed run, caller unconfirmed",
+            Some("session-unconfirmed") => "caller session unconfirmed",
+            Some("invalid-observation") => "invalid caller observation",
+            _ => "caller unavailable",
+        };
+        writeln!(out, "  Writer receipt {}  ·  {reason}", short(&origin["record"]))?;
     }
     for gap in rows(&report["gaps"]) {
         match (gap["scope"].as_str(), gap["reason"].as_str()) {
@@ -78,6 +86,8 @@ fn makers(report: &Value, out: &mut impl Write) -> Result<()> {
             (Some("writer"), Some("no-origin-receipt")) => writeln!(out, "Writer     No origin receipt for this commit.")?,
             (Some("writer"), Some("previous-boundary-unknown")) =>
                 writeln!(out, "Writer     Previous boundary for recorded turns unknown.")?,
+            (Some("writer"), Some("unavailable")) if gap["id"] == "descriptor" =>
+                writeln!(out, "Writer     Could not read the writer descriptor.")?,
             (Some("writer"), _) => writeln!(out, "  Writer gap  {}", name(&gap["reason"]))?,
             (Some("origin"), Some("source-unverified")) =>
                 writeln!(out, "  Gap      Could not verify a receipt against journal {}.", short(&gap["id"]))?,
@@ -98,7 +108,8 @@ fn link_refs<'a>(report: &'a Value) -> impl Fn(&'a Value) -> &'a str {
     let mut prefixes = BTreeMap::new();
     let fields = ["journal", "id", "session", "invocation", "withdrawn_by"];
     let ids = rows(&report["assertions"]).iter().flat_map(|link| fields.map(|key| &link[key]));
-    let missing = rows(&report["gaps"]).iter().filter(|g| g["scope"] == "assertions").map(|g| &g["id"]);
+    let missing = rows(&report["gaps"]).iter()
+        .filter(|g| matches!(g["scope"].as_str(), Some("assertions" | "journal"))).map(|g| &g["id"]);
     for id in ids.chain(missing).map(checked) {
         let Some(prefix) = id.get(..12) else { continue };
         let unique = prefixes.entry(prefix).or_insert(Some(id));
@@ -125,8 +136,11 @@ fn links(report: &Value, out: &mut impl Write) -> Result<()> {
     }
     let id = link_refs(report);
     for gap in rows(&report["gaps"]) {
-        if gap["scope"] == "assertions" {
-            writeln!(out, "  Could not check journal {} for links.", id(&gap["id"]))?;
+        match gap["scope"].as_str() {
+            Some("assertions") => writeln!(out, "  Could not check journal {} for links.", id(&gap["id"]))?,
+            Some("journal") => writeln!(out, "  Journal {} unavailable. Its links could not be checked.", id(&gap["id"]))?,
+            Some("registry") => writeln!(out, "  Could not discover all journals in this repository.")?,
+            _ => {}
         }
     }
     if links.is_empty() { return Ok(()); }
@@ -173,7 +187,7 @@ fn object(report: &Value, out: &mut impl Write) -> Result<()> {
         writeln!(out, "Predecessor  {}  ·  {action}  ·  record {record}", oid(&row["commit"]))?;
     }
     for gap in rows(&report["gaps"]) {
-        if matches!(gap["scope"].as_str(), Some("git" | "rewrite" | "journal" | "registry" | "shared")) {
+        if matches!(gap["scope"].as_str(), Some("git" | "rewrite" | "shared")) {
             writeln!(out, "  Gap      {}  ·  {}", name(&gap["scope"]), name(&gap["reason"]))?;
         }
     }
@@ -321,6 +335,42 @@ mod tests {
         let mut out = vec![];
         print(report, &mut out).unwrap();
         String::from_utf8(out).unwrap()
+    }
+
+    // guards: esc-5cae719fd4a44022860bd8224b5ee53c
+    #[test]
+    fn a_missing_maker_keeps_the_reason_on_its_receipt() {
+        for (gap, reason) in [
+            ("unavailable", "caller unavailable"),
+            ("excluded", "caller recording excluded"),
+            ("service", "service caller"),
+            ("managed", "managed run, caller unconfirmed"),
+            ("session-unconfirmed", "caller session unconfirmed"),
+            ("invalid-observation", "invalid caller observation"),
+        ] {
+            let report = json!({"snapshot":{"rules":3}, "origins":[{"record":"a".repeat(40),
+                "receipt":{"caller":{"basis":"unavailable","gap":gap}}}]});
+            let shown = text(&report);
+            assert!(shown.contains("Maker      not on record"));
+            assert!(shown.contains(&format!("Writer receipt aaaaaaaaaaaa  ·  {reason}")), "{gap}: {shown}");
+        }
+    }
+
+    // guards: esc-11171aed74c64b30bce648eb74e966ed
+    #[test]
+    fn a_gap_names_the_source_that_could_not_be_checked() {
+        let (known, missing) = (format!("{:064x}", 1), format!("{:064x}", 2));
+        let report = json!({"snapshot":{"rules":3}, "assertions":[
+            {"journal":known,"offset":1,"id":"a".repeat(32),"session":"b".repeat(32)}
+        ], "gaps":[{"scope":"journal","id":missing,"reason":"unavailable"},
+            {"scope":"registry","reason":"discovery-incomplete"},
+            {"scope":"writer","id":"descriptor","reason":"unavailable"}]});
+        let shown = text(&report);
+        assert!(shown.contains("lookup incomplete") && shown.contains("1 active"));
+        assert!(shown.contains(&format!("Journal {missing} unavailable")), "{shown}");
+        assert!(shown.contains(&format!("Journal  {known}")));
+        assert!(shown.contains("Could not discover all journals"));
+        assert!(shown.contains("Could not read the writer descriptor."));
     }
 
     #[test]

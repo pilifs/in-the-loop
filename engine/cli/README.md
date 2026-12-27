@@ -467,8 +467,9 @@ withdrawn link stays [withheld](#pin-and-replay-a-commit-report) even after a ne
 
 The snapshot describes what the reader could check at that time. A current read can
 have partial capture. A writer restart limits continuous history to the period since
-the restart. The receipt can independently lack a caller. A recorded maker session
-alone leaves the committing call unknown. A link, a prepared change or a review call
+the restart. The writer receipt gives its own reason for a missing caller, such as
+excluded recording or an unconfirmed session. A recorded maker session alone leaves
+the committing call unknown. A link, a prepared change or a review call
 cannot supply that missing call. An incomplete link lookup leaves other evidence
 visible, and even an empty result speaks only for the available records.
 This view cannot certify which tests ran, approval or readiness to land.
