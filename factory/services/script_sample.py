@@ -68,7 +68,7 @@ def _observed(window, interval, observations):
 
 def _empty(selection):
     return dict(binding=selection.binding(), end=None, latest=None, windows=0, verified=0,
-                after=selection.cut == BEGIN, open={}, deliveries={}, lines={}, seen={},
+                after=selection.cut == BEGIN, open={}, unackedMatches=[], deliveries={}, lines={}, seen={},
                 totals={}, groups={}, trees={}, gaps=[], scans=0)
 
 
@@ -87,17 +87,24 @@ def _pair(state, tree, group, projected, admitted, files):
 
 
 def _compare(state, window):
+    matched = set(state["unackedMatches"])
     for at, commit, published, tree, files in window.reads:
         state["scans"] += 1
         try:
             group, private = render._project(window.git, commit, tree, window.end["edition"])
             admitted = render._admitted(window.git, published)
-            if not _pair(state, tree, group, private, admitted, files):
+            if _pair(state, tree, group, private, admitted, files):
+                matched.add(at)
+            else:
                 window.gap(at, "files-differ")
             window.counts["sameCode"] += 1
         except Gap as exc:
             window.gap(at, str(exc))
             window.counts["incomparable"] += 1
+    # Only a settled retry with a verified pair demonstrates recovery. The bytes may have
+    # been checked earlier, when the publication was durable but the acknowledgment was lost.
+    window.counts["recovered"] = len(matched & window.retried)
+    state["unackedMatches"] = sorted(matched & {row["at"] for row in state["open"].values()})
     totals = state["totals"]
     for name, delta in window.counts.items():
         if name in ("pending", "unacknowledged"):

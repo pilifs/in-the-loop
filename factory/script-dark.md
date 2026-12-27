@@ -140,7 +140,9 @@ The [example](script_sample_example.py) exercises
 [the reader](services/script_sample.py). Each input is a bounded, closed
 landing interval and a digest kept separately by the fixture producer.
 Choose cuts after the landing decision and its request have been recorded.
-Script deliveries may still be waiting. Each page of ITL events has at most
+A cut through an unanswered Git landing request is refused. Retain
+   the previous checkpoint and take a longer interval that includes the
+   answer. Script deliveries may still be waiting. Each page of ITL events has at most
 five rows. Each stream can advance by at most 512 rows per interval. The
 envelope and the checkpoint each have an 8 MiB limit. A full checkpoint
 stops the comparison. Keep the old boundary and disclose the limit.
@@ -178,7 +180,8 @@ parent, line, admission journal and both ITL cursors. It retains identity
 indexes, settled delivery digests, incomplete requests and the outcome for
 each input group. It reads the new Git records and compares every new
 publication, even a repeat. Acknowledging the earlier publication does not
-scan that tree again. A differing repeat invalidates its whole group.
+scan that tree again. Recovery requires a settled retry with a verified
+pair. A differing repeat invalidates its whole group.
 The ledger's cumulative delivery snapshot and checkpoint indexes still
 grow with the sample.
 
@@ -188,7 +191,8 @@ The saved decisions, caller-only controls and synthetic publications are
 separate. An input first observed before the cut stays in that group across
 retries and later appearances. `meetsCounts` checks just the two numbers.
 A gap, an unresolved delivery or an unknown cut prevents `passes` even
-when the numbers suffice. `synthetic` is a diagnostic. Only the private
+when the numbers suffice. Review changed, unchanged, late, retried
+and recovered publications separately in `coverage`. `synthetic` is a diagnostic. Only the private
 fixture adapters exist. Real and prospective counts stay zero, and
 `authorized` stays false. The one-date and twelve-date controls exercise
 the file-pair counting step with invented inputs at 99/30, 100/29 and

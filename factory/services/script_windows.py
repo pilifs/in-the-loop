@@ -42,6 +42,7 @@ class Window(dark._Pass):
         self.seen = state["seen"]
         self.reads = []
         self.waiting = {}
+        self.retried = set()
 
     def _outcomes(self, at, request):
         # The landing decision is checked once. A pending script can settle many windows later.
@@ -86,8 +87,8 @@ class Window(dark._Pass):
                 self.reads.append((at, b, c, tree, files))
                 if request["revision"] != b:
                     self.counts["lateInputs"] += 1
-        if delivery["state"] == "done" and len(attempts) > 1:
-            self.counts["recovered"] += 1
+            if delivery["state"] == "done" and len(attempts) > 1:
+                self.retried.add(at)
 
     def verify(self, interval):
         state = self.state
@@ -104,7 +105,7 @@ class Window(dark._Pass):
                 self.through = i
         require(self.end["records"] and self.through == self.end["records"], "relay-incomplete")
         require(not self.end["replacements"], "replacement-ambiguous")
-        self._admissions(records, prior=prior)
+        self._admissions(records, prior=prior, closed=True)
         _index(state, "submission", map(key, self.accepted))
         _index(state, "request", self.expected)
         for name in self.deliveries:

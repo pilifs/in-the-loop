@@ -214,7 +214,7 @@ def _commit(git, rev):
     return header.splitlines()[0].split()[1].decode(), parents, body
 
 
-def _history(git, end, records, *, prior=None):
+def _history(git, end, records, *, prior=None, closed=False):
     """Check the Git record chain against the separate admission journal, including satisfaction."""
     if prior is None:
         initial, _ = git.read(end["origin"])
@@ -223,7 +223,10 @@ def _history(git, end, records, *, prior=None):
     else:
         line, journal = prior["line"], prior["journal"]
         previous, offset = prior["last"], prior["records"]
+    from factory.landing import landing_record
+
     asks, admissions = {}, []
+    pending, immediate = {}, {}
     for index, item in enumerate(records, offset):
         oid = item["oid"]
         _, parents, raw = _commit(git, oid)
@@ -232,6 +235,16 @@ def _history(git, end, records, *, prior=None):
         event = json.loads(raw)
         k, d = event["kind"], event["data"]
         require(event["schema"] == dark_box.NEWER and event["version"] == 1, "record-format")
+        if closed:
+            # A refusal can answer just one of several callers of the same attempt.
+            landing_record.fold(pending, [dict(event, id=oid)])
+            if not d.get("attempt"):
+                if k == landing_record.ASKED:
+                    immediate[oid] = d["submission"]
+                elif k == landing_record.REFUSED:
+                    for link in event["inputs"]:
+                        if immediate.get(link) == d["submission"]:
+                            immediate.pop(link)
         if index == 0:
             require(k == "LandingRecordStarted" and d == dict(landing=journal,line=line), "record-origin")
         elif k == "LandingRequested":
@@ -261,6 +274,8 @@ def _history(git, end, records, *, prior=None):
         else:
             require(k in ("CommitPrepared","LandingRefused","LandingGivenUp","LandingRestarted"), "unknown-record")
     require(previous == end["last"] and line == end["line"] and journal == end["journal"], "journal-truncated")
+    require(not immediate and not any(r["kind"] == landing_record.ASKED
+                                      for rows in pending.values() for r in rows), "open-landing-request")
     return admissions
 
 
@@ -478,8 +493,8 @@ class _Pass:
                and set(doc["paths"]).intersection(PATHS)},
               {self.ledger[o]["cause"] for o in self.published if o in self.ledger},"unlinked-receipt")
 
-    def _admissions(self, records, *, prior=None):
-        admissions = _history(self.git,self.end,records,prior=prior)
+    def _admissions(self, records, *, prior=None, closed=False):
+        admissions = _history(self.git,self.end,records,prior=prior,closed=closed)
         for at,_,event,_ in admissions:
             require(event["submission"] not in self.accepted,"submission-ambiguous")
             self.accepted[event["submission"]] = event

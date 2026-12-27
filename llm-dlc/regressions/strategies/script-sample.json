@@ -49,6 +49,16 @@
       ],
       "reason": "Alter the independently pinned observation and then each field under a fresh pin. This cannot prove that a producer actually captured the receipt during a call.",
       "alternative": "factory/test_script_sample.py::Continuation.test_resume_waiting_then_unacknowledged_and_rebuild_after_loss"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An open landing prevents a cut. Only a settled retry with verified script bytes contributes to recovery.",
+      "tests": [
+        "factory/test_script_sample.py::Counting.test_unanswered_landing_cannot_become_a_checkpoint",
+        "factory/test_script_sample.py::Counting.test_retry_requires_a_verified_published_pair_to_count_as_recovery"
+      ],
+      "reason": "Small record chains distinguish a named refusal from an unanswered request, and an inapplicable delivery from a verified retry. They cannot establish the actual writer order.",
+      "alternative": "factory/test_script_sample.py::Continuation.test_resume_waiting_then_unacknowledged_and_rebuild_after_loss"
     }
   ]
 }

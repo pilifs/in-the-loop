@@ -88,6 +88,44 @@ class Counting(unittest.TestCase):
         self.assertEqual(len(set(reads)), len(reads))
         self.assertEqual(sample1.report(key(part))["records"], dark.LIMIT + 1)
 
+    def test_unanswered_landing_cannot_become_a_checkpoint(self):
+        start = dict(line="base", journal="descriptor", last=key(0), records=1)
+        for attempt in ({}, {"attempt":"test"}):
+            asks = dict(submission="example", **attempt)
+            record = dict(schema=dark.dark_box.NEWER, version=1, data=asks, inputs=[], kind="LandingRequested")
+            refusal = dict(record, kind="LandingRefused", inputs=[key(1)])
+            rows = [dict(oid=key(i), previous=key(i-1)) for i in (1,2)]
+            def cat(*args):
+                first = args[-1] == key(1)
+                return ("tree x\nparent " + key(0 if first else 1) + "\n\n"
+                        + json.dumps(record if first else refusal)).encode()
+            git = SimpleNamespace(call=cat)
+            with self.assertRaisesRegex(dark.Gap, "open-landing-request"):
+                dark._history(git, dict(start,last=key(1)), rows[:1], prior=start, closed=True)
+            closed = dark._history(git, dict(start,last=key(2)), rows, prior=start, closed=True)
+            self.assertEqual(closed, [])
+
+    def test_retry_requires_a_verified_published_pair_to_count_as_recovery(self):
+        state = dict(lines={}, seen={}, open={}, unackedMatches=[], totals={}, windows=1, gaps=[])
+        request = dict(id="request", revision="input")
+        events = {name:[] for name in dark.STREAMS}
+        events["attempts"] = [dict(request="request", ordinal=1, state="waiting"),
+                              dict(request="request", ordinal=2, state="inapplicable", input="input")]
+        delivery = dict(tries=2, state="done", detail=dict(state="not-applicable", revision="input"))
+        frame = dict(events, end=dict(base="input"), deliveries={dark.HANDLER + ":request":delivery})
+        git = SimpleNamespace(call=lambda *args:b"")
+        view = sample.script_windows.Window(git, frame, state)
+        view._finish("request", 1, request)
+        sample._compare(state, view)
+        self.assertEqual((state["totals"]["inapplicable"], state["totals"]["recovered"]), (1,0))
+        # A durable result awaiting settlement may have been verified in an earlier window.
+        view.retried.add(2)
+        sample._compare(state, view)
+        self.assertEqual(state["totals"]["recovered"], 0)
+        state["unackedMatches"] = [2]
+        sample._compare(state, view)
+        self.assertEqual(state["totals"]["recovered"], 1)
+
     def test_producer_envelope_is_independently_pinned_and_one_to_one(self):
         attempts = [dict(request="one", ordinal=1, state="waiting"),
                     dict(request="one", ordinal=2, state="done", event="published", seal={"tree":"tree"})]
@@ -255,6 +293,13 @@ print(key(Sample.reopen(Selection(**config), raw.encode(), pin).report(latest)))
         self.assertFalse(result["complete"])
         self.assertEqual(result["verifiedThrough"], 0)
         self.assertEqual(current.checkpoint(), cold(f, selection, [broken,following]).checkpoint())
+        def corrupt(interval):
+            publication = next(row for row in interval["attempts"] if row.get("seal"))
+            publication["seal"]["proof"] = key("damaged")
+        damaged = revised(good, corrupt)
+        result = cold(f, selection, [damaged]).report(damaged[1])
+        self.assertEqual(result["earliest"][1], "producer-unverified")
+        self.assertEqual(result["coverage"]["recovered"], 0)
         for invalid in [dict(replacements={"old":"new"}), dict(source="prospective"),
                         dict(edition={}), dict(repository="somewhere else")]:
             bad = revised(good, lambda interval:interval["end"].update(invalid))

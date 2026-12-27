@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T21:07:01.845Z",
-  "duration_seconds": 388121,
+  "ended": "2026-12-27T21:37:16.696Z",
+  "duration_seconds": 389936,
   "stats": {
     "turns": 53,
-    "api_calls": 7252,
-    "tool_calls": 14754,
+    "api_calls": 7289,
+    "tool_calls": 14830,
     "tool_errors": 176,
     "compactions": 14,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 8528272,
-      "output_tokens": 2307512,
-      "cache_read_input_tokens": 2098650775,
+      "input_tokens": 8554052,
+      "output_tokens": 2317402,
+      "cache_read_input_tokens": 2105345187,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7063,
-    "exec": 6981,
+    "Bash": 7102,
+    "exec": 7018,
     "apply_patch": 502,
     "sleep": 184,
     "send_message_to_user_async": 22,
@@ -585,24 +585,24 @@
     {
       "index": 14,
       "started": "2026-12-27T20:18:12.558Z",
-      "ended": "2026-12-27T21:07:01.845Z",
+      "ended": "2026-12-27T21:37:16.696Z",
       "turns": 1,
-      "api_calls": 134,
+      "api_calls": 171,
       "usage": {
-        "input_tokens": 162564,
-        "output_tokens": 44916,
-        "cache_read_input_tokens": 14414189,
+        "input_tokens": 188344,
+        "output_tokens": 54806,
+        "cache_read_input_tokens": 21108601,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 169301
+      "peak_context_tokens": 194861
     }
   ],
   "log": {
-    "sha256": "e183e41db7dd662cadc8d2c48f107033848f7268e752e76f83030c76b6824ec0",
-    "bytes": 66895485,
-    "lines": 59223,
+    "sha256": "c33df79235633c8308c36490b4e1e1aa5f039804cd7bbb468e1b05971eb9e2f4",
+    "bytes": 67155808,
+    "lines": 59510,
     "gzip_bytes": null,
-    "cutId": "087e408409ee462ad007398d73c031916b3b07d1d918cc29406e5f3a9657528b",
+    "cutId": "1577322ff3854baf39e4a1d907b2e235de49a38d85092549b411ee2a14085e19",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1887,6 +1887,14 @@
       "summary": "Verify frozen script observations against each lease and receipt",
       "body": "Verify the independent envelope pin, coverage, loaded edition and settlement row for each script attempt. Report the work after a restart separately from cold replay. Three publications in the disposable example matched two inputs, including a repeat first seen before the cut. The pair controls agreed on one date and twelve. The old calendar condition is removed and there is no path for crediting a real source.\n\nEight tests passed in b3d9d10c1c114ffebd26edb140eecadb. After separating the joined example, 8b7aa27e1713409e93a6de1fd6e96fa0 passed all five selected tests. The three longer cases, broader suites and slow tests were left out of the final check. All 238 saved replays agreed. The joined check with the independent producer still awaits its landing.",
       "log_sha256": "e183e41db7dd662cadc8d2c48f107033848f7268e752e76f83030c76b6824ec0"
+    },
+    {
+      "change_id": "xvzszqmlsntstqlmxqltntnvpnwkqktl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse open landing cuts and count only verified script recoveries",
+      "body": "A cut through an unanswered admission could strand the next interval. Check the landing record rules before saving a new boundary. Script leases may remain open. A retry demonstrates recovery only after the admitted files matched and the delivery settled, including an acknowledgment in a later interval.\n\nSeven quick tests passed in 4e69bb3a8ce14f6d99864532929d2b1c. The three slower methods were excluded. A bounded writer example verified one successful recovery, zero with a damaged seal, and refusal of an open cut. All 238 replays and 232 guide checks passed.",
+      "log_sha256": "c33df79235633c8308c36490b4e1e1aa5f039804cd7bbb468e1b05971eb9e2f4"
     }
   ],
   "logs": {
@@ -3228,6 +3236,15 @@
       "lines": 59223,
       "gzip_bytes": null,
       "cutId": "087e408409ee462ad007398d73c031916b3b07d1d918cc29406e5f3a9657528b",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "c33df79235633c8308c36490b4e1e1aa5f039804cd7bbb468e1b05971eb9e2f4": {
+      "url": null,
+      "bytes": 67155808,
+      "lines": 59510,
+      "gzip_bytes": null,
+      "cutId": "1577322ff3854baf39e4a1d907b2e235de49a38d85092549b411ee2a14085e19",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
