@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T15:11:47.281Z",
-  "duration_seconds": 250811,
+  "ended": "2026-12-27T15:39:26.137Z",
+  "duration_seconds": 252470,
   "stats": {
     "turns": 32,
-    "api_calls": 2913,
-    "tool_calls": 5487,
-    "tool_errors": 61,
+    "api_calls": 2967,
+    "tool_calls": 5599,
+    "tool_errors": 64,
     "compactions": 7,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5205241,
-      "output_tokens": 974235,
-      "cache_read_input_tokens": 782958047,
+      "input_tokens": 5240839,
+      "output_tokens": 988200,
+      "cache_read_input_tokens": 794591945,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2830,
-    "Bash": 2424,
-    "apply_patch": 186,
+    "exec": 2884,
+    "Bash": 2478,
+    "apply_patch": 190,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -257,24 +257,24 @@
     {
       "index": 7,
       "started": "2026-12-27T13:59:37.446Z",
-      "ended": "2026-12-27T15:11:47.281Z",
+      "ended": "2026-12-27T15:39:26.137Z",
       "turns": 0,
-      "api_calls": 193,
+      "api_calls": 247,
       "usage": {
-        "input_tokens": 195839,
-        "output_tokens": 45043,
-        "cache_read_input_tokens": 25824682,
+        "input_tokens": 231437,
+        "output_tokens": 59008,
+        "cache_read_input_tokens": 37458580,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 200867
+      "peak_context_tokens": 236129
     }
   ],
   "log": {
-    "sha256": "23fdf85e077c4148220a9c625dd48a54f9398b65b4c6d4bab442356aab803620",
-    "bytes": 28432105,
-    "lines": 22863,
+    "sha256": "3783e3ac23d95eb91fa09d84fec82f15ba74ee329d87745281f225463d2e7afe",
+    "bytes": 28785405,
+    "lines": 23285,
     "gzip_bytes": null,
-    "cutId": "85b489d0da35a56553bbae66b35853402f33ef08329bfcb5bb1b97d1415dd7bf",
+    "cutId": "22b7e4aff57f5c44325dd969b95bd1f86a2d324045551ffa1825db7d94c4c4bf",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -743,6 +743,14 @@
       "summary": "Refuse unsupported array elements before generating comparisons",
       "body": "The VF-216 ret-array job reached an unreachable reference case while generating an element-by-element comparison. The existing harness only supports primitive elements. Name unsupported array results and parameters at entry and preserve the separate String array input path. No checker or cache rule changes for other types.\n\nThe array unit test reproduced the panic on the batch head without a solver. With this fix all 18 harness unit tests, four focused class-file tests, 261 quick Python cases and 228 saved replays passed. No job was repeated. The array refusal is supported by the quick tests only.",
       "log_sha256": "23fdf85e077c4148220a9c625dd48a54f9398b65b4c6d4bab442356aab803620"
+    },
+    {
+      "change_id": "ylrrpxmqmxpnlorttpzrwomuqlouplpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the VF-216 results and misleading Java comparisons",
+      "body": "The approved batch refuted all five synthetic false claims in both trials. Two other reports mistook separate class copies or a failed generated call for a program difference. Record those cases in VF-NEW-java-relocated-result. Keep VF-216 open for the unresolved list replay and distinguish the array unit correction from the older job evidence.\n\nChecked the 24 published receipts, 110 outputs and 79 requests at 1374d043dd9c. The changed selection passed 29 tests and 233 replays. Guide links, test lint, retired names and the numbering preview passed. No earlier job ran again.",
+      "log_sha256": "3783e3ac23d95eb91fa09d84fec82f15ba74ee329d87745281f225463d2e7afe"
     }
   ],
   "logs": {
@@ -1211,6 +1219,15 @@
       "lines": 22863,
       "gzip_bytes": null,
       "cutId": "85b489d0da35a56553bbae66b35853402f33ef08329bfcb5bb1b97d1415dd7bf",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "3783e3ac23d95eb91fa09d84fec82f15ba74ee329d87745281f225463d2e7afe": {
+      "url": null,
+      "bytes": 28785405,
+      "lines": 23285,
+      "gzip_bytes": null,
+      "cutId": "22b7e4aff57f5c44325dd969b95bd1f86a2d324045551ffa1825db7d94c4c4bf",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

@@ -21,6 +21,32 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-java-relocated-result: the Java checker reports differences in unchanged methods
+
+- **Importance**: 1
+- **Status**: open
+- **Raised**: 2026-12-27. Review of the [objects job](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/result.json)
+  on `9f8efd7c8378` found two misleading refutations. The receipt identifies the runner.
+  The reviewer also tried three unchanged synthetic pairs with JBMC and the enum pair
+  with the native engine. Those four checks are outside the repository.
+- An [abstract return type](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-equals/index.json)
+  and an enum can each have a separate class in the previous build. The generated
+  call asks the previous method to return `q.Shape` when it returns `before.q.Shape`.
+  A JVM reproduces the harness's `NoSuchMethodError` even if both builds are identical.
+- A method declared to return [Object](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-object/index.json)
+  can return an application object. The check compares `before.q.Net` and `q.Net`
+  as different classes. This alone can make an unchanged method look different.
+- These paths predate the [shortcut repair](#vf-216-the-java-checker-verified-five-claims-that-a-jvm-contradicts).
+  Removing the identical exit for dynamic observations exposed them on unchanged
+  methods too. Neither symptom establishes a change in the program or a false verification.
+  Treat a reported difference on these paths as inconclusive until its cause is checked.
+- Searches of published loose results and 2,652 packed files and of 842 files from
+  109 earlier recheck jobs found no affected prior result. Private and held results
+  were outside those searches. Missing replay details can hide the cause.
+- **Closes when**: The three unchanged pairs give no false difference. Their changed
+  controls give no false verification or harness error presented as a witness.
+  A linkage error thrown by the program itself remains observable.
+
 ### VF-216: the Java checker verified five claims that a JVM contradicts
 
 - **Importance**: 1
@@ -62,8 +88,40 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   The other 11 pairs are under `outputs/q126/` beside each receipt. Moving the first pair
   changed the result folder pinned by `jobs/audit.py verify` despite identical file bytes,
   so the original paths remain.
-- **Needs**: Repair the shortcuts and replay without weakening the stated claims. Check
-  neighboring cases and prevent reuse of obsolete proofs.
+- The [repair batch](batches/q126-repair.json) ran on `9f8efd7c8378`. Its 24 receipts
+  at `1374d043dd9c` cover 55 comparisons and 79 requests. **All five false claims
+  were refuted in both trials**, also with the shortcuts disabled. At 0 the
+  [returned price](java-shortcuts/records/price/price/index.json) replay now gives
+  0 and 1 through `cents()`. The [setter](java-shortcuts/records/setter/setter/index.json)
+  runs as written in the caller even though its fresh-account lemma still verifies.
+  The [exception](java-shortcuts/records/bad/bad/index.json),
+  [signed zero](java-shortcuts/records/inverse/inverse/index.json) and
+  [initialization](java-shortcuts/records/init/init/index.json) cases share no helper.
+- The checker reported 55 violations, verified only 13 controls and left 10 requests
+  unverifiable. One request crashed. Of the 55 violations, 53 captured the intended
+  difference. Of 33 neighboring programs, 23 had a refutation
+  for the intended reason. The two additional reports for `ret-equals` and `ret-object`
+  came from [the harness's separate class copies](findings.md#vf-new-java-relocated-result).
+  For `ret-equals` the native checker could not resolve the previous
+  method on either [cache check](java-shortcuts/records/cache/ret-equals/index.json).
+  Other refusals covered three setter contracts, two recursion limits, one unwinding
+  limit and a missing JDK model.
+- The [failed job](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/result.json)
+  recorded exit 101 for [an array of objects](results/2026/12/27/20261227-134400-q126-repair-objects-15b269bf/outputs/verification/java-shortcuts/records/objects/ret-array/index.json).
+  The [unit test](java-shortcuts/README.md#arrays-of-references) reproduced the panic.
+  After `9d02231f5648` it gets an explicit refusal. No job ran that correction.
+- Rebuilding the checker changes the cache key. The native [price control](java-shortcuts/records/cache/price/index.json)
+  bypassed the cache on both calls, verified the unchanged pair and refuted the change.
+  Dynamic observations can cost a full comparison even when an interface field is
+  always null. Conditional setters and recursive helpers can require more solver work.
+  The [integer division](java-shortcuts/records/integer-helpers/shared-division/index.json)
+  and [loop](java-shortcuts/records/integer-helpers/shared-loop/index.json) controls
+  still shared their helpers. The division control covers the shape of example 120.
+  The example itself was not timed again.
+- **Needs**: Replay still discarded the [list counterexample](java-shortcuts/records/values/ret-list/index.json)
+  at 0 because both results rendered as `SingletonList`. This left the comparison
+  unverifiable. Check the equality the harness actually observes. The two standalone
+  JVM observations compare lists within each build and cannot settle cross-version equality.
 - **Closes when**: Neither a fresh nor a cached check verifies any of the five false claims,
   replay preserves the observed difference and the controls still hold. Record any refusal and its cost.
 
