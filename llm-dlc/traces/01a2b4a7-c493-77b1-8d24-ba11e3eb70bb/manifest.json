@@ -12,59 +12,66 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T08:31:38.312Z",
-  "duration_seconds": 30865,
+  "ended": "2026-12-27T09:39:34.635Z",
+  "duration_seconds": 34941,
   "stats": {
-    "turns": 5,
-    "api_calls": 201,
-    "tool_calls": 350,
+    "turns": 7,
+    "api_calls": 285,
+    "tool_calls": 499,
     "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 243671,
+    "peak_context_tokens": 340791,
     "usage": {
-      "input_tokens": 326852,
-      "output_tokens": 69044,
-      "cache_read_input_tokens": 27568756,
+      "input_tokens": 424682,
+      "output_tokens": 126491,
+      "cache_read_input_tokens": 52611504,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 197,
-    "Bash": 137,
-    "apply_patch": 16
+    "exec": 279,
+    "Bash": 191,
+    "apply_patch": 29
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
+    "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
-    "~/code/in-the-loop-fac/factory/test_campaigns.py"
+    "~/code/in-the-loop-fac/factory/services/planning_selection.py",
+    "~/code/in-the-loop-fac/factory/services/selection_fixture.py",
+    "~/code/in-the-loop-fac/factory/services/selection_ledger.py",
+    "~/code/in-the-loop-fac/factory/services/selection_review.py",
+    "~/code/in-the-loop-fac/factory/services/selection_sources.py",
+    "~/code/in-the-loop-fac/factory/test_campaigns.py",
+    "~/code/in-the-loop-fac/factory/test_planning_selection.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T08:31:38.312Z",
-      "turns": 5,
-      "api_calls": 201,
+      "ended": "2026-12-27T09:39:34.635Z",
+      "turns": 7,
+      "api_calls": 285,
       "usage": {
-        "input_tokens": 326852,
-        "output_tokens": 69044,
-        "cache_read_input_tokens": 27568756,
+        "input_tokens": 424682,
+        "output_tokens": 126491,
+        "cache_read_input_tokens": 52611504,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 243671
+      "peak_context_tokens": 340791
     }
   ],
   "log": {
-    "sha256": "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193",
-    "bytes": 1985185,
-    "lines": 1643,
+    "sha256": "7254fff4238cb696ef18078276bc786980735d5014a8ea60ecb2b761d2ad0532",
+    "bytes": 2752083,
+    "lines": 2360,
     "gzip_bytes": null,
-    "cutId": "89708b1aae6b58faf315d3eadac55820f02d2f751390ac142c7129b02f20451f",
+    "cutId": "202289563342edaf1c5c43d6474dd1eb99b11d6fa7908678749cb30d45c9a97b",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -133,6 +140,14 @@
       "summary": "Link three campaign review findings to their verified repair",
       "body": "Record c5b65d667399622539fb7094acb5a309a44d688c as the repair for regrouped standing claims, containment during a dispatch stop and known commission conflicts. All three guards matched in quick series d9797b718c8244f4b178195ef07b0588, with 242 targets passing and 220 replays agreeing. Slower tests stayed out.",
       "log_sha256": "82027834640da99457f8f9fb2879e628a144c2934e322cb530b572583e05f193"
+    },
+    {
+      "change_id": "yqyvuxtupuuxmpywopnzqwylvrvqtnlm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse a reviewed planning transfer before reserving Qs",
+      "body": "A matching copy or dispatch approval alone cannot establish that the operator selected a planning edition. Provide an isolated foreground review, a purpose-bound signature over the expanded set, a guarded private journal and recoverable receipts. Account for each member and verify the current Q binding before using the frozen content. The dispatcher and live registry stay unchanged.\n\nThe disposable checks cover the two batch shapes, denied transfers, recovery after interruption, concurrent reservations, amendments, dependencies, shared coverage, a campaign parent and sealed legacy mappings. The guide example and inventory lint passed. Quick run 091d57f9c8334e21b5f8527f0b9f3ea9 passed 187 tests and matched 223 replays. Slower tests and live use were excluded.",
+      "log_sha256": "7254fff4238cb696ef18078276bc786980735d5014a8ea60ecb2b761d2ad0532"
     }
   ],
   "logs": {
@@ -205,6 +220,15 @@
       "lines": 1643,
       "gzip_bytes": null,
       "cutId": "89708b1aae6b58faf315d3eadac55820f02d2f751390ac142c7129b02f20451f",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "7254fff4238cb696ef18078276bc786980735d5014a8ea60ecb2b761d2ad0532": {
+      "url": null,
+      "bytes": 2752083,
+      "lines": 2360,
+      "gzip_bytes": null,
+      "cutId": "202289563342edaf1c5c43d6474dd1eb99b11d6fa7908678749cb30d45c9a97b",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

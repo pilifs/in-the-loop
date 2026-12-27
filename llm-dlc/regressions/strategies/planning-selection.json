@@ -1,0 +1,70 @@
+{
+  "id": "planning-selection",
+  "behavior": "What did the operator transfer, and which version may the desk use?",
+  "paths": [
+    "factory/rules/planning_selection.py",
+    "factory/services/planning_selection.py",
+    "factory/services/selection_fixture.py",
+    "factory/services/selection_sources.py",
+    "factory/services/selection_review.py",
+    "factory/services/selection_ledger.py",
+    "factory/services/selection-events.toml"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Shared and split coverage allocate unique queue positions.",
+      "tests": [
+        "replay:planning-selection:made-up/coverage"
+      ],
+      "rule": "factory/rules/planning_selection.py::coverage",
+      "origin": "synthetic",
+      "expected": "Two scopes share a Q only when named as a group. The independent member receives the next unused number."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only an attended intake signature can transfer reviewed bytes. Approvals from other purposes leave zero work.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_six_ready_approvals_and_previews_supply_no_work",
+        "factory/test_planning_selection.py::Selection.test_wrong_signer_purpose_and_agent_cannot_submit",
+        "factory/test_planning_selection.py::Selection.test_signed_dispatch_approval_cannot_transfer_an_edition",
+        "factory/test_planning_selection.py::Selection.test_an_intervening_commit_cannot_turn_an_old_review_into_a_submission"
+      ],
+      "reason": "A saved decision cannot verify file reads, signer isolation or the ITL commit that makes a decision usable.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Compare an explicit two-member selection with no decision, a genuine dispatch signature and an intervening commit."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Membership follows the named edition and declared table. Every selected byte and exclusion stays bound.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_reviewed_advisor_cover_keeps_mixed_editions_and_ignores_links",
+        "factory/test_planning_selection.py::Selection.test_infrastructure_is_ordinary_and_subsets_are_explicit",
+        "factory/test_planning_selection.py::Selection.test_no_alias_index_dynamic_input_or_ambiguous_members",
+        "factory/test_planning_selection.py::Selection.test_changed_cover_or_member_and_stale_review_leave_no_receipt",
+        "factory/test_planning_selection.py::Selection.test_one_parent_and_a_separate_ordinary_handoff_from_its_owner",
+        "factory/test_planning_selection.py::Selection.test_change_after_signature_and_a_moved_original_never_switch_the_snapshot",
+        "factory/test_planning_selection.py::Selection.test_unhashed_batch_individual_overlap_and_unselected_prerequisite"
+      ],
+      "reason": "A saved decision cannot verify file reads, signer isolation or the ITL commit that makes a decision usable.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Use small disposable covers, a parent and its independent ordinary control. Move or edit just one file at each boundary."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A fresh journal replay must recover the exact Qs, dispositions and guards without granting any additional work.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_interruption_and_recovery_before_and_after_commit_and_before_copy",
+        "factory/test_planning_selection.py::Selection.test_concurrent_allocations_overlap_and_no_repeat_after_a_decline",
+        "factory/test_planning_selection.py::Selection.test_withdrawal_amendment_and_a_delivered_effect",
+        "factory/test_planning_selection.py::Selection.test_dependencies_holds_and_pending_withdrawal_preserve_unrelated_work",
+        "factory/test_planning_selection.py::Selection.test_shared_split_and_exact_scope_checked_before_start",
+        "factory/test_planning_selection.py::Selection.test_one_sealed_legacy_inventory_and_irreversible_rollback",
+        "factory/test_planning_selection.py::Selection.test_private_material_rechecked_and_wrong_purpose_refused"
+      ],
+      "reason": "A saved decision cannot verify file reads, signer isolation or the ITL commit that makes a decision usable.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Reopen the reader and use a competing write, a partial copy or one changed obligation as a negative control."
+    }
+  ]
+}
