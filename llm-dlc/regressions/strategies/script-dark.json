@@ -1,0 +1,60 @@
+{
+  "id": "script-dark",
+  "behavior": "Does a complete script request history agree with independently committed inventory bytes?",
+  "paths": [
+    "factory/services/script_dark.py",
+    "factory/services/script_dark_fixture.py",
+    "factory/test_script_dark.py",
+    "factory/services/script_dark_render.py",
+    "factory/script_dark_example.py"
+  ],
+  "blocker": "The bounded landing replays preserve decisions but lack the separate projection journal, actual render receipt and independent producer identity. They cannot establish byte parity.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Keep the exact request, render input and outcome across pages, retry, restart and unchanged publication.",
+      "tests": [
+        "factory/test_script_dark.py::Histories.test_wait_moved_input_lost_ack_and_restart_do_not_turn_tries_into_requests",
+        "factory/test_script_dark.py::Histories.test_inapplicable_and_unchanged_need_independent_evidence",
+        "factory/test_script_dark.py::Histories.test_each_page_must_have_the_same_head_and_consecutive_rows"
+      ],
+      "reason": "Only actual disposable Git receipts and ITL asks establish the two independently selected ends and their page boundaries.",
+      "shrink": "Ask about one invented script and one caller in a fresh writer. Use pages of five events.",
+      "alternative": "factory/test_script_dark.py::Histories.test_lag_truncation_and_a_missing_dark_decision_are_different"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A wrong cause, missing decision, missing producer, unexpected output or incorrect Git parent stays visible.",
+      "tests": [
+        "factory/test_script_dark.py::Histories.test_lag_truncation_and_a_missing_dark_decision_are_different",
+        "factory/test_script_dark.py::Histories.test_extra_output_missing_request_and_wrong_parent_fail_independently",
+        "factory/test_script_dark.py::Histories.test_a_later_success_cannot_cover_an_earlier_unknown_edition_or_attempt"
+      ],
+      "reason": "An isolated decision does not reveal an extra event, a postponed relay or the actual admitted blob lineage.",
+      "shrink": "Change only one field or event at a time in a bounded invented history.",
+      "alternative": "factory/test_script_dark.py::Histories.test_wait_moved_input_lost_ack_and_restart_do_not_turn_tries_into_requests"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A complete pair must have the exact two paths, byte sequences and digests. A saved decision alone proves no bytes.",
+      "tests": [
+        "factory/test_script_dark.py::Evidence.test_equal_hashes_alone_cannot_hide_a_missing_extra_or_changed_file",
+        "factory/test_script_dark.py::Evidence.test_frozen_cases_only_establish_two_decisions"
+      ],
+      "reason": "Mutate one side at a time and replay the two saved decisions without opening a live writer.",
+      "alternative": "factory/test_script_dark.py::Histories.test_extra_output_missing_request_and_wrong_parent_fail_independently"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the complete privately rendered pair at the actual input may match an admitted publication. Count equivalent inputs once.",
+      "tests": [
+        "factory/test_script_dark.py::Histories.test_itl_consumes_the_actual_render_input_and_detects_one_wrong_file",
+        "factory/test_script_dark.py::Histories.test_a_caller_only_control_is_never_an_old_publication",
+        "factory/test_script_dark.py::Histories.test_equivalent_inputs_count_once_across_publications_and_equal_bytes_still_need_receipts"
+      ],
+      "reason": "A saved receipt cannot prove the actual Q192 renderer consumed the right Git objects or that the unchanged writer request was satisfied.",
+      "shrink": "Use one script and one caller. Change or revert one source and vary one output in a separate control.",
+      "alternative": "factory/test_script_dark.py::Evidence.test_equal_hashes_alone_cannot_hide_a_missing_extra_or_changed_file"
+    }
+  ]
+}
