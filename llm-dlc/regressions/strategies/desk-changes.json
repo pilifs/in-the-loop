@@ -1,0 +1,46 @@
+{
+  "id": "desk-changes",
+  "behavior": "Which Pairs desk checks changed or remain open between two private readings?",
+  "paths": [
+    "factory/rules/desk_changes.py",
+    "factory/rules/desk_snapshot.py",
+    "factory/services/desk_changes.py",
+    "factory/commands/pairs.py",
+    "factory/test_desk_changes.py"
+  ],
+  "blocker": "Factory call records omit the two private input documents, their access modes and the expected assignment changes. The tests generate desk answers from disposable histories.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "At a constant count, changed group members and changed owners stay visible. Only a recorded closure in consistent history settles a seat.",
+      "tests": [
+        "factory/test_desk_changes.py::Comparison.test_partial_close_group_member_swap_and_complete_close",
+        "factory/test_desk_changes.py::Comparison.test_replacement_without_an_event_and_disappearance_are_not_resolution",
+        "factory/test_desk_changes.py::Comparison.test_loss_of_binding_preserves_the_earlier_check_and_returns_do_not_disappear"
+      ],
+      "reason": "Name the two assignments actually closed and compare the remaining subjects against every original action. A finite history cannot establish the authenticity of either saved answer.",
+      "alternative": "factory/test_desk_changes.py::Comparison.test_later_review_hold_writer_gap_recovery_and_earlier_input"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The complete set of current checks survives display limits, coverage loss and recovery. An unrelated line or clock change raises no new concern.",
+      "tests": [
+        "factory/test_desk_changes.py::Comparison.test_later_review_hold_writer_gap_recovery_and_earlier_input",
+        "factory/test_desk_changes.py::Comparison.test_clock_line_and_repeated_report_quiet_even_with_many_open_checks"
+      ],
+      "reason": "Start with 49 uncovered handoffs and cover exactly one, then compare all visible identities with the producer. This does not establish ancestry between independent writer positions.",
+      "alternative": "factory/test_desk_changes.py::Interface.test_offline_only_and_no_private_input_in_errors"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the supplied private regular files are accepted. Invalid input cannot become output or trigger a live read.",
+      "tests": [
+        "factory/test_desk_changes.py::Interface.test_nonregular_files_and_readable_by_others_are_refused",
+        "factory/test_desk_changes.py::Interface.test_offline_only_and_no_private_input_in_errors"
+      ],
+      "reason": "The kernel enforces no-follow and nonblocking opens. A mock file cannot distinguish those from following a link or blocking on a FIFO.",
+      "alternative": "factory/test_run.py::TheTable.test_every_command_explains_itself_and_a_persons_never_runs",
+      "shrink": "Use two temporary files, a link and a FIFO with the live adapters disabled."
+    }
+  ]
+}

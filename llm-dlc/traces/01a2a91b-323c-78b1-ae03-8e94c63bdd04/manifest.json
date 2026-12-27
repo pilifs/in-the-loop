@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T22:01:17.967Z",
-  "duration_seconds": 275382,
+  "ended": "2026-12-27T22:24:05.461Z",
+  "duration_seconds": 276750,
   "stats": {
     "turns": 38,
-    "api_calls": 3680,
-    "tool_calls": 6910,
-    "tool_errors": 70,
-    "compactions": 8,
-    "peak_context_tokens": 551150,
+    "api_calls": 3770,
+    "tool_calls": 7080,
+    "tool_errors": 73,
+    "compactions": 9,
+    "peak_context_tokens": 552224,
     "usage": {
-      "input_tokens": 5895428,
-      "output_tokens": 1201005,
-      "cache_read_input_tokens": 1017732836,
+      "input_tokens": 6026013,
+      "output_tokens": 1237480,
+      "cache_read_input_tokens": 1035994190,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3590,
-    "Bash": 3052,
-    "apply_patch": 221,
+    "exec": 3679,
+    "Bash": 3130,
+    "apply_patch": 224,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -65,6 +65,8 @@
     "~/code/in-the-loop-set/factory/operational/test_observe.py",
     "~/code/in-the-loop-set/factory/operational/test_open_jobs.py",
     "~/code/in-the-loop-set/factory/pairs.md",
+    "~/code/in-the-loop-set/factory/rules/desk_changes.py",
+    "~/code/in-the-loop-set/factory/rules/desk_snapshot.py",
     "~/code/in-the-loop-set/factory/services/dark_jobs.py",
     "~/code/in-the-loop-set/factory/services/pair_finish.py",
     "~/code/in-the-loop-set/factory/services/pair_moves.py",
@@ -72,6 +74,7 @@
     "~/code/in-the-loop-set/factory/services/session_records.py",
     "~/code/in-the-loop-set/factory/services/session_redaction.py",
     "~/code/in-the-loop-set/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-set/factory/test_desk_changes.py",
     "~/code/in-the-loop-set/factory/test_pair_finish.py",
     "~/code/in-the-loop-set/factory/test_session_redaction.py",
     "~/code/in-the-loop-set/jobs/README.md",
@@ -280,24 +283,38 @@
     {
       "index": 8,
       "started": "2026-12-27T17:43:16.018Z",
-      "ended": "2026-12-27T22:01:17.967Z",
+      "ended": "2026-12-27T22:15:41.651Z",
       "turns": 6,
-      "api_calls": 504,
+      "api_calls": 529,
       "usage": {
-        "input_tokens": 514221,
-        "output_tokens": 157562,
-        "cache_read_input_tokens": 156325775,
+        "input_tokens": 546380,
+        "output_tokens": 177796,
+        "cache_read_input_tokens": 169573083,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 520169
+      "peak_context_tokens": 552224
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T22:15:41.681Z",
+      "ended": "2026-12-27T22:24:05.461Z",
+      "turns": 0,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 98426,
+        "output_tokens": 16241,
+        "cache_read_input_tokens": 5014046,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 102096
     }
   ],
   "log": {
-    "sha256": "b9426bf4a087580deeadc3ae7d029935392bbea16bac263e262309123dbea304",
-    "bytes": 34586360,
-    "lines": 28807,
+    "sha256": "5d723eecfde7c9fede63212401709624b16f033976b2b9aa24a984d48ee275e1",
+    "bytes": 35606740,
+    "lines": 29508,
     "gzip_bytes": null,
-    "cutId": "cd74ffe5d9abc78618571b2ae49f32c7fd6c502b109f934cfeecb283138eabfb",
+    "cutId": "412f61ba02bbf33a37412a3d127732c8d8a852bd92bfdaf92dae532bcfc3a2d9",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -886,6 +903,14 @@
       "summary": "Keep both Pairs commands in the combined Factory inventory",
       "body": "Merge the reviewed finish work with the line containing mailbox. Keep both command names, regenerate the test inventory from the merged sources and preserve both parents. The finish implementation and its tests are unchanged.\n\nThe combined workspace passed 144 quick checks including the command table, mailbox, dispatch mailbox and all three regression guards. Inventory lint and links passed. The broad previews kept 12 other methods with slower timings, so those selections were not run.",
       "log_sha256": "b9426bf4a087580deeadc3ae7d029935392bbea16bac263e262309123dbea304"
+    },
+    {
+      "change_id": "zrxyuwxvypxmsksrszusrtzwtywwzvtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare two saved Pairs desk readings offline",
+      "body": "Match round, assignment and action identities across two private desk answers. Keep unchanged checks visible, compare every group member and require explicit closure in consistent history. Show gaps and independent cutoffs without consulting any live source.\n\nChecked the command on disposable histories, including a replacement without a new event, a hold, writer loss and recovery, a group swap and reversed order. All 297 selected quick targets passed and 240 replays agreed. The timing filter left 2362 slower tests out.",
+      "log_sha256": "5d723eecfde7c9fede63212401709624b16f033976b2b9aa24a984d48ee275e1"
     }
   ],
   "logs": {
@@ -1489,6 +1514,15 @@
       "lines": 28807,
       "gzip_bytes": null,
       "cutId": "cd74ffe5d9abc78618571b2ae49f32c7fd6c502b109f934cfeecb283138eabfb",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "5d723eecfde7c9fede63212401709624b16f033976b2b9aa24a984d48ee275e1": {
+      "url": null,
+      "bytes": 35606740,
+      "lines": 29508,
+      "gzip_bytes": null,
+      "cutId": "412f61ba02bbf33a37412a3d127732c8d8a852bd92bfdaf92dae532bcfc3a2d9",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

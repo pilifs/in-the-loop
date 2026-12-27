@@ -386,8 +386,8 @@ def desk(*, landing_hold=False):
 
     Read declared progress, holding counts and writer receipts without joining,
     opening private reports, releasing advice or previewing a landing. --full
-    adds history and reasons. Compare subject and material in two --json
-    answers for changes. Exit 3 means some required evidence is unavailable.
+    adds history and reasons. Use pairs changes BEFORE AFTER with two private
+    --json answers. Exit 3 means some required evidence is unavailable.
     --landing-hold groups verification behind a known external hold for this
     view only. It never sets a hold. Use pairs -- desk for a seat named desk."""
     from ..services.pair_evidence import read
@@ -498,6 +498,89 @@ def overview(data):
     for row in rounds:
         details.extend(evidence(row, data["observedAt"]))
     return Answer(lines, data, code=LATER if gaps else 0, details=tuple(details))
+
+
+@command("pairs changes")
+def changes(first: "BEFORE", second: "AFTER"):
+    """Compare two saved private Pairs desk answers without opening live sources.
+
+    Save each pairs desk --json with umask 077. Supply the two owner-only
+    regular files in reading order, up to 16 MiB each. For example, run
+    python3 factory pairs changes before.json after.json --full
+    Use --json for both cutoffs, groups and all individual check identities.
+    Only a recorded close counts as closure. Exit 3 flags partial or unordered
+    evidence. Invalid or incompatible files exit 2. Nothing grants approval.
+    """
+    from ..services.desk_changes import read
+    try:
+        data = read(first, second)
+    except Problem as exc:
+        raise Refused(str(exc), WRONG) from None
+    return change_lines(data)
+
+
+def change_lines(data):
+    counts, before, after = data["counts"], data["before"], data["after"]
+    lines = [f"Desk changes  {counts.get('new', 0)} new  {counts.get('changed', 0)} changed  "
+             f"{counts.get('still-open', 0)} unchanged open checks  {counts.get('unverified', 0)} unverified",
+             f"Checks on newly closed seats  {counts.get('closed', 0)}  "
+             f"no longer observed  {counts.get('no-longer-observed', 0)}  (absence proves no closure)"]
+    details, highlights, other = [], [], []
+    if data["lostCoverage"]:
+        lines.append(f"Missing earlier rounds or seats  {len(data['lostCoverage'])}. Check prior obligations.")
+    if data["clearedGaps"]:
+        lines.append("Gaps cleared  " + ", ".join(data["clearedGaps"]))
+    for label, view in (("Before", before), ("After", after)):
+        cut = view["cut"]
+        if view["gaps"] or view["landingWait"] or view["roster"] == "unknown":
+            gaps = ", ".join(view["gaps"]) or view["roster"]
+            lines.append(f"{label}  {gaps}  {view['landingWait'] or ''}".rstrip())
+        details.append(f"{label}  {cut['repository']}  #{cut['seq']}  {cut['head']}  "
+                       f"line {cut['line']}  journal {cut['writerJournal']}  control {cut['writerControl']}")
+    order = data["workOrder"]
+    if order not in ("same", "higher-sequence"):
+        lines.append(f"Work  {order}. Read as supplied, with no forward progress established.")
+    details.append(f"Work  {order}  writer  {data['writerOrder']}. Independent positions cannot prove ancestry.")
+    for r in data["rounds"]:
+        row = r["after"] or r["before"]
+        tag = f"{row['team']}/{row['round']}"
+        for s in r["seats"]:
+            if s["status"] in ("owner-changed", "binding-changed", "closed", "not-observed"):
+                person = row["seats"].get(s["assignment"]) or r["before"]["seats"][s["assignment"]]
+                highlights.append(f"{tag}  {person['seat']}  {s['status']}")
+        if r["status"] != "unchanged":
+            other.append(f"{tag}  round {r['status']}  review {row['review']}  inclusion {row['integration']}")
+        details.append(f"{tag}  {r['status']}  {r['subject']}")
+        for label in ("before", "after"):
+            if value := r[label]:
+                details.append(f"  {label}  version {value['material']}  review {value['review']}  "
+                               f"inclusion {value['integration']}  {value['revision']}")
+                for p in value["seats"].values():
+                    details.append(f"    {p['seat']}  {p['role']}  {p['assignment']}  owner generation "
+                                   f"{p['generation']}  active generation {p['activeGeneration']}  {p['cleanup']}")
+    for change in data["groups"]:
+        group = change["after"] or change["before"]
+        if len(group["members"]) > 1 or change["subject"] == group["reason"]:
+            highlights.append(f"Group {group['reason']}  +{len(change['added'])}  -{len(change['removed'])}")
+        details.append(f"Group {change['subject']}  added {' '.join(change['added'])}  removed {' '.join(change['removed'])}")
+    checks = []
+    for a in data["actions"]:
+        value = a["after"] or a["before"]
+        owner = value["owner"] or "unassigned"
+        label = f"{a['status']}  {value['team']}/{value['round']}  {owner}  {value['reason']}"
+        if a["status"] != "still-open":
+            (checks if a["after"] or a["status"] == "unverified" else other).append(label)
+        details.append(f"{label}  subject {a['subject']}  assignment {value['assignment']}")
+        for side in ("before", "after"):
+            if item := a[side]:
+                details.append(f"  {side}  {item['reason']}  owner generation {item['generation']}  "
+                               f"version {item['material']}  group {item.get('group', '-')}")
+    important = checks[:4] + highlights + checks[4:] + other
+    lines.extend(important[:6])
+    if len(important) > 6:
+        lines.append(f"{len(important) - 6} more changes with --full")
+    lines.append("Saved observations only. Confirm current evidence before acting.")
+    return Answer(lines, data, code=LATER if data["partial"] else 0, details=tuple(details))
 
 
 @command("pairs updates")
