@@ -244,14 +244,31 @@ class TheCheck(unittest.TestCase):
 
     def test_guide_discovery_includes_live_callers_but_leaves_records_alone(self):
         target = self.put("engine/python/support.md", "## Changed\n")
-        callers = ["engine/python/inference.md", ".agents/agents/worker.md", ".itl/examples/clock/README.md",
+        callers = ["factory/operational/README.md", "factory/operational/pairs.md",
+                   "engine/python/inference.md", ".agents/agents/worker.md", ".itl/examples/clock/README.md",
                    "loops/worker/runs/README.md", ".claude/skills/worker/SKILL.md", "examples/tools/contracts/README.md",
                    "examples/apps/crosscut/spec/README.md", "lib/models/README.md", "examples/setup/README.md"]
-        for path in callers + ["llm-dlc/loops/task-results.md", "briefs/accepted/name.md", "loops/worker/runs/old.md",
+        contract = "factory/contracts/pairs_board_v1/README.md"
+        frozen = self.put(contract, "[read](../../../engine/python/support.md#original)")
+        folder = self.root / "factory/operational"
+        folder.symlink_to(frozen.parent, target_is_directory=True)
+        self.assertNotIn(folder / "README.md", guides(self.root))
+        folder.unlink()
+        for path in callers + ["factory/operational/archive/README.md",
+                               "llm-dlc/loops/task-results.md", "briefs/accepted/name.md", "loops/worker/runs/old.md",
                                "examples/123-archived/README.md", "verification/results/old/README.md"]:
             self.put(path, f"[read]({'../' * path.count('/')}engine/python/support.md#original)")
-        errors = [error for p in guides(self.root) for error in broken(p, self.root, {target})]
+        alias = "factory/operational/alias.md"
+        (self.root / alias).symlink_to(frozen)
+        pages = guides(self.root)
+        for name in (contract, alias):
+            self.assertNotIn(self.root / name, pages)
+            with self.assertRaises(ValueError):
+                read_guide(self.root, name)
+        errors = [error for p in pages for error in broken(p, self.root, {target})]
         self.assertCountEqual([error.split(':')[0] for error in errors], callers)
+        target.write_text("## Original\n")
+        self.assertFalse([error for p in pages for error in broken(p, self.root, {target})])
         # A citation in a frozen input stays visible without exempting the
         # rest of that guide or another page pointing at the same old plugin.
         path, target = MODEL_HISTORY
@@ -274,6 +291,11 @@ class TheCheck(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("First step", result.stdout)
         self.assertNotIn("Another step", result.stdout)
+        board = "factory/operational/pairs.md"
+        self.put(board, "## Check, refuse and recover\nRecovery text.\n## Later\nAnother step.\n")
+        result = subprocess.run([*cmd, board + "#check-refuse-and-recover"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, board + ":1\n## Check, refuse and recover\nRecovery text.\n")
         missing = subprocess.run([*cmd, "jobs/README.md#lost"], cwd=self.root, capture_output=True, text=True)
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("jobs/README.md#lost", missing.stderr)
