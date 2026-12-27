@@ -16,7 +16,7 @@ from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.services import dispatch_blanket as window, dispatch_blanket_limits as limits
 from factory.services import dispatch_groups as groups, dispatch_impact as impact, dispatch_permission as permission
-from factory.services.pair_dispatch import slot
+from factory.services.pair_dispatch import CONTROL, roster, slot
 from factory.test_dispatch_groups import DispatchFixture
 
 
@@ -128,6 +128,29 @@ class Evidence(DispatchFixture, unittest.TestCase):
         self.assertIn("workspace moving", "\n".join(self.view().lines()))
         self.values["pairs/owner/Birch-W"] = pairing.session(itl.agent("codex", "new")), 2
         self.assertIn("recipient changed", "\n".join(self.view().lines()))
+        self.work.apply.assert_not_called()
+
+    # guards: esc-7d4c2145d7544072a51c5199a724fa2e
+    def test_stopped_dispatch_and_changed_workspace_are_known_facts(self):
+        data = self.records[key("assigned")]["event"]["data"]
+        data.update(workspace="trial", folder=key("original home"))
+        home, workspace = "pairs/home/Birch-W", "pairs/workspace/trial"
+        self.values[home] = data["folder"], 1
+        self.values[workspace] = "Birch-W", 1
+        self.template["recipients"][0].update(roster(self.work, ["Birch-W"])[0][0][0])
+        delivery = self.add()
+        self.assertFalse(self.view().deliveries[0].recipient)
+        for name, value in ((CONTROL, True), (home, key("new home")), (workspace, "Elsewhere")):
+            with self.subTest(name), patch.dict(self.values, {name: (value, 2)}):
+                result = self.view()
+                self.assertFalse(result.gaps)
+                self.assertEqual(result.deliveries[0].identity, delivery)
+                if name == CONTROL:
+                    self.assertEqual(result.status, "stopped")
+                else:
+                    self.assertIn("assignment changed", result.deliveries[0].recipient)
+        self.records.pop(key("assigned"))
+        self.assertIn("recipient evidence unavailable", self.view().gaps)
         self.work.apply.assert_not_called()
 
 

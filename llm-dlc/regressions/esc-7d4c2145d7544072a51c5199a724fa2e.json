@@ -1,0 +1,45 @@
+{
+  "id": "esc-7d4c2145d7544072a51c5199a724fa2e",
+  "paths": [
+    "factory/services/dispatch_impact.py"
+  ],
+  "stage": "review",
+  "date": "2026-12-27",
+  "head": "a9ea53a050acc4d12df43e9a5e17ebe549217775",
+  "firstFailure": "a9ea53a050acc4d12df43e9a5e17ebe549217775",
+  "submitted": "a9ea53a050acc4d12df43e9a5e17ebe549217775",
+  "symptom": "Stopping dispatch made intact recipient records look unavailable. A changed workspace on an excluded seat prevented replacement of the old window.",
+  "evidence": "factory/dispatch-impact.md#checking-a-stopped-window",
+  "next": "Separate the historical observation of a seat from permission to deliver to it.",
+  "classification": "escape",
+  "component": "Blanket replacement impact",
+  "originalRun": "bedf94b0278e40758c6f97aa469c370f",
+  "detectingRun": "Q225 disposable two-window review",
+  "expected": "A stopped dispatcher and a changed workspace are recognizable facts. Preserve historical coverage without giving the seat permission to collect.",
+  "invariant": "A stopped dispatcher and a changed workspace are recognizable facts. Preserve historical coverage without giving the seat permission to collect.",
+  "landingEvidence": "factory/dispatch-impact.md#checking-a-stopped-window",
+  "landedAtDetection": "no",
+  "cause": "The inspection called the delivery roster, which refuses stopped operation and stale workspace bindings.",
+  "miss": "missing scenario",
+  "whyMissed": "A changed owner and an in-flight move had coverage. A new home with unchanged ownership, and a stop with intact history, did not.",
+  "lesson": "Vary dispatch availability and workspace assignment separately from ownership when reading historical evidence.",
+  "strategy": "dispatch-impact",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_impact.py::Evidence.test_stopped_dispatch_and_changed_workspace_are_known_facts",
+      "strategy": "unit",
+      "claim": "A stopped dispatcher and a changed workspace are recognizable facts. Preserve historical coverage without giving the seat permission to collect.",
+      "control": "The same observation still reports a gap after the assignment itself becomes unreadable.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-impact.md#checking-a-stopped-window"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/dispatch-impact.md#checking-a-stopped-window",
+    "failure": "The stop and both workspace changes produced a false gap.",
+    "fixed": "All three retain the original delivery ID, and the workspace changes appear as changed assignments."
+  }
+}

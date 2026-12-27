@@ -12,7 +12,7 @@ from factory.rules.pair_dispatch import identity, label, landed, require
 from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
 from . import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_permission
 from .dispatch_delivery import Deliveries
-from .pair_dispatch import CONTROL, intake, roster, slot, still_current
+from .pair_dispatch import CONTROL, intake, last_closed, slot
 
 PAGE = 12
 ERRORS = (Problem, itl.WorkError, OSError, LookupError, ValueError, TypeError)
@@ -106,7 +106,26 @@ def _state(work, batch, message, seat, row):
     return state
 
 
-def _recipient(d, seat, state, owners):
+def _assignment(work, name):
+    """Observe the signed binding even when a stop prevents a delivery roster."""
+    active, moving = pairing.values(work, pairing.active(name), "pairs/moving/" + name)
+    require(active["generation"])
+    ref = active["value"]
+    if not ref:
+        ref = last_closed(work, {name})[name]
+        # As in pair_dispatch._bindings, only a confirmed close consumes this generation.
+        active = dict(active, value=ref, generation=active["generation"] - 1)
+    record = pairing.event(work, ref, "PairAssigned")
+    data = record["data"]
+    require(data["seat"] == name)
+    workspace = []
+    if data.get("workspace"):
+        workspace = pairing.values(work, "pairs/workspace/" + data["workspace"], "pairs/home/" + name)
+        require(all(row["generation"] for row in workspace))
+    return active, moving["value"], record, workspace
+
+
+def _recipient(d, seat, state, owners, generation):
     name = seat["name"]
     # An earlier reader can keep the ID across a close or a later round.
     session = "pairs/session/" + seat["owner"]
@@ -114,21 +133,21 @@ def _recipient(d, seat, state, owners):
     if pair not in owners:
         owners[pair] = pairing.values(d.work, "pairs/owner/" + name, session)
     forward, reverse = owners[pair]
+    require(forward["generation"] and reverse["generation"])
     if forward["value"] != session or reverse["value"] != name:
         return "recipient changed · no transfer"
     if state in ("read", "completed"):
         return ""
     if name not in owners:
-        try:
-            entries, _ = roster(d.work, [name])
-            owners[name] = entries[0][0]
-        except Problem as error:
-            if str(error).startswith("workspace moving for "):
-                return "workspace moving · recheck"
-            raise
-    try:
-        still_current(owners[name], seat)
-    except Problem:
+        owners[name] = _assignment(d.work, name)
+    active, moving, record, workspace = owners[name]
+    if moving is not None:
+        return "workspace moving · recheck"
+    data = record["data"]
+    if (active["value"] != seat["assignment"] or pairing.session(record["actor"]) != session
+            or any(data[k] != seat[k] for k in ("role", "team", "round"))
+            or workspace and [row["value"] for row in workspace] != [name, data["folder"]]
+            or key([generation, [active, forward, reverse, *workspace]]) != seat["binding"]):
         return "assignment changed · no transfer"
     return ""
 
@@ -165,7 +184,7 @@ def _condition(d, section, part, cache):
     return cache[revisions]
 
 
-def _message(d, reader, result, ref, grant, batch, now, owners, conditions):
+def _message(d, reader, result, ref, grant, batch, now, owners, conditions, generation):
     message = reader.manifest(batch)
     require(message["blanket"]["grant"] == ref)
     group = message["group"]
@@ -199,7 +218,7 @@ def _message(d, reader, result, ref, grant, batch, now, owners, conditions):
             condition = "landing evidence unavailable"
             result.gaps.append(condition)
         try:
-            owner = _recipient(d, seat, state, owners)
+            owner = _recipient(d, seat, state, owners, generation)
         except ERRORS:
             owner = "recipient evidence unavailable"
             result.gaps.append(owner)
@@ -250,7 +269,7 @@ def observe(d, ref):
     for row in batches:
         try:
             batch = identity(row["event"]["id"])
-            deliveries = _message(d, reader, result, ref, grant, batch, now, owners, conditions)
+            deliveries = _message(d, reader, result, ref, grant, batch, now, owners, conditions, status["generation"])
             for item in deliveries:
                 if item.identity in seen:
                     result.gaps.append("duplicate delivery")

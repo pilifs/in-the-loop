@@ -57,3 +57,17 @@ of the write boundary. Disposable trials exercised the bundled reader,
 two windows, multiple groups, a missing proof and a restart. Checking a
 window reads the signed history again even for a later page. The page
 limit bounds the display. It does not cap the work to verify all counts.
+
+## Checking a stopped window
+
+Review of `a9ea53a050acc4d12df43e9a5e17ebe549217775` before integration
+found that applying the current delivery check to the historical
+recipient could hide intact information. A stop or a changed workspace
+made the preview incomplete, even for a replacement excluding that seat.
+
+The corrected view compares recorded assignment, owner and workspace
+facts independently of permission to deliver. A missing assignment still
+leaves a gap. In a two-pair trial a changed home appeared on the affected
+seat alone. The operator could open the next window for the other pair.
+After a stop, the operator could still inspect the earlier entries and
+the original reader refused delivery. No receipt was created.

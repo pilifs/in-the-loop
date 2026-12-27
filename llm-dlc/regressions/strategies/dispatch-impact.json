@@ -49,6 +49,15 @@
       "reason": "Interpose a read at the write boundary, then replace and try the original IDs. A mocked write cannot establish the journal head guard.",
       "alternative": "factory/test_dispatch_impact.py::Evidence.test_bad_receipt_private_error_or_moving_evidence_never_means_zero",
       "shrink": "Only two recipients, one client stub and one simultaneous change."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stopped dispatcher and a changed workspace are recognizable facts. Preserve historical coverage without giving the seat permission to collect.",
+      "tests": [
+        "factory/test_dispatch_impact.py::Evidence.test_stopped_dispatch_and_changed_workspace_are_known_facts"
+      ],
+      "reason": "Vary the stop, home and workspace while retaining the same actor. Then remove the assignment. The stand-in cannot establish an actual replacement or a protected terminal.",
+      "alternative": "factory/test_dispatch_impact.py::Confirm.test_ack_during_signing_demands_a_fresh_preview_then_keeps_the_read_and_hold"
     }
   ]
 }
