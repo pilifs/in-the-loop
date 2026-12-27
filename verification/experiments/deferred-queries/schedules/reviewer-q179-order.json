@@ -1,0 +1,107 @@
+{
+  "schema": "deferred-query-schedule/v1",
+  "scheduleId": "reviewer-q179-order",
+  "description": "8-step deferred query sequence independently chosen by reviewer lc-r-4 against Q117 before reading worker output (Pairs advice q179-review-order, efe1f897dfadef24a1e906f1331e01e6e9a326b30d75ee4630a93aa07f0b2ee0), exercising proper root subset + TRUE filter, demand expansion to sign bit & 4 conditions, signed assumption flip, solver-free FALSE shortcut with unnumbered gate, revisit under persistent clauses, contradictory input UNSAT, solver renewal into generation 2 with permuted root order, and post-renewal demand expansion.",
+  "requests": [
+    {
+      "requestId": "cycled-w64-s3-u2-offset-0",
+      "rule": "Blaster::cycled",
+      "domain": {
+        "width": 64,
+        "signed": true,
+        "least": "-9223372036854775808",
+        "most": "9223372036854775807"
+      },
+      "shape": {
+        "size": 3,
+        "offset": "0",
+        "units": [
+          {
+            "size": 2,
+            "constant": "0",
+            "words": []
+          }
+        ]
+      }
+    },
+    {
+      "requestId": "cycled-w64-s3-u2-offset-i64-max",
+      "rule": "Blaster::cycled",
+      "domain": {
+        "width": 64,
+        "signed": true,
+        "least": "-9223372036854775808",
+        "most": "9223372036854775807"
+      },
+      "shape": {
+        "size": 3,
+        "offset": "9223372036854775807",
+        "units": [
+          {
+            "size": 2,
+            "constant": "0",
+            "words": []
+          }
+        ]
+      }
+    }
+  ],
+  "queries": [
+    {
+      "stepIndex": 1,
+      "label": "q1_subset_roots_word3_p_bound_word0_and_true",
+      "renewBefore": false,
+      "rawQueryLiterals": [1, -677, -368, 801],
+      "intent": "Proper subset of roots: TRUE constant (1, filtered), word[3]=true (-677), p<3 (-368), word[0]=true (801); emits 11 of 736 boolean gates (38 gate clauses) while leaving 725 gates absent."
+    },
+    {
+      "stepIndex": 2,
+      "label": "q2_expand_demand_sign_bit_and_all_four_conditions",
+      "renewBefore": false,
+      "rawQueryLiterals": [-797, 802, -364, -214, -368, -677, 801],
+      "intent": "Extends demand on generation 1 to word[63]=true (-797) and all 4 cycle conditions (802, -364, -214, -368); adds 1,753 gate clauses (1,791 total < 2,514)."
+    },
+    {
+      "stepIndex": 3,
+      "label": "q3_flip_signed_assumption_on_word3",
+      "renewBefore": false,
+      "rawQueryLiterals": [-797, 802, -364, -214, -368, 677, 801],
+      "intent": "Flips signed assumption -677 -> +677 (word[3]=false); adds 0 clauses and proves old assumption -677 did not persist."
+    },
+    {
+      "stepIndex": 4,
+      "label": "q4_solver_free_false_with_unnumbered_gate_719",
+      "renewBefore": false,
+      "rawQueryLiterals": [-1, -719],
+      "intent": "Contains constant FALSE (-1) alongside unemitted output gate -719; returns solver-free UNSAT without calling solver or numbering gate 719."
+    },
+    {
+      "stepIndex": 5,
+      "label": "q5_revisit_q1_under_expanded_persistent_clauses",
+      "renewBefore": false,
+      "rawQueryLiterals": [1, -677, -368, 801],
+      "intent": "Revisits query #1 on generation 1 while 1,753 additional Tseitin clauses remain active; adds 0 clauses and preserves SAT relation."
+    },
+    {
+      "stepIndex": 6,
+      "label": "q6_contradictory_per_call_assumptions_on_word0",
+      "renewBefore": false,
+      "rawQueryLiterals": [801, -801],
+      "intent": "Contradictory signed assumptions on input 801 (r[0]); adds 0 clauses and invokes solver for UNSAT."
+    },
+    {
+      "stepIndex": 7,
+      "label": "q7_renewed_solver_generation_permuted_subset_roots",
+      "renewBefore": true,
+      "rawQueryLiterals": [-368, 801, -677],
+      "intent": "Renews solver via supported test seam into generation 2 and queries permuted root subset [-368, 801, -677], assigning a distinct dense numbering and re-emitting only 38 gate clauses."
+    },
+    {
+      "stepIndex": 8,
+      "label": "q8_expand_demand_again_on_generation_2",
+      "renewBefore": false,
+      "rawQueryLiterals": [-797, 802, -364, -214, -368, 677, 801],
+      "intent": "Expands demand again on generation 2 to word[63] and all 4 conditions; adds 1,753 gate clauses in generation 2."
+    }
+  ]
+}

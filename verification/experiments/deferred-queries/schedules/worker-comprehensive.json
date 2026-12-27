@@ -1,0 +1,114 @@
+{
+  "schema": "deferred-query-schedule/v1",
+  "scheduleId": "worker-comprehensive",
+  "description": "9-step worker query schedule exercising proper low-bit subset with duplicate/aliased roots, expansion to interior witness x=42 low bits + all 4 conditions + sign bit, signed assumption flip to x=40, solver-free FALSE shortcut on unnumbered gate 755, revisit of initial subset, gate-semantic UNSAT on p=3 vs p<3 ([365, 366, -368]), solver renewal into generation 2 with reversed subset root order, post-renewal negative interior witness expansion, and post-UNSAT recovery.",
+  "requests": [
+    {
+      "requestId": "cycled-w64-s3-u2-offset-0",
+      "rule": "Blaster::cycled",
+      "domain": {
+        "width": 64,
+        "signed": true,
+        "least": "-9223372036854775808",
+        "most": "9223372036854775807"
+      },
+      "shape": {
+        "size": 3,
+        "offset": "0",
+        "units": [
+          {
+            "size": 2,
+            "constant": "0",
+            "words": []
+          }
+        ]
+      }
+    },
+    {
+      "requestId": "cycled-w64-s3-u2-offset-i64-max",
+      "rule": "Blaster::cycled",
+      "domain": {
+        "width": 64,
+        "signed": true,
+        "least": "-9223372036854775808",
+        "most": "9223372036854775807"
+      },
+      "shape": {
+        "size": 3,
+        "offset": "9223372036854775807",
+        "units": [
+          {
+            "size": 2,
+            "constant": "0",
+            "words": []
+          }
+        ]
+      }
+    }
+  ],
+  "queries": [
+    {
+      "stepIndex": 1,
+      "label": "w1_low_bits_subset_with_duplicate_alias_and_const_true",
+      "renewBefore": false,
+      "rawQueryLiterals": [1, 801, 670, 801, -368],
+      "intent": "Proper subset of roots with constant TRUE (1) and repeated input-aliased root 801 (word[0]==r[0]), word[1]=true (670), and p<3 (-368)."
+    },
+    {
+      "stepIndex": 2,
+      "label": "w2_expand_to_interior_42_pattern_and_all_conditions",
+      "renewBefore": false,
+      "rawQueryLiterals": [-214, -364, -368, 802, 797, -801, 670, -673, -677, 679, -681],
+      "intent": "Extends demand to all 4 cycle conditions, non-negative sign (word[63]=false -> +797), and low 6 bits matching 42 (0b101010)."
+    },
+    {
+      "stepIndex": 3,
+      "label": "w3_flip_signed_assumptions_to_40_pattern",
+      "renewBefore": false,
+      "rawQueryLiterals": [-214, -364, -368, 802, 797, -801, -670, -673, -677, 679, -681],
+      "intent": "Changes signed assumption +670 -> -670 (word[1]: 1 -> 0, matching 40 = 0b101000) with 0 new clauses; old +670 must not persist."
+    },
+    {
+      "stepIndex": 4,
+      "label": "w4_solver_free_false_shortcut_leaving_755_unnumbered",
+      "renewBefore": false,
+      "rawQueryLiterals": [1, -1, -755],
+      "intent": "Solver-free shortcut on FALSE (-1) leaving unqueried gate 755 unnumbered and unemitted."
+    },
+    {
+      "stepIndex": 5,
+      "label": "w5_revisit_w1_subset_on_generation_1",
+      "renewBefore": false,
+      "rawQueryLiterals": [1, 801, 670, 801, -368],
+      "intent": "Revisits w1 after demand expansion and solver-free call; adds 0 clauses and remains SAT."
+    },
+    {
+      "stepIndex": 6,
+      "label": "w6_gate_semantic_unsat_p_eq_3_vs_cond_p_lt_3",
+      "renewBefore": false,
+      "rawQueryLiterals": [365, 366, -368],
+      "intent": "Gate-semantic UNSAT: assumes p[0]=1 (365), p[1]=1 (366), and !(p[0]&&p[1]) (-368); requires Tseitin definition of gate 368."
+    },
+    {
+      "stepIndex": 7,
+      "label": "w7_renew_solver_generation_reversed_low_subset",
+      "renewBefore": true,
+      "rawQueryLiterals": [-368, 670, -801],
+      "intent": "Renews solver to generation 2 and queries reversed low-bit subset [-368, 670, -801], producing fresh dense numbering without inheriting generation 1 clauses."
+    },
+    {
+      "stepIndex": 8,
+      "label": "w8_expand_generation_2_to_negative_witness_and_conditions",
+      "renewBefore": false,
+      "rawQueryLiterals": [-214, -364, -368, 802, -797, -681, 801],
+      "intent": "Expands demand on generation 2 to all 4 conditions, negative sign (-797), word[5]=true (-681), and word[0]=true (801)."
+    },
+    {
+      "stepIndex": 9,
+      "label": "w9_revisit_w7_after_generation_2_expansion",
+      "renewBefore": false,
+      "rawQueryLiterals": [-368, 670, -801],
+      "intent": "Revisits w7 on generation 2 with 0 added clauses, confirming assumption isolation across generation 2 calls."
+    }
+  ]
+}
