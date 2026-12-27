@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T17:36:46.250Z",
-  "duration_seconds": 63573,
+  "ended": "2026-12-27T17:38:03.743Z",
+  "duration_seconds": 63650,
   "stats": {
     "turns": 15,
-    "api_calls": 1225,
-    "tool_calls": 2373,
+    "api_calls": 1234,
+    "tool_calls": 2397,
     "tool_errors": 34,
     "compactions": 2,
     "peak_context_tokens": 550074,
     "usage": {
-      "input_tokens": 1424000,
-      "output_tokens": 472429,
-      "cache_read_input_tokens": 320977574,
+      "input_tokens": 1428229,
+      "output_tokens": 474159,
+      "cache_read_input_tokens": 323195323,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1207,
-    "Bash": 1072,
+    "exec": 1216,
+    "Bash": 1087,
     "apply_patch": 92,
     "wait": 2
   },
@@ -121,24 +121,24 @@
     {
       "index": 2,
       "started": "2026-12-27T14:40:45.840Z",
-      "ended": "2026-12-27T17:36:46.250Z",
+      "ended": "2026-12-27T17:38:03.743Z",
       "turns": 0,
-      "api_calls": 306,
+      "api_calls": 315,
       "usage": {
-        "input_tokens": 244657,
-        "output_tokens": 66364,
-        "cache_read_input_tokens": 47488188,
+        "input_tokens": 248886,
+        "output_tokens": 68094,
+        "cache_read_input_tokens": 49705937,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 245050
+      "peak_context_tokens": 249165
     }
   ],
   "log": {
-    "sha256": "6b346447f9abb5eba66181accb6bdfea8713d68864f5305c35cb088a3f07f37a",
-    "bytes": 11613434,
-    "lines": 9938,
+    "sha256": "615c5a6133e0ae1d2fd619ff36a0a2158eb29102b08ba45eec466d774fd8c7a2",
+    "bytes": 11663572,
+    "lines": 10019,
     "gzip_bytes": null,
-    "cutId": "df4e5ce016610ed1a3288ee99a9d69fd959cb6b1e1aa708409489aadea917fbd",
+    "cutId": "b5ed7b47ce114f4a6670c93d8e55afab270729b8a9669ae82263704d70e210fe",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -383,6 +383,14 @@
       "summary": "Merge the reviewed verifier with its earlier recordings",
       "body": "Preserve the reviewed Q149 revision on the new line. Its original three pins still select the same recorded bytes, and companion claims come from the corresponding reader. The comparisons work without the current extractor. The earlier runs still lack Q112 and Q146 coverage. No LAB file changed.\n\nRecorded 21 integration failures and reproduced them before the fix. Both quick test files passed all 25 tests on 3c51f04e3bcb. Series 8b10db52076f47ee94b96dbcaa8d257a passed 272 targets with 2872 tests executed, 15 skipped, 236 replays and 11 guards matched, and 2265 slower tests left out.",
       "log_sha256": "6b346447f9abb5eba66181accb6bdfea8713d68864f5305c35cb088a3f07f37a"
+    },
+    {
+      "change_id": "rkmwzlrkounnszmutpmluoqntmwlvkmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the verified fix for the historical campaign fixtures",
+      "body": "Link the integration failure to fd73c53bab201a9204aee1919b8ebccdcf8dd91c while preserving the originally submitted revision and observed failure.\n\nQuick series 920126c09d1f4dc4afb04fb1b970947f matched 11 guards and 236 replays. All 272 targets passed, 2872 tests ran, 15 skipped and 2265 slower tests remained excluded.",
+      "log_sha256": "615c5a6133e0ae1d2fd619ff36a0a2158eb29102b08ba45eec466d774fd8c7a2"
     }
   ],
   "logs": {
@@ -653,6 +661,15 @@
       "lines": 9938,
       "gzip_bytes": null,
       "cutId": "df4e5ce016610ed1a3288ee99a9d69fd959cb6b1e1aa708409489aadea917fbd",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "615c5a6133e0ae1d2fd619ff36a0a2158eb29102b08ba45eec466d774fd8c7a2": {
+      "url": null,
+      "bytes": 11663572,
+      "lines": 10019,
+      "gzip_bytes": null,
+      "cutId": "b5ed7b47ce114f4a6670c93d8e55afab270729b8a9669ae82263704d70e210fe",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
