@@ -1,5 +1,6 @@
 """Invented independent legacy projection, actual ITL replay and a fresh directory observer."""
 from dataclasses import replace
+from pathlib import Path
 from contextlib import closing
 from io import BytesIO
 import sqlite3
@@ -129,7 +130,7 @@ def _drift(journal, prefix, observed, rule):
     point = journal.append(change, failed, pending, expect=prefix.head)
     watch = Shadow()
     def check(items, point):
-        return watch.compare(rule, point.head, items, point.view, complete=True, lag=0, coverage=[])
+        return watch.compare(rule, point.head, items, point.view, complete=True, lag=0, coverage={})
     need(check(script, point)["fixtureSamples"] == 1, "incident mismatch")
     script[-1] = replace(script[-1], state="refused")
     point = journal.append(refused, expect=point.head)
@@ -144,7 +145,10 @@ def _drift(journal, prefix, observed, rule):
 
 def migrate(root):
     legacy, export, old_result = _legacy(root / "legacy")
-    rules = digest(encode(["session-cutover/1", session_events.FORM, session_scale.FORM, export]))
+    from factory.services import session_cutover
+    rules = digest(encode([session_cutover.FORM, session_events.FORM, session_scale.FORM,
+                           digest(session_events.KINDS.read_bytes()), digest(Path(session_cutover.__file__).read_bytes()),
+                           "n1", "s1", "d1"]))
     shadow = Shadow()
     with stores.trial(lost=True) as trial, session_scale.rehearsal(stores.REPO, policy=rules) as journal:
         comparison = observer.Comparison(trial.history, trial.pin, trial.directory, trial.current)
@@ -190,6 +194,7 @@ def migrate(root):
                 if not last["lag"]:
                     break
             def current():
+                need(parity.audit(root / "legacy", export)["status"] == "agrees", "legacy export moved")
                 return freeze(journal.read()).pin()
             replica.finish(latest, latest.pin(), current)
             view, counts, imported = replica.read(current, include_metadata=True)
@@ -197,14 +202,14 @@ def migrate(root):
             elapsed = time.perf_counter_ns() - start
             need(not list(view.effects()), "unexpected outstanding effect")
             prior = trial.origin.counts.copy()
-            coverage = ["fixture." + item.stream for item in observed]
+            coverage = {(a.stream, a.identity): "fixture." + a.stream for a in observed}
             def sample(items, lag=0, complete=True, version=rules):
                 return shadow.compare(version, latest.pin(), items, view, lag=lag, complete=complete,
                                       coverage=coverage)
             clean = sample(observed)
             need(clean["fixtureSamples"] == 1 and sample(observed) == clean, "independent shadow differs")
-            need(sample(observed[:-1])["extra"] == 1 and sample(observed, lag=1)["unexplained"] == 1
-                 and sample(observed, complete=False)["unexplained"] == 1, "partial shadow counted")
+            need(sample(observed, lag=1)["unexplained"] == 0 and sample(observed, complete=False)["unexplained"] == 0
+                 and sample(observed[:-1])["extra"] == 1, "partial shadow counted")
             reset = sample(observed, lag=1, version=digest(b"changed"))
             need(not reset["fixtureSamples"] and not reset["coverage"], "rule change retained coverage")
             incidents = _drift(journal, final, observed, rules)
@@ -219,3 +224,93 @@ def migrate(root):
                     progress=counts, maxBatchBytes=peak, initialLag=step["lag"], arrivals=final.seq-initial.seq,
                     finalLag=last["lag"], shadow=clean, incidents=incidents, counterexamples=3, sessions=result,
                     directoryRequests=dict(trial.origin.counts), liveSamples=0)
+
+
+def providers():
+    """Observe providers independently of registrations and compare protected seals with replay."""
+    from collections import Counter
+    from dataclasses import asdict
+    import json
+
+    import capture_store
+    import trace_cut
+    from factory.session_archive_fixture import producer
+    from factory.test_session_commits import identifier, line, put, say
+
+    with producer() as case:
+        owner = case.owner
+        p = owner.providers
+        sources = {}
+        def add(path, client, role, render):
+            put(path, render(0))
+            sources[path] = client, role, render
+
+        add(case.path, "claude", "main", lambda n: say(f"activity {n}"))
+        add(p.claude / "alpha/subagents/child.jsonl", "claude", "child", lambda n: say(f"child {n}"))
+        put(p.claude / "alpha/tool-results/tool.txt", b"private output")
+        def rollout(n, sid, extra):
+            meta = line(type="session_meta", payload=dict(cwd=str(owner.workspace), id=sid, **extra)) if n == 0 else b""
+            return meta + line(type="event_msg", payload=dict(type="user_message", message=f"work {n}"))
+        for n in (1, 2):
+            sid = identifier(n)
+            location = p.codex / "2026/12/01" / f"rollout-fixture-{sid}.jsonl"
+            if n == 1:
+                add(location, "codex", "main", lambda step, sid=sid: rollout(step, sid, {}))
+            else:
+                put(location, rollout(0, sid, dict(session_id=identifier(1))))
+        with closing(sqlite3.connect(p.agy / "conversation_summaries.db")) as db:
+            db.execute("CREATE TABLE conversation_summaries(conversation_id,workspace_uris,parent_conversation_id)")
+            for n in (3, 4):
+                db.execute("INSERT INTO conversation_summaries VALUES(?,?,?)",
+                           (identifier(n), json.dumps([owner.workspace.as_uri()]), identifier(3) if n == 4 else None))
+                location = p.agy / "brain" / identifier(n) / ".system_generated/logs/transcript_full.jsonl"
+                add(location, "agy", "main" if n == 3 else "child",
+                    lambda step: line(step_index=step, type="USER_INPUT", source="USER_EXPLICIT", content=f"case {step}"))
+            db.commit()
+        inventory = owner.providers.list()
+        need({(i.path, i.client, i.role) for i in inventory.values() if not i.restricted} ==
+             {(path, client, role) for path, (client, role, _) in sources.items()}, "incomplete provider census")
+        restricted = {i.role for i in inventory.values() if i.restricted}
+        need(restricted == {"helper", "tool-output"}, "missing private provider")
+        observed, coverage, credits = [], Counter(), {}
+        # A co-active initial capture, a silent end found at census, and a resumption.
+        for sid in ("alpha", identifier(3)):
+            owner.prompt(sid)
+        for index in range(3):
+            if index:
+                for path, (_, _, render) in sources.items():
+                    with path.open("ab") as output:
+                        output.write(render(index))
+            cuts = owner.reconcile(producer=identifier(1)) if index == 0 else owner.reconcile()
+            need(len(cuts) == len(sources), "missing capture")
+            for item in cuts:
+                entry = inventory[item.name]
+                data = {k: v for k, v in asdict(item.seal).items() if v is not None}
+                need(item.seal.boundary == entry.path.stat().st_size, "input lag")
+                owner.verify(item.seal.cut)
+                observed.append(Action("capture", item.seal.cut, "sealed", digest(encode(data))))
+                label = entry.client + "." + entry.role + ".capture"
+                credits["capture", item.seal.cut] = label
+                coverage[label] += 1
+        need(owner.coverage()["covered"] == len(inventory), "original gap")
+        for client in ("pi", "opencode"):
+            path = p.offline / (client + ".jsonl")
+            sid = "offline-" + client
+            stream = "checkpoint/" + client
+            for n in range(1, 4):
+                data = b"".join(say(f"{client} item {i}") for i in range(n))
+                put(path, data)
+                prefix = capture_store.ProviderPrefix(path, sid, stream, client, len(data), digest(data),
+                                                       digest(data), n, "1"*64, lambda rows, cursor: rows, lambda: None)
+                identity = owner.offline(prefix)
+                expected = trace_cut.snapshot(path, sid, stream, str.encode)
+                restored = owner.checkpoints.restore(sid, digest(expected), identity)
+                need(restored and restored[1] == expected, "wrong offline boundary")
+                coverage[client + ".checkpoint"] += 1
+        # No offline checkpoint or private helper was projected as a public activity.
+        current = case.read().view
+        result = Shadow().compare(digest(encode(["provider", session_events.FORM])), "synthetic", observed,
+                                  current, complete=True, lag=0, coverage=credits)
+        need(result["fixtureSamples"] == 1 and not list(current.effects()), "wrong observation inventory")
+        return dict(observations=dict(coverage), privateOnly=len(restricted), effects=0, lag=0,
+                    sealed=len(observed), unadmitted=len(observed), liveLifecycles=0)

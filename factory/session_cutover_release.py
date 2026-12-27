@@ -27,7 +27,7 @@ class Serving:
         c, old = self.case, self.delivery
         incoming = Delivery(name, old.generation)
         incoming.origins, incoming.denied, incoming.pending = old.origins, old.denied, old.pending
-        incoming.effects, incoming.direct = old.effects, old.direct
+        incoming.effects = old.effects
         self.delivery = incoming
         self.routes = {role: (name, epoch) for role in ("worker", "upload", "readback", "deny", "retry")}
         c.doc.update(origin=name, staging=list(set(ORIGINS)-{name}), required=list(c.grants))
@@ -70,8 +70,7 @@ class Serving:
         if role == d.selected:
             owner, epoch, pending = self.switches.state("release")
             need(pending is None and self.routes["upload"] == (role, epoch), "publication paused")
-            if epoch:
-                self.switches.guard("release", owner, epoch)
+            self.switches.guard("release", owner, epoch)
         members, data = self.allowed()
         pin = self.stamp()
         for m in members:
@@ -90,6 +89,11 @@ class Serving:
         denied = set(d.denied) | self.unknown | {m.original for m in members if m.item.key != m.original}
         need(not denied.intersection(active), "ambiguous route")
         d.reconcile(role, members, data)
+        # Reopen the exact store for this epoch. The complete inventory must exist before readback.
+        writes = len(d.effects)
+        for member in members:
+            d.transfer(role, member.item, data[member.name], lambda: need(self.stamp() == pin, "late denial"))
+        need(writes == len(d.effects), "verification tried to stage an object")
         if selected:
             need(role == d.selected and set(self.routes.values()) == {(role, epoch)}, "split binding")
             d.verify(list(active.values()), lambda: need(self.stamp() == pin, "late denial"))
@@ -121,7 +125,10 @@ class Serving:
                    supersedes=prior, authorize=self.stamp)
 
         def reconcile():
-            return self.inspect(role, epoch+1, selected=False)
+            try:
+                return self.inspect(role, epoch+1, selected=False)
+            except Blocked:
+                raise Stop("origin mismatch") from None
 
         if drift:
             book.finish(operation, self.stamp, reconcile, approved=True)
@@ -141,18 +148,70 @@ class Serving:
         self.inspect(role, actual, selected=True)
 
 
-def serve(root):
+def _owners(db, book, evidence, tip):
+    """Use aggregate checks from independent fixtures to rehearse sequencing, never to issue a grant."""
+    facts = {
+        "capture": evidence["providers"]["sealed"] == 15 and evidence["import"]["finalLag"] == 0,
+        "transfer": (evidence["import"]["sessions"]["status"] == "verified"
+                     and all(evidence[edge]["receiptCount"] == 1 and not evidence[edge]["pending"]
+                             for edge in ("before", "after"))),
+        "readers": evidence["readers"]["members"] == 5 and evidence["retirement"]["restored"] == 4,
+        "commits": all(evidence[edge]["accepted"] == 1 and not evidence[edge]["extraTracked"]
+                       for edge in ("before", "after")),
+    }
+    def pin():
+        return digest(encode(evidence))
+
+    def lose():
+        raise InterruptedError
+
+    moves = 0
+    for mode in ("events", "compat", "events"):
+        for stage in (reversed(facts) if mode == "compat" else facts):
+            operation = "move-" + str(moves)
+            epoch = book.state(stage)[1]
+            book.pause(operation, stage, epoch, mode, book.tip(), pin(), obligations={"legacy", "events"})
+            def reconcile():
+                return facts[stage]
+            try:
+                book.finish(operation, pin, reconcile, approved=True, before=lose)
+            except InterruptedError:
+                need(book.state(stage)[2] == operation, "pause did not survive")
+            else:
+                raise Stop("lost reply not exercised")
+            book.finish(operation, pin, reconcile, approved=True)
+            # Re-read the durable answer after losing its acknowledgement.
+            replayed = Switches(db).finish(operation, pin, reconcile, approved=True)
+            book.guard(stage, mode, replayed)
+            need(replayed == epoch+1, "duplicated ownership change")
+            moves += 1
+            if stage == "commits" and book.tip() is None:
+                book.accept(replayed, None, tip)
+    need(book.tip() == tip, "rollback changed accepted history")
+    return moves
+
+
+def serve(root, evidence, tip):
     """Old approvals are supplied by a frozen release, independent of the physical listing."""
     with example("legacy") as case, closing(sqlite3.connect(root / "switches.sqlite")) as db:
         book = Switches(db, create=True)
         app = Serving(case, book)
-        # The local role test uses invented prerequisite receipts. It never certifies private migration.
-        for stage in ("capture", "transfer", "readers", "commits"):
-            book.pause(stage, stage, 0, "events", None, case.pin, obligations={"legacy"})
-            book.finish(stage, lambda: case.pin, lambda: True, approved=True)
-        book.accept(1, None, case.head)
         app.copy("legacy")
         app.inspect("legacy", 0, selected=True)
+        moves = _owners(db, book, evidence, tip)
+        need(app.delivery.selected == "legacy" and not app.delivery.origins["replacement"].objects,
+             "private switch changed serving")
+        # Hold and incomplete eligibility must stop a stage before its first write.
+        for key, value in (("holds", [{"id": "fixture", "state": "waits"}]), ("eligible", set())):
+            saved, case.rights[key] = case.rights[key], value
+            try:
+                app.copy("replacement")
+            except Blocked:
+                need(not app.delivery.origins["replacement"].objects, "held publication")
+            else:
+                raise Stop("incomplete release accepted")
+            finally:
+                case.rights[key] = saved
         old_keys = set(app.delivery.origins["legacy"].objects)
         app.delivery.fail.add("put")
         try:
@@ -193,8 +252,8 @@ def serve(root):
         need(withdrawn in legacy.objects and new not in legacy.objects, "expected drift")
         try:
             app.switch("unsafe", "legacy", 1, drift=True)
-        except Stop:
-            need(book.state("release")[2] == "unsafe", "rollback not paused")
+        except Stop as error:
+            need(str(error) == "pending denial" and book.state("release")[2] == "unsafe", "rollback not paused")
         app.delivery.fail.clear()
         app.delivery.cleanup()
         body, keeper = case.service.backup()
@@ -206,8 +265,13 @@ def serve(root):
             raise AssertionError("missing denials accepted")
         case.service.restore(body, keeper)
         app.delivery.cleanup()
+        try:
+            app.switch("missing", "legacy", 1, prior="unsafe", drift=True)
+        except Stop as error:
+            need(str(error) == "origin mismatch" and book.state("release")[2] == "missing",
+                 "missing publication was not checked separately")
         app.copy("legacy")
-        app.switch("repaired", "legacy", 1, prior="unsafe")
+        app.switch("repaired", "legacy", 1, prior="missing")
         app.inspect("replacement", 2, selected=False)
         need(withdrawn not in legacy.objects and new in legacy.objects and case.service.restricted,
              "incomplete rollback")
@@ -220,7 +284,9 @@ def serve(root):
             raise AssertionError("split binding allowed")
         app.routes["retry"] = ("legacy", 2)
         app.inspect("legacy", 2, selected=True)
-        return dict(rollback="refused then reconciled", worker=worker(), checks=dict(app.checks),
+        need(book.tip() == tip, "serving move changed accepted history")
+        return dict(privateMoves=moves, servingMoves=2, unchangedTip=True, rollbackRefusals=2,
+                    rollback="refused then reconciled", worker=worker(), checks=dict(app.checks),
                     preserved=len(case.service.restricted),
                     denied=len(app.delivery.denied), pending=len(app.delivery.pending),
                     origin={k: dict(o.work, retainedBytes=sum(map(len, o.parts.values())),

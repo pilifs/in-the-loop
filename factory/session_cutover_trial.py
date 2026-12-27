@@ -32,10 +32,45 @@ def isolated():
             yield root
 
 
+def complete(root):
+    from factory.session_cutover_inventory import migrate, providers, readers
+    from factory.session_cutover_owner import transfer
+    from factory.session_cutover_release import serve
+    from factory.session_cutover_retirement import retire
+
+    outcomes, witness = {}, {}
+    for case in ("providers", "import", "before", "after", "readers", "retirement"):
+        with isolated() as folder:
+            if case in ("before", "after"):
+                outcomes[case] = transfer(folder, case, witness=witness)
+            elif case == "import":
+                outcomes[case] = migrate(folder)
+            elif case == "retirement":
+                outcomes[case] = retire(folder)
+            else:
+                outcomes[case] = (providers if case == "providers" else readers)()
+    # Also exercise Q105's mixed legacy/event-only range on its separate, empty Git stand-in.
+    from factory.session_release_fixture import exercise
+    with isolated():
+        result = exercise()
+        need(result["recovery"] == "recovered" and not result["pending"], "incomplete mixed delivery")
+        outcomes["mixed"] = result
+    outcomes["release"] = serve(root, outcomes, witness["after"])
+    outcomes["decisions"] = {stage: dict(fixture="go", production="stop", reason=reason) for stage, reason in (
+        ("capture", "no approved live evidence or recorder retirement"),
+        ("transfer", "no independent hosted durability and fence evidence"),
+        ("readers", "unresolved historical and compatibility gaps"),
+        ("commits", "no live recovery and binding comparison"),
+        ("release", "no approved serving or denial transition"))}
+    outcomes["decisions"]["retirement"] = dict(fixture="report only", production="stop",
+                                                reason="retention and approval pending")
+    return outcomes
+
+
 def main():
     import experiment
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=("import", "before", "after", "release", "readers"))
+    parser.add_argument("case", choices=("import", "before", "after", "release", "readers", "providers", "retirement", "full"))
     case = parser.parse_args().case
     experiment.require()
     os.umask(0o077)
@@ -47,9 +82,16 @@ def main():
         elif case == "import":
             from factory.session_cutover_inventory import migrate
             result = migrate(root)
-        elif case == "release":
-            from factory.session_cutover_release import serve
-            result = serve(root)
+        elif case in ("release", "full"):
+            result = complete(root)
+            if case == "release":
+                result = result["release"]
+        elif case == "providers":
+            from factory.session_cutover_inventory import providers
+            result = providers()
+        elif case == "retirement":
+            from factory.session_cutover_retirement import retire
+            result = retire(root)
         elif case == "readers":
             from factory.session_cutover_inventory import readers
             result = readers()

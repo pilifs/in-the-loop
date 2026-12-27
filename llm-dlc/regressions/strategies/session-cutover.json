@@ -2,10 +2,25 @@
   "id": "session-cutover",
   "behavior": "Resume a protected session import and change simulated ownership at one checked boundary.",
   "paths": [
-    "factory/services/session_cutover.py"
+    "factory/services/session_cutover.py",
+    "factory/session_cutover_trial.py",
+    "factory/session_cutover_owner.py",
+    "factory/session_cutover_inventory.py",
+    "factory/session_cutover_release.py",
+    "factory/session_cutover_retirement.py"
   ],
   "blocker": "A replay of the release selection cannot establish SQLite batch atomicity, input continuity after interruption or exclusion of a second owner.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Reactivation preserves retained readers. Neither denial nor an unproven backup permits retirement.",
+      "tests": [
+        "factory/test_session_cutover.py::Compatibility.test_unknown_missing_and_late_denial_do_not_fall_back",
+        "factory/test_session_cutover.py::Compatibility.test_retirement_needs_independent_restore_and_separate_approval"
+      ],
+      "reason": "A changed grant must be observed after the reader returns. The switch trial separately exercises the disposable stores.",
+      "alternative": "factory/test_session_cutover.py::Owners.test_missing_proof_late_drift_and_an_unsupported_reader_remain_paused"
+    },
     {
       "strategy": "real boundary",
       "claim": "Incomplete imports stay unreadable across interrupted batches and a moving final cutoff.",

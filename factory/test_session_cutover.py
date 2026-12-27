@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.services import session_cutover as migration, session_events as events
 from factory.services.session_journal import Prefix
+from factory.session_cutover_retirement import Compatible, blockers
 
 
 def source(count=1):
@@ -100,14 +101,17 @@ class ImportChecks(unittest.TestCase):
         view, _ = self.reader.read(r.pin)
         shadow = migration.Shadow()
         def compare(rule, items, lag=0):
-            return shadow.compare(rule, "sample", items, view, complete=True, lag=lag, coverage=["agy.capture"])
+            return shadow.compare(rule, "sample", items, view, complete=True, lag=lag, coverage={("capture", f"{3:032x}"): "agy.capture"})
         items = list(migration.decisions(view))
         self.assertEqual(compare("a", items, 1)["fixtureSamples"], 0)
+        self.assertEqual(compare("a", items, 1)["unexplained"], 0)
         self.assertEqual(compare("a", [])["extra"], 1)
+        self.assertEqual(compare("a", [])["unexplained"], 1)
         self.assertEqual(compare("a", items*2)["missing"], 1)
         for _ in range(2):
             self.assertEqual(compare("a", items)["coverage"], {"agy.capture": 1})
         self.assertEqual(compare("a", items, 1)["fixtureSamples"], 0)
+        self.assertEqual(compare("a", items, 1)["unexplained"], 0)
         self.assertEqual(compare("a", items, 1)["unexplained"], 0)
         self.assertEqual(compare("b", [], 1)["coverage"], {})
         self.assertEqual(compare("b", items)["liveSamples"], 0)
@@ -181,6 +185,35 @@ class Owners(unittest.TestCase):
             self.book.finish("back", lambda: "pin", lambda: True, approved=True)
         self.book.finish("reconcile", lambda: "fresh", lambda: True, approved=True)
         self.book.guard("capture", "compat", 2)
+
+
+class Compatibility(unittest.TestCase):
+    def test_unknown_missing_and_late_denial_do_not_fall_back(self):
+        class Legacy:
+            def read(self, version, proof):
+                return b"copy"
+
+        class Native:
+            def verified(self, request):
+                raise events.Gap("unavailable")
+
+        item = ("legacy", 1, "receipt", migration.digest(b"copy"), 4)
+        grants = {"old": item, "new": ("events", "request", *item[2:])}
+        reader = Compatible(Legacy(), Native(), lambda: grants)
+        self.assertEqual(reader.read("old"), b"copy")
+        with self.assertRaises(events.Gap):
+            reader.read("new")
+        with self.assertRaises(migration.Stop):
+            reader.read("locator")
+        snapshots = iter([grants, {}])
+        with self.assertRaises(migration.Stop):
+            Compatible(Legacy(), Native(), lambda: next(snapshots)).read("old")
+
+    def test_retirement_needs_independent_restore_and_separate_approval(self):
+        all_proofs = dict(restored=True, covered=True, pending=0, confirmed=True, off_host=True, backup_allowed=True)
+        self.assertEqual(blockers(**all_proofs), [])
+        for name in ("restored", "covered", "pending", "confirmed", "backup_allowed"):
+            self.assertEqual(len(blockers(**dict(all_proofs, **{name: not all_proofs[name]}))), 1)
 
 
 if __name__ == "__main__":

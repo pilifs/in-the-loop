@@ -2,6 +2,7 @@
 from collections import Counter
 from contextlib import closing
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import signal
@@ -9,7 +10,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from factory.services import session_archive_r2 as remote, session_archive_source as protected
-from factory.services import session_archive, session_owner
+from factory.services import session_archive, session_owner, session_events
 from factory.services.session_cutover import need
 from factory.session_archive_fixture import empty, layout, permission, perform
 from factory.services.session_archive_store import digest, encode
@@ -92,7 +93,7 @@ def _bad_backups(fresh, keeper, chain):
     return count
 
 
-def transfer(root, edge):
+def transfer(root, edge, *, witness=None):
     """Keep the policy and snapshot name separately, discard the fixture host, then restore."""
     keeper, classes = root / "keeper", {}
     with stand_in(root / "service", layout()) as server, TemporaryDirectory(dir=root) as folder:
@@ -132,6 +133,8 @@ def transfer(root, edge):
                     raise ValueError("competing owner accepted")
             _interrupt(server, top, classes, request["id"], edge)
             need(len(server.names("cuts-")) == 1 and not server.names("receipts-"), "unexpected interrupted state")
+            moves = len(server.names("moves-"))
+            need(moves == (1 if edge == "before" else 2), "wrong side of pointer move")
             live_bytes = _size(root)
         # Expire the local disposable host, including its Git checkout, journal and provider.
         server.restart()
@@ -146,7 +149,16 @@ def transfer(root, edge):
             need(digest(encode(policy)) == independent_policy, "policy changed")
             fresh.said = policy
             refused = _bad_backups(fresh, keeper, chain)
-            fresh.restore(chain)
+            # Include the simultaneous journal backup and Git bundle in the measured high water.
+            import shutil
+            remove_staging = shutil.rmtree
+            def measure(path, *args, **kwargs):
+                nonlocal live_bytes
+                if Path(path) == authority / "restoring":
+                    live_bytes = max(live_bytes, _size(root))
+                return remove_staging(path, *args, **kwargs)
+            with patch.object(shutil, "rmtree", measure):
+                fresh.restore(chain)
             with closing(fresh):
                 try:
                     fresh.owner.guard()
@@ -165,6 +177,17 @@ def transfer(root, edge):
                 prefix = fresh.owner.journal.append(*result, expect=prefix.head)
                 need(len(result) == 2 and not list(prefix.view.effects()), "unsettled retry")
                 need(not perform(writer, None, request["id"], None), "repeated transfer")
+                # A new stream owner must also fence a previously valid conditional write.
+                successor, _ = _writer(server, fresh, classes)
+                next_lease = successor.claim(60, request["id"])
+                need(next_lease.generation > lease.generation, "stream takeover lost")
+                try:
+                    writer._origin.put(writer._writer, lease.key, encode(json.loads(lease.body)["head"]),
+                                       expected=lease.version, lease=lease, check=fresh.owner.guard)
+                except session_events.Conflict as error:
+                    need(str(error) == "stale archive owner", "different refusal")
+                else:
+                    raise ValueError("stale pointer write")
                 server.restart()
                 origin = server.origin(layout(), policy["repo"], writer=None)
                 reader = remote.Reader(layout(), origin, origin.reader, current)
@@ -177,7 +200,9 @@ def transfer(root, edge):
                 logs = server.requests()
                 operations = Counter((method + " " + kind).strip() for method, kind, *_ in logs)
                 need(operations["PUT parts"] == operations["PUT receipts"] == 1, "duplicate payload or receipt")
+                if witness is not None:
+                    witness[edge] = tip
                 return dict(edge=edge, recovered=len(independent), accepted=1, extraTracked=0, pending=0,
                             snapshotBytes=saved["written"], coexistenceBytes=overlap, requests=dict(operations),
-                            racingOwner="refused", restoredPaused=True, receiptCount=1,
+                            preRestartMoves=moves, staleWrite="refused", racingOwner="refused", restoredPaused=True, receiptCount=1,
                             rejectedBackups=refused, offHostCopy="not authorized", backupCopies=1)

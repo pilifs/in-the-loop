@@ -64,10 +64,17 @@ class Range:
                  and all(type(r) in (dict, list) and r for r in rows) for rows in legacy.values()),
              "missing inventory")
         self.rows = {}
+        used = 0
+        need(0 <= prefix.seq <= events.LIMIT, "unsupported journal extent")
         for name in ("protection", "catalog", "receipts", "events"):
             values = prefix.view.events.values() if name == "events" else legacy[name]
-            self.rows[name] = tuple(encode(r) for r in values)
-            need(all(len(raw) <= ROW for raw in self.rows[name]), "oversize evidence")
+            prepared = []
+            for value in values:
+                raw = encode(value)
+                used += len(raw)
+                need(len(raw) <= ROW and used <= 16 << 20, "oversize evidence")
+                prepared.append(raw)
+            self.rows[name] = tuple(prepared)
         need(prefix.seq == len(self.rows["events"]) and prefix.head, "incomplete event prefix")
         positions = tuple((name, len(rows), _hash(rows)) for name, rows in self.rows.items())
         origin = asdict(prefix._origin) if hasattr(prefix, "_origin") else [events.FORM, prefix.view.repo]
@@ -261,19 +268,26 @@ class Shadow:
         missing, extra = actual - proposed, proposed - actual
         complete = complete is True and bool(actual) and not view.gaps
         clean = complete and lag == 0 and not missing and not extra
-        fingerprint = digest(encode([sorted((tuple(vars(a).values()), n) for a, n in actual.items()), coverage]))
-        if clean and sample in self.seen:
-            need(self.seen[sample][0] == fingerprint, "sample changed")
+        claims = {(view.repo, a.stream, a.identity): coverage[a.stream, a.identity]
+                  for a in actual if (a.stream, a.identity) in coverage}
+        fingerprint = digest(encode([sorted((tuple(vars(a).values()), n) for a, n in actual.items()),
+                                     sorted(claims.items())]))
+        if clean and sample in self.seen and self.seen[sample][0] != fingerprint:
+            self.seen.pop(sample)
+            self.failures.add(sample)
+            raise Stop("sample changed")
         if clean:
             self.failures.discard(sample)
-            self.seen[sample] = fingerprint, tuple(coverage)
+            self.seen[sample] = fingerprint, claims
         else:
             self.seen.pop(sample, None)
-            if complete and lag == 0:
+            if lag == 0 and (missing or extra):
                 self.failures.add(sample)
-        totals = Counter()
+        credited = {}
         for _, rows in self.seen.values():
-            totals.update(rows)
+            for key, label in rows.items():
+                need(credited.setdefault(key, label) == label, "ambiguous coverage")
+        totals = Counter(credited.values())
         return dict(form=FORM, rules=rule, complete=complete, lag=lag, missing=missing.total(), extra=extra.total(),
                     unexplained=len(self.failures), effects=dict(Counter(a.stream for a in actual.elements())),
                     coverage=dict(totals), fixtureSamples=len(self.seen), liveSamples=0, status="pending live evidence")
