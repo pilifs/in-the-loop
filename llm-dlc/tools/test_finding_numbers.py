@@ -81,6 +81,9 @@ class Numbering(Fixture):
         self.write(numbers.PAGE, self.read(numbers.PAGE).replace("### VF-117", entry(LATER) + "### VF-117"))
         self.assertEqual(numbers.number(self.root)["numbered"], {LATER: "VF-118"})
         self.assertIn("### VF-116: the run's", self.read(numbers.PAGE), "an id is replaced whole: the longer one that begins with it is another")
+        # If one title completes the other's id, neither heading can be chosen on page order alone.
+        page = self.read(numbers.PAGE).replace("VF-116: the run's", "VF-116: freed")
+        self.assertNotIn("findings.md#" + LATER.lower(), numbers.link_targets(page, numbers.read_map(self.root)))
 
     def test_a_number_is_read_from_the_page_and_from_what_was_given_before(self):
         self.write(numbers.MAP, json.dumps({"schema": "finding-ids/v1", "numbered": {WATCHER: "VF-140"}}))
@@ -277,13 +280,16 @@ class Citations(Fixture):
 
 
 class WriterNumbering(Fixture):
+    # guards: esc-013b1f72b93e4d8c9b80718458c390d4
     def test_the_writer_numbers_the_page_and_citations_on_the_accepted_revision(self):
         from factory.landing import writer_outputs
         import writer_projections
 
         citation = "llm-dlc/loops/made-up-results.md"
         self.write(numbers.PAGE, PAGE.format(new=entry(RUN, "what the run found")))
-        self.write(citation, f"# Results\n\nSee {RUN}.\n")
+        page = "../../verification/findings.md#"
+        self.write(citation, f"[{RUN}]({page}{RUN.lower()}) and [details]({page}{RUN.lower()}-what-the-run-found).\n"
+                             f"[Other]({page}{LATER.lower()})\n")
         authority = mock.Mock()
         listing = b"".join(b"100644 blob " + b"0" * 40 + b"\t" + path.encode() + b"\0"
                            for path in (numbers.PAGE, citation))
@@ -294,7 +300,9 @@ class WriterNumbering(Fixture):
         read.assert_called_once_with(authority, "tip", [*sorted([numbers.PAGE, citation]), numbers.MAP], self.root)
         self.assertEqual(set(files), {numbers.PAGE, citation, numbers.MAP})
         self.assertIn(b"### VF-116: what the run found", files[numbers.PAGE])
-        self.assertEqual(files[citation], b"# Results\n\nSee VF-116.\n")
+        target = page + "vf-116-what-the-run-found"
+        self.assertEqual(files[citation].decode(), f"[VF-116]({target}) and [details]({target}).\n[Other]({page}{LATER.lower()})\n")
+        self.assertIn("findings.md#" + numbers.PREFIX.lower(), authority.command.call_args.args)
         self.assertEqual(json.loads(files[numbers.MAP])["numbered"], {RUN: "VF-116"})
 
 

@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 from urllib.parse import unquote
 
+from factory.base.headings import slug
 from factory.older import retired
 import session_table
 
@@ -37,11 +38,6 @@ def prose(text: str):
             fence = match[1]
         else:
             yield number, line
-
-
-def slug(heading: str) -> str:
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading).lower()
-    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
 
 
 def headings(text: str):

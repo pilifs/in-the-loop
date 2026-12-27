@@ -1112,8 +1112,9 @@ exists already keeps its number, and you cite it by that.
 
 The writer's `finding-numbers` projection assigns each new provisional entry the next free number in page
 order. It reads the committed tree, updates citations and records the mapping in `verification/finding-ids.json`.
-A case's and a
-setup's records, a queued brief and replay data (`replays/*/*.json`) keep their original ids. The map resolves
+For a link to `verification/findings.md`, put the provisional id in lowercase after `#`.
+Numbering replaces that fragment with the full heading of the numbered entry, including its title.
+A case's and a setup's records, a queued brief and replay data (`replays/*/*.json`) keep their original ids. The map resolves
 what they cite. Numbering still updates citations in replay code. An id two entries share
 is left with both and said (`clashes`), and holds up no other. The watcher, who writes on the line, writes provisional ids as well, and runs
 `python3 llm-dlc/tools/finding_numbers.py number` there when no landing is about to (it is refused in any other

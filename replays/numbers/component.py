@@ -39,5 +39,11 @@ def history():
 
 
 def answer(findings_there):
-    new, clashes = finding_numbers.numbers_for("\n".join(findings_there["page"]), findings_there["given"])
-    return {"numbers": new, "clashes": clashes}
+    page, given = "\n".join(findings_there["page"]), findings_there["given"]
+    new, clashes = finding_numbers.numbers_for(page, given)
+    result = {"numbers": new, "clashes": clashes}
+    if "citation" in findings_there:
+        numbers = {**given, **new}
+        links = finding_numbers.link_targets(page, numbers)
+        result["citation"] = finding_numbers.rewritten(findings_there["citation"], numbers, links)[0]
+    return result

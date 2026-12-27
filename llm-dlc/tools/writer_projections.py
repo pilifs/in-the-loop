@@ -103,7 +103,7 @@ def finding_outputs(authority, revision, folder):
         return None
     # Search the pinned tree, including stale citations outside the findings page.
     excluded = [":!" + prefix.rstrip("/") for prefix in finding_numbers.KEPT]
-    found = authority.command("grep", "-IlzF", "-e", finding_numbers.PREFIX, revision, "--", ".", *excluded)
+    found = authority.command("grep", "-IlzF", *finding_numbers.GREP_PATTERNS, revision, "--", ".", *excluded)
     if found.returncode not in (0, 1):
         raise WriterError("could not enumerate finding citations on the admitted tree")
     candidates = {path.removeprefix(revision + ":") for path in found.stdout.decode().split("\0") if path}
