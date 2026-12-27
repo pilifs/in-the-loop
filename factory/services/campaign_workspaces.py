@@ -315,6 +315,12 @@ class Round(Private):
     def settle(self, identity):
         view, work, data = self.view, self.branches.work, self.data
         require(view["eligible"], "campaign work is inactive")
+        if repair := view.get("correction"):
+            from .campaign_queue import CampaignQueue
+            task = CampaignQueue(work).inspect(self.campaign)["tasks"][repair["task"]]
+            require(task["held"] and data["team"] == repair["team"]
+                    and task["held"]["work"]["round"] == data["round"],
+                    "only the assigned correction round may join")
         _, decision, history = self.branches._fold(self.campaign)
         names = {campaigns.PREFIX + self.campaign: len(view["history"]), self.branches._pointer(self.campaign): len(history),
                  "dispatch/stopped": view["control"]["dispatchGeneration"]}

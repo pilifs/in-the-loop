@@ -83,6 +83,9 @@ class CampaignQueue:
 
     def _read(self, campaign):
         view = self.desk.inspect(campaign)
+        if self.work.value(PREFIX + campaign + "/integration")[0]:
+            from .campaign_workspaces import Branches
+            Branches(self.work).head(campaign)  # no dependency release before reconciliation
         item, cuts = QUEUE + campaign, _cuts(view)
         state, history, head, position = queue.empty(view), [], None, 0
         for row in self.work.events(item=item):

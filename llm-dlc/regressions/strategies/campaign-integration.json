@@ -71,6 +71,17 @@
       "reason": "The moved line, independent review, actual queue reservation and their order need the real disposable journal.",
       "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
       "shrink": "A single contribution, changed pace and one correction with an uncertain writer response."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "An untested, paused, unreviewed or stale combination cannot be a current return even when the line moves just before the freeze.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_line_moves_before_freeze_and_a_passing_trial_needs_independent_review",
+        "factory/test_campaign_integration.py::Workshop.test_pause_and_an_unavailable_child_check_never_change_the_private_head"
+      ],
+      "reason": "Only the private branch, live journal changes inside the fixture and the actual Git line distinguish stale review from a successful trial.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_skips_and_unavailable_checks_are_distinct_from_failure",
+      "shrink": "Use one pair for one accepted edit and one change on the disposable default workspace."
     }
   ]
 }

@@ -25,7 +25,7 @@ FIXTURE = {
     "ruling": "task decision answer", "assembly": "task criteria tip included review checks",
 }
 # Recorded only by the integration service, atomically with its trial.
-INTEGRATION = {"reopen": "task team expectedBase mainline trial disposition failure",
+INTEGRATION = {"reopen": "task team expectedBase mainline trial disposition failure tip",
                "correction": "task item"}
 SCOPE = ("version", "campaign", "parent", "edition", "frozen", "manager", "generation")
 
@@ -485,9 +485,9 @@ def fold(q, view, action, reason, fields):
         task["attempts"][-1]["status"] = "superseded"
         task.update(accepted=None, version=task["version"] + 1, content=reason)
         marker = key(["queue/reopen", view["head"], reason])
-        q.update(finished=False, repairAssigned=False, marker=marker,
+        q.update(finished=False, branch=full_sha(fields["tip"]), repairAssigned=False, marker=marker,
                  markerWork=dict(membership=view["head"], team=fields["team"], item=marker))
-        return q, dict(action=action, item=marker, **fields)
+        return q, dict(action=action, item=marker, **{k: v for k, v in fields.items() if k != "tip"})
     require(not q["finished"] and view["eligible"], "campaign inactive or queue finished")
     if repair := view.get("correction"):
         require(action in ("assign", "delivery", "activity", "review", "correction", "branch", "accept", "finish")

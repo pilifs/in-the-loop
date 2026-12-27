@@ -207,7 +207,8 @@ class Campaigns:
             require(state and head == data["previous"], "stale campaign decision")
             after = rules.decide(state, actor, **{k: v for k, v in data.items() if k not in ("campaign", "previous")})
             if state.get("correction"):
-                require(data["action"] not in ("open", "consolidate"), "use the correction queue")
+                require(data["action"] not in ("open", "consolidate") and
+                        (data["action"] != "settle" or state["state"] == "abandoned"), "use the correction queue")
             if data["action"] in ("start", "resume", "open", "consolidate", "close"):
                 require(self._ready(after, control), "dispatch, workspace and writer protections required")
             if data["action"] == "release":

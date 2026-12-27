@@ -79,7 +79,7 @@ class Integration:
         require(actor == DISPATCHER and not history and view["eligible"] and view["branch"]["pinned"]
                 and view["branch"]["heads"] == [view["base"]], "expected a new protected workshop")
         q = self.queue.inspect(self.name)
-        require(q["required"] and not q["included"] and q["branch"] == view["base"]
+        require(q["required"] and not q["included"] and q["branch"] == view["base"] and not q["line"]
                 and not any(t["attempts"] for t in q["tasks"].values()), "start before contributions")
         checks = trials.checks(self.work, self.branch._place(view["branch"]), view["base"], set())
         require(checks["result"] == "passed", "need a passing starting head")
@@ -130,6 +130,19 @@ class Integration:
         require(all(review[k] == v for k, v in current.items()), "reviewed inputs changed")
         return task, current
 
+    def _validate_members(self, history, members):
+        """Closing the original round is fine. Replacing either final report is not."""
+        for local in members.values():
+            review = _last(history, "review", id=local["review"])
+            require(review and review["positive"] and review["revision"] == local["revision"]
+                    and review == _last(history, "review", item=review["item"]), "superseded child verdict")
+            for report in review["reports"].values():
+                latest = next((r["event"] for r in self.work.events(kind="PairHandoff", member=report["member"],
+                               newest=True) if r["event"]["data"]["state"] != "closed"), None)
+                require(latest and latest["id"] == report["report"]
+                        and pairs.Notes(pairing.common_dir(self.work.root)).read(latest["data"], "report"),
+                        "child report changed or unavailable")
+
     def _members(self, history, q):
         members, checks = {}, {}
         for name, task in q["tasks"].items():
@@ -139,6 +152,7 @@ class Integration:
                         "missing private acceptance")
                 members[name] = found["local"]
                 checks.update(task["criteria"])
+        self._validate_members(history, members)
         return members, checks
 
     def _freeze(self, view, history):
@@ -149,6 +163,18 @@ class Integration:
 
     def _line(self):
         return pair_moves.line(self.work.root)
+
+    def refresh_line(self, actor):
+        """Only actual canonical ancestors satisfy the queue's canonical prerequisites."""
+        view, history = self._read(actor, active=True)
+        require(not view.get("correction"), "finish the bounded correction first")
+        q, line = self.queue.inspect(self.name), self._line()
+        names = {rev for t in q["tasks"].values() for rev in t["canonical"]}
+        landed = sorted(r for r in names if self.branch._in(r, line))
+        fields = dict(tip=line, landed=landed)
+        changes = self.queue._integration(self.name, view["snapshot"], [(OBSERVER, "line", key(fields), fields)])
+        require(self._line() == line, "line moved during inspection")
+        return self._record(view, history, actor, "line", fields, changes=changes)
 
     def trial(self, actor, previous, *, review=None):
         """Test a child on the prior passing head, or take in the exact current canonical tip."""
@@ -183,6 +209,11 @@ class Integration:
                 result = trials.trial(self.work, place, head, source, members, criteria, child)
             doc = dict(result, before=head, line=line, source=source, operation=op, review=review,
                        members=members, freeze=freeze, queue=q["head"])
+            # A trial is evidence, never an accepted branch head. Keep the
+            # committed inputs and trial even if the workspace moves again.
+            for revision in {source, result.get("candidate", source)}:
+                pin = "trials/" + revision
+                self.branch._move(self.name, pin, revision, self.branch._ref(self.name, pin))
             changes = []
             if review and result["result"] != "passed":
                 # The attempt keeps its reservation. A later handoff needs another review.
@@ -197,7 +228,7 @@ class Integration:
         entry = next((e for e in history if e["id"] == subject), None)
         require(type(positive) is bool and entry and entry["membership"] == view["head"]
                 and entry["branch"] == view["branch"]["decision"] and entry["action"] in ("trial", "freeze")
-                and entry["checks"]["result"] == "passed", "need exact tested inputs")
+                and entry.get("checks", {}).get("result") == "passed", "need exact tested inputs")
         require(self._line() == entry.get("base", entry.get("line")), "line changed")
         return self._record(view, history, actor, "verdict", dict(subject=subject, positive=positive))
 
@@ -224,6 +255,7 @@ class Integration:
             changes, local, entries = [], None, []
             q = self.queue.inspect(self.name)
             require(t["queue"] == q["head"], "queue changed, test again")
+            self._validate_members(history, t["members"])
             source, candidate = t["source"], t["candidate"]
             checks = key(t["checks"])
             included = list(q["included"])
@@ -259,8 +291,9 @@ class Integration:
     def freeze(self, actor):
         view, history = self._read(actor)
         b = view["branch"]
-        require(view["state"] == "consolidating" and not view["outstanding"]
-                and b["mainline"] == self._line(), "need a settled queue on the current line")
+        # The line may have moved after queue.finish, before this first
+        # freeze. Still record the old inputs so the return can be settled.
+        require(view["state"] == "consolidating" and not view["outstanding"], "need a settled queue")
         q = self.queue.inspect(self.name)
         require(q["finished"] and not q["missing"] and not q["assemblies"] and not q["summary"]["open"]
                 and not q["summary"]["decisions"], "missing work at consolidation")
@@ -284,6 +317,7 @@ class Integration:
         require(f["id"] == frozen and view["state"] == "consolidating" and self._line() == f["base"]
                 and not _last(history, "writer", subject=frozen), "return stale or already attempted")
         self._positive(view, history, frozen)
+        self._validate_members(history, f["members"])
         require(self.work.ask({"status": {}})["head"] == view["snapshot"], "evidence changed")
         return rules.combined(view, f, _last(history, "verdict", subject=frozen))
 
@@ -317,5 +351,6 @@ class Integration:
         reply = self._settled(history, f["id"])
         fields = rules.ticket(actor, view, f, reply["result"], t, self._line())
         doc = dict(fields, writer=reply["id"], freeze=f["id"])
-        changes = self.queue._integration(self.name, view["snapshot"], [(actor, "reopen", key(doc), fields)])
+        changes = self.queue._integration(self.name, view["snapshot"],
+                                          [(actor, "reopen", key(doc), dict(fields, tip=f["candidate"]))])
         return self._record(view, history, actor, "reopen", doc, changes=changes)
