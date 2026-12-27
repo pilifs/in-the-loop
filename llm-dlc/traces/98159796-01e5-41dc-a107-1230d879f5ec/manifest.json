@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T06:56:35.207Z",
-  "duration_seconds": 469012,
+  "ended": "2026-12-27T06:57:15.180Z",
+  "duration_seconds": 469052,
   "stats": {
     "turns": 135,
-    "api_calls": 4022,
-    "tool_calls": 6166,
+    "api_calls": 4023,
+    "tool_calls": 6167,
     "tool_errors": 79,
     "compactions": 53,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8314,
-      "output_tokens": 8903776,
-      "cache_read_input_tokens": 1363084990,
-      "cache_creation_input_tokens": 26812984
+      "input_tokens": 8316,
+      "output_tokens": 8905711,
+      "cache_read_input_tokens": 1363610598,
+      "cache_creation_input_tokens": 26814812
     }
   },
   "tools": {
-    "Bash": 5991,
+    "Bash": 5992,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 25,
@@ -836,24 +836,24 @@
     {
       "index": 53,
       "started": "2026-12-27T06:26:41.158Z",
-      "ended": "2026-12-27T06:56:35.207Z",
+      "ended": "2026-12-27T06:57:15.180Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 196755,
-        "cache_read_input_tokens": 14323388,
-        "cache_creation_input_tokens": 504059
+        "input_tokens": 78,
+        "output_tokens": 198690,
+        "cache_read_input_tokens": 14848996,
+        "cache_creation_input_tokens": 505887
       },
-      "peak_context_tokens": 525610
+      "peak_context_tokens": 527438
     }
   ],
   "log": {
-    "sha256": "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c",
-    "bytes": 57250911,
-    "lines": 47750,
+    "sha256": "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4",
+    "bytes": 57257174,
+    "lines": 47757,
     "gzip_bytes": null,
-    "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
+    "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3500,6 +3500,14 @@
       "summary": "Keep the commit that a job was submitted with, and its level",
       "body": "submit and resubmit stored a named commit as it was typed. The runner looked it up later, and by then the job's own commit had moved a branch or HEAD~1 on. The job ran at another commit than the one that was checked. If only the named commit had the job's setup request, the job also stated a format level that was too low.\n\nBoth commands now replace the name by the full commit ID first. The level, the look at the requests and the job's name follow from that commit. This holds for options, job files and manifests in both formats, and a preview shows the ID. A name that Git doesn't know is always refused.\n\nThe same manifest still gives the same jobs after the branch has moved, and a row's retry can give its commit any name. Rows from before keep their text. resubmit refuses an older row or resolution whose name can move, and says what to do instead.\n\nIn made-up repositories 28 of 49 jobs ran at another commit before, and none does now. Six jobs stated too low a level, and now state the right one. 28 planted faults were all noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c"
+    },
+    {
+      "change_id": "ztlysxzyqwksnpsyqtvoxqpkttpptoks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the records of a moved commit and its level",
+      "body": "Both records of round spy-q89 now name 2506add0b216 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4"
     }
   ],
   "logs": {
@@ -5579,6 +5587,15 @@
       "lines": 47750,
       "gzip_bytes": null,
       "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "66ca34886be05adc6511bacef696b29efb440e8c1d3f779e30ba14eea707d4b4": {
+      "url": null,
+      "bytes": 57257174,
+      "lines": 47757,
+      "gzip_bytes": null,
+      "cutId": "44bbf72b4acfb0a653817e13f0f679d53b53b28c2a583907ce5ca28cf2080494",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
