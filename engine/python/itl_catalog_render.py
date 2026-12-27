@@ -873,6 +873,15 @@ def show_scan(scan):
     if changed or starts:
         key = next(iter(changed)) if changed else next(iter(changes or starts))
         print("For sources and all changes in one case, keep --upstream and add --case=" + shlex.quote(key))
+    if "stops" in scan:
+        print("Cases reaching recorded stops · counts can overlap, including unchanged cases")
+        for side, groups in scan["stops"].items():
+            for kind, cases in groups.items():
+                hint = ""
+                if cases and len(cases[0]) <= 80 and cases[0].isprintable():
+                    hint = " · try --case=" + shlex.quote(cases[0])
+                print(" ", side, kind, len(cases), end=hint + "\n")
+        print("Check the producer's source list and links for omitted inputs. Keep --upstream and add --case ID for paths.")
     print("Use --json for every case ID. Omit --upstream for full readings. Dependencies alone cannot establish influence.")
 
 

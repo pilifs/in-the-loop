@@ -22,6 +22,7 @@ HEADER = b'{"schema":"itl-inference/v1"}\n'
 DEPENDENCIES = {"from", "included", "uses", "span"}
 RELATIONS = DEPENDENCIES | {"available", "selected", "cites", "retry", "previous", "references"}
 MODES = {"derived", "external", "opaque", "gap"}
+_STOP_BITS = {"gap": 1, "opaque": 2}
 CAPTURE = {"complete", "partial", "reference", "prepared", "unavailable"}
 
 
@@ -142,6 +143,7 @@ class Ledger:
         self._ids = []
         self._children = {}
         self._kinds = {}
+        self._first_stop = None
 
     def __len__(self):
         return len(self._lines)
@@ -215,6 +217,9 @@ class Ledger:
         # A failed disk write must leave every index at the previous revision.
         slot = len(self._lines)
         self._lines.append(raw)
+        # An inventory without a boundary needs no extra walk in a roster scan.
+        if self._first_stop is None and mode in _STOP_BITS:
+            self._first_stop = slot
         for link in links:
             # Keep one forward reference per row and reuse both the parent's
             # original ID and this slot. The row retains every labeled occurrence.
@@ -404,7 +409,7 @@ class Ledger:
             key = pending.popleft()
             row = self[key]
             nodes[key] = dict(source=row["source"], kind=row["kind"], mode=row["mode"], toward=nodes[key])
-            if row["mode"] in ("gap", "opaque"):
+            if row["mode"] in _STOP_BITS:
                 stops[key] = row["mode"]
                 continue
             for pos, link in enumerate(row["links"]):
@@ -450,8 +455,44 @@ class Ledger:
             result["target_changes"], _ = _target_changes(before["targets"], after["targets"])
         return result
 
+    def _stop_cases(self, groups, hidden, masks):
+        """Summarize visible stops once per reached record, including unchanged paths."""
+        cases = {kind: [] for kind in _STOP_BITS}
+        if self._first_stop is None:
+            return cases
+
+        def combine(keys):
+            mask = 0
+            for key in keys:
+                mask |= masks[key]
+            return mask
+
+        for case, roots in groups.items():
+            # Postorder on the earlier-input DAG. A boundary ends its own
+            # branch. Repeated links and multiple roots contribute once.
+            pending = [(k, None) for k in roots if k not in masks]
+            while pending:
+                key, parents = pending.pop()
+                if key in masks:
+                    continue
+                if parents is not None:
+                    masks[key] = combine(parents)
+                    continue
+                row = self[key]
+                if row["mode"] in _STOP_BITS:
+                    masks[key] = _STOP_BITS[row["mode"]]
+                    continue
+                parents = [p for rel, p, *_ in row["links"] if rel in DEPENDENCIES and p not in hidden]
+                pending.append((key, parents))
+                pending.extend((k, None) for k in parents if k not in masks)
+            mask = combine(roots)
+            for kind, bit in _STOP_BITS.items():
+                if mask & bit:
+                    cases[kind].append(case)
+        return cases
+
     def scan_upstream(self, other, cases, *, later_cases=None, without=(), later_without=()):
-        """Find one nearest visible record change per case, sharing work across starts."""
+        """Find nearest changes and cases reaching recorded stops on either side."""
         first, second = self._omissions(without), other._omissions(later_without)
         same_view = first == second
 
@@ -500,7 +541,7 @@ class Ledger:
                         continue
                     if row["source"] != later["source"]:
                         cited.add(key)
-                parents = [] if row["mode"] in ("gap", "opaque") else [
+                parents = [] if row["mode"] in _STOP_BITS else [
                     link[1] for link in row["links"] if link[0] in DEPENDENCIES and link[1] not in first]
                 pending.append((key, parents))
                 pending.extend((k, None) for k in reversed(parents) if k not in nearest)
@@ -543,6 +584,11 @@ class Ledger:
                 difference["citation_only"] = not cited.isdisjoint(roots)
             else:
                 result["unchanged" if cited.isdisjoint(roots) else "citation_only"].append(case)
+        # The change witness stops at a difference and considers shared starts
+        # only. For boundaries we need every visible start on each side.
+        masks = {}
+        result["stops"] = dict(before=self._stop_cases(a, first, masks),
+                               after=other._stop_cases(b, second, masks if identical else {}))
         return result
 
     def source_paths(self, source, targets, *, via=None, exclude_labels=()):
@@ -894,6 +940,8 @@ class Ledger:
         for line in result._lines:
             result._hash.update(line)
         result._ids = self._ids[:through]
+        if self._first_stop is not None and self._first_stop < through:
+            result._first_stop = self._first_stop
         result._slots = {k: self._slots[k] for k in result._ids}
         result._kinds = {k: v[:bisect_left(v, through)] for k, v in self._kinds.items()
                          if v[0] < through}

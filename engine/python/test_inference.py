@@ -35,6 +35,15 @@ def draft(h):
 
 
 class Inference(unittest.TestCase):
+    def assert_stop_cases(self, scan, a, b, first, last, **cuts):
+        # Independent full walks, including starts that have no counterpart.
+        focused = {case: a.compare_upstream(b, first.get(case, []), later_targets=last.get(case, []), **cuts)
+                   for case in first.keys() | last.keys()}
+        for side, roster in (("before", first), ("after", last)):
+            for kind in ("gap", "opaque"):
+                self.assertEqual(scan["stops"][side][kind],
+                                 [k for k in roster if kind in focused[k][side]["stops"].values()])
+
     def test_scan_upstream_matches_individual_walks_and_respects_both_views(self):
         a, b = Ledger(), Ledger()
         for h in (a, b):
@@ -60,7 +69,9 @@ class Inference(unittest.TestCase):
                                     target_changes={"order": dict(added=0, removed=0, shared=2, reordered=True,
                                                                   changed=dict(record="y", distance=1))},
                                     different_targets=["order"], no_targets=["blank"], citation_only=["other"],
-                                    unchanged=["stop"], removed=["removed"], added=["added"]))
+                                    unchanged=["stop"], removed=["removed"], added=["added"],
+                                    stops={side: dict(gap=[], opaque=["stop", "order"]) for side in ("before", "after")}))
+        self.assert_stop_cases(scan, a, b, starts, later)
         for case, hit in scan["changed"].items():
             delta = a.compare_upstream(b, starts[case])
             self.assertEqual(hit["record"], next(iter(delta["changed"])))
@@ -76,10 +87,13 @@ class Inference(unittest.TestCase):
     def test_new_starts_do_not_mask_edits_under_the_retained_starts(self):
         a, b = Ledger(), Ledger()
         for h in (a, b):
-            h.add("ancestor", "data", "page", facts={"value": h is a})
+            h.add("missing", "data", "page", mode="gap", gaps={"value": "pending"})
+            h.add("sealed", "data", "page", mode="opaque", links=[("from", "missing", "blocked")])
+            h.add("ancestor", "data", "page", facts={"value": h is a},
+                  links=[("uses", k, "input") for k in ("missing", "sealed", "missing")])
             h.add("keep", "reply", "page", links=[("uses", "ancestor", "input")])
             h.add("cite", "reply", "old" if h is a else "new")
-            h.add("other", "reply", "page")
+            h.add("other", "reply", "page", gaps={"note": "absent"}, links=[("references", "sealed", "context")])
             h.add("extra", "reply", "page", links=[("uses", "keep", "input")])
         first = dict(both=["keep", "other", "cite"], order=["keep", "cite"], new=["cite"],
                      replace=["keep"], empty=[], hidden=["keep", "other"])
@@ -103,6 +117,9 @@ class Inference(unittest.TestCase):
                                                          shared=0, reordered=False))
         self.assertEqual(focused["left"], {})
         self.assertEqual(list(focused["changed"]), ["ancestor"])
+        self.assert_stop_cases(scan, a, b, first, last, later_without=["other"])
+        self.assertEqual(scan["stops"]["before"]["gap"], ["both", "order", "replace", "hidden"])
+        self.assertEqual(scan["stops"]["after"]["opaque"], list(last))
 
     def test_scan_upstream_settles_a_shared_history_once_without_recursion(self):
         a, b = Ledger(), Ledger()
@@ -111,8 +128,13 @@ class Inference(unittest.TestCase):
             h.add("0", "input", "page", facts=dict(value=h is a))
             for i in range(1, n):
                 h.add(str(i), "step", "line", links=[("uses", str(i-1), "again")] * 2)
-        groups = {str(i): iter([str(i)]) for i in reversed(range(n))}
-        with patch("itl_inference.json.loads", wraps=json.loads) as reads:
+        groups = {str(i): [str(i)] for i in reversed(range(n))}
+        from itl_inference import _row
+        with patch("itl_inference._row", wraps=_row) as reads:
+            # No boundary in either inventory. Proving absence requires no
+            # further row decodes, even with every prefix as a case.
+            self.assertFalse(a.scan_upstream(a, groups)["stops"]["before"]["gap"])
+            self.assertEqual(reads.call_count, 0)
             scan = a.scan_upstream(b, groups)
             self.assertLessEqual(reads.call_count, 2 * n)
         self.assertEqual(scan["changed"], {key: dict(record="0", distance=int(key)) for key in groups})
@@ -160,7 +182,7 @@ class Inference(unittest.TestCase):
 
     def test_upstream_shares_paths_and_stops_before_withheld_inputs(self):
         h = Ledger()
-        h.add("original", "input", "never opened")
+        h.add("original", "input", "never opened", mode="gap", gaps={"x": "missing"})
         h.add("removed", "input", "withheld citation", links=[("uses", "original", "hidden")])
         h.add("0", "input", "page", links=[("from", "removed", "hidden link")])
         for i in range(1, 101):
@@ -177,6 +199,20 @@ class Inference(unittest.TestCase):
         self.assertEqual(lost["left"], {"removed": "withheld", "original": "elsewhere"})
         self.assertNotIn("removed", str(lost["after"]))
         self.assertEqual(h.compare_upstream(h, [], later_targets=["original"])["entered"], {"original": "elsewhere"})
+        first = {"shared": ["100"], "gone": ["0"], "blank": []}
+        last = {"shared": ["100"], "new": ["original"], "blank": []}
+        scan = h.scan_upstream(h, first, later_cases=last, later_without=["removed"])
+        self.assert_stop_cases(scan, h, h, first, last, later_without=["removed"])
+        self.assertEqual(scan["stops"]["before"]["gap"], ["shared", "gone"])
+        self.assertEqual(scan["stops"]["after"]["gap"], ["new"])
+        self.assertNotIn("original", str(scan["stops"]))
+        prefix = h._prefix(len(h) - 1)
+        groups = {str(i): [str(i)] for i in reversed(range(100))}
+        with patch.object(Ledger, "__getitem__", autospec=True, side_effect=Ledger.__getitem__) as read:
+            identical = prefix.scan_upstream(prefix, groups)
+            self.assertEqual(read.call_count, len(prefix))
+        self.assertEqual(identical["unchanged"], list(groups))
+        self.assertEqual(identical["stops"]["after"]["gap"], list(groups))
 
     def test_sparse_paths_follow_only_reachable_children_in_inventory_order(self):
         h = Ledger()
