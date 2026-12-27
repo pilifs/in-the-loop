@@ -17,7 +17,7 @@ h1{font-size:clamp(29px,3.2vw,44px);margin:20px 0 6px}
 .brand{font-size:21px;font-weight:bold}
 header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 header{padding:14px 0;border-bottom:1px solid var(--line)}
-button,input{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:inherit;
+button,input,select{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:inherit;
   font:inherit;min-width:0;padding:7px 11px}
 button,summary{cursor:pointer;font-weight:600}
 button:hover{border-color:var(--sea);background:#ebf3ec}
@@ -25,6 +25,12 @@ button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:wh
 :focus-visible{outline:3px solid #ae5325;outline-offset:2px}
 #groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
 #groups button{display:flex;gap:11px;align-items:center;text-align:left;padding:12px}
+#change{margin:-6px 0 18px}
+#change select{max-width:100%;font-size:14px}
+#restriction{border-left:3px solid var(--sea);padding:5px 12px;background:#eef3eb;margin:-5px 0 16px}
+#restriction strong{display:block}
+tr.excluded th{color:#684917}
+tr.excluded button{border:1px dashed currentColor;background:var(--paper)}
 #groups strong{font:normal 32px Georgia,serif}
 main{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start}
 aside,article{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
@@ -82,11 +88,17 @@ footer p+p{margin-top:6px}
 <div role="group" aria-label="Claim scope">
 <button id="alone" aria-pressed="false">Jury alone</button>
 <button id="both" aria-pressed="true">Jury + Access</button>
+<button id="restricted" aria-pressed="false">Exclude “Offer while rating”</button>
 </div></header>
 <h1>“Both models gave this rewrite an overall yes every time.”</h1>
 <p id="scope"></p>
 <noscript>Enable JavaScript to inspect this local file.</noscript>
 <nav id="groups" aria-label="Filter by Access verdicts"></nav>
+<div id="change" hidden>
+<div class="row"><label for="transitions"><b>Compare full and restricted results</b></label>
+<select id="transitions"></select></div>
+<p class="note" id="exception"></p>
+</div>
 <main>
 <aside>
 <label for="find"><b>Find a Jury pitch</b></label>
@@ -98,6 +110,7 @@ footer p+p{margin-top:6px}
 <article>
 <div class="row" aria-live="polite"><h2 id="pitch"></h2><span id="answer"></span></div>
 <p id="claim"></p>
+<div id="restriction" hidden><strong id="narrow"></strong><span id="omitted"></span></div>
 <div id="studies">
 <section><h3>Jury alone</h3><p class="note">Two readings of the original rewrite</p>
 <div id="jury"></div>
@@ -136,7 +149,14 @@ const words = {Y:"Yes", N:"No", "?":"Open"};
 const path = {jury:"jury-study/votes.csv", access:"access-study/ratings.csv"};
 const sampled = pitches.filter(p => p.access);
 const mixed = sampled.filter(p => p.group === "no" && Object.values(p.access.votes).includes("?")).length;
-let wide = true, current = pitches[0], filter = "";
+const excluded = new Set(data.excluded);
+let mode = "both", current = pitches[0], filter = "";
+function outcome(p) {
+  return mode === "restricted" ? p.restricted : p.group;
+}
+function counted(p) {
+  return Object.entries(p.access.votes).filter(([name]) => !excluded.has(name)).map(([,vote]) => vote);
+}
 function add(parent, tag, text) {
   const child = document.createElement(tag);
   if (text !== undefined) child.textContent = text;
@@ -159,7 +179,8 @@ function inspect(button) {
   const raw = record.row.split(",")[index];
   const marks = study === "jury" ? raw : raw.split(".")[1];
   el("where").textContent = path[study] + " · line " + record.line + " · " + column + " · " + raw;
-  el("meaning").textContent = "Action " + words[marks[0]].toLowerCase() + " · " +
+  const status = mode !== "restricted" ? "" : excluded.has(column) ? "Excluded · " : "Counted · ";
+  el("meaning").textContent = status + "Action " + words[marks[0]].toLowerCase() + " · " +
     (marks[1] === "X" ? "no explicit condition seen" : "condition kept " + words[marks[1]].toLowerCase()) +
     " · overall " + (verdict === "?" ? "unresolved" : words[verdict].toLowerCase());
   highlight("heading", header, index);
@@ -176,7 +197,13 @@ function table(study, arms) {
   for (const label of ["CSV line " + record.line, "Haiku", "Luna"]) add(head, "th", label).scope = "col";
   for (const arm of arms) {
     const tr = add(grid, "tr");
-    add(tr, "th", arm).scope = "row";
+    const label = add(tr, "th", arm);
+    label.scope = "row";
+    if (mode === "restricted" && arm === "bundled") {
+      tr.className = "excluded";
+      add(label, "br");
+      add(label, "span", "Excluded");
+    }
     for (const model of ["Haiku", "Luna"]) {
       const column = model + "." + arm, verdict = record.votes[column];
       const raw = record.row.split(",")[data[study].split(",").indexOf(column)];
@@ -192,18 +219,24 @@ function table(study, arms) {
 function addedVerdicts(votes) {
   const counts = ["Y","N","?"].map(code => votes.filter(v => v === code).length);
   if (counts[0] === 10) return "All ten Access verdicts were also yes.";
+  if (counts[0] === 8 && votes.length === 8) return "All 12 counted readings were yes.";
   const labels = ["yes", "no", "unresolved"];
   const parts = counts.map((n, i) => n ? n + (n === 1 ? " was " : " were ") + labels[i] : "").filter(Boolean);
   const last = parts.pop();
-  return "Of the ten Access verdicts, " + (parts.length ? parts.join(", ") + " and " : "") + last + ".";
+  const prefix = votes.length === 8 ? "Of the eight retained Access verdicts, " : "Of the ten Access verdicts, ";
+  return prefix + (parts.length ? parts.join(", ") + " and " : "") + last + ".";
 }
 function show(p) {
   current = p;
   el("find").value = "";
   el("error").textContent = "";
   el("pitch").textContent = "Pitch " + p.pitch;
-  el("answer").dataset.group = wide ? p.group : "yes";
-  el("answer").textContent = wide ? answers[p.group] : "Supported in Jury";
+  const wide = mode !== "alone", restricted = mode === "restricted";
+  const group = outcome(p);
+  el("answer").dataset.group = wide ? group : "yes";
+  el("answer").textContent = !wide ? "Supported in Jury" : restricted && p.access ?
+    {yes:"All 12 yes", no:"A no remains", open:"A gap remains"}[group] : answers[group];
+  el("restriction").hidden = !restricted || !p.access;
   let sentence = "All four Jury verdicts on " + p.pitch + " were yes.";
   table("jury", ["real","duplicate"]);
   el("wider").hidden = !wide;
@@ -211,7 +244,15 @@ function show(p) {
   if (wide) {
     if (p.access) {
       sentence += " " + addedVerdicts(Object.values(p.access.votes));
-      el("accessNote").textContent = "Five policies for each model. Only the two marks count.";
+      if (restricted) {
+        sentence = "Full comparison · " + sentence;
+        el("narrow").textContent = "Without “Offer while rating” · " + addedVerdicts(counted(p));
+        el("omitted").textContent = "Excluded both bundled ratings (" +
+          data.excluded.map(key => key.split(".")[0] + " " + words[p.access.votes[key]].toLowerCase()).join(", ") +
+          "). “Ask first” (separate) still counts.";
+      }
+      el("accessNote").textContent = restricted ? "Dashed cells are excluded. Select either to check its source." :
+        "Five policies for each model. Only the two marks count.";
       table("access", ["closed","peer","author","bundled","separate"]);
     } else {
       sentence += " This pitch was outside the verified Access sample.";
@@ -219,8 +260,9 @@ function show(p) {
     }
   }
   el("claim").textContent = sentence;
-  inspect(document.querySelector('td button[data-verdict="N"]') || document.querySelector('td button[data-verdict="?"]') ||
-          document.querySelector("#access button") || document.querySelector("#jury button"));
+  const retained = [...el("access").querySelectorAll("tr:not(.excluded) button")];
+  inspect(retained.find(b => b.dataset.verdict === "N") || retained.find(b => b.dataset.verdict === "?") ||
+          retained[0] || document.querySelector("#jury button"));
   for (const item of el("pitches").children) {
     const active = +item.textContent === p.pitch;
     item.setAttribute("aria-pressed", active);
@@ -234,8 +276,9 @@ function reveal() {
 }
 function list(group, pick) {
   filter = group;
-  const shown = pitches.filter(p => !filter || p.group === filter);
-  el("count").textContent = shown.length + " pitches";
+  const shown = subsets.get(group) || pitches.filter(p => !group || outcome(p) === group);
+  el("transitions").value = subsets.has(group) ? group : "";
+  el("count").textContent = shown.length + (shown.length === 1 ? " pitch" : " pitches");
   for (const item of el("groups").children) item.setAttribute("aria-pressed", item.dataset.group === filter);
   const box = el("pitches");
   box.replaceChildren();
@@ -243,30 +286,55 @@ function list(group, pick) {
   show(pick || shown[0]);
   reveal();
 }
-function scope(on) {
-  wide = on;
-  el("alone").setAttribute("aria-pressed", !on);
-  el("both").setAttribute("aria-pressed", on);
-  el("groups").hidden = el("mixed").hidden = !on;
+function scope(next) {
+  mode = next;
+  for (const name of ["alone","both","restricted"]) el(name).setAttribute("aria-pressed", mode === name);
+  el("groups").hidden = el("mixed").hidden = mode === "alone";
+  const restricted = mode === "restricted";
+  el("change").hidden = !restricted;
   el("scope").textContent = pitches.length + " of 950 pitches earned four Jury yeses. " +
-    (on ? sampled.length + " also entered Access. Choose a group or look up a pitch." :
-          "Choose a pitch to inspect the original claim. Switch to Jury + Access to widen it.");
+    (mode === "alone" ? "Choose a pitch to inspect the original claim. Switch to Jury + Access to widen it." :
+     restricted ? "Count eight Access ratings per sampled pitch. Exclude bundled for both models, regardless of lookup." :
+     sampled.length + " also entered Access. Choose a group or look up a pitch.");
+  el("groups").replaceChildren();
+  for (const [key, label] of Object.entries(groups)) {
+    const item = add(el("groups"), "button");
+    item.dataset.group = key;
+    add(item, "strong", pitches.filter(p => outcome(p) === key).length);
+    add(item, "span", restricted && key === "yes" ? "All eight yes" : label);
+    item.onclick = () => list(key);
+  }
   list("", current);
 }
 function find() {
   const value = el("find").value.trim();
   const p = /^\d+$/.test(value) && pitches.find(item => item.pitch === +value);
-  if (p) list(filter === p.group ? filter : "", p);
+  if (p) list(filter === outcome(p) || subsets.get(filter)?.includes(p) ? filter : "", p);
   else el("error").textContent = "Choose a pitch with four Jury yeses from the list.";
 }
-for (const [key, label] of Object.entries(groups)) {
-  const item = add(el("groups"), "button");
-  item.dataset.group = key;
-  add(item, "strong", pitches.filter(p => p.group === key).length);
-  add(item, "span", label);
-  item.onclick = () => list(key);
+const subsets = new Map();
+function option(key, title, rows) {
+  if (!rows.length) return;
+  subsets.set(key, rows);
+  add(el("transitions"), "option", title + " (" + rows.length + ")").value = key;
 }
-el("mixed").textContent = mixed + " pitches with a no also have unresolved Access ratings. Each counts once in the no group.";
+add(el("transitions"), "option", "All transitions").value = "";
+option("changed", "Result changes", sampled.filter(p => p.group !== p.restricted));
+const single = sampled.filter(p => Object.values(p.access.votes).filter(v => v === "N").length === 1);
+const luna = single.filter(p => p.access.votes["Luna.bundled"] === "N");
+option("single", "One no in the full comparison", single);
+option("luna", "Only no from Luna.bundled", luna);
+const labels = {yes:"All yes", no:"A no", open:"Gap without a no"};
+for (const [from, before] of Object.entries(labels)) {
+  for (const [to, after] of Object.entries(labels)) {
+    option(from + "-" + to, before + " → " + after, sampled.filter(p => p.group === from && p.restricted === to));
+  }
+}
+el("transitions").onchange = event => list(event.target.value);
+el("exception").textContent = "Luna.bundled was the only no on " + luna.length + " pitches. " +
+  luna.filter(p => p.restricted === "yes").length + " have all yeses after exclusion. Check the remaining gaps.";
+el("mixed").textContent = "In the full comparison, " + mixed +
+  " pitches with a no also have unresolved Access ratings. A no takes precedence. Narrowing the claim cannot show a cause, a change of mind or what a future trial would find.";
 add(el("pins"), "p", "Both studies reference the same Roundtable scorecard and original rewrite. Access sampled 380 of 950 pitches with seed " + data.seed + ".");
 for (const [file, digest] of Object.entries(data.pins)) add(el("pins"), "p", file + " · SHA-256 " + digest);
 el("pitches").onkeydown = event => {
@@ -280,12 +348,11 @@ el("pitches").onkeydown = event => {
   }
 };
 window.addEventListener("resize", reveal);
-el("alone").onclick = () => scope(false);
-el("both").onclick = () => scope(true);
+for (const name of ["alone","both","restricted"]) el(name).onclick = () => scope(name);
 el("all").onclick = () => list("", current);
 el("go").onclick = find;
 el("find").onkeydown = event => { if (event.key === "Enter") find(); };
-scope(true);
+scope("both");
 </script>
 </body>
 </html>

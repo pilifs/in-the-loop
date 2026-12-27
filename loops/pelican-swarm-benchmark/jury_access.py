@@ -16,6 +16,7 @@ PINS = {
     "access-study/ratings.csv": "95168211d0485541f5e85ecea089d274097669c092d5f17b72873310d1526e4a",
 }
 SEED = 594782
+EXCLUDED = ("Haiku.bundled", "Luna.bundled")
 JURY = [(model, arm) for model in jury_card.MODELS for arm in ("real", "duplicate")]
 
 
@@ -36,6 +37,17 @@ def readings(raw, cases, columns):
     return result
 
 
+def result(access, excluded=()):
+    """Keep the original verdicts. A remaining no takes priority over a gap."""
+    if access is None:
+        return "outside"
+    votes = [v for name, v in access["votes"].items() if name not in excluded]
+    require(len(votes) == 10 - len(excluded), "incomplete Access readings")
+    if "N" in votes:
+        return "no"
+    return "open" if "?" in votes else "yes"
+
+
 def compare(jury, access):
     """Only a complete sample can establish that a pitch was outside it."""
     expected = set(Random(SEED).sample(range(1, 951), 380))
@@ -47,15 +59,8 @@ def compare(jury, access):
         if any(v != "Y" for v in first["votes"].values()):
             continue
         extra = access.get((pitch, rewrite))
-        if extra is None:
-            group = "outside"
-        else:
-            votes = extra["votes"].values()
-            if "N" in votes:
-                group = "no"  # Keep any unresolved cells visible beside the no.
-            else:
-                group = "open" if "?" in votes else "yes"
-        pitches.append(dict(pitch=pitch, group=group, jury=first, access=extra))
+        pitches.append(dict(pitch=pitch, group=result(extra), restricted=result(extra, EXCLUDED),
+                            jury=first, access=extra))
     return pitches
 
 
@@ -67,7 +72,7 @@ def load(directory):
     require(access["seed"] == SEED, "unexpected Access seed")
     first = readings(votes, jury["cases"], JURY)
     extra = readings(ratings, access["cases"], access_review.COLUMNS)
-    return dict(pitches=compare(first, extra), pins=PINS, seed=SEED,
+    return dict(pitches=compare(first, extra), pins=PINS, seed=SEED, excluded=EXCLUDED,
                 jury=votes.decode("ascii").splitlines()[0], access=ratings.decode("ascii").splitlines()[0])
 
 

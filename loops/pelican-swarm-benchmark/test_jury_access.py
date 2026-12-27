@@ -38,6 +38,14 @@ def independent(path, arms):
     return lines[0], result
 
 
+TRANSITIONS = {("yes", "yes"): 134, ("no", "yes"): 32, ("no", "no"): 50, ("no", "open"): 1,
+               ("open", "yes"): 4, ("open", "open"): 5, ("outside", "outside"): 353}
+
+
+def transitions(pitches):
+    return Counter((p["group"], p["restricted"]) for p in pitches.values())
+
+
 class WiderClaim(unittest.TestCase):
     def test_every_pitch_and_source_cell_in_the_page(self):
         data, by_id = visible(reader.page(reader.load(HERE)))
@@ -50,6 +58,9 @@ class WiderClaim(unittest.TestCase):
         self.assertEqual((len(data["pitches"]), len(expected), len(expected & access.keys())), (579, 579, 226))
         self.assertEqual(set(by_id), expected)
         mixed = set()
+        self.assertEqual(set(data["excluded"]), {"Haiku.bundled", "Luna.bundled"})
+        _, narrow = independent(RATINGS, ("closed", "peer", "author", "separate"))
+        singles, luna = set(), set()
         for n in expected:
             self.assertEqual(by_id[n]["jury"], jury[n])
             self.assertEqual(by_id[n]["access"], access.get(n))
@@ -59,6 +70,23 @@ class WiderClaim(unittest.TestCase):
             group = ("outside" if not results else "yes" if results["Y"] == 10 else
                      "open" if not results["N"] else "no")
             self.assertEqual(by_id[n]["group"], group, n)
+            kept = set(narrow[n]["votes"].values()) if n in narrow else set()
+            restricted = ("outside" if not kept else "yes" if kept == {"Y"} else
+                          "no" if "N" in kept else "open")
+            self.assertEqual(by_id[n]["restricted"], restricted, n)
+            if results["N"] == 1:
+                singles.add(n)
+                if access[n]["votes"]["Luna.bundled"] == "N":
+                    luna.add(n)
+        self.assertEqual((len(singles), len(luna)), (59, 33))
+        self.assertEqual({n for n in luna if by_id[n]["restricted"] != "yes"}, {61})
+        self.assertEqual(transitions(by_id), TRANSITIONS)
+        for n, line, column, mark in [(9, 6, "Luna.bundled", "direct.YN.1"),
+                                      (11, 7, "Luna.author", "fixed.YN.1"),
+                                      (61, 25, "Haiku.separate", "skip.??.2"),
+                                      (330, 124, "Luna.bundled", "direct.?X.1")]:
+            row = by_id[n]["access"]
+            self.assertEqual((row["line"], row["row"].split(",")[header.split(",").index(column)]), (line, mark))
         self.assertEqual(Counter(p["group"] for p in by_id.values()), dict(yes=134, no=83, open=9, outside=353))
         self.assertEqual(len(mixed), 7)
         self.assertIn(61, mixed)
@@ -103,7 +131,32 @@ class WiderClaim(unittest.TestCase):
                         reader.load(HERE)
 
 
+def invented_page(rows):
+    invented = ("\n".join(",".join(row) for row in rows) + "\n").encode("ascii")
+    original = Path.read_bytes
+    with patch.dict(reader.PINS, {RATINGS: reader.replay.digest(invented)}), patch.object(
+            Path, "read_bytes", lambda path: invented if path == HERE / RATINGS else original(path)):
+        return reader.page(reader.load(HERE))
+
+
 class CitationControl(unittest.TestCase):
+    def test_moving_only_the_marks_moves_the_narrow_answer_and_its_source(self):
+        rows = [line.split(",") for line in (HERE / RATINGS).read_text("ascii").splitlines()]
+        author, offer = (rows[0].index("Luna." + arm) for arm in ("author", "bundled"))
+        for row in rows[5:7]:
+            left, right = row[author].split("."), row[offer].split(".")
+            left[1], right[1] = right[1], left[1]
+            row[author], row[offer] = ".".join(left), ".".join(right)
+        _, after = visible(invented_page(rows))
+        self.assertEqual(transitions(after), TRANSITIONS)
+        for n, line, group, col, raw in [(9, 6, "no", author, "fixed.YN.1"),
+                                         (11, 7, "yes", offer, "direct.YN.1")]:
+            row = after[n]["access"]
+            self.assertEqual((after[n]["group"], after[n]["restricted"]), ("no", group))
+            self.assertEqual((row["line"], row["row"].split(",")[col]), (line, raw))
+            self.assertEqual([k for k, v in row["votes"].items() if v == "N"], [rows[0][col]])
+
+
     def test_swapping_only_access_ratings_moves_the_citations_even_with_equal_counts(self):
         # An invented edition in memory. Exchange only the ten ratings, retaining
         # both IDs, source lines and chair fields. The CLI accepts no alternative pin.
@@ -111,11 +164,7 @@ class CitationControl(unittest.TestCase):
         first, second = rows[6], rows[196]
         self.assertEqual((first[0], second[0]), ("11", "508"))
         first[1:11], second[1:11] = second[1:11], first[1:11]
-        invented = ("\n".join(",".join(row) for row in rows) + "\n").encode("ascii")
-        original = Path.read_bytes
-        with patch.dict(reader.PINS, {RATINGS: reader.replay.digest(invented)}), patch.object(
-                Path, "read_bytes", lambda path: invented if path == HERE / RATINGS else original(path)):
-            data, after = visible(reader.page(reader.load(HERE)))
+        data, after = visible(invented_page(rows))
 
         self.assertEqual(Counter(p["group"] for p in after.values()), dict(yes=134, no=83, open=9, outside=353))
         self.assertEqual((after[11]["group"], after[508]["group"]), ("open", "no"))
