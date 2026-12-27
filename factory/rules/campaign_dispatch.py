@@ -12,7 +12,7 @@ FORMAT = "pairs.dispatch.campaign/1"
 SCOPE = ("version", "campaign", "parent", "edition", "frozen", "manager", "generation")
 ACTIONS = ("start", "question", "follow-up", "revision", "close")
 EXCHANGE = ("parent", "exception", "summary")
-MAXIMUM = dict(messages=60, closes=40, starts=3, discoveries=12)
+MAXIMUM = dict(messages=60, closes=40, exchange=8, starts=3, discoveries=12)
 DAY = 24 * 3600
 
 
@@ -145,10 +145,14 @@ def budget(g, earlier, doc):
     kind = doc["operation"]
     cap = g["limits"]
     closes = sum(m["operation"] == "close" for m in earlier)
+    exchange = sum(m["operation"] in EXCHANGE for m in earlier)
+    if kind in EXCHANGE:
+        require(exchange < cap["exchange"], "parent exchange limit reached")
+        return
     if kind == "close":
         require(closes < cap["closes"], "campaign close limit reached")
         return
-    require(len(earlier)-closes < cap["messages"], "campaign message limit reached")
+    require(len(earlier)-closes-exchange < cap["messages"], "campaign message limit reached")
     if kind in ("start", "follow-up"):
         team = doc["assignment"]["team"]
         starts = [m for m in earlier if m["operation"] in ("start", "follow-up")]

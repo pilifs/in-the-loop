@@ -7,12 +7,12 @@ from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules import campaign_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, require
-from factory.rules.campaigns import owner
+from factory.rules.campaigns import DISPATCHER, owner
 from .dispatch_delivery import reconcile
 from .dispatch_campaign_evidence import Evidence
 from . import dispatch_permission as ordinary
 from .campaigns import Campaigns
-from .pair_dispatch import still_current
+from .pair_dispatch import CONTROL, still_current
 
 OPERATOR = itl.service("campaign-trial-operator")
 PREFIX = "campaign/dispatch/v1/"
@@ -73,7 +73,7 @@ class Permissions:
     def prepare_at(self, view, doc):
         origin = ordinary.origin(self.d)[0]
         prior, generation = self.work.value(permission_slot(view["campaign"]))
-        require(not prior, "revoke the existing campaign grant first")
+        require(not prior or self.signed(prior)["until"] <= self.d.clock(), "revoke the active campaign grant first")
         return canonical(rules.permission(view, origin, self.d.scope, generation+1, doc["objective"],
                                           doc["work"], doc["limits"], doc["start"], doc["until"]))
 
@@ -98,9 +98,13 @@ class Permissions:
             if str(exc) in ("journal changed during inspection", "campaign history changed"):
                 raise itl.Refused("headMoved", str(exc)) from None
             raise
-        require(self.work.value(permission_slot(campaign)) == (ref, g["sequence"])
-                and g["commission"] == rules.identity(view) and view["eligible"],
-                "campaign permission revoked, stopped or ownership changed")
+        require(self.work.value(permission_slot(campaign)) == (ref, g["sequence"]),
+                "campaign permission revoked or replaced")
+        require(not view["control"]["stopped"] and not view["control"]["paused"], "dispatch stopped or journal paused")
+        require(view["state"] == "active", "campaign is " + view["state"])
+        require(not view["holds"], "campaign on hold")
+        require(g["commission"] == rules.identity(view) and view["eligible"],
+                "campaign manager, ownership or protections changed")
         self.check_time(g)
         origin, advisor, _ = ordinary.origin(self.d)
         still_current(origin, g["origin"])
@@ -116,6 +120,10 @@ def batch_id(doc):
 
 def recipient_id(batch, owner):
     return key([PREFIX, batch, owner])
+
+
+def replacement(batch, recipient, prior, grant):
+    return key([PREFIX, "retry", batch, recipient, prior, grant])
 
 
 def exclusive(assignment):
@@ -207,7 +215,10 @@ class CampaignDispatch(Permissions):
             require(work["phase"] == root["phase"], "phase outside signed work")
             body = f"Start this campaign round. {root['goal']} Quick tests only."
         elif kind == "question":
-            require(set(args) == {"item", "seat", "question"}, "expected a question for one original seat")
+            args = dict(dict(occurrence=1), **args)
+            require(set(args) == {"item", "seat", "question", "occurrence"}
+                    and type(args["occurrence"]) is int and args["occurrence"] > 0,
+                    "expected a question for one original seat and a positive occurrence")
             to = [m for m in pair if m["seat"] == args["seat"]]
             require(to, "question outside the assigned pair")
             body = "Information only. " + rules.question(work, args["seat"], args["question"])
@@ -274,17 +285,21 @@ class CampaignDispatch(Permissions):
                 "inconsistent campaign decision")
         return doc
 
+    def _same_scope(self, earlier, current):
+        before, after = self.signed(earlier), self.signed(current)
+        return all(before[field] == after[field] for field in ("commission", "origin", "objective", "work"))
+
     def started(self, item, pair, grant=None):
         batch = self.work.value(PREFIX + "start/" + item)[0]
         require(batch, "first deliver the assignment")
         doc = self.manifest(batch)
-        require((grant is None or doc["grant"] == grant) and doc["operation"] in ("start", "follow-up")
+        require((grant is None or doc["grant"] == grant or self._same_scope(doc["grant"], grant)) and doc["operation"] in ("start", "follow-up")
                 and doc["arguments"]["item"] == item
                 and doc["recipients"] == pair, "different campaign start")
         for m in pair:
-            delivery = recipient_id(batch, m["owner"])
+            delivery = self.latest(batch, m["owner"])
             row = self.work.show(delivery)
-            require(row and row["command"]["state"] == "completed", "both members must acknowledge the start")
+            require(row and row["command"]["state"] in ("read", "completed"), "both members must read the start")
             self._verify_receipt(delivery, row, m["owner"], doc)
         return batch
 
@@ -301,7 +316,7 @@ class CampaignDispatch(Permissions):
         doc, g, cut = self._build(actor, proposed["grant"], proposed["operation"], proposed["arguments"])
         require(raw == canonical(doc), "campaign draft changed")
         grant = doc["grant"]
-        earlier = [self.manifest(r["event"]["id"]) for r in self.work.events(kind="CampaignDispatch", grant=grant)]
+        earlier = list(self._usage(grant).values())
         rules.budget(g, earlier, doc)
         campaign = g["commission"]["campaign"]
         digest = self.d.vault.save(raw)
@@ -321,7 +336,7 @@ class CampaignDispatch(Permissions):
             recipient = seat["owner"]
             self._available(recipient)
             delivery = recipient_id(batch, recipient)
-            data = dict(campaign=campaign, batch=batch, owner=recipient, document=digest)
+            data = dict(campaign=campaign, batch=batch, owner=recipient, document=digest, grant=grant)
             changes.extend([itl.issue(delivery, "CampaignDelivery", 1, PREFIX + delivery, data, actor=actor,
                                       inputs=[batch], expect=0), itl.answer(delivery, "pending", states=["recorded"])])
         self.check_time(g)
@@ -330,10 +345,9 @@ class CampaignDispatch(Permissions):
 
     def _available(self, recipient):
         for row in self.work.events(kind="CampaignDelivery", owner=recipient,
-                                    command_state=["pending", "attempting", "accepted", "unknown", "read"]):
+                                    command_state=["pending", "attempting", "accepted", "unknown"]):
             earlier = self.manifest(row["event"]["data"]["batch"])
-            if (earlier["operation"] == "close" and row["command"]["state"] in ("pending", "accepted")
-                    and recipient in self.evidence.closed(earlier["arguments"]["item"])):
+            if earlier["operation"] == "close" and recipient in self.evidence.closed(earlier["arguments"]["item"]):
                 continue
             raise Problem("check the earlier campaign receipt")
 
@@ -341,7 +355,7 @@ class CampaignDispatch(Permissions):
         """Read all recipient states at one journal cut, without making any new offer."""
         doc = self.manifest(batch)
         people = doc["recipients"]
-        ids = [recipient_id(batch, seat["owner"]) for seat in people]
+        ids = [self.latest(batch, seat["owner"]) for seat in people]
         rows = self.work.ask(*({"show": delivery} for delivery in ids))["answers"]
         for seat, delivery, row in zip(people, ids, rows, strict=True):
             self._verify_receipt(delivery, row, seat["owner"], doc)
@@ -355,8 +369,14 @@ class CampaignDispatch(Permissions):
         event, command = row["event"], row["command"]
         data, author = event["data"], event["actor"]
         batch = batch_id(doc)
-        require(event["id"] == delivery == recipient_id(batch, recipient)
-                and event["inputs"] == [batch] and event["item"] == PREFIX + delivery
+        if "previous" in data:
+            expected_id = replacement(batch, recipient, data["previous"], data["grant"])
+            inputs = sorted([batch, data["grant"], data["previous"]])
+        else:
+            require(data["grant"] == doc["grant"], "different original permission")
+            expected_id, inputs = recipient_id(batch, recipient), [batch]
+        require(event["id"] == delivery == expected_id
+                and event["inputs"] == inputs and event["item"] == PREFIX + delivery
                 and command["selected"] and command["generation"] == 1
                 and data["batch"] == batch and data["owner"] == recipient
                 and data["document"] == key(doc) and owner(author) == doc["sender"],
@@ -367,35 +387,147 @@ class CampaignDispatch(Permissions):
         result = "acknowledged" if state == "completed" else state
         require(result in ("attempting", "accepted", "unknown", "read", "acknowledged", "withdrawn"),
                 "unrecognized campaign outcome")
+        if state == "completed":
+            self._read_receipt(delivery, recipient)
         expected = recipient if state in ("read", "completed") else doc["sender"]
         receipt = key([PREFIX, delivery, result])
         note = pairing.event(self.work, receipt, "CampaignReceipt")
         require(command.get("answer") == receipt and note["inputs"] == [delivery]
                 and note["data"] == dict(delivery=delivery, result=result)
-                and owner(note["actor"]) == expected, "invalid campaign receipt")
+                and ((result == "withdrawn" and note["actor"] == DISPATCHER) or owner(note["actor"]) == expected),
+                "invalid campaign receipt")
 
-    def _delivery(self, actor, delivery, *, sending):
+    def latest(self, batch, recipient):
+        original = recipient_id(batch, recipient)
+        current, _ = self.work.value(PREFIX + "recipient/" + original)
+        return current or original
+
+    def _usage(self, grant):
+        # If a fresh grant covers a recovery, the same assignment can have
+        # multiple recipients or attempts. Charge it only once in that grant.
+        batches = {r["event"]["id"] for r in self.work.events(kind="CampaignDispatch", grant=grant)}
+        batches.update(r["event"]["data"]["batch"]
+                       for r in self.work.events(kind="CampaignDelivery", grant=grant))
+        return {b: self.manifest(b) for b in batches}
+
+    def _ticket(self, delivery):
         row = self.work.show(delivery)
         require(row and row["event"]["kind"] == "CampaignDelivery", "not a campaign delivery")
-        event, command = row["event"], row["command"]
-        data, author = event["data"], event["actor"]
+        event = row["event"]
+        data = event["data"]
         batch = data["batch"]
         doc = self.manifest(batch)
         require(any(s["owner"] == data["owner"] for s in doc["recipients"]), "not a selected recipient")
         self._verify_receipt(delivery, row, data["owner"], doc)
+        require(self.latest(batch, data["owner"]) == delivery, "delivery replaced")
+        return row, doc
+
+    def _delivery(self, actor, delivery, *, sending):
+        row, doc = self._ticket(delivery)
+        data, author = row["event"]["data"], row["event"]["actor"]
         require(actor == author if sending else owner(actor) == data["owner"], "different campaign session")
-        rebuilt, g, cut = self._build(author, doc["grant"], doc["operation"], doc["arguments"],
-                                      delivery=data["owner"])
-        require(rebuilt == doc and g["commission"]["campaign"] == data["campaign"],
-                "message or assignment changed")
-        return doc, command["state"], g, cut
+        state = row["command"]["state"]
+        if not sending and state in ("read", "completed"):
+            # This cannot authorize a new action. Preserve an earlier read
+            # for its exact recipient even if the manager or permission ended.
+            self._read_receipt(delivery, data["owner"])
+            cut = self.work.ask({"status": {}}, {"value": CONTROL})
+            status, stop = cut["answers"]
+            require(not stop["value"] and not status["paused"], "dispatch stopped or journal paused")
+            return doc, state, None, cut["head"]
+        g, cut = self._recheck(author, data["grant"], doc, data["owner"])
+        require(g["commission"]["campaign"] == data["campaign"], "wrong campaign")
+        return doc, state, g, cut
+
+    def _recheck(self, actor, grant, doc, recipient):
+        rebuilt, g, cut = self._build(actor, grant, doc["operation"], doc["arguments"], delivery=recipient)
+        require(dict(rebuilt, grant=doc["grant"]) == doc, "message or assignment changed")
+        if grant != doc["grant"]:
+            require(self._same_scope(doc["grant"], grant),
+                    "different scope for recovery")
+        return g, cut
+
+    def _read_receipt(self, delivery, recipient):
+        ref = key([PREFIX, delivery, "read"])
+        note = pairing.event(self.work, ref, "CampaignReceipt")
+        require(note["inputs"] == [delivery] and owner(note["actor"]) == recipient
+                and note["data"] == dict(delivery=delivery, result="read"), "no verified previous read")
+
+    @reconcile
+    def withdraw(self, actor, delivery):
+        """Contain an unread attempt. A concurrent first read defeats the withdrawal."""
+        row, doc = self._ticket(delivery)
+        data = row["event"]["data"]
+        view = self.campaigns.inspect(data["campaign"])
+        if actor == DISPATCHER:
+            require(not view["control"]["paused"], "journal paused")
+            cut = view["snapshot"]
+        else:
+            require(actor == row["event"]["actor"], "only the original sender or fixture dispatcher")
+            if doc["operation"] == "parent":
+                require(ordinary.origin(self.d)[1] == actor, "advisor changed")
+                cut = view["snapshot"]
+            else:
+                require(view["retained"], "no retained team")
+                team = (doc["assignment"] or {}).get("team", view["retained"][0])
+                cut = self._authorize(view, actor, team)
+        state = row["command"]["state"]
+        if state in ("read", "completed", "withdrawn"):
+            return state
+        self._transition(actor, delivery, state, "withdrawn", None, cut)
+        return "withdrawn"
+
+    @reconcile
+    def retry(self, actor, delivery, grant):
+        """Explicitly replace a withdrawn command. Never reuse a notice or change the audience."""
+        row = self.work.show(delivery)
+        require(row and row["event"]["kind"] == "CampaignDelivery", "not a campaign delivery")
+        data = row["event"]["data"]
+        require(actor == row["event"]["actor"] and row["command"]["state"] == "withdrawn",
+                "withdraw the exact unread delivery first")
+        batch, recipient = data["batch"], data["owner"]
+        ref = replacement(batch, recipient, delivery, grant)
+        if self.work.show(ref):
+            return ref
+        _, doc = self._ticket(delivery)
+        g, cut = self._recheck(actor, grant, doc, recipient)
+        earlier = self._usage(grant)
+        if batch not in earlier:
+            rules.budget(g, list(earlier.values()), doc)
+        self._available(recipient)
+        original = recipient_id(batch, recipient)
+        marker = PREFIX + "recipient/" + original
+        prior, generation = self.work.value(marker)
+        require((prior or original) == delivery, "another recipient attempt was selected")
+        issue = itl.issue(ref, "CampaignDelivery", 1, PREFIX + ref, dict(data, grant=grant, previous=delivery),
+                          actor=actor, inputs=[batch, grant, delivery], expect=0)
+        self.check_time(g)
+        self.work.apply(itl.check(command=delivery, state=["withdrawn"]), itl.put(marker, ref, generation),
+                        issue, itl.answer(ref, "pending", states=["recorded"]), expect=cut, id=ref)
+        return ref
+
+    def inbox(self, actor):
+        """List collectible notices for this owner without creating an offer."""
+        found = []
+        for row in self.work.events(kind="CampaignDelivery", owner=owner(actor),
+                                    command_state=["attempting", "unknown", "accepted", "read"]):
+            delivery = row["event"]["id"]
+            try:
+                self._delivery(actor, delivery, sending=False)
+            except Problem:
+                continue  # A stale assignment is still visible in the sender's status.
+            found.append(delivery)
+        return found
 
     def _transition(self, actor, delivery, prior, result, g, cut):
         receipt = key([PREFIX, delivery, result])
         record = itl.record(receipt, "CampaignReceipt", 1, PREFIX + delivery,
                             dict(delivery=delivery, result=result), actor=actor, inputs=[delivery])
         state = "completed" if result == "acknowledged" else result
-        self.check_time(g)
+        if g is not None:
+            self.check_time(g)
+        else:
+            require(result in ("withdrawn", "acknowledged"), "new effects need an active grant")
         outcome = self.work.apply(record, itl.answer(delivery, state, receipt, states=[prior]),
                                   expect=cut, id=receipt)
         return not outcome["repeated"]
@@ -421,11 +553,11 @@ class CampaignDispatch(Permissions):
     def read(self, actor, delivery):
         doc, state, g, cut = self._delivery(actor, delivery, sending=False)
         if state in ("read", "completed"):
-            return "Reread only. Do not repeat work.\n" + doc["text"]
+            return "Reread only. No new authority. Do not repeat work.\n" + doc["text"]
         require(state in ("attempting", "accepted", "unknown"), "no current offer")
         if self._transition(actor, delivery, state, "read", g, cut):
             return doc["text"]
-        return "Reread only. Do not repeat work.\n" + doc["text"]
+        return "Reread only. No new authority. Do not repeat work.\n" + doc["text"]
 
     @reconcile
     def ack(self, actor, delivery):

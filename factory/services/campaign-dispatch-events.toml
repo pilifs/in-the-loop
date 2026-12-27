@@ -19,8 +19,9 @@ keys = { campaign = "campaign", grant = "grant" }
 version = 1
 role = "decision"
 says = "One exact campaign recipient can collect the approved document"
-facts = { campaign = "name", batch = "event", owner = "digest", document = "digest" }
-keys = { campaign = "campaign", batch = "batch", owner = "owner" }
+facts = { campaign = "name", batch = "event", owner = "digest", document = "digest", grant = "event" }
+optional = { previous = "event" }
+keys = { campaign = "campaign", batch = "batch", owner = "owner", grant = "grant" }
 
 [CampaignReceipt]
 version = 1

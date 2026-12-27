@@ -316,3 +316,104 @@ class Send(unittest.TestCase):
         for head in ("before", "unknown"):
             with self.subTest(head=head), self.assertRaisesRegex(Problem, "outside this permission"):
                 self.c.draft(self.actor, "grant", "summary", asof=head)
+
+    def test_parent_exchange_can_report_exhaustion_without_a_work_slot(self):
+        msg = decode(self.draft())
+        cap = dict(self.grant, limits=dict(policy.MAXIMUM, messages=1, closes=1, exchange=1))
+        exchange = dict(msg, operation="exception", assignment=None)
+        close = dict(msg, operation="close")
+        policy.budget(cap, [msg], exchange)
+        policy.budget(cap, [msg, exchange], close)
+        for candidate in (msg, exchange, close):
+            with self.subTest(kind=candidate["operation"]), self.assertRaises(Problem):
+                policy.budget(cap, [msg, exchange, close], candidate)
+
+    def test_an_intentional_second_question_needs_a_new_occurrence(self):
+        def question(**extra):
+            return self.c.draft(self.actor, "grant", "question", item=self.item, seat="Ash-W",
+                                question="Which tree?", **extra)
+        with patch.object(self.c, "started", return_value="batch"):
+            self.assertEqual(question(), question(occurrence=1))
+            self.assertNotEqual(question(), question(occurrence=2))
+            with self.assertRaises(Problem):
+                question(occurrence=True)
+            with self.assertRaises(Problem):
+                question(answer="Oak")
+
+    def test_one_logical_batch_costs_one_slot_even_with_two_replacements(self):
+        def events(kind, grant):
+            self.assertEqual(grant, "g")
+            if kind == "CampaignDispatch":
+                return [dict(event=dict(id="batch"))]
+            return [dict(event=dict(data=dict(batch=name))) for name in ("batch", "other", "other")]
+        with (patch.object(self.d.work, "events", side_effect=events),
+              patch.object(self.c, "manifest", side_effect=lambda ref: ref)):
+            self.assertEqual(self.c._usage("g"), {"batch":"batch", "other":"other"})
+
+    def test_withdrawal_only_removes_unread_work_and_cannot_race_a_read(self):
+        doc = decode(self.draft())
+        view = dict(self.view, snapshot="before", control=dict(paused=False))
+        row = dict(event=dict(data=dict(campaign="atlas"), actor=self.actor), command={})
+        with (patch.object(self.c, "_ticket", return_value=(row, doc)),
+              patch.object(self.c.campaigns, "inspect", return_value=view),
+              patch.object(self.d.work, "apply", return_value=dict(repeated=False)) as apply):
+            for state in ("read", "completed", "withdrawn"):
+                row["command"]["state"] = state
+                self.assertEqual(self.c.withdraw(self.actor, "delivery"), state)
+            apply.assert_not_called()
+            for state in ("pending", "attempting", "accepted", "unknown"):
+                row["command"]["state"] = state
+                self.assertEqual(self.c.withdraw(membership.DISPATCHER, "delivery"), "withdrawn")
+                self.assertEqual(apply.call_args.kwargs["expect"], "before")
+                self.assertEqual(apply.call_args.args[1]["answer"]["from"], [state])
+            with self.assertRaises(Problem):
+                self.c.withdraw(fixture.agent("orchard"), "delivery")
+
+    def test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked(self):
+        doc = decode(self.draft())
+        recipient = fixture.agent("Ash-W")
+        row = dict(event=dict(data=dict(owner=membership.owner(recipient), grant="grant"), actor=self.actor),
+                   command=dict(state="read"))
+        cut = dict(head="previous", answers=[dict(paused=False),dict(value=None)])
+        with (patch.object(self.c, "_ticket", return_value=(row, doc)),
+              patch.object(self.c, "_read_receipt") as proof,
+              patch.object(self.c, "_recheck", side_effect=Problem("revoked")),
+              patch.object(self.d.work, "ask", return_value=cut),
+              patch.object(self.d.work, "apply", return_value=dict(repeated=False)) as apply):
+            self.assertTrue(self.c.read(recipient, "delivery").startswith("Reread only"))
+            proof.assert_called_once()
+            self.assertTrue(self.c.ack(recipient, "delivery"))
+            self.assertEqual(apply.call_args.kwargs["expect"], "previous")
+            with self.assertRaises(Problem):
+                self.c.read(fixture.agent("Other"), "delivery")
+            cut["answers"][1]["value"] = True
+            with self.assertRaisesRegex(Problem, "stopped"):
+                self.c.read(recipient, "delivery")
+            row["command"]["state"] = "unknown"
+            with self.assertRaisesRegex(Problem, "revoked"):
+                self.c.read(recipient, "delivery")
+
+    def test_retry_fences_the_exact_withdrawn_command_and_changes_only_its_id(self):
+        doc = decode(self.draft())
+        batch = channel.batch_id(doc)
+        seat = doc["recipients"][1]
+        prior = channel.recipient_id(batch, seat["owner"])
+        data = dict(campaign="atlas", batch=batch, document=key(doc), owner=seat["owner"], grant="grant")
+        row = dict(event=dict(kind="CampaignDelivery", actor=self.actor, data=data), command=dict(state="unknown"))
+        with (patch.object(self.d.work, "show", side_effect=lambda ref: row if ref == prior else None),
+              patch.object(self.d.work, "value", return_value=(None,0)), patch.object(self.d.work, "apply") as apply,
+              patch.object(self.c, "_ticket", return_value=(row,doc)), patch.object(self.c, "_available"),
+              patch.object(self.c, "_usage", return_value={batch:doc}),
+              patch.object(self.c, "_recheck", return_value=(self.grant,"head")) as gate):
+            with self.assertRaises(Problem):
+                self.c.retry(self.actor, prior, "grant")
+            apply.assert_not_called()
+            row["command"]["state"] = "withdrawn"
+            fresh = self.c.retry(self.actor, prior, "grant")
+            self.assertNotEqual(prior, fresh)
+            gate.assert_called_once_with(self.actor, "grant", doc, seat["owner"])
+            self.assertIn(itl.check(command=prior, state=["withdrawn"]), apply.call_args.args)
+            issue, = [c["issue"] for c in apply.call_args.args if "issue" in c]
+            self.assertEqual(issue["id"], fresh)
+            self.assertEqual(issue["data"], dict(data, previous=prior))
+            self.assertEqual(apply.call_args.kwargs["expect"], "head")

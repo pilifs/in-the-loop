@@ -165,6 +165,60 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_summary_cannot_choose_a_head_before_approval_or_name_an_unseen_decision"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_parent_exchange_can_report_exhaustion_without_a_work_slot"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Exhausting work messages cannot consume the parent exchange or the close allowance.",
+      "reason": "Place each kind at its own limit of one. A different kind still fits before that kind also reaches its limit.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_parent_exchange_can_report_exhaustion_without_a_work_slot"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_intentional_second_question_needs_a_new_occurrence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Repeated questions need explicit distinct occurrences while identical retries stay identical.",
+      "reason": "Compare omitted and explicit occurrence one against two. Refuse a Boolean and an extra answer field.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_intentional_second_question_needs_a_new_occurrence"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_logical_batch_costs_one_slot_even_with_two_replacements"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Charge one logical message in a grant even after both seats need replacement commands.",
+      "reason": "Overlap original and replacement records and compare the distinct batch IDs directly.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_logical_batch_costs_one_slot_even_with_two_replacements"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_withdrawal_only_removes_unread_work_and_cannot_race_a_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A concurrent read or acknowledgment defeats an unread withdrawal.",
+      "reason": "Check all previous states and the exact command precondition and membership head in the transaction. Another manager cannot remove a notice.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_withdrawal_only_removes_unread_work_and_cannot_race_a_read"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A prior read can be confirmed after expiry without granting another session access.",
+      "reason": "Keep an original read, change the actor, stop all traffic and challenge an unread command under a revoked grant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_retry_fences_the_exact_withdrawn_command_and_changes_only_its_id"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An explicit recovery replaces only the original missed seat and retains its document.",
+      "reason": "Refuse the unknown state, then withdraw it. Check the new delivery ID, original batch and unchanged owner with the atomic precondition.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_retry_fences_the_exact_withdrawn_command_and_changes_only_its_id"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]
