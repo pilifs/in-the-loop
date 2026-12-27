@@ -61,6 +61,9 @@ def stage(view, part):
     cuts._require(0 < len(data["pins"]) <= WIDTH and data["index"] < 32, "invalid binding part size")
     for pin in data["pins"]:
         view.cut(pin["cut"])
+        if "childOf" in pin:
+            # The root pin may arrive later, but its immutable cut must already exist.
+            view.cut(pin["childOf"])
     prior = view.pending.get(name)
     identity = dict(group=data["group"], attempt=attempt, actor=part["actor"], occurred=part["occurred"])
     if prior is None:

@@ -248,6 +248,25 @@ def alter(event, **fields):
 @unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
 class Wide(unittest.TestCase):
     @cost("tool")
+    def test_staged_child_requires_a_sealed_parent_even_when_the_root_pin_arrives_later(self):
+        with fixture() as journal:
+            start = journal.append(*(e for i in range(33) for e in turn(1000 + 2*i, i)))
+            selected = pins(33)
+            selected.append(selected.pop(0))
+            for invalid in (ref(999999), ref(1000)):
+                selected[0]["childOf"] = invalid
+                with self.assertRaises(cuts.Gap):
+                    journal.append(binding(33, selected)[0])
+                self.assertEqual(journal.read().head, start.head)
+            selected[0]["childOf"] = ref(1001)
+            first, *rest = binding(33, selected)
+            pending = journal.append(first, git(33))
+            self.assertFalse(pending.view.prepared)
+            prepared = journal.append(*rest)
+            bound = journal.append(*prepared.view.joins())
+            self.assertEqual(bound.view.required(f"{33:040x}")["pins"], selected)
+
+    @cost("tool")
     def test_ordered_pins_and_child_links_share_one_preparation_across_wire_limits(self):
         with fixture() as journal:
             journal.append(*(event for i in range(61) for event in turn(1000 + 2*i, i)))

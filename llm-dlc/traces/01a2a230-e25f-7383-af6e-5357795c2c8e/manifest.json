@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T14:55:40.841Z",
-  "duration_seconds": 365840,
+  "ended": "2026-12-27T14:58:19.050Z",
+  "duration_seconds": 365998,
   "stats": {
     "turns": 49,
-    "api_calls": 6695,
-    "tool_calls": 13622,
+    "api_calls": 6716,
+    "tool_calls": 13660,
     "tool_errors": 162,
     "compactions": 13,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7998998,
-      "output_tokens": 2103510,
-      "cache_read_input_tokens": 1920754993,
+      "input_tokens": 8007504,
+      "output_tokens": 2107058,
+      "cache_read_input_tokens": 1924789031,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6506,
-    "exec": 6429,
-    "apply_patch": 479,
+    "Bash": 6522,
+    "exec": 6450,
+    "apply_patch": 480,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -357,6 +357,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/pair-verdicts.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-commits.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-cuts.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-scale.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/strategy-discovery.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/turn-silence.json",
@@ -561,24 +562,24 @@
     {
       "index": 13,
       "started": "2026-12-27T14:05:10.682Z",
-      "ended": "2026-12-27T14:55:40.841Z",
+      "ended": "2026-12-27T14:58:19.050Z",
       "turns": 1,
-      "api_calls": 160,
+      "api_calls": 181,
       "usage": {
-        "input_tokens": 182854,
-        "output_tokens": 53964,
-        "cache_read_input_tokens": 19655388,
+        "input_tokens": 191360,
+        "output_tokens": 57512,
+        "cache_read_input_tokens": 23689426,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 187629
+      "peak_context_tokens": 195827
     }
   ],
   "log": {
-    "sha256": "f80d0d471a8b9956a9c7ab48775cfba3fee6ae023bd453afe6c2fe4e89e32091",
-    "bytes": 61758598,
-    "lines": 54630,
+    "sha256": "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703",
+    "bytes": 61863596,
+    "lines": 54805,
     "gzip_bytes": null,
-    "cutId": "0ffe6d6160f3bb7988af87d3673c83f7010d2c9c043bc55a60e920e07730acbf",
+    "cutId": "d09b3afe7f696ab075640ae81209e459fb5d0ef2de3ec4cb764477fc93fcc3c3",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1783,6 +1784,14 @@
       "summary": "Document bounded session reads and the remaining archive limit",
       "body": "Record the isolated continuation and cold recovery contract, physical and logical preparation records, and scratch limits. A nine-event update fetched exactly nine rows at prior sizes 128, 1024 and 4096. An independent process reopened at 1025, retried and appended one event. Four selected quick checks, the guide example, 231 replays and all 217 link checks passed. The broad test preview included slower checks and remained unstarted.",
       "log_sha256": "f80d0d471a8b9956a9c7ab48775cfba3fee6ae023bd453afe6c2fe4e89e32091"
+    },
+    {
+      "change_id": "okmvrvruqtmsrwlnxslosluuqwmnnoor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the parent cut before recording a binding part",
+      "body": "A child can precede its root pin in the ordered transport. Its parent must already be a sealed cut. Reject a missing parent or an observation during preflight so neither can leave a stranded part. Both cases left the sequence unchanged in the disposable journal. All five selected wide binding tests passed, including a root pin in a later part. All 231 saved cases agreed. The broad preview still selected slower tests and was left unstarted.",
+      "log_sha256": "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703"
     }
   ],
   "logs": {
@@ -3034,6 +3043,15 @@
       "lines": 54630,
       "gzip_bytes": null,
       "cutId": "0ffe6d6160f3bb7988af87d3673c83f7010d2c9c043bc55a60e920e07730acbf",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703": {
+      "url": null,
+      "bytes": 61863596,
+      "lines": 54805,
+      "gzip_bytes": null,
+      "cutId": "d09b3afe7f696ab075640ae81209e459fb5d0ef2de3ec4cb764477fc93fcc3c3",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
