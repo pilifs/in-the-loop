@@ -12,31 +12,32 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T09:21:16Z",
-  "duration_seconds": 4064,
+  "ended": "2026-12-27T12:34:42Z",
+  "duration_seconds": 15670,
   "stats": {
     "turns": 1,
-    "api_calls": 116,
-    "tool_calls": 170,
-    "tool_errors": 8,
+    "api_calls": 165,
+    "tool_calls": 235,
+    "tool_errors": 10,
     "compactions": 1,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 818427,
-      "output_tokens": 257990,
-      "cache_read_input_tokens": 26923572,
+      "input_tokens": 1316161,
+      "output_tokens": 351824,
+      "cache_read_input_tokens": 42249001,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 79,
-    "Bash": 56,
-    "Write": 14,
-    "Edit": 9,
-    "update_steps": 9,
-    "manage_task": 3
+    "Read": 106,
+    "Bash": 80,
+    "Write": 16,
+    "update_steps": 15,
+    "Edit": 13,
+    "manage_task": 5
   },
   "files_touched": [
+    "lib/tests/summary_adapter_routes.rs",
     "verification/experiments/lean-trial-jvm/CycleReference.java",
     "verification/experiments/lean-trial-jvm/README.md",
     "verification/experiments/lean-trial-jvm/check_trial.py",
@@ -65,24 +66,24 @@
     {
       "index": 1,
       "started": "2026-12-27T09:00:07Z",
-      "ended": "2026-12-27T09:21:16Z",
+      "ended": "2026-12-27T12:34:42Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 242332,
-        "output_tokens": 52454,
-        "cache_read_input_tokens": 5292812,
+        "input_tokens": 740066,
+        "output_tokens": 146288,
+        "cache_read_input_tokens": 20618241,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199726
+      "peak_context_tokens": 421727
     }
   ],
   "log": {
-    "sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974",
-    "bytes": 1900062,
-    "lines": 303,
+    "sha256": "e19b24e365ef1ae772df456cdff627ae5e28856e487e746716ff7a906f3989ee",
+    "bytes": 2464880,
+    "lines": 430,
     "gzip_bytes": null,
-    "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
+    "cutId": "a3e8a37028bba826ac410d9ddfc9e0957e5bdd16cf376d0cedcc2d6c9cb74bae",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -111,6 +112,14 @@
       "summary": "Fix Q118 README control row breakdown and (5/6)^256 mantissa",
       "body": "Separate the 5 direct Rust control runs (4 * 451 + 256 = 2,060 rows) from the 1 synthetic contradictory TSV row (2,061 control observations total) and correct 1 - (5/6)^256 to ~ 1 - 5.37e-21 in verification/experiments/lean-trial-jvm/README.md.",
       "log_sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974"
+    },
+    {
+      "change_id": "mxoyrszurxvomknqksultvowntvsxlnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add direct JVM routing regression for generated summary adapters",
+      "body": "Add lib/tests/summary_adapter_routes.rs (and register its tool-tier entry in lib/tests/costs.json) to directly invoke reuse::footprint::adapters for the package-visible, non-overridden a.Rates#fee(I)J shape (base:J, tiers:[I, bound 8) across before and after package and field layouts, executing the unmodified emitted adapter bytes under java -Xverify:all without opening or rewriting classes.\n\nVerify lifted routing for lengths 0..8, version-specific body fallback for null and lengths 9..10, null-receiver NullPointerException before target invocation, argument order and two-slot 64-bit long forwarding (zero-low-word and high-word-only updates), receiver and array reference identity (including equal-valued distinct-array replacement and alias writes), over-permissive bound-9 and always-fallback negative controls, and distinct refusal, timeout, and missing-class inconclusive classifications.",
+      "log_sha256": "e19b24e365ef1ae772df456cdff627ae5e28856e487e746716ff7a906f3989ee"
     }
   ],
   "logs": {
@@ -138,6 +147,15 @@
       "lines": 303,
       "gzip_bytes": null,
       "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "e19b24e365ef1ae772df456cdff627ae5e28856e487e746716ff7a906f3989ee": {
+      "url": null,
+      "bytes": 2464880,
+      "lines": 430,
+      "gzip_bytes": null,
+      "cutId": "a3e8a37028bba826ac410d9ddfc9e0957e5bdd16cf376d0cedcc2d6c9cb74bae",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
