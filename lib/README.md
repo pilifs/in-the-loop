@@ -1758,6 +1758,20 @@ uncertain, overlapping or reversed run order. They return 1. Exit 0 means the ac
 and can include failures, skips or omissions. Rust and replay outcomes are outside the comparison.
 Only the two receipts and referenced structured attempts are read. No tests run or investigations change.
 
+Two quick runs of one change can draw different tests, even at equal totals. To see what the second one exercised that
+the first didn't, use the wider comparison. It reads every Python attempt of both runs.
+
+```sh
+python3 factory test added FIRST SECOND
+```
+
+A test counts once per run, by its file and full name, if an attempt gave it another result than a skip. The answer starts with
+the second run's failures that the first doesn't have, also those that passed on retry. Each says whether only the second run exercised
+the test, whether it passed in the first, or that the first record can't tell. Then come the gaps. Where a run or its record
+of a file is missing, unfinished or contradictory, a test of the other run stays `open` and is never called its own.
+`--full` adds the tests of both runs and the skipped ones. The exit code follows the gaps, not the failures. The comparison can't
+say who found something or whether a review was worth it.
+
 A first-attempt failure in a checker or evidence test can leave a pending investigation on the original tree.
 It holds up that tree’s promotion. A later passing run alone does not clear it. For a recorded investigation, reproduce the original input
 and record the conclusion with `python3 lib/tools/test_costs.py investigate ORIGINAL --replay CLEAN_RUN --reason TEXT`.

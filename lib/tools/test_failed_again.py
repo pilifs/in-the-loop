@@ -14,7 +14,9 @@ from factory.commands import tests
 import run_evidence
 
 
-class Failures(unittest.TestCase):
+class Receipts(unittest.TestCase):
+    """Two invented runs with the attempts that a test gives them."""
+
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.enterContext(patch.dict(os.environ, ITL_TEST_RUNS=str(self.home)))
@@ -52,10 +54,15 @@ class Failures(unittest.TestCase):
         path.write_text(json.dumps({**row, **fields}))
         return path
 
-    def compare(self):
+    def save(self):
         for run, doc in self.receipts.items():
             (self.home / run).mkdir(exist_ok=True)
             (self.home / run / "run.json").write_text(json.dumps(doc))
+
+
+class Failures(Receipts):
+    def compare(self):
+        self.save()
         return tests.failures(self.a, self.b)
 
     def test_equal_totals_same_target_and_a_namesake_elsewhere(self):
@@ -208,6 +215,201 @@ class Failures(unittest.TestCase):
         self.assertIn("--full", short)
         self.assertIn(names[-1], full)
         self.assertEqual([r["name"] for r in json.loads(structured)["failures"]], names)
+
+
+class Added(Receipts):
+    def added(self, code=0):
+        self.save()
+        self.shown = tests.added(self.a, self.b)
+        self.assertEqual(self.shown.code, code, self.shown.lines)
+        return {(c["target"], c["name"]): c["by"] for c in self.shown.data["cases"]}
+
+    def side(self, side, name=None, file=None):
+        case, = (c for c in self.shown.data["cases"] if (c["target"], c["name"]) == (file or self.file, name or self.name))
+        return case[side]["state"], case[side]["first"], case[side]["retry"]
+
+    def new(self, why="newly exercised"):
+        """The names of the second run's failures that the first run hasn't, for this reason. There are no others."""
+        self.assertLessEqual({c["failure"] for c in self.shown.data["cases"]}, {why, None})
+        return [c["name"] for c in self.shown.data["cases"] if c["failure"]]
+
+    def test_a_swap_at_equal_totals_shows_what_each_run_added(self):
+        shared, first, second = "test_reader.Reader.test_shared", self.name, self.other
+        self.attempt(self.a, {shared: "passed", first: "passed"})
+        self.attempt(self.b, {shared: "passed", second: "passed"})
+        self.assertEqual(self.added(), {(self.file, shared): "both", (self.file, first): "first", (self.file, second): "second"})
+        self.assertEqual(self.shown.lines[0], "Python tests exercised  first 2 · second 2 · both 1")
+        self.assertEqual((self.new(), self.side("first", second)), ([], ("absent", "case absent", [])))
+        self.assertEqual(self.compare_failures(), [])
+
+        # The new one fails, and its retry hides that from the run's totals. The sibling's retry says nothing about the others.
+        self.receipts[self.b]["attempts"].clear()
+        self.attempt(self.b, {shared: "passed", second: "failed"})
+        self.attempt(self.b, {second: "passed"}, number=2)
+        self.assertEqual(self.added()[self.file, second], "second")
+        self.assertEqual((self.new(), self.side("second", second), self.side("second", shared)),
+                         ([second], ("ran", "failed", ["passed"]), ("ran", "passed", [])))
+        self.assertIn(f"new failure, only the second run exercised it  {self.file}::{second}  #1 case absent [tool] → #1 failed [tool], #2 passed [tool]", self.shown.lines)
+        self.assertEqual(self.compare_failures(), [], "the narrow comparison follows the first run's failures only")
+
+    def compare_failures(self):
+        return tests.failures(self.a, self.b).data["failures"]
+
+    def test_equal_selections_add_nothing_and_a_namesake_elsewhere_is_another_test(self):
+        for run in (self.a, self.b):
+            self.attempt(run, {self.name: "passed", self.other: "skipped"})
+        self.assertEqual(self.added(), {(self.file, self.name): "both", (self.file, self.other): "neither"})
+        self.assertEqual(len(self.shown.lines), 6)
+        self.assertEqual(self.shown.details, (f"both  {self.file}::{self.name}  #1 passed [tool] → #1 passed [tool]",
+                                              f"skipped or absent in both  {self.file}::{self.other}  #1 skipped [tool] → #1 skipped [tool]"))
+        self.attempt(self.b, {self.name: "error"}, file="elsewhere/test_reader.py")
+        self.assertEqual(self.added()["elsewhere/test_reader.py", self.name], "second")
+        self.assertEqual(self.side("first", file="elsewhere/test_reader.py"), ("absent", "target left out", []))
+        self.assertEqual((len(self.new()), self.side("second")), (1, ("ran", "passed", [])))
+
+    def test_a_skip_is_no_execution_and_a_changed_result_stays_visible(self):
+        self.attempt(self.a, {self.name: "skipped", self.other: "passed"}, tier="unit")
+        self.attempt(self.b, {self.name: "passed", self.other: "failed"})
+        self.receipts[self.b].update(tree="d"*40, endTree="d"*40)
+        self.assertEqual(self.added(), {(self.file, self.name): "second", (self.file, self.other): "both"})
+        self.assertEqual((self.new("passed before"), self.side("first")), ([self.other], ("skipped", "skipped", [])))
+        self.assertIn(f"new failure, it passed in the first run  {self.file}::{self.other}  #1 passed [unit] → #1 failed [tool]", self.shown.lines)
+        self.assertIn("Run order as given · recorded trees different · changed profiles 2", self.shown.lines)
+        # A failure of the first run isn't new in the second, also if only a retry repeats it.
+        self.receipts[self.a]["attempts"].clear()
+        self.attempt(self.a, {self.name: "failed", self.other: "failed"})
+        self.attempt(self.a, {self.name: "passed", self.other: "failed"}, number=2)
+        self.added()
+        self.assertEqual((self.new(), self.side("first")), ([], ("ran", "failed", ["passed"])))
+
+    def test_a_side_with_a_gap_never_leaves_a_test_to_the_other(self):
+        elsewhere = "tests/test_sibling.py"
+        for run in (self.a, self.b):
+            self.attempt(run, {self.name: "passed"}, file=elsewhere)
+        self.attempt(self.b, {self.name: "passed", self.other: "failed"})
+        path = self.attempt(self.a, {self.name: "passed"})
+        good = json.loads(path.read_bytes())
+        for change, name, other in (
+            (None, "open", "open"), (dict(run=self.b), "open", "open"), (dict(executed=3), "open", "open"),
+            # What ended before an interruption did run. What was only planned may have started.
+            (dict(complete=False, exit=-9), "both", "open"), (dict(complete=False, planned=[self.name, self.other], unexecuted=[self.other]), "both", "open"),
+        ):
+            with self.subTest(change):
+                path.unlink() if change is None else path.write_text(json.dumps({**good, **change}))
+                self.assertEqual(self.added(1), {(self.file, self.name): name, (self.file, self.other): other, (elsewhere, self.name): "both"})
+                self.assertEqual(self.new("unclear"), [self.other])
+                self.assertIn("New failures 0 · maybe new 1", self.shown.lines[2])
+                self.assertTrue(any(line.startswith("gap  first · " + self.file) for line in self.shown.lines))
+        path.write_text(json.dumps(good))
+        self.receipts[self.a].pop("selected")
+        self.assertEqual(self.added(1)[self.file, self.other], "open")
+        self.assertIn("gap  first · unknown selection", self.shown.lines)
+        third = "tests/test_third.py"
+        self.attempt(self.b, {self.name: "passed"}, file=third)
+        self.assertEqual(self.added(1)[third, self.name], "open")
+        self.assertIn(f"gap  first · {third} · attempt 1 unavailable", self.shown.lines)
+        self.receipts[self.b]["attempts"].pop()
+        self.receipts[self.b]["selected"].remove(third)
+        self.receipts[self.a]["selected"] = [elsewhere, self.file]
+        # An unfinished run, or one that lost its list, can lack anything. What it did record still counts.
+        path.write_text(json.dumps(good))
+        self.assertEqual(self.added()[self.file, self.other], "second")
+        for change in (dict(result="incomplete"), dict(suites=[None]), dict(suites=[dict(target=self.file, state="failed/incomplete")])):
+            with self.subTest(change), patch.dict(self.receipts[self.a], change):
+                self.assertEqual(self.added(1), {(self.file, self.name): "both", (self.file, self.other): "open", (elsewhere, self.name): "both"})
+        with patch.dict(self.receipts[self.a], result="incomplete", selected=[elsewhere], attempts=self.receipts[self.a]["attempts"][:1]):
+            self.assertEqual(self.added(1), {(self.file, self.name): "open", (self.file, self.other): "open", (elsewhere, self.name): "both"})
+        with patch.dict(self.receipts[self.a], attempts=None):
+            self.assertEqual(set(self.added(1).values()), {"open"})
+        # A sibling's lost retry can't hide a test, since only failures are repeated.
+        with patch.dict(self.receipts[self.a], attempts=[*self.receipts[self.a]["attempts"]], result="failed/incomplete"):
+            sibling = "test_reader.Reader.test_sibling"
+            path.write_text(json.dumps({**good, "cases": [*good["cases"], dict(name=sibling, status="failed")], "planned": [self.name, sibling],
+                                        "exit": 1, "failed": 1, "executed": 2}))
+            self.attempt(self.a, {}, number=2, case=sibling, complete=False, exit=-9)
+            self.assertEqual(self.added(1)[self.file, self.other], "second")
+        # A planned test without a result is known by name even if the other run doesn't have it.
+        gone = "test_reader.Reader.test_gone"
+        path.write_text(json.dumps({**good, "complete": False, "planned": [self.name, gone], "unexecuted": [gone]}))
+        self.assertEqual(self.added(1)[self.file, gone], "open")
+        self.assertEqual(self.side("first", gone), ("open", "incomplete", []))
+
+    def test_a_failure_that_only_the_summary_names_is_still_new(self):
+        self.attempt(self.a, {self.name: "passed"})
+        path = self.attempt(self.b, {self.name: "failed"})
+        self.attempt(self.b, {self.name: "passed"}, number=2)
+        self.receipts[self.b]["suites"] = [dict(target=self.file, state="verified-retry", firstFailure=dict(names=[self.name]))]
+        self.assertEqual((self.added(), self.new("passed before")), ({(self.file, self.name): "both"}, [self.name]))
+        path.unlink()
+        self.assertEqual((self.added(1), self.new("passed before")), ({(self.file, self.name): "both"}, [self.name]))
+        self.assertEqual(self.side("second"), ("ran", "conflicting", ["passed"]))
+        # Only a retry of the first run is left. It had failed there too, or nothing would have been repeated.
+        self.receipts[self.b]["suites"], self.receipts[self.b]["attempts"] = [], []
+        self.attempt(self.b, {self.name: "failed"})
+        self.attempt(self.a, {self.name: "passed"}, number=2)
+        self.receipts[self.a]["attempts"].pop(0)
+        self.assertEqual((self.added(1), self.new("unclear")), ({(self.file, self.name): "both"}, [self.name]))
+
+    def test_a_summary_against_its_own_attempt_makes_no_failure_certain_and_hides_none(self):
+        summary = [dict(target=self.file, state="failed/incomplete", firstFailure=dict(names=[self.name]))]
+        for seen in ("passed", "skipped"):
+            for liar, honest in ((self.b, self.a), (self.a, self.b)):
+                with self.subTest(seen=seen, liar=liar):
+                    for run in (self.a, self.b):
+                        self.receipts[run]["attempts"].clear()
+                        self.receipts[run].pop("suites", None)
+                    self.attempt(liar, {self.name: seen})
+                    self.attempt(honest, {self.name: "passed" if honest == self.a else "failed"})
+                    self.receipts[liar]["suites"] = summary
+                    self.assertEqual((self.added(1)[self.file, self.name], self.new("unclear")), ("open", [self.name]))
+                    self.assertTrue(any("first failure summary disagrees with attempts" in line for line in self.shown.lines))
+
+    def test_order_missing_runs_and_the_read_boundary(self):
+        self.attempt(self.a, {self.name: "passed"})
+        self.attempt(self.b, {self.name: "passed"}, file="elsewhere/test_reader.py")
+        self.receipts[self.a]["selected"].append("cargo test")
+        self.added()
+        self.assertIn("Outside Python comparison  non-Python targets", self.shown.lines)
+        self.assertEqual(tests.added(self.b, self.a).code, 1)
+        self.assertIn("gap  check run order", tests.added(self.b, self.a).lines)
+        self.assertEqual({c["by"] for c in tests.added(self.a, "e"*32).data["cases"]}, {"open"})
+        for pair in ((self.a, self.a), ("../bad", self.b)):
+            with self.assertRaises(tests.Refused):
+                tests.added(*pair)
+        opened, real = [], Path.open
+        (self.home / ("c"*32)).mkdir()
+        with patch.object(Path, "open", lambda path, *args, **options: opened.append(path) or real(path, *args, **options)):
+            tests.added(self.a, self.b)
+        self.assertEqual({p for p in opened if self.home in p.parents},
+                         {self.home / run / "run.json" for run in (self.a, self.b)} | set(self.home.glob("*/*/attempt.json")))
+        self.assertEqual(sum(p.name == "attempt.json" for p in opened), 2)
+
+    def test_new_failures_and_gaps_come_before_a_long_list(self):
+        names = [self.name + str(i).zfill(2) for i in range(30)]
+        self.attempt(self.a, {self.name: "passed"})
+        self.attempt(self.b, {**dict.fromkeys(names[:20], "passed"), **dict.fromkeys(names[20:], "failed")})
+        for i in range(5):
+            self.attempt(self.a, {self.name: "passed"}, file=f"tests/test_{i}.py", complete=False)
+        self.save()
+        output = []
+        for flags in ([], ["--full"], ["--json"]):
+            self.assertEqual(cli.run(["test", "added", self.a, self.b, *flags], out=output.append), 1)
+        short, full, structured = output
+        self.assertIn("New failures 10 · maybe new 0 · evidence gaps 5", short)
+        self.assertEqual([short.count("\n" + label) for label in ("new failure", "gap  ")], [6, 3])
+        self.assertEqual([full.count("\n" + label) for label in ("new failure", "gap  ", "only second  ", "only first  ")], [10, 5, 20, 6])
+        self.assertEqual(len(json.loads(structured)["cases"]), 36)
+
+        # A certain one isn't lost behind many that are only maybe new.
+        for run in (self.a, self.b):
+            self.receipts[run].update(attempts=[], selected=[])
+        self.attempt(self.b, dict.fromkeys(names, "failed"))
+        self.receipts[self.a]["selected"].append(self.file)
+        self.attempt(self.a, {self.other: "passed"}, file="tests/test_z.py")
+        self.attempt(self.b, {self.other: "failed"}, file="tests/test_z.py")
+        self.added(1)
+        self.assertEqual(self.shown.lines[2], "New failures 1 · maybe new 30 · evidence gaps 1")
+        self.assertIn("new failure, it passed in the first run  tests/test_z.py", cli.render(self.shown))
 
 
 if __name__ == "__main__":

@@ -163,6 +163,8 @@ readable receipt, check the writer's history before retrying.
 Use `python3 factory test` to list the test commands. To [follow first-attempt Python failures](../lib/README.md#recover-from-a-failed-check)
 across two saved runs, use `python3 factory test failures ORIGINAL LATER`. It reads the exact cases and
 retries, including failures that a passing file summary can hide. It never starts work or clears an investigation.
+To [see what a second quick run added](../lib/README.md#recover-from-a-failed-check), also when everything passed, use
+`python3 factory test added FIRST SECOND`. It reads every Python attempt of both runs.
 
 `python3 factory test add FILE ...` accepts repository-relative paths to Python test files and Rust files containing
 tests in `lib` or `engine`. It updates the whole register from the working tree with `test_costs.py estimate --reuse`,

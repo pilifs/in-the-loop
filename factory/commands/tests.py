@@ -30,6 +30,25 @@ def _attempts(parts):
     return ", ".join(map(describe, parts))
 
 
+def _gaps(data, *sides):
+    return [*(["check run order"] if data["chronology"] != "later" else []), *(f"{side} · {issue}" for side in sides for issue in data[side]["issues"])]
+
+
+def _two_runs(data, before, after, changed):
+    """What a reader needs to know about both runs of a comparison, with the number of CHANGED profiles."""
+    order = "as given" if data["chronology"] == "later" else data["chronology"]
+    lines = [f"Run order {order} · recorded trees {data['trees']} · changed profiles {changed}"]
+    for side in (before, after):
+        run = data[side]
+        tree = run.get("tree") or "unknown"
+        if run.get("endTree") != run.get("tree"):
+            tree += " → " + (run.get("endTree") or "unknown")
+        lines.append(f"{side}  {run['id']}  tree {tree}" + ("" if run.get("verified") else " (unverified)"))
+    if unsupported := sorted(set(data[before]["unsupported"] + data[after]["unsupported"])):
+        lines.append("Outside Python comparison  " + ", ".join(unsupported))
+    return lines
+
+
 @command("test failures")
 def failures(original: "ORIGINAL", later: "LATER"):
     """Follow each first-attempt Python failure or error into a second saved run.
@@ -44,24 +63,12 @@ def failures(original: "ORIGINAL", later: "LATER"):
         raise Refused(str(error), WRONG) from None
     rows = data["failures"]
     totals = Counter(r["outcome"] for r in rows)
-    gaps = [f"{side} · {issue}" for side in ("original", "later") for issue in data[side]["issues"]]
-    unsupported = sorted(set(data["original"]["unsupported"] + data["later"]["unsupported"]))
-    if data["chronology"] != "later":
-        gaps.insert(0, "check run order")
+    gaps = _gaps(data, "original", "later")
     if "conflicting" in totals:
         gaps.append("conflicting attempts")
     counts = " · ".join(f"{n} {status}" for status, n in totals.items())
-    order = "as given" if data["chronology"] == "later" else data["chronology"]
     lines = [f"Python failures and errors identified on attempt 1  {len(rows)} · evidence gaps {len(gaps)}",
-             f"Run order {order} · recorded trees {data['trees']} · changed profiles {sum(r['profiles'] == 'different' for r in rows)}"]
-    for side in ("original", "later"):
-        run = data[side]
-        tree = run.get("tree") or "unknown"
-        if run.get("endTree") != run.get("tree"):
-            tree += " → " + (run.get("endTree") or "unknown")
-        lines.append(f"{side}  {run['id']}  tree {tree}" + ("" if run.get("verified") else " (unverified)"))
-    if unsupported:
-        lines.append("Outside Python comparison  " + ", ".join(unsupported))
+             *_two_runs(data, "original", "later", sum(r["profiles"] == "different" for r in rows))]
     if counts:
         lines.append("Second run  " + counts)
     if rows:
@@ -71,6 +78,46 @@ def failures(original: "ORIGINAL", later: "LATER"):
     for row in rows:
         lines.append(f"{row['target']}::{row['name']}  {_attempts(row['original'])} → {_attempts(row['later'])}")
     return Answer(lines, data, code=NO if gaps else 0)
+
+
+@command("test added")
+def added(first: "FIRST", second: "SECOND"):
+    """Compare the Python tests that two saved runs exercised, also if everything passed.
+
+    Give two distinct run IDs, earlier first. A test counts once per run, by its file and full name, if an attempt gave
+    it another result than a skip. The answer starts with the second run's new failures, also those that passed on retry,
+    and with gaps. Where one record is missing, incomplete or contradictory, a test of the other run is open and never
+    called its own, and its failure is only maybe new. --full adds the tests of both runs and the skipped ones. It reads every Python attempt of both runs, so use test failures to follow known failures. Exit 1 flags
+    gaps or an uncertain order, not a failure. This starts nothing and can't tell whether a review was worth it."""
+    try:
+        data = load("failed_again").added(first, second)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    cases = data["cases"]
+    by = Counter(c["by"] for c in cases)
+    why = {"newly exercised": "new failure, only the second run exercised it", "passed before": "new failure, it passed in the first run",
+           "unclear": "failure, maybe new"}
+    fails = sorted((c for c in cases if c["failure"]), key=lambda c: [*why].index(c["failure"]))  # the certain ones first
+    unclear = sum(c["failure"] == "unclear" for c in fails)
+    gaps = _gaps(data, "first", "second")
+    ran = {side: sum(c[side]["state"] == "ran" for c in cases) for side in ("first", "second")}
+    lines = [f"Python tests exercised  first {ran['first']} · second {ran['second']} · both {by['both']}",
+             f"Only the first {by['first']} · only the second {by['second']} · open {by['open']} · skipped or absent in both {by['neither']}",
+             f"New failures {len(fails) - unclear} · maybe new {unclear} · evidence gaps {len(gaps)}",
+             *_two_runs(data, "first", "second", sum(c["profiles"] == "different" for c in cases))]
+
+    def shown(label, case):
+        return f"{label}  {case['target']}::{case['name']}  {_attempts(case['first']['attempts'])} → {_attempts(case['second']['attempts'])}"
+
+    def group(which, label):
+        return [shown(label, c) for c in cases if c["by"] == which and not c["failure"]]
+
+    fails, lost = [shown(why[c["failure"]], c) for c in fails], ["gap  " + gap for gap in gaps]
+    # Both kinds have a place in the short answer, whatever the other one's length.
+    lines += [*fails[:3], *lost[:3], *fails[3:], *lost[3:], *group("second", "only second"), *group("first", "only first"), *group("open", "open")]
+    if by["first"] or by["second"]:
+        lines.append("A name can't show that a test checked the same in both runs, or who found something.")
+    return Answer(lines, data, details=(*group("both", "both"), *group("neither", "skipped or absent in both")), code=NO if gaps else 0)
 
 
 @command("test escapes")
