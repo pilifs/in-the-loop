@@ -876,3 +876,78 @@ class ShiftReady(unittest.TestCase):
         self.assertEqual(len(lines), 3)
         for line, expected in zip(lines, ("unacknowledged", "conditional", "uncertain"), strict=True):
             self.assertIn(expected, line)
+
+
+class ShiftWindow(unittest.TestCase):
+    # guards: esc-934615ce60e34e1c8f73ca20b39c6842
+    def test_a_retired_activation_cannot_block_the_current_wait_or_issue_work(self):
+        from factory.services import dispatch_history as history, dispatch_list as lists, dispatch_blanket as window
+        d = Mock(scope="new")
+        d.work.value.return_value = ("old", 1)
+        old = dict(scope="old", format=lists.FORMAT)
+        with (patch.object(lists, "verify", side_effect=Problem("not a standing permission")),
+              patch.object(window, "read_signed", return_value=old),
+              patch.object(lists, "active") as active):
+            self.assertEqual(history.updates(d, "advisor"), ([], False, []))
+            active.assert_not_called()
+            d.work.apply.assert_not_called()
+            old["scope"] = "new"
+            with self.assertRaises(Problem):
+                history.updates(d, "advisor")
+
+    def test_an_unrelated_pair_can_have_the_next_entry_but_a_count_cannot_restart_a_window(self):
+        from factory.services import dispatch_window as window
+        from factory.base.refs import key
+        d = Mock()
+        everyone = {s["name"]: dict(s, owner=s["name"], client="codex", active=False) for s in seats()}
+        book = dict(entries={"Q1": {}, "Q2": {}})
+        grant = dict(list="L1", book=key(book), seats=everyone, limits=rules.LIMITS, excluded=[])
+        view = window.View(grant, "ref", True, {}, {}, [], everyone)
+        with (patch.object(window.lists, "frozen", return_value=book),
+              patch.object(window.ready, "round_checks", return_value={}),
+              patch.object(window.ready, "entry", side_effect=lambda d, b, q, i, s, **kw:
+                           (["birch"], "") if q == "Q2" else ([], "taken · batch")),
+              patch.object(window.limits, "earlier_offer", return_value=False)):
+            def text():
+                return " ".join(window.queue(d, view))
+            self.assertIn("Q2 for birch", text())
+            view.blocked["other"] = "unknown"
+            self.assertIn("Q2 for birch", text())
+            view.busy["Birch-W"] = "unconfirmed"
+            self.assertNotIn("Q2 for birch", text())
+            view.busy.clear()
+            view.earlier = [[dict(team="birch", category="defect")]] * rules.LIMITS["rounds"]
+            self.assertNotIn("Q2 for birch", text())
+            view.earlier.clear()
+            view.active = False
+            self.assertNotIn("Q2 for birch", text())
+
+    def test_bounded_status_covers_a_waiting_report_even_before_a_window_start(self):
+        from factory.services import dispatch_window as window
+        d = Mock()
+        people = {s["name"]: dict(s, active=True) for s in seats()}
+        report = dict(id="b"*32, data=dict(state="waiting"))
+        with patch.object(window, "reports", return_value=[(people["Birch-W"], report)]):
+            text = " ".join(window.progress(d, people))
+        self.assertIn("Active rounds 1", text)
+        self.assertIn("Birch-W " + report["id"], text)
+        summary = window.brief("Eligible", map(str, range(100)))
+        self.assertEqual(summary, "Eligible 100 · 0, 1, 2 · 97 more")
+
+    def test_two_landing_waits_cannot_claim_the_same_session(self):
+        from factory.services import dispatch_recipient as recipient
+        from factory.base import pairing
+        import tempfile
+        actor = itl.agent("claude", "school")
+        session = pairing.session(actor)
+        owner = session.split("/")[-1]
+        d = Mock()
+        d.work.value.side_effect = lambda name: ("Sketch" if name == session else session, 1)
+        with tempfile.TemporaryDirectory() as folder:
+            d.vault.folder = Path(folder)
+            with recipient.waiting(d, actor, landings=True):
+                self.assertEqual(recipient.collection(d, owner, landings=True), "running")
+                self.assertIsNone(recipient.collection(d, owner))
+                with self.assertRaises(Problem), recipient.waiting(d, actor, landings=True):
+                    self.fail("overlapping waits")
+            self.assertEqual(recipient.collection(d, owner, landings=True), "not running")

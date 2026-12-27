@@ -12,20 +12,20 @@ from factory.rules.pair_dispatch import identity, require
 COLLECTION_SECONDS = 300
 
 
-def wait_path(d, owner):
+def wait_path(d, owner, *, landings=False):
     d.vault.check()
-    return d.vault.folder / ("wait-" + identity(owner))
+    return d.vault.folder / (("landing-wait-" if landings else "wait-") + identity(owner))
 
 
 @contextmanager
-def waiting(d, actor):
+def waiting(d, actor, *, landings=False):
     """Only the held lock denotes a wait. A timeout, interrupt or process exit releases it."""
     session = pairing.session(actor)
     name = d.work.value(session)[0]
     require(name and d.work.value("pairs/owner/" + name)[0] == session, "wait in the registered conversation")
     if d.programs:
         d.programs.check(d, name, actor)
-    path = wait_path(d, session.split("/")[-1])
+    path = wait_path(d, session.split("/")[-1], landings=landings)
     fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     try:
         meta = os.fstat(fd)
@@ -57,23 +57,27 @@ def woke(fd, at):
         pass  # Return the eligible IDs even if we cannot defer the paste.
 
 
-def collection(d, owner):
+def collection(d, owner, *, landings=False):
     """A local hint for timing a paste. It never authorizes or records a delivery."""
     try:
-        fd = os.open(wait_path(d, owner), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        fd = os.open(wait_path(d, owner, landings=landings), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
-                return None
+                return "unknown" if landings else None
             fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
             data = os.read(fd, 64)
         except BlockingIOError:
-            return "inboxWait"
+            return "running" if landings else "inboxWait"
         finally:
             os.close(fd)
+        if landings:
+            return "not running"
         if data and 0 <= d.clock() - float(data) < COLLECTION_SECONDS:
             return "collecting"
+    except FileNotFoundError:
+        return "not running" if landings else None
     except (OSError, ValueError):
-        pass
+        return "unknown" if landings else None
     return None
 
 

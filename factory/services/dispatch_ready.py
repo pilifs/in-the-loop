@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import subprocess
-from collections import Counter
+from collections import Counter, defaultdict
 
 from factory.base import pairing
 from factory.base.problem import Problem
@@ -75,7 +75,7 @@ def route(d, seat, actor, directory):
         return "route unknown · client check unavailable"
 
 
-def selected(d, requested):
+def selected(d, requested, alerts):
     """Keep individual refusals visible even when the actual opening would fail as a whole."""
     names = [label(n) for n in requested] if requested else sorted(
         {n for team in lists.catalog(d).values() for n in team})
@@ -89,18 +89,21 @@ def selected(d, requested):
             active = next(a["value"] for a in snap["answers"][1:] if a["name"] == pairing.active(name))
             result[name] = dict(seat, active=bool(active))
             status = "open" if active else "closed"
+            hint = route(d, seat, actor, directory)
+            if "unavailable" in hint or "no inbox wait" in hint:
+                alerts[hint].append(name)
             lines.append(f"{name} · {seat['team']}/{seat['round']} · {seat['role']} {status} · "
-                         f"{seat['client']} · {route(d, seat, actor, directory)}")
+                         f"{seat['client']} · {hint}")
         except Problem as exc:
-            lines.append(f"{name} · unavailable · {exc}")
+            alerts[str(exc)].append(name)
     for team in sorted({s["team"] for s in result.values()}):
         people = [s for s in result.values() if s["team"] == team]
         if len(people) != 2 or {s["role"] for s in people} != set(pairing.EDITORS):
-            lines.append(team + " · incomplete or ambiguous pair")
+            alerts["incomplete or ambiguous pair"].append(team)
         elif people[0]["round"] != people[1]["round"]:
-            lines.append(team + " · between rounds")
+            alerts["between rounds"].append(team)
         elif people[0]["active"] != people[1]["active"]:
-            lines.append(team + " · one seat closed · still open " + next(s["name"] for s in people if s["active"]))
+            alerts["one seat closed · still open"].append(next(s["name"] for s in people if s["active"]))
     return result, lines
 
 
@@ -116,7 +119,21 @@ def matching(wanted, seats):
     return people
 
 
-def entry(d, book, q, item, seats, *, issues=(), held=False):
+def round_checks(d, book):
+    """Read the two assignment IDs and round marker together for every candidate."""
+    identities, queries = [], []
+    for q, item in book["entries"].items():
+        for team in item["pairs"]:
+            number = team + "-" + q.lower()
+            identities.append((q, team))
+            for person in book["teams"][team].values():
+                queries.append({"show": key(["assignment", person["name"], team, number])})
+            queries.append({"value": limits.lock("round", [team, number])})
+    answers = limits.snapshot(d.work, queries)
+    return {pair: (next(answers), next(answers), next(answers)["value"]) for pair in identities}
+
+
+def entry(d, book, q, item, seats, *, issues=(), held=False, checks=None, alerts=None):
     """Return unused work and possible teams separately from current availability."""
     reasons = list(issues)
     if held:
@@ -134,31 +151,44 @@ def entry(d, book, q, item, seats, *, issues=(), held=False):
             lists.intact(d, item)
     except Problem as exc:
         reasons.append(str(exc))
+    if alerts is not None:
+        for reason in reasons:
+            alerts["taken" if reason.startswith("taken ·") else reason].append(q)
     candidates, details = [], []
     for team in item["pairs"]:
         number = team + "-" + q.lower()
         try:
             members = matching(book["teams"][team], seats)
             policy.describe(dict(category="queue", reference=q, round=number, sensitive="no"), members)
-            require(not any(d.work.show(key(["assignment", s["name"], team, number])) for s in members),
-                    "target round already used")
-            standing.reservation(d, d.work.value(lists.GRANT)[0], limits.lock("round", [team, number]), None)
+            if checks is None:
+                used = any(d.work.show(key(["assignment", s["name"], team, number])) for s in members)
+                reserved = True
+            else:
+                worker, reviewer, reserved = checks[q, team]
+                used = worker or reviewer
+            require(not used, "target round already used")
+            if reserved:
+                standing.reservation(d, d.work.value(lists.GRANT)[0], limits.lock("round", [team, number]), None)
             candidates.append(team)
             state = "active round" if any(s["active"] for s in members) else "both closed"
         except Problem as exc:
             state = str(exc)
+            if alerts is not None and (not prior or "owner" in state or "unselected" in state):
+                alerts[team + " · " + state].append(q)
         details.append(team + " · " + state)
     if not candidates:
         reasons.append("no eligible pair")
     return ([] if reasons else candidates), " · ".join([q, *reasons, *details])
 
 
-def outstanding(desk, names):
+def outstanding(desk, names, alerts=None):
     from .dispatch_wait import batches
     for batch in batches(desk.work, since=desk.d.clock()-2*history.DAY):
         try:
             rows = desk.status(batch)
         except Problem:
+            if alerts is not None:
+                alerts["delivery evidence unknown"].append(batch[:12])
             yield batch[:12] + " · delivery evidence unknown"
             continue
         for row in rows:
@@ -166,14 +196,16 @@ def outstanding(desk, names):
                 continue
             condition = " · conditional" if row.get("landed") else ""
             state = {"unknown": "uncertain", "read": "read, unacknowledged"}.get(row["state"], row["state"])
+            if alerts is not None:
+                alerts[f"{state} · {row['availability']}{condition} · dispatch overview"].append(row["name"])
             yield f"{row['name']} · {state} · {row['availability']}{condition} · batch {batch}"
 
 
-def report(desk, actor, *, number="", file="", requested=(), excluded=()):
+def report(desk, actor, *, number="", file="", requested=(), excluded=(), details=None):
     d = desk.d
     audit.access(d, actor)
     require(not (number and file), "choose a list number or a proposed --file")
-    lines = ["Read-only preview · no permission or delivery · advisor liveness unknown"]
+    alerts = defaultdict(list)
     issues = {}
     if number:
         book = lists.frozen(d, number)
@@ -183,23 +215,36 @@ def report(desk, actor, *, number="", file="", requested=(), excluded=()):
     else:
         book = dict(entries={}, teams={})
     require(set(excluded) <= book["entries"].keys(), "name held entries in the proposed list")
-    seats, checks = selected(d, requested)
-    lines += checks or ["No selected editor seats."]
+    seats, checks = selected(d, requested, alerts)
+    full = checks or ["No selected editor seats."]
     if book.get("omitted"):
-        lines.append("Omitted teams · " + ", ".join(book["omitted"]))
+        alerts["omitted teams"].extend(book["omitted"])
+    rounds = round_checks(d, book)
     total, counts = 0, Counter()
     for q, item in book["entries"].items():
-        possible, text = entry(d, book, q, item, seats, issues=issues.get(q, ()), held=q in excluded)
+        possible, text = entry(d, book, q, item, seats, issues=issues.get(q, ()), held=q in excluded,
+                               checks=rounds, alerts=alerts)
+        if possible and len(item["pairs"]) != len(book["teams"]):
+            alerts["only " + ", ".join(possible)].append(q)
         total += bool(possible)
         counts.update(possible)
-        lines.append(text)
+        full.append(text)
     label = number or ("Proposed list" if file else "No list")
-    lines.insert(0, f"{label} · {total} remaining queue start{'s' if total != 1 else ''} "
-                 f"of {len(book['entries'])} before pair availability and delivery checks")
+    lines = [f"{label} · {total} remaining queue start{'s' if total != 1 else ''} of {len(book['entries'])} "
+             f"· {len(seats)} selected seats"]
     if book["teams"]:
-        lines.insert(1, "Choices per team, shared entries count once overall · " +
-                     ", ".join(f"{t} {counts[t]}" for t in sorted(book["teams"])))
-    pending = list(outstanding(desk, seats))
-    lines += pending or ["No outstanding deliveries seen for selected seats in the last two days."]
+        full.append("Choices per team · " + ", ".join(f"{t} {counts[t]}" for t in sorted(book["teams"])))
+        lines.append(f"{sum(bool(counts[t]) for t in book['teams'])} of {len(book['teams'])} teams have choices "
+                     "· shared entries count once · default window 12 hours, at most 3 starts per pair")
+    pending = list(outstanding(desk, seats, alerts))
+    full += pending or ["No outstanding deliveries seen for selected seats in the last two days."]
+    for reason, names in alerts.items():
+        text = reason + " · " + ", ".join(names)
+        lines.append(text if len(text) <= 150 else text[:146] + " …")
+    lines.append("Read-only preview · no permission or delivery · reader and advisor liveness unknown")
     lines += list(permissions(d))
+    if details is None:
+        return lines + full
+    details.extend(full)
+    lines.append("Use --full for each seat, entry and batch.")
     return lines

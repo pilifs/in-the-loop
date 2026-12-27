@@ -282,7 +282,16 @@ def updates(d, actor, *, pairs=None):
     ref, _ = d.work.value(GRANT)
     if not ref:
         return [], False, []
-    grant, book = lists.verify(d, ref)
+    try:
+        grant, book = lists.verify(d, ref)
+    except Problem:
+        # A retired activation has no standing work for this reader. Never
+        # reinterpret an invalid current signature as an idle permission.
+        from .dispatch_blanket import read_signed
+        old = read_signed(d, ref)
+        if old.get("format") == lists.FORMAT and old["scope"] != d.scope:
+            return [], False, []
+        raise
     try:
         who, checks = lists.active(d, ref, grant)
     except Problem:

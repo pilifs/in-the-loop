@@ -110,11 +110,17 @@ def opening(d, grant, book, waiting, previous=None):
                     *({"show": s["delivery"]} for s in message["recipients"]))["answers"])
         lines.append(f"Replacing {old['number']} ({why}) ends {count} pending deliveries, including landing waits.")
     if book:
-        lines.append("Queue frozen at opening · " + book["number"])
+        from . import dispatch_ready as ready
+        choices, remaining = [], 0
+        selected = {name: dict(seat, name=name, active=False) for name, seat in grant["seats"].items()}
+        checks = ready.round_checks(d, book)
         for q, item in book["entries"].items():
-            status = " · held" if q in grant.get("excluded", []) else ""
-            lines.append(f"{q} · {item['title']} · " + ", ".join(item["pairs"]) + status)
-            lines.extend(f"  {p['path']} · {p['digest']}" for p in item["pages"])
+            possible, _ = ready.entry(d, book, q, item, selected, checks=checks, held=q in grant["excluded"])
+            remaining += bool(possible)
+            status = "held" if q in grant["excluded"] else "taken or unavailable · check ready" if not possible else "listed"
+            choices.append(f"{q} · {item['title']} · " + ", ".join(item["pairs"]) + " · " + status)
+            choices.extend(f"  {p['path']} · {p['digest']}" for p in item["pages"])
+        lines.extend([f"Queue frozen at opening · {book['number']} · {remaining} remaining before limits", *choices])
     else:
         lines.append("No queue entries. Open with --list L1 to include a reviewed queue.")
     if grant.get("omitted"):

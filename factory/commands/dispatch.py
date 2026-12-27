@@ -35,7 +35,19 @@ def ready(desk, actor, number="", *, file="", seats=(), hold_queue=()):
     outstanding deliveries and separate permissions. No signature or send.
     """
     from ..services.dispatch_ready import report
-    lines = report(desk, actor, number=number, file=file, requested=seats, excluded=hold_queue)
+    details = []
+    lines = report(desk, actor, number=number, file=file, requested=seats, excluded=hold_queue, details=details)
+    return Answer(lines, lines + details, whole=True, details=tuple(details))
+
+
+@command("dispatch window")
+@participant
+def window(desk, actor, number="", *, group=0):
+    """Show work, decisions and wait status for this window or B1. Use --group N for details."""
+    from ..services.dispatch_window import summary
+    if group < 0:
+        raise Refused("use a positive group number")
+    lines = summary(desk, actor, number, group=group)
     return Answer(lines, lines, whole=True)
 
 
@@ -225,12 +237,17 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
     wait up to eight hours. With --landings it offers notices and reports
     new handoffs, reviews and closures under standing permission. Under
     either automatic permission, a partial close names the remaining seat.
+    A returned wait has ended. After compaction use dispatch window to
+    check whether the advisor's background wait needs to be started again.
     """
     if landings:
         if draft or group:
             raise Refused("--landings covers all open messages, omit --draft and --group")
-        from ..services.dispatch_wait import wait as watch
-        lines, more = watch(desk, actor, seconds)
+        from ..services.dispatch_wait import wait as watch, advisor
+        from ..services.dispatch_recipient import waiting
+        advisor(desk.d, actor)
+        with waiting(desk.d, actor, landings=True):
+            lines, more = watch(desk, actor, seconds)
         return Answer(lines, dict(lines=lines, waitAgain=more), whole=True)
     if group:
         if draft:

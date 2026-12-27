@@ -24,9 +24,24 @@
   "miss": "missing scenario",
   "whyMissed": "Restarting the journal stop preserved the activation. Replacing the activation exercises another path.",
   "lesson": "Run a landing wait after changing the disposable activation with a standing list still selected.",
-  "guards": [],
-  "gap": "The standing list recovery path is outside the blanket approval change.",
-  "owner": "Pairs standing work maintainers",
-  "next": "Cover the inactive standing list alongside a new approval in a disposable journal.",
-  "settledBy": "After a change of activation the wait handles current approvals and issues nothing from the earlier list."
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftWindow.test_a_retired_activation_cannot_block_the_current_wait_or_issue_work",
+      "strategy": "unit",
+      "claim": "A retired activation cannot stop the advisor from checking current deliveries.",
+      "control": "A previously signed list in a different scope leaves no authority or write. Preserve refusal of an invalid grant in the current scope.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-retired-list-alongside-a-current-wait"
+      }
+    }
+  ],
+  "next": "Keep the scope change and the invalid current list as separate controls.",
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#a-retired-list-alongside-a-current-wait",
+    "failure": "The advisor received the old scope refusal before the current wait.",
+    "fixed": "The advisor resumed the current wait without activating or delivering from the previous list."
+  }
 }

@@ -1,0 +1,33 @@
+# Keep the dispatcher working while a decision waits
+
+All exercises below use invented seats, a separate journal and a movable clock.
+The rehearsal signer is disposable. No installed permission is used.
+
+## Before opening
+
+On `6a5d17530ef3` a proposal containing an obsolete team name and a
+missing page stopped on the name alone. The opening screen listed the
+previously assigned Q without flagging it. The new preview names both
+faults, and a second list with the consumed number has zero remaining
+starts. The private page directory and journal head stay unchanged.
+A missing relay, a missing queue program and a conditional list close
+each have their own explanation.
+
+## A retired list alongside a current wait
+
+With a standing permission from an earlier activation, the journal
+exercise and the small guard both failed at `2c6fc263389d`. The wait
+stopped before examining the new activation. Only a verified older
+standing permission from another scope is disregarded. The same
+exercise now reaches the current wait without sending anything from
+the old permission. An invalid current permission remains a refusal.
+
+## A bounded return
+
+The old wait with no fresh event gave only the deadline and command to
+wait again. The new view also shows a waiting report from a round that
+started before opening, the difference between a matched review and a
+landing, and the pair available for a second start. The CLI uses one
+advisory file lock per landing wait. The test observes that lock from
+another file descriptor and observes its release after return. An
+ordinary inbox wait uses a different file.

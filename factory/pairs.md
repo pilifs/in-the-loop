@@ -461,7 +461,8 @@ number for a window without a list. Use the same seats and `--hold-queue`
 numbers as the proposed opening. Without `--seats` it checks all editor seats.
 This read-only preview cannot approve work. It identifies changed pages,
 earlier assignments, current roles, open rounds, conditional sends and
-independent permissions. Remaining entries count each Q once before checking
+independent permissions. Use `--full` to inspect each seat, Q and batch.
+Remaining entries count each Q once before checking
 whether a pair is free. A client listing or installed queue cannot show
 that the member will read the notice. Treat unknown delivery as unresolved.
 
@@ -492,10 +493,16 @@ This removes no review requirement and performs no landing.
 
 #### For main:18 during the window
 
-1. Use `dispatch show blanket` to see the current window, waiting items and
-   questions. Stay in the enrolled actions conversation. Keep a single
+1. Use `dispatch window` for counts, active rounds, available entries and
+   missing evidence. Check `dispatch window B1 --group 12` for the individual
+   numbers, `dispatch show 12` for their text and `dispatch show blanket` for
+   the full history. A candidate still needs the normal release checks.
+   Stay in the enrolled actions conversation. Keep a single
    `dispatch wait --landings --seconds 28800` running in the background.
-   Restart it after each result. For a round started here, it reports a waiting
+   Each return ends that wait, including a timeout without a new event.
+   Follow its last line. After compaction or a restart check `dispatch window`
+   first. Leave a running wait alone. A wait proves nothing about the
+   advisor's attention. For a round started here, it reports a waiting
    or blocked member's question ID, matching review and landing, and when both
    members have closed. It also reports Pairs notes. Check the review before a
    close and confirm availability before assigning the next item.

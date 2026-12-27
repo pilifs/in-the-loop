@@ -294,9 +294,17 @@ def wait(desk, actor, seconds, *, submit=None):
                 more |= standing
                 previous, revisit = seen, monotonic() + 60
                 if lines or not more or monotonic() >= end:
-                    if window_status and not any(text.startswith(window_status) for text in lines):
-                        lines.append(window_status)
-                    lines.extend(issues)
+                    from .dispatch_blanket import LAST
+                    from .dispatch_window import brief, summary
+                    try:
+                        if desk.work.value(LAST)[0]:
+                            if not lines:
+                                lines.append("Landing wait ended · no fresh events.")
+                            lines.extend(summary(desk, actor, returning=True))
+                    except (Problem, itl.WorkError, OSError, ValueError, KeyError, TypeError):
+                        lines.append("Window evidence unavailable · check dispatch window before acting.")
+                    if issues:
+                        lines.extend(issues if len(issues) <= 3 else [brief("Delivery issues", issues)])
                     break
         except itl.WorkError:
             previous = None
