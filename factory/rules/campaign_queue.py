@@ -62,13 +62,18 @@ def _list(values, check):
 
 
 def _order(tasks):
-    # Retired nodes stand for ALL their successors. Downstream IDs stay
+    # Superseded nodes stand for their successors. Downstream IDs stay
     # stable through both a split and a subsequent combination.
     edges = {n: t["replacedBy"] or t["needs"] for n, t in tasks.items()}
     try:
         return list(TopologicalSorter(edges).static_order())
     except CycleError:
         raise Problem("cyclic campaign dependencies") from None
+
+
+def _parts(tasks, task):
+    """Keep the original split for audit and its assembly check, even with one part left."""
+    return [n for n in task["replacedBy"] if not tasks[n]["retired"]]
 
 
 def _prepared(q):
@@ -79,7 +84,8 @@ def _prepared(q):
         if t["retired"]:
             waits[n] = []
             continue
-        waiting = [d for d in (t["replacedBy"] or t["needs"]) if d not in done]
+        needs = _parts(q["tasks"], t) if t["replacedBy"] else t["needs"]
+        waiting = [d for d in needs if d not in done]
         if len(t["replacedBy"]) > 1 and not t["assembly"] and not waiting:
             waiting.append("assembly")
         if not t["replacedBy"]:
@@ -181,28 +187,35 @@ def _reshape(q, view, fields, reason):
     _order(q["tasks"])
 
 
-def _family(tasks, name):
-    """Reshaping preserves an obligation. Discovery and prerequisites do not merge obligations."""
-    neighbors = {n: set(t["replacedBy"]) for n, t in tasks.items()}
-    for n, t in tasks.items():
-        for child in t["replacedBy"]:
-            neighbors[child].add(n)
-    pending, found = [name], {name}
-    while pending:
-        more = neighbors[pending.pop()] - found
-        pending.extend(more)
-        found.update(more)
-    return found
+def _retirement(q, name):
+    """Retire the named subtree. A source ends only with its last part."""
+    tasks = q["tasks"]
+    order = _order(tasks)
+    protected, group = set(q["required"]), {name}
+    # Parent before parts. Follow replacements only, never a discovery's
+    # source or a prerequisite. A shared combination must be named directly.
+    for n in reversed(order):
+        if n in protected:
+            protected.update(tasks[n]["replacedBy"])
+        if n in group:
+            require(n not in protected, "cannot retire a commissioned outcome or any of its parts")
+            require(n == name or group.issuperset(tasks[n]["origin"]), "name the combined task")
+            group.update(_parts(tasks, tasks[n]))
+    # Parts before parents. Do not spread a ruling back down to siblings.
+    for n in order:
+        parts = _parts(tasks, tasks[n])
+        if parts and group.issuperset(parts):
+            group.add(n)
+    return group
 
 
 def _retire(q, task, reason, *, outside=False):
     tasks = q["tasks"]
-    group = _family(tasks, task["task"])
-    require(group.isdisjoint(q["required"]), "cannot retire a commissioned outcome or any of its parts")
+    group = _retirement(q, task["task"])
     for n in group:
         row = tasks[n]
         require(not row["held"] and not row["accepted"] and not row["retired"],
-                "reconcile the entire discovery first")
+                "reconcile the affected work first")
         require(not row["decision"] or outside and row is task, "another decision is pending")
     consumers = {n for n, t in tasks.items() if n not in group and not t["retired"] and not t["replacedBy"]
                  and not group.isdisjoint(t["needs"])}
@@ -213,8 +226,7 @@ def _retire(q, task, reason, *, outside=False):
     # consumers, their checks and any outstanding attempt, now stale.
     for n in consumers:
         tasks[n]["needs"] = [d for d in tasks[n]["needs"] if d not in group]
-    if consumers:
-        _invalidate(q, consumers)
+    _invalidate(q, group | consumers)
 
 
 def _depend(q, view, task, fields):
@@ -365,7 +377,7 @@ def _prerequisites(tasks, task):
         visited.add(name)
         dependency = tasks[name]
         if dependency["replacedBy"]:
-            pending.extend(dependency["replacedBy"])
+            pending.extend(_parts(tasks, dependency))
         else:
             require(dependency["accepted"], "missing local prerequisite")
             receipts[name] = dependency["accepted"]
@@ -491,7 +503,7 @@ def fold(q, view, action, reason, fields):
     elif action == "assembly":
         n = _task(view, values["task"])
         require(n in inspect(q, view)["assemblies"] and values["tip"] == q["branch"], "assembly is not ready")
-        parts = _prerequisites(tasks, dict(needs=tasks[n]["replacedBy"]))
+        parts = _prerequisites(tasks, dict(needs=_parts(tasks, tasks[n])))
         require(values["criteria"] == key(tasks[n]["criteria"])
                 and sorted(_list(values["included"], digest)) == sorted(parts.values()), "wrong assembly evidence")
         digest(values["review"])

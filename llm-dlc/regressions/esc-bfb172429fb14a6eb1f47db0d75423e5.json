@@ -1,0 +1,39 @@
+{
+  "id": "esc-bfb172429fb14a6eb1f47db0d75423e5",
+  "paths": [
+    "factory/rules/campaign_queue.py"
+  ],
+  "stage": "review",
+  "symptom": "A scope refusal for one part of a discovery also removed its sibling, or could never proceed if that sibling was already accepted.",
+  "evidence": "llm-dlc/loops/campaign-queue-results.md#one-part-of-a-discovery",
+  "next": "Keep the other parts and require the original combined check over the surviving receipts.",
+  "head": "8fdb59b03e94d8540c0603a780e558fc336fc2d5",
+  "submitted": "8fdb59b03e94d8540c0603a780e558fc336fc2d5",
+  "firstFailure": "8fdb59b03e94d8540c0603a780e558fc336fc2d5",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q110",
+  "detectingRun": "mat-q110",
+  "component": "Factory campaign queue",
+  "strategy": "campaign-queue",
+  "expected": "Keep the other parts and require the original combined check over the surviving receipts.",
+  "invariant": "A decision about a part must leave independent siblings intact and preserve the source check.",
+  "cause": "The retirement walk followed replacement edges both ways. Every sibling became a target.",
+  "miss": "missing case",
+  "whyMissed": "The first controls retired the source or a recombined group. They never asked about a single part while preserving a sibling.",
+  "lesson": "Keep the other parts and require the original combined check over the surviving receipts.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_queue.py::Selection.test_retiring_one_part_preserves_siblings_and_the_combined_check",
+      "strategy": "unit",
+      "claim": "A decision about a part must leave independent siblings intact and preserve the source check.",
+      "control": "Reject a part before and after another is accepted, retire a third by choice, and still require the exact surviving receipt for assembly and the downstream assignment.",
+      "reason": "Keep the other parts and require the original combined check over the surviving receipts.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-queue-results.md#one-part-of-a-discovery"
+      }
+    }
+  ]
+}

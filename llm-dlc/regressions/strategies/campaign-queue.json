@@ -125,6 +125,16 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A decision about a part must leave independent siblings intact and preserve the source check.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_retiring_one_part_preserves_siblings_and_the_combined_check",
+        "factory/test_campaign_queue.py::Selection.test_only_the_last_retired_part_closes_its_source"
+      ],
+      "reason": "Only one receipt survives the explicit retirements. The consumer must pin that exact digest. No simulated scope decision can judge the adequacy of a real contribution.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_split_preserves_the_whole_check_but_independent_halves_can_run_together"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A denied optional dependency must not lock a required outcome or count as accepted.",
       "tests": [
         "factory/test_campaign_queue.py::Selection.test_negative_ruling_reopens_dependent_without_dropping_its_check"

@@ -350,6 +350,53 @@ class Selection(Scenario, unittest.TestCase):
         self.assertRaises(Problem, self.act, "retire", task=INDEX+"A")
         self.assertFalse(self.view()["readyToReturn"])
 
+    # guards: esc-bfb172429fb14a6eb1f47db0d75423e5
+    def test_retiring_one_part_preserves_siblings_and_the_combined_check(self):
+        self.act("plan", specs=[spec(INDEX, priority=9)])
+        self.act("discover", specs=[spec(CHECK)], source=INDEX, scope="within")
+        self.act("plan", specs=[spec(LINKS, needs=[CHECK])])
+        extra = CHECK + "Extra"
+        self.act("reshape", sources=[CHECK], specs=[spec(NOTES), spec(LABELS, 0), spec(BOTH), spec(extra)])
+        self.act("block", task=NOTES, issue="scope")
+        self.act("ruling", task=NOTES, decision=self.q["tasks"][NOTES]["decision"], answer="outside")
+        self.assertEqual(set(self.view()["selectable"]), {INDEX, LABELS, BOTH, extra})
+        self.assign()
+        receipt = key(self.integrate(LABELS))
+        self.act("retire", task=BOTH)
+        self.act("block", task=extra, issue="scope")
+        self.act("ruling", task=extra, decision=self.q["tasks"][extra]["decision"], answer="outside")
+        self.assertEqual(self.view()["assemblies"], [CHECK])
+        self.assertEqual(self.view()["summary"]["onBranch"], 1)
+        self.assertNotIn(LINKS, self.view()["selectable"])
+        check = dict(task=CHECK, criteria=key(required(CHECK)), tip=self.q["branch"],
+                     review=key("whole"), checks=key("passed"))
+        self.assertRaises(Problem, self.act, "assembly", included=[], **check)
+        self.act("assembly", included=[receipt], **check)
+        self.assign(B)
+        self.assertEqual(self.attempt(LINKS)["prerequisites"], {LABELS: receipt})
+        self.integrate(LINKS)
+        self.assign(C)
+        self.integrate(INDEX)
+        self.assertTrue(self.view()["readyToReturn"])
+
+    def test_only_the_last_retired_part_closes_its_source(self):
+        self.act("plan", specs=[spec(INDEX)])
+        self.act("discover", specs=[spec(CHECK)], source=INDEX, scope="within")
+        self.act("reshape", sources=[CHECK], specs=[spec(NOTES), spec(LABELS)])
+        self.act("retire", task=NOTES)
+        first = self.q["tasks"][NOTES]["retired"]
+        self.assertIsNone(self.q["tasks"][CHECK]["retired"])
+        self.act("retire", task=LABELS)
+        self.assertTrue(self.q["tasks"][CHECK]["retired"])
+        self.assertEqual(self.q["tasks"][NOTES]["retired"], first)
+        self.assertFalse(self.view()["assemblies"])
+        for n in (CHECK+"A", CHECK+"B"):
+            self.act("discover", specs=[spec(n)], source=INDEX, scope="within")
+        self.act("reshape", sources=[CHECK+"A", CHECK+"B"], specs=[spec(BOTH)])
+        self.assertRaises(Problem, self.act, "retire", task=CHECK+"A")
+        self.act("retire", task=BOTH)
+        self.assertTrue(all(self.q["tasks"][n]["retired"] for n in (CHECK+"A", CHECK+"B", BOTH)))
+
     # guards: esc-0c2717d0b65f4b0e9c41c03f846bee57
     def test_negative_ruling_reopens_dependent_without_dropping_its_check(self):
         self.act("plan", specs=[spec(INDEX)])

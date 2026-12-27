@@ -81,7 +81,7 @@ settling the old item twice. A separate restoration opens a new marker once.
 ### Retiring optional groups
 
 A split or combination prevented retirement even for an optional discovery.
-Retirement now checks the entire replacement group. The fixture retired an
+Retirement checks the replacements of the named task. The fixture retired an
 unused split and recombination together and refused to retire a required part.
 
 ### Negative scope rulings
@@ -101,6 +101,25 @@ folder still waits for both halves.
 At `de883de52fe4ea00ec83b8eca5ffe38a7738dd22` the three-pair exercise again
 produced the counts above. A separate disposable journal exercised all four
 repairs together. Recovery restored the marker and left a reissued item with
-its new owner. A negative scope ruling retired a split discovery and reopened
-its consumer at version 3. Two pairs then took distinct paths in one directory.
+its new owner. A negative scope ruling retired a split discovery too broadly,
+as described below. Two pairs then took distinct paths in one directory.
 Consolidation still required the original check and left no reservation open.
+
+## One part of a discovery
+
+At `8fdb59b03e94d8540c0603a780e558fc336fc2d5`, the reviewer split an
+optional discovery in two and rejected the first part. This also retired the
+second part. If the second part was already accepted, neither an outside
+ruling nor ordinary retirement of the first part could proceed.
+
+Both new checks failed on the handed-off rules in
+`ad6262e5adc941b497c002a86e11038f`. In one, the dependent became
+selectable before the assembly check. Both passed in
+`92f496cef0c44c568a37de868ec845a4`. The new rule follows only
+the named replacements and ends a source when its last part goes.
+
+In a disposable journal, a refusal before work began kept the other part
+selectable. A second refusal and a manager retirement each succeeded with a
+sibling already accepted. Each split still needed its original check over the
+surviving receipt. The dependent pinned just that receipt. The campaign
+entered consolidation with no outstanding reservations.

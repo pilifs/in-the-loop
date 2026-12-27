@@ -93,7 +93,7 @@ of an identical successful request returns only its receipt ID.
 | `reshape` | Replace `sources` by `specs` in one decision. Split one task or combine several. Preserve the union of external prerequisites and shared paths. |
 | `block` | `task` and `issue` of `delay`, `scope`, `commitment` or `check`. The reason identifies the question. Preserve its version and owner. |
 | `resume` | `task` and exact `decision`. The manager may resolve only a delay. |
-| `retire` | `task` ends the whole optional discovery group, including split and combined parts. All must be unassigned, unaccepted, free of pending decisions and have no outside dependents. Required work cannot be retired. |
+| `retire` | `task` ends the named optional part and its replacements. All affected tasks must be unassigned, unaccepted, free of pending decisions and have no outside dependents. Required work and its parts cannot be retired. |
 | `assign` | `team`, `round` and `phase`. Choose the first eligible task for an available team. Round names are unique per team. Record a fresh attempt and its CAM-01 reservation together. |
 | `reconcile` | `task` and exact `item` after evidence that delivery and work have stopped. A new assignment can then use a different team. |
 | `accept`, `adopt` | `task` and `item` settle a reviewed contribution with an exact current private receipt. A successor uses `adopt` only after a fresh history observation under the new tenure. |
@@ -105,8 +105,11 @@ label in `shares` for competing tasks. A folder also covers its descendants.
 Splits can assign independent parts in parallel. A manager may refine a folder
 to the specific paths each part needs. Record why those paths cover the work.
 Each part has its own checks.
-The original outcome still needs an assembly check after **all** parts are on
-the current history. A combination carries all component checks. Changing a
+Retiring a part or ruling it outside scope leaves its siblings intact. The
+source ends only with its last part. To retire a combination shared across
+discoveries, name the combination itself. The original split still needs an
+assembly check over **all surviving parts** on the current history, even if
+only one remains. A combination carries all component checks. Changing a
 prerequisite invalidates dependent results and assembly evidence. An older
 attempt remains reserved until reconciled.
 

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T09:44:19.144Z",
-  "duration_seconds": 305603,
+  "ended": "2026-12-27T09:57:26.826Z",
+  "duration_seconds": 306390,
   "stats": {
     "turns": 59,
-    "api_calls": 4206,
-    "tool_calls": 7376,
-    "tool_errors": 94,
+    "api_calls": 4246,
+    "tool_calls": 7456,
+    "tool_errors": 95,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6448216,
-      "output_tokens": 1350289,
-      "cache_read_input_tokens": 1162426164,
+      "input_tokens": 6486963,
+      "output_tokens": 1359252,
+      "cache_read_input_tokens": 1165012143,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3659,
-    "Bash": 3198,
-    "apply_patch": 255,
+    "exec": 3699,
+    "Bash": 3234,
+    "apply_patch": 259,
     "followup_task": 112,
     "send_message": 83,
     "spawn_agent": 38,
@@ -166,6 +166,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-queue.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pair-briefing-requests.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
@@ -381,24 +382,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T09:44:19.144Z",
+      "ended": "2026-12-27T09:57:26.826Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 42877,
-        "output_tokens": 1920,
-        "cache_read_input_tokens": 538704,
+        "input_tokens": 81624,
+        "output_tokens": 10883,
+        "cache_read_input_tokens": 3124683,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 47546
+      "peak_context_tokens": 85964
     }
   ],
   "log": {
-    "sha256": "de084b8cc90e14c4db7cbfc5c58d145687ee0e91827ac9871ee5abe4d13d64b0",
-    "bytes": 40971801,
-    "lines": 33519,
+    "sha256": "9a78b314900fec22400829483e71aefe7d6d3b01b09e541942404fe72e01d571",
+    "bytes": 41327064,
+    "lines": 33829,
     "gzip_bytes": null,
-    "cutId": "0185e65322f194a0fecac4a3039bbc39a6c4fe60e1929144071794d0953ae597",
+    "cutId": "91751e1b1167aa48a708aa6d3e69250aba0744fbbe623ba9a1f2239556dba293",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1315,6 +1316,14 @@
       "summary": "Link four campaign queue regressions to their verified fix",
       "body": "Record the combined recovery exercise and the repaired revision de883de52fe4ea00ec83b8eca5ffe38a7738dd22. A repeat of the three-pair rehearsal preserved all counts. The quick series passed 188 tests across 17 targets, including all 23 queue tests. All five guards and 223 saved cases matched. The selector left 100 slower tests out.",
       "log_sha256": "de084b8cc90e14c4db7cbfc5c58d145687ee0e91827ac9871ee5abe4d13d64b0"
+    },
+    {
+      "change_id": "plnxqlksyxtsuxqmuusurpypynzqkvkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit a scope ruling to the named part of a campaign task",
+      "body": "Keep siblings and their receipts when an optional part is retired. A source closes with its last part, and any surviving parts must still pass the original check. Refuse to retire a shared combination implicitly through just one of its sources. Two checks failed on the handed-off rules. Both now pass, as do seven quick targets and 223 saved cases. A disposable journal reached consolidation with the surviving receipt pinned.",
+      "log_sha256": "9a78b314900fec22400829483e71aefe7d6d3b01b09e541942404fe72e01d571"
     }
   ],
   "logs": {
@@ -2215,6 +2224,15 @@
       "lines": 33519,
       "gzip_bytes": null,
       "cutId": "0185e65322f194a0fecac4a3039bbc39a6c4fe60e1929144071794d0953ae597",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "9a78b314900fec22400829483e71aefe7d6d3b01b09e541942404fe72e01d571": {
+      "url": null,
+      "bytes": 41327064,
+      "lines": 33829,
+      "gzip_bytes": null,
+      "cutId": "91751e1b1167aa48a708aa6d3e69250aba0744fbbe623ba9a1f2239556dba293",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
