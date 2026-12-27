@@ -8,7 +8,8 @@ This round checked whether the tests around setup and test evidence notice the f
 - Two new defects were found. [A test report less than two seconds old](#a-report-less-than-two-seconds-old) counted for the
   next step too, and the user could be asked to allow [a source that nobody asked for](#a-source-that-nobody-asked-for).
 - Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them. It
-  [found two more](#found-on-the-way), which round spy-11 repaired.
+  [found two more](#found-on-the-way), which round spy-11 repaired. That round found
+  [one more](#a-first-job-without-its-level), which round spy-12 repaired.
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -267,9 +268,24 @@ the test with real commits on a busy machine. It fails on `665fa90888f3`. Thirty
 ### A first job without its level
 
 `submit` writes into a job the [format level](../../jobs/README.md#the-job-format-has-levels-and-the-runner-records-its-code)
-that its request needs, so that a runner of an earlier line holds the job. It reads that from the request's file, before it has
-written the file. The first job that asked for a made-up request of level 7 stated no level, and the second one stated 7. This
-is recorded as [esc-f307f6c4425d433093a700c1067986b3](../regressions/esc-f307f6c4425d433093a700c1067986b3.json) and still open.
+that its request needs, so that a runner of an earlier line holds the job. It read that from the request's file, before it had
+written the file. This is [esc-f307f6c4425d433093a700c1067986b3](../regressions/esc-f307f6c4425d433093a700c1067986b3.json).
+
+Round spy-12, 27 December, on `889c62c7d877`. `submit` now also counts the operations that it was given.
+
+| Made-up submission | Level before | Level now |
+|---|---|---|
+| Dry run or first job for a new request of level 7 | none | 7 |
+| Second job for the same request | 7 | 7 |
+| New requests of levels 4, 7 and 1, from a job whose own words need 5 | 5 | 7 |
+| New request of level 12, from a job that names one of level 7 by its key | 7 | 12 |
+| New request of level 1 | none | none |
+
+`jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs` holds it, starts
+no process and fails on `889c62c7d877`. Thirteen planted faults were all noticed.
+
+A job or a manifest that names a request only by its key gets the level from the request's file. While this checkout lacks the
+file, the job states no level. That hasn't changed.
 
 ## Planted faults
 
@@ -293,7 +309,6 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 | A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
 | A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
-| The first job for a new request states no format level | Job runner maintainer | [esc-f307f6c4425d433093a700c1067986b3](../regressions/esc-f307f6c4425d433093a700c1067986b3.json) |
 
 The slower tests did not run in this round. One exception was a mistake: the old test of the shallow mirror was started three times by its
 name, 0.3 s each, to see where its time went. No project was fetched, and no run or job was started.

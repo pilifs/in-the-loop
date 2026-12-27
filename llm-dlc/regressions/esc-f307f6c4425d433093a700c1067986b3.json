@@ -1,5 +1,6 @@
 {
   "id": "esc-f307f6c4425d433093a700c1067986b3",
+  "strategy": "job-level",
   "date": "2026-12-26",
   "classification": "pre-existing",
   "stage": "review",
@@ -22,9 +23,23 @@
   "miss": "missing scenario",
   "whyMissed": "The tests of the level write the request's file first.",
   "lesson": "Try a command that reads what it writes itself in an empty folder too.",
-  "guards": [],
-  "gap": "The first job still states no level, so a runner of an earlier line could start it instead of holding it. The round was limited to two other repairs.",
-  "owner": "Job runner maintainer",
-  "next": "Work out the level from the operations that submit was given, and test the first job that asks for a new request.",
-  "settledBy": "The first and the second job for a new request of level 7 both state that level."
+  "next": "A job that names a request only by its key states no level while this checkout lacks the request's file. Look at that case when changing who submits before the request is written.",
+  "guards": [
+    {
+      "selector": "jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs",
+      "strategy": "unit",
+      "claim": "A dry run, the first and the second job for a new request of level 7 all state that level. Of several requests and the job's own words, the highest level counts.",
+      "control": "A job for a request of level 1 states none.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-first-job-without-its-level"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 889c62c7d877 a dry run and the first job for a new request of level 7 state no level. The second job states 7.",
+    "fixed": "All three state 7.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-first-job-without-its-level"
+  }
 }

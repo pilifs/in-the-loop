@@ -1,0 +1,30 @@
+{
+  "id": "job-level",
+  "behavior": "Which level of the job format does a submitted job state?",
+  "paths": [
+    "jobs/pipeline.py",
+    "jobs/batch.py",
+    "jobs/schema/job-format.json"
+  ],
+  "blocker": "submit writes the request on which the level depends. A saved case of the rule would assume what submit hands to it.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A job states the highest level that its own words and its requests need, also if a request gets its file only with this job.",
+      "tests": [
+        "jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs"
+      ],
+      "reason": "The whole command runs in an empty folder, with made-up requests of four levels.",
+      "alternative": "jobs/test_view.py::ARunnersCode.test_every_word_of_a_jobs_schema_has_the_level_it_came_with"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every word of a job or a request has the level that it came with. A higher level that the job already states stays.",
+      "tests": [
+        "jobs/test_view.py::ARunnersCode.test_every_word_of_a_jobs_schema_has_the_level_it_came_with"
+      ],
+      "reason": "The table is compared with both schemas. The requests here already have their files.",
+      "alternative": "jobs/test_formats.py::Submission.test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs"
+    }
+  ]
+}
