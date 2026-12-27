@@ -3,7 +3,8 @@
   "behavior": "Which offline history, approved occurrences and historical links survive a complete bounded verification?",
   "paths": [
     "factory/services/session_pages.py",
-    "factory/services/session_page_index.py"
+    "factory/services/session_page_index.py",
+    "factory/session_pages_fixture.py"
   ],
   "blocker": "A v1 export cannot record the physical page breaks, an interruption while rebuilding the index or a changing selection during the permission callback. Deterministic tests supply invented, independently pinned streams, disposable files and a changing authority.",
   "claims": [
@@ -56,6 +57,80 @@
         "factory/test_session_pages.py::SessionPages.test_replaced_oversized_missing_or_incomplete_release"
       ],
       "alternative": "factory/test_session_pages.py::SessionPages.test_reconcile_all_pages_before_reading_any_object"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reject altered framing and terminal commitments before consulting an approval callback.",
+      "reason": "An independent byte splice changes page order, size and payloads and omits the end. It does not model storage media faults.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_page_gaps_duplication_order_and_substitution_never_reach_permission"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_a_valid_new_census_or_edition_cannot_replace_the_pinned_one"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check each claimed previous rendering and every earlier denied release target.",
+      "reason": "New digest pins describe a non-prefix and a later reappearance of a withdrawn representation. Physical release receipts remain external.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_an_unchanged_release_prefix_requires_the_exact_record_boundary",
+        "factory/test_session_pages.py::SessionPages.test_released_names_are_denied_even_after_different_renderings"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_a_late_withdrawal_and_correction_preserve_exact_older_links"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Consume split records with bounded reads and keep the whole-row permission requirement.",
+      "reason": "A seven-byte source and a deliberately tiny approval budget check both boundaries. The size exercise separately crosses 64 MiB.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_split_utf8_short_reads_and_unsupported_whole_session_approval"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_current_pin_and_whole_session_permission_at_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recheck on the last use and account for repeated reads.",
+      "reason": "A deterministic callback changes on its final call. Actual off-host revocation is outside the rehearsal.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_last_selection_check_and_repeated_cold_work"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_copy_has_no_authority_after_an_interruption_or_a_changed_selection"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reject an orphan or duplicate helper without confusing it with a distinct occurrence.",
+      "reason": "The example has one private helper and one approved stream. The upstream inventory supplies ownership for historical logs.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_a_helper_needs_its_approved_parent_and_one_stream"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_pending_helper_and_tail_stay_partial_after_restart"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use the exact historical receipts without copying superseded versions or authorizing a denied location.",
+      "reason": "The oldest version is unavailable as a separate object. Matching only the immediate predecessor would miss the changed oldest prefix.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_only_selected_bytes_are_needed_for_transitive_historical_prefixes",
+        "factory/test_session_pages.py::SessionPages.test_a_denied_current_page_cannot_replace_an_earlier_verified_link"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_an_unchanged_release_prefix_requires_the_exact_record_boundary"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A failed final selection check removes only the just-created attempt.",
+      "reason": "Selection disappears at installation. A separate pre-existing file must remain readable. A hard kill can leave private scratch behind.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_last_authority_loss_leaves_no_attempt_and_never_overwrites_a_prior_copy"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_last_selection_check_and_repeated_cold_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep a larger release record bound and a separately capped whole-session approval budget.",
+      "reason": "The fixture changes each threshold independently and exercises a release longer than a page. It cannot establish peak memory for arbitrary historical rows.",
+      "tests": [
+        "factory/test_session_pages.py::SessionPages.test_release_record_and_approval_budgets_are_separate"
+      ],
+      "alternative": "factory/test_session_pages.py::SessionPages.test_split_utf8_short_reads_and_unsupported_whole_session_approval"
     }
   ]
 }

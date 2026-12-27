@@ -1,5 +1,5 @@
 """A bounded, private history copy. No defaults for input, approvals, archives or journals."""
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
@@ -17,6 +17,7 @@ FORM = 2
 READER = 1
 PAGE = 64 << 10
 RECORD = 64 << 10
+RELEASE_RECORD = 4 << 20
 OBJECT = 512 << 20
 COPY = 8 << 30
 MAX_PAGES = 1 << 20
@@ -95,6 +96,10 @@ class Work:
     lookup_pages: int = 0
     lookup_bytes: int = 0
 
+    def reset(self):
+        self.__dict__.update(vars(Work()))
+        return self
+
 
 @contextmanager
 def _safe():
@@ -115,26 +120,31 @@ def _safe():
 def _chunks(lines, size):
     pending = bytearray()
     for line in lines:
-        pending.extend(line)
-        while len(pending) >= size:
-            yield bytes(pending[:size])
-            del pending[:size]
+        data = memoryview(line)
+        while data:
+            n = min(size - len(pending), len(data))
+            pending.extend(data[:n])
+            data = data[n:]
+            if len(pending) == size:
+                yield bytes(pending)
+                pending.clear()
     if pending:
         yield bytes(pending)
 
 
-def _lines(chunks):
+def _lines(chunks, limit=RECORD):
     """Decode only complete records. A page can split any UTF-8 sequence."""
-    tail = b""
-    for chunk in chunks:
-        data = tail + chunk
+    tail = bytearray()
+    for data in chunks:
         start = 0
         while (end := data.find(b"\n", start)) >= 0:
-            require(end - start < RECORD, "unsupported record")
-            yield data[start:end]
+            require(len(tail) + end - start < limit, "unsupported record")
+            tail.extend(data[start:end])
+            yield bytes(tail)
+            tail.clear()
             start = end + 1
-        tail = data[start:]
-        require(len(tail) < RECORD, "unsupported record")
+        tail.extend(data[start:])
+        require(len(tail) < limit, "unsupported record")
     require(not tail, "truncated record")
 
 
@@ -302,7 +312,7 @@ def _verified(db, sha, size, chunks, work):
     prefixes = db.sql("SELECT size,previous FROM prefix WHERE sha=? ORDER BY size,previous", (sha,))
     prior = next(prefixes, None)
     checksum, length, count = sha256(), 0, 0
-    for line in _lines(chunks):
+    for line in _lines(chunks, RELEASE_RECORD):
         row = json.loads(line.decode("utf-8"))
         require(isinstance(row, dict) and isinstance(row.get("type"), str))
         raw = line + b"\n"
@@ -321,7 +331,9 @@ def _verified(db, sha, size, chunks, work):
 
 
 def _objects(db, frames, check, open_object=None):
-    for sha, size in db.sql("SELECT sha,size FROM release ORDER BY sha"):
+    sha = ""
+    while row := db.sql("SELECT sha,size FROM release WHERE sha>? ORDER BY sha LIMIT 1", (sha,)).fetchone():
+        sha, size = row
         require(0 < size <= OBJECT, "unsupported object")
         check()
         if frames.writing:
@@ -334,6 +346,7 @@ def _objects(db, frames, check, open_object=None):
             for _ in _verified(db, sha, size, frames.read(sha, size), frames.work):
                 pass
         check()
+    require(frames.work.objects == db.one("SELECT COUNT(*) FROM release"), "missing")
 
 
 def _folder(path):
@@ -361,20 +374,31 @@ def produce(path: Path, selection: Pin, current, streams: Streams, open_object, 
     with _safe():
         selection.check(current)
         folder = _folder(path)
-        work = work or Work()
-        with index.scratch(folder, selection.repo, work) as db, tempfile.NamedTemporaryFile(dir=folder) as out:
-            frames = _Frames(out, selection, page_bytes, work, writing=True)
-            actual = _capture(selection.repo, selection.revision, selection.head, selection.seq, streams, db, frames)
-            require(actual == selection, "stale")
-            _checkpoint(db, frames, selection, current, progress)
-            _objects(db, frames, lambda: selection.check(current), open_object)
-            receipt = frames.finish(selection)
-            out.flush()
-            os.fsync(out.fileno())
+        work = work.reset() if work else Work()
+        installed = None
+        try:
+            with index.scratch(folder, selection.repo, work) as db, tempfile.NamedTemporaryFile(dir=folder) as out:
+                frames = _Frames(out, selection, page_bytes, work, writing=True)
+                actual = _capture(selection.repo, selection.revision, selection.head, selection.seq, streams, db, frames)
+                require(actual == selection, "stale")
+                _checkpoint(db, frames, selection, current, progress)
+                _objects(db, frames, lambda: selection.check(current), open_object)
+                receipt = frames.finish(selection)
+                out.flush()
+                os.fsync(out.fileno())
+                selection.check(current)
+                original = os.fstat(out.fileno())
+                os.link(out.name, path)
+                installed = original
             selection.check(current)
-            os.link(out.name, path)
-        selection.check(current)
-        return receipt
+            return receipt
+        except BaseException:
+            # Do not strand this attempt on a failed final check, or remove
+            # an unrelated file if the destination existed or was replaced.
+            with suppress(FileNotFoundError):
+                if installed and os.path.samestat(installed, path.lstat()):
+                    path.unlink()
+            raise
 
 
 def _source(frames, pin):
@@ -392,15 +416,21 @@ def _stamp(path):
 
 
 def read(path: Path, receipt: Receipt, current, permit, *, revision=None, occurrence=None,
-         work=None, progress=None):
+         work=None, progress=None, approval_bytes=None):
     """Cold verification, private coverage and optionally one historical lookup. Always rebuild the index."""
     with _safe():
         selection = receipt.pin
         selection.check(current)
+        if approval_bytes is None:
+            approval_bytes = index.APPROVAL_BYTES
+        require(inventory.natural(approval_bytes) and 0 < approval_bytes <= history.LIMIT,
+                "unsupported whole-session approval")
         folder = _folder(path)
         stamp = _stamp(path)
-        require(0 < receipt.size <= COPY and stamp[2] == receipt.size, "stale")
-        work = work or Work()
+        require(inventory.natural(receipt.size) and inventory.natural(receipt.pages)
+                and 0 < receipt.pages <= MAX_PAGES and 0 < receipt.size <= COPY
+                and inventory.DIGEST.fullmatch(receipt.manifest) and stamp[2] == receipt.size, "stale")
+        work = work.reset() if work else Work()
         with index.scratch(folder, selection.repo, work) as db, path.open("rb") as src:
             frames = _Frames(src, selection, receipt.page_bytes, work, writing=False)
             actual = _capture(selection.repo, selection.revision, selection.head, selection.seq,
@@ -412,7 +442,8 @@ def read(path: Path, receipt: Receipt, current, permit, *, revision=None, occurr
             selection.check(current)
             if progress:
                 progress("verified")
-            answer = db.answer(selection, revision, occurrence, frames, permit, lambda: selection.check(current))
+            answer = db.answer(selection, revision, occurrence, frames, permit,
+                               lambda: selection.check(current), approval_bytes)
         require(_stamp(path) == stamp, "stale")
         selection.check(current)
         return answer

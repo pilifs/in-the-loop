@@ -209,7 +209,7 @@ class SessionPages(unittest.TestCase):
             self.path.unlink()
 
     def test_replaced_oversized_missing_or_incomplete_release(self):
-        bad = [MAIN[:-1], MAIN[:5] + b"\xff" + MAIN[6:], b"x" * pages.RECORD + b"\n"]
+        bad = [MAIN[:-1], MAIN[:5] + b"\xff" + MAIN[6:]]
         for body in bad:
             self.data = Example()
             self.data.add("changed", body, "traces", [])
@@ -224,4 +224,190 @@ class SessionPages(unittest.TestCase):
         del self.data.objects[digest(MAIN)]
         with self.assertRaisesRegex(Incomplete, "missing"):
             self.produce()
+        self.data.pages["old"]["title"] = "x" * pages.RECORD
+        with self.assertRaisesRegex(Incomplete, "unsupported record"):
+            expected(self.data)
         self.assertFalse(self.path.exists())
+
+    def test_page_gaps_duplication_order_and_substitution_never_reach_permission(self):
+        receipt = self.produce(128)
+        raw = self.path.read_bytes()
+        # Identify the two first pages of the first section without using the reader.
+        start = raw.index(b"\n") + 1
+        middle = raw.index(b"\n", start) + 1 + 128
+        end = raw.index(b"\n", middle) + 1 + 128
+        a, b = raw[start:middle], raw[middle:end]
+        self.assertEqual(json.loads(a.partition(b"\n")[0])[:5], [0, "events", 0, 128, 128])
+        denied = []
+        def forbidden(*args):
+            denied.append(True)
+            return True
+
+        for replacement in (a+a, b+a, a, b, a+b[:-1], a+b+a, a+b[:-1]+bytes([b[-1] ^ 1])):
+            damaged = raw[:start] + replacement + raw[end:]
+            self.path.write_bytes(damaged)
+            with self.assertRaises(Incomplete):
+                self.read(replace(receipt, size=len(damaged)), permit=forbidden)
+        # Keep the complete metadata and checkpoint. Lose or corrupt only the end.
+        tail = raw.rfind(b'{"')
+        for damaged in (raw[:tail-1], raw[:-1], raw+b"\n", raw[:tail-1]+b"!"+raw[tail:]):
+            self.path.write_bytes(damaged)
+            with self.assertRaises(Incomplete):
+                self.read(replace(receipt, size=len(damaged)), permit=forbidden)
+        self.path.write_bytes(raw)
+        for bad in (replace(receipt, pages=receipt.pages-1), replace(receipt, manifest="0"*64)):
+            with self.assertRaisesRegex(Incomplete, "stale"):
+                self.read(bad, permit=forbidden)
+        self.assertEqual(denied, [])
+
+    def test_an_unchanged_release_prefix_requires_the_exact_record_boundary(self):
+        self.data.advance(20, TAIL + MAIN, SECOND)
+        self.selection = expected(self.data)
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            self.produce(73)
+        self.assertFalse(self.path.exists())
+        # A fresh commitment to fewer links cannot match the accepted ITL pins.
+        self.data.rows[-1]["commits"] = []
+        self.selection = expected(self.data)
+        with self.assertRaisesRegex(Incomplete, "missing"):
+            self.produce(73)
+
+    def test_split_utf8_short_reads_and_unsupported_whole_session_approval(self):
+        # Cut exactly between the two UTF-8 bytes, even when the producer gets tiny reads.
+        raw = b'{"type":"system","word":"' + b"a"*38 + "é".encode() + b'"}\n'
+        self.assertEqual(raw[63:65], "é".encode())
+        self.data.add("unicode", raw, "traces", [SECOND])
+        self.selection = expected(self.data)
+
+        class Short(BytesIO):
+            def read(self, n):
+                if not 0 < n <= 64:
+                    raise AssertionError("unbounded read")
+                return super().read(min(7, n))
+
+        with (patch.object(session_history.History, "export", side_effect=AssertionError),
+              patch.object(session_events, "replay", side_effect=AssertionError)):
+            receipt = pages.produce(self.path, self.selection, lambda: self.selection, streams(self.data),
+                                    lambda k: Short(self.data.objects[k]), page_bytes=64)
+            self.assertEqual(self.read(receipt, SECOND)["trace"]["state"], "available")
+        with patch.object(pages.index, "APPROVAL_BYTES", 32):
+            self.assertEqual(self.read(receipt, None)["coverage"]["visible"], 4)
+            with self.assertRaisesRegex(Incomplete, "unsupported whole-session approval"):
+                self.read(receipt, SECOND, permit=self.fail)
+
+    def test_last_selection_check_and_repeated_cold_work(self):
+        receipt = self.produce()
+        calls = 0
+        def authorized():
+            nonlocal calls
+            calls += 1
+            return self.selection
+
+        work = pages.Work()
+        result = pages.read(self.path, receipt, authorized, accepted, revision=FIRST, work=work)
+        self.assertEqual((work.pages, work.bytes), (receipt.pages, receipt.size))
+        self.assertTrue(work.lookup_pages)
+        repeat = pages.Work()
+        self.assertEqual(self.read(receipt, work=repeat), result)
+        self.assertEqual(repeat, work)
+        last, calls = calls, 0
+        def changed():
+            selected = authorized()
+            return selected if calls < last else replace(selected, edition="0"*64)
+
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            pages.read(self.path, receipt, changed, accepted, revision=FIRST)
+
+    def test_released_names_are_denied_even_after_different_renderings(self):
+        data = self.data
+        rendered = MAIN + b"\n"
+        data.events[1]["data"].update(digest=digest(rendered), length=len(rendered))
+        data.rows[-1].update(sha256=digest(rendered), bytes=len(rendered))
+        data.withdraw(10)
+        data.advance(20, MAIN, SECOND, revise=True)
+        self.selection = expected(data)
+        with self.assertRaisesRegex(Incomplete, "held"):
+            self.produce(72)
+        self.assertFalse(self.path.exists())
+
+    def test_a_helper_needs_its_approved_parent_and_one_stream(self):
+        data = self.data
+        data.add("extra", exchange(20, "blue", 5, 2), "llm-dlc-traces", [], kind="helper")
+        data.rows[-1].update(session="old", access="ordinary", current=False, stream="child", generation=1)
+        data.grants["extra"].update(id="old", url=None)
+        self.selection = expected(data)
+        result = self.read(self.produce(), OLD)
+        self.assertEqual(result["inventory"]["helpers"], dict(public=1, private=1))
+        self.assertEqual(result["coverage"], data.open().coverage())
+        self.path.unlink()
+        data.rows.append(dict(data.rows[-1], occurrence="duplicate"))
+        data.grants["duplicate"] = data.grants["extra"]
+        data.pages["duplicate"] = data.pages["extra"]
+        self.selection = expected(data)
+        with self.assertRaises(Incomplete):
+            self.produce()
+        data.deny("duplicate", "excluded")
+        data.deny("old", "held")
+        self.selection = expected(data)
+        with self.assertRaises(Incomplete):
+            self.produce()
+
+
+    def test_only_selected_bytes_are_needed_for_transitive_historical_prefixes(self):
+        data = self.data
+        data.advance(20, MAIN + TAIL, SECOND)
+        data.advance(30, MAIN + TAIL + exchange(23, "green", 4, 1), REVISION)
+        self.selection = expected(data)
+        old = data.open()
+        del data.objects[digest(MAIN)], data.objects[digest(MAIN+TAIL)]
+        work = pages.Work()
+        receipt = self.produce(work=work)
+        self.assertEqual(work.objects, 3)
+        self.assertEqual(self.read(receipt, FIRST)["trace"], old.trace(FIRST))
+        self.assertEqual(self.read(receipt, SECOND)["trace"], old.trace(SECOND))
+        self.path.unlink()
+        # The current bytes match their immediate predecessor but not the oldest promised prefix.
+        data = self.data = Example()
+        data.advance(20, TAIL + MAIN, SECOND)
+        data.advance(30, TAIL + MAIN + exchange(23, "green", 4, 1), REVISION)
+        self.selection = expected(data)
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            self.produce()
+
+    def test_a_denied_current_page_cannot_replace_an_earlier_verified_link(self):
+        data = self.data
+        data.advance(20, MAIN + TAIL, SECOND)
+        data.withdraw(20)
+        self.selection = expected(data)
+        del data.objects[digest(MAIN)], data.objects[digest(MAIN+TAIL)]
+        receipt = self.produce()
+        for revision in (FIRST, SECOND):
+            actual = self.read(receipt, revision)
+            self.assertEqual(actual["trace"], data.open().trace(revision))
+            self.assertNotIn(digest(MAIN+TAIL), str(actual))
+        self.assertEqual(self.read(receipt, SECOND)["trace"]["bindings"], [{"state": "withdrawn"}])
+
+    def test_last_authority_loss_leaves_no_attempt_and_never_overwrites_a_prior_copy(self):
+        def current():
+            return None if self.path.exists() else self.selection
+        with self.assertRaisesRegex(Incomplete, "unavailable"):
+            pages.produce(self.path, self.selection, current, streams(self.data),
+                          lambda key: BytesIO(self.data.objects[key]))
+        self.assertEqual(list(self.folder.iterdir()), [])
+        receipt = self.produce()
+        with self.assertRaises(Incomplete):
+            self.produce()
+        self.assertEqual(self.read(receipt)["trace"]["state"], "available")
+
+    def test_release_record_and_approval_budgets_are_separate(self):
+        raw = encode(dict(type="system", text="x" * (pages.RECORD + 1))) + b"\n"
+        self.data.add("long", raw, "traces", [SECOND])
+        self.selection = expected(self.data)
+        with patch.object(pages, "RELEASE_RECORD", len(raw)-1), self.assertRaisesRegex(Incomplete, "unsupported record"):
+            self.produce(4096)
+        receipt = self.produce(4096)
+        with self.assertRaisesRegex(Incomplete, "unsupported whole-session approval"):
+            self.read(receipt, SECOND, approval_bytes=len(raw)-1)
+        self.assertEqual(self.read(receipt, SECOND, approval_bytes=len(raw))["trace"]["state"], "available")
+        with self.assertRaisesRegex(Incomplete, "unsupported whole-session approval"):
+            self.read(receipt, SECOND, approval_bytes=session_history.LIMIT + 1)

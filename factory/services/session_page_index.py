@@ -9,13 +9,15 @@ from types import SimpleNamespace
 
 from factory.landing import session_inventory as inventory
 from factory.services import session_events as events, session_history as history
-from factory.services.session_history import Incomplete, digest, encode, require
+from factory.services.session_history import digest, encode, require
 
 INDEX_LIMIT = 512 << 20
 LOOKUP_LINKS = 128
 # The existing approval callback needs a whole derived row, including its summary.
-APPROVAL_BYTES = 256 << 10
-APPROVAL_LINES = 512
+APPROVAL_BYTES = 4 << 20
+APPROVAL_LINES = 16384
+APPROVAL_LINKS = 8192
+APPROVAL_METADATA = 16 << 20
 
 
 class _Table:
@@ -280,6 +282,10 @@ class Index:
             self.sql("INSERT INTO helper VALUES(?,?)", (sid, row["stream"]))
             if cut:
                 require(self.view.cut(self.view.heads[row["stream"]])["observation"] == self.view.cut(cut)["observation"])
+        # Match v1's required objects. Keep separate, verified receipts for
+        # historical links without copying every version of a growing log.
+        if not row["current"] and row["kind"] != "helper":
+            return
         sha, size = grant["sha256"], grant["bytes"]
         self.sql("INSERT OR IGNORE INTO release(sha,size) VALUES(?,?)", (sha, size))
         require(self.one("SELECT size FROM release WHERE sha=?", sha) == size)
@@ -288,13 +294,16 @@ class Index:
 
     def _prefix(self, fact, sha):
         """A release that uses both unchanged renderings must extend the previous prefix."""
-        if "previous" not in fact or "revises" in fact or sha != fact["digest"]:
+        if sha != fact["digest"] or "revises" in fact:
             return
-        old = self.view.cut(fact["previous"])
-        if all(old[k] == fact[k] for k in ("generation", "normalizer", "redaction", "decisions")):
+        while "previous" in fact:
+            old = self.view.cut(fact["previous"])
+            if any(old[k] != fact[k] for k in ("generation", "normalizer", "redaction", "decisions")):
+                break
             earlier = self.one("SELECT sha FROM grant_row JOIN occurrence USING(name) WHERE cut=?", old["cut"])
             if earlier == old["digest"]:
                 self.sql("INSERT OR IGNORE INTO prefix VALUES(?,?,?)", (sha, old["length"], earlier))
+            fact = old
 
     def reconcile(self, revision):
         """Complete every join and every veto before asking for even the first released byte."""
@@ -329,17 +338,22 @@ class Index:
                               events=self.one("SELECT COUNT(*) FROM facts WHERE scope='events'"),
                               legacyWithoutCut=legacy)
 
-    def _check_session(self, pin, sid, frames, permit, check):
+    def _check_session(self, pin, sid, frames, permit, check, approval_bytes):
         """Reconstruct only the bounded session required for the original Q104 approval."""
         from factory.services import session_views
 
+        # A historical receipt can outlive the current public page. As in
+        # History.trace, only the exact still-granted link is available then.
+        if not self.one("SELECT 1 FROM occurrence WHERE sid=? AND selected=1 AND state='public'", sid):
+            check()
+            return
         records, grants, pages, children, changes = {}, {}, {}, [], {}
         root = None
-        budget, links = APPROVAL_BYTES, LOOKUP_LINKS
+        metadata, links = APPROVAL_METADATA, APPROVAL_LINKS
         for name, row, grant, page in self.sql("""SELECT o.name,o.data,g.data,p.data FROM occurrence o
                 JOIN grant_row g USING(name) JOIN page p USING(name) WHERE o.sid=? ORDER BY o.n""", (sid,)):
-            budget -= len(row) + len(grant) + len(page)
-            require(budget >= 0 and len(records) < LOOKUP_LINKS, "unsupported whole-session approval")
+            metadata -= len(row) + len(grant) + len(page)
+            require(metadata >= 0 and len(records) < APPROVAL_LINKS, "unsupported whole-session approval")
             records[name], grants[name], pages[name] = json.loads(row), json.loads(grant), json.loads(page)
             if records[name]["current"]:
                 root = name
@@ -355,7 +369,7 @@ class Index:
                                             self.view.required(rev)["change"])
         require(root is not None, "held")
         alias = grants[root]["id"]
-        entries = 0
+        entries, budget = 0, approval_bytes
         for name in (root, *children):
             size, count = self.sql("SELECT size,lines FROM release WHERE sha=?", (grants[name]["sha256"],)).fetchone()
             budget -= size
@@ -379,7 +393,7 @@ class Index:
         require(session_views._allowed_row(permit, alias, result), "held")
         check()
 
-    def answer(self, pin, revision, occurrence, frames, permit, check):
+    def answer(self, pin, revision, occurrence, frames, permit, check, approval_bytes):
         """Return private counts and membership. Only a verified, currently permitted link gets a URL."""
         require(callable(permit), "unavailable")
         partial = self.coverage["prior"] or self.coverage["pendingHelpers"] or self.coverage["states"].get("pending")
@@ -421,5 +435,5 @@ class Index:
         answer["trace"] = dict(schema="itl-trace-view/v1", revision=revision, change=None,
                                madeBy=[], asOf=pin.revision, state=state, bindings=rows)
         for sid in sorted(owners):
-            self._check_session(pin, sid, frames, permit, check)
+            self._check_session(pin, sid, frames, permit, check, approval_bytes)
         return answer
