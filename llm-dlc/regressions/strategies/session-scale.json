@@ -1,0 +1,31 @@
+{
+  "id": "session-scale",
+  "behavior": "Can one reader continue the exact session history another writer committed?",
+  "blocker": "A logical v1 replay omits the physical journal generation, CAS response and page boundaries. Only a real disposable journal can reproduce a write that commits and loses its reply.",
+  "paths": ["factory/services/session_scale.py", "factory/services/session_scale_index.py"],
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Rebuild one complete prefix with its prior holds, verified receipts, corrections, unresolved joins and original occurrence IDs.",
+      "tests": [
+        "factory/test_session_scale.py::Continuation.test_permissions_and_predecessors_span_1024_after_discarding_the_index",
+        "factory/test_session_scale.py::Continuation.test_pending_joins_and_verified_events_equal_v1_from_either_reporting_order"
+      ],
+      "reason": "An in-memory event list cannot show whether a fresh projection can cross a real page and preserve earlier decisions.",
+      "shrink": "One disposable journal, two streams and repeated invented missing observations through the former limit.",
+      "alternative": "replay:session-cuts:made-up/pin"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A torn read, foreign head, mismatched pin or concurrent writer cannot expose a partial continuation.",
+      "tests": [
+        "factory/test_session_scale.py::Continuation.test_full_external_pin_and_fresh_journal_identity_are_required",
+        "factory/test_session_scale.py::Continuation.test_lost_reply_fenced_competitor_and_foreign_requests",
+        "factory/test_session_scale.py::Continuation.test_partial_or_mixed_pages_never_commit_a_cursor"
+      ],
+      "reason": "Retries and the snapshot boundary depend on ITL's actual head, request identity and transactional writes.",
+      "shrink": "Interrupt a single request or one page. Keep the second writer in the same disposable repository.",
+      "alternative": "factory/test_session_events.py::SessionEvents.test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl"
+    }
+  ]
+}

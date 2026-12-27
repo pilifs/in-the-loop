@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T13:56:23.534Z",
-  "duration_seconds": 362283,
+  "ended": "2026-12-27T14:44:50.696Z",
+  "duration_seconds": 365190,
   "stats": {
-    "turns": 48,
-    "api_calls": 6520,
-    "tool_calls": 13286,
-    "tool_errors": 159,
-    "compactions": 12,
+    "turns": 49,
+    "api_calls": 6636,
+    "tool_calls": 13505,
+    "tool_errors": 161,
+    "compactions": 13,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7809240,
-      "output_tokens": 2043630,
-      "cache_read_input_tokens": 1892920367,
+      "input_tokens": 7956922,
+      "output_tokens": 2081942,
+      "cache_read_input_tokens": 1910787447,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6351,
-    "exec": 6256,
-    "apply_patch": 471,
+    "Bash": 6451,
+    "exec": 6370,
+    "apply_patch": 476,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -283,6 +283,8 @@
     "~/code/in-the-loop-u33-keeper/factory/services/session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_journal.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_scale.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_scale_index.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_sources.py",
     "~/code/in-the-loop-u33-keeper/factory/session-commits.md",
     "~/code/in-the-loop-u33-keeper/factory/session-events.md",
@@ -294,6 +296,7 @@
     "~/code/in-the-loop-u33-keeper/factory/test_run.py",
     "~/code/in-the-loop-u33-keeper/factory/test_session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/test_session_events.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_session_scale.py",
     "~/code/in-the-loop-u33-keeper/jobs/README.md",
     "~/code/in-the-loop-u33-keeper/jobs/test_setup.py",
     "~/code/in-the-loop-u33-keeper/lib/README.md",
@@ -543,24 +546,38 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T13:56:23.534Z",
+      "ended": "2026-12-27T14:05:10.668Z",
       "turns": 7,
-      "api_calls": 659,
+      "api_calls": 674,
       "usage": {
-        "input_tokens": 694725,
-        "output_tokens": 196093,
-        "cache_read_input_tokens": 208623194,
+        "input_tokens": 701629,
+        "output_tokens": 202009,
+        "cache_read_input_tokens": 216802432,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 543086
+      "peak_context_tokens": 549874
+    },
+    {
+      "index": 13,
+      "started": "2026-12-27T14:05:10.682Z",
+      "ended": "2026-12-27T14:44:50.696Z",
+      "turns": 1,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 140778,
+        "output_tokens": 32396,
+        "cache_read_input_tokens": 9687842,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 146220
     }
   ],
   "log": {
-    "sha256": "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd",
-    "bytes": 60083699,
-    "lines": 53246,
+    "sha256": "e0c05753166aaaa1ba49e4f4ac998f288ceb6bea5d7c5963a0215dbde722ea02",
+    "bytes": 61318541,
+    "lines": 54136,
     "gzip_bytes": null,
-    "cutId": "3f1dc67533282f0804ef64ac37c8891a6c2810ae26f0ee47459400615205bab3",
+    "cutId": "03af5367f7ba3d2e26d931e567e8adee89120e94c7b37eecd1a2e44f7db552d8",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1741,6 +1758,14 @@
       "summary": "Link the verdict rehearsal regression to the verified repair",
       "body": "Record the exact repair and the before and after checks for temporary staging across fixtures. The dry-selected guard passed in 564fb7053a5a4d64a20028a10369a0a7. All 228 replay cases, the inventory, guide and retired name checks passed separately. The broad dry selection retained slower methods and was left out.",
       "log_sha256": "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd"
+    },
+    {
+      "change_id": "rlpzqsxrqwrysrnpotnoulstrystzyqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Continue a disposable session journal past the first page",
+      "body": "Fence each bounded batch with the ITL head and commit its ordered digest with its events. Reuse the v1 transition checks on a private versioned projection. Rebuild from audited history and a separately pinned position. No existing reader, writer or permission changes behavior. Five isolated continuation checks passed including both writer races, lost reply, mixed pages and cold recovery across 1024. Nine quick v1 checks and 231 replays agreed. The broad preview still included slower checks and was left unstarted.",
+      "log_sha256": "e0c05753166aaaa1ba49e4f4ac998f288ceb6bea5d7c5963a0215dbde722ea02"
     }
   ],
   "logs": {
@@ -2965,6 +2990,15 @@
       "lines": 53246,
       "gzip_bytes": null,
       "cutId": "3f1dc67533282f0804ef64ac37c8891a6c2810ae26f0ee47459400615205bab3",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e0c05753166aaaa1ba49e4f4ac998f288ceb6bea5d7c5963a0215dbde722ea02": {
+      "url": null,
+      "bytes": 61318541,
+      "lines": 54136,
+      "gzip_bytes": null,
+      "cutId": "03af5367f7ba3d2e26d931e567e8adee89120e94c7b37eecd1a2e44f7db552d8",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
