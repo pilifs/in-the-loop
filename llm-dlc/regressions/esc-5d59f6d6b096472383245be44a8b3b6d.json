@@ -40,6 +40,7 @@
     "kind": "historical",
     "evidence": "verification/experiments/callback-cache/README.md",
     "failure": "On b76e348064293bf50b98a3449b5f40fb48d71003, changing K.hashCode() behind Objects.hashCode(new K(n)) or A.get() behind IntSupplier s = o::get kept Closure.digest and ClaimKey identical, reported unchanged in impact, and served Build A's stored verified proof on Build B.",
-    "fixed": "Repaired closure::Walk includes reachable callback overrides and virtual/interface handle dispatch targets, impact reports invalidated, projection-1 entries miss under projection 2, and warm runs on falsified callback builds miss and refute."
-  }
+    "fixed": "221caf88716e3077f5c51188a822fccda63ffb6b includes reachable callback overrides and virtual/interface handle dispatch targets in closure::Walk, reports invalidated in impact, rejects projection-1 entries under projection 2, and misses and refutes falsified callback builds."
+  },
+  "fix": "221caf88716e3077f5c51188a822fccda63ffb6b"
 }
