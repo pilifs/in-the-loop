@@ -2,7 +2,15 @@
 
 Use `python3 examples/tools/find.py --tag spring-boot --limit 3 --json` to find related examples.
 A result page records what was checked and, where available, a witness or the reason a question stayed open.
-For a constructed example awaiting its first run, the index links the definition and says **not run**.
+
+When `verdictLabel` begins with **not run**, the entry has no verdict. For a constructed example with neither
+a `target` nor a `result.json`, the index uses this label and links to `example.json` if there is no report.
+Real-world examples use the author's label, which can also say **not run**.
+
+In the [index](index.json) on 27 December 2026, every **not run** entry was real-world. The words “no run”
+also appear in vacuous verifications where no execution reaches the changed rows. Check the full label
+and the report. The `verdict` field is blank for both [338](338-commons-io-bom-reset/README.md), a bounded
+proof, and [586](586-junit-dynamic-suite-leaves/README.md), a JVM observation.
 
 - **Constructed** examples (`origin: constructed`) are code changes written for this repository's five subject
   systems, each chosen to show what one verification approach catches that review and tests miss, or lets through.
@@ -97,7 +105,7 @@ and deployments. [Follow the evidence](#follow-the-evidence) for the example you
 
 | Approach | What is checked | How it is checked | Examples |
 |---|---|---|---|
-| [B8 Behavioural contracts](tools/contracts/README.md) | What callers see for given inputs or sequences of calls | [002](002-equality-refactor-changes-null-handling/README.md) checked purity from bytecode, ran all 36 inputs in its domain and found one difference. [586](586-junit-dynamic-suite-leaves/README.md) recorded three JVM histories on both versions, including an empty-container control. | [B8](#approach-b8) |
+| [B8 Behavioural contracts](tools/contracts/README.md) | What callers see for given inputs or sequences of calls | [002](002-equality-refactor-changes-null-handling/README.md) checked purity from bytecode, ran all 36 inputs in its domain and found one difference. [586](586-junit-dynamic-suite-leaves/README.md) recorded three JVM histories on both versions. In the control the factory returned an empty stream with no container. The challenge included an empty container. | [B8](#approach-b8) |
 | [B9 Regression verification](tools/contracts/README.md#regression-verification-methods-with-unbounded-inputs) | A method with unbounded inputs behaves as its previous version, outside the inputs the developer declared as changed | Both versions compiled into one program; JBMC or the tool's own checker proves the statement or finds a counterexample, replayed on both versions (by jvmcontract in its bytecode interpreter, by the Box Office Java verifier on the JVM) | [B9](#approach-b9) |
 | [B10 Capability contracts](tools/contracts/README.md#capability-contracts-what-a-module-can-do) | What a module's bytecode can reach: the clock, the network, randomness, reflection, class loading, threads | Closed-world inspection of every call site in the compiled classes | [B10](#approach-b10) |
 | [B11 Property proofs](../lib/README.md#how-a-property-proof-works) | A property the developer states about a method, on every input: a postcondition, a law, with JML quantifiers over arrays, a throws clause, `\old` | A generated harness assumes, calls and asserts; JBMC proves it or finds an input, which the tool shrinks and replays | [B11](#approach-b11) |

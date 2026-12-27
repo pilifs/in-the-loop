@@ -13,7 +13,8 @@ they can still rely on. A domain agent registers the claims and controls. The [v
 establish a claim within its stated bounds, find a counterexample or leave the question open with a reason.
 
 In the [example catalog](examples/README.md#all-examples), [example 338](examples/338-commons-io-bom-reset/README.md)
-proves that the repaired Commons IO stream returns the expected bytes after reset in all 36 registered histories.
+proves that the repaired Commons IO stream returns the expected remaining bytes and signals end of stream
+in all 36 registered histories. The caller resets the stream in 24 of them.
 [Example 586](examples/586-junit-dynamic-suite-leaves/README.md) reports how two versions of JUnit behaved on
 three call histories. Those JVM observations cover only the recorded calls and deployments.
 Entries marked **not run** have no verdict.
@@ -50,11 +51,25 @@ Does the fix bound the "method" metric label?
 Its proof tasks first stopped at things the verifier could not model. The work extended the verifier, reran the
 unchanged claims on the same JARs, and each came out as expected.
 
-[Example 586](examples/586-junit-dynamic-suite-leaves/README.md) is an observation, with no proof. It ran the same
-compiled caller on both JUnit deployments. On the fix, a suite with two dynamically registered tests succeeded,
-where the parent failed it with `NoTestsDiscoveredException`. The control, an empty dynamic container, still failed
-on both. [Example 338](examples/338-commons-io-bom-reset/README.md), Commons IO's byte-order-mark stream after a
-reset, is followed claim by claim in [the Java proof guide](loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict).
+[Example 586](examples/586-junit-dynamic-suite-leaves/README.md) reports JVM observations for three histories.
+Both JUnit deployments ran the same [compiled caller](examples/586-junit-dynamic-suite-leaves/caller/PublicCaller.java).
+The two dynamic tests passed whenever they ran. Each [suite failure](examples/586-junit-dynamic-suite-leaves/observations.json)
+reported `NoTestsDiscoveredException`.
+
+| History | What the test factory returned | Suite on parent | Suite on fix |
+|---|---|---|---|
+| Intent | Two dynamic tests | Failed | Passed |
+| Control | An empty stream with no container | Failed | Failed |
+| Challenge, first call | A container holding the two tests | Failed | Passed |
+| Challenge, second call | An empty container | Failed | Failed |
+
+[Example 338](examples/338-commons-io-bom-reset/README.md) asks whether the Commons IO byte-order-mark stream
+returns the expected remaining bytes and then signals end of stream. The [parent check](examples/338-commons-io-bom-reset/receipts/bytes-parent/20261120T195050Z-e78d3bc3/result.json)
+found a counterexample at code 13, a reset without an explicit mark. The [original proof on the fix](examples/338-commons-io-bom-reset/receipts/bytes-fix/20261120T195057Z-abe53116/result.json)
+established the claim for all [36 registered histories](examples/338-commons-io-bom-reset/controls/table.json).
+Of these, 12 read without resetting, 12 read once and reset without an explicit mark, and 12 call
+`mark(32)`, read once and reset.
+[Follow the proof](loops/java-formal-verification/README.md#follow-a-claim-to-a-verdict).
 
 [Design principles](docs/architecture.md) explain what a replay, a qualified result and a disclosure decision each establish.
 
