@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T18:51:16.599Z",
-  "duration_seconds": 68035,
+  "ended": "2026-12-27T20:11:01.814Z",
+  "duration_seconds": 72820,
   "stats": {
-    "turns": 14,
-    "api_calls": 562,
-    "tool_calls": 1027,
-    "tool_errors": 9,
+    "turns": 16,
+    "api_calls": 691,
+    "tool_calls": 1284,
+    "tool_errors": 12,
     "compactions": 1,
     "peak_context_tokens": 549529,
     "usage": {
-      "input_tokens": 1470763,
-      "output_tokens": 214181,
-      "cache_read_input_tokens": 149031429,
+      "input_tokens": 1633892,
+      "output_tokens": 266989,
+      "cache_read_input_tokens": 190145387,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 547,
-    "Bash": 439,
-    "apply_patch": 40,
+    "exec": 674,
+    "Bash": 555,
+    "apply_patch": 54,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -40,13 +40,19 @@
     "factory/campaign-pilot/pilot-evidence-v1.json",
     "factory/campaign_pilot.py",
     "factory/commands/memory_limit.py",
+    "factory/inventory-snapshot.md",
+    "factory/services/inventory-snapshot.toml",
+    "factory/services/inventory_snapshot.py",
+    "factory/services/inventory_snapshot_lab.py",
     "factory/services/python_limit.py",
     "factory/test_campaign_pilot.py",
+    "factory/test_inventory_snapshot.py",
     "factory/test_python_limit.py",
     "llm-dlc/regressions/capture-source-identity.md",
     "llm-dlc/regressions/esc-1985af9b18b14b2395d8fcd2f5eeabd2.json",
     "llm-dlc/regressions/esc-cdfc9994b13e48a8acf9b552e13463d0.json",
     "llm-dlc/regressions/strategies/capture-decisions.json",
+    "llm-dlc/regressions/strategies/inventory-snapshot.json",
     "llm-dlc/specification.md",
     "llm-dlc/tools/artifacts.py",
     "llm-dlc/tools/capture_store.py",
@@ -72,24 +78,24 @@
     {
       "index": 1,
       "started": "2026-12-27T17:27:13.435Z",
-      "ended": "2026-12-27T18:51:16.599Z",
-      "turns": 4,
-      "api_calls": 187,
+      "ended": "2026-12-27T20:11:01.814Z",
+      "turns": 6,
+      "api_calls": 316,
       "usage": {
-        "input_tokens": 218827,
-        "output_tokens": 56810,
-        "cache_read_input_tokens": 26874218,
+        "input_tokens": 381956,
+        "output_tokens": 109618,
+        "cache_read_input_tokens": 67988176,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 220614
+      "peak_context_tokens": 382579
     }
   ],
   "log": {
-    "sha256": "5d7e472c3a4a100aabdd7b43c589c7725a6117f21b505ccc4117b32b04714961",
-    "bytes": 6476654,
-    "lines": 4542,
+    "sha256": "582ccf165670ff60b9c3752f6e334f6680125159e91fcaee6694b11b41eaf558",
+    "bytes": 7854931,
+    "lines": 5610,
     "gzip_bytes": null,
-    "cutId": "b95bfe047022d7638840fc5a023086b60a3698f1df12f537efc03eb89c9cbfa5",
+    "cutId": "41f69465d9c854dbf86d508a4ae898ba3fc8103c0e6284122390eeb7afc682e6",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -166,6 +172,14 @@
       "summary": "Link the checkpoint regression to its test correction",
       "body": "Record 5e386f908837 as the fix after the focused checks passed with an intervening inode. No other paths change.",
       "log_sha256": "5d7e472c3a4a100aabdd7b43c589c7725a6117f21b505ccc4117b32b04714961"
+    },
+    {
+      "change_id": "lmykztlmstxyqolkvmpqrtxnruvluxnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse an optional inventory snapshot at one ITL landing",
+      "body": "Use a private ITL request and a disposable canonical writer for manual and simulated daily snapshots. Check the selected landing and both inventory files before admission. Keep source and renderer provenance in Git, settle interrupted writer updates on retry and retain the original disposition separately from legacy projection deliveries.\n\nThree caller-only landings led to one render and one snapshot commit with no prior page requests. Both the new and earlier snapshots matched independent offline reads. The rehearsal also exercised restart, competing requests, stale selections, a hold and no-op recovery. Ten quick tests passed. The broader preview included slower tests and an untimed replay, so it was left out.",
+      "log_sha256": "582ccf165670ff60b9c3752f6e334f6680125159e91fcaee6694b11b41eaf558"
     }
   ],
   "logs": {
@@ -247,6 +261,15 @@
       "lines": 4542,
       "gzip_bytes": null,
       "cutId": "b95bfe047022d7638840fc5a023086b60a3698f1df12f537efc03eb89c9cbfa5",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "582ccf165670ff60b9c3752f6e334f6680125159e91fcaee6694b11b41eaf558": {
+      "url": null,
+      "bytes": 7854931,
+      "lines": 5610,
+      "gzip_bytes": null,
+      "cutId": "41f69465d9c854dbf86d508a4ae898ba3fc8103c0e6284122390eeb7afc682e6",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }

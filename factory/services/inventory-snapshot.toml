@@ -1,0 +1,36 @@
+# Private to the disposable snapshot rehearsal. The landing declarations stay at v1.
+schema = "itl-events/v1"
+
+[InventorySnapshotRequested]
+version = 1
+role = "input"
+says = "An explicit request selected one complete pair at an admitted landing"
+[InventorySnapshotRequested.facts]
+repository = "name"
+mode = ["daily", "manual"]
+after = "number"
+through = "number"
+prefix = "digest"
+baseline = "git"
+control = "git"
+source = "git"
+tree = "git"
+parent = "git"
+views = { list = "name" }
+renderer = "digest"
+classifier = "digest"
+files = { map = ["path", "digest"] }
+
+[InventorySnapshotRecorded]
+version = 1
+role = "outcome"
+says = "The local writer settled the request or the selection was no longer eligible"
+[InventorySnapshotRecorded.facts]
+selection = "digest"
+source = "git"
+files = { map = ["path", "digest"] }
+submission = "name"
+disposition = ["committed", "unchanged", "stale", "refused"]
+[InventorySnapshotRecorded.optional]
+line = "git"
+descriptor = "git"
