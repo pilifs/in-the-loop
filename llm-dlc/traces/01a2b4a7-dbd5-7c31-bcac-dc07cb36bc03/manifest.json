@@ -12,26 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T15:12:35.433Z",
-  "duration_seconds": 54916,
+  "ended": "2026-12-27T20:11:44.525Z",
+  "duration_seconds": 72865,
   "stats": {
-    "turns": 17,
-    "api_calls": 756,
-    "tool_calls": 1342,
-    "tool_errors": 18,
+    "turns": 19,
+    "api_calls": 868,
+    "tool_calls": 1576,
+    "tool_errors": 21,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1154669,
-      "output_tokens": 268044,
-      "cache_read_input_tokens": 190610593,
+      "input_tokens": 1532717,
+      "output_tokens": 315670,
+      "cache_read_input_tokens": 225866349,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 739,
-    "Bash": 538,
-    "apply_patch": 65
+    "exec": 845,
+    "Bash": 655,
+    "apply_patch": 72,
+    "wait": 4
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -40,6 +41,7 @@
     "~/code/in-the-loop-eff/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
     "~/code/in-the-loop-eff/jobs/README.md",
+    "~/code/in-the-loop-eff/jobs/test_script_inventory.py",
     "~/code/in-the-loop-eff/lib/README.md",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
@@ -54,6 +56,7 @@
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/script-workflow-results.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-2b8ddce4ddb44b7d96808e77552bd22b.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
@@ -84,24 +87,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T15:12:35.433Z",
-      "turns": 4,
-      "api_calls": 266,
+      "ended": "2026-12-27T20:11:44.525Z",
+      "turns": 6,
+      "api_calls": 378,
       "usage": {
-        "input_tokens": 259856,
-        "output_tokens": 82357,
-        "cache_read_input_tokens": 39005478,
+        "input_tokens": 637904,
+        "output_tokens": 129983,
+        "cache_read_input_tokens": 74261234,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 260900
+      "peak_context_tokens": 378314
     }
   ],
   "log": {
-    "sha256": "0b9a9ef17e991a0df807797b82dd833340ba37a6556ab3f3e1bd4f61c98dd280",
-    "bytes": 6593740,
-    "lines": 6151,
+    "sha256": "127dcb9ad7329674771be27750d01ff7d0ebcbe59910331bfc8dfb37e06ba5d1",
+    "bytes": 7631892,
+    "lines": 7111,
     "gzip_bytes": null,
-    "cutId": "960033a3544a2dfef79ace05e7b3778b5dca69f78f97305b68fa1f634c1b93ac",
+    "cutId": "004a95122db95a262b7199ab1edaadd637b391e7b9b934cd3356348be29c81f3",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -306,6 +309,14 @@
       "summary": "Show the quick run's actual remeasurement choices in Factory",
       "body": "Carry the existing selector result into the compact execution summary and both Factory answers. Keep exact file and method names visible alongside warnings, distinguish an empty draw from a missing report and leave execution claims with the attempt evidence.\n\nIsolated workers and invented evidence showed different preview and execution draws at equal totals. Eight before-and-after comparisons kept the selection, random calls, verdicts and exit codes. Quick series 66ed725e8d9144478f55930e2382075b passed 263 targets and 232 saved cases with 2,297 slower selections omitted. Register lint and 218 guide checks passed.",
       "log_sha256": "0b9a9ef17e991a0df807797b82dd833340ba37a6556ab3f3e1bd4f61c98dd280"
+    },
+    {
+      "change_id": "oqluotyrnrkpnozpslowoslqwmymluwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise script changes between published inventory snapshots",
+      "body": "Use disposable worker, review and integrated checkouts to exercise source checks with a stale or absent inventory. Select actual fixture admissions in an isolated ITL journal. Compare the older pair at its declared input with the pinned reader and reject damaged or mixed members. Keep current enforcement and historical merge handling in place.\n\nQuick run 331b9a5a0848401d906b9dc6dde46a75 passed four targets with 238 saved cases. All three new workflow controls passed on their first attempts and six slower inventory tests stayed out. Register lint, 230 guides and the results page passed. The report distinguishes fixture results from repository-wide parity and cutover approval.",
+      "log_sha256": "127dcb9ad7329674771be27750d01ff7d0ebcbe59910331bfc8dfb37e06ba5d1"
     }
   ],
   "logs": {
@@ -486,6 +497,15 @@
       "lines": 6151,
       "gzip_bytes": null,
       "cutId": "960033a3544a2dfef79ace05e7b3778b5dca69f78f97305b68fa1f634c1b93ac",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "127dcb9ad7329674771be27750d01ff7d0ebcbe59910331bfc8dfb37e06ba5d1": {
+      "url": null,
+      "bytes": 7631892,
+      "lines": 7111,
+      "gzip_bytes": null,
+      "cutId": "004a95122db95a262b7199ab1edaadd637b391e7b9b934cd3356348be29c81f3",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
