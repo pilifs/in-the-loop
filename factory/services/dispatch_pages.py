@@ -21,6 +21,8 @@ def locations(packet):
 
 def snapshot(d, spelling, folder, root, *, save=True):
     """A filename can be an output requested of the reader, not an input."""
+    from .pair_dispatch import intake
+    require(not intake(d), "use the committed execution copy")
     page = dict(path=spelling, digest=None, members=[])
     try:
         path = folder / Path(spelling).expanduser()
@@ -47,6 +49,8 @@ def reference(page):
 
 def freeze_pages(d, packet, folder):
     from .dispatch_installation import home
+    from .pair_dispatch import intake
+    require(not intake(d), "attachments cannot supply a scope")
     root = (d.vault.folder.parent if d.verifier.rehearsal else
             home() / ".cache/in-the-loop/reports").resolve()
     pages = {}

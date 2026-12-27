@@ -1,0 +1,89 @@
+{
+  "id": "planning-dispatch",
+  "behavior": "Which evidence lets a dispatch proposal become a start in the isolated joint journal?",
+  "paths": [
+    "factory/rules/planning_dispatch.py",
+    "factory/services/planning_dispatch.py",
+    "factory/services/planning_dispatch_lab.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "An empty queue needs more agreed work even with parked decisions and spare capacity.",
+      "tests": [
+        "replay:planning-dispatch:made-up/shortage"
+      ],
+      "rule": "factory/rules/planning_dispatch.py::shortage",
+      "origin": "synthetic",
+      "expected": "The two deferred decisions stay separate and all five messages remain available."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only verified work may supply a proposed entry, a draft or a start. Informational traffic supplies none.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Decisions.test_a_report_reference_cannot_cross_into_the_joint_page_store",
+        "factory/test_planning_dispatch.py::Routes.test_six_ready_files_supply_no_proposal_or_approval_route",
+        "factory/test_planning_dispatch.py::Routes.test_selected_two_only_one_admitted_personal_then_both_read_and_join",
+        "factory/test_planning_dispatch.py::Routes.test_no_free_text_attachments_mixed_sections_or_handwritten_queue",
+        "factory/test_planning_dispatch.py::Routes.test_attended_chat_and_fresh_copy_check_at_release",
+        "factory/test_planning_dispatch.py::Routes.test_no_personal_suggestion_when_a_window_loses_its_source",
+        "factory/test_planning_dispatch.py::Routes.test_shortage_keeps_decisions_separate_and_accepts_only_bound_information"
+      ],
+      "reason": "A saved decision cannot exercise the original signer, independent receipt reader and concurrent ITL commands.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "shrink": "Mix a valid source with an unselected page, edit a single section and try a join before the second read."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The grant and intake remain distinct through scheduling, substitution, a landing wait and a later discovery.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Routes.test_standing_list_replacement_and_unchanged_prior_read",
+        "factory/test_planning_dispatch.py::Routes.test_one_window_allows_a_listed_round_and_an_independent_defect_but_no_late_addition",
+        "factory/test_planning_dispatch.py::Routes.test_pending_landing_cannot_move_a_deadline_or_revive_a_replaced_window",
+        "factory/test_planning_dispatch.py::Routes.test_one_sided_close_still_requires_the_pair_review_and_landing",
+        "factory/test_planning_dispatch.py::Routes.test_later_finding_requires_the_actual_round_reads_review_and_bringing_merge",
+        "factory/test_planning_dispatch.py::Routes.test_planning_parent_needs_a_distinct_grant_and_cannot_expand_the_commitment",
+        "factory/test_planning_dispatch.py::Routes.test_one_parent_contact_and_only_the_campaign_assignees_can_start_after_both_reads"
+      ],
+      "reason": "A saved decision cannot exercise the original signer, independent receipt reader and concurrent ITL commands.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "shrink": "Change one permission, delay the landing, omit a review, then use a real synthetic bringing merge."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "One effective reservation survives an interruption. An unknown outcome cannot become a new assignment.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Routes.test_approval_race_and_retry_cannot_issue_a_second_assignment",
+        "factory/test_planning_dispatch.py::Routes.test_hold_between_ticket_and_read_and_replacement_session",
+        "factory/test_planning_dispatch.py::Routes.test_lost_issue_reply_preflight_refusal_uncertain_relay_and_hold_after_first_read",
+        "factory/test_planning_dispatch.py::Routes.test_manual_paste_stops_on_supersession_and_a_fresh_selection_cannot_repair_it",
+        "factory/test_planning_dispatch.py::Routes.test_changed_execution_copy_and_signed_approval_over_a_previous_generation",
+        "factory/test_planning_dispatch.py::Routes.test_uncertain_attempt_does_not_make_a_new_assignment_after_expiry"
+      ],
+      "reason": "A saved decision cannot exercise the original signer, independent receipt reader and concurrent ITL commands.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "shrink": "Race personal and delegated issue and interrupt one write or transport. Replace a recipient or a generation before consumption."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "One bounded cut keeps earlier receipts without making a list, operator reconciliation or history an open grant.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Routes.test_unsigned_and_pretransition_signed_work_remain_inert_after_a_seal_and_rollback",
+        "factory/test_planning_dispatch.py::Routes.test_legacy_original_only_one_specific_reconciliation_and_an_unavailable_reader",
+        "factory/test_planning_dispatch.py::Routes.test_valid_old_blanket_signature_on_six_items_cannot_authorize_a_new_read"
+      ],
+      "reason": "A saved decision cannot exercise the original signer, independent receipt reader and concurrent ITL commands.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "shrink": "Reopen an old signed group, remove the reader, change a mapping and reverse the transition."
+    },
+    {
+      "strategy": "deterministic test",
+      "reason": "The replay contains one known shortage. Plain flags exercise the other possible reasons.",
+      "alternative": "replay:planning-dispatch:made-up/shortage",
+      "claim": "Shortage reasons distinguish capacity, unavailable seats, missing proof and unresolved delivery.",
+      "tests": [
+        "factory/test_planning_dispatch.py::Decisions.test_capacity_does_not_promote_deferred_or_unknown_work"
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ from factory.rules.pair_dispatch import MAX_SEATS, deadline, require, select
 from . import dispatch_blanket as window, dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
 from . import dispatch_close as closing, dispatch_groups as groups, dispatch_line as line, dispatch_list as lists
 from . import dispatch_permission as permission, dispatch_ready as ready, dispatch_recipient as recipient
-from .pair_dispatch import roster, slot, still_current
+from .pair_dispatch import intake, roster, slot, still_current
 
 
 def brief(title, items, limit=3):
@@ -177,6 +177,11 @@ def queue(d, view):
                     next_wave.append(f"{q} for {team}")
                     scheduled.add(team)
                     break
+    if intake(d):
+        from factory.rules.planning_dispatch import shortage
+        state = shortage(verified=len(available), missing=bool(missing), busy=bool(available and not next_wave),
+                         unresolved=bool(view.busy), remaining=view.remaining, expired=not view.active)
+        missing = state["reasons"] + missing
     return [*([brief("Unused queue entries", available)] if available else []),
             brief("Next wave candidates", next_wave, 4) if next_wave else "No eligible queue start now.",
             *([brief("Queue issues", missing, 2)] if missing else [])]

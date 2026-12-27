@@ -36,12 +36,15 @@ def utc(seconds):
 class Ledger:
     def __init__(self, journal, vault, copies, pins, clock):
         from .selection_fixture import Journal
-        require(type(journal) is Journal and type(pins["operator"]) is OperatorPin and type(pins["desk"]) is DeskPin
+        from .campaign_fixture import Journal as CampaignJournal
+        require(type(journal) in (Journal, CampaignJournal)
+                and type(pins["operator"]) is OperatorPin and type(pins["desk"]) is DeskPin
                 and all(p.rehearsal for p in pins.values()) and pins["operator"].public != pins["desk"].public,
                 "only isolated planning rehearsals are available")
         self.work, self.vault, self.copies, self.clock = journal, vault, copies, clock
         require(pins == journal.pins, "wrong installation pins")
         self.pins = journal.pins
+        self.recorder = itl.service("planning-trial" if type(journal) is Journal else "campaign-fixture")
         self.repository, self.context = journal.repository, journal.context
         self._verified = set()
 
@@ -76,7 +79,7 @@ class Ledger:
             event = row["event"]
             data, rid = event["data"], event["id"]
             require(event["kind"] == "PlanningIntake" and event["version"] == 1 and data["context"] == self.context
-                    and row["recorded"]["by"] == itl.service("planning-trial")
+                    and row["recorded"]["by"] == self.recorder
                     and event["inputs"] == ([state.last] if state.last else []) and row["recorded"]["request"] == rid,
                     "incompatible receipt chain")
             who = event["actor"]["id"]

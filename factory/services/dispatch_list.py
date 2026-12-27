@@ -15,7 +15,7 @@ from . import dispatch_permission as permission
 from .dispatch_files import read_file
 from .dispatch_pages import PAGE, snapshot
 from .dispatch_terminal import quoted
-from .pair_dispatch import CONTROL, guards, roster, still_current
+from .pair_dispatch import CONTROL, guards, intake, roster, still_current
 
 GRANT = "dispatch/standing"
 COUNT = GRANT + "/list-counter"
@@ -76,8 +76,9 @@ def proposal(d, path, *, preview=False):
     doc = decode(read_file(path))
     require(isinstance(doc, dict) and set(doc) == {"entries"} and isinstance(doc["entries"], list)
             and 1 <= len(doc["entries"]) <= 100, "expected 1 to 100 work entries")
+    gate = intake(d)
+    checks, issues = gate.proposal(doc["entries"]) if gate else [], {}
     choices, teams, entries, omitted = catalog(d), {}, {}, set()
-    checks, issues = [], {}
     for row in doc["entries"]:
         require(isinstance(row, dict) and set(row) == {"queue", "title", "pages", "pairs"},
                 "give queue, title, pages and pairs for each entry")
@@ -109,8 +110,13 @@ def proposal(d, path, *, preview=False):
         pages = []
         for spelling in row["pages"]:
             rules.prose(spelling, 1024)
-            require("\n" not in spelling and spelling.endswith((".md", ".txt")), "name a Markdown or text page")
-            page = snapshot(d, spelling, path.parent, directory(d), save=not preview)
+            require("\n" not in spelling and (gate or spelling.endswith((".md", ".txt"))), "name a Markdown or text page")
+            if gate:
+                ref = Path(spelling).name
+                raw = gate.verifier.log.copies.read(ref)
+                page = dict(path=spelling, digest=ref if preview else d.vault.save(raw))
+            else:
+                page = snapshot(d, spelling, path.parent, directory(d), save=not preview)
             if preview and not page["digest"]:
                 issues.setdefault(queue, []).append(f"cannot freeze {spelling} · {page.get('reason')}")
                 continue
@@ -118,6 +124,9 @@ def proposal(d, path, *, preview=False):
             rules.prose(page["path"], 2048)
             pages.append(dict(path=page["path"], digest=page["digest"]))
         entries[queue] = dict(title=title, pages=pages, pairs=names)
+        if gate:
+            entries[queue]["intake"] = gate.stamp([title.split()[-1]])
+            gate.check_entry(entries[queue], queue=queue)
     return dict(teams=teams, entries=entries, omitted=sorted(omitted)), checks, issues
 
 
@@ -142,6 +151,8 @@ def frozen(d, number):
 
 
 def intact(d, entry):
+    if gate := intake(d):
+        gate.check_entry(entry)
     for page in entry["pages"]:
         try:
             path = Path(page["path"])
@@ -152,6 +163,8 @@ def intact(d, entry):
 
 
 def describe(d, book, *, full=True):
+    if gate := intake(d):
+        gate.book(book)
     lines = [f"Standing work list {book['number']} · {len(book['entries'])} entries"]
     if book.get("omitted"):
         lines.append("Left out of any pair · " + ", ".join(book["omitted"]))
@@ -199,6 +212,8 @@ def check_book(d, book):
     sender, who, snap = permission.origin(d)
     still_current(sender, book["origin"])
     checks = guards(snap)
+    if gate := intake(d):
+        checks.extend(gate.book(book))
     for names in book["teams"].values():
         seats, state = pair(d, [names[role]["name"] for role in pairing.EDITORS])
         require(seats == names, "recipient changed since the list was frozen")

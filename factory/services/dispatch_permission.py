@@ -193,6 +193,14 @@ def bind(raw, chat):
 
 
 def endorse(d, raw, session, request):
+    from .pair_dispatch import intake
+    if gate := intake(d):
+        for message in decode(raw)["messages"]:
+            doc = d.proposal(message["draft"])
+            rules.verify_selection(doc, message)
+            gate.validate(doc, "issue")
+            require(not gate.delegated(doc) and not message.get("renewed") and not message.get("currentRounds"),
+                    "not an attended selection of this source")
     ref = d.work.value(PERMISSION)[0]
     require(ref, CLOSED)
     chat = dict(permission=ref, at=int(d.clock()), until=permission(d, ref)["until"],

@@ -333,6 +333,10 @@ def check(d, doc, grant=None, ref=None, *, issued=None, member=None, save=False)
 
 
 def freeze(d, doc, grant, ref):
+    from .pair_dispatch import intake
+    if gate := intake(d):
+        gate.validate(doc, "group")
+        return dict(sections=check(d, doc, grant, ref, save=True))
     try:
         return dict(sections=check(d, doc, grant, ref, save=True))
     except (Problem, itl.WorkError, OSError, KeyError, ValueError, TypeError) as exc:

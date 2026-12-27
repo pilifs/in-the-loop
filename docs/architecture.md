@@ -31,6 +31,13 @@ to a queue reservation. A later dispatch approval cannot supply that evidence.
 Rechecking the accepted generation at use keeps an amended or withdrawn
 edition from authorizing a stale proposal.
 
+The [joint dispatch rehearsal](../factory/planning-dispatch.md) makes the source
+and the permission to send separate checks. Each instruction is reconstructed
+from the verified scope. A choice of approval channel cannot add an objective.
+An earlier read remains evidence of delivery, while a pending offer and a new
+round still need current authority. A private note or enrollment alone cannot
+supply a start in this rehearsal.
+
 A [standing Pairs list](../factory/pairs.md#sign-a-standing-work-list) separates choosing
 work from scheduling it. The operator signs the pages and eligible sessions. The advisor
 can select a listed assignment, close a reviewed and landed round or ask a status question.

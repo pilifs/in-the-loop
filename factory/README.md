@@ -97,6 +97,9 @@ continues to read its live providers and does not depend on the store.
 The [planning selection rehearsal](planning-selection.md) separates an operator's
 reviewed transfer from desk acceptance, execution copies and dispatch. Its receipts,
 inventory and verifier work only in a disposable journal.
+The [joint dispatch rehearsal](planning-dispatch.md) follows those same receipts
+through lists, signatures, offers, participant reads, joins and campaign allocation.
+It has no installed reader or real delivery route.
 
 The [campaign membership fixture](campaigns.md) reserves invented teams across
 rounds in a disposable ITL journal and gives a campaign [a private head](campaigns.md#work-on-a-private-head)

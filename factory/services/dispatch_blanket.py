@@ -10,7 +10,7 @@ from factory.base.refs import key
 from factory.rules import blanket as policy
 from factory.rules.pair_dispatch import MAX_SEATS, SCOPE, canonical, decode, identity, label, require
 from . import dispatch_list as lists, dispatch_permission as permission, dispatch_sources as sources
-from .pair_dispatch import CONTROL, guards, roster, slot, still_current
+from .pair_dispatch import CONTROL, guards, intake, roster, slot, still_current
 from .dispatch_permission import utc
 
 GRANT = "dispatch/blanket"
@@ -178,6 +178,7 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
     origin, _, _ = permission.origin(d)
     seats, _ = targets(d, requested)
     book = lists.frozen(d, number) if number else None
+    source_checks = guard.book(book) if (guard := intake(d)) and book else []
     require(not excluded or book and set(excluded) <= book["entries"].keys(), "name held entries in the opening list")
     omitted = [] if requested else sorted({r["event"]["data"]["seat"] for r in d.work.events(kind="PairAssigned")}
                                             - set(seats) - {origin["name"]})
@@ -212,7 +213,7 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
             lists.intact(d, item)
         require(origin == current_origin and seats == actual and d.work.value(CONTROL) == (None, control)
                 and start <= d.clock() < grant["until"], "window changed while signing")
-        checks += [*guards(snap), itl.check(name=groups.latest(origin["name"]), generation=latest),
+        checks += [*source_checks, *guards(snap), itl.check(name=groups.latest(origin["name"]), generation=latest),
                    itl.put(window(name), ref, 0), itl.put(COUNT, count+1, count), itl.put(GRANT, ref, generation),
                    itl.put(LAST, ref, d.work.value(LAST)[1])]
         if group:
@@ -226,7 +227,7 @@ def deferred(d, doc):
     """Only an explicit ordinary approval can give an expired, unsigned draft a fresh deadline."""
     from factory.rules.pair_dispatch import deadline
     old = deadline(doc["packet"])
-    if old > d.clock():
+    if old > d.clock() or intake(d):
         return old
     ref = d.work.value(keep(doc["group"]["number"]))[0]
     if not ref:
@@ -271,7 +272,9 @@ def binding(g, seat):
     require(target and all(seat[k] == v for k, v in target.items()), "outside the opening seats or changed recipient")
 
 
-def check_sections(d, doc, g, ref, *, batch=None, name=None):
+def check_sections(d, doc, g, ref, *, batch=None, name=None, use=None):
+    if guard := intake(d):
+        guard.validate(doc, use or ("offer" if batch else "issue"), name)
     frozen = doc["group"].get("checked", {})
     require(frozen.get("sections"), frozen.get("why", "missing a checked category at freezing"))
     now = sources.check(d, doc, g, ref, issued=batch, member=name)
@@ -396,6 +399,9 @@ def release(desk, actor, selector):
             if isinstance(exc, itl.Refused) or any(word in why for word in (
                     "moved", "moving", "unconfirmed message", "changed during lookup")):
                 lines.append(f"{name} · not now, try again · {why}")
+                continue
+            if intake(d):
+                lines.append(f"{name} · held · {why}")
                 continue
             reason = denied(draft)
             try:

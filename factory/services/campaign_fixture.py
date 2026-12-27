@@ -70,12 +70,14 @@ def example(view):
 class Journal(pairing.ReservationJournal):
     """The only campaign backend. Every command uses a new process and the same private state. With WORKSPACES the
     repository is also jj's, and each participant gets a real workspace beside it."""
-    def __init__(self, workspaces=False):
+    def __init__(self, workspaces=False, *, intake=False):
         self._temp = tempfile.TemporaryDirectory(prefix="campaign-")
         top = Path(self._temp.name).resolve()
         root = self.root = self.homes = top / "repository"
         root.mkdir()
         self.real = workspaces
+        self._enrolled = False
+        self._intake = None
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
 
@@ -105,9 +107,22 @@ class Journal(pairing.ReservationJournal):
             shutil.copy(ROOT / ".itl/events" / filename, kinds)
         for declaration in ("campaign-events.toml", "campaign-queue-events.toml"):
             shutil.copy(Path(__file__).with_name(declaration), kinds)
+        if intake:
+            shutil.copy(Path(__file__).with_name("selection-events.toml"), kinds)
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:campaign-fixture")
         super().__init__(root, by=itl.service("campaign-fixture"), run=run, timeout=5)
+
+    @property
+    def intake_gate(self):
+        if self._enrolled and not self._intake:
+            raise Problem("missing the enrolled intake reader")
+        return self._intake
+
+    def enroll(self, reader):
+        if self._enrolled or reader.work is not self:
+            raise Problem("wrong or repeated intake enrollment")
+        self._enrolled, self._intake = True, reader
 
     def seed(self, teams):
         """The previous ordinary rounds closed. Their session and workspace bindings persist."""

@@ -17,6 +17,16 @@ CONTROL = "dispatch/stopped"
 MAX_AGE = 24 * 3600
 
 
+def intake(d):
+    """Only the joint fixture has an intake reader. A message cannot choose or disable it."""
+    work = getattr(d, "work", None)
+    gate = getattr(work, "intake_gate", None) if isinstance(work, pairing.ReservationJournal) else None
+    if gate is not None:
+        require(d.verifier.rehearsal and gate.d.scope == d.scope and gate.d.vault.folder == d.vault.folder,
+                "wrong joint rehearsal")
+    return gate
+
+
 def slot(draft):
     return "dispatch/draft/" + identity(draft)
 
@@ -137,6 +147,9 @@ class Dispatch:
         raw = read_file(path)
         from .dispatch_line import finalize
         packet = finalize(self, rules.packet(raw))
+        if gate := intake(self):
+            checks = gate.guards()
+            stamp = gate.preflight(packet, [{} for _ in packet["sections"]])
         names = packet["seats"]
         fixed = "expires" in packet
         if fixed or self.programs or not self.verifier.rehearsal:
@@ -152,6 +165,8 @@ class Dispatch:
         proposal = rules.freeze(raw, scope=self.scope, occurrence=ref, author=author,
                                 seats=[current[name] for name in names])
         proposal.update(origin=by, path=str(path), packet=packet)
+        if gate:
+            proposal["intake"] = stamp
         facts = dict(document=self.vault.save(canonical(proposal)), scope=self.scope, author=by["owner"])
         changes = [event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)]
         if fixed:
@@ -163,7 +178,7 @@ class Dispatch:
                 previous = self.proposal(old)
                 require(previous["author"] == author, "previous draft belongs to another advisor")
                 changes.append(itl.put(slot(old), "superseded", 1))
-        self.work.apply(*guards(snapshot), *changes)
+        self.work.apply(*guards(snapshot), *(checks if gate else []), *changes)
         return ref
 
     def proposal(self, ref):
@@ -212,6 +227,8 @@ class Dispatch:
             rebuilt["packet"].setdefault("expires", doc["packet"]["expires"])
         require(rebuilt["packet"] == doc["packet"], "packet changed, submit a new draft")
         rebuilt.update(origin=doc["origin"])
+        if gate := intake(self):
+            rebuilt["intake"] = gate.validate(doc, "draft")
         if "group" in doc:
             rebuilt.update(group=doc["group"])
         else:
@@ -232,7 +249,7 @@ class Dispatch:
         require(type(expires) is int and now < expires, "approval expired")
         require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
-    def issuance(self, manifest, proof, *, chat_actor=None, standing_actor=None, blanket_actor=None):
+    def issuance(self, manifest, proof, *, chat_actor=None, standing_actor=None, blanket_actor=None, standing_doc=None):
         ref = manifest["draft"]
         actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
         channel = "rehearsal" if self.verifier.rehearsal else "terminal"
@@ -248,15 +265,24 @@ class Dispatch:
         elif not self.verifier.rehearsal:
             from .dispatch_signing import terminal
             terminal()
-        pin = self.vault.save(canonical(manifest))
+        gate = intake(self)
+        pin = key(manifest) if gate else self.vault.save(canonical(manifest))
+        batch = key(["approval", ref, pin])
+        scope_checks = []
+        if gate:
+            doc = standing_doc if standing_actor else self.proposal(ref)
+            require(doc and bool(standing_actor) == ("standing" in doc), "missing source for issuance")
+            rules.verify_selection(doc, manifest)
+            scope_checks = gate.issue(doc, manifest, batch)
+            self.vault.save(canonical(manifest))
         facts = dict(draft=ref, manifest=pin, proof=proof, channel=channel)
         if standing_actor:
             facts["grant"] = manifest["standing"]["grant"]
         if blanket_actor:
             facts["grant"] = manifest["blanket"]["grant"]
-        batch = key(["approval", ref, pin])
         from .dispatch_close import reserve
-        changes = [*reserve(self, manifest, batch), itl.put(slot(ref), batch, 1), event(actor, kind, batch, facts, ref)]
+        changes = [*scope_checks, *reserve(self, manifest, batch), itl.put(slot(ref), batch, 1),
+                   event(actor, kind, batch, facts, ref)]
         # Only the disposable reservation journal supports campaigns. Include
         # these generations in the same write as the actual delivery commands.
         if isinstance(self.work, pairing.ReservationJournal):

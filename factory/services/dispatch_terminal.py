@@ -48,6 +48,8 @@ def audience(doc):
 
 
 def preview(doc, manifest, sender, *, dispatch=None):
+    from .pair_dispatch import intake
+    gate = intake(dispatch)
     expires = datetime.fromtimestamp(manifest["expires"], timezone.utc).isoformat()
     keep = {s["name"] for s in manifest["recipients"]}
     removed = [s for s in doc["packet"]["seats"] if s not in keep]
@@ -71,6 +73,8 @@ def preview(doc, manifest, sender, *, dispatch=None):
             require(dispatch is not None, "landing information unavailable")
             lines.extend(conditions(dispatch, group))
         lines.append(quoted(group["text"]))
+        if gate:
+            lines.extend(gate.contents(doc, members[0]))
     return lines
 
 
@@ -94,6 +98,9 @@ def review(dispatch, draft, sign, *, ask=input, show=print):
     if not dispatch.verifier.rehearsal:
         dispatch_signing.terminal()
     doc = dispatch.proposal(identity(draft))
+    from .pair_dispatch import intake
+    if gate := intake(dispatch):
+        gate.validate(doc, "draft")
     show("\n".join(audience(doc)))
     show("Proposed message\n" + quoted(doc["packet"]["message"]))
     omit = choose(doc, ask("Exclude #group or individual names, separated by spaces [none] > "))

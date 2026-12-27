@@ -12,7 +12,7 @@ from .dispatch_delivery import reconcile
 from .dispatch_campaign_evidence import Evidence
 from . import dispatch_permission as ordinary
 from .campaigns import Campaigns
-from .pair_dispatch import CONTROL, still_current
+from .pair_dispatch import CONTROL, intake, still_current
 
 OPERATOR = itl.service("campaign-trial-operator")
 PREFIX = "campaign/dispatch/v1/"
@@ -74,6 +74,8 @@ class Permissions:
         return ref
 
     def prepare_at(self, view, doc):
+        if gate := intake(self.d):
+            gate.parent(view, terms=doc)
         origin = ordinary.origin(self.d)[0]
         prior, generation = self.work.value(permission_slot(view["campaign"]))
         require(not prior or self.signed(prior)["until"] <= self.d.clock(), "revoke the active campaign grant first")
@@ -105,6 +107,8 @@ class Permissions:
 
     def _check(self, campaign, ref, g):
         view = self._inspect(campaign)
+        if gate := intake(self.d):
+            gate.parent(view, terms=g)
         require(self.work.value(permission_slot(campaign)) == (ref, g["sequence"]),
                 "campaign permission revoked or replaced")
         require(not view["control"]["stopped"] and not view["control"]["paused"], "dispatch stopped or journal paused")
@@ -301,6 +305,9 @@ class CampaignDispatch(Permissions):
             require(work["phase"] == root["phase"], "phase outside signed work")
             body = f"Start this campaign round. {root['goal']} Quick tests only."
         elif kind == "question":
+            if intake(self.d):
+                from factory.rules.planning_dispatch import STATUS
+                require(args.get("question") == STATUS, "only the fixed status question is in scope")
             args = dict(dict(occurrence=1), **args)
             require(set(args) == {"item", "seat", "question", "occurrence"}
                     and type(args["occurrence"]) is int and args["occurrence"] > 0,
@@ -422,6 +429,8 @@ class CampaignDispatch(Permissions):
         decision = itl.record(batch, "CampaignDispatch", 1, PREFIX + batch, facts, actor=actor, inputs=inputs(doc))
         self._decision(batch, decision["record"])
         changes = [decision]
+        if doc["operation"] == "parent" and intake(self.d):
+            changes.append(itl.put(PREFIX + "contact/" + campaign, batch, 0))
         if doc["operation"] in ("start", "follow-up"):
             names = [*exclusive(doc), PREFIX + "start/" + doc["arguments"]["item"]]
             if doc["operation"] == "follow-up":

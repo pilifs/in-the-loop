@@ -13,7 +13,7 @@ from .dispatch_approval import executable
 from .dispatch_delivery import Notice, STATES
 from .dispatch_routes import destination, offer
 from .dispatch_terminal import availability
-from .pair_dispatch import CONTROL, roster
+from .pair_dispatch import CONTROL, intake, roster
 
 ACTION = ("expired", "recipient changed", "sender changed", "permission closed", "landed, not sent yet",
           "unknown", "stale", "paused", "invalid evidence", "standing stopped", "page changed",
@@ -84,6 +84,8 @@ def paste_lines(desk, actor, doc, rows):
                 # The overview cannot claim a pending notice or change a standing grant.
                 require(actor is not None)
                 line.sender(desk.d, doc, actor)
+                if intake(desk.d):
+                    desk.ticket(row["delivery"])
             else:
                 ticket = desk.ticket(row["delivery"])
                 if ticket.state == "completed":

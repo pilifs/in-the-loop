@@ -17,7 +17,7 @@ from factory.rules.pair_dispatch import landed
 from factory.rules import blanket as blanket_rules
 from . import dispatch_blanket as blanket, dispatch_blanket_limits as window_limits
 from . import dispatch_close as closing
-from .pair_dispatch import CONTROL, event, guards, recipient_moving, roster, slot, still_current
+from .pair_dispatch import CONTROL, event, guards, intake, recipient_moving, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
 AWAITING_DELIVERY = {"pending", "attempting"}
@@ -164,12 +164,20 @@ class Deliveries:
             # this attempt even if the pair has since finished independently.
             return Ticket(batch, m, seat, caller, snapshot, "attempting", receipt_only=True)
         checks = []
+        gate = intake(self.d)
+        if gate and command["state"] not in ("read", "completed"):
+            # Allow the transport to record an outcome even if work stopped
+            # after its attempt. This path cannot collect or offer the message.
+            if recording and actor is None and command["state"] == "attempting" and seat["route"] in ("relay", "queue"):
+                return Ticket(batch, m, seat, caller, snapshot, "attempting", receipt_only=True)
+            checks.extend(gate.delivery(self.d.proposal(m["draft"]), m, batch, seat,
+                                        "read" if actor else "offer"))
         pending = command["state"] in AWAITING_DELIVERY
         if "chat" in m and pending:
             from .dispatch_permission import active
-            _, checks = active(self.d, m["chat"])
+            checks.extend(active(self.d, m["chat"])[1])
         if "standing" in m:
-            checks = standing.gate(self.d, m, batch, seat, command["state"], collecting=actor is not None)
+            checks.extend(standing.gate(self.d, m, batch, seat, command["state"], collecting=actor is not None))
         revisions, extra = line.gate(self.d, m, seat, pending)
         if "blanket" in m:
             index, _ = line.section_for(m, seat["name"])
@@ -178,7 +186,7 @@ class Deliveries:
                 revisions = [*revisions, part["revision"]]
                 line.check(self.d, revisions)
         if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
-            checks = blanket.gate(self.d, m, batch, seat)
+            checks.extend(blanket.gate(self.d, m, batch, seat))
         if command["state"] not in ("read", "completed") and (pending or actor is not None):
             checks.extend(closing.gate(self.d, m, batch, seat["name"]))
         self.d.expiry(m["expires"])
@@ -204,6 +212,10 @@ class Deliveries:
         changes = [*guards(ticket.snapshot), *ticket.checks, itl.check(name=slot(ticket.document["draft"]), generation=2),
                    itl.check(item="dispatch/" + ident, generation=1),
                    itl.check(command=ident, state=[ticket.state])]
+        if result in ("read", "attempting", "offered") and (gate := intake(self.d)):
+            doc = self.d.proposal(ticket.document["draft"])
+            changes.extend(gate.delivery(doc, ticket.document, ticket.batch, ticket.seat,
+                                         "read" if result == "read" else "offer"))
         if result == "attempting":
             name = "dispatch/attempt/" + ident
             prior, generation = self.work.value(name)
@@ -313,6 +325,10 @@ class Deliveries:
         from .dispatch_pages import copies
         from .dispatch_permission import utc
         pages = copies(self.d, t.document, t.seat["name"])
+        if (gate := intake(self.d)) and "standing" not in t.document:
+            proposal = self.d.proposal(t.document["draft"])
+            if "intake" in proposal:
+                pages.extend(gate.contents(proposal, t.seat["name"]))
         if t.state not in ("read", "completed"):
             self.transition(t, "read", actor)
         doc = t.document
@@ -478,6 +494,11 @@ class Deliveries:
                         valid = "moving"
                 except Problem:
                     valid = "recipient changed" if required else "stale"
+            if valid == "open" and state not in ("read", "completed") and (gate := intake(self.d)):
+                try:
+                    gate.delivery(self.d.proposal(m["draft"]), m, batch, seat, "offer")
+                except Problem:
+                    valid = "source changed"
             extra = {}
             if required:
                 if index not in conditions:
