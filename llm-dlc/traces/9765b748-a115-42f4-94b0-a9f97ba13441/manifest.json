@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T06:16:54.208Z",
-  "duration_seconds": 126060,
+  "ended": "2026-12-27T06:51:44.419Z",
+  "duration_seconds": 128150,
   "stats": {
-    "turns": 46,
-    "api_calls": 1561,
-    "tool_calls": 1564,
+    "turns": 47,
+    "api_calls": 1581,
+    "tool_calls": 1584,
     "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3256,
-      "output_tokens": 1659935,
-      "cache_read_input_tokens": 477518671,
-      "cache_creation_input_tokens": 4073691
+      "input_tokens": 3302,
+      "output_tokens": 1686362,
+      "cache_read_input_tokens": 484687661,
+      "cache_creation_input_tokens": 4115687
     }
   },
   "tools": {
-    "Bash": 1508,
+    "Bash": 1526,
     "Read": 24,
-    "SendMessage": 15,
+    "SendMessage": 17,
     "Write": 13,
     "ToolSearch": 2,
     "Edit": 1,
@@ -167,24 +167,24 @@
     {
       "index": 8,
       "started": "2026-12-27T04:28:23.228Z",
-      "ended": "2026-12-27T06:16:54.208Z",
-      "turns": 3,
-      "api_calls": 97,
+      "ended": "2026-12-27T06:51:44.419Z",
+      "turns": 4,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 214,
-        "output_tokens": 116563,
-        "cache_read_input_tokens": 22993895,
-        "cache_creation_input_tokens": 312696
+        "input_tokens": 260,
+        "output_tokens": 142990,
+        "cache_read_input_tokens": 30162885,
+        "cache_creation_input_tokens": 354692
       },
-      "peak_context_tokens": 335506
+      "peak_context_tokens": 377502
     }
   ],
   "log": {
-    "sha256": "af73a194ea12d62899fc7e28a7012a7b700cd144ab2c9fa7e788197900af5f9b",
-    "bytes": 10713896,
-    "lines": 11768,
+    "sha256": "0ffe89956826251a49f8f764d791a3fd8f930540b9eb739bb7528696c03b3939",
+    "bytes": 10854341,
+    "lines": 11930,
     "gzip_bytes": null,
-    "cutId": "c53af469f161918c2bc13a4bca112c49b0b535e5c291ac4b526687c5e61688e7",
+    "cutId": "7dbc07724549fb9df5830ce2b65c5e3f8dfb8f3cb23987d3eec9ad947a5fbd70",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -701,6 +701,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "af73a194ea12d62899fc7e28a7012a7b700cd144ab2c9fa7e788197900af5f9b"
+    },
+    {
+      "change_id": "xpumzwsnqpwqusrrzymlumutlkywmvzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record portions 7 to M2 of the recheck of older proofs in VF-055",
+      "body": "Round prf-4. Every released portion of the recheck has run, on 93f934a892f7 (portions 0 to 8) and ef378de5ff67 (M0 to M2, the 11 rows whose commits are in a local mirror). Of 437 answers asked again, 396 are the stored ones. No verdict turned into its opposite and no proof is contradicted by a JVM. 34 tasks got no answer because the checker no longer assumes the JVM's default charset (rows 339, 345, 347, 316), 5 ran into the time limit (rows 287 and 326), one answer came back as stored but its receipt was refused (row 338), and one statement was not asked because the recheck tool ended a script early (row 370, tool repaired in 16c464bc011d, row not run again). PRF and pr-r counted every portion apart and agree.\n\nThe results page llm-dlc/loops/recheck-portions-results.md now covers all portions: the later ones row by row, the rows without all their answers with their jobs, row 326's times beside the stored ones under the same limit of 30 seconds, and what the proofs assume. Assumptions were compared by hand from portion 8 on. Two sentences are stated in other words than stored, with the same verdicts: the class-path sentence since eb98793d52 (row 370's 37 outputs and 8 tasks of row 355) and, in row 310, the sentence on a class initializer's observed state since c7e7dedd7d, which the user accepted for a proof with a single root, as window 0 reported their answer. For example rows only the engine's own assumed sentences could be compared. VF-055 gets a dated note and stays open: eight rows have to run again and 13 have not run because their inputs are missing.\n\nTexts only. Quick tests for the change ran clean and the page's links were checked against the headings by hand, since doc_links.py does not read a results page's anchors. No job and no checker run.",
+      "log_sha256": "0ffe89956826251a49f8f764d791a3fd8f930540b9eb739bb7528696c03b3939"
     }
   ],
   "logs": {
@@ -728,6 +736,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "a8e61d5cbdf8ac94f145cae7a43671855af9f1a96c21ffae27f379e47955419c",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "0ffe89956826251a49f8f764d791a3fd8f930540b9eb739bb7528696c03b3939": {
+      "bytes": 10854341,
+      "lines": 11930,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7dbc07724549fb9df5830ce2b65c5e3f8dfb8f3cb23987d3eec9ad947a5fbd70",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
@@ -1028,6 +1045,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "af73a194ea12d62899fc7e28a7012a7b700cd144ab2c9fa7e788197900af5f9b": {
+      "bytes": 10713896,
+      "lines": 11768,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c53af469f161918c2bc13a4bca112c49b0b535e5c291ac4b526687c5e61688e7",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "c59dffe377545b80b023ea72035b5c15b2090c9e0124ddaf2acd4af85d4e3804": {
       "bytes": 9102042,
       "lines": 9726,
@@ -1160,15 +1186,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "df1c558f4c756919d2c7b0af79fdb0e16ead968db9f7f356fafc3145976ed0e4",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "af73a194ea12d62899fc7e28a7012a7b700cd144ab2c9fa7e788197900af5f9b": {
-      "url": null,
-      "bytes": 10713896,
-      "lines": 11768,
-      "gzip_bytes": null,
-      "cutId": "c53af469f161918c2bc13a4bca112c49b0b535e5c291ac4b526687c5e61688e7",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
