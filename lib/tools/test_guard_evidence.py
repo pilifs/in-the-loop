@@ -13,6 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guard_evidence as evidence
 import replay
+from factory import run as cli
 from factory.commands import tests
 
 
@@ -25,7 +26,9 @@ class Guards(unittest.TestCase):
         self.tree = "b" * 40
         self.enterContext(patch.dict(os.environ, ITL_TEST_RUNS=str(self.folder.parent)))
         self.enterContext(patch.object(tests, "ROOT", self.root))
-        self.enterContext(patch.object(evidence, "revision", return_value=("0" * 40, self.tree)))
+        self.rev = "0" * 40
+        self.real_revision = evidence.revision
+        self.enterContext(patch.object(evidence, "revision", return_value=(self.rev, self.tree)))
         self.enterContext(patch.object(replay, "ask", side_effect=AssertionError("ran a replay")))
         self.enterContext(patch.object(evidence.run_evidence, "reports", side_effect=AssertionError("read history")))
         self.path = "test_example.py"
@@ -53,9 +56,9 @@ class Guards(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(doc))
 
-    def attempt(self, number=1, **updates):
-        slot = str(number) * 32
-        ref = dict(log=slot + "/output.log", target=self.path, number=number)
+    def attempt(self, number=1, *, file=None, **updates):
+        slot = str(number + (2 if file else 0)) * 32
+        ref = dict(log=slot + "/output.log", target=file or self.path, number=number)
         if ref not in self.doc["attempts"]:
             self.doc["attempts"].append(ref)
         row = dict(ref, run=self.run, build=False, complete=True, exit=0, planned=[self.exact],
@@ -66,6 +69,56 @@ class Guards(unittest.TestCase):
     def query(self, **args):
         self.write(self.folder / "run.json", self.doc)
         return tests.guards(run=self.run, **args)
+
+    def compare(self, *keys, run=None):
+        """Compare the same records and exact guards through both existing commands."""
+        run = run or self.run
+        self.write(self.folder / "run.json", self.doc)
+        shown = tests.compare(*keys, run=run, rev=self.rev)
+        self.assertEqual([r["id"] for r in shown.data["records"]], list(keys))
+        for row in shown.data["records"]:
+            key = row["id"]
+            if row.get("missing"):
+                with self.assertRaises(tests.Refused):
+                    tests.escapes(key, needs_work=True)
+                continue
+            current = tests.escapes(key, needs_work=True).data
+            self.assertEqual(row["followUp"], current["followUp"][0])
+            for field in ("owner", "gap", "next", "settledBy"):
+                self.assertEqual(row.get(field), current["records"][0].get(field))
+            self.assertEqual([g["selector"] for g in row["guards"]], evidence.escapes.selectors(current["records"][0]))
+            if not row["guards"]:
+                self.assertEqual(tests.guards(run=run, rev=self.rev, escape=key).code, 1)
+            for g in row["guards"]:
+                self.assertEqual(g["demonstrated"], g["selector"] not in row["followUp"]["unproved"])
+                check = tests.guards(run=run, rev=self.rev, escape=key, guard=[g["selector"]])
+                self.assertEqual(check.code, 0 if g["execution"] == "matched" else 1)
+                if check.data["guards"]:
+                    self.assertEqual(g["execution"], check.data["guards"][0]["execution"])
+                else:
+                    self.assertEqual(g["execution"], "unavailable")
+                    self.assertIn(check.data["problem"].removeprefix("guard metadata · "), cli.render(shown, full=True))
+        return shown
+
+    def shared_guards(self):
+        """One file with a shared unit test and a different slower test for each record."""
+        keys = self.key, evidence.escapes.PIN
+        methods = [("read", " ".join(keys)), ("first", keys[0]), ("second", keys[1])]
+        (self.root / self.path).write_text("class Example(unittest.TestCase):\n" + "".join(
+            f"    # guards: {ids}\n    def test_{name}(self): pass\n" for name, ids in methods))
+        self.write("lib/tests/costs.json", dict(python=[
+            dict(file=self.path, name="Example.test_" + name, tier="unit" if name == "read" else "tool")
+            for name, _ in methods], rust=[]))
+        for name, key in methods[1:]:
+            self.write(f"llm-dlc/regressions/{key}.json", dict(
+                id=key, stage="use", classification="escape", paths=["read.py"], symptom="omission", evidence="check.md",
+                gap="Slow check outstanding", settledBy="Observe " + name, owner="reader", next="Review the run",
+                guards=[dict(selector=self.selector), dict(selector=self.path + "::Example.test_" + name)]))
+        return keys
+
+    def passed(self, *names):
+        cases = [dict(name="test_example.Example.test_" + name, status="passed") for name in names]
+        self.attempt(planned=[c["name"] for c in cases], cases=cases, executed=len(cases), profile={"TEST_COST": "tool"})
 
     def test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration(self):
         by_case = tests.escapes("replay:demo:one").data
@@ -87,6 +140,21 @@ class Guards(unittest.TestCase):
         self.assertEqual(self.query(escape="VF-902").code, 1)
         self.assertEqual(tests.guards(run="../elsewhere").code, 1)
         self.assertEqual(tests.guards(run="f" * 32).code, 1)
+
+        keys = self.shared_guards()
+        self.doc["selected"] = [self.path]
+        for slow, expected in (("first", ["matched", "left out"]), ("second", ["left out", "matched"])):
+            with self.subTest(slow):
+                self.doc["id"] = self.run = ("b" if slow == "first" else "c") * 32
+                self.folder = self.folder.parent / self.run
+                self.passed("read", slow)
+                shown = self.compare(*keys)
+                self.assertEqual(shown.code, 1)
+                self.assertEqual(shown.data["executions"], {"matched": 3, "left out": 1})
+                self.assertEqual(shown.data["needsWork"], list(keys))
+                for row, status in zip(shown.data["records"], expected):
+                    self.assertEqual([g["execution"] for g in row["guards"]], ["matched", status])
+                self.assertIn("left out", cli.render(shown))
 
     def test_old_summaries_incomplete_duplicate_or_wrong_replays_do_not_pass(self):
         self.doc["replays"] = "replays: all agree"
@@ -127,6 +195,55 @@ class Guards(unittest.TestCase):
         with patch.object(evidence.default_run, "_out", return_value="llm-dlc/regressions/" + self.key + ".json"):
             self.assertEqual(self.query().data["guards"][1]["execution"], "stale tree")
 
+        import git_objects
+
+        keys = self.shared_guards()
+        self.passed("read", "first", "second")
+        self.doc["tree"] = self.tree
+        # Exercise the real definition and tier comparisons against an invented Git tree.
+        saved = {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+
+        def git(root, *args):
+            commit = args[-1] == self.rev + "^{commit}"
+            self.assertEqual(args, ("rev-parse", "--verify", self.rev + ("^{commit}" if commit else "^{tree}")))
+            return SimpleNamespace(stdout=(self.rev if commit else self.tree).encode())
+
+        def files(root, jj, wanted):
+            return {(rev, path): saved[path] for rev, path in wanted}
+
+        self.enterContext(patch.object(evidence, "revision", self.real_revision))
+        self.enterContext(patch.multiple(git_objects, git=git, tree_files=files))
+        self.assertEqual(self.compare(*keys).code, 0)
+        record = f"llm-dlc/regressions/{self.key}.json"
+        costs = "lib/tests/costs.json"
+        tiers = json.loads(saved[costs])
+        tiers["python"][1]["tier"] = "unit"
+        for path, changed, expected in (
+            (record, saved[record] + b" ", ["unavailable", "unavailable"]),
+            (costs, json.dumps(tiers).encode(), ["matched", "unavailable"]),
+        ):
+            with self.subTest(path), patch.dict(saved, {path: changed}):
+                bad, other = self.compare(*keys).data["records"]
+                self.assertEqual([g["execution"] for g in bad["guards"]], expected)
+                self.assertEqual([g["execution"] for g in other["guards"]], ["matched", "matched"])
+        del tiers["python"][1]["tier"]
+        with patch.dict(saved, {costs: json.dumps(tiers).encode()}):
+            partial = tests.compare(*keys, run=self.run, rev=self.rev)
+            self.assertEqual(partial.data["executions"], {"matched": 3, "unavailable": 1})
+            self.assertIn("guard definition unavailable", cli.render(partial))
+        with patch.object(evidence.default_run, "_out", return_value="read.py"), patch.dict(self.doc, endTree="d" * 40):
+            self.assertEqual(self.compare(*keys).data["executions"], {"stale tree": 4})
+        with patch.dict(self.doc, treeVerified=False):
+            self.assertEqual(self.compare(*keys).data["executions"], {"incomplete": 4})
+        missing = self.compare(*keys, run="d" * 32)
+        self.assertEqual(missing.data["executions"], {"unavailable": 4})
+        self.assertIn("run receipt unavailable", cli.render(missing))
+        self.assertEqual(self.compare(*keys, run="bad").data["executions"], {"unavailable": 4})
+        with patch.object(git_objects, "git", return_value=SimpleNamespace(stdout=b"")):
+            refused = self.compare(*keys)
+            self.assertEqual(refused.data["needsWork"], list(keys))
+            self.assertEqual(refused.data["problem"], "revision unavailable")
+
     # guards: esc-298578a76ffb41e1a799a7988159e74d
     def test_a_persistent_failure_is_not_a_successful_retry(self):
         failed = dict(exit=1, failed=1, cases=[dict(name=self.exact, status="failed")])
@@ -135,6 +252,25 @@ class Guards(unittest.TestCase):
         self.assertEqual(self.query().data["guards"][0]["execution"], "mismatch")
         self.attempt(2)
         self.assertEqual(self.query().data["guards"][0]["execution"], "retry-only")
+
+        keys = self.shared_guards()
+        file = "test_retry.py"
+        (self.root / file).write_text(f"class Example(unittest.TestCase):\n    # guards: {self.key}\n    def test_read(self): pass\n")
+        for path, field, item in (
+            ("lib/tests/costs.json", "python", dict(file=file, name=self.name, tier="unit")),
+            (f"llm-dlc/regressions/{self.key}.json", "guards", dict(selector=file + "::" + self.name)),
+        ):
+            doc = json.loads((self.root / path).read_bytes())
+            doc[field].append(item)
+            self.write(path, doc)
+        self.doc.update(result="verified-retry", attempts=[], selected=[self.path, file])
+        self.attempt()
+        name = "test_retry." + self.name
+        self.attempt(file=file, planned=[name], exit=1, failed=1, cases=[dict(name=name, status="failed")])
+        self.attempt(2, file=file, planned=[name], cases=[dict(name=name, status="passed")])
+        mixed = self.compare(*keys)
+        self.assertEqual([g["execution"] for g in mixed.data["records"][0]["guards"]], ["matched", "left out", "retry-only"])
+        self.assertEqual(mixed.code, 1)
 
     # guards: esc-e5304c40406e4de3a1921b693261706b
     def test_tool_and_pending_guards_need_the_profile_that_runs_them(self):
@@ -259,6 +395,42 @@ class Guards(unittest.TestCase):
         self.write(inventory, doc)
         for path in (self.path, "./" + self.path):
             self.assertEqual(tests.strategy(path).data["unreviewed"], 2)
+
+        path = f"llm-dlc/regressions/{self.key}.json"
+        record = json.loads((self.root / path).read_bytes())
+        record.update(gap="JDK branch unconfirmed", settledBy="Observe the pinned JDK branch", owner="reader")
+        for g in record["guards"]:
+            g.update(claim="Reject a bad input", control="Accept a valid one",
+                     demonstration=dict(kind="historical", evidence="proof.md#control", digest=g.get("digest")))
+        self.write(path, record)
+        self.assertFalse(self.compare(self.key).data["records"][0]["guards"][0]["demonstrated"])
+        (self.root / "proof.md").write_text("# Control\n")
+        matched = self.compare(self.key)
+        self.assertEqual(matched.code, 0)
+        self.assertTrue(all(g["demonstrated"] for g in matched.data["records"][0]["guards"]))
+        self.assertIn("confirmation", matched.data["records"][0]["followUp"]["needs"])
+        self.assertIn(record["settledBy"], cli.render(matched))
+
+        none, broken, absent = ("esc-" + c * 32 for c in "89b")
+        self.write(f"llm-dlc/regressions/{none}.json", dict(record, id=none, guards=[], settledBy="Find a usable guard"))
+        keys = [self.key, broken, none, absent]
+        shown = self.compare(*keys)
+        self.assertEqual(shown.code, 1)
+        self.assertEqual(shown.data["executions"], {"matched": 2, "unavailable": 1})
+        self.assertEqual(shown.data["withoutGuards"], [broken, none])
+        self.assertEqual(shown.data["missing"], [absent])
+        short = cli.render(shown)
+        for text in ("1 missing", "2 without linked guards", "1 unavailable", "--full"):
+            self.assertIn(text, short)
+        self.assertIn("Find a usable guard", cli.render(shown, full=True))
+        output = []
+        args = ["test", "compare", *keys, "--run", self.run, "--rev", self.rev, "--json"]
+        self.assertEqual(cli.run(args, out=output.append), 1)
+        self.assertEqual(json.loads(output[0]), shown.data)
+        self.assertEqual(tests.compare(self.key, run=self.run, rev="").code, 1)
+        with self.assertRaises(tests.Refused):
+            tests.compare(self.selector, run=self.run, rev=self.rev)
+        self.assertEqual((self.root / path).read_bytes(), json.dumps(record).encode())
 
 
 if __name__ == "__main__":

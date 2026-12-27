@@ -161,6 +161,9 @@ with saved cases, test sources and tiers. Use a path, behavior ID, VF or exact s
 see the remaining checks and unreviewed scope. `python3 factory test guards --run RUN_ID --escape VF-150` checks actual execution from one
 private receipt. Use `--guard replay:setups:made-up/vf-150` to ask only about its saved case.
 Missing or partial evidence returns 1 for the requested scope. This query starts no tests or jobs.
+To compare several records with that run, use `python3 factory test compare ID ID --run RUN_ID --rev COMMIT`.
+Give the exact `esc-` IDs. The [comparison](../llm-dlc/regressions/README.md#reconcile-at-handoff) shows
+current obligations beside each guard's past demonstration and result in this run. It never closes a record.
 `python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
 run ID. Broken [guard references](../llm-dlc/regressions/README.md#link-a-guard) fail the metadata check.
 Ordinary replay differences and slower tests left out of the quick selection remain advisory.

@@ -12,49 +12,58 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T00:56:41.337Z",
-  "duration_seconds": 3562,
+  "ended": "2026-12-27T02:18:15.621Z",
+  "duration_seconds": 8456,
   "stats": {
-    "turns": 2,
-    "api_calls": 8,
-    "tool_calls": 12,
-    "tool_errors": 0,
+    "turns": 3,
+    "api_calls": 89,
+    "tool_calls": 156,
+    "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 25715,
+    "peak_context_tokens": 168861,
     "usage": {
-      "input_tokens": 16601,
-      "output_tokens": 544,
-      "cache_read_input_tokens": 165400,
+      "input_tokens": 160535,
+      "output_tokens": 29555,
+      "cache_read_input_tokens": 9805687,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6,
-    "exec": 6
+    "exec": 87,
+    "Bash": 58,
+    "apply_patch": 11
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/code/in-the-loop-eff/factory/README.md",
+    "~/code/in-the-loop-eff/factory/commands/tests.py",
+    "~/code/in-the-loop-eff/factory/test_run.py",
+    "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T00:56:41.337Z",
-      "turns": 2,
-      "api_calls": 8,
+      "ended": "2026-12-27T02:18:15.621Z",
+      "turns": 3,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 16601,
-        "output_tokens": 544,
-        "cache_read_input_tokens": 165400,
+        "input_tokens": 160535,
+        "output_tokens": 29555,
+        "cache_read_input_tokens": 9805687,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 25715
+      "peak_context_tokens": 168861
     }
   ],
   "log": {
-    "sha256": "4d90acdddfdc5d26e178fdc3716f18eef8788cf9f4b27000de25371c933c7af4",
-    "bytes": 92869,
-    "lines": 64,
+    "sha256": "d414f1f53dae1e8261356fa7a98b4fc3e3fca2e3d57d67dca2a348ac7d994738",
+    "bytes": 1287313,
+    "lines": 720,
     "gzip_bytes": null,
-    "cutId": "fe5f223500f474ee4b7e32e55d209b2624cf501850b21bd61b88728169b89540",
+    "cutId": "c072a6482383249e13258722dcaf4b42ce984da9d792c7bb030b8d01fd2f4010",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -67,6 +76,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "4d90acdddfdc5d26e178fdc3716f18eef8788cf9f4b27000de25371c933c7af4"
+    },
+    {
+      "change_id": "urtqwumtskqpurxspyvtysywvvpkznkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare regression records with exact results from one test run",
+      "body": "Add factory test compare for explicit record IDs, a run and a revision. Show current follow-up and past demonstrations beside each selector's execution. Check definitions separately when the batch fails so a stale guard cannot hide an independent result. Leave record confirmation with the owner.\n\nInvented receipts agreed with the two separate commands for the equal-total swap, retry and omission, stale evidence, and conditions beyond a match. The focused quick tests, two synthetic escape replays, Python inventory and guide checks passed. The changed selection was run by file to omit the VF-150 replay and setup tests. Of 235 quick suites, 234 passed. The observer test expects interrupted for PID zero, but the original attempt reader also returns running.",
+      "log_sha256": "d414f1f53dae1e8261356fa7a98b4fc3e3fca2e3d57d67dca2a348ac7d994738"
     }
   ],
   "logs": {
@@ -76,6 +93,15 @@
       "lines": 64,
       "gzip_bytes": null,
       "cutId": "fe5f223500f474ee4b7e32e55d209b2624cf501850b21bd61b88728169b89540",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "d414f1f53dae1e8261356fa7a98b4fc3e3fca2e3d57d67dca2a348ac7d994738": {
+      "url": null,
+      "bytes": 1287313,
+      "lines": 720,
+      "gzip_bytes": null,
+      "cutId": "c072a6482383249e13258722dcaf4b42ce984da9d792c7bb030b8d01fd2f4010",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

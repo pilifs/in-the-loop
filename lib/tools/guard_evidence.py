@@ -198,9 +198,21 @@ def told(rows):
             *(f"  {r['status']}: {r['selector']}  ({r['escape']})" for r in rows if r["status"] not in ("matched", "planned"))]
 
 
-def verify(root, run, *, escape=None, guard=(), rev=None):
+def _check_run(run):
     if not re.fullmatch(r"[0-9a-f]{32}", run):
         raise ValueError("give the 32 hex digits of a test run ID")
+
+
+def _receipt(run):
+    folder = run_evidence.home().resolve() / run
+    try:
+        return folder, _read(folder, "run.json")
+    except (OSError, ValueError):
+        return folder, {}
+
+
+def verify(root, run, *, escape=None, guard=(), rev=None):
+    _check_run(run)
     if escape is not None and not escape.startswith(("VF-", "esc-")):
         raise ValueError("give an escape ID or VF")
     rows = escapes.lookup(root, escape)
@@ -214,13 +226,65 @@ def verify(root, run, *, escape=None, guard=(), rev=None):
         links = [g for g in links if set(guard).intersection((g["selector"], g["identity"]))]
     if not links:
         raise ValueError("no active guards for this request")
-    folder = run_evidence.home().resolve() / run
-    try:
-        doc = _read(folder, "run.json")
-    except (OSError, ValueError):
-        doc = {}
+    folder, doc = _receipt(run)
     commit, tree = revision(root, rev, links)
     for link in links:
         link.update(linked=True, execution=assess(folder, doc, link, tree, root))
     return dict(run=run, revision=commit, tree=tree, guards=links,
                 passed=all(g["execution"] == "matched" for g in links))
+
+
+def compare(root, ids, run, rev, anchors):
+    """Join current follow-up and one receipt. Scope metadata checks to each record as in verify(escape=...)."""
+    register = {r["id"]: r for r in escapes.records(root)}
+    records, links = [], []
+    for key in ids:
+        if key not in register:
+            records.append(dict(id=key, missing=True, guards=[]))
+            continue
+        row = register[key]
+        health = escapes.health(root, [row])
+        follow, = escapes.follow_ups(root, [row], health["guards"], anchors)
+        found = {g["selector"]: dict(g, execution="unavailable") for g in health["guards"]}
+        guards = [found.get(s, dict(selector=s, linked=False, demonstrated=False, execution="unavailable"))
+                  for s in escapes.selectors(row)]
+        if not health["issues"]:
+            links.extend(found.values())
+        fields = {k: row[k] for k in ("id", "owner", "gap", "next", "settledBy") if k in row}
+        records.append(dict(fields, followUp=follow, guards=guards, issues=health["issues"]))
+
+    data = dict(run=run, requestedRevision=rev, records=records)
+    try:
+        _check_run(run)
+        if not rev:
+            raise ValueError("give an explicit Git revision")
+        commit, tree = _definitions(root, rev, links)
+        if not re.fullmatch("[0-9a-f]{40,64}", tree):
+            raise ValueError("revision tree unavailable")
+        data.update(revision=commit, tree=tree)
+        folder, doc = _receipt(run)
+    except (ValueError, OSError) as error:
+        return dict(data, problem=str(error))
+    if not doc:
+        data["problem"] = "run receipt unavailable"
+    for link in links:
+        if "problem" not in link:
+            link["execution"] = assess(folder, doc, link, tree, root)
+    return data
+
+
+def _definitions(root, rev, links):
+    """On a batch refusal check each selector against the same commit, including its record file."""
+    # The inventory at the named revision can also be missing fields or have an older shape.
+    unreadable = (ValueError, OSError, KeyError, TypeError, AttributeError)
+    try:
+        return revision(root, rev, links)
+    except unreadable:
+        commit, tree = revision(root, rev, [])
+    for link in links:
+        try:
+            if revision(root, commit, [link]) != (commit, tree):
+                raise ValueError("revision tree changed")
+        except unreadable as error:
+            link["problem"] = str(error) if isinstance(error, ValueError) else "guard definition unavailable"
+    return commit, tree
