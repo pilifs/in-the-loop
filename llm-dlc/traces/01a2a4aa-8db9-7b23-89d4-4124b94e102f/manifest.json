@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T21:40:27.102Z",
-  "duration_seconds": 348570,
+  "ended": "2026-12-27T22:21:11.406Z",
+  "duration_seconds": 351015,
   "stats": {
     "turns": 69,
-    "api_calls": 5519,
-    "tool_calls": 10067,
-    "tool_errors": 128,
+    "api_calls": 5631,
+    "tool_calls": 10322,
+    "tool_errors": 130,
     "compactions": 13,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 7860857,
-      "output_tokens": 1711117,
-      "cache_read_input_tokens": 1551413726,
+      "input_tokens": 7947341,
+      "output_tokens": 1743246,
+      "cache_read_input_tokens": 1578562945,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4872,
-    "Bash": 4548,
-    "apply_patch": 339,
+    "exec": 4981,
+    "Bash": 4683,
+    "apply_patch": 349,
     "followup_task": 120,
     "send_message": 105,
-    "spawn_agent": 49,
+    "spawn_agent": 50,
     "list_agents": 11,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
@@ -173,6 +173,7 @@
     "~/code/in-the-loop-factory-views/factory/services/queue_authority.py",
     "~/code/in-the-loop-factory-views/factory/services/queue_example.py",
     "~/code/in-the-loop-factory-views/factory/services/queue_installation.py",
+    "~/code/in-the-loop-factory-views/factory/services/reviewer_fallback_lab.py",
     "~/code/in-the-loop-factory-views/factory/services/selection-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/selection_review.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_admission.py",
@@ -195,6 +196,7 @@
     "~/code/in-the-loop-factory-views/factory/test_queue_assignment.py",
     "~/code/in-the-loop-factory-views/factory/test_queue_scope.py",
     "~/code/in-the-loop-factory-views/factory/test_queue_window.py",
+    "~/code/in-the-loop-factory-views/factory/test_reviewer_fallback.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
     "~/code/in-the-loop-factory-views/jobs/job_report.py",
@@ -213,6 +215,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-7-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/reviewer-fallback-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-0a18dc0070934efb9d62cadf3573a24d.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
@@ -468,24 +471,24 @@
     {
       "index": 13,
       "started": "2026-12-27T21:09:55.014Z",
-      "ended": "2026-12-27T21:40:27.102Z",
+      "ended": "2026-12-27T22:21:11.406Z",
       "turns": 0,
-      "api_calls": 150,
+      "api_calls": 262,
       "usage": {
-        "input_tokens": 199459,
-        "output_tokens": 40687,
-        "cache_read_input_tokens": 20058879,
+        "input_tokens": 285943,
+        "output_tokens": 72816,
+        "cache_read_input_tokens": 47208098,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 198515
+      "peak_context_tokens": 283234
     }
   ],
   "log": {
-    "sha256": "fdeb0b15e61b2f12b1996744d978e35e554861ca97502a3e43d89960bf421d09",
-    "bytes": 53362184,
-    "lines": 44063,
+    "sha256": "65bd589e5a6d2fbca61ddc5c82ba19c4e952efb8c4d00274c8d09c08b2c09d32",
+    "bytes": 54377796,
+    "lines": 44987,
     "gzip_bytes": null,
-    "cutId": "2d47d10923ad59b423a8daddceb6945b7ad54f8289706a27c9387636efad1cc0",
+    "cutId": "8a80fee38ef8a9b0d9db8cebff6a0002f03306c557cf468f88f08b4f76837f21",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1650,6 +1653,46 @@
       "summary": "Check complete signed handoffs separately from desk instructions",
       "body": "Use the source checks on exact signed evidence and retain the ordinary checks on desk wording. Allow a references heading and a neutral footer without accepting instructions to edit a read-only target. Keep superseded status on an old receipt. Three expanded cases failed first. All 353 quick checks and 239 replays passed with the fix. The six-pair rehearsal retained twelve reads, no duplicate charges and 50 remaining messages.",
       "log_sha256": "fdeb0b15e61b2f12b1996744d978e35e554861ca97502a3e43d89960bf421d09"
+    },
+    {
+      "change_id": "nzmuqvpxomtulrknpkzpukswwxryxrps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse a reviewer replacement for a blocked publication",
+      "body": "Record an inactive readiness checklist and recovery example. The throwaway exercise checks scope, stopped ownership, explicit consent, unresolved delivery and a shared provider limit. It uses the existing Pairs assignment and trial verdict path to verify a stale clearance, an independent recheck and idempotent disposition. No live enrollment or decision changes. All 22 selected quick tests and 240 saved replays passed. The three whole suites with high timings and filtered cases stayed out.",
+      "log_sha256": "ff5533f861041a479d4dd09fb97d9ee9c7b304cdeb207afe8c7ff3e1d02e2d9e"
+    },
+    {
+      "change_id": "wntvrsxkwkxwrprtvwpzzoksowyrmqzt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise current readers and named alternates in the review lab",
+      "body": "Reproduce the disagreement between the short report, current-owner coverage and dispatch source evidence after replacement. Demonstrate an independently authorized fresh round for an alternate with an existing seat. Require comparison of both provider limits and ownership generations. The two-second rehearsal, 25 quick checks and 240 replays passed. No live code or authority changed.",
+      "log_sha256": "db7f88be304087fb4de17e882556e66f250abc153be450571b5a21e31dac575e"
+    },
+    {
+      "change_id": "nmrpwmmpxuluytyrwzxyumstomysqwyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link reviewer fallback guards to the corrected trial",
+      "body": "Record the revision that repaired the four rehearsal claims and clarify the boundary of the landed-assignment shortcut. The 25 selected quick checks and the incoming guide link check passed.",
+      "log_sha256": "628644da0d767506734b3f33b138b12a67581662947632010240d47a53c266a4"
+    },
+    {
+      "change_id": "oxzzmlsovuyutlxxtnllslopmtvqxrll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise a blocked review on actual private workspace parents",
+      "body": "Show why the unintegrated worker cannot close or move back to the line. Rehearse the additional reviewer in an independently authorized scenario, retaining the old assignment and every refusal. Distinguish a new round after integration. The isolated exercise, 25 selected quick checks and all 240 replays passed.",
+      "log_sha256": "94a7b6d093715a7adca66cf944239a8d60a622673c47d7a9cc839420b62be2fb"
+    },
+    {
+      "change_id": "tvrwulkxxztvtzukwnvxxqnzssqwoqzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the unlanded reviewer exercise to its workspace correction",
+      "body": "The guard compares a worker with an unlanded revision to one already on the line. All 25 selected quick checks passed.",
+      "log_sha256": "65bd589e5a6d2fbca61ddc5c82ba19c4e952efb8c4d00274c8d09c08b2c09d32"
     }
   ],
   "logs": {
@@ -2829,6 +2872,51 @@
       "lines": 44063,
       "gzip_bytes": null,
       "cutId": "2d47d10923ad59b423a8daddceb6945b7ad54f8289706a27c9387636efad1cc0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ff5533f861041a479d4dd09fb97d9ee9c7b304cdeb207afe8c7ff3e1d02e2d9e": {
+      "url": null,
+      "bytes": 53844069,
+      "lines": 44478,
+      "gzip_bytes": null,
+      "cutId": "7706129119b26d4a62dd55d208623118ad9682af7ba17d321331ba0ed2619398",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "db7f88be304087fb4de17e882556e66f250abc153be450571b5a21e31dac575e": {
+      "url": null,
+      "bytes": 54087746,
+      "lines": 44700,
+      "gzip_bytes": null,
+      "cutId": "758fc9ea3004352f75ecae22707e7c3beac1904c1a679b07cf99f24f03778c80",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "628644da0d767506734b3f33b138b12a67581662947632010240d47a53c266a4": {
+      "url": null,
+      "bytes": 54136870,
+      "lines": 44754,
+      "gzip_bytes": null,
+      "cutId": "a6ff03dc86e66947eeac4c030739951afd807b0d62b9898f9cb75f014f636ac5",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "94a7b6d093715a7adca66cf944239a8d60a622673c47d7a9cc839420b62be2fb": {
+      "url": null,
+      "bytes": 54346844,
+      "lines": 44948,
+      "gzip_bytes": null,
+      "cutId": "3e74b59a388b66ded25426a3339cc2ef844912da1d8900d171ee35b4233a6288",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "65bd589e5a6d2fbca61ddc5c82ba19c4e952efb8c4d00274c8d09c08b2c09d32": {
+      "url": null,
+      "bytes": 54377796,
+      "lines": 44987,
+      "gzip_bytes": null,
+      "cutId": "8a80fee38ef8a9b0d9db8cebff6a0002f03306c557cf468f88f08b4f76837f21",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

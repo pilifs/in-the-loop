@@ -1,0 +1,43 @@
+{
+  "id": "esc-64f17b0012bf41f6a2db9cc865aa6bc9",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory reviewer fallback rehearsal",
+  "paths": [
+    "factory/services/reviewer_fallback_lab.py",
+    "llm-dlc/loops/reviewer-fallback-results.md"
+  ],
+  "head": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "submitted": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "firstFailure": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "originalRun": "mat-q228",
+  "detectingRun": "mat-q228, ma-r review",
+  "symptom": "The readiness check recognized only one literal outage. Changing both parties to another shared provider could look independent.",
+  "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "expected": "Compare both supplied providers and capacity pools, treating missing scope as unknown.",
+  "invariant": "A different window is no evidence of a different quota pool.",
+  "cause": "The primary was a literal instead of a field in the transfer record.",
+  "miss": "missing case",
+  "whyMissed": "The primary was a literal instead of a field in the transfer record.",
+  "lesson": "Vary both providers, their spelling, missing fields and shared pools.",
+  "strategy": "reviewer-fallback",
+  "owner": "Factory review continuity",
+  "next": "Repeat the isolated exercise when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_reviewer_fallback.py::Fallback.test_only_recent_supplied_evidence_of_the_right_pool_can_describe_capacity",
+      "strategy": "unit",
+      "claim": "Compare both supplied providers and capacity pools, treating missing scope as unknown.",
+      "control": "Give the primary and alternate the same provider with different case or the same pool and omit each field.",
+      "reason": "The primary was a literal instead of a field in the transfer record.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections"
+      }
+    }
+  ],
+  "fix": "a999de4eb91310a4f811964875fcf015f83c2313"
+}
