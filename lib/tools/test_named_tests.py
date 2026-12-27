@@ -1,0 +1,269 @@
+"""Ask for tests by name in made-up runs. The real runner writes their receipts, only its test processes are made up."""
+from collections import Counter
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory import run as cli
+from factory.commands import tests
+import git_objects
+import guard_evidence
+import run_evidence
+import test_costs
+import unittest_evidence
+
+FLOW, SAME = "verification/test_flow.py", "other/test_flow.py"
+READS, BASELINE, ALIKE = FLOW + "::Flow.test_reads", FLOW + "::Flow.test_baseline", SAME + "::Flow.test_baseline"
+KEY = "esc-" + "a" * 32
+
+
+class Named(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.dict(os.environ, ITL_TEST_RUNS=str(self.root / "runs")))
+        self.enterContext(patch.object(tests, "ROOT", self.root))
+        self.enterContext(patch.object(run_evidence, "tree_rss", return_value=0))
+        self.enterContext(patch.object(run_evidence, "reports", side_effect=AssertionError("read other runs")))
+        self.rev, self.tree = "0" * 40, "b" * 40
+        body = "import unittest\nclass Flow(unittest.TestCase):\n{}    def test_reads(self): pass\n    def test_baseline(self): pass\n"
+        # One test is a guard of a made-up record, so both views can be asked about it. The others have no record.
+        self.write(FLOW, body.format(f"    # guards: {KEY}\n"))
+        self.write(SAME, body.format(""))
+        self.write("lib/tests/costs.json", json.dumps(dict(rust=[], python=[
+            dict(file=file, name="Flow.test_" + name, tier=tier) for file in (FLOW, SAME) for name, tier in (("reads", "unit"), ("baseline", "tool"))])))
+        self.write(f"llm-dlc/regressions/{KEY}.json", json.dumps(dict(
+            id=KEY, stage="review", symptom="omission", paths=["flow.py"], evidence="flow.md", next="look", guards=[dict(selector=READS)])))
+        self.commit()
+        self.enterContext(patch.multiple(git_objects, git=self.git, tree_files=lambda root, jj, wanted: {(rev, path): self.saved.get(path) for rev, path in wanted}))
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def commit(self):
+        self.saved = {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob("*") if p.is_file() and "runs" not in p.parts}
+
+    def git(self, root, *args):
+        self.assertIn(args, [("rev-parse", "--verify", self.rev + end) for end in ("^{commit}", "^{tree}")])
+        return SimpleNamespace(stdout=(self.rev if args[-1].endswith("commit}") else self.tree).encode())
+
+    def ran(self, *files, tier="tool"):
+        """The ID of a run of FILES: for each its path and how its tests end, one word per attempt. A test without a word isn't started."""
+        modules = {file: test_costs._module_for(self.root / file) for file, _ in files}
+        ends = {file: {f"{modules[file][2]}.Flow.test_{name}": words.split() for name, words in cases.items()} for file, cases in files}
+
+        def start(argv, *, env, cwd, stdout, **_):
+            cases = ends[(Path(cwd) / (argv[-1].replace(".", "/") + ".py")).relative_to(self.root).as_posix()]
+            only = set(filter(None, env.get("ITL_TESTS_ONLY", "").split("\n")))
+            cases = [dict(name=name, status=words.pop(0)) for name, words in cases.items() if words and (not only or unittest_evidence.name(name) in only)]
+            to = Path(argv[2])
+            to.with_name("plan.json").write_text(json.dumps([c["name"] for c in cases]))
+            to.write_text(json.dumps(dict(cases=cases, fixtureErrors=[], setup={})))
+            return SimpleNamespace(returncode=int(any(c["status"] in ("failed", "error") for c in cases)))
+
+        runs = [(file, [sys.executable, "-m", "unittest", module], dict(TEST_COST=tier, JVMCONTRACT_TEST_TIER=tier), top)
+                for file, (top, _, module) in modules.items()]
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(run_evidence.subprocess, "run", start):
+            journal = run_evidence.Run(self.root, "fixture", [file for file, _ in files], self.tree, {})
+            failed, flaky, suites = test_costs.python_results(runs, journal, True, 1, self.root, {})
+            journal.doc.update(treeVerified=True, endTree=self.tree)
+            journal.finish(suites, failed, flaky)
+        return journal.id
+
+    def ask(self, run, *selectors, rev=None):
+        """The evidence for each of SELECTORS. The linked one has to have the verdict that `test guards` gives it."""
+        shown = tests.named(*selectors, run=run, rev=rev or self.rev)
+        rows = shown.data["tests"]
+        self.assertEqual([r["selector"] for r in rows], list(selectors))
+        self.assertEqual(shown.code, 0 if all(r["evidence"] == "first pass" for r in rows) else 1)
+        for row in rows:
+            if row["selector"] == READS:
+                guard = tests.guards(run=run, rev=rev or self.rev, escape=KEY)
+                self.assertEqual(row["execution"], guard.data["guards"][0]["execution"] if guard.data["guards"] else "unavailable")
+        self.shown = shown
+        return [r["evidence"] for r in rows]
+
+    def seen(self, row=0):
+        return [a["status"] for a in self.shown.data["tests"][row]["attempts"]]
+
+    def change(self, run, target, number=1, **fields):
+        """Edit the attempt NUMBER at TARGET afterwards, and give its path."""
+        for path in (self.root / "runs" / run).glob("*/attempt.json"):
+            row = json.loads(path.read_bytes())
+            if (row["target"], row["number"]) == (target, number):
+                path.write_text(json.dumps({**row, **fields}))
+                return path
+        self.fail("no such attempt")
+
+    def test_equal_counts_never_tell_which_method_ran(self):
+        first = self.ran((FLOW, dict(reads="passed")), (SAME, dict(reads="passed", baseline="passed")))
+        second = self.ran((FLOW, dict(baseline="passed")), (SAME, dict(reads="passed", baseline="passed")))
+        counts = [Counter(json.loads((self.root / "runs" / run / "run.json").read_bytes())["suites"][n]["executed"] for n in (0, 1)) for run in (first, second)]
+        self.assertEqual(counts[0], counts[1])
+        self.assertEqual(self.ask(first, READS, BASELINE, ALIKE), ["first pass", "case absent", "first pass"])
+        self.assertEqual(self.ask(second, READS, BASELINE, ALIKE), ["case absent", "first pass", "first pass"])
+        # A namesake in another file proves nothing, and only a run without the file says that the file is absent.
+        third = self.ran((SAME, dict(baseline="passed")))
+        self.assertEqual(self.ask(third, READS, BASELINE, ALIKE), ["file absent", "file absent", "first pass"])
+        self.assertEqual(self.ask(third, ALIKE), ["first pass"])
+
+    def test_a_retry_a_failure_and_a_sibling_stay_apart(self):
+        for reads, baseline, expected, seen in (
+            ("failed passed", "passed", ["passed on retry", "unknown"], ["failed", "passed"]),
+            ("error failed", "passed", ["failure", "unknown"], ["error", "failed"]),
+            ("skipped", "passed", ["skip", "first pass"], ["skipped"]),
+            # The file ended with an error, so its passed test has no clean attempt. The answer still shows that it passed.
+            ("passed", "failed passed", ["unknown", "passed on retry"], ["passed"]),
+            ("failed passed", "failed failed", ["unknown", "failure"], ["failed", "passed"]),
+        ):
+            with self.subTest(reads=reads, baseline=baseline):
+                self.assertEqual(self.ask(self.ran((FLOW, dict(reads=reads, baseline=baseline))), READS, BASELINE), expected)
+                self.assertEqual(self.seen(), seen)
+                self.assertEqual([r.get("problem") for r in self.shown.data["tests"]],
+                                 ["it passed, and another test of its file failed in that attempt" if e == "unknown" else None for e in expected])
+
+    def test_an_attempt_that_contradicts_itself_is_unknown_whatever_the_verdict(self):
+        for reads, verdict, fields in (("failed passed", "retry-only", dict(executed=5)), ("failed failed", "mismatch", dict(executed=5)),
+                                       ("skipped", "skipped", dict(executed=5)), ("passed", "matched", dict(case="test_flow.Flow.test_baseline"))):
+            with self.subTest(verdict):
+                run = self.ran((FLOW, dict(reads=reads)))
+                self.change(run, FLOW, **fields)
+                self.assertEqual(self.ask(run, READS), ["unknown"])
+                row, = self.shown.data["tests"]
+                self.assertEqual((row["execution"], row["problem"]), (verdict, "attempt 1 is conflicting"))
+                self.assertIn(f"#1 conflicting (observed {reads.split()[0]}) [tool]", cli.render(self.shown))
+        # It failed at first. Whether it did again is open.
+        for fields, state in ((dict(executed=5), "conflicting"), (dict(complete=False), "incomplete")):
+            run = self.ran((FLOW, dict(reads="failed failed")))
+            self.change(run, FLOW, 2, **fields)
+            self.assertEqual((self.ask(run, READS), self.seen()), (["unknown"], ["failed", state]))
+            self.assertEqual(self.shown.data["tests"][0]["problem"], f"attempt 2 is {state}")
+        # Nothing failed in a retry of a test that had been skipped, so no other test is blamed.
+        run, name = self.ran((FLOW, dict(reads="skipped", baseline="failed passed"))), "test_flow.Flow.test_reads"
+        self.change(run, FLOW, 2, case=None, planned=[name], cases=[dict(name=name, status="passed")])
+        self.assertEqual((self.ask(run, READS), self.seen()), (["unknown"], ["skipped", "passed"]))
+        self.assertEqual(self.shown.data["tests"][0]["problem"], "the run's evidence for it is incomplete")
+        # What the record doesn't show stays open: neither that the test ran nor which tier the run was for.
+        run = self.ran((FLOW, dict(baseline="passed")))
+        self.change(run, FLOW, executed=0)
+        self.assertEqual((self.ask(run, READS), self.shown.data["tests"][0]["problem"]), (["unknown"], "attempt 1 is conflicting"))
+        self.assertNotIn("observed", self.shown.data["tests"][0]["attempts"][0])
+        run = self.ran((FLOW, dict(reads="passed")))
+        self.change(run, FLOW, profile={})
+        self.assertEqual((self.ask(run, READS), self.shown.data["tests"][0]["problem"]), (["unknown"], "its attempt doesn't say for which tier it ran"))
+
+    def test_a_test_of_a_slower_tier_needs_a_run_of_that_tier(self):
+        run = self.ran((FLOW, dict(reads="passed", baseline="skipped")), tier="unit")
+        self.assertEqual(self.ask(run, READS, BASELINE), ["first pass", "skip"])
+        run = self.ran((FLOW, dict(reads="passed", baseline="passed")), tier="unit")
+        self.assertEqual(self.ask(run, READS, BASELINE), ["first pass", "unknown"])
+        self.assertIn("#1 passed [unit] · it passed under TEST_COST=unit, which isn't for its tier", cli.render(self.shown))
+        run = self.ran((FLOW, dict(baseline="failed passed")))
+        self.change(run, FLOW, 2, profile=dict(TEST_COST="unit"))
+        self.assertEqual((self.ask(run, BASELINE), self.seen()), (["unknown"], ["failed", "passed"]))
+        self.assertIn("TEST_COST=unit", self.shown.data["tests"][0]["problem"])
+
+    # guards: esc-798abc5fbd0147ffb6cadf7311c55484
+    def test_a_limit_of_one_test_leaves_the_others_their_results(self):
+        both = dict(reads="passed", baseline="passed")
+        run = self.ran((FLOW, both), (SAME, both))
+        wrong = {FLOW + "::Flow.test_gone": "inventory", "other/flow.py::Flow.test_reads": "inventory", "lib/tests/read.rs::reads": "not a Python test",
+                 "replays/demo/case.json": "not a Python test", FLOW: "inventory"}
+        self.assertEqual(self.ask(run, READS, *wrong, ALIKE), ["first pass", *["unknown"] * len(wrong), "first pass"])
+        for row, why in zip(self.shown.data["tests"][1:], wrong.values()):
+            self.assertIn(why, row["problem"])
+        self.assertEqual(self.ask(run, READS), ["first pass"])
+
+        # The test file here isn't the one of the commit, or the register had another tier there.
+        (self.root / SAME).write_text((self.root / SAME).read_text() + "\n")
+        self.assertEqual(self.ask(run, READS, BASELINE, ALIKE), ["first pass", "first pass", "unknown"])
+        self.assertIn("differs from that revision", self.shown.data["tests"][2]["problem"])
+        self.commit()
+        self.saved["lib/tests/costs.json"] = self.saved["lib/tests/costs.json"].replace(b'"tier": "tool"', b'"tier": "unit"', 1)
+        self.assertEqual(self.ask(run, READS, BASELINE, ALIKE), ["first pass", "unknown", "first pass"])
+        self.assertIn("tier differs", self.shown.data["tests"][1]["problem"])
+        self.commit()
+
+        # A test's full name depends on the packages around it. An empty __init__.py is one.
+        self.write("verification/__init__.py", "")
+        self.assertEqual(self.ask(run, READS, ALIKE), ["unknown", "first pass"])
+        self.assertIn("packages", tests.guards(run=run, rev=self.rev, escape=KEY).data["problem"])
+        (self.root / "verification/__init__.py").unlink()
+        self.write("other/__init__.py", "")
+        self.assertEqual(self.ask(run, READS, ALIKE), ["first pass", "unknown"])
+        self.assertIn("packages", self.shown.data["tests"][1]["problem"])
+        self.commit()
+        packed = self.ran((SAME, both))
+        self.assertEqual(self.ask(packed, ALIKE), ["first pass"])
+        self.assertEqual(self.shown.data["tests"][0]["name"], "other.test_flow.Flow.test_baseline")
+        (self.root / "other/__init__.py").unlink()
+        self.assertEqual(self.ask(packed, ALIKE), ["unknown"])
+        self.commit()
+
+        for damage in ("{", json.dumps(dict(run="another"))):
+            path = self.change(run, SAME)
+            whole = path.read_text()
+            path.write_text(damage)
+            self.assertEqual(self.ask(run, READS, ALIKE), ["first pass", "unknown"])
+            self.assertEqual(self.seen(1), ["unavailable"])
+            path.write_text(whole)
+        self.change(run, SAME, complete=False)
+        self.assertEqual(self.ask(run, READS, ALIKE), ["first pass", "unknown"])
+
+    def test_a_run_that_does_not_cover_the_commit_shows_nothing(self):
+        run = self.ran((FLOW, dict(reads="passed", baseline="passed")))
+        file = self.root / "runs" / run / "run.json"
+        whole = json.loads(file.read_bytes())
+        with patch.object(guard_evidence.default_run, "_out", return_value="flow.py"):
+            for change, why in ((dict(tree="d" * 40), "does not cover"), (dict(endTree="d" * 40), "does not cover"), (dict(treeVerified=False), "tree unverified"),
+                                (dict(result="incomplete"), "result incomplete"), (dict(id="c" * 32), "wrong schema or run ID")):
+                with self.subTest(change):
+                    file.write_text(json.dumps({**whole, **change}))
+                    self.assertEqual(self.ask(run, READS, BASELINE), ["unknown"] * 2)
+                    self.assertIn(why, cli.render(self.shown))
+                    self.assertEqual(self.seen(), [])
+        file.write_text(json.dumps(whole))
+        for other, rev, why in (("f" * 32, self.rev, "unavailable"), ("../" + run, self.rev, "32 hex digits"), (run, "main", "12 hex digits")):
+            self.assertEqual(self.ask(other, READS, rev=rev), ["unknown"])
+            self.assertIn(why, self.shown.data["problem"])
+        with self.assertRaises(tests.Refused):
+            tests.named(run=run, rev=self.rev)
+
+    def test_it_opens_only_the_receipt_and_the_attempts_of_the_named_files(self):
+        both = dict(reads="failed passed", baseline="passed")
+        run, _ = self.ran((FLOW, dict(both)), (SAME, dict(both))), self.ran((FLOW, dict(both)))
+        opened, real = [], Path.open
+
+        def watch(path, *args, **options):
+            opened.append(path)
+            return real(path, *args, **options)
+
+        with patch.object(Path, "open", watch):
+            shown = tests.named(READS, run=run, rev=self.rev)
+        self.assertEqual(shown.data["tests"][0]["evidence"], "passed on retry")
+        folder = self.root / "runs" / run
+        mine = {p for p in folder.glob("*/attempt.json") if json.loads(p.read_bytes())["target"] == FLOW}
+        self.assertEqual({p for p in opened if self.root / "runs" in p.parents}, {folder / "run.json", *mine})
+        self.assertEqual(len(mine), 2)
+
+    def test_the_command_takes_names_and_gives_the_same_as_data(self):
+        run, said = self.ran((FLOW, dict(reads="passed", baseline="failed passed"))), []
+        words = ["test", "named", BASELINE, "--run", run, "--rev", self.rev]
+        self.assertEqual(cli.run(words, out=said.append), 1)
+        self.assertIn(f"  passed on retry · tool · {BASELINE} · #1 failed [tool], #2 passed [tool]", said[0].splitlines())
+        self.assertEqual(cli.run([*words, "--json"], out=said.append), 1)
+        row, = json.loads(said[1])["tests"]
+        self.assertEqual((row["evidence"], row["execution"], row["name"]), ("passed on retry", "retry-only", "test_flow.Flow.test_baseline"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,6 @@
 """Verify only the requested obligations in one private test run. Never replay or start a test here."""
 from collections import Counter
+from itertools import takewhile
 import json
 from pathlib import Path
 import re
@@ -18,14 +19,20 @@ def _read(folder, relative):
     return json.loads(path.read_bytes())
 
 
+def _packages(file, present):
+    """The folders whose names are part of a Python test's full name: upward from its file, as long as each has an __init__.py."""
+    return list(takewhile(present, (str(folder / "__init__.py") for folder in Path(file).parents)))
+
+
 def revision(root, rev, links):
     """Read the named revision or the last jj snapshot without snapshotting the working copy."""
     import git_objects
 
-    files = {*(g["file"] for g in links), *(f"{escapes.FOLDER}/{g['escape']}.json" for g in links),
+    files = {*(g["file"] for g in links), *(f"{escapes.FOLDER}/{g['escape']}.json" for g in links if "escape" in g),
              *(f"replays/{g['target']}/component.py" for g in links if g["kind"] == "replay")}
     tests = [g for g in links if g["kind"] != "replay"]
     inventory = "lib/tests/costs.json"
+    python = {g["file"] for g in links if g["kind"] == "python"}
 
     def jj(*args):
         return subprocess.run(["jj", "--ignore-working-copy", "--quiet", *args], cwd=root, capture_output=True, text=True)
@@ -39,12 +46,14 @@ def revision(root, rev, links):
         if not re.fullmatch("[0-9a-f]{40,64}", commit):
             raise ValueError("revision unavailable")
         tree = git_objects.git(root, "rev-parse", "--verify", commit + "^{tree}").stdout.decode().strip()
-        wanted = [(commit, f) for f in files]
+        wanted = [(commit, f) for f in (*files, *(p for f in python for p in _packages(f, lambda _: True)))]
         if tests:
             wanted.append((commit, inventory))
         saved = git_objects.tree_files(root, jj, wanted)
         if any(saved[commit, f] != (root / f).read_bytes() for f in files):
-            raise ValueError("the selected guard definition differs from that revision")
+            raise ValueError("the selected definition differs from that revision")
+        if any(_packages(f, lambda p: (root / p).exists()) != _packages(f, lambda p: saved[commit, p] is not None) for f in python):
+            raise ValueError("the packages around the selected test differ from that revision")
         if tests:
             old = json.loads(saved[commit, inventory] or b"{}")
             for g in tests:
@@ -306,7 +315,11 @@ def compare(root, ids, run, rev, anchors):
         fields = {k: row[k] for k in ("id", "owner", "gap", "next", "settledBy") if k in row}
         records.append(dict(fields, followUp=follow, guards=guards, issues=health["issues"]))
 
-    data = dict(run=run, requestedRevision=rev, records=records)
+    return results(root, run, rev, links, dict(run=run, requestedRevision=rev, records=records))
+
+
+def results(root, run, rev, links, data):
+    """Give each of LINKS its execution in RUN or its own problem, and DATA the commit, its tree and a problem that all of them share."""
     try:
         _check_run(run)
         if not rev:
@@ -340,5 +353,5 @@ def _definitions(root, rev, links):
             if revision(root, commit, [link]) != (commit, tree):
                 raise ValueError("revision tree changed")
         except unreadable as error:
-            link["problem"] = str(error) if isinstance(error, ValueError) else "guard definition unavailable"
+            link["problem"] = str(error) if isinstance(error, ValueError) else "definition unavailable"
     return commit, tree
