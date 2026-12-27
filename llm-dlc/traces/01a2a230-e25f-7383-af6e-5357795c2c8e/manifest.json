@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T18:18:18.281Z",
-  "duration_seconds": 377998,
+  "ended": "2026-12-27T18:19:42.133Z",
+  "duration_seconds": 378082,
   "stats": {
     "turns": 51,
-    "api_calls": 6912,
-    "tool_calls": 14051,
+    "api_calls": 6922,
+    "tool_calls": 14075,
     "tool_errors": 167,
     "compactions": 13,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 8203278,
-      "output_tokens": 2183228,
-      "cache_read_input_tokens": 1985639941,
+      "input_tokens": 8207987,
+      "output_tokens": 2185398,
+      "cache_read_input_tokens": 1989557786,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6706,
-    "exec": 6644,
+    "Bash": 6720,
+    "exec": 6654,
     "apply_patch": 493,
     "sleep": 184,
     "send_message_to_user_async": 22,
@@ -567,24 +567,24 @@
     {
       "index": 13,
       "started": "2026-12-27T14:05:10.682Z",
-      "ended": "2026-12-27T18:18:18.281Z",
+      "ended": "2026-12-27T18:19:42.133Z",
       "turns": 3,
-      "api_calls": 377,
+      "api_calls": 387,
       "usage": {
-        "input_tokens": 387134,
-        "output_tokens": 133682,
-        "cache_read_input_tokens": 84540336,
+        "input_tokens": 391843,
+        "output_tokens": 135852,
+        "cache_read_input_tokens": 88458181,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 389817
+      "peak_context_tokens": 394370
     }
   ],
   "log": {
-    "sha256": "19b436ddeec0abb6d0d4b25728fb6ad455d945a362d0fd1cfd4d122cdb26bf08",
-    "bytes": 63856488,
-    "lines": 56413,
+    "sha256": "c56cf8633cbbabe3127ae9b46545c299cb435970e7883683a08228e047a8c954",
+    "bytes": 63929343,
+    "lines": 56503,
     "gzip_bytes": null,
-    "cutId": "7f25c92bd26ccb101dc0dc6139ef1a2b55f2307bcb16e5b47c9157eb697a9bf3",
+    "cutId": "53dd8e89b6dde51f76ad8e8bd34e62b2d623bd2a9e7b2eefae6e55be043eddc4",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1821,6 +1821,14 @@
       "summary": "Order checkpoint pins by admission and defer open overlaps",
       "body": "A fast-forward merge can have the current line as parent two. Read the receipt journal for admission order. Retain a deferral when an already included exception still needs reconciliation, and retire a rejected scratch merge at manual handback. Both pre-handoff cases reproduced on 586c122e40dc. The six selected quick checks, three-member manual and runner control, inventory and all 236 saved cases passed. Broader selection would start slower methods and was omitted.",
       "log_sha256": "19b436ddeec0abb6d0d4b25728fb6ad455d945a362d0fd1cfd4d122cdb26bf08"
+    },
+    {
+      "change_id": "tlvrwqzwomyyrkqxovqqzrzzurupolvo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document the disabled watcher trial and manual handback",
+      "body": "Pin the isolated runner and its dependencies, describe stop and recovery conditions, and separate the mixed fixture results from field targets. The documented burst completed with three matching manual controls and no release. Four selected quick methods, all 236 saved cases and 228 guide checks passed. The broader selection still included known slower methods, which were left unstarted.",
+      "log_sha256": "c56cf8633cbbabe3127ae9b46545c299cb435970e7883683a08228e047a8c954"
     }
   ],
   "logs": {
@@ -3108,6 +3116,15 @@
       "lines": 56413,
       "gzip_bytes": null,
       "cutId": "7f25c92bd26ccb101dc0dc6139ef1a2b55f2307bcb16e5b47c9157eb697a9bf3",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "c56cf8633cbbabe3127ae9b46545c299cb435970e7883683a08228e047a8c954": {
+      "url": null,
+      "bytes": 63929343,
+      "lines": 56503,
+      "gzip_bytes": null,
+      "cutId": "53dd8e89b6dde51f76ad8e8bd34e62b2d623bd2a9e7b2eefae6e55be043eddc4",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
