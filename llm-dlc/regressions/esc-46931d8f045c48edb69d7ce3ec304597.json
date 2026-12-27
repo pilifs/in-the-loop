@@ -1,0 +1,32 @@
+{
+  "id": "esc-46931d8f045c48edb69d7ce3ec304597",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Private examples catalog",
+  "paths": [
+    "examples/tools/catalog.py"
+  ],
+  "head": "a0249012607ea017d4a0a47e6755d5eb9edabfd3",
+  "submitted": "a0249012607ea017d4a0a47e6755d5eb9edabfd3",
+  "firstFailure": "a0249012607ea017d4a0a47e6755d5eb9edabfd3",
+  "symptom": "An empty input tree was withheld with a tuple unpacking error instead of the catalog selection diagnostic.",
+  "expected": "Recognize an empty inventory before trying to split a path record.",
+  "invariant": "Recognize an empty inventory before trying to split a path record.",
+  "cause": "Splitting an empty Git listing yielded a single empty byte string.",
+  "miss": "missing scenario",
+  "whyMissed": "The missing input fixture still had other examples.",
+  "lesson": "Include an empty tree as well as an incomplete one when checking a listing parser.",
+  "evidence": "examples/tools/catalog.md#comparison-boundaries",
+  "owner": "Examples catalog maintainers",
+  "gap": "The disposable comparison is opt-in and has no automatic guard in the normal suite.",
+  "next": "Run the boundaries comparison when the private reader changes and register a guard before adopting it for routine use.",
+  "settledBy": "A registered guard verifies the selection diagnostic on an empty Git tree and accepts a populated control.",
+  "fix": "d4f7372a87fcf32cefb43bca49960b1be12b2954",
+  "differential": {
+    "kind": "historical",
+    "failure": "The empty listing raised a tuple unpacking error.",
+    "fixed": "An empty tree reports an empty catalog before rendering.",
+    "evidence": "examples/tools/catalog.md#comparison-boundaries"
+  }
+}

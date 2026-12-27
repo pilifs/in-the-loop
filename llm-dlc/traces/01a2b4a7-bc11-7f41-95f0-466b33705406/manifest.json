@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2026-12-27T12:36:50.254Z",
-  "duration_seconds": 45579,
+  "ended": "2026-12-27T20:03:11.979Z",
+  "duration_seconds": 72360,
   "stats": {
-    "turns": 11,
-    "api_calls": 414,
-    "tool_calls": 728,
-    "tool_errors": 7,
-    "compactions": 0,
-    "peak_context_tokens": 545890,
+    "turns": 14,
+    "api_calls": 608,
+    "tool_calls": 1088,
+    "tool_errors": 9,
+    "compactions": 1,
+    "peak_context_tokens": 550042,
     "usage": {
-      "input_tokens": 539932,
-      "output_tokens": 130788,
-      "cache_read_input_tokens": 138024078,
+      "input_tokens": 973647,
+      "output_tokens": 221947,
+      "cache_read_input_tokens": 170051861,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 403,
-    "Bash": 292,
+    "exec": 594,
+    "Bash": 461,
     "apply_patch": 33
   },
   "files_touched": [
@@ -52,24 +52,38 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:11.558Z",
-      "ended": "2026-12-27T12:36:50.254Z",
-      "turns": 11,
-      "api_calls": 414,
+      "ended": "2026-12-27T13:06:08.143Z",
+      "turns": 12,
+      "api_calls": 417,
       "usage": {
-        "input_tokens": 539932,
-        "output_tokens": 130788,
-        "cache_read_input_tokens": 138024078,
+        "input_tokens": 544093,
+        "output_tokens": 135149,
+        "cache_read_input_tokens": 139665675,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 545890
+      "peak_context_tokens": 550042
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T13:06:08.162Z",
+      "ended": "2026-12-27T20:03:11.979Z",
+      "turns": 2,
+      "api_calls": 191,
+      "usage": {
+        "input_tokens": 429554,
+        "output_tokens": 86798,
+        "cache_read_input_tokens": 30386186,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 298433
     }
   ],
   "log": {
-    "sha256": "12e1a4c8aba2d5187ccc23d462ba6b84822de04153887fddb56a679b4cc4f190",
-    "bytes": 4642239,
-    "lines": 3188,
+    "sha256": "4ce731d65051f3c1066f5ab247eb0d618a8b4939972b118c0832616177271dbc",
+    "bytes": 7065952,
+    "lines": 4652,
     "gzip_bytes": null,
-    "cutId": "ef8da489055e56a617af646c297c4979853e7ee236bc0169e1f5ab7dfc1559e1",
+    "cutId": "0070ca303addbd35fe679fff68d47ea18665677dbcb8e9710135bd1b0d4e6123",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -178,6 +192,30 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "12e1a4c8aba2d5187ccc23d462ba6b84822de04153887fddb56a679b4cc4f190"
+    },
+    {
+      "change_id": "rnrnvkoslzyxztvlxlkkulpypvxpxxnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover a private examples catalog from a confirmed ITL landing",
+      "body": "Check a bounded relay interval against the writer repository, accepted descriptor and immutable Git tree. Stage verified inputs without the old catalog, run the trusted index renderer in isolation and expose one complete directory only after checking the example IDs, paths and authored README bytes. Collection and existing readers are unchanged.\n\nThe disposable comparison matched all three files on seven five-row inputs. It checked search, an omitted row, stale and missing evidence, repeated pins, interruptions and refused selections. The changed quick run passed 29 tests and 236 replays. No slow tests or full catalog render ran.",
+      "log_sha256": "27dacd5701e875ae0c9b26b225e431fd161a54ad76d143758ba0561a945bd08e"
+    },
+    {
+      "change_id": "kxwqsvpmqtqxuympqpkkpmrlpnltkrnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check catalog links against the generated table and example state",
+      "body": "Only a pending constructed example without a page falls back to its definition. Match the renderer and check each row inside the table, so a link in authored text cannot conceal a wrong target. Give an explicit refusal for an empty tree or an unknown relay boundary.\n\nThe disposable boundaries comparison reproduced the missing-page failure and now passes with all four earlier scenarios. The changed series passed 29 quick tests and 236 replays.",
+      "log_sha256": "b805f6713c30055dff59a6d521fffeed696a9d36fc9bb0213996f16c1ad1385e"
+    },
+    {
+      "change_id": "txynrwtrrypxmropvklxzwwnpwlvqmnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the catalog link and empty-tree review findings",
+      "body": "Identify the first failing handoff and its fix. The disposable boundaries comparison covers both cases without altering the automatic checks or the generated test inventory. Adoption in routine use still needs a registered guard and operational confirmation.",
+      "log_sha256": "4ce731d65051f3c1066f5ab247eb0d618a8b4939972b118c0832616177271dbc"
     }
   ],
   "logs": {
@@ -277,6 +315,33 @@
       "lines": 3188,
       "gzip_bytes": null,
       "cutId": "ef8da489055e56a617af646c297c4979853e7ee236bc0169e1f5ab7dfc1559e1",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "27dacd5701e875ae0c9b26b225e431fd161a54ad76d143758ba0561a945bd08e": {
+      "url": null,
+      "bytes": 6839126,
+      "lines": 4444,
+      "gzip_bytes": null,
+      "cutId": "2e19f87d308a3061c6f045d374d1f85127dd8237ddd8ad1be6e43178480109bf",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "b805f6713c30055dff59a6d521fffeed696a9d36fc9bb0213996f16c1ad1385e": {
+      "url": null,
+      "bytes": 7045768,
+      "lines": 4630,
+      "gzip_bytes": null,
+      "cutId": "9abe0806f820ff265e8a6047f9d07f134a6f340882a5de780c69bce5c123c377",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "4ce731d65051f3c1066f5ab247eb0d618a8b4939972b118c0832616177271dbc": {
+      "url": null,
+      "bytes": 7065952,
+      "lines": 4652,
+      "gzip_bytes": null,
+      "cutId": "0070ca303addbd35fe679fff68d47ea18665677dbcb8e9710135bd1b0d4e6123",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }
