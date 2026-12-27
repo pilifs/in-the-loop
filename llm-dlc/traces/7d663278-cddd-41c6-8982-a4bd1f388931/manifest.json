@@ -2368,6 +2368,14 @@
       "summary": "Keep commits prepared in a campaign's workspace off the line",
       "body": "The writer looked for private work where the reserved workspaces stand and in what the campaign had pinned. A commit prepared there with the writer's own tools could land as ordinary work once the workspace had moved on. zi-r found this after the handoff.\n\nThe writer now also reads its own landing record. What was prepared in a workspace between its reservation and its release is the campaign's, wherever that workspace stands. Earlier, later and other commits stay ordinary.\n\nVerified with the quick tests of the whole round and all replays. The guard fails without the fix. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9ac0fd6c357e2705ea24d72cdb89551293b33d5348358b65d849a03ba047a5c0"
+    },
+    {
+      "change_id": "wtwurlpwtoomqvuptqsnmlvktlrzzmpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the prepared-commit record to its repair",
+      "body": "The record of the commit that could still land names the commit that repaired it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9ac0fd6c357e2705ea24d72cdb89551293b33d5348358b65d849a03ba047a5c0"
     }
   ],
   "logs": {
