@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T06:34:05.951Z",
-  "duration_seconds": 340701,
+  "ended": "2026-12-27T09:23:48.329Z",
+  "duration_seconds": 350883,
   "stats": {
-    "turns": 90,
-    "api_calls": 1805,
-    "tool_calls": 2449,
+    "turns": 92,
+    "api_calls": 1831,
+    "tool_calls": 2476,
     "tool_errors": 28,
-    "compactions": 19,
+    "compactions": 20,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3824,
-      "output_tokens": 3166842,
-      "cache_read_input_tokens": 588358372,
-      "cache_creation_input_tokens": 10107383
+      "input_tokens": 3884,
+      "output_tokens": 3191987,
+      "cache_read_input_tokens": 596853099,
+      "cache_creation_input_tokens": 11353731
     }
   },
   "tools": {
-    "Bash": 2373,
+    "Bash": 2400,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,38 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T06:34:05.951Z",
-      "turns": 7,
-      "api_calls": 128,
+      "ended": "2026-12-27T09:18:46.647Z",
+      "turns": 9,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 280,
-        "output_tokens": 167855,
-        "cache_read_input_tokens": 42305322,
-        "cache_creation_input_tokens": 578517
+        "input_tokens": 316,
+        "output_tokens": 175682,
+        "cache_read_input_tokens": 49031944,
+        "cache_creation_input_tokens": 1672505
       },
-      "peak_context_tokens": 548950
+      "peak_context_tokens": 563769
+    },
+    {
+      "index": 20,
+      "started": "2026-12-27T09:18:48.559Z",
+      "ended": "2026-12-27T09:23:48.329Z",
+      "turns": 0,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 17318,
+        "cache_read_input_tokens": 1768105,
+        "cache_creation_input_tokens": 152360
+      },
+      "peak_context_tokens": 173911
     }
   ],
   "log": {
-    "sha256": "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694",
-    "bytes": 23683482,
-    "lines": 19426,
+    "sha256": "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675",
+    "bytes": 23876382,
+    "lines": 19668,
     "gzip_bytes": null,
-    "cutId": "1b86a01147aeb635f200f548d6751f6914fb62402d4631dfc58339f6afca619c",
+    "cutId": "fcdb006f732ea30a3cc80f8552e3c38d13b0b9aab68825edff483e85b4c1de23",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2178,6 +2192,22 @@
       "summary": "Let one full read decide whether a history is sound",
       "body": "The history check could read all records a second time after an error. If the first read had only failed for a moment, the lookup files would have been blamed. Now the records are read once in full. An error there is always an error of the history. Only after that does anything count as wrong lookup files. in-r pointed this out in the review.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694"
+    },
+    {
+      "change_id": "uqzynortynmlzxwpvmksxrlsnpsopsmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "End the hook of a plain commit normally if its log fails",
+      "body": "After an error, the hook of a plain commit writes to the private hook log. If that log couldn't be written either, the hook ended with an uncaught exception after its answer and printed the detail of the failed write.\n\nBoth log calls of the hook now go through one that never fails and never tries again. The answer and the end are the same as with a log that works, for Claude Code and for Antigravity, also if another operation has the repository.\n\nThe hook at the end of a turn has the same fault. It has a record of its own and isn't repaired here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675"
+    },
+    {
+      "change_id": "roxrmuvmuwspxplmrvnsolmqxzmytpot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the failing hook log",
+      "body": "The defect record now names 446d0bcd8c3d as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675"
     }
   ],
   "logs": {
@@ -3735,6 +3765,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "335a400fe7640ab4f21da27e129a93a67ae02ad48c2e5fa8df25754c3c1197f2",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675": {
+      "url": null,
+      "bytes": 23876382,
+      "lines": 19668,
+      "gzip_bytes": null,
+      "cutId": "fcdb006f732ea30a3cc80f8552e3c38d13b0b9aab68825edff483e85b4c1de23",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

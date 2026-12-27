@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from sync_interfaces import Services
 
+from contextlib import suppress
 from pathlib import Path
 import traceback
 
@@ -32,6 +33,12 @@ def _command_of(payload: dict) -> str:
     return str(args.get("CommandLine") or args.get("command") or "")
 
 
+def _log(services: Services, text: str) -> None:
+    """Tell the private log if it can be written. The commit is made either way, so a failure of the log is nobody's concern here."""
+    with suppress(Exception):
+        services.state.log(text)
+
+
 def run(services: Services) -> None:
     is_agy, missed = False, []
     try:
@@ -54,14 +61,14 @@ def run(services: Services) -> None:
         try:
             lock = services.state.Operation("hook-commit", wait=services.state.HOOK_LOCK_WAIT).__enter__()
         except services.state.Busy as e:
-            services.state.log(f"hook-commit: {e} held the repository; the next sync records {parents[0]['change_id'][:12]}")
+            _log(services, f"hook-commit: {e} held the repository; the next sync records {parents[0]['change_id'][:12]}")
             return
         try:
             services.operations.hook_commit(transcript, at, parents[0])
         finally:
             lock.__exit__(*sys.exc_info())
     except Exception:
-        services.state.log(traceback.format_exc())
+        _log(services, traceback.format_exc())
     finally:
         if is_agy:
             print("{}")

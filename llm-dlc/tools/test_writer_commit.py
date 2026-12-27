@@ -471,6 +471,39 @@ class Archiving(Committed):
             said = json.loads(out.getvalue())
             self.assertEqual(said, {}) if answer is None else self.assertIn(answer, said["hookSpecificOutput"]["additionalContext"])
 
+    # guards: esc-c23493c23473482880a848931c73d4e0
+    def test_the_hook_of_a_plain_commit_answers_and_ends_the_same_if_its_log_fails(self):
+        class Held(Exception):
+            """Another operation has the repository."""
+
+        def hook(call, notice, authority, fails):
+            def made(*args):
+                args[-1].extend(notice)
+                raise commit_writer.WriterError("the working copy changed")
+
+            log, work = mock.Mock(side_effect=fails), mock.Mock(side_effect=made)
+            services = mock.Mock(**{"repo.jj_commits.return_value": [{"immutable": False, "description": "Mine", "change_id": "made-up"}],
+                                    "repo.session_trailers.return_value": [], "state.PLAIN_COMMIT": sync.PLAIN_COMMIT, "state.Busy": Held,
+                                    "state.Operation.side_effect": Held, "state.log": log})
+            with (mock.patch.object(sys, "stdin", io.StringIO(json.dumps(call))), contextlib.redirect_stdout(io.StringIO()) as out,
+                  contextlib.redirect_stderr(io.StringIO()) as err, mock.patch("factory.landing.writer_workspace.configured", return_value=authority),
+                  mock.patch.object(writer_commit, "after_plain_commit", work)):
+                hook_commit.run(services)
+            self.assertEqual((work.call_count, services.state.Operation.call_count), (1, 0) if authority else (0, 1))
+            log.assert_called_once()
+            self.assertIn("the working copy changed" if authority else "held the repository", log.call_args.args[0])
+            return out.getvalue(), err.getvalue()
+
+        told = json.dumps({"systemMessage": "NOT archived yet", "hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "NOT archived yet"}}) + "\n"
+        claude = {"transcript_path": "me.jsonl", "tool_input": {"command": "jj commit -m x"}}
+        agy = {"transcriptPath": "me.jsonl", "toolCall": {"name": "run_command", "args": {"CommandLine": "jj commit -m x"}}}
+        unwritable = OSError("made-up detail"), UnicodeEncodeError("utf-8", "\ud800", 0, 1, "made-up detail")
+        for call, notice, authority, answer in ((claude, ["NOT archived yet"], "a writer", told), (claude, [], "a writer", ""), (claude, [], None, ""),
+                                                (agy, ["NOT archived yet"], "a writer", "{}\n"), (agy, [], "a writer", "{}\n"), (agy, [], None, "{}\n")):
+            for fails in (None, *unwritable):
+                with self.subTest(call=call, notice=notice, authority=authority, fails=fails):
+                    self.assertEqual(hook(call, notice, authority, fails), (answer, ""))
+
 
 if __name__ == "__main__":
     unittest.main()

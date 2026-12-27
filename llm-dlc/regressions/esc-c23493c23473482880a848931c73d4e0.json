@@ -12,15 +12,34 @@
     "factory/older/sync_commands/hook_commit.py"
   ],
   "symptom": "When an error follows a plain commit and the private hook log can't be written either, the hook ends with an uncaught exception after its answer. It then prints the detail of the failed log write.",
-  "evidence": "llm-dlc/specification.md",
+  "evidence": "llm-dlc/loops/hook-failing-log-results.md",
   "expected": "The hook answers as it does with a log that works, and ends normally.",
   "invariant": "A failing private log changes nothing about a hook's answer or its end.",
   "cause": "the handler of an error writes to the log without protection",
   "miss": "missing scenario",
   "whyMissed": "The hook's tests replace the log and never let it fail.",
   "lesson": "Let the private log fail in each handler that writes to it.",
-  "gap": "Reproduced with stand-ins for a Claude Code and an Antigravity call. Not repaired, because the round was about another behavior.",
-  "owner": "Writer maintainer",
-  "next": "Protect the log call in the handler and test both kinds of hook with a failing log.",
-  "settledBy": "With an error after the commit and a failing log both kinds of hook give their usual answer and end without an exception."
+  "related": [
+    "esc-c06a82bd2c5243ae917e65d669193ef2"
+  ],
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_the_hook_of_a_plain_commit_answers_and_ends_the_same_if_its_log_fails",
+      "strategy": "unit",
+      "claim": "With an error after the commit or a held repository, a failing log is tried once and changes neither the answer nor the end, for both kinds of hook.",
+      "control": "A log that works gets exactly one entry with the reason, and the answers are the same.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/hook-failing-log-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "OSError: made-up detail of the log",
+    "fixed": "The hook gives its usual answer and ends without an exception.",
+    "evidence": "llm-dlc/loops/hook-failing-log-results.md#how-it-was-checked"
+  },
+  "next": "Send both log calls of the hook through one that never fails and never tries again.",
+  "fix": "446d0bcd8c3df23e9f674d99f34574501cd56dae"
 }
