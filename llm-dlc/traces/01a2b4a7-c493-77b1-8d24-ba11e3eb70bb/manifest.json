@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T12:21:48.659Z",
-  "duration_seconds": 44675,
+  "ended": "2026-12-27T12:23:44.216Z",
+  "duration_seconds": 44791,
   "stats": {
     "turns": 9,
-    "api_calls": 592,
-    "tool_calls": 1070,
+    "api_calls": 601,
+    "tool_calls": 1088,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 549924,
     "usage": {
-      "input_tokens": 864046,
-      "output_tokens": 264987,
-      "cache_read_input_tokens": 145571925,
+      "input_tokens": 868755,
+      "output_tokens": 266846,
+      "cache_read_input_tokens": 147701854,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 583,
-    "Bash": 434,
+    "exec": 592,
+    "Bash": 443,
     "apply_patch": 53
   },
   "files_touched": [
@@ -90,24 +90,24 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T12:21:48.659Z",
+      "ended": "2026-12-27T12:23:44.216Z",
       "turns": 0,
-      "api_calls": 138,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 228805,
-        "output_tokens": 49468,
-        "cache_read_input_tokens": 22250555,
+        "input_tokens": 233514,
+        "output_tokens": 51327,
+        "cache_read_input_tokens": 24380484,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234812
+      "peak_context_tokens": 239436
     }
   ],
   "log": {
-    "sha256": "2842af805f957763e72d284185308b2e92c17f962795eb9178679544dde2b10e",
-    "bytes": 6513854,
-    "lines": 4822,
+    "sha256": "3ccf0bd06a97833b60725ee5d43328c3486f6e9f65855bb213b76ce5aa19f388",
+    "bytes": 6559218,
+    "lines": 4897,
     "gzip_bytes": null,
-    "cutId": "ac47c9a9656353e45e09edb2ff5aa8c4dd0173ab71f967ebeb7ddb265e4ae5d3",
+    "cutId": "dd15f5c2fdebeb09179a541d5592434fce224269cc8c67e0c89682e5d55a10a5",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -240,6 +240,14 @@
       "summary": "Keep personal closes and independent group choices available",
       "body": "A fixed close needs its original review and landing even without a blanket window. Bind those checks through the first read, including a pair with one side already closed. Suppress text and approval suggestions for an unavailable message while keeping an unrelated message selectable by its own number.\n\nIndependent review reproduced both failures on b87a83a7a45ceab2a45566c8189a2626d0cc35a3. The added guards failed there in 19694c9e504c46e88d4f643aeed05b07 and both passed in eec6b508383f4f73ab2f42bb02b40a9f. Series c4820bdc617441dd9a479495619b9397 passed all 252 quick targets and 227 saved replays. No slower tier or live actions ran.",
       "log_sha256": "2842af805f957763e72d284185308b2e92c17f962795eb9178679544dde2b10e"
+    },
+    {
+      "change_id": "ynkxxsunqnsmqrlqvpntxpwsvpnwlzut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both dispatch review findings to the verified correction",
+      "body": "Record the exact revision that restored independent group display and a personal close without a window. Preserve the original handoff and first failure in each record. Both guards matched in f59ecf39e0bb4d04910b7fad11ba3931, with all 26 joint cases, 252 quick targets and 227 saved replays passing. The slower tier did not run.",
+      "log_sha256": "3ccf0bd06a97833b60725ee5d43328c3486f6e9f65855bb213b76ce5aa19f388"
     }
   ],
   "logs": {
@@ -384,6 +392,15 @@
       "lines": 4822,
       "gzip_bytes": null,
       "cutId": "ac47c9a9656353e45e09edb2ff5aa8c4dd0173ab71f967ebeb7ddb265e4ae5d3",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "3ccf0bd06a97833b60725ee5d43328c3486f6e9f65855bb213b76ce5aa19f388": {
+      "url": null,
+      "bytes": 6559218,
+      "lines": 4897,
+      "gzip_bytes": null,
+      "cutId": "dd15f5c2fdebeb09179a541d5592434fce224269cc8c67e0c89682e5d55a10a5",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
