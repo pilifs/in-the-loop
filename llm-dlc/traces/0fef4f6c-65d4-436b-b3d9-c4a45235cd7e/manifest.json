@@ -1763,6 +1763,22 @@
       "log_sha256": "de58106023b0dfe52cefc93ba6bccefb63bd7729a1abfeb77d68e9a51950c66a"
     },
     {
+      "change_id": "xqxkpmwwonxzrntqusxztmvyymyyuqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the last Java 21 and Java 8 questions of three test files",
+      "body": "legacy_text.rs, cold_factory_lookup.rs and arithmetic.rs still left out questions, or asked the wrong Java, unless the default Java was the one image that a model of the checker holds for. legacy_text.rs now has one test for each Java, the cold lookup and the time stamps run under Temurin 21.0.13+9, and the shared helper does the same for Temurin 8u512. The test of dates in arithmetic.rs also returned early under Java 25, which the record didn't name. Its five claims about zone offsets are now a test of their own. Without the image each of these tests fails, or says on the terminal that it was skipped.\n\nA control in each file starts its real tests without the image. The reviewer found that such a control passed with a skip that only the test harness hears, because it used --nocapture. The control in claims.rs had the same hole. Both are repaired.\n\nWith Java 25 as the default, seven faults planted in a scratch copy of the checker each fail their new test. The old tests passed with five of them, and with the other two where the image was missing. The quick run 8b2c5fcd53424cf68c172b926cb9c7af passed 1,247 tests, and 215 replays agree. Slow tests haven't run. The checker isn't changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a"
+    },
+    {
+      "change_id": "wlpykoupxovnvxkuxmlvylouyuswkvzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the tests that left out questions",
+      "body": "The record of the silent tests names the commit that settles its last three files. The results page says which commit had settled claims.rs. The quick tests that this change reaches passed. Slow tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec27c47db75b409bb034e6fa2210bc6ac80a9eed3fadbe88d9f73023dab9e84f"
+    },
+    {
       "change_id": "wnupzovozswpuyxukttsyqonsswprvkt",
       "commit_id": null,
       "immutable": false,
@@ -2036,6 +2052,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "831d0b2019da8d8d2a3ae49d39d1227eda3ffb9897f9227289fa128623998b20",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a": {
+      "bytes": 20876411,
+      "lines": 18753,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "045e0825e8f8c32b2308293ca7523e8f11137b96b192f1d0cb777ab0236b2098",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2cffac4981562b96e91c32743255d6064c36a461b731e5ca5135f66fc7a3abf2": {
+      "bytes": 20862719,
+      "lines": 18740,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c1cbab9538961e2c0d43ff5c456b296f1d98bc315481b2d0c9d0a7bbdc7de9d1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -2642,6 +2676,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "9316c32aa1a4da290356e3bf0052918ef534105ff59b402970109b2b67cb61bf": {
+      "bytes": 20907349,
+      "lines": 18792,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2318970b0f6b58735ab400f5f90d93a77360507955631839dc3de2d3c8515e8b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "934d82e336c6dab3a6e1e0fa9ed193bd1d5ab94e5b56dc4f8e55cdb082ef8691": {
       "bytes": 5636755,
       "lines": 5005,
@@ -2975,6 +3018,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "de58106023b0dfe52cefc93ba6bccefb63bd7729a1abfeb77d68e9a51950c66a": {
+      "bytes": 20347172,
+      "lines": 18339,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f2ca0a52894b851b795a255b7b2222a76e858b7183e8ebf2ef3bf6d4b31d8228",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "de8cab6805a3fa2e63aab52c3762002e22580b44755e5d7faa86c4ec85450871": {
       "bytes": 12452572,
       "lines": 11621,
@@ -3092,6 +3144,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "ec27c47db75b409bb034e6fa2210bc6ac80a9eed3fadbe88d9f73023dab9e84f": {
+      "bytes": 20894748,
+      "lines": 18771,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d586ae43d6b3b50388ab49c8b543870a2f28366ab4e375176d8def61b0acf6cb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94": {
       "bytes": 13975107,
       "lines": 12975,
@@ -3197,33 +3258,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "de58106023b0dfe52cefc93ba6bccefb63bd7729a1abfeb77d68e9a51950c66a": {
-      "url": null,
-      "bytes": 20347172,
-      "lines": 18339,
-      "gzip_bytes": null,
-      "cutId": "f2ca0a52894b851b795a255b7b2222a76e858b7183e8ebf2ef3bf6d4b31d8228",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "2cffac4981562b96e91c32743255d6064c36a461b731e5ca5135f66fc7a3abf2": {
-      "url": null,
-      "bytes": 20862719,
-      "lines": 18740,
-      "gzip_bytes": null,
-      "cutId": "c1cbab9538961e2c0d43ff5c456b296f1d98bc315481b2d0c9d0a7bbdc7de9d1",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "9316c32aa1a4da290356e3bf0052918ef534105ff59b402970109b2b67cb61bf": {
-      "url": null,
-      "bytes": 20907349,
-      "lines": 18792,
-      "gzip_bytes": null,
-      "cutId": "2318970b0f6b58735ab400f5f90d93a77360507955631839dc3de2d3c8515e8b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

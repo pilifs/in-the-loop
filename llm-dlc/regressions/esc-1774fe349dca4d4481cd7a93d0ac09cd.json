@@ -7,6 +7,9 @@
   "paths": [
     "lib/tests/dependencies.rs",
     "lib/tests/claims.rs",
+    "lib/tests/legacy_text.rs",
+    "lib/tests/cold_factory_lookup.rs",
+    "lib/tests/arithmetic.rs",
     "lib/tests/temurin_21/mod.rs"
   ],
   "originalRun": "unknown",
@@ -41,16 +44,45 @@
       "selector": "lib/tests/claims.rs::a_question_for_java_21_never_goes_unasked_without_a_word",
       "strategy": "tool",
       "claim": "A question asked through temurin_21::here is asked under Temurin 21.0.13+9, or the test fails, or it says on the terminal that the question was skipped. That also holds for a Java 21 without a working javac.",
-      "control": "Each of seven faults in the test code makes it fail, among them the early return and a skip that is not said.",
+      "control": "Each of nine faults in the test code makes it fail, among them the early return, a skip that is not said and one that only the test harness hears.",
       "demonstration": {
         "kind": "reconstruction",
-        "evidence": "llm-dlc/loops/java-21-tests-lab-12-results.md#each-test-under-a-planted-fault"
+        "evidence": "llm-dlc/loops/java-tests-lab-13-results.md#tests-that-left-questions-out-again",
+        "reason": "Its first demonstration in java-21-tests-lab-12-results.md missed a skip that only the test harness hears."
+      }
+    },
+    {
+      "selector": "lib/tests/legacy_text.rs::neither_java_is_left_out_without_a_word",
+      "strategy": "tool",
+      "claim": "Where Temurin 21.0.13+9 or Temurin 8u512 is missing, the test that asks for it fails and names it, or says on the terminal that it was skipped.",
+      "control": "It fails for each of five faults in the test code: a return under another Java, a skip that isn't said, one that only the test harness hears, a skip that nobody asked for, and a question asked of the default Java.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/java-tests-lab-13-results.md#tests-that-left-questions-out-again"
+      }
+    },
+    {
+      "selector": "lib/tests/cold_factory_lookup.rs::a_cold_lookup_is_not_left_out_without_a_word",
+      "strategy": "tool",
+      "claim": "Where Temurin 21.0.13+9 is missing, the lookup test fails and names it, or says on the terminal that it was skipped.",
+      "control": "It fails for each of five faults in the test code: a return under another Java, a skip that isn't said, one that only the test harness hears, a skip that nobody asked for, and a question asked of the default Java.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/java-tests-lab-13-results.md#tests-that-left-questions-out-again"
+      }
+    },
+    {
+      "selector": "lib/tests/arithmetic.rs::offsets_and_stamps_are_not_left_out_without_a_word",
+      "strategy": "tool",
+      "claim": "Where Temurin 21.0.13+9 is missing, the tests of zone offsets and time stamps fail and name it, or say on the terminal that they were skipped.",
+      "control": "It fails for each of five faults in the test code: a return under another Java, a skip that isn't said, one that only the test harness hears, a skip that nobody asked for, and a question asked of the default Java.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/java-tests-lab-13-results.md#tests-that-left-questions-out-again"
       }
     }
   ],
-  "gap": "legacy_text.rs still leaves out three questions unless the default is Java 21.0.13, and four unless it is Java 8u512, so nothing asks them on this machine. cold_factory_lookup.rs returns without a word where Java 21 is missing, and the time stamp tests in arithmetic.rs then use the default Java.",
-  "owner": "Checker test maintainers",
-  "next": "Let these three files ask through temurin_21::here, and find a way for the questions of Java 8u512.",
+  "next": "Nothing is open. A new test with a question for one JDK image begins with temurin_21::here, or with JAVA_8.here, and is named in its file's control.",
   "settledBy": "A quick run under a default Java 25 in which legacy_text.rs asks its questions for Java 21, shown by a planted fault that it notices, and a said skip or a failure in all three files where the image is missing.",
   "differential": {
     "kind": "reconstruction",
@@ -58,5 +90,6 @@
     "fixed": "Under a default Java 25 each of the five tests in claims.rs fails for a fault planted in the checker, in the process under Java 21.",
     "evidence": "llm-dlc/loops/java-21-tests-lab-12-results.md#each-test-under-a-planted-fault"
   },
-  "fix": "c5dcc0e42266f0642719b7425fbfffbb61cf0a73"
+  "fix": "abefb5269eae89e42f9cd7c98070c247183b3a3a",
+  "confirmedBy": "llm-dlc/loops/java-tests-lab-13-results.md#each-test-under-a-planted-fault"
 }

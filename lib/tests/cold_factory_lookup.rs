@@ -1,36 +1,17 @@
 //! Exact application-loader `ClassLoader.loadClass(String)`, `Class.getField(String)`, `Field.get(null)`
 //! static reference reads, and dynamic-lookup proof-cache invalidation.
 use serde_json::Value;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
-fn temurin_21() -> Option<PathBuf> {
-    let default_version = Command::new("java").arg("-version").output().ok()?;
-    if String::from_utf8_lossy(&default_version.stderr).contains("Temurin-21.0.13+9") {
-        let javac = Command::new("sh")
-            .args(["-c", "command -v javac"])
-            .output()
-            .ok()
-            .and_then(|o| String::from_utf8(o.stdout).ok())?;
-        return PathBuf::from(javac.trim()).canonicalize().ok()?.parent()?.parent().map(Path::to_path_buf);
-    }
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .map(|h| h.join(".sdkman/candidates/java/21.0.13.0+9-tem"))
-        .filter(|p| p.join("bin/java").is_file() && p.join("bin/javac").is_file() && p.join("bin/jar").is_file())
-}
+mod temurin_21;
 
 #[test]
 fn cold_factory_lookup_static_reads_controls_and_cache_invalidation_match_the_jvm() {
     jvmcontract::tool_tier!();
-    let Some(jdk) = temurin_21() else {
+    if !temurin_21::here("cold_factory_lookup_static_reads_controls_and_cache_invalidation_match_the_jvm") {
         return;
-    };
-    let java = jdk.join("bin/java");
-    let javac = jdk.join("bin/javac");
-    let jar_bin = jdk.join("bin/jar");
-    let env_path = format!("{}:{}", jdk.join("bin").display(), std::env::var("PATH").unwrap_or_default());
-
+    }
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();
     let src = dir.join("src");
@@ -284,7 +265,7 @@ public final class CrossPackageCaller {
     )
     .unwrap();
 
-    assert!(Command::new(&javac)
+    assert!(Command::new("javac")
         .args(["-parameters", "-g", "-d"])
         .arg(&classes)
         .arg(src.join("factory/ColdSuite.java"))
@@ -293,7 +274,7 @@ public final class CrossPackageCaller {
         .unwrap()
         .success());
 
-    assert!(Command::new(&java)
+    assert!(Command::new("java")
         .args(["-XX:-UsePerfData", "-cp"])
         .arg(&classes)
         .arg("other.CrossPackageCaller")
@@ -304,8 +285,6 @@ public final class CrossPackageCaller {
     let prove = |target: &str, cp: Option<&str>, extra: &[&str]| -> Value {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_jvmcontract"));
         cmd.current_dir(dir)
-            .env("JAVA_HOME", &jdk)
-            .env("PATH", &env_path)
             .args(["prove", target, "--classes"])
             .arg(&classes)
             .args(["--engine", "native", "--gaps", "strict", "--unwind", "24", "--max-array-length", "32", "--json"]);
@@ -350,7 +329,7 @@ public final class CrossPackageCaller {
             ),
         )
         .unwrap();
-        assert!(Command::new(&javac)
+        assert!(Command::new("javac")
             .args(["-g", "-d"])
             .arg(&pdir)
             .arg(pdir.join("provider/Selected.java"))
@@ -358,7 +337,7 @@ public final class CrossPackageCaller {
             .unwrap()
             .success());
         let jar_path = dir.join(jar_name);
-        assert!(Command::new(&jar_bin)
+        assert!(Command::new("jar")
             .args(["cf"])
             .arg(&jar_path)
             .arg("-C")
@@ -386,7 +365,7 @@ public final class CrossPackageCaller {
     for bytes in [vec![0], std::fs::read(classes.join("factory/InitLog.class")).unwrap()] {
         std::fs::write(broken.join("provider/Selected.class"), bytes).unwrap();
         let cp = std::env::join_paths([&classes, &broken, &first_jar]).unwrap();
-        assert!(Command::new(&java).arg("-cp").arg(cp).args(["other.CrossPackageCaller", "broken"])
+        assert!(Command::new("java").arg("-cp").arg(cp).args(["other.CrossPackageCaller", "broken"])
             .status().unwrap().success());
         let path = std::env::join_paths([&broken, &first_jar]).unwrap();
         let row = prove("other.CrossPackageCaller#noLinkageFailure", path.to_str(), &["--assert", "result"]);
@@ -426,10 +405,17 @@ public final class CrossPackageCaller {
     let opt_dir = dir.join("build-opt");
     std::fs::create_dir_all(opt_dir.join("provider")).unwrap();
     std::fs::write(opt_dir.join("provider/OptionalPlugin.java"), "package provider;\npublic final class OptionalPlugin {}\n").unwrap();
-    assert!(Command::new(&javac).args(["-g", "-d"]).arg(&opt_dir).arg(opt_dir.join("provider/OptionalPlugin.java")).status().unwrap().success());
-    assert!(Command::new(&jar_bin).args(["uf"]).arg(&second_jar).arg("-C").arg(&opt_dir).arg("provider/OptionalPlugin.class").status().unwrap().success());
+    assert!(Command::new("javac").args(["-g", "-d"]).arg(&opt_dir).arg(opt_dir.join("provider/OptionalPlugin.java")).status().unwrap().success());
+    assert!(Command::new("jar").args(["uf"]).arg(&second_jar).arg("-C").arg(&opt_dir).arg("provider/OptionalPlugin.class").status().unwrap().success());
 
     let mutated = prove_cached("mutated", vec![second_jar, first_jar]);
     assert_eq!(mutated.verdict, jvmcontract::Verdict::Violation, "{}", mutated.output);
     assert!(mutated.reuse.is_none(), "changed dynamic target must invalidate reuse: {:?}", mutated.reuse);
+}
+
+// guards: esc-1774fe349dca4d4481cd7a93d0ac09cd
+#[test]
+fn a_cold_lookup_is_not_left_out_without_a_word() {
+    jvmcontract::tool_tier!();
+    temurin_21::never_left_out_without_a_word(&["cold_factory_lookup_static_reads_controls_and_cache_invalidation_match_the_jvm"]);
 }

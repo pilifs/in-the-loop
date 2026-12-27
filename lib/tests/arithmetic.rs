@@ -18,6 +18,8 @@ use jvmcontract::classpath::ClassPath;
 use jvmcontract::interp::{natives, Fault, Machine, Value};
 use jvmcontract::{property, Engine, Verdict};
 
+mod temurin_21;
+
 const OWNERS: [&str; 10] = ["java/lang/Math", "java/lang/StrictMath", "java/lang/Integer", "java/lang/Long", "java/lang/Short",
     "java/lang/Byte", "java/lang/Boolean", "java/lang/Character", "java/lang/Double", "java/lang/Float"];
 
@@ -497,7 +499,12 @@ fn boxes_are_compared_and_converted_as_the_values_in_them() {
 
 /// A fixture of this file's folder, compiled.
 fn fixture(name: &str) -> Option<PathBuf> {
-    let classes = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("arithmetic-{name}"));
+    fixture_in(&format!("arithmetic-{name}"), name)
+}
+
+/// The same in a folder of its own, for a second test of one fixture.
+fn fixture_in(folder: &str, name: &str) -> Option<PathBuf> {
+    let classes = temurin_21::tmp().join(folder);
     let _ = std::fs::remove_dir_all(&classes);
     std::fs::create_dir_all(&classes).unwrap();
     if Command::new("javac").arg("-version").output().is_err() {
@@ -576,10 +583,10 @@ fn digits_read_back_from_a_table_are_the_number_where_the_table_says_so() {
     }
 }
 
-/// The JDK's dates, times and zone offsets run from the image, against arithmetic of the fixture's own that a JVM
-/// confirms first. The day after a leap day and the 31st are found, and so is the offset that is not one object.
+/// The JDK's dates and times run from the image, against arithmetic of the fixture's own that a JVM
+/// confirms first. The day after a leap day and the 31st are found.
 #[test]
-fn dates_and_zone_offsets_run_as_the_jdk_computes_them() {
+fn dates_and_times_run_as_the_jdk_computes_them() {
     jvmcontract::tool_tier!();
     let Some(classes) = fixture("Dates") else { return };
     run(Command::new("java").arg("-cp").arg(&classes).arg("Dates"));
@@ -603,15 +610,20 @@ fn dates_and_zone_offsets_run_as_the_jdk_computes_them() {
     // An offset is made without `ZoneId`'s initializer, which builds a map the checker does not run. A use of `ZoneId` itself runs it.
     let names = asked(&classes, "Dates", "shortNames", "true");
     assert!(names.verdict == Verdict::Unverifiable && names.problem.as_ref().unwrap().contains("java.time.ZoneId.<clinit>"), "{names:?}");
+}
 
-    let text = asked(&classes, "Dates", "constantText", "true");
-    if text.problem.as_ref().is_some_and(|p| p.contains("java.util.concurrent.atomic.AtomicReferenceArray")) {
-        // This JDK keeps its offsets in an array of atomic references, which the checker does not run.
+/// The JDK keeps one offset for each quarter of an hour. The offset that is not one object is found. Asked of JDK 21.0.13,
+/// because a later one keeps them in an array of atomic references, which the checker does not run.
+#[test]
+fn zone_offsets_run_as_the_jdk_keeps_them() {
+    jvmcontract::tool_tier!();
+    if !temurin_21::here("zone_offsets_run_as_the_jdk_keeps_them") {
         return;
     }
-    assert_eq!(text.verdict, Verdict::Verified, "{}", text.output);
+    let classes = fixture_in("arithmetic-Dates-offsets", "Dates").expect("the image has a javac");
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Dates"));
     let within = "a >= -64800 && a <= 64800";
-    for (method, guard) in [("oneObject", &*format!("{within} && b >= -64800 && b <= 64800")), ("outOfRange", "true")] {
+    for (method, guard) in [("constantText", "true"), ("oneObject", &*format!("{within} && b >= -64800 && b <= 64800")), ("outOfRange", "true")] {
         let answer = asked(&classes, "Dates", method, guard);
         assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
     }
@@ -976,26 +988,16 @@ fn a_formatted_message_is_a_string_that_nothing_reads() {
     assert_eq!(answer.verdict, Verdict::Unverifiable, "{}", answer.output);
 }
 
-/// A program on JDK 21.0.13 where that is installed. A later one keeps its zone offsets in an array of atomic references,
-/// which the checker does not run.
-fn on_21(program: &str) -> Command {
-    let jdk = std::env::var_os("HOME").map(|home| Path::new(&home).join(".sdkman/candidates/java/21.0.13.0+9-tem"));
-    let Some(jdk) = jdk.filter(|jdk| jdk.join("bin/javac").is_file()) else { return Command::new(program) };
-    let own = jdk.join("bin").join(program);
-    let mut command = if own.is_file() { Command::new(own) } else { Command::new(program) };
-    command.env("PATH", format!("{}:{}", jdk.join("bin").display(), std::env::var("PATH").unwrap_or_default())).env("JAVA_HOME", jdk);
-    command
-}
-
 /// A claim of the `Stamps` fixture with its guard, how many of its values a cycle has, and where it is wrong.
 type Claim<'a> = (&'a str, &'a str, i64, Option<fn(i64) -> bool>);
 
-/// Runs the fixture on the JVM and then the claims, side by side.
+/// Runs the fixture on the JVM and then the claims, side by side. Asked of JDK 21.0.13, because a later one keeps its zone
+/// offsets in an array of atomic references, which the checker does not run.
 fn stamps(claims: &[Claim]) {
     let work = tempfile::tempdir().unwrap();
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/arithmetic/Stamps.java");
-    run(on_21("javac").args(["-proc:none", "-parameters", "-g", "-d"]).arg(work.path()).arg(source));
-    run(on_21("java").arg("-cp").arg(work.path()).arg("Stamps"));
+    run(Command::new("javac").args(["-proc:none", "-parameters", "-g", "-d"]).arg(work.path()).arg(source));
+    run(Command::new("java").arg("-cp").arg(work.path()).arg("Stamps"));
     std::thread::scope(|scope| {
         for claim in claims {
             scope.spawn(|| stamp(work.path(), claim));
@@ -1004,15 +1006,11 @@ fn stamps(claims: &[Claim]) {
 }
 
 fn stamp(classes: &Path, &(method, guard, cycle, wrong): &Claim) {
-    let mut command = on_21(env!("CARGO_BIN_EXE_jvmcontract"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_jvmcontract"));
     command.args(["prove", &format!("Stamps#{method}"), "--classes"]).arg(classes);
     command.args(["--assume", guard, "--assert", "result", "--engine", "native", "--gaps", "strict", "--timeout", "20", "--json"]);
     let answer: serde_json::Value = serde_json::from_slice(&command.output().unwrap().stdout).unwrap();
     let answer = &answer[0];
-    if answer["problem"].as_str().is_some_and(|p| p.contains("java.util.concurrent.atomic.AtomicReferenceArray")) {
-        eprintln!("skipped {method}: no JDK 21.0.13 here, and a later one is not run this far");
-        return;
-    }
     match wrong {
         None => assert_eq!(answer["verdict"], "verified", "{method}: {answer}"),
         Some(wrong) => {
@@ -1030,6 +1028,9 @@ fn stamp(classes: &Path, &(method, guard, cycle, wrong): &Claim) {
 #[test]
 fn a_day_may_be_an_int_or_in_a_box() {
     jvmcontract::tool_tier!();
+    if !temurin_21::here("a_day_may_be_an_int_or_in_a_box") {
+        return;
+    }
     stamps(&[
         ("ofInt", "true", 146_097, None),
         ("nextInt", "true", 146_097, Some(|day| day == 2_147_483_647)),
@@ -1044,6 +1045,9 @@ fn a_day_may_be_an_int_or_in_a_box() {
 #[test]
 fn a_timestamp_is_a_day_and_a_time_of_it_in_any_zone() {
     jvmcontract::tool_tier!();
+    if !temurin_21::here("a_timestamp_is_a_day_and_a_time_of_it_in_any_zone") {
+        return;
+    }
     let seconds = "second >= -31557014135532000L && second <= 31556889832715999L && offset >= -64800 && offset <= 64800";
     stamps(&[
         ("atOffset", seconds, 12_622_780_800, None),
@@ -1051,4 +1055,12 @@ fn a_timestamp_is_a_day_and_a_time_of_it_in_any_zone() {
         ("andBack", "true", 12_622_780_800_000, None),
         ("dayByDivision", "true", 12_622_780_800_000, Some(|millis| millis < 0 && millis % 86_400_000 != 0)),
     ]);
+}
+
+// guards: esc-1774fe349dca4d4481cd7a93d0ac09cd
+#[test]
+fn offsets_and_stamps_are_not_left_out_without_a_word() {
+    jvmcontract::tool_tier!();
+    temurin_21::never_left_out_without_a_word(&["zone_offsets_run_as_the_jdk_keeps_them", "a_day_may_be_an_int_or_in_a_box",
+        "a_timestamp_is_a_day_and_a_time_of_it_in_any_zone"]);
 }
