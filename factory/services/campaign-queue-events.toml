@@ -1,6 +1,13 @@
 # CAM-04. Installed only by the disposable CAM-01 journal.
 schema = "itl-events/v1"
 
+[CampaignReceiptConnection]
+version = 1
+role = "decision"
+says = "The dispatcher chose recorded receipts for this workshop before the first assignment"
+keys = { campaign = "campaign" }
+facts = { campaign = "name", membership = "event", grant = "event", queue = "event", integration = "event" }
+
 [CampaignQueueEntry]
 version = 1
 role = "decision"
@@ -15,6 +22,8 @@ reason = "digest"
 action = ["commission", "plan", "discover", "reshape", "priority", "block", "resume", "assign", "reconcile", "accept", "finish", "delivery", "activity", "review", "withdrawn", "input", "branch", "line", "ruling", "retire", "depend", "assembly", "adopt", "restore", "correction", "reopen"]
 
 [CampaignQueueEntry.optional]
+observed = { list = { facts = { ref = "event", seq = "number" } } }
+taskVersion = "number"
 expectedBase = "git"
 mainline = "git"
 trial = "digest"

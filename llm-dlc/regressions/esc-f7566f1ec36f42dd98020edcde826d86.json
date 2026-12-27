@@ -1,0 +1,42 @@
+{
+  "id": "esc-f7566f1ec36f42dd98020edcde826d86",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign receipts",
+  "paths": [
+    "factory/rules/campaign_receipts.py",
+    "factory/services/campaign_receipts.py",
+    "factory/services/campaign_queue.py"
+  ],
+  "head": "280d198f5fdd6ab8ca74ff866152ba41a6603b08",
+  "submitted": "280d198f5fdd6ab8ca74ff866152ba41a6603b08",
+  "firstFailure": "280d198f5fdd6ab8ca74ff866152ba41a6603b08",
+  "originalRun": "mat-q146",
+  "detectingRun": "mat-q146, ma-r",
+  "symptom": "An unread command could be withdrawn while its owner had joined and was still working. The queue permitted reconciliation and reassignment before the member closed.",
+  "evidence": "llm-dlc/loops/campaign-receipts-results.md#withdrawal-after-an-early-join",
+  "expected": "Require a confirmed close from each person who joined or read, plus withdrawal of each unread command.",
+  "invariant": "No member with an open round can be counted as stopped.",
+  "cause": "The projection used unread withdrawal alone on both the all-unread path and the mixed read and withdrawal path.",
+  "miss": "missing case",
+  "whyMissed": "The early join demonstration continued to a read. Withdrawal was tried only without an early join.",
+  "lesson": "Exercise read and round membership independently on both paths to withdrawal.",
+  "strategy": "campaign-receipts",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_receipts.py::Progress.test_an_unread_member_who_joined_must_also_close",
+      "strategy": "unit",
+      "claim": "An unread withdrawal cannot substitute for the close of an open round.",
+      "control": "Require both withdrawal and close after an early join, including one read and two unread commands. Keep withdrawal alone sufficient when nobody joined.",
+      "reason": "A read and a round membership are different records.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-receipts-results.md#withdrawal-after-an-early-join"
+      }
+    }
+  ],
+  "owner": "Factory campaigns",
+  "next": "Check for a late join again before reconciliation.",
+  "fix": "94485555003f22279b81bb8b86c088535d83c7a2"
+}
