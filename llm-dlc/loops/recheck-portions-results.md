@@ -37,7 +37,10 @@ waited for.
 - **Before portion 0** a trial job ran row 197's step on `ffe23750de76`: 3 of 3 as stored. The first try of portion
   0, on 26 December, gave no result ([why](recheck-inputs-results.md)).
 
-Each job passed, except the three below. Their results are under `verification/results/2026/12/23/`, by job.
+Each job passed, except the three below. The results are under `verification/results/`, by job and by the day
+the job was first written: `2026/12/23/` for portions 0 to 4 (`older-example-proofs` and
+`older-answers-beside-the-route`, the three failed jobs among them), `2026/12/25/` for the 30 jobs of the older
+layout, and `2026/12/27/` for the trial job and the two jobs of VF-002.
 
 ## Three rows without all their answers
 

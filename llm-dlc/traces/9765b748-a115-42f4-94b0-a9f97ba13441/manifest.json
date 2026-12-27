@@ -12,27 +12,27 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T03:59:17.734Z",
-  "duration_seconds": 117804,
+  "ended": "2026-12-27T04:21:47.759Z",
+  "duration_seconds": 119154,
   "stats": {
-    "turns": 41,
-    "api_calls": 1436,
-    "tool_calls": 1440,
-    "tool_errors": 15,
+    "turns": 42,
+    "api_calls": 1455,
+    "tool_calls": 1458,
+    "tool_errors": 16,
     "compactions": 7,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2976,
-      "output_tokens": 1519238,
-      "cache_read_input_tokens": 439282483,
-      "cache_creation_input_tokens": 3719701
+      "input_tokens": 3020,
+      "output_tokens": 1536341,
+      "cache_read_input_tokens": 449486593,
+      "cache_creation_input_tokens": 3751714
     }
   },
   "tools": {
-    "Bash": 1392,
+    "Bash": 1409,
     "Read": 24,
     "Write": 13,
-    "SendMessage": 8,
+    "SendMessage": 9,
     "Edit": 1,
     "ListAgents": 1,
     "ToolSearch": 1
@@ -153,24 +153,24 @@
     {
       "index": 7,
       "started": "2026-12-27T00:08:27.064Z",
-      "ended": "2026-12-27T03:59:17.734Z",
-      "turns": 8,
-      "api_calls": 204,
+      "ended": "2026-12-27T04:21:47.759Z",
+      "turns": 9,
+      "api_calls": 223,
       "usage": {
-        "input_tokens": 448,
-        "output_tokens": 212892,
-        "cache_read_input_tokens": 70644392,
-        "cache_creation_input_tokens": 500525
+        "input_tokens": 492,
+        "output_tokens": 229995,
+        "cache_read_input_tokens": 80848502,
+        "cache_creation_input_tokens": 532538
       },
-      "peak_context_tokens": 523921
+      "peak_context_tokens": 555936
     }
   ],
   "log": {
-    "sha256": "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c",
-    "bytes": 9907841,
-    "lines": 10749,
+    "sha256": "fcdf50dee90256d28a824d7f2f7631d84c25b9c58382024af82b882b528ef799",
+    "bytes": 10017135,
+    "lines": 10894,
     "gzip_bytes": null,
-    "cutId": "18dd89d779ad47c6d21ce8aa9a51499fd5f6efc96ff596b1c4c3b6b0f1df0f44",
+    "cutId": "f1af1245e55eb42b63fb6d595662b8fa23c61f6d23add0c661312a06859c6c96",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -503,6 +503,14 @@
       "summary": "Record the 30 older-layout answers of the recheck and close VF-158",
       "body": "Round prf-4. Portions 5 and 6 of the recheck of older proofs ran on 93f934a892f7 on 27 December 2026: the 30 examples of the older layout that VF-158 names, 30 jobs, all passed. All 30 answers are the stored ones, 16 established and 14 refuted, with the same sources, engine, vacuity and obligations. Two differences are no other answer and were checked row by row: ten stored records name no claim ID and the new ones do, and three domains now say that an array is not null or that two arrays are not the same one, words for a restriction that always applied. PRF and pr-r counted both portions apart and agree.\n\nVF-158's closing condition is met, so its status is closed and its entry moves to the closed ones. The results page now covers portions 0 to 6 (227 answers asked again, 216 as stored, 10 without an answer, 1 not saved, none turned into its opposite), VF-055's note says so, and row 339 is linked to VF-210 to VF-212, which describe the same stop at the default charset. VF-055 stays open.\n\nNo job was started for this and nothing of the checker changed. Quick tests for the change ran clean, and doc_links.py --changed found 0 unresolved links.",
       "log_sha256": "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c"
+    },
+    {
+      "change_id": "lqtkwzrmxorwztryzvrmlotnoolszpot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the three result folders on the recheck's results page",
+      "body": "From pr-r's review of 9c3a469ae806: the page said that the results of every job are under verification/results/2026/12/23. That holds only for portions 0 to 4. The 30 jobs of the older layout are under 2026/12/25 and the trial job and the two jobs of VF-002 under 2026/12/27, by the day each job was first written. A second change note holds the page's new digest. Quick tests for the change ran clean.",
+      "log_sha256": "fcdf50dee90256d28a824d7f2f7631d84c25b9c58382024af82b882b528ef799"
     }
   ],
   "logs": {
@@ -827,6 +835,15 @@
       "lines": 10749,
       "gzip_bytes": null,
       "cutId": "18dd89d779ad47c6d21ce8aa9a51499fd5f6efc96ff596b1c4c3b6b0f1df0f44",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "fcdf50dee90256d28a824d7f2f7631d84c25b9c58382024af82b882b528ef799": {
+      "url": null,
+      "bytes": 10017135,
+      "lines": 10894,
+      "gzip_bytes": null,
+      "cutId": "f1af1245e55eb42b63fb6d595662b8fa23c61f6d23add0c661312a06859c6c96",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
