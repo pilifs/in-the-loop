@@ -1971,7 +1971,8 @@ attempt 1, and a revision is audited without the runner's state, which the repor
 **The indexes are derived.** `results/index.json` and each day's `index.json` are computed from the receipts by
 `records.index_documents`. `collect` writes them with it and the audit compares the committed files with it, so a
 stale, missing or extra row is told from the receipts alone. At the pinned revision the function gives all seven
-index files back to the byte.
+index files back to the byte. See [rebuild the result indexes at a landing](result-inventory.md)
+for an offline exercise that needs no saved index files.
 
 **A row's time has a scope.** An index row's `wallSeconds` is the requested steps' time. A job that failed while
 it was being prepared has 0 there and its elapsed time in the receipt's own `wallSeconds`: job
