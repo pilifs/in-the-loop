@@ -46,8 +46,9 @@ export default {
 // Offline rehearsal only. Nothing in the live handler selects this export.
 // Each binding is a separate fake reader. These are already assembled public
 // representations; no URL, request or object can select a store.
-export function releaseTrial(origins, readers, gunzip) {
+export function releaseTrial(origins, readers, gunzip, stage) {
   if (typeof gunzip !== "function") throw new Error("offline decoder required");
+  if (stage !== undefined && typeof stage !== "function") throw new Error("invalid offline staging");
   for (const name of ["legacy", "replacement"]) {
     if (origins[name]?.name !== name || typeof origins[name].read !== "function" ||
         typeof readers[name] !== "symbol" || readers[name] !== origins[name].reader ||
@@ -68,7 +69,8 @@ export function releaseTrial(origins, readers, gunzip) {
       const match = KEY.exec(key);
       if (!match || entry.sha256 !== match[1] || typeof entry.encodedSha256 !== "string" ||
           !/^[a-f0-9]{64}$/.test(entry.encodedSha256) ||
-          ![entry.bytes, entry.encodedBytes].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 16 * 1024 * 1024) ||
+          ![entry.bytes, entry.encodedBytes].every(n => Number.isSafeInteger(n) && n >= 0 &&
+            n <= (stage ? 64 : 16) * 1024 * 1024) ||
           entry.encodedBytes === 0) throw new Error("invalid representation");
       grants.set(key, { ...entry });
     }
@@ -96,10 +98,19 @@ export function releaseTrial(origins, readers, gunzip) {
         const object = await active.origin.read(active.reader, key);
         if (!allowed() || object.status === 404) return missing();
         // No following redirects, guessing another binding or trusting opaque metadata.
-        if (object.status !== 200 || !(object.body instanceof Uint8Array) ||
-            object.body.byteLength !== grant.encodedBytes) throw new Error("invalid response");
-        data = new Uint8Array(object.body);
-        await verifyTrialGzip(data, grant, gunzip);
+        if (object.status !== 200) throw new Error("invalid response");
+        if (stage) {
+          // The isolated bridge verifies the entire private object before returning a range reader.
+          data = await stage(object.body, grant, allowed);
+          if (data.sha256 !== grant.sha256 || data.bytes !== grant.bytes ||
+              data.encodedSha256 !== grant.encodedSha256 || data.encodedBytes !== grant.encodedBytes ||
+              typeof data.stream !== "function") throw new Error("incomplete stage");
+        } else {
+          if (!(object.body instanceof Uint8Array) || object.body.byteLength !== grant.encodedBytes)
+            throw new Error("invalid response");
+          data = new Uint8Array(object.body);
+          await verifyTrialGzip(data, grant, gunzip);
+        }
         if (!allowed()) return missing();
         if (method === "GET") {
           ctx.waitUntil((async () => {
@@ -108,8 +119,9 @@ export function releaseTrial(origins, readers, gunzip) {
           })());
         }
       }
+      if (stage) await ctx.beforeExpose?.();
       if (!allowed()) return missing();
-      return new Response(method === "HEAD" ? null : data, { headers: {
+      return new Response(method === "HEAD" ? null : stage ? data.stream(allowed) : data, { headers: {
         "content-type": "application/gzip", "cache-control": "no-store",
         "access-control-allow-origin": "*", "x-log-sha256": grant.sha256,
         etag: '"' + grant.encodedSha256 + '"',

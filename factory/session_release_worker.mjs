@@ -186,9 +186,12 @@ async function exercise() {
 
 try {
   const args = process.argv.slice(2);
-  require(!args.length || args.length === 1 && args[0] === "--exercise");
+  require(!args.length || args.length === 1 && ["--exercise", "--staged", "--stage-controls"].includes(args[0]));
   let result;
-  if (args.length) result = await exercise();
+  if (args[0] === "--staged" || args[0] === "--stage-controls") {
+    const staged = await import("./session_release_stage.mjs");
+    result = await (args[0] === "--staged" ? staged.bridge : staged.controls)(releaseTrial, ask);
+  } else if (args.length) result = await exercise();
   else {
     const chunks = [];
     let length = 0;
