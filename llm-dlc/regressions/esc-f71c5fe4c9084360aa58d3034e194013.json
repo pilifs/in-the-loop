@@ -1,0 +1,41 @@
+{
+  "id": "esc-f71c5fe4c9084360aa58d3034e194013",
+  "paths": [
+    "factory/services/dispatch_line.py"
+  ],
+  "date": "2026-12-27",
+  "head": "9fdd3d0d358cd3cf636820b50804c2af17783dc5",
+  "firstFailure": "9fdd3d0d358cd3cf636820b50804c2af17783dc5",
+  "stage": "use",
+  "component": "Pairs signed receipt",
+  "evidence": "factory/dispatch-load.md#observations",
+  "symptom": "An injected timeout checking the ancestry of a present revision was reported as waiting for its landing.",
+  "next": "Report a failed ancestry probe as unavailable evidence and keep the delivery pending.",
+  "classification": "pre-existing",
+  "detectingRun": "Q224 disposable reader comparison",
+  "invariant": "Failure to run or finish an ancestry check must remain distinguishable from a negative Git answer.",
+  "expected": "Failure to run or finish an ancestry check must remain distinguishable from a negative Git answer.",
+  "cause": "A failed Git command and a negative ancestry test both returned no output. The subsequent object check could only prove existence.",
+  "miss": "missing scenario",
+  "whyMissed": "A changing tip and missing objects were covered, but a deadline while both endpoints existed was absent.",
+  "lesson": "Test a timeout, an execution error, a negative status and a successful answer for the same pair of commits.",
+  "strategy": "dispatch-load",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_load.py::Ancestry.test_a_timed_out_ancestry_probe_is_not_a_negative_answer",
+      "strategy": "unit",
+      "claim": "Failure to run or finish an ancestry check must remain distinguishable from a negative Git answer.",
+      "control": "An ordinary exit of one still reports a pending landing. Exit zero passes.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/dispatch-load.md#observations"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/dispatch-load.md#observations",
+    "failure": "The timeout, process error and exit 128 all appeared as waiting for a landing.",
+    "fixed": "All three report unavailable writer evidence. Genuine pending and successful checks keep their meaning."
+  }
+}

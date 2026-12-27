@@ -12,26 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T20:48:19.695Z",
-  "duration_seconds": 71898,
+  "ended": "2026-12-27T22:09:20.649Z",
+  "duration_seconds": 76759,
   "stats": {
-    "turns": 18,
-    "api_calls": 1173,
-    "tool_calls": 2191,
-    "tool_errors": 37,
+    "turns": 19,
+    "api_calls": 1348,
+    "tool_calls": 2536,
+    "tool_errors": 40,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2325643,
-      "output_tokens": 375142,
-      "cache_read_input_tokens": 323389016,
+      "input_tokens": 2446966,
+      "output_tokens": 417950,
+      "cache_read_input_tokens": 364096310,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1154,
-    "Bash": 939,
-    "apply_patch": 98
+    "exec": 1327,
+    "Bash": 1102,
+    "apply_patch": 106,
+    "wait": 1
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -43,6 +44,7 @@
     "~/code/in-the-loop-tec/factory/campaign-dispatch.md",
     "~/code/in-the-loop-tec/factory/campaigns.md",
     "~/code/in-the-loop-tec/factory/commands/dispatch.py",
+    "~/code/in-the-loop-tec/factory/dispatch-load.md",
     "~/code/in-the-loop-tec/factory/dispatch-mailbox.md",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
@@ -53,8 +55,11 @@
     "~/code/in-the-loop-tec/factory/services/campaign_preview.py",
     "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
     "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_delivery.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_line.py",
     "~/code/in-the-loop-tec/factory/services/dispatch_recipient.py",
     "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_load.py",
     "~/code/in-the-loop-tec/factory/test_dispatch_mailbox.py",
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/job_times.py",
@@ -72,13 +77,16 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-5c25b7daf0f04e03901f41b19d60fac3.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-62b5e82c00ec4a54b047d4e7f217c508.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-7b5c32e10f4042b4874653c60c2f47ca.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-81e94bda96f8443eba1b6f18ae4b08a0.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-926768f0bb184940b8b1e2370eb49389.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-a9e41d9598d247f9a7e3d9f5d01d3159.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-f71c5fe4c9084360aa58d3034e194013.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-preview.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-load.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-mailbox.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/job-announcement.json",
@@ -124,24 +132,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T20:48:19.695Z",
-      "turns": 0,
-      "api_calls": 136,
+      "ended": "2026-12-27T22:09:20.649Z",
+      "turns": 1,
+      "api_calls": 311,
       "usage": {
-        "input_tokens": 154037,
-        "output_tokens": 34422,
-        "cache_read_input_tokens": 15953858,
+        "input_tokens": 275360,
+        "output_tokens": 77230,
+        "cache_read_input_tokens": 56661152,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 159554
+      "peak_context_tokens": 279330
     }
   ],
   "log": {
-    "sha256": "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557",
-    "bytes": 11119665,
-    "lines": 9450,
+    "sha256": "e684d1d30680d5bfc28ebb68fbf7760b6510ae9dc501733a1eea8da554e4cf9f",
+    "bytes": 12376352,
+    "lines": 10872,
     "gzip_bytes": null,
-    "cutId": "381af02eaa411f00012bf0419ff656412aa162a1a0ad5b0071384f409b837dad",
+    "cutId": "2886b2d98183c51166c0181fa83552e0491dd1b4029a407db2eaafd47febf07c",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -386,6 +394,14 @@
       "summary": "Link the two mailbox regressions to their verified fix",
       "body": "Record 4d98e9ceb15a02f9af373a532702f4326ac8091d as the implementation that corrected stale delivery and cursor classification. The original handoff and three failing checks remain in the records. The final quick selection of the same 315 reached files passed 281 targets in run 9f7c649497eb4832b4a427c8beba930c, with 238 saved replays in agreement. The five mailbox cases over the quick cutoff stayed out.",
       "log_sha256": "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557"
+    },
+    {
+      "change_id": "tsyvrunorsoqmlrrtyysrlqsyllpsvns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Coordinate retries of concurrent first reads in Pairs",
+      "body": "A first read from pending can be the offer itself. Six pairs racing to collect twelve signed deliveries exhausted all five journal attempts on seven readers. Serialize a retry after headMoved on the shared private directory and recheck the complete ticket. Bound lock acquisition at twenty seconds. Preserve the five attempts and head guard.\n\nDistinguish a failed Git ancestry check from an actual negative result. The revised disposable readers completed all twelve starts and recovered after a lost reply. Quick run 8f1fabcd791a4292baa69adb43466bf4 passed 294 targets and all 240 saved replays matched. Slower tests and the two suites that would include them stayed out.",
+      "log_sha256": "e684d1d30680d5bfc28ebb68fbf7760b6510ae9dc501733a1eea8da554e4cf9f"
     }
   ],
   "logs": {
@@ -629,6 +645,15 @@
       "lines": 9450,
       "gzip_bytes": null,
       "cutId": "381af02eaa411f00012bf0419ff656412aa162a1a0ad5b0071384f409b837dad",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "e684d1d30680d5bfc28ebb68fbf7760b6510ae9dc501733a1eea8da554e4cf9f": {
+      "url": null,
+      "bytes": 12376352,
+      "lines": 10872,
+      "gzip_bytes": null,
+      "cutId": "2886b2d98183c51166c0181fa83552e0491dd1b4029a407db2eaafd47febf07c",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

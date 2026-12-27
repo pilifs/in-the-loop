@@ -13,6 +13,29 @@ from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, require
 
 COLLECTION_SECONDS = 300
+RETRY_WAIT_SECONDS = 20
+
+
+@contextmanager
+def retrying(d):
+    """Take turns only after a refused first read. Other writers still have to pass the same guards."""
+    d.vault.check()
+    # All local readers share the private directory inode. Its advisory lock
+    # creates no persistent state and is independent of both background waits.
+    fd = os.open(d.vault.folder, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        end = time.monotonic() + RETRY_WAIT_SECONDS
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                left = end - time.monotonic()
+                require(left > 0, "Other readers are busy, retry the original read.")
+                time.sleep(min(.02, left))
+        yield
+    finally:
+        os.close(fd)
 
 
 def wait_path(d, owner, *, landings=False):

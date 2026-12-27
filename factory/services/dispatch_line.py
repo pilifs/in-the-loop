@@ -18,6 +18,8 @@ def repository(d):
 
 def git(d, *args, raw=False):
     root = repository(d)
+    ancestry = args[:2] == ("merge-base", "--is-ancestor")
+    unavailable = "cannot check the writer line right now, retry the original request"
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null",
                GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
     try:
@@ -25,7 +27,13 @@ def git(d, *args, raw=False):
                                  "--git-dir", str(root / ".git"), *args], cwd=root, env=env,
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
+        if ancestry or args[:1] == ("rev-parse",):
+            raise Problem(unavailable) from None
         return None
+    # Only exit 1 is evidence that the commit is not an ancestor. Proving
+    # both objects exist later cannot repair a failed ancestry check.
+    if ancestry:
+        require(result.returncode in (0, 1), unavailable)
     return (result.stdout if raw else result.stdout.strip()) if result.returncode == 0 else None
 
 
