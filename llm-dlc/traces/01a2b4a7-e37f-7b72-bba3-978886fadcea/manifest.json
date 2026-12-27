@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T14:39:40.717Z",
-  "duration_seconds": 52939,
+  "ended": "2026-12-27T17:43:21.821Z",
+  "duration_seconds": 63960,
   "stats": {
-    "turns": 8,
-    "api_calls": 343,
-    "tool_calls": 614,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 514034,
+    "turns": 10,
+    "api_calls": 467,
+    "tool_calls": 839,
+    "tool_errors": 7,
+    "compactions": 1,
+    "peak_context_tokens": 549529,
     "usage": {
-      "input_tokens": 704536,
-      "output_tokens": 145801,
-      "cache_read_input_tokens": 105904886,
+      "input_tokens": 1396594,
+      "output_tokens": 193023,
+      "cache_read_input_tokens": 131294100,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 335,
-    "Bash": 254,
-    "apply_patch": 24,
+    "exec": 456,
+    "Bash": 350,
+    "apply_patch": 32,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -41,32 +41,50 @@
     "factory/services/python_limit.py",
     "factory/test_campaign_pilot.py",
     "factory/test_python_limit.py",
+    "llm-dlc/regressions/strategies/capture-decisions.json",
     "llm-dlc/specification.md",
     "llm-dlc/tools/artifacts.py",
-    "llm-dlc/tools/test_archive_cache.py"
+    "llm-dlc/tools/capture_store.py",
+    "llm-dlc/tools/test_archive_cache.py",
+    "llm-dlc/tools/test_capture_decisions.py",
+    "llm-dlc/tools/test_capture_variants.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:21.685Z",
-      "ended": "2026-12-27T14:39:40.717Z",
-      "turns": 8,
-      "api_calls": 343,
+      "ended": "2026-12-27T17:27:13.424Z",
+      "turns": 10,
+      "api_calls": 375,
       "usage": {
-        "input_tokens": 704536,
-        "output_tokens": 145801,
-        "cache_read_input_tokens": 105904886,
+        "input_tokens": 1251936,
+        "output_tokens": 157371,
+        "cache_read_input_tokens": 122157211,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 514034
+      "peak_context_tokens": 549529
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T17:27:13.435Z",
+      "ended": "2026-12-27T17:43:21.821Z",
+      "turns": 0,
+      "api_calls": 92,
+      "usage": {
+        "input_tokens": 144658,
+        "output_tokens": 35652,
+        "cache_read_input_tokens": 9136889,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 147212
     }
   ],
   "log": {
-    "sha256": "eb19a2a31fae13cfd53cae6dbefdc39b3a32219c826c10f2e0ad87448deb2ca0",
-    "bytes": 4290853,
-    "lines": 2818,
+    "sha256": "b1341c91386b1516f21e7c6a934394fd2dc46c8868fa946257aadd550775fe90",
+    "bytes": 5764926,
+    "lines": 3797,
     "gzip_bytes": null,
-    "cutId": "3469c2278d66bf65d14ff92ae597ca741d8e4ec074e1bfc93585a72a9652467f",
+    "cutId": "e2e5e61fd31a742cd430afecc48ec1e1d58327e260dc09a74c9c08273551aca9",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -95,6 +113,22 @@
       "summary": "Prepare an offline decision package for a two-pair campaign pilot",
       "body": "Pin the source inventory, owner checks and compatibility requirements. Show why the retained rehearsal sequence leaves this pilot blocked and list the decisions the operator still needs. An invented packet can demonstrate consistency only. The checker issues no permission or dispatch.\n\nReuse the campaign contracts to bind the edition, assignments, grant, named outcomes, private head and writer receipt. Exercise six requested negative controls and the stop, uncertain response and accepted return with stand-ins. Six focused quick tests, cost lint and guide links passed. The broader dry run selected eleven slower tests and one without timing evidence and was left unstarted.",
       "log_sha256": "eb19a2a31fae13cfd53cae6dbefdc39b3a32219c826c10f2e0ad87448deb2ca0"
+    },
+    {
+      "change_id": "rytstoqonuupuowyuoklnrvkpxyqxqqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every marking decision before reusing captured records",
+      "body": "The initial scan of a record misses matches exposed by a later marking pass and identifies a review by only one of its accepted IDs. Keep keyed references to the questions asked for each rendering. Reuse it only under matching decisions. Rebuild older entries from source and leave the original cut bindings intact.\n\nIndependent full captures agreed on bytes, length and digest for six invented revocations after four disagreements on the base. A store built by the previous implementation retained six exact bindings. The focused checks passed. The broader preview included slower tests and a test with no timing, so it did not run.",
+      "log_sha256": "6c9ebb10b231a0f1c4a7ee68d10b008dae3c8a12deb8c31621808e22eb47ca64"
+    },
+    {
+      "change_id": "zwlqokwlmvmxnqqorwvmsysutxqomqsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require consistent capture records for the selected renderer",
+      "body": "Keep untracked decisions outside the source and record fast paths. Require each variant to match the identity of its record and the decisions for this renderer. Reject malformed metadata and inconsistent answers. The session owner retains its distinct scanner fingerprint and append reuse.\n\nTwenty selected quick checks passed. The independent comparisons matched six fresh captures and ten checks on retained and corrected prefixes. Timing exclusions still prevent the broad run.",
+      "log_sha256": "b1341c91386b1516f21e7c6a934394fd2dc46c8868fa946257aadd550775fe90"
     }
   ],
   "logs": {
@@ -122,6 +156,24 @@
       "lines": 2818,
       "gzip_bytes": null,
       "cutId": "3469c2278d66bf65d14ff92ae597ca741d8e4ec074e1bfc93585a72a9652467f",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "6c9ebb10b231a0f1c4a7ee68d10b008dae3c8a12deb8c31621808e22eb47ca64": {
+      "url": null,
+      "bytes": 5530443,
+      "lines": 3518,
+      "gzip_bytes": null,
+      "cutId": "7f4a0cea6cf55e568e4fa888f7d051b5869c9dc6585bf628cd9d1302ad8edc87",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "b1341c91386b1516f21e7c6a934394fd2dc46c8868fa946257aadd550775fe90": {
+      "url": null,
+      "bytes": 5764926,
+      "lines": 3797,
+      "gzip_bytes": null,
+      "cutId": "e2e5e61fd31a742cd430afecc48ec1e1d58327e260dc09a74c9c08273551aca9",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }
