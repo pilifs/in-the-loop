@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-184000-older-layout-answers-140-d1cd4c7f",
+  "title": "Decide example 140 again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs 140-a-half-open-bisection-that-answers-the-empty-table-first-throws-for-a-key-above-the-last-match, which only an older checker has decided, with the current one. The stored answer is: refuted.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove"
+    ]
+  },
+  "links": {
+    "findings": [
+      "VF-055"
+    ],
+    "examples": [
+      "140"
+    ]
+  },
+  "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
+  "case": "140",
+  "batch": {
+    "id": "older-layout-answers",
+    "row": "140",
+    "work": "d1cd4c7fdff761dc1709534b008c442b7dde21c9065005d48b4480ecff0b8b0a"
+  },
+  "submitted": {
+    "by": "the recheck of older proofs",
+    "at": "2026-12-25T18:40:00+00:00"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "git",
+    "python3",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 140"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/older-proofs-again/results/140.json",
+    {
+      "path": "verification/experiments/older-proofs-again/results/older-layout/140-a-half-open-bisection-that-answers-the-empty-table-first-throws-for-a-key-above-the-last-match",
+      "required": false
+    }
+  ]
+}
