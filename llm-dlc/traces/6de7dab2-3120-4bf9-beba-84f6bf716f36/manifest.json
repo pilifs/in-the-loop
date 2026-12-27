@@ -12,31 +12,34 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:09:26Z",
-  "ended": "2026-12-27T09:58:43Z",
-  "duration_seconds": 6557,
+  "ended": "2026-12-27T14:43:47Z",
+  "duration_seconds": 23661,
   "stats": {
     "turns": 1,
-    "api_calls": 143,
-    "tool_calls": 210,
-    "tool_errors": 18,
-    "compactions": 1,
+    "api_calls": 299,
+    "tool_calls": 391,
+    "tool_errors": 28,
+    "compactions": 2,
     "peak_context_tokens": 511385,
     "usage": {
-      "input_tokens": 954756,
-      "output_tokens": 256975,
-      "cache_read_input_tokens": 34278335,
+      "input_tokens": 2233402,
+      "output_tokens": 676664,
+      "cache_read_input_tokens": 82666161,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 85,
-    "Bash": 75,
-    "Edit": 25,
-    "Write": 13,
-    "update_steps": 8,
-    "manage_task": 4
+    "Bash": 153,
+    "Read": 136,
+    "Edit": 47,
+    "Write": 28,
+    "update_steps": 17,
+    "manage_task": 10
   },
   "files_touched": [
+    "verification/experiments/cycle-graph/CycleGraphEquiv.lean",
+    "verification/experiments/cycle-graph/README.md",
+    "verification/experiments/cycle-graph/check_cycle_graph.py",
     "verification/experiments/lean-trial-lean/CycleEncoding.lean",
     "verification/experiments/lean-trial-lean/ExportedBridge.lean",
     "verification/experiments/lean-trial-lean/README.md",
@@ -46,7 +49,15 @@
     "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/registration.txt",
     "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/reproduction.txt",
     "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/source-bytes.txt",
-    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/source-pointers.txt"
+    "~/.cache/in-the-loop/lean-trial-lean-q114/advice-reasons/source-pointers.txt",
+    "~/.cache/in-the-loop/q140-cycle-graph/bench_bdd.py",
+    "~/.cache/in-the-loop/q140-cycle-graph/bench_cert.py",
+    "~/.cache/in-the-loop/q140-cycle-graph/test_rec.py",
+    "~/.cache/in-the-loop/reports/lc-1-q114-L-C-1.md",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-interpretation.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-trust.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-disposable-model.txt",
+    "~/.cache/in-the-loop/reports/lc-1-q140-decide-missing-condition.txt"
   ],
   "context_windows": [
     {
@@ -66,24 +77,38 @@
     {
       "index": 1,
       "started": "2026-12-27T09:08:00Z",
-      "ended": "2026-12-27T09:58:43Z",
+      "ended": "2026-12-27T12:44:56Z",
       "turns": 0,
-      "api_calls": 62,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 311255,
-        "output_tokens": 96560,
-        "cache_read_input_tokens": 8954408,
+        "input_tokens": 636423,
+        "output_tokens": 304965,
+        "cache_read_input_tokens": 28562022,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 230610
+      "peak_context_tokens": 505272
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T12:44:56Z",
+      "ended": "2026-12-27T14:43:47Z",
+      "turns": 0,
+      "api_calls": 97,
+      "usage": {
+        "input_tokens": 953478,
+        "output_tokens": 211284,
+        "cache_read_input_tokens": 28780212,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 483780
     }
   ],
   "log": {
-    "sha256": "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e",
-    "bytes": 1888591,
-    "lines": 384,
+    "sha256": "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96",
+    "bytes": 3802369,
+    "lines": 777,
     "gzip_bytes": null,
-    "cutId": "4a497dad7f9c8127128a63858ac099a5757f46deb3790690f6ad7f8c2e1bf1ec",
+    "cutId": "3b68448697aca16459f7229b273f24019c2d288dddaaa8e56813d52a5bac1c63",
     "generation": 1,
     "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36"
   },
@@ -96,6 +121,14 @@
       "summary": "Add Lean 4.36.0 cycle-encoding trial and Rust export bridge (Q114)",
       "body": "Add verification/experiments/lean-trial-lean/ evaluating how much Lean 4.36.0 under foundational-v1 can establish about Blaster::cycled (lib/src/bmc/bits/cycles.rs:109-169) at common trial revision 3452baff566016cbe55e4701094d2ba9606e7d02 for 64-bit signed inputs, cycle size 3, unit {size: 2, constant: 0, words: []}, and offsets 0 and i64::MAX.\n\nCycleEncoding.lean and ExportedBridge.lean prove universal BitVec 64 coverage, encoding uniqueness, intermediate non-wrap, refusal predicates (including solver transcript disabling cycle selection), scaled-origin fallback, universal unsatisfiability when !within((origin, origin), all(64)) is removed on offset = i64::MAX, and five-point kernel evaluation on the exported 803-gate Blaster.defs DAG.\n\nVerified with check_trial.py (--generate, --verify, and --measure-repeats, modelId 7fb5ee5a34c4bff9cf85fd4bf7ce56ed1468ac132ecee84ab6e1b111f2bfa67b, 18 checked declarations, 10 negative controls), jobs/lean.py find, doc_links.py --changed, factory test escapes --changed, and test_costs.py run --changed (run 789d74dad6da42e19595a8461dcd898a: 18/18 suites, 189 quick tests, 218 replays).",
       "log_sha256": "bc879dbf071a59a2ac2bceb27733f832b478d61889729ebc3db9c2b26734ae2e"
+    },
+    {
+      "change_id": "nlsquupwnyqpqurxlsuyrnowtyqklmuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Connect Q114 saved cycle gate graphs to their universal 2^65 specification",
+      "body": "Add an isolated Lean 4.36.0 proof package and independent exhaustive 65-variable ROBDD checker under verification/experiments/cycle-graph/ consuming Q114's landed artifacts read-only. Prove under foundational-v1 (zero bv_decide, native_decide, or sorry) that both 803-entry saved Boolean gate graphs (offset = 0 and offset = i64::MAX zero-origin fallback) pass strict zero-default-repair well-formedness and the 4-condition cycle-interface check, satisfy two-way CircuitConditionsHold agreement and 64-bit CircuitReconstruct64 agreement across every unrestricted (c : BitVec 62, p : BitVec 2, r : BitVec 1) assignment bound to packInputBits (including p = 3 and the eight wrapping edge sums), and accept every x : BitVec 64 uniquely at witness62 x. Exercise interior 42 <-> 43 output-swap, 4-condition 42-rejection and p = 3 wrong-admission, 3-of-4 redundant-condition omission, malformed-graph, and valid commuted/reordered restored-graph controls under fresh disposable identities (verified via Inspect.lean) separately from stale digests. Verified via check_cycle_graph.py (--verify, --disposable-fresh-identities, --measure-repeats, --measure-warm), doc_links.py --changed, factory test escapes, and test_costs.py run --changed (18/18 suites, 226 replays).",
+      "log_sha256": "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96"
     }
   ],
   "logs": {
@@ -105,6 +138,15 @@
       "lines": 384,
       "gzip_bytes": null,
       "cutId": "4a497dad7f9c8127128a63858ac099a5757f46deb3790690f6ad7f8c2e1bf1ec",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "98ecee1587031086d4afb1bec4f54a75ee955958c82bf4c2b7fdcabd6968db96": {
+      "url": null,
+      "bytes": 3802369,
+      "lines": 777,
+      "gzip_bytes": null,
+      "cutId": "3b68448697aca16459f7229b273f24019c2d288dddaaa8e56813d52a5bac1c63",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     }

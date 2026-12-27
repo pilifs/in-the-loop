@@ -1,0 +1,908 @@
+{
+  "schema": "q140-cycle-graph-equiv-results/v1",
+  "handoff": "Q140 · java/cycle-graph · Edition 1",
+  "q114Inputs": {
+    "q114LandedCommit": "3a400fa58ec8bd3dba675951aa698dbf6d37660c",
+    "q114CommitPresent": true,
+    "workspaceHead": "036075e72624b89a5004c71c12be90d141aaeb21",
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+    "pinnedCyclesRsSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+    "allQ114ArtifactsMatch": true,
+    "files": {
+      "verification/experiments/lean-trial-lean/CycleEncoding.lean": {
+        "expectedSha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+        "actualSha256": "9d2bdcf2d556b9082f25a7b2df030d4976864b0779bcbc6b864307b9d0778b50",
+        "workingTreeGitBlob": "2a55c670b3c6a8562755c25504ba83ff0cbd23a4",
+        "headGitBlob": "2a55c670b3c6a8562755c25504ba83ff0cbd23a4",
+        "q114CommitGitBlob": "2a55c670b3c6a8562755c25504ba83ff0cbd23a4",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-lean/ExportedBridge.lean": {
+        "expectedSha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+        "actualSha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+        "workingTreeGitBlob": "f089cf78839678b4a06713d432b1ab7087888691",
+        "headGitBlob": "f089cf78839678b4a06713d432b1ab7087888691",
+        "q114CommitGitBlob": "f089cf78839678b4a06713d432b1ab7087888691",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-lean/cycle-encoding.lean-recipe.json": {
+        "expectedSha256": "e38909f6b0929f30a33c7cf0e4034e96bac05f87f088c61027a9aedf9a98190e",
+        "actualSha256": "e38909f6b0929f30a33c7cf0e4034e96bac05f87f088c61027a9aedf9a98190e",
+        "workingTreeGitBlob": "890e7db2447feb6d81448d9166d263c3fd9eecfd",
+        "headGitBlob": "890e7db2447feb6d81448d9166d263c3fd9eecfd",
+        "q114CommitGitBlob": "890e7db2447feb6d81448d9166d263c3fd9eecfd",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-lean/results.json": {
+        "expectedSha256": "d4388554bae65199598d4efe3a7b78f1d2339644294e42c87fe0f85ae661228c",
+        "actualSha256": "d4388554bae65199598d4efe3a7b78f1d2339644294e42c87fe0f85ae661228c",
+        "workingTreeGitBlob": "570a103856fd511bcb9ef2daf25486a284842e1d",
+        "headGitBlob": "570a103856fd511bcb9ef2daf25486a284842e1d",
+        "q114CommitGitBlob": "570a103856fd511bcb9ef2daf25486a284842e1d",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-lean/check_trial.py": {
+        "expectedSha256": "976938583d3e5cca017d6ffd28afbdf2002ea0f29f90c7156cef52e657aa1923",
+        "actualSha256": "976938583d3e5cca017d6ffd28afbdf2002ea0f29f90c7156cef52e657aa1923",
+        "workingTreeGitBlob": "6606bc8988dfa9641f7baaf4a3a65f9b102edf8b",
+        "headGitBlob": "6606bc8988dfa9641f7baaf4a3a65f9b102edf8b",
+        "q114CommitGitBlob": "6606bc8988dfa9641f7baaf4a3a65f9b102edf8b",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-lean/README.md": {
+        "expectedSha256": "6c1ca7ff382afbd27e19f9c0a54de550d1842ae3e4addc8573d8db6434c0abe4",
+        "actualSha256": "6c1ca7ff382afbd27e19f9c0a54de550d1842ae3e4addc8573d8db6434c0abe4",
+        "workingTreeGitBlob": "b2545b98157e56b70e764916aaa2d1604acf2f77",
+        "headGitBlob": "b2545b98157e56b70e764916aaa2d1604acf2f77",
+        "q114CommitGitBlob": "b2545b98157e56b70e764916aaa2d1604acf2f77",
+        "matched": true
+      }
+    }
+  },
+  "robddEquivalence": {
+    "graphsIdentical": true,
+    "offset0CanonicalDagSha256": "d545cabe0d6781569787f1f02af181d609e9cc18b0eceeb38e4b09a2fd6fba51",
+    "offsetMaxCanonicalDagSha256": "d545cabe0d6781569787f1f02af181d609e9cc18b0eceeb38e4b09a2fd6fba51",
+    "offset0Robdd": {
+      "shape": {
+        "totalEntries": 803,
+        "definedGates": 802,
+        "liveGates": 681,
+        "deadGates": 121,
+        "inputsSeen": 65,
+        "opCounts": {
+          "constTrue": 1,
+          "input": 65,
+          "and": 430,
+          "xor": 306,
+          "ite": 0
+        },
+        "wordArity": 64,
+        "condArity": 4
+      },
+      "bddNodeCount": 3054,
+      "wallSeconds": 0.0064,
+      "totalInputAssignments": "36893488147419103232",
+      "admittedAssignmentCount": "18446744073709551616",
+      "rejectedAssignmentCount": "18446744073709551616",
+      "p3AdmittedCount": 0,
+      "conditionsMatchAll2Pow65": true,
+      "fourIndividualCondPredicatesMatch": true,
+      "wordMatchesAll2Pow65": true,
+      "wordMatchesOnAllAdmitted": true,
+      "universalEquivalenceHolds": true,
+      "conditionCounterexample": null,
+      "wordCounterexample": null
+    },
+    "offsetMaxRobdd": {
+      "shape": {
+        "totalEntries": 803,
+        "definedGates": 802,
+        "liveGates": 681,
+        "deadGates": 121,
+        "inputsSeen": 65,
+        "opCounts": {
+          "constTrue": 1,
+          "input": 65,
+          "and": 430,
+          "xor": 306,
+          "ite": 0
+        },
+        "wordArity": 64,
+        "condArity": 4
+      },
+      "bddNodeCount": 3054,
+      "wallSeconds": 0.0047,
+      "totalInputAssignments": "36893488147419103232",
+      "admittedAssignmentCount": "18446744073709551616",
+      "rejectedAssignmentCount": "18446744073709551616",
+      "p3AdmittedCount": 0,
+      "conditionsMatchAll2Pow65": true,
+      "fourIndividualCondPredicatesMatch": true,
+      "wordMatchesAll2Pow65": true,
+      "wordMatchesOnAllAdmitted": true,
+      "universalEquivalenceHolds": true,
+      "conditionCounterexample": null,
+      "wordCounterexample": null
+    },
+    "robddSemanticMutationControls": {
+      "interiorSwap42And43": {
+        "shape": {
+          "totalEntries": 867,
+          "definedGates": 866,
+          "liveGates": 745,
+          "deadGates": 121,
+          "inputsSeen": 65,
+          "opCounts": {
+            "constTrue": 1,
+            "input": 65,
+            "and": 493,
+            "xor": 307,
+            "ite": 0
+          },
+          "wordArity": 64,
+          "condArity": 4
+        },
+        "bddNodeCount": 3301,
+        "wallSeconds": 0.0051,
+        "totalInputAssignments": "36893488147419103232",
+        "admittedAssignmentCount": "18446744073709551616",
+        "rejectedAssignmentCount": "18446744073709551616",
+        "p3AdmittedCount": 0,
+        "conditionsMatchAll2Pow65": true,
+        "fourIndividualCondPredicatesMatch": true,
+        "wordMatchesAll2Pow65": false,
+        "wordMatchesOnAllAdmitted": false,
+        "universalEquivalenceHolds": false,
+        "conditionCounterexample": null,
+        "wordCounterexample": {
+          "c": 7,
+          "cUnsigned62": 7,
+          "p": 0,
+          "r": 0,
+          "graphAdmits": true,
+          "graphWord": 43,
+          "specWord": 42,
+          "differingWordBitsOnAdmitted": [
+            0
+          ]
+        }
+      },
+      "wrongAdmissionAdmitP3": {
+        "shape": {
+          "totalEntries": 803,
+          "definedGates": 802,
+          "liveGates": 680,
+          "deadGates": 122,
+          "inputsSeen": 65,
+          "opCounts": {
+            "constTrue": 1,
+            "input": 65,
+            "and": 430,
+            "xor": 306,
+            "ite": 0
+          },
+          "wordArity": 64,
+          "condArity": 3
+        },
+        "bddNodeCount": 3056,
+        "wallSeconds": 0.0058,
+        "totalInputAssignments": "36893488147419103232",
+        "admittedAssignmentCount": "24595658764946068822",
+        "rejectedAssignmentCount": "12297829382473034410",
+        "p3AdmittedCount": 6148914691236517206,
+        "conditionsMatchAll2Pow65": false,
+        "fourIndividualCondPredicatesMatch": false,
+        "wordMatchesAll2Pow65": true,
+        "wordMatchesOnAllAdmitted": true,
+        "universalEquivalenceHolds": false,
+        "conditionCounterexample": {
+          "c": 0,
+          "cUnsigned62": 0,
+          "p": 3,
+          "r": 0,
+          "graphAdmits": true,
+          "graphWord": 6
+        },
+        "wordCounterexample": null
+      },
+      "wrongAdmissionReject42": {
+        "shape": {
+          "totalEntries": 868,
+          "definedGates": 867,
+          "liveGates": 746,
+          "deadGates": 121,
+          "inputsSeen": 65,
+          "opCounts": {
+            "constTrue": 1,
+            "input": 65,
+            "and": 495,
+            "xor": 306,
+            "ite": 0
+          },
+          "wordArity": 64,
+          "condArity": 4
+        },
+        "bddNodeCount": 3368,
+        "wallSeconds": 0.0051,
+        "totalInputAssignments": "36893488147419103232",
+        "admittedAssignmentCount": "18446744073709551615",
+        "rejectedAssignmentCount": "18446744073709551617",
+        "p3AdmittedCount": 0,
+        "conditionsMatchAll2Pow65": false,
+        "fourIndividualCondPredicatesMatch": false,
+        "wordMatchesAll2Pow65": true,
+        "wordMatchesOnAllAdmitted": true,
+        "universalEquivalenceHolds": false,
+        "conditionCounterexample": {
+          "c": 7,
+          "cUnsigned62": 7,
+          "p": 0,
+          "r": 0,
+          "graphAdmits": false,
+          "graphWord": 42
+        },
+        "wordCounterexample": null
+      },
+      "omittedRedundantFirstCondition": {
+        "shape": {
+          "totalEntries": 803,
+          "definedGates": 802,
+          "liveGates": 590,
+          "deadGates": 212,
+          "inputsSeen": 65,
+          "opCounts": {
+            "constTrue": 1,
+            "input": 65,
+            "and": 430,
+            "xor": 306,
+            "ite": 0
+          },
+          "wordArity": 64,
+          "condArity": 3
+        },
+        "bddNodeCount": 2994,
+        "wallSeconds": 0.0075,
+        "totalInputAssignments": "36893488147419103232",
+        "admittedAssignmentCount": "18446744073709551616",
+        "rejectedAssignmentCount": "18446744073709551616",
+        "p3AdmittedCount": 0,
+        "conditionsMatchAll2Pow65": true,
+        "fourIndividualCondPredicatesMatch": false,
+        "wordMatchesAll2Pow65": true,
+        "wordMatchesOnAllAdmitted": true,
+        "universalEquivalenceHolds": false,
+        "conditionCounterexample": null,
+        "wordCounterexample": null
+      },
+      "validRestoredCommutedReordered": {
+        "shape": {
+          "totalEntries": 803,
+          "definedGates": 802,
+          "liveGates": 681,
+          "deadGates": 121,
+          "inputsSeen": 65,
+          "opCounts": {
+            "constTrue": 1,
+            "input": 65,
+            "and": 430,
+            "xor": 306,
+            "ite": 0
+          },
+          "wordArity": 64,
+          "condArity": 4
+        },
+        "bddNodeCount": 2933,
+        "wallSeconds": 0.0044,
+        "totalInputAssignments": "36893488147419103232",
+        "admittedAssignmentCount": "18446744073709551616",
+        "rejectedAssignmentCount": "18446744073709551616",
+        "p3AdmittedCount": 0,
+        "conditionsMatchAll2Pow65": true,
+        "fourIndividualCondPredicatesMatch": true,
+        "wordMatchesAll2Pow65": true,
+        "wordMatchesOnAllAdmitted": true,
+        "universalEquivalenceHolds": true,
+        "conditionCounterexample": null,
+        "wordCounterexample": null
+      }
+    },
+    "malformedGraphControls": {
+      "missingInput65": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "missing required input bits: [65]"
+      },
+      "outOfRangeInput66": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "gate 67 references out-of-range input bit 66 (expected 1..65)"
+      },
+      "unusedSlotHole": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "unexpected .unused hole at gate index 2"
+      },
+      "forwardReference": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "gate 67 (and) has non-topological or undefined operand 68"
+      },
+      "selfReference": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "gate 67 (xor) has non-topological or undefined operand 67"
+      },
+      "danglingOutputLiteral": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "wordLits[63] = 900 references undefined gate"
+      },
+      "danglingConditionLiteral": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "condLits[3] = -900 references undefined gate"
+      },
+      "omittedOutputLiteral63Of64": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "expected 64 wordLits, got 63"
+      },
+      "emptyConditionList": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "condLits must not be empty"
+      },
+      "omittedConditionLiteral3Of4": {
+        "rejectedWithoutDefaultRepair": true,
+        "error": "cycle-interface condLits arity mismatch: expected 4, got 3"
+      }
+    }
+  },
+  "lean": {
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "policy": {
+      "schema": "lean-trust-policy/v1",
+      "id": "foundational-v1",
+      "allowed": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "modelId": "0e0a084fd967081d8f149c9ed5fe3f88a5b1749a5c805454a874bc889c0de4a0",
+    "registrationSha256": "85e18f556ce1d52e677d0be53db87677f938b5e91c5fec126422b96b1a86f7b9",
+    "checkedCount": 13,
+    "declarations": [
+      {
+        "name": "CycleGraphEquiv.strict_eval_agrees_with_q114_eval",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offset0_and_offsetMax_dags_identical",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offset0_dag_well_formed",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offsetMax_dag_well_formed",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.malformed_graphs_rejected_without_default_repair",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.verifyCycleGraph_sound",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offset0_graph_iff_conditions_and_reconstruct",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offsetMax_graph_iff_conditions_and_reconstruct",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.rejected_tuples_p3_and_edge_sums",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offset0_dag_accepts_every_signed64_uniquely",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.offsetMax_dag_accepts_every_signed64_uniquely",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.control_swap_42_43_exposes_interior_permutation",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      {
+        "name": "CycleGraphEquiv.control_wrong_admission_and_restored_graph",
+        "module": "CycleGraphEquiv",
+        "status": "checked",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      }
+    ],
+    "negativeControls": {
+      "registeredFalseProposition": {
+        "proposition": "CycleGraphEquiv.wellFormedDag 65 CycleGraphEquiv.malformedForwardRefDefs CycleGraphEquiv.dummy64WordLits [CycleEncoding.DagLit.pos CycleEncoding.PosIdx.xH] = true",
+        "status": "false proposition rejected"
+      },
+      "malformedImportRejected": {
+        "status": "missing import",
+        "firstBlocker": "negative control failed on missing import, not falsification; see control.stdout"
+      },
+      "proofHoleDetected": {
+        "status": "additional dependency",
+        "dependencies": {
+          "sorryAx": "proof hole"
+        }
+      },
+      "nativeEvaluationDetected": {
+        "status": "additional dependency",
+        "dependencies": {
+          "Classical.choice": "foundational",
+          "NativeControl.bv._native.native_decide.ax_1_1": "native evaluation",
+          "Quot.sound": "foundational",
+          "propext": "foundational"
+        }
+      },
+      "staleQ114GraphDigestRejected": {
+        "run": "missing inputs",
+        "firstBlocker": "recover ExportedBridge.lean at SHA-256 0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "missingLeanDeclarationDetected": {
+        "status": "missing statement",
+        "firstBlocker": "HoleControl.missing_theorem: missing statement"
+      },
+      "omittedRecipeDeclarationRejected": {
+        "status": "omitted recipe declaration rejected",
+        "omittedDeclaration": "CycleGraphEquiv.offsetMax_graph_iff_conditions_and_reconstruct",
+        "error": "recipe declaration list mismatch (expected 13, got 12; missing=['CycleGraphEquiv.offsetMax_graph_iff_conditions_and_reconstruct'], extra=[])"
+      },
+      "dirtyQ114InputRejected": {
+        "status": "dirty Q114 working-tree input rejected",
+        "dirtyBridgeSha256": "ec688c74b918af611b79d0b73542f8b15854e20f5eef3c66f1e5c41fe84e5aa7",
+        "error": "Q114 pinned artifact mismatch on: ['verification/experiments/lean-trial-lean/ExportedBridge.lean']"
+      },
+      "mismatchedResultsUpdateRejected": {
+        "status": "mismatched modelId and registrationSha256 updates rejected across both normal and disposable-fresh-identities update paths"
+      }
+    },
+    "disposableFreshIdentityControls": {
+      "interiorSwap42And43": {
+        "leanFreshIdentity": {
+          "scope": "supplemental disposable control (distinct from the 13 registered recipe declarations)",
+          "freshBridgeModule": "FreshBridge_Swap42And43",
+          "freshBridgeSha256": "4e637a21aca2db5db77a7006eb6bcc93cc8a16ad887f02e92c3eb9297f56c792",
+          "boundarySurvivalMode": "all5",
+          "recognizerClaimExitCode": 1,
+          "sufficientRecognizerRejected": true,
+          "semanticInequivalenceCheckedByInspector": true,
+          "kernelCounterexample": {
+            "c": 7,
+            "p": 0,
+            "r": 0,
+            "discrepancy": "word"
+          },
+          "inspectorChecks": {
+            "FreshBridge_Swap42And43.five_points_survive": {
+              "type": "dagAcceptsWitness FreshBridge_Swap42And43.rustDagOffset0Defs FreshBridge_Swap42And43.rustDagOffset0WordLits FreshBridge_Swap42And43.rustDagOffset0CondLits (BitVec.ofInt 64 I64_MIN) = true ∧ dagAcceptsWitness FreshBridge_Swap42And43.rustDagOffset0Defs FreshBridge_Swap42And43.rustDagOffset0WordLits FreshBridge_Swap42And43.rustDagOffset0CondLits (BitVec.ofInt 64 (-1)) = true ∧ dagAcceptsWitness FreshBridge_Swap42And43.rustDagOffset0Defs FreshBridge_Swap42And43.rustDagOffset0WordLits FreshBridge_Swap42And43.rustDagOffset0CondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness FreshBridge_Swap42And43.rustDagOffset0Defs FreshBridge_Swap42And43.rustDagOffset0WordLits FreshBridge_Swap42And43.rustDagOffset0CondLits (BitVec.ofInt 64 1) = true ∧ dagAcceptsWitness FreshBridge_Swap42And43.rustDagOffset0Defs FreshBridge_Swap42And43.rustDagOffset0WordLits FreshBridge_Swap42And43.rustDagOffset0CondLits (BitVec.ofInt 64 I64_MAX) = true",
+              "statement": "matched",
+              "dependencies": {
+                "Classical.choice": "foundational",
+                "Quot.sound": "foundational",
+                "propext": "foundational"
+              }
+            },
+            "FreshBridge_Swap42And43.semantic_inequiv": {
+              "type": "¬ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let vals := evalDag FreshBridge_Swap42And43.rustDagOffset0Defs (packInputBits c p r); FreshBridge_Swap42And43.rustDagOffset0CondLits.all (readLit vals) = true → evalWord64 vals FreshBridge_Swap42And43.rustDagOffset0WordLits = CircuitReconstruct64 zeroOffsetCircuit c p r)",
+              "statement": "matched",
+              "dependencies": {
+                "propext": "foundational"
+              }
+            }
+          },
+          "wallSeconds": 27.4776,
+          "standaloneFreshRecipe": {
+            "recipeId": "q140-disposable-recipe-swap-42-43/v1",
+            "freshExportedBridgeSha256": "68744cf5f6642914e0b396c73da5efcf15df633922bf48f0eb720a8f8f651701",
+            "exportedBridgeFivePointsExit": 0,
+            "run": "completed",
+            "firstBlocker": "DisposableUniversalClaim: proof did not elaborate; see compile-DisposableUniversalClaim.stdout",
+            "passed": false,
+            "kernelDecideRefutationObserved": true
+          }
+        },
+        "robdd": {
+          "shape": {
+            "totalEntries": 867,
+            "definedGates": 866,
+            "liveGates": 745,
+            "deadGates": 121,
+            "inputsSeen": 65,
+            "opCounts": {
+              "constTrue": 1,
+              "input": 65,
+              "and": 493,
+              "xor": 307,
+              "ite": 0
+            },
+            "wordArity": 64,
+            "condArity": 4
+          },
+          "bddNodeCount": 3301,
+          "wallSeconds": 0.01,
+          "totalInputAssignments": "36893488147419103232",
+          "admittedAssignmentCount": "18446744073709551616",
+          "rejectedAssignmentCount": "18446744073709551616",
+          "p3AdmittedCount": 0,
+          "conditionsMatchAll2Pow65": true,
+          "fourIndividualCondPredicatesMatch": true,
+          "wordMatchesAll2Pow65": false,
+          "wordMatchesOnAllAdmitted": false,
+          "universalEquivalenceHolds": false,
+          "conditionCounterexample": null,
+          "wordCounterexample": {
+            "c": 7,
+            "cUnsigned62": 7,
+            "p": 0,
+            "r": 0,
+            "graphAdmits": true,
+            "graphWord": 43,
+            "specWord": 42,
+            "differingWordBitsOnAdmitted": [
+              0
+            ]
+          }
+        }
+      },
+      "wrongAdmissionAdmitP3": {
+        "leanFreshIdentity": {
+          "scope": "supplemental disposable control (distinct from the 13 registered recipe declarations)",
+          "freshBridgeModule": "FreshBridge_AdmitP3",
+          "freshBridgeSha256": "ba2c71c3f1575fc867f3b3a9db96100d0c88b3a68436468e130c0ac6e2eabf4e",
+          "boundarySurvivalMode": "none",
+          "recognizerClaimExitCode": 1,
+          "sufficientRecognizerRejected": true,
+          "semanticInequivalenceCheckedByInspector": true,
+          "kernelCounterexample": {
+            "c": 0,
+            "p": 3,
+            "r": 0,
+            "discrepancy": "cond"
+          },
+          "inspectorChecks": {
+            "FreshBridge_AdmitP3.semantic_inequiv": {
+              "type": "¬ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), FreshBridge_AdmitP3.rustDagOffset0CondLits.all (readLit (evalDag FreshBridge_AdmitP3.rustDagOffset0Defs (packInputBits c p r))) = CircuitConditionsHold zeroOffsetCircuit c p r)",
+              "statement": "matched",
+              "dependencies": {
+                "Classical.choice": "foundational",
+                "Quot.sound": "foundational",
+                "propext": "foundational"
+              }
+            }
+          },
+          "wallSeconds": 5.3605
+        },
+        "robdd": {
+          "shape": {
+            "totalEntries": 803,
+            "definedGates": 802,
+            "liveGates": 680,
+            "deadGates": 122,
+            "inputsSeen": 65,
+            "opCounts": {
+              "constTrue": 1,
+              "input": 65,
+              "and": 430,
+              "xor": 306,
+              "ite": 0
+            },
+            "wordArity": 64,
+            "condArity": 3
+          },
+          "bddNodeCount": 3056,
+          "wallSeconds": 0.0062,
+          "totalInputAssignments": "36893488147419103232",
+          "admittedAssignmentCount": "24595658764946068822",
+          "rejectedAssignmentCount": "12297829382473034410",
+          "p3AdmittedCount": 6148914691236517206,
+          "conditionsMatchAll2Pow65": false,
+          "fourIndividualCondPredicatesMatch": false,
+          "wordMatchesAll2Pow65": true,
+          "wordMatchesOnAllAdmitted": true,
+          "universalEquivalenceHolds": false,
+          "conditionCounterexample": {
+            "c": 0,
+            "cUnsigned62": 0,
+            "p": 3,
+            "r": 0,
+            "graphAdmits": true,
+            "graphWord": 6
+          },
+          "wordCounterexample": null
+        }
+      },
+      "wrongAdmissionReject42": {
+        "leanFreshIdentity": {
+          "scope": "supplemental disposable control (distinct from the 13 registered recipe declarations)",
+          "freshBridgeModule": "FreshBridge_Reject42",
+          "freshBridgeSha256": "441a7daca5b1caabcb8a947ade0a99d8818daae38a4f41b7f60c2c4b926e013f",
+          "boundarySurvivalMode": "zero_vs_42",
+          "recognizerClaimExitCode": 1,
+          "sufficientRecognizerRejected": true,
+          "semanticInequivalenceCheckedByInspector": true,
+          "kernelCounterexample": {
+            "c": 7,
+            "p": 0,
+            "r": 0,
+            "discrepancy": "cond"
+          },
+          "inspectorChecks": {
+            "FreshBridge_Reject42.boundary_zero_survives_and_42_rejected": {
+              "type": "dagAcceptsWitness FreshBridge_Reject42.rustDagOffset0Defs FreshBridge_Reject42.rustDagOffset0WordLits FreshBridge_Reject42.rustDagOffset0CondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness FreshBridge_Reject42.rustDagOffset0Defs FreshBridge_Reject42.rustDagOffset0WordLits FreshBridge_Reject42.rustDagOffset0CondLits (BitVec.ofInt 64 42) = false",
+              "statement": "matched",
+              "dependencies": {
+                "Classical.choice": "foundational",
+                "Quot.sound": "foundational",
+                "propext": "foundational"
+              }
+            },
+            "FreshBridge_Reject42.semantic_inequiv": {
+              "type": "¬ (∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), FreshBridge_Reject42.rustDagOffset0CondLits.all (readLit (evalDag FreshBridge_Reject42.rustDagOffset0Defs (packInputBits c p r))) = CircuitConditionsHold zeroOffsetCircuit c p r)",
+              "statement": "matched",
+              "dependencies": {
+                "Classical.choice": "foundational",
+                "Quot.sound": "foundational",
+                "propext": "foundational"
+              }
+            }
+          },
+          "wallSeconds": 13.9385
+        },
+        "robdd": {
+          "shape": {
+            "totalEntries": 868,
+            "definedGates": 867,
+            "liveGates": 746,
+            "deadGates": 121,
+            "inputsSeen": 65,
+            "opCounts": {
+              "constTrue": 1,
+              "input": 65,
+              "and": 495,
+              "xor": 306,
+              "ite": 0
+            },
+            "wordArity": 64,
+            "condArity": 4
+          },
+          "bddNodeCount": 3368,
+          "wallSeconds": 0.0068,
+          "totalInputAssignments": "36893488147419103232",
+          "admittedAssignmentCount": "18446744073709551615",
+          "rejectedAssignmentCount": "18446744073709551617",
+          "p3AdmittedCount": 0,
+          "conditionsMatchAll2Pow65": false,
+          "fourIndividualCondPredicatesMatch": false,
+          "wordMatchesAll2Pow65": true,
+          "wordMatchesOnAllAdmitted": true,
+          "universalEquivalenceHolds": false,
+          "conditionCounterexample": {
+            "c": 7,
+            "cUnsigned62": 7,
+            "p": 0,
+            "r": 0,
+            "graphAdmits": false,
+            "graphWord": 42
+          },
+          "wordCounterexample": null
+        }
+      },
+      "omittedRedundantFirstCondition": {
+        "leanFreshIdentity": {
+          "scope": "supplemental disposable control (distinct from the 13 registered recipe declarations)",
+          "freshBridgeModule": "FreshBridge_OmitFirstCond",
+          "freshBridgeSha256": "c89eb591bcdb9b77de8bbc92843c44c416e109c468f391e1d409b2551b78f1de",
+          "boundarySurvivalMode": "none",
+          "recognizerClaimExitCode": 1,
+          "sufficientRecognizerRejected": true,
+          "semanticInequivalenceCheckedByInspector": false,
+          "kernelCounterexample": null,
+          "inspectorChecks": {},
+          "wallSeconds": 4.9176,
+          "predicateConjunctionSemanticallyEquivalent": true,
+          "note": "3-of-4 condition omission rejected by 4-condition cycle-interface arity and sufficient recognizer; 65-variable conjunction predicate remains semantically equivalent"
+        },
+        "robdd": {
+          "shape": {
+            "totalEntries": 803,
+            "definedGates": 802,
+            "liveGates": 590,
+            "deadGates": 212,
+            "inputsSeen": 65,
+            "opCounts": {
+              "constTrue": 1,
+              "input": 65,
+              "and": 430,
+              "xor": 306,
+              "ite": 0
+            },
+            "wordArity": 64,
+            "condArity": 3
+          },
+          "bddNodeCount": 2994,
+          "wallSeconds": 0.0041,
+          "totalInputAssignments": "36893488147419103232",
+          "admittedAssignmentCount": "18446744073709551616",
+          "rejectedAssignmentCount": "18446744073709551616",
+          "p3AdmittedCount": 0,
+          "conditionsMatchAll2Pow65": true,
+          "fourIndividualCondPredicatesMatch": false,
+          "wordMatchesAll2Pow65": true,
+          "wordMatchesOnAllAdmitted": true,
+          "universalEquivalenceHolds": false,
+          "conditionCounterexample": null,
+          "wordCounterexample": null
+        },
+        "strictCycleInterfaceRejection": "cycle-interface condLits arity mismatch: expected 4, got 3"
+      },
+      "validRestoredCommutedReordered": {
+        "leanFreshIdentity": {
+          "scope": "supplemental disposable control (distinct from the 13 registered recipe declarations)",
+          "freshBridgeModule": "FreshBridge_RestoredValid",
+          "freshBridgeSha256": "82535644d078532ca056c3a3e1902bf096808861594d3b2fd430a15d1a3f1016",
+          "fivePointsCheckedByInspector": true,
+          "universalEquivalenceCheckedByInspector": true,
+          "inspectorChecks": {
+            "Claim_RestoredValid.disp_universal": {
+              "type": "∀ (c : BitVec 62) (p : BitVec 2) (r : BitVec 1), let vals := evalDag FreshBridge_RestoredValid.rustDagOffset0Defs (packInputBits c p r); FreshBridge_RestoredValid.rustDagOffset0CondLits.all (readLit vals) = CircuitConditionsHold zeroOffsetCircuit c p r ∧ evalWord64 vals FreshBridge_RestoredValid.rustDagOffset0WordLits = CircuitReconstruct64 zeroOffsetCircuit c p r",
+              "statement": "matched",
+              "dependencies": {
+                "Classical.choice": "foundational",
+                "Quot.sound": "foundational",
+                "propext": "foundational"
+              }
+            },
+            "FreshBridge_RestoredValid.five_points_survive": {
+              "type": "dagAcceptsWitness FreshBridge_RestoredValid.rustDagOffset0Defs FreshBridge_RestoredValid.rustDagOffset0WordLits FreshBridge_RestoredValid.rustDagOffset0CondLits (BitVec.ofInt 64 I64_MIN) = true ∧ dagAcceptsWitness FreshBridge_RestoredValid.rustDagOffset0Defs FreshBridge_RestoredValid.rustDagOffset0WordLits FreshBridge_RestoredValid.rustDagOffset0CondLits (BitVec.ofInt 64 (-1)) = true ∧ dagAcceptsWitness FreshBridge_RestoredValid.rustDagOffset0Defs FreshBridge_RestoredValid.rustDagOffset0WordLits FreshBridge_RestoredValid.rustDagOffset0CondLits (BitVec.ofInt 64 0) = true ∧ dagAcceptsWitness FreshBridge_RestoredValid.rustDagOffset0Defs FreshBridge_RestoredValid.rustDagOffset0WordLits FreshBridge_RestoredValid.rustDagOffset0CondLits (BitVec.ofInt 64 1) = true ∧ dagAcceptsWitness FreshBridge_RestoredValid.rustDagOffset0Defs FreshBridge_RestoredValid.rustDagOffset0WordLits FreshBridge_RestoredValid.rustDagOffset0CondLits (BitVec.ofInt 64 I64_MAX) = true",
+              "statement": "matched",
+              "dependencies": {
+                "Classical.choice": "foundational",
+                "Quot.sound": "foundational",
+                "propext": "foundational"
+              }
+            }
+          },
+          "wallSeconds": 35.1098,
+          "standaloneFreshRecipe": {
+            "recipeId": "q140-disposable-recipe-restored-valid/v1",
+            "freshExportedBridgeSha256": "912e4e367e1c2359b0d4e73544ce34d165bdafc8fa92558b46688997affa6c25",
+            "exportedBridgeFivePointsExit": 0,
+            "run": "completed",
+            "firstBlocker": null,
+            "passed": true,
+            "kernelDecideRefutationObserved": false
+          }
+        },
+        "robdd": {
+          "shape": {
+            "totalEntries": 803,
+            "definedGates": 802,
+            "liveGates": 681,
+            "deadGates": 121,
+            "inputsSeen": 65,
+            "opCounts": {
+              "constTrue": 1,
+              "input": 65,
+              "and": 430,
+              "xor": 306,
+              "ite": 0
+            },
+            "wordArity": 64,
+            "condArity": 4
+          },
+          "bddNodeCount": 2933,
+          "wallSeconds": 0.0039,
+          "totalInputAssignments": "36893488147419103232",
+          "admittedAssignmentCount": "18446744073709551616",
+          "rejectedAssignmentCount": "18446744073709551616",
+          "p3AdmittedCount": 0,
+          "conditionsMatchAll2Pow65": true,
+          "fourIndividualCondPredicatesMatch": true,
+          "wordMatchesAll2Pow65": true,
+          "wordMatchesOnAllAdmitted": true,
+          "universalEquivalenceHolds": true,
+          "conditionCounterexample": null,
+          "wordCounterexample": null
+        }
+      }
+    },
+    "costs": {
+      "initialFullKernelCheckSeconds": 149.3533,
+      "initialFullKernelCheckPeakKiB": 1785168,
+      "repeatFullKernelCheckSeconds": 113.2995,
+      "repeatFullKernelCheckPeakKiB": 1786604,
+      "warmPrecompiledInspectSeconds": 3.6293,
+      "warmPrecompiledInspectPeakKiB": 1614932,
+      "disposableFreshIdentitySuiteSeconds": 233.735
+    }
+  }
+}
