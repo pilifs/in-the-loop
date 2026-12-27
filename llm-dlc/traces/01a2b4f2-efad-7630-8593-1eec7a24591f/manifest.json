@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T05:50:06.986Z",
-  "duration_seconds": 18005,
+  "ended": "2026-12-27T05:51:06.379Z",
+  "duration_seconds": 18064,
   "stats": {
     "turns": 6,
-    "api_calls": 230,
-    "tool_calls": 400,
+    "api_calls": 236,
+    "tool_calls": 412,
     "tool_errors": 14,
     "compactions": 0,
-    "peak_context_tokens": 331919,
+    "peak_context_tokens": 334742,
     "usage": {
-      "input_tokens": 325310,
-      "output_tokens": 75927,
-      "cache_read_input_tokens": 43967609,
+      "input_tokens": 328209,
+      "output_tokens": 76931,
+      "cache_read_input_tokens": 45965158,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 225,
-    "Bash": 155,
-    "apply_patch": 20
+    "exec": 231,
+    "Bash": 160,
+    "apply_patch": 21
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -55,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T05:50:06.986Z",
+      "ended": "2026-12-27T05:51:06.379Z",
       "turns": 6,
-      "api_calls": 230,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 325310,
-        "output_tokens": 75927,
-        "cache_read_input_tokens": 43967609,
+        "input_tokens": 328209,
+        "output_tokens": 76931,
+        "cache_read_input_tokens": 45965158,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 331919
+      "peak_context_tokens": 334742
     }
   ],
   "log": {
-    "sha256": "65ee479b23e9131dd214e37384541c2d46e3b984d77839f1a1ab99e8a6f9be41",
-    "bytes": 2725516,
-    "lines": 1808,
+    "sha256": "e9a4ddad9a2fe03d88a696d7534f1f618b42c26046aad968d895c6d8f4bdda65",
+    "bytes": 2756300,
+    "lines": 1860,
     "gzip_bytes": null,
-    "cutId": "6e99c71d66f3ae5d4140c7a26ec1487b9651b9849b63144c6b90a05ffbed5f3f",
+    "cutId": "f659c822c9f918164779966d8809036a477e5abd4ef735075ffdc573b5c1ebba",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -133,6 +133,14 @@
       "summary": "Keep same-role checkpoint decisions in collaboration history",
       "body": "A fresh account lost a decline between distinct reviewers or workers. Factory permits these checkpoints within one team and round. Retain the decision once the reader has verified both assignments, the effective delivery limit, the offer and the recipient. Keep the later limits and the report format unchanged.\n\nCarry the consideration-only status through deferral so peer decisions cannot supply evidence of an accepted fix or correction. Independent writer records and review coverage stand on their own.\n\nBoth synthetic CLI cases failed against the starting reader and passed after the correction. Four earlier snapshots replayed byte for byte. The existing worker adoption case passed. Quick run f9f0cacf9c7a40428e7e6f3c8c693ea8 executed 490 checks and matched 218 saved replays. Slower tests and full replay history were left out.",
       "log_sha256": "65ee479b23e9131dd214e37384541c2d46e3b984d77839f1a1ab99e8a6f9be41"
+    },
+    {
+      "change_id": "vunkqswmllvwmsxpmsluqswyqrrmtxrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the checkpoint decision fix in the regression history",
+      "body": "Link the failure to d60a3cb5cbc2133b5647b8c6f5b4c4a00d680eba. The quick series run df5b4297e48c4167a388d9bc1559f0c9 passed 490 checks including both new CLI cases, with 218 saved replays matching and all four relevant guards exercised. Slower tests and full replay history remain unrun.",
+      "log_sha256": "e9a4ddad9a2fe03d88a696d7534f1f618b42c26046aad968d895c6d8f4bdda65"
     }
   ],
   "logs": {
@@ -196,6 +204,15 @@
       "lines": 1808,
       "gzip_bytes": null,
       "cutId": "6e99c71d66f3ae5d4140c7a26ec1487b9651b9849b63144c6b90a05ffbed5f3f",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "e9a4ddad9a2fe03d88a696d7534f1f618b42c26046aad968d895c6d8f4bdda65": {
+      "url": null,
+      "bytes": 2756300,
+      "lines": 1860,
+      "gzip_bytes": null,
+      "cutId": "f659c822c9f918164779966d8809036a477e5abd4ef735075ffdc573b5c1ebba",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
