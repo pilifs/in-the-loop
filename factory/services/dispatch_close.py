@@ -125,7 +125,7 @@ def inspect(d, seats, *, batch=None, revision=None, review=None, landed=True):
     return State(team, number, rev, review_id, bound, frozenset(closed), tuple(checks))
 
 
-def sections(m):
+def sections(m, *, member=None):
     """Only explicit closes participate. Never turn free text into a close or an approval."""
     if "standing" in m:
         info = m["standing"]
@@ -134,7 +134,7 @@ def sections(m):
         return
     group = m.get("group", {})
     for i, (part, request) in enumerate(zip(m.get("sections", []), group.get("requests", []))):
-        if request.get("category") != "close":
+        if request.get("category") != "close" or member is not None and member not in part["members"]:
             continue
         seats = [s for s in m["recipients"] if s["name"] in part["members"]]
         if "blanket" in m:
@@ -144,8 +144,8 @@ def sections(m):
         yield seats, source.get("revision"), source.get("review")
 
 
-def current(d, m, batch=None, *, landed=True):
-    for seats, revision, review in sections(m):
+def current(d, m, batch=None, *, landed=True, member=None):
+    for seats, revision, review in sections(m, member=member):
         if "blanket" in m or "standing" in m:
             yield inspect(d, seats, batch=batch, revision=revision, review=review, landed=landed)
         else:
@@ -158,7 +158,7 @@ def current(d, m, batch=None, *, landed=True):
 
 def retired(work, m, seat):
     """A canonical close completes an unread request to close that same assignment."""
-    if not any(seat in people for people, _, _ in sections(m)):
+    if not any(seat in people for people, _, _ in sections(m, member=seat["name"])):
         return False
     member = seat["assignment"]
     row = work.show(key(["closed", member]))
@@ -197,11 +197,14 @@ def reusable(d, state, prior, *, personal=False, standing=None):
     if not ended and any(status == "pending" for _, status in relevant):
         require(personal and ("standing" in old or "blanket" in old),
                 "a close is pending · check dispatch overview")
-        # Taking over a live reservation retires the whole automatic
-        # selection. Retrying an already withdrawn section does not.
-        require(all(status in ("pending", "withdrawn") for _, status in observed),
-                "the earlier message was partly offered · check receipts")
-        relevant = observed
+        # A takeover displaces the whole original pair, including a partner
+        # omitted by a personal selection. It cannot displace other sections.
+        pair = {s["assignment"] for people, _, _ in sections(old)
+                if any(state.members.get(x["name"]) == x["assignment"] for x in people)
+                for s in people}
+        relevant = [(s, status) for s, status in observed if not pair or s["assignment"] in pair]
+        require(all(status in ("pending", "withdrawn") for _, status in relevant),
+                "the earlier close was partly offered · check receipts")
     # Even after cancellation, an earlier offer may have raced the snapshot.
     return [itl.check(command=s["delivery"], state=[status]) for s, status in relevant]
 
@@ -256,17 +259,19 @@ def reserve(d, m, batch):
 
 
 def replaced(work, m, batch):
-    if "standing" not in m and "blanket" not in m:
-        return False
-    return any(work.value("dispatch/close/seat/" + s["assignment"])[0] not in (None, batch)
-               for seats, _, _ in sections(m) for s in seats)
+    """A replacement covers only the original section whose reservation moved."""
+    names = set()
+    if "standing" in m or "blanket" in m:
+        for seats, _, _ in sections(m):
+            if any(work.value("dispatch/close/seat/" + s["assignment"])[0] not in (None, batch)
+                   for s in seats):
+                names.update(s["name"] for s in seats)
+    return names
 
 
 def gate(d, m, batch, name):
     checks = []
-    for state in current(d, m, batch):
-        if name not in state.members and "blanket" not in m and "standing" not in m:
-            continue
+    for state in current(d, m, batch, member=name):
         if name in state.closed:
             raise Finished(f"{name} · {OBSOLETE} · {state.describe()}. Nothing to do.")
         checks.extend(state.checks)
@@ -279,15 +284,17 @@ def gate(d, m, batch, name):
 
 
 def availability(d, m, batch):
-    if replaced(d.work, m, batch):
-        return {s["name"]: "close replaced" for s in m["recipients"]}
-    result = {}
-    try:
-        for state in current(d, m, batch, landed="standing" not in m):
+    result = {name: "close replaced" for name in replaced(d.work, m, batch)}
+    for seats, _, _ in sections(m):
+        member = seats[0]["name"]
+        if member in result:
+            continue
+        try:
+            state = next(current(d, m, batch, member=member, landed="standing" not in m))
             result.update({n: OBSOLETE for n in state.closed})
-    except Problem as exc:
-        reason = "moving" if str(exc).startswith("workspace moving") else CHANGED + " · " + str(exc)
-        return {s["name"]: reason for s in m["recipients"]}
+        except Problem as exc:
+            reason = "moving" if str(exc).startswith("workspace moving") else CHANGED + " · " + str(exc)
+            result.update({s["name"]: reason for s in seats})
     return result
 
 
@@ -367,17 +374,24 @@ def notices(d, pairs):
 
 def stalled(d, m, batch, rows):
     """A scheduled close can lose its review without a change of writer line."""
-    issues = [r for r in rows if r["state"] == "waiting" and r["availability"].startswith(CHANGED)]
-    if not issues:
+    if not any(r["state"] == "waiting" and r["availability"].startswith(CHANGED) for r in rows):
         return None
-    marker = "dispatch/close/stalled/" + batch
-    if d.work.value(marker)[0]:
-        return None
-    line = issues[0]["availability"] + f" · dispatch status {batch}"
-    if len(m["sections"]) == 1 and len(issues) == len(rows):
-        line += (f"\nIf still untouched, dispatch withdraw {batch} --section 1"
-                 "\nCheck the latest handoff, review and landing before a fresh close.")
-    else:
-        line += " · check individual receipts, never repeat an uncertain notice"
-    checks = [itl.check(command=row["delivery"], state=["pending"]) for row in issues]
-    return line, [*checks, itl.put(marker, True, 0)]
+    notes, changes = [], []
+    for index, part in enumerate(m["sections"], 1):
+        members = [r for r in rows if r["name"] in part["members"]]
+        issues = [r for r in members if r["state"] == "waiting" and r["availability"].startswith(CHANGED)]
+        if not issues:
+            continue
+        marker = "dispatch/close/stalled/" + key([batch, index])
+        if d.work.value(marker)[0]:
+            continue
+        note = issues[0]["availability"] + f" · dispatch status {batch} · section {index}"
+        if len(issues) == len(part["members"]):
+            note += (f"\nIf still untouched, dispatch withdraw {batch} --section {index}"
+                     "\nCheck the latest handoff, review and landing before a fresh close.")
+        else:
+            note += " · check individual receipts, never repeat an uncertain notice"
+        changes.extend(itl.check(command=row["delivery"], state=["pending"]) for row in issues)
+        changes.append(itl.put(marker, True, 0))
+        notes.append(note)
+    return ("\n".join(notes), changes) if notes else None

@@ -110,7 +110,7 @@ def observations(d, current, *, today=False):
                 pass
             elif not selected:
                 detail = "cancelled"
-            elif superseded and pending:
+            elif name in superseded and pending:
                 detail = "close replaced"
                 waiting = False
             elif live and (state == "unknown" or

@@ -644,8 +644,10 @@ needs two active members. Use a close to finish a reviewed round.
 
 For group 18 run `dispatch release 18-all`. A refusal for 18-1 leaves 18-2
 eligible. A refusal within one numbered message prevents its release as a
-whole. If the landing is pending, wait for it and release the remaining
-number under the same valid window. A close delivers only the fixed
+whole. Once the entire message has been approved, each section retains
+its own evidence and delivery checks. An earlier pair moving on cannot
+invalidate another pair's approval. If the landing is pending, wait for it
+and release the remaining number under the same valid window. A close delivers only the fixed
 instruction for that round. Keep attachments and new work out of it.
 
 **Who gets the notice.** Both seats remain in the signed decision. Only
@@ -666,7 +668,7 @@ leave the decision with the person. An ordinary personal close does not
 remove a hold or waive review.
 
 A personal approval can replace a pending automatic close only while
-every earlier delivery is untouched or withdrawn. A pair that already
+every earlier delivery for that pair is untouched or withdrawn. A pair that already
 finished gets no further notice and does not block a separate pair in the
 same personal message. After the person signs a new standing list, the
 old list's unread notices cease to work. A fresh request under the new

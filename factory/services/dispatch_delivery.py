@@ -159,7 +159,7 @@ class Deliveries:
         self.d.expiry(m["expires"])
         if (recording and actor is None and command["state"] == "attempting"
                 and seat["route"] in ("queue", "relay")
-                and any(seat in people for people, _, _ in closing.sections(m))):
+                and any(seat in people for people, _, _ in closing.sections(m, member=seat["name"]))):
             # A client may already have seen the notice. Pin its outcome to
             # this attempt even if the pair has since finished independently.
             return Ticket(batch, m, seat, caller, snapshot, "attempting", receipt_only=True)

@@ -184,3 +184,20 @@ for the withdrawn pair under chat, blanket or list authority. Taking over a
 still-pending automatic message continued to require every command to be
 untouched. On both automatic paths the wait remained quiet immediately after
 the advisor sent a close it had just recommended.
+
+## The second pair of an issued close
+
+In the fourth review on `f8591d6f878f`, both pairs in an indivisible
+message had a valid review and landing at approval. One pair read, closed,
+and joined its next round. The remaining pair could no longer collect its
+own approved close. Repeating a report or replacing a withdrawn section
+also affected a different pair. The earlier reader at `47b13563627e` kept
+delivery of the independent section available.
+
+On the fourth handoff the collection guard raised the first pair's error.
+The replacement guard refused the second pair because its neighbor had
+acknowledged, and the warning lacked the affected section number.
+After the repair all three checks passed. In a disposable journal the other
+pair could collect after its neighbor joined a new round, repeated its
+review, resumed work, withdrew its section or replaced its close. A
+superseded review before the common decision still prevented issuance.

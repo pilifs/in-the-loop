@@ -852,7 +852,7 @@ class ClosingWait(unittest.TestCase):
         d = Mock()
         d.work.value.return_value = (None, 0)
         m = dict(sections=[dict(members=["W", "R"])])
-        rows = [dict(delivery=n, state="waiting", availability=closing.CHANGED + " · review changed") for n in ("W", "R")]
+        rows = [dict(name=n, delivery=n, state="waiting", availability=closing.CHANGED + " · review changed") for n in ("W", "R")]
         text, changes = closing.stalled(d, m, "batch", rows)
         self.assertIn("dispatch withdraw batch --section 1", text)
         self.assertEqual([check["check"]["command"] for check in changes[:-1]], ["W", "R"])
@@ -1102,3 +1102,66 @@ class ClosingPersonal(unittest.TestCase):
         self.assertFalse(poll("W", "recorded", True))
         self.assertTrue(poll("R", "recorded", True))
         self.assertFalse(poll("R", "recorded", True))
+
+
+class ClosingShared(unittest.TestCase):
+    def setUp(self):
+        from factory.services import dispatch_close as closing
+        self.d = Mock()
+        self.d.work.value.return_value = (None, 0)
+        self.d.work.events.return_value = []
+        self.d.work.show.return_value = dict(seq=1)
+        self.d.clock.return_value = 10
+        people, requests, checked, parts = [], [], [], []
+        for team, names in (("elm", ["A", "B"]), ("oak", ["C", "D"])):
+            people.extend(dict(name=n, team=team, round="red", owner=n, delivery=key(n), assignment=key(n)) for n in names)
+            parts.append(dict(members=names))
+            requests.append(dict(category="close", reference=dict(team=team, round="red")))
+            checked.append(dict(review=key(team), revision="a"*40))
+        self.m = dict(blanket=dict(grant="old", until=300), sections=parts, recipients=people,
+                      group=dict(requests=requests, checked=dict(sections=checked)))
+        self.good = closing.State("oak", "red", "a"*40, key("oak"), {"C":key("C"), "D":key("D")}, frozenset(), ())
+        def inspect(d, seats, **kwargs):
+            if seats[0]["team"] == "elm":
+                raise Problem("elm joined its next round")
+            return self.good
+        self.inspect = self.enterContext(patch.object(closing, "inspect", side_effect=inspect))
+
+    # guards: esc-5692e080dffd454a85b45a1f780b2dac
+    def test_an_issued_close_rechecks_only_the_pair_that_will_collect(self):
+        from factory.services import dispatch_close as closing
+        with self.assertRaisesRegex(Problem, "elm joined"):
+            closing.reserve(self.d, self.m, "new")
+        self.inspect.reset_mock()
+        self.assertTrue(closing.gate(self.d, self.m, "batch", "D"))
+        self.inspect.assert_called_once()
+        self.assertEqual([s["name"] for s in self.inspect.call_args.args[1]], ["C", "D"])
+        with self.assertRaisesRegex(Problem, "elm joined"):
+            closing.gate(self.d, self.m, "batch", "A")
+        self.assertEqual(set(closing.availability(self.d, self.m, "batch")), {"A", "B"})
+
+    # guards: esc-5692e080dffd454a85b45a1f780b2dac
+    def test_replacing_an_untouched_close_cannot_replace_its_neighbor(self):
+        from factory.services import dispatch_close as closing
+        prior = dict(self.m,expires=200,draft=key("draft"))
+        self.d.work.show.return_value = dict(event=dict(data=dict(manifest=key("prior"))))
+        self.d.vault.read.return_value = canonical(prior)
+        self.d.work.value.return_value = ("old", 1)
+        self.d.work.ask.return_value = dict(answers=[dict(command=dict(state=s))
+            for s in ("completed", "completed", "pending", "pending")])
+        changes = closing.claim(self.d, self.good, "new", personal=True)
+        self.assertEqual({c["check"]["command"] for c in changes if "check" in c}, {key("C"), key("D")})
+        self.d.work.value.side_effect = lambda n: ("new" if n in self.good.reservations else "old", 1)
+        state = closing.availability(self.d, prior, "old")
+        self.assertEqual(state["C"], "close replaced")
+        self.assertNotEqual(state["A"], "close replaced")
+
+    # guards: esc-5692e080dffd454a85b45a1f780b2dac
+    def test_warning_names_only_the_obsolete_section(self):
+        from factory.services import dispatch_close as closing
+        rows = [dict(name=n, delivery=key(n), state="waiting", availability=closing.CHANGED if n in "CD" else "open")
+                for n in "ABCD"]
+        text, changes = closing.stalled(self.d, self.m, "batch", rows)
+        self.assertIn("withdraw batch --section 2", text)
+        self.assertNotIn("--section 1", text)
+        self.assertEqual({c["check"]["command"] for c in changes if "check" in c}, {key("C"), key("D")})

@@ -1,0 +1,65 @@
+{
+  "id": "esc-5692e080dffd454a85b45a1f780b2dac",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs issued sections",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_blanket_limits.py"
+  ],
+  "head": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "firstFailure": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "submitted": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 fourth review on two confirmed pairs",
+  "symptom": "A second pair could no longer read its own approved close after the first pair joined its next round.",
+  "expected": "Whole-message approval and per-section delivery use the same signed assignments. Only the addressed pair can invalidate its own delivery.",
+  "invariant": "Independent progress after approval cannot change another section\u2019s audience or evidence.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#the-second-pair-of-an-issued-close",
+  "cause": "The close check walked all sections again at each individual read.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier shared-message test rejected an incomplete selection before issuance instead of advancing one pair afterwards.",
+  "lesson": "Advance one of two valid pairs after the common decision and before another seat collects.",
+  "next": "Keep cross-section collection, offer and withdrawal controls together.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingShared.test_an_issued_close_rechecks_only_the_pair_that_will_collect",
+      "strategy": "unit",
+      "claim": "A single invalid close prevents group approval. After approval a different pair can move on without invalidating this recipient\u2019s delivery.",
+      "control": "Use an invalid first pair and a valid second one. Check the full reservation and a later collection by each seat separately.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#the-second-pair-of-an-issued-close"
+      }
+    },
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingShared.test_replacing_an_untouched_close_cannot_replace_its_neighbor",
+      "strategy": "unit",
+      "claim": "Replacing one untouched section cannot retire another pair\u2019s approval.",
+      "control": "Complete a neighboring section before taking over the untouched one. Check the exact commands guarded at the write and the surviving availability.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#the-second-pair-of-an-issued-close"
+      }
+    },
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingShared.test_warning_names_only_the_obsolete_section",
+      "strategy": "unit",
+      "claim": "The wait names only the section that has lost its close evidence.",
+      "control": "A second pair loses evidence with an unrelated pair still pending. Check the exact withdrawal index and the command checks for the notice.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#the-second-pair-of-an-issued-close"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#the-second-pair-of-an-issued-close",
+    "failure": "The peer section stopped collection, disallowed replacement and suppressed a section-specific warning.",
+    "fixed": "Approval still requires the complete message. Subsequent checks affect only the pair involved."
+  }
+}

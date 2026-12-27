@@ -51,7 +51,9 @@ keeps the two original assignments in the signed selection. The delivery
 check excludes members who have already closed. A close proves only
 that the member finished, so a later non-final report cannot stand in for
 a review. One reservation per assignment across approval routes prevents
-two competing requests from both sending a close. Only a proven refusal
+two competing requests from both sending a close. A shared message must
+pass as a whole before approval. Rechecking unrelated sections at collection
+could strand a pair just because its neighbor finished first. Only a proven refusal
 before a notice leaves the process may return a delivery attempt to pending.
 
 ## Identify the evidence before interpreting it

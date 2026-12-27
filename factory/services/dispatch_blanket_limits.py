@@ -72,14 +72,15 @@ def inspect(d, g, ref, *, latch=False):
     now = d.clock()
     outstanding, attempts = {}, []
     for batch, m in decisions:
-        selected = next(rows)["value"] == batch and not closing.replaced(d.work, m, batch)
+        selected = next(rows)["value"] == batch
+        superseded = closing.replaced(d.work, m, batch)
         first, late, confirmed = None, False, True
         for seat in m["recipients"]:
             row, when = next(rows), next(rows)["value"]
             state = row["command"]["state"]
             if state == "unknown" or state == "attempting" and when is not None and now - when >= 600:
                 blocked[seat["team"]] = "unknown"
-            if not selected or state == "withdrawn":
+            if not selected or state == "withdrawn" or state == "pending" and seat["name"] in superseded:
                 continue
             if state not in ("read", "completed", "unknown") and closing.retired(d.work, m, seat):
                 continue

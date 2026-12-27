@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T06:10:52.869Z",
-  "duration_seconds": 204431,
+  "ended": "2026-12-27T06:21:20.573Z",
+  "duration_seconds": 205058,
   "stats": {
     "turns": 34,
-    "api_calls": 3063,
-    "tool_calls": 5466,
-    "tool_errors": 89,
+    "api_calls": 3097,
+    "tool_calls": 5522,
+    "tool_errors": 91,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5130951,
-      "output_tokens": 1269493,
-      "cache_read_input_tokens": 879182058,
+      "input_tokens": 5153123,
+      "output_tokens": 1281421,
+      "cache_read_input_tokens": 897374170,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3014,
-    "Bash": 2375,
+    "exec": 3048,
+    "Bash": 2397,
     "apply_patch": 66,
     "send_message_to_user_async": 4,
     "wait": 4,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T06:10:52.869Z",
+      "ended": "2026-12-27T06:21:20.573Z",
       "turns": 3,
-      "api_calls": 489,
+      "api_calls": 523,
       "usage": {
-        "input_tokens": 803721,
-        "output_tokens": 188815,
-        "cache_read_input_tokens": 152661001,
+        "input_tokens": 825893,
+        "output_tokens": 200743,
+        "cache_read_input_tokens": 170853113,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 524133
+      "peak_context_tokens": 546029
     }
   ],
   "log": {
-    "sha256": "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f",
-    "bytes": 31014877,
-    "lines": 24738,
+    "sha256": "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408",
+    "bytes": 31216868,
+    "lines": 25005,
     "gzip_bytes": null,
-    "cutId": "b148a0dd0fb0bab3e3c382a2d095adb58b380ef9ae2357f0e0406ea8bf9cf589",
+    "cutId": "4fd927eb78cc859c55f4db25867a0751a928e3d8ecff8c44cfc1d2a9e3ad81df",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1118,6 +1118,14 @@
       "summary": "Link the separate close and quiet wait checks to their repair",
       "body": "Record 9938904ff899e1a82ae9c9cfff334513148b2af7 for the withdrawn section and one-time advisor response. Their historical checks passed in bc906b09944b4c5e8befd3e53fde2dec. Run 320dd463286a4b748f1d99f0c8dede3f passed 28 checks and 218 replays for the two records.",
       "log_sha256": "278549fe6b22783660d5995e3a062e866395e88d2729cfa4debfe2ba3be7d44f"
+    },
+    {
+      "change_id": "mwooonpzkozxqrplvtorurklzrskqqlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep approved close sections independent during delivery",
+      "body": "Approval checks the whole numbered message. After issuance each section can reach its own recipients without depending on a different pair's assignment, review, withdrawal or replacement. Scope reservation guards and stalled-delivery guidance to the same original section.\n\nThree historical controls failed on f8591d6f878f. They passed on the corrected draft alongside five isolated exercises. Quick run 0ceeef40a2104136b15e10b14b3b3c17 passed 2,476 checks, 218 replays and 29 linked checks.",
+      "log_sha256": "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408"
     }
   ],
   "logs": {
@@ -2081,6 +2089,15 @@
       "lines": 24738,
       "gzip_bytes": null,
       "cutId": "b148a0dd0fb0bab3e3c382a2d095adb58b380ef9ae2357f0e0406ea8bf9cf589",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408": {
+      "url": null,
+      "bytes": 31216868,
+      "lines": 25005,
+      "gzip_bytes": null,
+      "cutId": "4fd927eb78cc859c55f4db25867a0751a928e3d8ecff8c44cfc1d2a9e3ad81df",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
