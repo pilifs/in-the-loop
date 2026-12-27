@@ -21,6 +21,18 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-callback-only-cache-closure: the Java proof cache reuses stored proofs after callback-only edits
+
+- **Importance**: 1
+- **Status**: open
+- **Raised**: 2026-12-27. Isolated diagnostic and independent scoped native-checker probes on [`callback-cache`](experiments/callback-cache/README.md) (`eade98198b28`, integrated at `b76e34806429`).
+- **Found**: Changing only an application method reached indirectly through a non-inert library call or a virtual/interface method handle left `closure::Walk` (`lib/src/closure.rs`), `ClaimKey` (`lib/src/spec/cache.rs`), and `jvmcontract impact` (`lib/src/impact.rs`) unchanged:
+  - In `objects_hashcode` (`cb.HashCaller#m(int n)` returning `java.util.Objects.hashCode(new K(n))` under `result == n`), changing `K.hashCode()` from `return n;` to `return n + 1;` changed the JVM result at `5` from `5` to `6`, yet `K.hashCode()I` was absent from the closure, `impact` reported `unchanged`, and a warm `--engine native --cache` run served Build A's stored `verified` result while a cold run on Build B refuted the claim.
+  - In `method_ref_supplier` (`Op o = new A(); IntSupplier s = o::get; return s.getAsInt();` under `result == 1`), `Insn::InvokeDynamic` pushed the `REF_invokeInterface` handle `cb/Op.get()I` onto `work` without resolving concrete dispatch targets; changing `A.get()` from `return 1;` to `return 2;` left `A.get()I` out of the closure and `impact` reported `unchanged`.
+- **Needs**: Follow virtual and interface `MethodHandle`s (in `invokedynamic` and loadable constants) through concrete dispatch just like `invokevirtual`/`invokeinterface`, include application callback implementations reachable through non-inert library calls, inherited library methods, string concatenation, record `ObjectMethods`, and reflective invocations (treating unresolved cases conservatively so the cache misses and `impact` never reports `unchanged`), and bump `spec::cache::PROJECTION` so pre-repair stored entries are never served.
+- **Tracked in**: [`llm-dlc/regressions/esc-5d59f6d6b096472383245be44a8b3b6d.json`](../llm-dlc/regressions/esc-5d59f6d6b096472383245be44a8b3b6d.json) and `lib/tests/reuse.rs`.
+- **Closes when**: Pre-repair cache records are rejected, callback and handle changes across library calls and method references miss the cache and report `invalidated` in `impact` while refuting falsified claims, and unchanged repeats and unrelated edits continue to hit.
+
 ### VF-217: the Java checker reports differences in unchanged methods
 
 - **Importance**: 1

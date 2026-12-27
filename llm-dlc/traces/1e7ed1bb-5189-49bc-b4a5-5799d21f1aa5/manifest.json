@@ -12,34 +12,40 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T18:44:17Z",
-  "duration_seconds": 37964,
+  "ended": "2026-12-27T23:18:37Z",
+  "duration_seconds": 54424,
   "stats": {
-    "turns": 2,
-    "api_calls": 366,
-    "tool_calls": 515,
-    "tool_errors": 14,
-    "compactions": 3,
+    "turns": 3,
+    "api_calls": 573,
+    "tool_calls": 829,
+    "tool_errors": 27,
+    "compactions": 5,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 2562921,
-      "output_tokens": 634616,
-      "cache_read_input_tokens": 100718612,
+      "input_tokens": 3566052,
+      "output_tokens": 910950,
+      "cache_read_input_tokens": 163545227,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 219,
-    "Bash": 183,
-    "update_steps": 38,
-    "Edit": 28,
-    "Write": 25,
-    "manage_task": 22
+    "Read": 348,
+    "Bash": 278,
+    "Edit": 52,
+    "update_steps": 49,
+    "manage_task": 48,
+    "Write": 45,
+    "schedule": 9
   },
   "files_touched": [
+    "lib/src/closure.rs",
+    "lib/src/spec/cache.rs",
+    "lib/tests/fixtures/prior-projection1-objects-hashcode-entry.json",
+    "lib/tests/reuse.rs",
     "lib/tests/reuse_summaries.rs",
     "llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json",
     "llm-dlc/regressions/esc-486b482647d84b5a99699a5fc70df708.json",
+    "llm-dlc/regressions/esc-5d59f6d6b096472383245be44a8b3b6d.json",
     "verification/experiments/callback-cache/README.md",
     "verification/experiments/callback-cache/check_callback_cache.py",
     "verification/experiments/callback-cache/diagnose.py",
@@ -51,10 +57,26 @@
     "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
     "verification/experiments/lean-trial-hybrid/lean/recipe.json",
+    "verification/findings.md",
     "~/.cache/in-the-loop/lc-3-q180-worker-model-note.md",
+    "~/.cache/in-the-loop/q210-scratch/classify_all_part1.py",
+    "~/.cache/in-the-loop/q210-scratch/classify_originals_only.py",
+    "~/.cache/in-the-loop/q210-scratch/classify_public_hits.py",
+    "~/.cache/in-the-loop/q210-scratch/classify_state_only.py",
+    "~/.cache/in-the-loop/q210-scratch/export_prebuilt.py",
+    "~/.cache/in-the-loop/q210-scratch/handoff-note.md",
+    "~/.cache/in-the-loop/q210-scratch/inspect_public_and_aggregate_private.py",
+    "~/.cache/in-the-loop/q210-scratch/measure_reuse_loss.py",
+    "~/.cache/in-the-loop/q210-scratch/part1_common.py",
+    "~/.cache/in-the-loop/q210-scratch/scan_remaining_public.py",
+    "~/.cache/in-the-loop/q210-scratch/survey_aggregate.py",
+    "~/.cache/in-the-loop/q210-scratch/verify_edge_counts.py",
+    "~/.cache/in-the-loop/q210-scratch/verify_prior_binary_entry.py",
     "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md",
     "~/.cache/in-the-loop/reports/lc-3-q142-L-C-3.md",
-    "~/.cache/in-the-loop/reports/lc-3-q180-L-C-3.md"
+    "~/.cache/in-the-loop/reports/lc-3-q180-L-C-3.md",
+    "~/.cache/in-the-loop/reports/lc-3-q180-prebuilt-note.md",
+    "~/.cache/in-the-loop/reports/lc-3-q210-L-C-3.md"
   ],
   "context_windows": [
     {
@@ -102,24 +124,52 @@
     {
       "index": 3,
       "started": "2026-12-27T18:17:10Z",
-      "ended": "2026-12-27T18:44:17Z",
-      "turns": 0,
-      "api_calls": 64,
+      "ended": "2026-12-27T21:32:46Z",
+      "turns": 1,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 325746,
-        "output_tokens": 86730,
-        "cache_read_input_tokens": 10980667,
+        "input_tokens": 592263,
+        "output_tokens": 165361,
+        "cache_read_input_tokens": 27910859,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268673
+      "peak_context_tokens": 508057
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T21:32:57Z",
+      "ended": "2026-12-27T23:16:08Z",
+      "turns": 0,
+      "api_calls": 157,
+      "usage": {
+        "input_tokens": 680820,
+        "output_tokens": 191139,
+        "cache_read_input_tokens": 45733716,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 507438
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T23:16:08Z",
+      "ended": "2026-12-27T23:18:37Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 55794,
+        "output_tokens": 6564,
+        "cache_read_input_tokens": 162707,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 55789
     }
   ],
   "log": {
-    "sha256": "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706",
-    "bytes": 4887809,
-    "lines": 972,
+    "sha256": "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f",
+    "bytes": 7019796,
+    "lines": 1550,
     "gzip_bytes": null,
-    "cutId": "2a6f4864232f6da0a762476b9eafb1b97fb8ee26adac5d19ba035a6c6682d2ca",
+    "cutId": "8897ed5353265dcbac14a972cd5833c190511a07be21036ee5a9a7a5879b5c9d",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -260,6 +310,30 @@
       "summary": "Support SHA-256-verified prebuilt binaries for capped Q180 review runs",
       "body": "Add --prebuilt-jvmcontract and --prebuilt-inspector to verification/experiments/callback-cache/diagnose.py so 4 GiB memory-capped review sessions can run the unmodified diagnostic without a cold Cargo build, enforcing SHA-256 verification of both binaries and all pinned checkout Rust/Cargo source digests against results.json. Verified with test_classify.py (3/3), check_callback_cache.py (6/6), doc_links.py --changed, test_costs.py lint, and test_costs.py run --changed --from eade98198b2824190c5d5251d51e54ccf634721f.",
       "log_sha256": "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706"
+    },
+    {
+      "change_id": "nlzxytqulwyoxzqlrosvyxqmutkzpzrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Invalidate stored proofs after callback and handle changes",
+      "body": "Expand closure::Walk (VF-NEW-callback-only-cache-closure, esc-5d59f6d6b096472383245be44a8b3b6d) to resolve virtual and interface method handles through concrete dispatch, follow loadable handles and dynamic constants, bind runtime class-path lookups on reflective invocation and ServiceLoader calls, and include reachable application overrides of non-application supertypes across non-inert library calls, string concatenation, and record ObjectMethods. Bump spec::cache::PROJECTION to projection 2 so pre-repair stored entries are never served, and verify with native solver and impact tests in lib/tests/reuse.rs and unit tests in lib/src/closure.rs.",
+      "log_sha256": "945a36e89dd6ce3f6b499017d0730602d60223e0c6f406e57475aa42330c80f2"
+    },
+    {
+      "change_id": "vxpvwpxwvykmyyuztmyvtqntyzokxrwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link fix commit for esc-5d59f6d6b096472383245be44a8b3b6d",
+      "body": "Record fix revision 221caf88716e3077f5c51188a822fccda63ffb6b in llm-dlc/regressions/esc-5d59f6d6b096472383245be44a8b3b6d.json.",
+      "log_sha256": "71e59ca27523d7c873a53e2102814a8ecf1c77c5154a2c22a33f34e33c5a3031"
+    },
+    {
+      "change_id": "ouwvypqnkmrxpqtvxomrknryrkzwlsml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test prior-binary cache record alongside projection-1 control",
+      "body": "Add tests/fixtures/prior-projection1-objects-hashcode-entry.json, a verbatim on-disk cache record written by the pre-repair jvmcontract 0.1.0 binary (sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686) for cb.HashCaller#m on Build A, and distinguish testing that actual prior-binary record from the generated same-binary projection-1 control in lib/tests/reuse.rs. Verified with test_costs.py lint, sync.py scan, and cargo test --test reuse callback_and_handle.",
+      "log_sha256": "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f"
     }
   ],
   "logs": {
@@ -413,6 +487,33 @@
       "lines": 972,
       "gzip_bytes": null,
       "cutId": "2a6f4864232f6da0a762476b9eafb1b97fb8ee26adac5d19ba035a6c6682d2ca",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "945a36e89dd6ce3f6b499017d0730602d60223e0c6f406e57475aa42330c80f2": {
+      "url": null,
+      "bytes": 6805858,
+      "lines": 1490,
+      "gzip_bytes": null,
+      "cutId": "07116fb76ff603725ddebc18f9bd3e45fbc83e78265f9903c6b0486b33529d93",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "71e59ca27523d7c873a53e2102814a8ecf1c77c5154a2c22a33f34e33c5a3031": {
+      "url": null,
+      "bytes": 6812167,
+      "lines": 1495,
+      "gzip_bytes": null,
+      "cutId": "ba6c9cc4638b7c5a58204794f5d5d260b0f40326f414e5150e3a1923b0849aec",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "6126b6c072db9e246d44fe198c2a60cd0062ca9840a530b7cb27d86e6e5e740f": {
+      "url": null,
+      "bytes": 7019796,
+      "lines": 1550,
+      "gzip_bytes": null,
+      "cutId": "8897ed5353265dcbac14a972cd5833c190511a07be21036ee5a9a7a5879b5c9d",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }

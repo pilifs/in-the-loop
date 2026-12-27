@@ -583,3 +583,345 @@ fn a_planned_property_is_cached_and_an_edit_of_its_setup_method_alone_is_proved_
     assert_eq!(unstored.verdict, Verdict::Verified, "a failure to store never changes the verdict: {}", unstored.output);
     assert!(unstored.output.contains("note: the property result is not stored in the proof cache"), "{}", unstored.output);
 }
+
+fn callback_suite_sources(
+    hash_body: &str,
+    supplier_body: &str,
+    compare_body: &str,
+    direct_body: &str,
+    unrelated_body: &str,
+) -> Vec<(&'static str, String)> {
+    vec![
+        (
+            "cb/K.java",
+            format!(
+                "package cb;\npublic final class K {{\n    public final int n;\n    public K(int n) {{ this.n = n; }}\n    @Override public int hashCode() {{ {hash_body} }}\n}}\n"
+            ),
+        ),
+        (
+            "cb/HashCaller.java",
+            "package cb;\nimport java.util.Objects;\npublic final class HashCaller {\n    public static int m(int n) { return Objects.hashCode(new K(n)); }\n}\n".into(),
+        ),
+        (
+            "cb/Op.java",
+            "package cb;\npublic interface Op { int get(); }\n".into(),
+        ),
+        (
+            "cb/A.java",
+            format!("package cb;\npublic final class A implements Op {{\n    @Override public int get() {{ {supplier_body} }}\n}}\n"),
+        ),
+        (
+            "cb/SupplierCaller.java",
+            "package cb;\nimport java.util.function.IntSupplier;\npublic final class SupplierCaller {\n    public static int m(int n) { Op o = new A(); IntSupplier s = o::get; return s.getAsInt(); }\n}\n".into(),
+        ),
+        (
+            "cb/Item.java",
+            format!(
+                "package cb;\npublic final class Item implements Comparable<Item> {{\n    public final int v;\n    public Item(int v) {{ this.v = v; }}\n    @Override public int compareTo(Item other) {{ {compare_body} }}\n}}\n"
+            ),
+        ),
+        (
+            "cb/OrderCaller.java",
+            "package cb;\nimport java.util.TreeSet;\npublic final class OrderCaller {\n    public static int m(int n) {\n        TreeSet<Item> set = new TreeSet<>();\n        set.add(new Item(1));\n        set.add(new Item(2));\n        return set.first().v;\n    }\n}\n".into(),
+        ),
+        (
+            "cb/DirectOp.java",
+            "package cb;\npublic interface DirectOp { int get(); }\n".into(),
+        ),
+        (
+            "cb/DirectImpl.java",
+            format!(
+                "package cb;\npublic final class DirectImpl implements DirectOp {{\n    @Override public int get() {{ {direct_body} }}\n}}\n"
+            ),
+        ),
+        (
+            "cb/DirectCaller.java",
+            "package cb;\npublic final class DirectCaller {\n    public static int m(int n) { DirectOp o = new DirectImpl(); return o.get(); }\n}\n".into(),
+        ),
+        (
+            "cb/Unrelated.java",
+            format!("package cb;\npublic final class Unrelated {{\n    public static int unused() {{ {unrelated_body} }}\n}}\n"),
+        ),
+    ]
+}
+
+fn compile_owned(name: &str, files: &[(&str, String)]) -> PathBuf {
+    let refs: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
+    compile_text(name, &refs)
+}
+
+fn impact_verdict(before: &Path, after: &Path, target: &str) -> jvmcontract::impact::Verdict {
+    let before_cp = jvmcontract::closure::build_class_path(&[before]).unwrap();
+    let after_cp = jvmcontract::closure::build_class_path(&[after]).unwrap();
+    let none = jvmcontract::closure::Configuration::none();
+    let mut report = jvmcontract::impact::impact(&before_cp, &after_cp, &none, &none, &[jvmcontract::impact::Claim::new(target)]);
+    report.claims.pop().unwrap().verdict
+}
+
+fn assert_invalidated_method(verdict: &jvmcontract::impact::Verdict, expected_method_part: &str) {
+    match verdict {
+        jvmcontract::impact::Verdict::Invalidated { changes, .. } => {
+            assert!(
+                changes.iter().any(|c| c.part() == expected_method_part),
+                "expected {expected_method_part} in impact changes, got {changes:?}"
+            );
+        }
+        other => panic!("expected Invalidated naming {expected_method_part}, got {other:?}"),
+    }
+}
+
+/// Computes the pre-repair `projection 1` key for a prepared claim, to write a cache entry exactly as the old version
+/// stored it before `PROJECTION` moved to `projection 2`.
+fn legacy_projection_1_key(claim: &jvmcontract::spec::CanonicalClaim) -> ClaimKey {
+    let resolved = jvmcontract::values::resolve_claim(claim).unwrap();
+    let value = serde_json::to_value(&resolved).unwrap();
+    let projected = jvmcontract::spec::cache::projection(&value).unwrap();
+    let canonical = jvmcontract::spec::cache::canonical(&projected);
+    let digest = jvmcontract::digest::sha256_hex(format!("jvmcontract canonical claim, projection 1\n{canonical}").as_bytes());
+    ClaimKey(format!("sha256:{digest}"))
+}
+
+// guards: esc-5d59f6d6b096472383245be44a8b3b6d
+#[test]
+fn callback_and_handle_changes_invalidate_stored_proofs_and_reject_old_projections() {
+    jvmcontract::tool_tier!();
+    let base_a = compile_owned(
+        "cb-suite-a",
+        &callback_suite_sources("return n;", "return 1;", "return Integer.compare(this.v, other.v);", "return 1;", "return 10;"),
+    );
+    let repeat_a = compile_owned(
+        "cb-suite-repeat",
+        &callback_suite_sources("return n;", "return 1;", "return Integer.compare(this.v, other.v);", "return 1;", "return 10;"),
+    );
+    let unrelated_b = compile_owned(
+        "cb-suite-unrelated",
+        &callback_suite_sources("return n;", "return 1;", "return Integer.compare(this.v, other.v);", "return 1;", "return 20;"),
+    );
+    let hash_b = compile_owned(
+        "cb-suite-hash-b",
+        &callback_suite_sources("return n + 1;", "return 1;", "return Integer.compare(this.v, other.v);", "return 1;", "return 10;"),
+    );
+    let supplier_b = compile_owned(
+        "cb-suite-supplier-b",
+        &callback_suite_sources("return n;", "return 2;", "return Integer.compare(this.v, other.v);", "return 1;", "return 10;"),
+    );
+    let compare_b = compile_owned(
+        "cb-suite-compare-b",
+        &callback_suite_sources("return n;", "return 1;", "return Integer.compare(other.v, this.v);", "return 1;", "return 10;"),
+    );
+    let direct_b = compile_owned(
+        "cb-suite-direct-b",
+        &callback_suite_sources("return n;", "return 1;", "return Integer.compare(this.v, other.v);", "return 2;", "return 10;"),
+    );
+
+    let cache = fresh("cb-suite-cache");
+    let cases = [
+        ("objects_hashcode", "cb.HashCaller#m", "result == n", &hash_b, "method cb/K.hashCode()I"),
+        ("method_ref_supplier", "cb.SupplierCaller#m", "result == 1", &supplier_b, "method cb/A.get()I"),
+        ("comparable_treeset", "cb.OrderCaller#m", "result == 1", &compare_b, "method cb/Item.compareTo(Lcb/Item;)I"),
+        ("direct_call", "cb.DirectCaller#m", "result == 1", &direct_b, "method cb/DirectImpl.get()I"),
+    ];
+
+    for (label, target, assertion, changed_build, expected_part) in cases {
+        // 1. Cold Build A proves and stores.
+        let cold = property::run(&options(&base_a, target, assertion, &cache, &format!("{label}-a-cold"))).unwrap();
+        assert_eq!(cold.verdict, Verdict::Verified, "{label} cold A: {}", cold.output);
+        assert!(cold.reuse.is_none() && cold.search.is_some(), "{label} cold A searched");
+
+        // 2. Unchanged repeat on separately compiled classes hits the stored proof and impact says unchanged.
+        assert_eq!(impact_verdict(&base_a, &repeat_a, target), jvmcontract::impact::Verdict::Unchanged, "{label} repeat impact");
+        let rep = property::run(&options(&repeat_a, target, assertion, &cache, &format!("{label}-a-repeat"))).unwrap();
+        assert_eq!(rep.verdict, Verdict::Verified, "{label} repeat: {}", rep.output);
+        assert!(
+            matches!(rep.reuse, Some(jvmcontract::spec::cache::Reuse::Exact { .. })) && rep.search.is_none(),
+            "{label} unchanged repeat must hit cache: {}",
+            rep.output
+        );
+
+        // 3. Unrelated sibling-class change still hits the stored proof and impact says unchanged.
+        assert_eq!(impact_verdict(&base_a, &unrelated_b, target), jvmcontract::impact::Verdict::Unchanged, "{label} unrelated impact");
+        let unrel = property::run(&options(&unrelated_b, target, assertion, &cache, &format!("{label}-unrelated"))).unwrap();
+        assert_eq!(unrel.verdict, Verdict::Verified, "{label} unrelated: {}", unrel.output);
+        assert!(
+            matches!(unrel.reuse, Some(jvmcontract::spec::cache::Reuse::Exact { .. })) && unrel.search.is_none(),
+            "{label} unrelated edit must hit cache: {}",
+            unrel.output
+        );
+
+        // 4. Changed callback / handle / direct implementation must invalidate impact, miss the cache, and refute.
+        assert_invalidated_method(&impact_verdict(&base_a, changed_build, target), expected_part);
+        let warm_b = property::run(&options(changed_build, target, assertion, &cache, &format!("{label}-b-warm"))).unwrap();
+        assert!(
+            warm_b.reuse.is_none() && !warm_b.output.contains(REUSED) && warm_b.search.is_some(),
+            "{label} changed build must miss cache: {}",
+            warm_b.output
+        );
+        assert_eq!(warm_b.verdict, Verdict::Violation, "{label} changed build must refute: {}", warm_b.output);
+    }
+
+    // 5a. Actual cache record written on disk by the prior binary (`jvmcontract 0.1.0`,
+    // `sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686`, saved verbatim in
+    // `tests/fixtures/prior-projection1-objects-hashcode-entry.json`): readable as a valid stored entry under its
+    // pre-repair key, yet never served by the repaired checker on either Build B or unchanged Build A.
+    let prior_binary_cache = fresh("cb-prior-binary-entry-cache");
+    let prior_fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prior-projection1-objects-hashcode-entry.json");
+    let prior_raw = std::fs::read_to_string(&prior_fixture).unwrap();
+    let prior_json: Value = serde_json::from_str(&prior_raw).unwrap();
+    let prior_key = ClaimKey(prior_json["key"].as_str().unwrap().to_string());
+    let prior_dst = entry(&prior_binary_cache, &prior_key);
+    std::fs::create_dir_all(prior_dst.parent().unwrap()).unwrap();
+    std::fs::write(&prior_dst, &prior_raw).unwrap();
+    let (loaded_prior, loaded_detail) = jvmcontract::spec::cache::lookup_detail(&prior_binary_cache, &prior_key)
+        .unwrap()
+        .expect("the prior binary's entry is structurally valid on disk");
+    assert_eq!(loaded_prior.outcome.verdict, jvmcontract::spec::Verdict::Verified);
+    assert!(loaded_detail.is_some());
+
+    let prior_b_opts = options(&hash_b, "cb.HashCaller#m", "result == n", &prior_binary_cache, "prior-bin-b");
+    let prior_a_opts = options(&base_a, "cb.HashCaller#m", "result == n", &prior_binary_cache, "prior-bin-a");
+    let b_vs_prior = property::run(&prior_b_opts).unwrap();
+    assert!(
+        b_vs_prior.reuse.is_none() && !b_vs_prior.output.contains(REUSED) && b_vs_prior.search.is_some(),
+        "entry written by prior binary is not served on Build B: {}",
+        b_vs_prior.output
+    );
+    assert_eq!(b_vs_prior.verdict, Verdict::Violation, "{}", b_vs_prior.output);
+
+    let a_vs_prior = property::run(&prior_a_opts).unwrap();
+    assert!(
+        a_vs_prior.reuse.is_none() && !a_vs_prior.output.contains(REUSED) && a_vs_prior.search.is_some(),
+        "entry written by prior binary is not served on unchanged Build A: {}",
+        a_vs_prior.output
+    );
+    assert_eq!(a_vs_prior.verdict, Verdict::Verified, "{}", a_vs_prior.output);
+    assert_eq!(entries(&prior_binary_cache), 3, "prior entry untouched beside Build B refutation and Build A projection-2 proof");
+
+    // 5b. Generated same-binary `projection 1` test control: isolates `PROJECTION` alone when `tools.binary` matches
+    // the currently running executable (both with pre-repair callback-omitting closure digest and with current closure
+    // digest), proving that even an entry sharing this binary's digest cannot be served under `projection 2`.
+    let legacy_cache = fresh("cb-legacy-projection1-cache");
+    let a_opts = options(&base_a, "cb.HashCaller#m", "result == n", &legacy_cache, "legacy-a");
+    let b_opts = options(&hash_b, "cb.HashCaller#m", "result == n", &legacy_cache, "legacy-b");
+    let a_claim = reuse::property_claim(&a_opts).unwrap().unwrap();
+    let mut pre_repair_b_claim = reuse::property_claim(&b_opts).unwrap().unwrap();
+    pre_repair_b_claim.closures.after = a_claim.closures.after.clone();
+    for old_claim in [&a_claim, &pre_repair_b_claim] {
+        let old_key = legacy_projection_1_key(old_claim);
+        assert_ne!(old_key, key(&a_opts), "projection 2 never collides with projection 1");
+        assert_ne!(old_key, key(&b_opts), "projection 2 never collides with projection 1");
+        let old_record = jvmcontract::spec::cache::ResultRecord {
+            key: old_key.clone(),
+            outcome: jvmcontract::spec::Outcome {
+                verdict: jvmcontract::spec::Verdict::Verified,
+                domain: "n: int".into(),
+                accounting: Vec::new(),
+                witness: None,
+                problem: None,
+            },
+            provenance: "generated same-binary projection-1 control".into(),
+        };
+        jvmcontract::spec::cache::store(&legacy_cache, &old_record).unwrap();
+        assert!(entry(&legacy_cache, &old_key).exists(), "generated projection-1 control exists on disk");
+    }
+    assert_eq!(entries(&legacy_cache), 1, "both pre-repair claims shared one projection-1 entry");
+
+    let b_against_old = property::run(&b_opts).unwrap();
+    assert!(
+        b_against_old.reuse.is_none() && !b_against_old.output.contains(REUSED) && b_against_old.search.is_some(),
+        "generated projection-1 control is not served on Build B: {}",
+        b_against_old.output
+    );
+    assert_eq!(b_against_old.verdict, Verdict::Violation, "{}", b_against_old.output);
+
+    let a_against_old = property::run(&a_opts).unwrap();
+    assert!(
+        a_against_old.reuse.is_none() && !a_against_old.output.contains(REUSED) && a_against_old.search.is_some(),
+        "generated projection-1 control is not served even on unchanged Build A: {}",
+        a_against_old.output
+    );
+    assert_eq!(a_against_old.verdict, Verdict::Verified, "{}", a_against_old.output);
+}
+
+#[test]
+fn further_callback_and_handle_routes_invalidate_closures_keys_and_impact() {
+    jvmcontract::tool_tier!();
+    let cache = tmp("further-routes-cache");
+
+    // 1. Objects.equals / List.contains callback (`equals` added, modified, or invoked through inherited ArrayList).
+    let eq_a = compile_text(
+        "route-eq-a",
+        &[
+            ("cb/Key.java", "package cb; public final class Key { final int v; public Key(int v) { this.v = v; } @Override public boolean equals(Object o) { return (o instanceof Key k) && k.v == v; } }"),
+            ("cb/Bag.java", "package cb; import java.util.ArrayList; public final class Bag extends ArrayList<Key> {}"),
+            ("cb/EqCaller.java", "package cb; import java.util.Objects; public final class EqCaller { public static boolean byObjects(int n) { return Objects.equals(new Key(n), new Key(0)); } public static boolean byInheritedContains(int n) { Bag b = new Bag(); b.add(new Key(0)); return b.contains(new Key(n)); } }"),
+        ],
+    );
+    let eq_b = compile_text(
+        "route-eq-b",
+        &[
+            ("cb/Key.java", "package cb; public final class Key { final int v; public Key(int v) { this.v = v; } @Override public boolean equals(Object o) { return true; } }"),
+            ("cb/Bag.java", "package cb; import java.util.ArrayList; public final class Bag extends ArrayList<Key> {}"),
+            ("cb/EqCaller.java", "package cb; import java.util.Objects; public final class EqCaller { public static boolean byObjects(int n) { return Objects.equals(new Key(n), new Key(0)); } public static boolean byInheritedContains(int n) { Bag b = new Bag(); b.add(new Key(0)); return b.contains(new Key(n)); } }"),
+        ],
+    );
+    for target in ["cb.EqCaller#byObjects", "cb.EqCaller#byInheritedContains"] {
+        assert_ne!(
+            key(&options(&eq_a, target, "result || !result", &cache, "eq-a")),
+            key(&options(&eq_b, target, "result || !result", &cache, "eq-b")),
+            "{target} key must change when Key.equals changes"
+        );
+        assert_invalidated_method(&impact_verdict(&eq_a, &eq_b, target), "method cb/Key.equals(Ljava/lang/Object;)Z");
+    }
+
+    // 2. String.valueOf and StringConcatFactory (`toString` callback) + inherited callback from non-implementing base.
+    let str_a = compile_text(
+        "route-str-a",
+        &[
+            ("cb/Label.java", "package cb; public final class Label { final int v; public Label(int v) { this.v = v; } @Override public String toString() { return \"a\"; } }"),
+            ("cb/BaseLen.java", "package cb; public class BaseLen { public int length() { return 1; } }"),
+            ("cb/SubSeq.java", "package cb; public final class SubSeq extends BaseLen implements CharSequence { @Override public char charAt(int i) { return 'x'; } @Override public CharSequence subSequence(int s, int e) { return \"\"; } }"),
+            ("cb/StrCaller.java", "package cb; public final class StrCaller { public static int concat(int n) { return (\"v=\" + new Label(n)).length(); } public static int seq(int n) { return new StringBuilder().append((CharSequence) new SubSeq()).length(); } }"),
+        ],
+    );
+    let str_b = compile_text(
+        "route-str-b",
+        &[
+            ("cb/Label.java", "package cb; public final class Label { final int v; public Label(int v) { this.v = v; } @Override public String toString() { return \"ab\"; } }"),
+            ("cb/BaseLen.java", "package cb; public class BaseLen { public int length() { return 2; } }"),
+            ("cb/SubSeq.java", "package cb; public final class SubSeq extends BaseLen implements CharSequence { @Override public char charAt(int i) { return 'x'; } @Override public CharSequence subSequence(int s, int e) { return \"\"; } }"),
+            ("cb/StrCaller.java", "package cb; public final class StrCaller { public static int concat(int n) { return (\"v=\" + new Label(n)).length(); } public static int seq(int n) { return new StringBuilder().append((CharSequence) new SubSeq()).length(); } }"),
+        ],
+    );
+    assert_ne!(
+        key(&options(&str_a, "cb.StrCaller#concat", "result > 0", &cache, "str-a")),
+        key(&options(&str_b, "cb.StrCaller#concat", "result > 0", &cache, "str-b")),
+    );
+    assert_invalidated_method(&impact_verdict(&str_a, &str_b, "cb.StrCaller#concat"), "method cb/Label.toString()Ljava/lang/String;");
+    assert_invalidated_method(&impact_verdict(&str_a, &str_b, "cb.StrCaller#seq"), "method cb/BaseLen.length()I");
+
+    // 3. Iterator default method (`forEachRemaining`), Comparator (`Arrays.sort(T[], Comparator)`), and Record
+    // `ObjectMethods.bootstrap` delegating to component `hashCode`.
+    let iter_a = compile_text(
+        "route-iter-a",
+        &[
+            ("cb/Once.java", "package cb; import java.util.Iterator; public final class Once implements Iterator<Integer> { boolean done; @Override public boolean hasNext() { return !done; } @Override public Integer next() { done = true; return 1; } }"),
+            ("cb/Cmp.java", "package cb; import java.util.Comparator; public final class Cmp implements Comparator<Integer> { @Override public int compare(Integer a, Integer b) { return Integer.compare(a, b); } }"),
+            ("cb/Tok.java", "package cb; public final class Tok { final int x; public Tok(int x) { this.x = x; } @Override public int hashCode() { return x; } }"),
+            ("cb/Rec.java", "package cb; public record Rec(Tok t) {}"),
+            ("cb/IterCaller.java", "package cb; import java.util.Arrays; public final class IterCaller { public static int drain(int n) { final int[] s = {0}; new Once().forEachRemaining(v -> s[0] += v); return s[0]; } public static int sortWith(int n) { Integer[] a = {2, 1}; Arrays.sort(a, new Cmp()); return a[0]; } public static int recHash(int n) { return new Rec(new Tok(n)).hashCode(); } }"),
+        ],
+    );
+    let iter_b = compile_text(
+        "route-iter-b",
+        &[
+            ("cb/Once.java", "package cb; import java.util.Iterator; public final class Once implements Iterator<Integer> { boolean done; @Override public boolean hasNext() { return !done; } @Override public Integer next() { done = true; return 2; } }"),
+            ("cb/Cmp.java", "package cb; import java.util.Comparator; public final class Cmp implements Comparator<Integer> { @Override public int compare(Integer a, Integer b) { return Integer.compare(b, a); } }"),
+            ("cb/Tok.java", "package cb; public final class Tok { final int x; public Tok(int x) { this.x = x; } @Override public int hashCode() { return x + 1; } }"),
+            ("cb/Rec.java", "package cb; public record Rec(Tok t) {}"),
+            ("cb/IterCaller.java", "package cb; import java.util.Arrays; public final class IterCaller { public static int drain(int n) { final int[] s = {0}; new Once().forEachRemaining(v -> s[0] += v); return s[0]; } public static int sortWith(int n) { Integer[] a = {2, 1}; Arrays.sort(a, new Cmp()); return a[0]; } public static int recHash(int n) { return new Rec(new Tok(n)).hashCode(); } }"),
+        ],
+    );
+    assert_invalidated_method(&impact_verdict(&iter_a, &iter_b, "cb.IterCaller#drain"), "method cb/Once.next()Ljava/lang/Integer;");
+    assert_invalidated_method(&impact_verdict(&iter_a, &iter_b, "cb.IterCaller#sortWith"), "method cb/Cmp.compare(Ljava/lang/Integer;Ljava/lang/Integer;)I");
+    assert_invalidated_method(&impact_verdict(&iter_a, &iter_b, "cb.IterCaller#recHash"), "method cb/Tok.hashCode()I");
+}
