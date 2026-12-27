@@ -143,9 +143,10 @@ class SessionReaders(unittest.TestCase):
             history = Views(Example(directory.replace("/", "-")).open(), accepted)
             self.assertEqual(writer_trace.check_historical_links(earlier, REPO, history), 1)
             self.assertNotIn("expired", str(history.trace(OLD)))
-            path.write_bytes(encode(dict(log=dict(log, withdrawn=True))))
-            with self.assertRaises(ValueError):
-                writer_trace.check_historical_links(earlier, REPO, history)
+            for wrong in (dict(log=dict(log, withdrawn=True)), dict(session_id="another", log=log)):
+                path.write_bytes(encode(wrong))
+                with self.assertRaises(ValueError):
+                    writer_trace.check_historical_links(earlier, REPO, history)
             path.unlink()
             with self.assertRaises(ValueError):
                 writer_trace.check_historical_links(earlier, REPO, history)
@@ -206,3 +207,24 @@ class SessionReaders(unittest.TestCase):
         current = HistoryRecords(self.git, REPO, new, prior)
         self.assertNotIn("Grüne", str(current.read()))
         self.assertEqual(current.read(), HistoryRecords(self.git, REPO, Views(self.data.open(), narrowed)).read())
+
+    def test_a_new_pending_session_or_an_unknown_token_count_is_never_complete(self):
+        prior = HistoryRecords(self.git, REPO, Views(self.data.open(), accepted))
+        self.data.rows[2]["visibility"] = "pending"
+        pending = Views(self.data.open(), accepted)
+        update = HistoryRecords(self.git, REPO, pending, prior)
+        self.assertEqual(update.coverage, "partial")
+        self.assertEqual(update.work["sessionRowsRead"], 0)
+        self.assertEqual(update.invalidated, {"session", "usage-day", "trace-archive"})
+        self.assertEqual(traces.collect_history(self.git, REPO, pending).coverage["session"], "partial")
+        self.data.rows[2]["visibility"] = "private"
+        self.data.deny(ref(11), "pending")
+        self.data.events = self.data.events[:5]
+        batch = HistoryRecords(self.git, REPO, Views(self.data.open(), accepted))
+        self.assertEqual((batch.coverage, set(batch.read()["session"])), ("partial", {"neighbor", "old"}))
+        bundle = readers.read_sessions_bundle(self.git, history=Views(self.data.open(), accepted), repository=REPO)
+        self.assertEqual(bundle["coverage"], "partial")
+        counts = dict(api_calls=1, tool_calls=0, input_tokens=None, output_tokens=1, cache_read_tokens=0, cache_write_tokens=0)
+        with self.assertRaises(wire.ValidationError):
+            readers._exact_usage([dict(counts, date="2026-12-20", model="blue", effort="high",
+                                       missing_counts=dict(input_tokens=1))])

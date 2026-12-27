@@ -193,6 +193,78 @@
       ],
       "reason": "An invented pinned tree retains a historical reference beside the new empty tree. The test cannot certify real Git range completeness.",
       "alternative": "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An empty inventory, a session without a current row or an unlisted revision of a cut is missing.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_an_omission_from_the_inventory_is_missing_and_never_an_empty_history"
+      ],
+      "reason": "Each omission leaves every other input consistent, so no later comparison would notice it.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_new_pins_cannot_cover_a_gap_duplicate_or_wrong_receipt"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A denial covers equal bytes in its session and shows in the inventory.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_a_denial_covers_equal_bytes_and_cannot_hide_behind_another_label"
+      ],
+      "reason": "The denied row and the approved row differ in their occurrence only.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_withdrawal_covers_released_bytes_when_the_rendering_differs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use only the approved bytes and page fields.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_released_bytes_and_page_fields_must_be_the_approved_ones"
+      ],
+      "reason": "The changed object keeps its length and the changed page gets fresh document pins.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A verified candidate copy is a pending release. A refused permission is not.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_a_tail_bridges_a_verified_candidate_but_never_a_hold"
+      ],
+      "reason": "Both cases differ from a plain pending tail in the newest decision only.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Count a public helper once under a public parent and report a pending one.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_a_helper_counts_once_under_a_public_parent_and_shows_when_pending"
+      ],
+      "reason": "The totals alone look the same with a pending and without any helper.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_public_helper_counts_once_and_private_helper_is_never_opened"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The price date, exact prefixes and complete lines decide what a page claims.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_price_date_links_and_line_ends_decide_what_a_page_can_claim"
+      ],
+      "reason": "A cut-off last line or a wrong prefix would still give plausible numbers.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_correction_repricing_note_and_withdrawal_replace_stale_metrics"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A failing or unclear page check allows nothing, also for a prior page.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_a_failing_or_unclear_permission_allows_nothing"
+      ],
+      "reason": "The answers are supplied by the test. A real check may fail in other ways.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_summary_omission_safe_prior_and_rehold_during_render"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A new pending session gives partial coverage and an unknown token count stops the export.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_a_new_pending_session_or_an_unknown_token_count_is_never_complete"
+      ],
+      "reason": "Neither leaves a wrong row behind that a comparison with the audit could notice.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_incomplete_or_wrong_boundary_never_becomes_a_complete_empty_export"
     }
   ]
 }

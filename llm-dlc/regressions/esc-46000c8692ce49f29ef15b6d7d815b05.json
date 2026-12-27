@@ -1,0 +1,40 @@
+{
+  "id": "esc-46000c8692ce49f29ef15b6d7d815b05",
+  "strategy": "session-history",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "886199bb84c771915d7afad3701cce639d915207",
+  "firstFailure": "886199bb84c771915d7afad3701cce639d915207",
+  "originalRun": "unknown",
+  "detectingRun": "oco-q104 review, invented pending helper, about 09:34 UTC",
+  "evidence": "factory/session-readers.md#refresh-and-failure-behavior",
+  "paths": [
+    "factory/services/session_history.py",
+    "factory/services/session_views.py"
+  ],
+  "component": "Offline session coverage",
+  "symptom": "A helper whose release is still pending is left out of the totals, and the records and the audit report complete coverage. No count shows the helper.",
+  "expected": "A total that leaves out a pending helper is partial, and the coverage counts the helper.",
+  "cause": "The states in the coverage count only each session's selected row, and a helper is never selected. The separate helper count covered held and withdrawn ones.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests had public, private, held and withdrawn helpers, and a pending state only for a session's own tail.",
+  "lesson": "Try every visibility for every kind of row that contributes to a total.",
+  "guards": [
+    {
+      "selector": "factory/test_session_views.py::SessionViews.test_a_helper_counts_once_under_a_public_parent_and_shows_when_pending",
+      "strategy": "unit",
+      "claim": "A pending helper makes the result partial and appears in its own count.",
+      "control": "The same helper once public is counted under its parent and leaves the result complete.",
+      "reason": "The totals alone look the same with a pending helper and without any.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/session-readers.md#refresh-and-failure-behavior"
+      }
+    }
+  ],
+  "owner": "Factory",
+  "gap": "Shown with invented sessions. The reader is an opt-in rehearsal without a production caller.",
+  "next": "Compare the counts again when a new kind of row or visibility is added.",
+  "settledBy": "The test fails on the recorded head and passes on the fix."
+}

@@ -77,6 +77,9 @@ class HistoryRecords:
             previous = None
         self._versions = history.versions()
         changed, removed, categories = history_changes(previous._versions if previous else {}, self._versions)
+        # Pending evidence can change coverage without changing any public row.
+        if previous is None or previous._history.partial != history.partial:
+            categories.update(("session", "usage-day", "trace-archive"))
         selected = changed if previous else None
         batch = readers.read_sessions_bundle(git, history=history, repository=repository, only_session_ids=selected)
         sessions = dict(previous._sessions) if previous else {}

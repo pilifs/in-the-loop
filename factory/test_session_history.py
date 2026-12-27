@@ -1,5 +1,7 @@
 """Invented observations for the offline reader. No provider, exporter, custody or journal."""
+from dataclasses import replace
 import gzip
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -115,7 +117,8 @@ class SessionHistory(unittest.TestCase):
             data = Example(layout)
             data.advance(20, MAIN + TAIL, SECOND)
             source = data.open()
-            self.assertEqual(source.coverage(), dict(occurrences=7, sessions=6, visible=3, prior=0, withheldHelpers=0,
+            self.assertEqual(source.coverage(), dict(occurrences=7, sessions=6, visible=3, prior=0,
+                                                     pendingHelpers=0, withheldHelpers=0,
                                                      states=dict(public=3, excluded=1, private=1, unrelated=1)))
             self.assertEqual(source.trace(OLD)["bindings"][0]["session"], "old")
             self.assertEqual(source.trace(FIRST)["madeBy"], [])
@@ -170,3 +173,47 @@ class SessionHistory(unittest.TestCase):
         stale.events = data.events
         with self.assertRaisesRegex(Incomplete, "withdrawn"):
             stale.open()
+
+    def test_an_omission_from_the_inventory_is_missing_and_never_an_empty_history(self):
+        empty = Example()
+        for part in (empty.rows, empty.events, empty.grants, empty.pages):
+            part.clear()
+        unselected = Example()
+        unselected.rows[0]["current"] = False
+        revised = Example()  # the stream's head stays, so only the full list of cuts can tell
+        revised.events.append(say(80, "CutRevised", revises=ref(11), normalizer=ref(301), redaction=ref(302),
+                                  decisions=ref(303), length=len(MAIN), digest=digest(MAIN)))
+        for data in (empty, unselected, revised):
+            with self.assertRaisesRegex(Incomplete, "missing"):
+                data.open()
+
+    def test_a_denial_covers_equal_bytes_and_cannot_hide_behind_another_label(self):
+        data = Example()
+        data.rows.insert(0, dict(data.rows[0], occurrence="copy", origin="providers", kind="uncommitted",
+                                 commits=[], current=False, visibility="held"))
+        with self.assertRaisesRegex(Incomplete, "held"):
+            data.open()
+        data = Example()
+        data.withdraw(10)
+        data.rows[-1]["visibility"] = "unrelated"
+        with self.assertRaisesRegex(Incomplete, "withdrawn"):
+            data.open()
+        data = Example()
+        data.rows[0]["kind"] = "tool-output"
+        with self.assertRaises(Incomplete):
+            data.open()
+
+    def test_released_bytes_and_page_fields_must_be_the_approved_ones(self):
+        data = Example()
+        sha = data.grants["old"]["sha256"]
+        data.objects[sha] = data.objects[sha].replace(b"Two", b"Six")  # the length alone would pass
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            data.open().export()
+        frozen = Example().freeze()
+        census, edition = json.loads(frozen["census"]), json.loads(frozen["edition"])
+        census["grants"]["old"]["metadata"] = digest(b"another page")
+        census = encode(census)
+        edition = encode(dict(edition, census=digest(census)))
+        pin = replace(frozen["pin"], census=digest(census), edition=digest(edition))
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            history.History(**{**frozen, "pin": pin, "current": lambda: pin, "census": census, "edition": edition})

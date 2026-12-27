@@ -96,7 +96,11 @@ supplied range. In range, pending, unbound and withdrawn are separate answers. A
 denied name for the same session and bytes fail the entire read closed. This includes earlier public
 targets with bytes different from the initial rendering. An explicit exclusion, unrelated session,
 private helper or recorded absence contributes nothing. Inspect the separate state counts, prior
-selections and withheld helper count in `coverage`. A pending selection gives partial Viewer coverage.
+selections and the counts of withheld and pending helpers in `coverage`. A pending selection or
+helper gives partial Viewer coverage.
+
+Review of `886199bb84c7` found that a [pending helper](../llm-dlc/regressions/esc-46000c8692ce49f29ef15b6d7d815b05.json) was left out of the
+totals while the coverage said complete. The same test fails there and passes with the separate count.
 
 An explicitly selected earlier public cut can remain while a **pending** extension awaits its read
 receipt. A hold or correction cannot be treated as that pending extension. Recheck the earlier receipt.

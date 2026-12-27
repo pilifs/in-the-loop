@@ -201,11 +201,12 @@ class Views:
             stamps[sid] = _stamp(item, pricing, row["manifest"]["models"])
         self._rows, self._stamps = rows, stamps
         self.pending = frozenset(source._fallback)
-        self.partial = bool(self.pending or source.coverage()["states"].get("pending"))
+        coverage = source.coverage()
+        self.partial = bool(self.pending or coverage["states"].get("pending") or coverage["pendingHelpers"])
         self.work = dict(rebuilt=len(dirty), reused=len(rows)-len(dirty), removed=len(removed), bytes=scanned)
         self._totals = metrics.rollup([(r["manifest"], r["metrics"]) for r in rows.values()], pricing)
         self._usage = _usage_totals(rows)
-        require(len(rows) == source.coverage()["visible"], "missing")
+        require(len(rows) == coverage["visible"], "missing")
 
     def check(self):
         self._history.check()

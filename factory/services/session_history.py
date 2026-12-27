@@ -273,10 +273,10 @@ class History:
             self._selected = {grants[n]["id"]: n for n in selected.values() if n in grants}
             self._fallback = {grants[n]["id"] for n in fallback if n in grants}
             self._required = set(self._selected.values()).union(*self._helpers.values())
+            helpers = Counter(r["visibility"] for r in records.values() if r["kind"] == "helper")
             self._coverage = dict(occurrences=len(records), sessions=len(selected), visible=len(self._selected),
-                                  prior=len(self._fallback),
-                                  withheldHelpers=sum(r["kind"] == "helper" and r["visibility"] in ("held", "withdrawn")
-                                                      for r in records.values()),
+                                  prior=len(self._fallback), pendingHelpers=helpers["pending"],
+                                  withheldHelpers=helpers["held"] + helpers["withdrawn"],
                                   states=dict(Counter(records[n]["visibility"] for n in selected.values())))
         except INVALID:
             raise Incomplete("unknown") from None

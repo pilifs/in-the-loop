@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.services.session_history import History, Incomplete, digest, encode, restore
 from factory.services.session_views import Views
+from factory.test_session_events import attempt, receipt, request, target
 from factory.test_session_history import Example, FIRST, MAIN, OLD, RATES, REVISION, SECOND, TAIL, exchange, ref, say
 
 
@@ -216,3 +217,84 @@ class SessionViews(unittest.TestCase):
                               landing=SECOND, line=REVISION, outcome="accepted")
         with self.assertRaisesRegex(Incomplete, "unavailable"):
             data.open()
+
+    def test_a_tail_bridges_a_verified_candidate_but_never_a_hold(self):
+        body = MAIN + TAIL
+        for purpose, allow in (("candidate", True), ("read", False)):
+            data = Example()
+            data.advance(20, body, SECOND)
+            data.events = data.events[:-4]
+            where = target(20, 1, cut=ref(21), access="public", encoding="release", purpose=purpose,
+                           representation=ref(220), length=len(body), digest=digest(body))
+            decision, asked = request(24, data.events[-1]["id"], where)
+            decision["data"]["allow"] = allow
+            data.events += ([decision, asked, attempt(26, 25, where), receipt(27, 25, 26, where)] if allow else [decision])
+            data.deny(ref(21), "pending")
+            data.rows[-1]["current"], data.rows[-2]["current"] = False, True
+            if allow:
+                self.assertEqual(Views(data.open(), accepted).pending, {"main"})
+            else:
+                with self.assertRaisesRegex(Incomplete, "stale"):
+                    data.open()
+
+    # guards: esc-46000c8692ce49f29ef15b6d7d815b05
+    def test_a_helper_counts_once_under_a_public_parent_and_shows_when_pending(self):
+        def helped():
+            data = Example()
+            data.add("helper", exchange(20, "blue", 5, 2), "llm-dlc-traces", [], kind="helper")
+            data.rows[-1].update(session="old", access="ordinary", current=False, stream="child", generation=1)
+            data.grants["helper"].update(id="old", url=None)
+            return data
+
+        data = helped()
+        data.deny("old", "held")
+        with self.assertRaises(Incomplete):
+            data.open()
+        data = helped()
+        data.rows.append(dict(data.rows[-1], occurrence="again"))
+        data.grants["again"], data.pages["again"] = data.grants["helper"], data.pages["helper"]
+        with self.assertRaises(Incomplete):
+            data.open()
+        data = helped()
+        self.assertFalse(Views(data.open(), accepted).partial)
+        data.deny("helper", "pending")
+        view = Views(data.open(), accepted)
+        self.assertTrue(view.partial)
+        self.assertEqual(view.read()["coverage"]["pendingHelpers"], 1)
+        self.assertEqual(view.read()["aggregate"]["totals"]["input_tokens"], 27)
+
+    def test_price_date_links_and_line_ends_decide_what_a_page_can_claim(self):
+        data = Example()
+        first = Views(data.open(), accepted)
+        data.pricing["as_of"] = "2026-12-24"
+        self.assertEqual(Views(data.open(), accepted, first).verify()["visible"], 3)
+        # The earlier capture is no prefix of the current one. The link stays, without a place in the log.
+        data.add("earlier", exchange(20, "blue", 4, 4), "changes-traces", [SECOND])
+        data.rows[-1].update(session="old", current=False)
+        data.rows.insert(0, data.rows.pop())
+        data.grants["earlier"].update(id="old", url=None)
+        rows = Views(data.open(), accepted).read()["sessions"]["old"]["metrics"]["commits"]
+        self.assertEqual([(r["log_lines"], r["api_calls"]) for r in rows], [(None, 0), (2, 1)])
+        cut = Example()
+        cut.add("short", exchange(20, "blue", 8, 1)[:-1], "traces", [])
+        cut.rows.insert(0, cut.rows.pop())
+        with self.assertRaisesRegex(Incomplete, "unavailable"):
+            Views(cut.open(), accepted)
+
+    def test_a_failing_or_unclear_permission_allows_nothing(self):
+        data = Example()
+        page = Views(data.open(), accepted).read()["sessions"]["main"]
+        for answer, state in ((OSError(), "unavailable"), (1, "unknown"), (None, "unknown")):
+            def permit(sid, kind, raw):
+                if isinstance(answer, Exception):
+                    raise answer
+                return answer
+
+            with self.assertRaisesRegex(Incomplete, state):
+                Views(data.open(), permit)
+        data.pages[ref(11)].update(prior=dict(summary=page["summary"], source=page["source"]), note="New note")
+
+        def without_prior(sid, kind, raw):
+            return kind != "prior" and (kind != "summary" or b"New note" not in raw and b"not shown" not in raw)
+
+        self.assertEqual(Views(data.open(), without_prior).read()["sessions"]["main"]["page"], "omitted")
