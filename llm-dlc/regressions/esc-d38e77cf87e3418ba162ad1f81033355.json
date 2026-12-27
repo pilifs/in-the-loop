@@ -1,0 +1,45 @@
+{
+  "id": "esc-d38e77cf87e3418ba162ad1f81033355",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "watcher checkpoint rehearsal",
+  "head": "e6fb65b05b45555c5705bb886ab32969ffbebb73",
+  "submitted": "e6fb65b05b45555c5705bb886ab32969ffbebb73",
+  "firstFailure": "e6fb65b05b45555c5705bb886ab32969ffbebb73",
+  "originalRun": "jav-q169",
+  "detectingRun": "jav-q169 first review",
+  "paths": [
+    "factory/services/watcher_checkpoint.py"
+  ],
+  "symptom": "A failed/incomplete first quick run, replay mismatch or skipped check allowed a later clean grant on the same selection.",
+  "evidence": "factory/watcher-checkpoint.md#review-controls",
+  "next": "Remember every adverse first quick outcome bound to a selected test range.",
+  "strategy": "watcher-checkpoint",
+  "invariant": "The first quick result for either tested range cannot be replaced by a clean retry.",
+  "expected": "The first quick result for either tested range cannot be replaced by a clean retry.",
+  "cause": "The refusal only retained one invented failure name and an explicit retry marker.",
+  "miss": "missing scenario",
+  "whyMissed": "The first-failure test supplied a result called failed. It omitted the actual runner vocabulary and replay or skip failures.",
+  "lesson": "Exercise every nonclean component of the first result through grant and retry.",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_checkpoint.py::Trial.test_first_failure_survives_new_permission_and_restart",
+      "strategy": "tool",
+      "claim": "The first quick result for either tested range cannot be replaced by a clean retry.",
+      "control": "Fresh checks of a different selection remain eligible.",
+      "reason": "The first-failure test supplied a result called failed. It omitted the actual runner vocabulary and replay or skip failures.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/watcher-checkpoint.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "A failed/incomplete first quick run, replay mismatch or skipped check allowed a later clean grant on the same selection.",
+    "fixed": "A clean grant on the same tested selection was refused for both runner failure outcomes, a replay mismatch and a skipped test.",
+    "evidence": "factory/watcher-checkpoint.md#review-controls"
+  },
+  "fix": "fc506be2b4ec7a9dbdf290da4f9b0ad806d7eb3e"
+}

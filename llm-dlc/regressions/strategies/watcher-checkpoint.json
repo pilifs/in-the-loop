@@ -1,0 +1,87 @@
+{
+  "id": "watcher-checkpoint",
+  "behavior": "When can a tested local admission count as a verified develop checkpoint in the inactive rehearsal?",
+  "paths": [
+    "factory/services/watcher_checkpoint.py",
+    "factory/services/session_release_git.py",
+    "factory/watcher_checkpoint_fixture.py",
+    "factory/watcher-checkpoint.md"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "The oldest pending ordinary admission keeps its deadline through later arrivals and flushes.",
+      "tests": [
+        "replay:watcher-checkpoint:made-up/deadline"
+      ],
+      "rule": "factory/services/watcher_checkpoint.py::schedule",
+      "origin": "synthetic",
+      "expected": "The first arrival at second 30 was due at 930. The fifth arrived at 950 and the manual request at 960. No real admission or clock was available to this rehearsal."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The earlier of the fifth arrival, the first deadline or a trusted trigger makes a grouped selection due.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Cadence.test_oldest_or_fifth_and_trusted_triggers"
+      ],
+      "reason": "Compute the boundary seconds by hand for an empty queue, a full group, an earlier trigger and a tick just before the deadline. This does not measure clock skew or a running scheduler.",
+      "alternative": "replay:watcher-checkpoint:made-up/deadline"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the exact approved trees, histories and first checks can advance the disposable develop ref. A hold survives a new controller and local work.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Trial.test_shadow_and_flush_never_supply_authority",
+        "factory/test_watcher_checkpoint.py::Trial.test_new_arrival_never_replaces_tested_projection_or_its_baseline",
+        "factory/test_watcher_checkpoint.py::Trial.test_each_gate_and_both_quick_runs_must_match",
+        "factory/test_watcher_checkpoint.py::Trial.test_first_failure_survives_new_permission_and_restart",
+        "factory/test_watcher_checkpoint.py::Trial.test_global_stop_keeps_two_admissions_and_an_absent_side_parent",
+        "factory/test_watcher_checkpoint.py::Trial.test_queued_delivery_requires_unchanged_current_authority",
+        "factory/test_watcher_checkpoint.py::Trial.test_projected_side_hold_and_unknown_revision_stop_queued_delivery",
+        "factory/test_watcher_checkpoint.py::Trial.test_checks_cannot_predate_an_admission",
+        "factory/test_watcher_checkpoint.py::Trial.test_extension_requires_new_observations"
+      ],
+      "reason": "A recorded list assumes which ancestors and session manifests survive a merge. Read the objects again, change an independent approval and check every protected Git ref.",
+      "alternative": "replay:watcher-checkpoint:made-up/deadline",
+      "shrink": "One temporary bare store with invented objects, a private SQLite ledger, a simulated clock and no transport."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Distinct requests use writer identities. Only the exact witnessed transition closes coverage, including across a lost reply.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Trial.test_same_writer_command_and_pending_delivery_as_existing_queue",
+        "factory/test_watcher_checkpoint.py::Trial.test_newer_request_can_overtake_but_older_cannot_claim_its_transition",
+        "factory/test_watcher_checkpoint.py::Trial.test_wrong_expected_remote_requires_a_new_selection",
+        "factory/test_watcher_checkpoint.py::Trial.test_unrelated_movement_during_checks_stops_enqueue",
+        "factory/test_watcher_checkpoint.py::Trial.test_interruption_before_send_and_competing_identical_update",
+        "factory/test_watcher_checkpoint.py::Trial.test_retry_first_reconciles_and_rechecks_holds",
+        "factory/test_watcher_checkpoint.py::Trial.test_receipt_loss_uses_the_exact_ref_witness_once",
+        "factory/test_watcher_checkpoint.py::Trial.test_receipt_reconciliation_after_pause_requires_explicit_release_and_fresh_checks",
+        "factory/test_watcher_checkpoint.py::Trial.test_missing_transition_witness_never_overrides_a_saved_receipt"
+      ],
+      "reason": "A saved final ref cannot distinguish another request reaching the same revision from the original effect. Compare the real local ref log, ledger facts and persisted intent.",
+      "alternative": "factory/test_watcher_checkpoint.py::Trial.test_shadow_and_flush_never_supply_authority",
+      "shrink": "Issue only to a disposable writer ledger. Interrupt before the local ref update, before the receipt and before the final answer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "During the first series the documented preview and run have a baseline before the untimed suite.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Cadence.test_documented_quick_selection_has_a_pre_suite_baseline"
+      ],
+      "reason": "Read the commands in order and compare the exact known pre-suite revision. This does not prove the installed programs or the timing cache are available.",
+      "alternative": "factory/test_watcher_checkpoint.py::Comparison.test_grouped_trace"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The two policy traces preserve main, tags and stand-in stores while reporting dependency delay, oldest age and checkpoint count.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Comparison.test_immediate_trace",
+        "factory/test_watcher_checkpoint.py::Comparison.test_grouped_trace"
+      ],
+      "reason": "A scheduling replay assumes the deliveries and exact readbacks that produce the final counters. Exercise both complete traces against local Git.",
+      "alternative": "replay:watcher-checkpoint:made-up/deadline",
+      "shrink": "Use the same nine ordinary admissions, one dependency and one deadline tick with fake time in each disposable store."
+    }
+  ]
+}

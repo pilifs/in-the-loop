@@ -99,9 +99,35 @@ class _Remote:
         refs = self._refs()
         return refs.get(MAIN), refs.get(DEVELOP)
 
-    def checkpoint(self, before, head):
+    def checkpoint(self, before, head, *, marker=None):
         self.range(before, head)
-        self._update(f"update {DEVELOP} {head} {before}\n")
+        if marker is None:
+            self._update(f"update {DEVELOP} {head} {before}\n")
+        else:
+            # The watcher rehearsal needs evidence even if the process stops before
+            # it can write a receipt. The marker travels in the same ref transaction.
+            _require(DIGEST.fullmatch(marker) and before != head)
+            self._git("update-ref", "--no-deref", "--create-reflog", "-m", f"checkpoint {marker}",
+                      DEVELOP, head, before)
+
+    def witnessed(self, head, marker):
+        _require(head in self._commits and DIGEST.fullmatch(marker))
+        log = self._git("reflog", "show", "--format=%H %gs", DEVELOP).decode().splitlines()
+        return f"{head} checkpoint {marker}" in log
+
+    def destination(self):
+        """The actual disposable store, including replacement at the same path."""
+        root = Path(self._git("rev-parse", "--absolute-git-dir").decode().strip())
+        stat = root.stat()
+        return str(root), stat.st_dev, stat.st_ino, DEVELOP
+
+    def tree(self, rev):
+        _require(rev in self._commits)
+        return self._git("rev-parse", "--verify", f"{rev}^{{tree}}").decode().strip()
+
+    def contains(self, head, revision):
+        _require(head in self._commits and revision in self._commits)
+        return revision in self._git("rev-list", head).decode().splitlines()
 
     def range(self, base, head):
         _require(base in self._commits and head in self._commits)
@@ -116,7 +142,7 @@ class _Remote:
             tree[path] = blob
         return tree
 
-    def inventory(self, base, head):
+    def inventory(self, base, head, *, all_snapshots=False):
         """Every in-range trailer and job, plus the selected manifests at the exact tip."""
         revisions = self.range(base, head)
         logs, jobs, withdrawn = set(), set(), set()
@@ -140,6 +166,8 @@ class _Remote:
                         listed, denied = _manifest(self._git("cat-file", "blob", blob), sid)
                         manifests[sid, blob] = listed
                         withdrawn.update(denied)
+                    if all_snapshots and rev != base:
+                        logs.update(manifests[sid, blob])
                 elif rev != base and prior.get(path) != blob:
                     jobs.add(_job(path))
         named = {sid for sid, _ in logs}
