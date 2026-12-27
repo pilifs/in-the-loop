@@ -1,0 +1,46 @@
+{
+  "id": "esc-55e2af208e744f3c9543fe14c78581c5",
+  "paths": [
+    "factory/rules/pair_mailbox.py",
+    "factory/test_pair_mailbox.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "3e9a72b9518cc1bbaf278c7f73b2c80c4c2d6d8c",
+  "firstFailure": "3e9a72b9518cc1bbaf278c7f73b2c80c4c2d6d8c",
+  "submitted": "3e9a72b9518cc1bbaf278c7f73b2c80c4c2d6d8c",
+  "originalRun": "fac-q188",
+  "detectingRun": "fac-q188 review",
+  "component": "Pairs mailbox contract",
+  "symptom": "The comparison reported a source gap for a healthy single seat with no current handoff.",
+  "evidence": "llm-dlc/loops/pair-mailbox-results.md#review-of-the-first-comparison",
+  "next": "Compare an unpaired worker, each side closing and a handoff without a reviewer.",
+  "expected": "A known single seat without a handoff has complete evidence even though there is no review pair.",
+  "invariant": "A known single seat without a handoff has complete evidence even though there is no review pair.",
+  "cause": "An unknown review state was interpreted as missing evidence even without a current review target.",
+  "miss": "weak assertion",
+  "whyMissed": "The close case checked the remaining partner state without checking completeness.",
+  "lesson": "Compare an unpaired worker, each side closing and a handoff without a reviewer.",
+  "strategy": "pair-mailbox",
+  "guards": [
+    {
+      "selector": "factory/test_pair_mailbox.py::Contract.test_one_seat_can_be_complete_without_a_review",
+      "strategy": "unit",
+      "claim": "A known single seat without a handoff has complete evidence even though there is no review pair.",
+      "control": "Compare an unpaired worker, each side closing and a handoff without a reviewer.",
+      "reason": "The existing Q157 journal fixtures supply explicit progress, role and ownership facts to the comparison without a live roster.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-mailbox-results.md#review-of-the-first-comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-mailbox-results.md#review-of-the-first-comparison",
+    "failure": "The comparison reported a source gap for a healthy single seat with no current handoff.",
+    "fixed": "A known single seat without a handoff has complete evidence even though there is no review pair."
+  },
+  "fix": "3f7d51fbf53176fe83f51b4f7abddae29dda6074"
+}
