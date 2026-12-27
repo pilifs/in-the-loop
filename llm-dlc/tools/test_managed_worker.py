@@ -348,6 +348,206 @@ class Managed(unittest.TestCase):
                 worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
             self.assertTrue(store.exists() and path.exists())
 
+    def first_worker(self, client, store, request, control, completed, sends):
+        """Replay the actual host bytes through the worker's permission check and client send path."""
+        output = StringIO()
+        provider = Mock()
+
+        class Sent(Exception):
+            pass
+
+        def simulated(command, binding, env, *, skills):
+            binding.identify(dict(id="sample"), dict(count=0))
+            session = Pi(None, binding) if client == "pi" else OpenCode(1, "", binding)
+            session.verify, session.denied_skills = Mock(), ()
+
+            def transmit(route, body=None, **options):
+                sends.append((route, options["message"] if client == "pi" else body["text"]))
+                self.assertEqual(control.tell(), len(b"deliver\n"))
+                self.assertEqual(binding.record["pending"]["attempt"], request["attemptId"])
+                if completed:
+                    # Simulate terminal evidence written inside the worker, then lose the final pipe write.
+                    binding.finish(dict(count=1), continuity.Observation(reply="Finished"))
+                    continuity.persist(binding.path.with_suffix(".settled"),
+                                       dict(reservation=request["reservation"], checkpoint=sha256(binding.path.read_bytes())))
+                raise Sent
+
+            session.send = session.http = transmit
+            return nullcontext(session)
+
+        with (patch("os.umask"), patch.object(harness_trial, "TREE", self.cwd),
+              patch.object(harness_trial, "LAB", store), patch.object(harness_trial, "PROFILE", store / "profile"),
+              patch.object(harness_trial.policy, "check_mounts"), patch.object(harness_trial, "configure", return_value={}),
+              patch.object(harness_trial, "executable", return_value=([], request["build"])),
+              patch.object(harness_trial, "stop_on_eof"), patch.object(harness_trial, client + "_worker", simulated),
+              patch.object(sys, "stdin", Mock(buffer=control)), redirect_stdout(output)):
+            if control.getvalue():
+                with self.assertRaises(Sent):
+                    harness_trial.managed(client, provider, None, request)
+            else:
+                with self.assertRaisesRegex(Problem, "offline dispatch withheld"):
+                    harness_trial.managed(client, provider, None, request)
+        self.assertEqual(json.loads(output.getvalue()), dict(kind="prepared", reservation=request["reservation"]))
+
+    def first_launch(self, client, stop):
+        command = ["run", "--client", client, "--session", self.sid, "--cwd", str(self.cwd), *self.plan, "count shapes"]
+        public = self.state / (self.sid + ".json")
+        store = self.state / "offline" / self.sid
+        intent, owner = store / ".intent", store / ".owner"
+        private = store / "bindings" / public.name
+        receipt = private.with_suffix(".settled")
+        permissions, sends, moved = [], [], []
+
+        def interrupt(directory):
+            if directory == store.parent and store.exists():
+                self.assertTrue(intent.samefile(public))
+                self.assertTrue(owner.samefile(store.with_suffix(".lock")))
+                moved.append(public.read_bytes())
+                if stop == "moved":
+                    raise KeyboardInterrupt
+            if directory == store and stop == "before permission":
+                raise KeyboardInterrupt
+
+        def exchange(argv, request, timeout):
+            # The prepared response is predictable. Play the two directions separately,
+            # checking the worker's actual response against the one fed to the host.
+            self.assertTrue(request["fresh"])
+            with tempfile.TemporaryFile() as control, tempfile.TemporaryFile() as response:
+                response.write(json.dumps(dict(kind="prepared", reservation=request["reservation"])).encode() + b"\n")
+                response.seek(0)
+                child = Mock(stdin=control, stdout=response)
+                child.poll.return_value = child.wait.return_value = 0
+                write = os.write
+
+                def observe(fd, raw):
+                    if fd == control.fileno() and raw == b"deliver\n":
+                        permissions.append((intent.exists(), owner.exists(), public.is_file()))
+                    return write(fd, raw)
+
+                try:
+                    with patch.object(os, "write", observe):
+                        yield from worker.exchange_stream(child, request, 2)
+                finally:
+                    control.seek(0)
+                    self.assertEqual(json.loads(control.readline()), request)
+                    self.assertEqual(continuity.digest(json.loads(public.read_bytes())), request["reservation"])
+                    self.first_worker(client, store, request, BytesIO(control.read()), stop == "completed", sends)
+
+        def recover():
+            return worker.reconcile(client, self.sid, self.cwd, self.state, adapter.now)
+
+        with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="bwrap"),
+              patch("os.fsync"), redirect_stdout(StringIO()), patch.object(worker, "exchange", side_effect=exchange) as launch):
+            with patch.object(worker, "sync_directory", interrupt):
+                self.assertEqual(adapter.main(command), 1)
+            launch.assert_called_once()
+            pending = public.read_bytes()
+            self.assertEqual(moved, [pending])
+            record = json.loads(pending)
+            self.assertEqual((record["attempts"], record["status"], record["promptSha256"]),
+                             (1, "pending", sha256(b"count shapes")))
+            self.assertNotIn("previous", record)
+            permitted = stop in ("sent", "completed")
+            self.assertEqual(permissions, [(False, False, True)] if permitted else [])
+            route = "prompt" if client == "pi" else "session/sample/prompt"
+            self.assertEqual(sends, [(route, "count shapes")] if permitted else [])
+            launch.side_effect = AssertionError("repeated first launch")
+            if stop == "moved":
+                self.assertTrue(intent.samefile(public) and owner.samefile(store.with_suffix(".lock")))
+                with self.assertRaises(Problem):
+                    worker.reconcile("opencode" if client == "pi" else "pi", self.sid, self.cwd, self.state, adapter.now)
+                for marker, original in ((intent, public), (owner, store.with_suffix(".lock"))):
+                    marker.unlink()
+                    with self.assertRaises(Problem):
+                        recover()
+                    os.link(original, marker)
+                self.assertEqual(public.read_bytes(), pending)
+                self.assertEqual(recover(), dict(client=client, session=self.sid, status="unstarted",
+                                                 operation="prompt", recovered=True))
+                self.assertFalse(public.exists() or store.exists())
+                launch.assert_called_once()
+                # A caller may explicitly try again. Stop that retry before its preflight.
+                launch.side_effect = OSError
+                self.assertEqual(adapter.main(command), 1)
+                self.assertEqual(launch.call_count, 2)
+                self.assertTrue(launch.call_args.args[1]["fresh"])
+                self.assertNotEqual(launch.call_args.args[1]["attemptId"], record["attemptId"])
+                return
+
+            self.assertFalse(intent.exists() or owner.exists())
+            self.assertEqual(adapter.main(command), 1)
+            self.assertEqual(public.read_bytes(), pending)
+            saved = private.read_bytes()
+            if stop != "completed":
+                self.assertFalse(receipt.exists())
+                self.assertEqual(json.loads(saved)["state"], "pending" if permitted else "ready")
+                for _ in range(2):
+                    with self.assertRaises(Problem):
+                        recover()
+                    self.assertEqual(adapter.main(command), 1)
+                    self.assertEqual((public.read_bytes(), private.read_bytes()), (pending, saved))
+                launch.assert_called_once()
+                return
+
+            exact = json.loads(receipt.read_bytes())
+            self.assertEqual(exact, dict(reservation=continuity.digest(record), checkpoint=sha256(saved)))
+            for wrong in (dict(reservation=sha256(b"another launch")), dict(checkpoint=sha256(b"earlier checkpoint"))):
+                continuity.persist(receipt, dict(exact, **wrong))
+                with self.assertRaises(Problem):
+                    recover()
+                self.assertEqual(public.read_bytes(), pending)
+            for wrong in (dict(attempt=str(uuid.uuid4())), dict(promptSha256=sha256(b"another prompt"))):
+                stale = json.loads(saved)
+                stale["last"].update(wrong)
+                continuity.persist(private, stale)
+                continuity.persist(receipt, dict(exact, checkpoint=sha256(private.read_bytes())))
+                with self.assertRaises(Problem):
+                    recover()
+                self.assertEqual(public.read_bytes(), pending)
+            private.write_bytes(saved)
+            continuity.persist(receipt, exact)
+            result = recover()
+            self.assertEqual((result["status"], result["recovered"], result["thread"]), ("ready", True, record["thread"]))
+            settled, identity = public.read_bytes(), public.stat()
+            self.assertEqual(json.loads(settled), dict(record, status="ready", phase="settled",
+                             checkpoint=sha256(saved), updated=json.loads(settled)["updated"]))
+            self.assertEqual(recover(), dict(result, recovered=False))
+            self.assertTrue(os.path.samestat(identity, public.stat()))
+            self.assertEqual(public.read_bytes(), settled)
+            launch.assert_called_once()
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_pi_first_launch_with_original_links(self):
+        self.first_launch("pi", "moved")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_pi_first_launch_without_links_before_permission(self):
+        self.first_launch("pi", "before permission")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_pi_first_launch_after_send_without_receipt(self):
+        self.first_launch("pi", "sent")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_pi_first_launch_with_lost_acknowledgement(self):
+        self.first_launch("pi", "completed")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_opencode_first_launch_with_original_links(self):
+        self.first_launch("opencode", "moved")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_opencode_first_launch_without_links_before_permission(self):
+        self.first_launch("opencode", "before permission")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_opencode_first_launch_after_send_without_receipt(self):
+        self.first_launch("opencode", "sent")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_opencode_first_launch_with_lost_acknowledgement(self):
+        self.first_launch("opencode", "completed")
+
     def test_the_model_requires_the_current_failure_before_continuing(self):
         model = object.__new__(WorkerProvider)
         model.server = Mock(skills={}, denied=(), client="pi", document="digest", calls=["first", "result"],

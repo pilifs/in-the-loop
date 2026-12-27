@@ -66,9 +66,97 @@
       "reason": "The Pi transport must recover the earlier file before another RPC can extend the same session.",
       "claim": "Withdrawing an unsent Pi request restores the exact binding and leaves the transcript and usage unchanged.",
       "control": "The next Pi prompt settles on the reopened session and its two model calls count once."
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_with_original_links",
+      "strategy": "unit",
+      "claim": "Only the exact owner and both original links can clear a moved first launch as unstarted.",
+      "control": "Try the wrong client and remove each link alone before restoring both. A caller may then start a fresh attempt.",
+      "reason": "The link identities and the removal of the public intent are observable only in the moved store.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_with_original_links",
+      "strategy": "unit",
+      "claim": "Only the exact owner and both original links can clear a moved first launch as unstarted.",
+      "control": "Try the wrong client and remove each link alone before restoring both. A caller may then start a fresh attempt.",
+      "reason": "The link identities and the removal of the public intent are observable only in the moved store.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_without_links_before_permission",
+      "strategy": "unit",
+      "claim": "A first launch stopped after link removal stays pending even with zero sends.",
+      "control": "Interrupt the last store sync. Withhold permission, check zero sends, then reconcile and try the same launch twice.",
+      "reason": "An observer can know the request was unsent even when the surviving files cannot prove that.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_without_links_before_permission",
+      "strategy": "unit",
+      "claim": "A first launch stopped after link removal stays pending even with zero sends.",
+      "control": "Interrupt the last store sync. Withhold permission, check zero sends, then reconcile and try the same launch twice.",
+      "reason": "An observer can know the request was unsent even when the surviving files cannot prove that.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_after_send_without_receipt",
+      "strategy": "unit",
+      "claim": "Permission follows link removal and a possibly delivered prompt cannot be retried.",
+      "control": "Observe the links at the permission write and one prompt at the simulated transport. Withhold the receipt and repeat recovery.",
+      "reason": "Final file contents cannot show whether links were present when the permission went out.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_after_send_without_receipt",
+      "strategy": "unit",
+      "claim": "Permission follows link removal and a possibly delivered prompt cannot be retried.",
+      "control": "Observe the links at the permission write and one prompt at the simulated transport. Withhold the receipt and repeat recovery.",
+      "reason": "Final file contents cannot show whether links were present when the permission went out.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_pi_first_launch_with_lost_acknowledgement",
+      "strategy": "unit",
+      "claim": "Only matching terminal evidence settles the first launch and settlement happens once.",
+      "control": "Vary reservation, checkpoint, attempt and prompt separately. Restore the exact evidence and reconcile twice.",
+      "reason": "A ready private binding does not establish which reservation completed. The second read must leave the host file in place.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_opencode_first_launch_with_lost_acknowledgement",
+      "strategy": "unit",
+      "claim": "Only matching terminal evidence settles the first launch and settlement happens once.",
+      "control": "Vary reservation, checkpoint, attempt and prompt separately. Restore the exact evidence and reconcile twice.",
+      "reason": "A ready private binding does not establish which reservation completed. The second read must leave the host file in place.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q136-results.md#controls"
+      }
     }
   ],
-  "next": "Check a first launch stopped just after the preflight links disappear. Compare it with a stop after the send may have begun.",
+  "next": "Keep the first-launch checks when changing admission, delivery permission or recovery.",
   "differential": {
     "kind": "historical",
     "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_host_reuses_only_the_exact_terminal_failure_receipt",
@@ -76,7 +164,8 @@
     "fixed": "The prior binding is restored byte for byte. The test also refuses a stale receipt after a new intent.",
     "evidence": "llm-dlc/tools/test_managed_worker.py"
   },
-  "gap": "A first launch after removal of the preflight links has no prior binding to restore.",
+  "gap": "After link removal, a first launch has no prior binding to restore. Only terminal evidence can resolve it. The offline checks simulate transport and omit crash durability.",
+  "confirmedBy": "llm-dlc/loops/oco-q136-results.md#first-launch",
   "owner": "Offline client maintainers",
   "settledBy": "A test that stops at the first handoff to the worker distinguishes a provably unsent prompt from one that might have reached the client."
 }
