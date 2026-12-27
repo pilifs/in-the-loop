@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T05:23:51.178Z",
-  "duration_seconds": 215535,
+  "ended": "2026-12-27T05:48:37.837Z",
+  "duration_seconds": 217022,
   "stats": {
-    "turns": 24,
-    "api_calls": 2026,
-    "tool_calls": 3865,
-    "tool_errors": 39,
+    "turns": 26,
+    "api_calls": 2058,
+    "tool_calls": 3926,
+    "tool_errors": 40,
     "compactions": 5,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3665458,
-      "output_tokens": 726979,
-      "cache_read_input_tokens": 527930997,
+      "input_tokens": 3703947,
+      "output_tokens": 740338,
+      "cache_read_input_tokens": 544196079,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1973,
-    "Bash": 1716,
-    "apply_patch": 150,
+    "exec": 2004,
+    "Bash": 1743,
+    "apply_patch": 153,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -84,6 +84,7 @@
     "~/code/in-the-loop-set/jobs/test_disk_admission.py",
     "~/code/in-the-loop-set/jobs/test_job_attempt_events.py",
     "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-set/jobs/test_runner_rules.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-set/jobs/test_storage.py",
     "~/code/in-the-loop-set/jobs/test_view.py",
@@ -202,24 +203,24 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-27T05:23:51.178Z",
-      "turns": 6,
-      "api_calls": 410,
+      "ended": "2026-12-27T05:48:37.837Z",
+      "turns": 8,
+      "api_calls": 442,
       "usage": {
-        "input_tokens": 809342,
-        "output_tokens": 129332,
-        "cache_read_input_tokens": 122784250,
+        "input_tokens": 847831,
+        "output_tokens": 142691,
+        "cache_read_input_tokens": 139049332,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 489103
+      "peak_context_tokens": 527351
     }
   ],
   "log": {
-    "sha256": "6f9f123333bd84e489448bb0a6288d7a35309f7a46494cd5810aafc2ce677ee9",
-    "bytes": 21138701,
-    "lines": 16039,
+    "sha256": "0dbdbc01b798dec96480d1b6d8494e2a0e2bf9310508f1b5080f4c1ff9f16dad",
+    "bytes": 21471043,
+    "lines": 16313,
     "gzip_bytes": null,
-    "cutId": "c5544339ed1835979d2778e0c471b126a121eb2fbd0976e0540c34b9221f46f0",
+    "cutId": "21c65c99d58e6dc22f25ec0e45993ed583fdeca4c0e0a602cd4c2af7f1cb0198",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -608,6 +609,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-215755f1: failed: 1 failed step(s) in 1m00s, peak 623.5 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 Collected by the shared verification keeper.",
       "log_sha256": "6f9f123333bd84e489448bb0a6288d7a35309f7a46494cd5810aafc2ce677ee9"
+    },
+    {
+      "change_id": "xuokkyvuxrwtyprwyrolvkutpotqlpzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check runner stop requests and escalation with simulated polls",
+      "body": "Exercise Step.run, its clock policy and Step.stop together with invented process state and samples. Check the order of termination, escalation, reap and cleanup at both the process-group and systemd boundaries. Cover continued CPU or output progress, a normal exit and cancellation.\n\nAll five new tests ran in the quick selection. Dropping SIGTERM in memory left the classifications and timeout flags intact but failed four tests. Dropping SIGKILL failed three despite cleanup still being requested. The simulation cannot establish OS termination or runner recovery.\n\nThe quick run passed 96 tests and matched 218 replays. Only tests and their registration changed.",
+      "log_sha256": "0dbdbc01b798dec96480d1b6d8494e2a0e2bf9310508f1b5080f4c1ff9f16dad"
     }
   ],
   "logs": {
@@ -986,6 +995,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "abd7e62068a2bcf748ed27697ae0e6151cd3a096ecd6fe726cf41c8a66b778c5",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "0dbdbc01b798dec96480d1b6d8494e2a0e2bf9310508f1b5080f4c1ff9f16dad": {
+      "url": null,
+      "bytes": 21471043,
+      "lines": 16313,
+      "gzip_bytes": null,
+      "cutId": "21c65c99d58e6dc22f25ec0e45993ed583fdeca4c0e0a602cd4c2af7f1cb0198",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

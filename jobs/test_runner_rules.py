@@ -1,11 +1,14 @@
 """The runner's own decisions about clocks, reports, reservations and results, and how it lays a job's tree, without starting a job."""
+import io
 import os
+import signal
 import subprocess
 import sys
 import tempfile
 import tracemalloc
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import pipeline
@@ -60,6 +63,93 @@ class Clocks(unittest.TestCase):
         for second in range(6, 900, 30):
             self.assertIsNone(busy.stop(second, lambda: (float(second), 9)))
         self.assertEqual(busy.stop(901, self.fail), "ceiling")
+
+
+class StepStops(unittest.TestCase):
+    """Exercise Step.run and Step.stop up to the process group or service manager."""
+
+    def check(self, polls, reap, requests, *, progress=None, cancel_at=None, urgent=False,
+              reason=None, overran=True, scope=False):
+        step = pipeline.Step("fixture", "systemd" if scope else "none", 1, 1024, stall_window=4, ceiling=11)
+        child = SimpleNamespace(pid=object())
+        usage = SimpleNamespace(ru_utime=0, ru_stime=0, ru_maxrss=0)
+        effects = []
+        elapsed = 0
+        # One invented time per poll. The child exits on schedule even if no stop is requested.
+        ticks = iter([*polls, reap])
+
+        def launch(command, **kwargs):
+            if scope:
+                self.assertIn("--unit=fixture", command)
+            else:
+                self.assertTrue(kwargs["start_new_session"])
+            return child
+
+        def wait(pid, flags):
+            nonlocal elapsed
+            self.assertIs(pid, child.pid)
+            self.assertEqual(flags, os.WNOHANG)
+            elapsed = next(ticks)
+            if elapsed == reap:
+                effects.append((elapsed, "reap"))
+                return pid, 0, usage
+            if elapsed == cancel_at:
+                step.cancelled = True
+                step.urgent = urgent
+            return 0, 0, None
+
+        def request(pid, sig):
+            self.assertFalse(scope)
+            self.assertIs(pid, child.pid)
+            effects.append((elapsed, sig))
+
+        def service(command):
+            self.assertTrue(scope)
+            self.assertEqual(command[:2], ["systemctl", "--user"])
+            self.assertEqual(command[-1], "fixture.scope")
+            effects.append((elapsed, " ".join(command[2:-1])))
+
+        clock = SimpleNamespace(monotonic=lambda: 100 + elapsed, sleep=lambda _: None)
+        system = SimpleNamespace(wait4=wait, WNOHANG=os.WNOHANG, killpg=request, waitstatus_to_exitcode=lambda status: status)
+        processes = SimpleNamespace(Popen=launch, STDOUT=subprocess.STDOUT, DEVNULL=subprocess.DEVNULL)
+        log = SimpleNamespace(exists=lambda: True, stat=lambda: SimpleNamespace(st_size=elapsed if progress == "output" else 0))
+        with (mock.patch.multiple(pipeline, time=clock, os=system, subprocess=processes, run_quiet=service, cgroup_of=lambda pid: None,
+                                  session_cpu_seconds=lambda pid: elapsed if progress == "cpu" else 0, read_stats=lambda _: {}),
+              mock.patch.object(pipeline, "open", return_value=io.BytesIO(), create=True)):
+            result = step.run("unused", "work", {}, log, "stats", "wrapper", timeout=2)
+
+        self.assertEqual(result["stoppedFor"], reason)
+        self.assertIs(result["timedOut"], reason is not None)
+        self.assertIs(result["overranTimeout"], overran)
+        self.assertIs(result["cancelled"], cancel_at is not None)
+        # Cleanup after reap is unconditional. A scope also clears leftovers before launch.
+        before = [(0, "stop")] if scope else []
+        cleanup = "stop" if scope else signal.SIGKILL
+        self.assertEqual(effects, [*before, *requests, (reap, "reap"), (reap, cleanup)])
+
+    def test_silence_for_the_full_stall_window_requests_termination(self):
+        self.check([2, 3, 6, 7], 8, [(7, signal.SIGTERM)], reason="stalled")
+
+    def test_progress_past_the_soft_timeout_allows_completion(self):
+        for progress in ("cpu", "output"):
+            with self.subTest(progress=progress):
+                self.check([2, 3, 7, 11], 12, [], progress=progress)
+
+    def test_busy_past_the_ceiling_escalates_only_after_the_grace_period(self):
+        # Still running at 12 + 15 seconds, then through one poll after escalation.
+        self.check([2, 3, 7, 11, 12, 26, 27, 28, 29], 30,
+                   [(12, signal.SIGTERM), (28, signal.SIGKILL)], progress="cpu", reason="ceiling")
+
+    def test_a_stalled_scope_gets_both_requests_before_reap(self):
+        self.check([3, 7, 22, 23], 24,
+                   [(7, "kill --signal=SIGTERM"), (23, "kill --signal=SIGKILL"), (23, "stop")],
+                   reason="stalled", scope=True)
+
+    def test_normal_exit_and_cancellation_are_not_timeouts(self):
+        self.check([1], 2, [], overran=False)
+        for urgent, sig in ((False, signal.SIGTERM), (True, signal.SIGKILL)):
+            with self.subTest(urgent=urgent):
+                self.check([1], 2, [(1, sig)], cancel_at=1, urgent=urgent, overran=False)
 
 
 class WhoseReports(unittest.TestCase):
