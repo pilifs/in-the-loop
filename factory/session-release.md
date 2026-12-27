@@ -132,6 +132,7 @@ No activation, public origin, preview route, backfill or cleanup follows from th
 On the first submission `ea5ffb30eab3`, the two added [withdrawal checks](test_session_release.py)
 failed on the original implementation. The expanded Worker exercise also failed before selecting
 a route. All three observations used invented addresses. The original handler remains unchanged.
+The repair in `89ca3c5778e9` passed both withdrawal checks and all 33 Worker assertions.
 
 - A revised address could leave its original and later extension reachable. Every ITL revision
   now shares the aliases of its root observation. Each of three names for the same observed
