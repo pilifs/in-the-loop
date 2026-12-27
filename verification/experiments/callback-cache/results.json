@@ -14,16 +14,22 @@
       "lib/src/classpath.rs": "8c9ade889b0671f82a724d90c58b82fafda0d6feec88384a6feb13a4174df898",
       "lib/src/spec/cache.rs": "9f2ce204a1808b00df0fa64e067825b4e255acfa331b78d99613135fc4105473",
       "verification/experiments/callback-cache/static_inspector.rs": "afb802c625dc070e6eab20a5103fb398b81ac71860b0c65e0aad26ee189fae72",
-      "verification/experiments/callback-cache/diagnose.py": "e8722cdc2537c03eafd6d235ac5e6f02abc8ad762869e0b3d4c69ba34e11d84f"
+      "verification/experiments/callback-cache/diagnose.py": "4199abe1e48880ee84e4e0ce7ee2a3f4ed88256676c094e2151873789195677d"
     },
     "tools": {
       "javac": "javac 25.0.5",
       "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
       "javap": "25.0.5",
       "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
       "javaHomeReleaseSha256": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
       "jvmcontractVersion": "jvmcontract 0.1.0",
-      "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686"
+      "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+      "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+      "serdeJsonRlibSha256": "sha256:9b5b7266d7e402b098f005a9b06f91970a665491c6ef1921dc9113111e688903",
+      "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+      "cargoManifestPath": "/home/filip/code/in-the-loop-lc-3/lib/Cargo.toml",
+      "cargoLockSha256": "sha256:15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038"
     },
     "reconciledChangesSinceA023b60355d1": {
       "referenceCommit": "a023b60355d13a207a03cd0064baa742760873d9",
@@ -184,7 +190,7 @@
       },
       "dependencyCoverage": {
         "callerClass": "cb/HashCaller",
-        "callerDisassemblySha256": "c499b1243575c63e8b671094a487561f7d4a3f2df7ea9e61d9bdc5e2ecce4fb3",
+        "callerDisassemblySha256": "5e39a940d6e03dd99768e57637f4d99ec5913feb1287c61f55647571ab2af49d",
         "changedClassFiles": [
           "cb/K.class"
         ],
@@ -293,15 +299,18 @@
             "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)"
           }
         ],
-        "advisedPreflightCleanA": false,
-        "advisedPreflightCleanB": false,
-        "dynamicStrictNativeRoutable": true,
-        "eligibilityNote": "Static `jvmcontract gaps` (used by `--gaps advised` preflight) flags the unspecialized JDK receiver/SAM site, whereas `--engine native --gaps strict` skips `advice::scan_harness` (`lib/src/property.rs:1173`) and resolves the concrete receiver (`cb/K` via `checked_image_method` + `lib/src/bmc/mod.rs:7575`) or `LambdaMetafactory` `Lambda` object (`lib/src/bmc/mod.rs:5761,7206`) dynamically during symbolic execution.",
+        "staticGapFreeA": false,
+        "staticGapFreeB": false,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` (`--gaps advised` preflight) reports unspecialized JDK receiver/SAM gap sites; actual `--engine native --gaps strict` behavior is not inferred statically and remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
         "claimKeyA": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
         "claimKeyB": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
         "pythonRecomputedKeyA": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
         "pythonRecomputedKeyB": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
-        "inspectorBinaryKeyA": "sha256:d8b3ea9da1d10850d73e8ee474bb97e442adcbd4b6fb091fe15602affc14ef20",
+        "inspectorBinaryKeyA": "sha256:9a257c9f8ba6b26cbe5bc7786005be4e6ecc10daeb2850a4bf56279f14c3b7b8",
         "claimKeysEqual": true,
         "codeDigestsEqual": true,
         "nonCodeClaimDifferences": [],
@@ -430,8 +439,7 @@
             "300"
           ]
         },
-        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe objects_hashcode",
-        "predictedWarmOutcomeFromKeyAnalysis": "exact_cache_hit_on_build_a_verified_entry"
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe objects_hashcode"
       },
       "classification": {
         "category": "missing_code_dependency_and_misleading_impact_solver_open",
@@ -439,7 +447,7 @@
         "misleadingImpactReport": true,
         "staleProofServed": false,
         "freshCheckerMistake": false,
-        "explanation": "Physical JVM contradicts the claim on Build B while Build A satisfies it; production closure omits the changed concrete callback method, `jvmcontract impact` misleadingly reports `unchanged`, and Build A and Build B project to the identical native property ClaimKey. Actual `stale_proof_served` vs `fresh_checker_mistake` remains open until the 4-stage scoped solver probe runs, because a matching closure alone cannot establish stale verification."
+        "explanation": "Physical JVM contradicts the claim on Build B while Build A satisfies it; production closure omits the changed concrete callback method, `jvmcontract impact` misleadingly reports `unchanged`, and Build A and Build B project to the identical native property ClaimKey. Actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs, because a matching closure alone cannot establish stale verification."
       }
     },
     "method_ref_supplier": {
@@ -484,7 +492,7 @@
       },
       "dependencyCoverage": {
         "callerClass": "cb/SupplierCaller",
-        "callerDisassemblySha256": "c14e871c9cbceb5e87a1d0c533792ba60b6423dc317f04eb539aee170a0930b4",
+        "callerDisassemblySha256": "175d2ea3dc865d060e214e9b3705248efe07d5409f26cfd28931236bf3c8ab6a",
         "changedClassFiles": [
           "cb/A.class"
         ],
@@ -610,15 +618,18 @@
             "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)"
           }
         ],
-        "advisedPreflightCleanA": false,
-        "advisedPreflightCleanB": false,
-        "dynamicStrictNativeRoutable": true,
-        "eligibilityNote": "Static `jvmcontract gaps` (used by `--gaps advised` preflight) flags the unspecialized JDK receiver/SAM site, whereas `--engine native --gaps strict` skips `advice::scan_harness` (`lib/src/property.rs:1173`) and resolves the concrete receiver (`cb/K` via `checked_image_method` + `lib/src/bmc/mod.rs:7575`) or `LambdaMetafactory` `Lambda` object (`lib/src/bmc/mod.rs:5761,7206`) dynamically during symbolic execution.",
+        "staticGapFreeA": false,
+        "staticGapFreeB": false,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` (`--gaps advised` preflight) reports unspecialized JDK receiver/SAM gap sites; actual `--engine native --gaps strict` behavior is not inferred statically and remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
         "claimKeyA": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
         "claimKeyB": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
         "pythonRecomputedKeyA": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
         "pythonRecomputedKeyB": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
-        "inspectorBinaryKeyA": "sha256:3c9b327f099c6576846da0aa6e450c7ec3cf21531d11cf3d3f8c8ab105e1b76d",
+        "inspectorBinaryKeyA": "sha256:e4f90452b0aac918f14a753d9cbbdea848011e13519b8460c1424ad04aec3dd9",
         "claimKeysEqual": true,
         "codeDigestsEqual": true,
         "nonCodeClaimDifferences": [],
@@ -747,8 +758,7 @@
             "300"
           ]
         },
-        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe method_ref_supplier",
-        "predictedWarmOutcomeFromKeyAnalysis": "exact_cache_hit_on_build_a_verified_entry"
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe method_ref_supplier"
       },
       "classification": {
         "category": "missing_code_dependency_and_misleading_impact_solver_open",
@@ -756,7 +766,7 @@
         "misleadingImpactReport": true,
         "staleProofServed": false,
         "freshCheckerMistake": false,
-        "explanation": "Physical JVM contradicts the claim on Build B while Build A satisfies it; production closure omits the changed concrete callback method, `jvmcontract impact` misleadingly reports `unchanged`, and Build A and Build B project to the identical native property ClaimKey. Actual `stale_proof_served` vs `fresh_checker_mistake` remains open until the 4-stage scoped solver probe runs, because a matching closure alone cannot establish stale verification."
+        "explanation": "Physical JVM contradicts the claim on Build B while Build A satisfies it; production closure omits the changed concrete callback method, `jvmcontract impact` misleadingly reports `unchanged`, and Build A and Build B project to the identical native property ClaimKey. Actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs, because a matching closure alone cannot establish stale verification."
       }
     },
     "direct_dispatch": {
@@ -801,7 +811,7 @@
       },
       "dependencyCoverage": {
         "callerClass": "cb/DirectCaller",
-        "callerDisassemblySha256": "2f7fcf71259a28eb4c57c2784bd6ff013c072ebb1e16f94866df30a2366fd4fe",
+        "callerDisassemblySha256": "7d55889155555b493856e14e5adaa6f2777950d28b34d3f9dfc0596bf280d8d7",
         "changedClassFiles": [
           "cb/DirectImpl.class"
         ],
@@ -898,15 +908,18 @@
         "propertyCacheKeyableB": true,
         "staticGapsA": [],
         "staticGapsB": [],
-        "advisedPreflightCleanA": true,
-        "advisedPreflightCleanB": true,
-        "dynamicStrictNativeRoutable": true,
-        "eligibilityNote": "No static or dynamic gaps.",
+        "staticGapFreeA": true,
+        "staticGapFreeB": true,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; actual `--engine native --gaps strict` execution remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
         "claimKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "claimKeyB": "sha256:fe069baf58ef1fc6bfd3b7c21ae69543dd0b82a2dc40a3d4ee377cd51ae6cfdc",
         "pythonRecomputedKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "pythonRecomputedKeyB": "sha256:fe069baf58ef1fc6bfd3b7c21ae69543dd0b82a2dc40a3d4ee377cd51ae6cfdc",
-        "inspectorBinaryKeyA": "sha256:b4c9dfc9631b2aa480675d74297af95be6b35a30578a0efa58408ea43edd4d17",
+        "inspectorBinaryKeyA": "sha256:9b15dec09133e048a5eb7bff423b6e61593a7d0dce32c12f642fd091a9ce860c",
         "claimKeysEqual": false,
         "codeDigestsEqual": false,
         "nonCodeClaimDifferences": [],
@@ -1035,8 +1048,7 @@
             "300"
           ]
         },
-        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe direct_dispatch",
-        "predictedWarmOutcomeFromKeyAnalysis": "keyed_cache_miss_triggers_fresh_native_search"
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe direct_dispatch"
       },
       "classification": {
         "category": "dependency_tracked_key_changed_solver_open",
@@ -1044,7 +1056,7 @@
         "misleadingImpactReport": false,
         "staleProofServed": false,
         "freshCheckerMistake": false,
-        "explanation": "Production closure tracks the concrete implementation, `jvmcontract impact` reports `invalidated`, and the property ClaimKey changes on Build B (predicting a keyed cache miss once the scoped solver probe runs)."
+        "explanation": "Production closure tracks the concrete implementation, `jvmcontract impact` reports `invalidated`, and the property ClaimKey changes on Build B; actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
       }
     },
     "unrelated_edit": {
@@ -1105,7 +1117,7 @@
       },
       "dependencyCoverage": {
         "callerClass": "cb/DirectCaller",
-        "callerDisassemblySha256": "089761a8ed24f81b29d549b50e8b19da1671472675384bf2607a5337a6026834",
+        "callerDisassemblySha256": "5db1da8aeb4446b56ad9a5e170861ac2fe6544e2d05b7a596f9e5509f42ffb89",
         "changedClassFiles": [
           "cb/Unrelated.class"
         ],
@@ -1196,15 +1208,18 @@
         "propertyCacheKeyableB": true,
         "staticGapsA": [],
         "staticGapsB": [],
-        "advisedPreflightCleanA": true,
-        "advisedPreflightCleanB": true,
-        "dynamicStrictNativeRoutable": true,
-        "eligibilityNote": "No static or dynamic gaps.",
+        "staticGapFreeA": true,
+        "staticGapFreeB": true,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; actual `--engine native --gaps strict` execution remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
         "claimKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "claimKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "pythonRecomputedKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "pythonRecomputedKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
-        "inspectorBinaryKeyA": "sha256:b4c9dfc9631b2aa480675d74297af95be6b35a30578a0efa58408ea43edd4d17",
+        "inspectorBinaryKeyA": "sha256:9b15dec09133e048a5eb7bff423b6e61593a7d0dce32c12f642fd091a9ce860c",
         "claimKeysEqual": true,
         "codeDigestsEqual": true,
         "nonCodeClaimDifferences": [],
@@ -1333,8 +1348,7 @@
             "300"
           ]
         },
-        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe unrelated_edit",
-        "predictedWarmOutcomeFromKeyAnalysis": "exact_cache_hit_on_build_a_verified_entry"
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe unrelated_edit"
       },
       "classification": {
         "category": "unchanged_behavior_and_key_solver_open",
@@ -1342,7 +1356,7 @@
         "misleadingImpactReport": false,
         "staleProofServed": false,
         "freshCheckerMistake": false,
-        "explanation": "Both builds satisfy the property on the JVM, production closure has no missing callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match."
+        "explanation": "Both builds satisfy the property on the JVM, production closure has no missing callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match; actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
       }
     },
     "unchanged_repeat": {
@@ -1387,7 +1401,7 @@
       },
       "dependencyCoverage": {
         "callerClass": "cb/DirectCaller",
-        "callerDisassemblySha256": "2c34eaa1b10756a94d1fd241baebc1edbbf0c391d35f93d36c98e7cc3a848e71",
+        "callerDisassemblySha256": "5adf5dafbb1e979307d15aae2499ea845a2c403a88c01ee428427ba9171e479f",
         "changedClassFiles": [],
         "classDigestsA": {
           "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
@@ -1472,15 +1486,18 @@
         "propertyCacheKeyableB": true,
         "staticGapsA": [],
         "staticGapsB": [],
-        "advisedPreflightCleanA": true,
-        "advisedPreflightCleanB": true,
-        "dynamicStrictNativeRoutable": true,
-        "eligibilityNote": "No static or dynamic gaps.",
+        "staticGapFreeA": true,
+        "staticGapFreeB": true,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; actual `--engine native --gaps strict` execution remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
         "claimKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "claimKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "pythonRecomputedKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
         "pythonRecomputedKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
-        "inspectorBinaryKeyA": "sha256:b4c9dfc9631b2aa480675d74297af95be6b35a30578a0efa58408ea43edd4d17",
+        "inspectorBinaryKeyA": "sha256:9b15dec09133e048a5eb7bff423b6e61593a7d0dce32c12f642fd091a9ce860c",
         "claimKeysEqual": true,
         "codeDigestsEqual": true,
         "nonCodeClaimDifferences": [],
@@ -1609,8 +1626,7 @@
             "300"
           ]
         },
-        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe unchanged_repeat",
-        "predictedWarmOutcomeFromKeyAnalysis": "exact_cache_hit_on_build_a_verified_entry"
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe unchanged_repeat"
       },
       "classification": {
         "category": "unchanged_behavior_and_key_solver_open",
@@ -1618,7 +1634,7 @@
         "misleadingImpactReport": false,
         "staleProofServed": false,
         "freshCheckerMistake": false,
-        "explanation": "Both builds satisfy the property on the JVM, production closure has no missing callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match."
+        "explanation": "Both builds satisfy the property on the JVM, production closure has no missing callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match; actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
       }
     }
   }

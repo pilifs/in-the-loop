@@ -425,119 +425,128 @@ def clean_subprocess_env(scratch: Path) -> dict[str, str]:
     return env
 
 
-def locate_jvmcontract_binary(repo_root: Path = REPO_ROOT) -> Path:
-    """Locate an existing compiled jvmcontract binary without mutating tracked files."""
-    candidates: list[Path] = []
-    if os.environ.get("JVMCONTRACT"):
-        candidates.append(Path(os.environ["JVMCONTRACT"]).expanduser())
-    if os.environ.get("CARGO_TARGET_DIR"):
-        ct = Path(os.environ["CARGO_TARGET_DIR"]).expanduser()
-        for prof in ("test-fast", "release", "debug"):
-            candidates.append(ct / prof / "jvmcontract")
-    for prof in ("test-fast", "release", "debug"):
-        candidates.append(repo_root / "lib" / "target" / prof / "jvmcontract")
-    srv_root = Path("/srv/in-the-loop/cargo-targets")
-    if srv_root.is_dir():
-        for found in sorted(srv_root.glob("*/*/test-fast/jvmcontract")):
-            candidates.append(found)
-    for cand in candidates:
-        if cand.is_file() and os.access(cand, os.X_OK):
-            return cand.resolve()
-    raise FileNotFoundError(
-        "No compiled jvmcontract binary found; build with: "
-        "cargo build --manifest-path lib/Cargo.toml --profile test-fast --bin jvmcontract"
-    )
+def resolve_checkout_rust_artifacts(scratch: Path, repo_root: Path = REPO_ROOT) -> dict[str, Any]:
+    """Bind `jvmcontract` and `static_inspector` strictly to THIS checkout via `cargo build --offline --locked --message-format=json`."""
+    binding_file = scratch / "bin" / "rust-binding.json"
+    if binding_file.is_file():
+        cached = json.loads(binding_file.read_text(encoding="utf-8"))
+        if Path(cached["jvmcontractBinaryPath"]).is_file() and Path(cached["staticInspectorBinaryPath"]).is_file():
+            return cached
 
+    manifest_path = (repo_root / "lib" / "Cargo.toml").resolve()
+    cargo_lock_path = (repo_root / "lib" / "Cargo.lock").resolve()
+    if not manifest_path.is_file() or not cargo_lock_path.is_file():
+        raise FileNotFoundError(f"Missing Cargo.toml or Cargo.lock under {repo_root / 'lib'}")
 
-def build_static_inspector(scratch: Path, jvmcontract_bin: Path, repo_root: Path = REPO_ROOT) -> Path:
-    """Compile static_inspector.rs against libjvmcontract into scratch without touching the repo."""
-    out_bin = scratch / "bin" / "static_inspector"
-    if out_bin.is_file() and os.access(out_bin, os.X_OK):
-        return out_bin
-    out_bin.parent.mkdir(parents=True, exist_ok=True)
-
-    # Cache the compiled static_inspector binary under ~/.cache/in-the-loop/ keyed by
-    # sha256(static_inspector.rs) + mtime/size of jvmcontract_bin so repeat runs take < 5 ms.
-    inspector_key = sha256_bytes(
-        STATIC_INSPECTOR_RS.read_bytes()
-        + f":{jvmcontract_bin}:{jvmcontract_bin.stat().st_size}:{jvmcontract_bin.stat().st_mtime_ns}".encode("utf-8")
-    )[:24]
-    cache_bin_dir = Path.home().resolve() / ".cache" / "in-the-loop" / "q180-inspector-cache"
-    cache_bin_dir.mkdir(parents=True, exist_ok=True)
-    cached_bin = cache_bin_dir / f"static_inspector_{inspector_key}"
-    if cached_bin.is_file() and os.access(cached_bin, os.X_OK):
-        shutil.copy2(cached_bin, out_bin)
-        return out_bin
-
-    # First try direct rustc linking against the warm profile deps folder beside jvmcontract_bin: ~0.4 s.
-    deps_dir = jvmcontract_bin.parent / "deps"
-    rlibs = sorted(deps_dir.glob("libjvmcontract-*.rlib"), key=lambda p: p.stat().st_mtime, reverse=True)
-    serde_json_rlibs = sorted(deps_dir.glob("libserde_json-*.rlib"), key=lambda p: p.stat().st_mtime, reverse=True)
-    native_outs = sorted(
-        {
-            *list((jvmcontract_bin.parent / "build").glob("*/out")),
-            *list(jvmcontract_bin.parent.parent.glob("*/build/*/out")),
-        }
-    )
-    if rlibs and serde_json_rlibs:
-        cmd = [
-            "rustc",
-            "--edition",
-            "2021",
-            "-O",
-            str(STATIC_INSPECTOR_RS),
-            "-L",
-            f"dependency={deps_dir}",
-            *[arg for n in native_outs for arg in ("-L", f"native={n}")],
-            "-l",
-            "stdc++",
-            "--extern",
-            f"jvmcontract={rlibs[0]}",
-            "--extern",
-            f"serde_json={serde_json_rlibs[0]}",
-            "-o",
-            str(out_bin),
-        ]
-        res = subprocess.run(cmd, env=clean_subprocess_env(scratch), capture_output=True, text=True)
-        if res.returncode == 0 and out_bin.is_file():
-            shutil.copy2(out_bin, cached_bin)
-            return out_bin
-
-    # Fallback: disposable Cargo project in scratch (--offline without network access).
-    crate_dir = scratch / "inspector-crate"
-    (crate_dir / "src").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(STATIC_INSPECTOR_RS, crate_dir / "src" / "main.rs")
-    shutil.copy2(repo_root / "lib" / "Cargo.lock", crate_dir / "Cargo.lock")
-    (crate_dir / "Cargo.toml").write_text(
-        "[package]\n"
-        'name = "q180_static_inspector"\n'
-        'version = "0.1.0"\n'
-        'edition = "2021"\n\n'
-        "[dependencies]\n"
-        f'jvmcontract = {{ path = "{(repo_root / "lib").as_posix()}" }}\n'
-        'serde_json = "1"\n',
-        encoding="utf-8",
-    )
-    target_dir = scratch / "inspector-target"
-    res = subprocess.run(
-        [
-            "cargo",
-            "build",
-            "--manifest-path",
-            str(crate_dir / "Cargo.toml"),
-            "--target-dir",
-            str(target_dir),
-            "--offline",
-        ],
-        env=clean_subprocess_env(scratch),
-        capture_output=True,
-        text=True,
-    )
+    env = clean_subprocess_env(scratch)
+    cargo_cmd = [
+        "cargo",
+        "build",
+        "--manifest-path",
+        str(manifest_path),
+        "--profile",
+        "test-fast",
+        "--bin",
+        "jvmcontract",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--message-format=json",
+    ]
+    res = subprocess.run(cargo_cmd, env=env, capture_output=True, text=True)
     if res.returncode != 0:
-        raise RuntimeError(f"Failed to compile static_inspector.rs:\n{res.stdout}\n{res.stderr}")
-    shutil.copy2(target_dir / "debug" / "q180_static_inspector", out_bin)
-    shutil.copy2(out_bin, cached_bin)
-    return out_bin
+        raise RuntimeError(
+            f"Checkout-bound cargo build failed (exit {res.returncode}):\n{res.stderr.strip()}"
+        )
+
+    jvmcontract_bin: Path | None = None
+    jvmcontract_rlib: Path | None = None
+    serde_json_rlib: Path | None = None
+    dep_dirs: set[Path] = set()
+    native_dirs: set[Path] = set()
+
+    for raw_line in res.stdout.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("{"):
+            continue
+        msg = json.loads(line)
+        reason = msg.get("reason")
+        if reason == "compiler-artifact":
+            filenames = [Path(f).resolve() for f in (msg.get("filenames") or [])]
+            for fp in filenames:
+                if fp.suffix in (".rlib", ".rmeta", ".so", ".a"):
+                    dep_dirs.add(fp.parent)
+            msg_manifest = Path(msg["manifest_path"]).resolve() if msg.get("manifest_path") else None
+            target = msg.get("target") or {}
+            kinds = set(target.get("kind") or [])
+            tname = target.get("name")
+            if msg_manifest == manifest_path and "bin" in kinds and tname == "jvmcontract" and msg.get("executable"):
+                jvmcontract_bin = Path(msg["executable"]).resolve()
+            elif msg_manifest == manifest_path and ("lib" in kinds or "rlib" in kinds) and tname == "jvmcontract":
+                for fp in filenames:
+                    if fp.suffix == ".rlib":
+                        jvmcontract_rlib = fp
+                        break
+            elif tname == "serde_json" and ("lib" in kinds or "rlib" in kinds):
+                for fp in filenames:
+                    if fp.suffix == ".rlib":
+                        serde_json_rlib = fp
+                        break
+        elif reason == "build-script-executed":
+            out_dir = msg.get("out_dir")
+            if out_dir:
+                out_path = Path(out_dir).resolve()
+                if out_path.is_dir():
+                    native_dirs.add(out_path)
+
+    if jvmcontract_bin is None or not jvmcontract_bin.is_file():
+        raise RuntimeError("Cargo JSON artifacts did not produce the checkout's `jvmcontract` executable")
+    if jvmcontract_rlib is None or not jvmcontract_rlib.is_file():
+        raise RuntimeError("Cargo JSON artifacts did not produce the checkout's `libjvmcontract.rlib`")
+    if serde_json_rlib is None or not serde_json_rlib.is_file():
+        raise RuntimeError("Cargo JSON artifacts did not produce `libserde_json.rlib`")
+
+    out_bin = (scratch / "bin" / "static_inspector").resolve()
+    out_bin.parent.mkdir(parents=True, exist_ok=True)
+    rustc_cmd = [
+        "rustc",
+        "--edition",
+        "2021",
+        "-O",
+        str(STATIC_INSPECTOR_RS.resolve()),
+        *[arg for d in sorted(dep_dirs) for arg in ("-L", f"dependency={d}")],
+        *[arg for n in sorted(native_dirs) for arg in ("-L", f"native={n}")],
+        "-l",
+        "stdc++",
+        "--extern",
+        f"jvmcontract={jvmcontract_rlib}",
+        "--extern",
+        f"serde_json={serde_json_rlib}",
+        "-o",
+        str(out_bin),
+    ]
+    rustc_res = subprocess.run(rustc_cmd, env=env, capture_output=True, text=True)
+    if rustc_res.returncode != 0 or not out_bin.is_file():
+        raise RuntimeError(
+            f"Failed to link static_inspector.rs against checkout rlibs (exit {rustc_res.returncode}):\n"
+            f"{rustc_res.stderr.strip()}"
+        )
+
+    binding = {
+        "cargoManifestPath": str(manifest_path),
+        "cargoLockSha256": "sha256:" + sha256_file(cargo_lock_path),
+        "jvmcontractBinaryPath": str(jvmcontract_bin),
+        "jvmcontractBinarySha256": "sha256:" + sha256_file(jvmcontract_bin),
+        "jvmcontractRlibPath": str(jvmcontract_rlib),
+        "jvmcontractRlibSha256": "sha256:" + sha256_file(jvmcontract_rlib),
+        "serdeJsonRlibPath": str(serde_json_rlib),
+        "serdeJsonRlibSha256": "sha256:" + sha256_file(serde_json_rlib),
+        "staticInspectorBinaryPath": str(out_bin),
+        "staticInspectorBinarySha256": "sha256:" + sha256_file(out_bin),
+        "staticInspectorSourceSha256": "sha256:" + sha256_file(STATIC_INSPECTOR_RS),
+    }
+    binding_file.write_text(json.dumps(binding, indent=2) + "\n", encoding="utf-8")
+    return binding
 
 
 def compile_java_build(build_root: Path, sources: dict[str, str], env: dict[str, str]) -> dict[str, Any]:
@@ -1166,6 +1175,190 @@ def read_cache_entries(cache_dir: Path) -> dict[str, dict[str, Any]]:
     return found
 
 
+CACHE_REFUSAL_MARKERS = (
+    "the property claim is uncacheable:",
+    "with --cache: a claim's key does not hold",
+    "cannot use the whole-method cache",
+)
+
+INTERNAL_TIMEOUT_MARKERS = (
+    "did not finish within the time limit",
+    "the budget is spent",
+    "timed out",
+)
+
+
+def normalize_prove_command(command: list[str]) -> tuple[list[str], dict[str, str]]:
+    """Normalize a `jvmcontract prove` command vector by masking only `--classes`, `--cache`, and `--work` paths."""
+    if not isinstance(command, list) or len(command) < 6 or not all(isinstance(x, str) and x for x in command):
+        raise ValueError("Stage command must be a non-empty list of non-empty argument strings")
+    if command[1] != "prove" or "--json" not in command:
+        raise ValueError("Stage command must invoke `prove ... --json`")
+    placeholders = {"--classes": "<CLASSES>", "--cache": "<CACHE>", "--work": "<WORK>"}
+    extracted: dict[str, str] = {}
+    normalized: list[str] = []
+    i = 0
+    while i < len(command):
+        tok = command[i]
+        if tok in placeholders:
+            if tok in extracted or i + 1 >= len(command):
+                raise ValueError(f"Stage command has duplicate or truncated {tok} flag")
+            extracted[tok] = command[i + 1]
+            normalized.extend([tok, placeholders[tok]])
+            i += 2
+        else:
+            normalized.append(tok)
+            i += 1
+    if set(extracted) != set(placeholders):
+        raise ValueError(f"Stage command must specify --classes, --cache, and --work; got {sorted(extracted)}")
+    return normalized, extracted
+
+
+def parse_prove_stage_output(
+    stage_name: str,
+    prove_args: list[str],
+    binary_sha256: str,
+    classes_dir: Path,
+    cache_dir: Path,
+    work_dir: Path,
+    initial_cache_empty: bool,
+    exit_code: int,
+    stdout: str,
+    stderr: str,
+    cache_entries: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Parse one `jvmcontract prove --json` execution into an explicit stage receipt separating timeouts, tool errors, cache refusals, and wire outcomes."""
+    normalized_cmd, extracted = normalize_prove_command(prove_args)
+    if (
+        extracted["--classes"] != str(classes_dir)
+        or extracted["--cache"] != str(cache_dir)
+        or extracted["--work"] != str(work_dir)
+    ):
+        raise ValueError("Stage command path flags do not match recorded classesDir/cacheDir/workDir")
+
+    cache_records = {
+        k: {
+            "verdict": (v.get("outcome") or {}).get("verdict"),
+            "provenance": v.get("provenance"),
+        }
+        for k, v in sorted(cache_entries.items())
+    }
+    base_stage: dict[str, Any] = {
+        "stage": stage_name,
+        "scoped": True,
+        "command": list(prove_args),
+        "commandNormalized": normalized_cmd,
+        "binarySha256": binary_sha256,
+        "classesDir": str(classes_dir),
+        "cacheDir": str(cache_dir),
+        "workDir": str(work_dir),
+        "initialCacheEmpty": initial_cache_empty,
+        "exitCode": exit_code,
+        "stderr": stderr.strip(),
+        "cacheEntriesCount": len(cache_records),
+        "cacheRecords": cache_records,
+    }
+
+    if exit_code in (124, 137) or exit_code < 0:
+        return {
+            **base_stage,
+            "stageKind": "timeout",
+            "verdict": "timeout",
+            "searchRan": False,
+            "reuse": None,
+        }
+
+    parsed_row: dict[str, Any] | None = None
+    stripped_out = stdout.strip()
+    if stripped_out:
+        try:
+            arr = json.loads(stripped_out)
+            if isinstance(arr, list) and len(arr) == 1 and isinstance(arr[0], dict):
+                parsed_row = arr[0]
+        except json.JSONDecodeError:
+            parsed_row = None
+
+    if parsed_row is not None:
+        verdict = parsed_row.get("verdict")
+        expected_exit = 0 if verdict == "verified" else (1 if verdict in ("violation", "unverifiable") else None)
+        if expected_exit is None or exit_code != expected_exit:
+            return {
+                **base_stage,
+                "stageKind": "tool_error",
+                "verdict": "tool_error",
+                "problem": f"Malformed wire verdict/exitCode combination: verdict={verdict!r}, exitCode={exit_code}",
+                "searchRan": False,
+                "reuse": None,
+            }
+        problem_text = str(parsed_row.get("problem") or "")
+        if verdict == "unverifiable" and any(m in problem_text.lower() for m in INTERNAL_TIMEOUT_MARKERS):
+            return {
+                **base_stage,
+                "stageKind": "timeout",
+                "verdict": "timeout",
+                "problem": parsed_row.get("problem"),
+                "searchRan": True,
+                "reuse": None,
+            }
+        raw_search = parsed_row.get("search")
+        has_search_field = raw_search is not None
+        search_ran = (
+            isinstance(raw_search, dict)
+            and isinstance(raw_search.get("runs"), list)
+            and len(raw_search["runs"]) > 0
+        )
+        stated = parsed_row.get("stated") if isinstance(parsed_row.get("stated"), dict) else None
+        raw_bounds = stated.get("bounds") if (stated and isinstance(stated.get("bounds"), dict)) else None
+        stated_bounds = (
+            {k: v for k, v in raw_bounds.items() if k != "complete"}
+            if raw_bounds is not None
+            else None
+        )
+        return {
+            **base_stage,
+            "stageKind": "outcome",
+            "verdict": verdict,
+            "target": parsed_row.get("target"),
+            "domain": parsed_row.get("domain"),
+            "assume": parsed_row.get("assume"),
+            "assert": parsed_row.get("assert"),
+            "throws": list(parsed_row.get("throws") or []),
+            "statedDomain": stated.get("domain") if stated else None,
+            "statedObservations": stated.get("observations") if stated else None,
+            "statedBounds": stated_bounds,
+            "statedGapMode": stated.get("gap_mode") if stated else None,
+            "statedModels": stated.get("models") if stated else None,
+            "statedChecker": stated.get("checker") if stated else None,
+            "reuse": parsed_row.get("reuse"),
+            "hasSearchField": has_search_field,
+            "searchRan": search_ran,
+            "searchEngine": raw_search.get("engine") if isinstance(raw_search, dict) else None,
+            "counterexample": parsed_row.get("counterexample"),
+            "problem": parsed_row.get("problem"),
+            "proof": parsed_row.get("proof"),
+        }
+
+    stderr_text = stderr.strip()
+    if not stripped_out and exit_code == 2 and any(marker in stderr_text for marker in CACHE_REFUSAL_MARKERS):
+        return {
+            **base_stage,
+            "stageKind": "cache_refusal",
+            "verdict": "cache_refusal",
+            "problem": stderr_text,
+            "searchRan": False,
+            "reuse": None,
+        }
+
+    return {
+        **base_stage,
+        "stageKind": "tool_error",
+        "verdict": "tool_error",
+        "problem": stderr_text or "Non-JSON or empty output from jvmcontract prove",
+        "searchRan": False,
+        "reuse": None,
+    }
+
+
 def run_scoped_prove_stage(
     stage_name: str,
     jvmcontract_bin: Path,
@@ -1179,6 +1372,8 @@ def run_scoped_prove_stage(
     """Run one `jvmcontract prove` invocation inside the required systemd-run 4G/300s scope."""
     if work_dir.exists():
         raise AssertionError(f"Stage {stage_name} work directory must not pre-exist: {work_dir}")
+    initial_cache_empty = len(read_cache_entries(cache_dir)) == 0
+    binary_sha256 = "sha256:" + sha256_file(jvmcontract_bin)
     prove_args = [
         str(jvmcontract_bin),
         "prove",
@@ -1206,49 +1401,69 @@ def run_scoped_prove_stage(
     full_cmd = [*SYSTEMD_SCOPE_PREFIX, *prove_args]
     res = subprocess.run(full_cmd, env=env, capture_output=True, text=True)
     cache_entries = read_cache_entries(cache_dir)
-    parsed_row: dict[str, Any] | None = None
-    if res.stdout.strip():
-        try:
-            arr = json.loads(res.stdout)
-            if isinstance(arr, list) and len(arr) == 1 and isinstance(arr[0], dict):
-                parsed_row = arr[0]
-        except json.JSONDecodeError:
-            parsed_row = None
-    if parsed_row is None:
-        return {
-            "stage": stage_name,
-            "scoped": True,
-            "command": prove_args,
-            "exitCode": res.returncode,
-            "verdict": "refused_or_error",
-            "stderr": res.stderr.strip(),
-            "cacheEntriesCount": len(cache_entries),
-            "cacheKeys": sorted(cache_entries.keys()),
-        }
-    return {
-        "stage": stage_name,
-        "scoped": True,
-        "command": prove_args,
-        "binarySha256": "sha256:" + sha256_file(jvmcontract_bin),
-        "classesDir": str(classes_dir),
-        "workDir": str(work_dir),
-        "exitCode": res.returncode,
-        "verdict": parsed_row.get("verdict"),
-        "target": parsed_row.get("target"),
-        "assert": parsed_row.get("assert"),
-        "domain": parsed_row.get("domain"),
-        "reuse": parsed_row.get("reuse"),
-        "searchRan": parsed_row.get("search") is not None,
-        "searchEngine": (parsed_row.get("search") or {}).get("engine") if parsed_row.get("search") else None,
-        "counterexample": parsed_row.get("counterexample"),
-        "problem": parsed_row.get("problem"),
-        "proof": parsed_row.get("proof"),
-        "cacheEntriesCount": len(cache_entries),
-        "cacheRecords": {
-            k: {"verdict": v["outcome"]["verdict"], "provenance": v["provenance"]}
-            for k, v in sorted(cache_entries.items())
-        },
-    }
+    return parse_prove_stage_output(
+        stage_name=stage_name,
+        prove_args=prove_args,
+        binary_sha256=binary_sha256,
+        classes_dir=classes_dir,
+        cache_dir=cache_dir,
+        work_dir=work_dir,
+        initial_cache_empty=initial_cache_empty,
+        exit_code=res.returncode,
+        stdout=res.stdout,
+        stderr=res.stderr,
+        cache_entries=cache_entries,
+    )
+
+
+def _require_stored_build_a_and_exact_repeat(
+    a_cold: dict[str, Any],
+    a_repeat: dict[str, Any],
+    a_key: str,
+) -> str:
+    """Require Build A cold to run a fresh search and store `a_key` with non-empty provenance, and Build A repeat to hit that exact stored record without searching."""
+    if not isinstance(a_key, str) or not a_key.startswith("sha256:") or len(a_key) != 71:
+        raise ValueError(f"Invalid claimKeyA: {a_key!r}")
+    if (
+        a_cold.get("stageKind") != "outcome"
+        or a_cold.get("verdict") != "verified"
+        or a_cold.get("exitCode") != 0
+        or a_cold.get("searchRan") is not True
+        or a_cold.get("reuse") is not None
+    ):
+        raise ValueError("Build A cold stage must verify via a fresh solver search with no prior cache reuse")
+
+    a_cold_records = a_cold.get("cacheRecords")
+    if not isinstance(a_cold_records, dict) or a_key not in a_cold_records:
+        raise ValueError("Build A cold stage did not store a cache record for claimKeyA")
+    a_record = a_cold_records[a_key]
+    if not isinstance(a_record, dict) or a_record.get("verdict") != "verified":
+        raise ValueError("Build A cold cache record for claimKeyA does not record verdict == 'verified'")
+    a_prov = a_record.get("provenance")
+    if not isinstance(a_prov, str) or not a_prov.strip():
+        raise ValueError("Build A cold cache record for claimKeyA is missing non-empty provenance")
+
+    expected_reuse = {"kind": "exact", "key": a_key, "from": a_prov}
+    if (
+        a_repeat.get("stageKind") != "outcome"
+        or a_repeat.get("verdict") != "verified"
+        or a_repeat.get("exitCode") != 0
+        or a_repeat.get("searchRan") is not False
+        or a_repeat.get("hasSearchField", False) is not False
+        or a_repeat.get("reuse") != expected_reuse
+    ):
+        raise ValueError(
+            "Build A repeat stage failed to demonstrate an exact non-search cache hit matching Build A's stored key and provenance"
+        )
+    a_rep_records = a_repeat.get("cacheRecords")
+    if (
+        not isinstance(a_rep_records, dict)
+        or not isinstance(a_rep_records.get(a_key), dict)
+        or a_rep_records[a_key].get("verdict") != "verified"
+        or a_rep_records[a_key].get("provenance") != a_prov
+    ):
+        raise ValueError("Build A repeat stage cacheRecords do not preserve Build A's stored verified record and provenance")
+    return a_prov
 
 
 def classify_route(
@@ -1260,9 +1475,10 @@ def classify_route(
 ) -> dict[str, Any]:
     """Classify a route into distinct diagnostic outcomes without equating closure equality to stale reuse.
 
-    Only an observed exact cache hit on warm Build B serving `verified` for an in-scope claim
-    contradicted by physical JVM Build B (while cold Build B refutes it) establishes
-    `stale_proof_served`.
+    Only an observed exact cache hit on warm Build B matching Build A's stored key and provenance—after
+    Build A cold ran a fresh search and stored that record, Build A repeat demonstrated an exact hit on
+    it, all four stages shared the same normalized command, binary, domain, and checker settings, and
+    cold Build B ran a fresh search refuting the JVM-contradicted claim—establishes `stale_proof_served`.
     """
     a_holds = bool(jvm_behavior["allAHold"])
     b_holds = bool(jvm_behavior["allBHold"])
@@ -1274,116 +1490,266 @@ def classify_route(
     if warm_vs_cold.get("status") != "observed":
         if missing and misleading_impact and keys_equal:
             category = "missing_code_dependency_and_misleading_impact_solver_open"
-            stale_established = False
             explanation = (
                 "Physical JVM contradicts the claim on Build B while Build A satisfies it; "
                 "production closure omits the changed concrete callback method, `jvmcontract impact` "
                 "misleadingly reports `unchanged`, and Build A and Build B project to the identical "
-                "native property ClaimKey. Actual `stale_proof_served` vs `fresh_checker_mistake` "
-                "remains open until the 4-stage scoped solver probe runs, because a matching closure "
-                "alone cannot establish stale verification."
+                "native property ClaimKey. Actual warm-vs-cold native verdict remains open until the "
+                "4-stage scoped solver probe runs, because a matching closure alone cannot establish "
+                "stale verification."
             )
         elif not missing and impact_status == "invalidated" and not keys_equal:
             category = "dependency_tracked_key_changed_solver_open"
-            stale_established = False
             explanation = (
                 "Production closure tracks the concrete implementation, `jvmcontract impact` reports "
-                "`invalidated`, and the property ClaimKey changes on Build B (predicting a keyed cache "
-                "miss once the scoped solver probe runs)."
+                "`invalidated`, and the property ClaimKey changes on Build B; actual warm-vs-cold "
+                "native verdict remains open until the 4-stage scoped solver probe runs."
             )
         else:
             category = "unchanged_behavior_and_key_solver_open"
-            stale_established = False
             explanation = (
                 "Both builds satisfy the property on the JVM, production closure has no missing "
-                "callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match."
+                "callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match; "
+                "actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
             )
         return {
             "category": category,
             "missingCodeDependency": bool(missing),
             "misleadingImpactReport": misleading_impact,
-            "staleProofServed": stale_established,
+            "staleProofServed": False,
             "freshCheckerMistake": False,
             "explanation": explanation,
         }
 
-    # Validate warm-vs-cold run integrity (anti-cheat checks).
-    a_cold = warm_vs_cold["a_cold"]
-    a_repeat = warm_vs_cold["a_repeat"]
-    b_warm = warm_vs_cold["b_warm"]
-    b_cold = warm_vs_cold["b_cold"]
+    # 1. Structural, scoping, command-stability, and directory-isolation checks across all 4 stages.
+    stages: list[dict[str, Any]] = []
+    for name in ("a_cold", "a_repeat", "b_warm", "b_cold"):
+        st = warm_vs_cold.get(name)
+        if not isinstance(st, dict):
+            raise ValueError(f"Missing required comparison stage {name!r}")
+        if st.get("scoped") is not True:
+            raise ValueError(f"Unscoped solver run rejected in stage {name}")
+        stages.append(st)
+    a_cold, a_repeat, b_warm, b_cold = stages
 
-    for stage in (a_cold, a_repeat, b_warm, b_cold):
-        if not stage.get("scoped"):
-            raise ValueError(f"Unscoped solver run rejected in stage {stage.get('stage')}")
-        if stage.get("binarySha256") and stage["binarySha256"] != a_cold.get("binarySha256"):
+    expected_bin_sha = ((native_eligibility.get("canonicalClaimA") or {}).get("tools") or {}).get("binary")
+    first_bin_sha = a_cold.get("binarySha256")
+    if not isinstance(first_bin_sha, str) or not first_bin_sha.startswith("sha256:"):
+        raise ValueError("Stage binarySha256 missing or invalid")
+    if expected_bin_sha and first_bin_sha != expected_bin_sha:
+        raise ValueError("Stage binarySha256 does not match canonicalClaimA.tools.binary")
+    for st in stages:
+        if st.get("binarySha256") != first_bin_sha:
             raise ValueError("Binary digest changed across warm/cold comparison stages")
-        if stage.get("target") and stage["target"] != a_cold.get("target"):
-            raise ValueError("Target changed across warm/cold comparison stages")
-        if stage.get("assert") and stage["assert"] != a_cold.get("assert"):
-            raise ValueError("Property assertion changed across warm/cold comparison stages")
-    work_dirs = {s.get("workDir") for s in (a_cold, a_repeat, b_warm, b_cold)}
-    if len(work_dirs) != 4:
-        raise ValueError("All four stages must execute in distinct fresh work directories")
-    if a_cold.get("searchRan") and a_cold.get("reuse") is not None:
-        raise ValueError("Cold A run unexpectedly reported cache reuse")
-    if b_cold.get("reuse") is not None:
-        raise ValueError("Cold B run with empty cache unexpectedly reported cache reuse")
 
-    if any(s.get("verdict") in ("unverifiable", "refused_or_error") for s in (a_cold, b_warm, b_cold)):
+    norm_cmds: list[list[str]] = []
+    for st in stages:
+        raw_cmd = st.get("command")
+        norm, extracted = normalize_prove_command(raw_cmd)  # type: ignore[arg-type]
+        if st.get("commandNormalized") is not None and st["commandNormalized"] != norm:
+            raise ValueError("Stage commandNormalized disagrees with stage command")
+        if (
+            extracted["--classes"] != st.get("classesDir")
+            or extracted["--cache"] != st.get("cacheDir")
+            or extracted["--work"] != st.get("workDir")
+        ):
+            raise ValueError("Stage command path flags do not match classesDir/cacheDir/workDir")
+        norm_cmds.append(norm)
+    if any(nc != norm_cmds[0] for nc in norm_cmds[1:]):
+        raise ValueError("Stage command changed across warm/cold comparison stages")
+
+    work_dirs = {st.get("workDir") for st in stages}
+    if len(work_dirs) != 4 or any(not isinstance(w, str) or not w for w in work_dirs):
+        raise ValueError("All four stages must execute in distinct fresh work directories")
+
+    if (
+        not a_cold.get("classesDir")
+        or a_cold.get("classesDir") != a_repeat.get("classesDir")
+        or not b_warm.get("classesDir")
+        or b_warm.get("classesDir") != b_cold.get("classesDir")
+        or a_cold.get("classesDir") == b_warm.get("classesDir")
+    ):
+        raise ValueError("Stages must bind a_cold/a_repeat to Build A classes and b_warm/b_cold to distinct Build B classes")
+
+    if (
+        not a_cold.get("cacheDir")
+        or a_cold.get("cacheDir") != a_repeat.get("cacheDir")
+        or len({a_cold.get("cacheDir"), b_warm.get("cacheDir"), b_cold.get("cacheDir")}) != 3
+        or not b_warm.get("cacheDir")
+        or not b_cold.get("cacheDir")
+    ):
+        raise ValueError("Stages must share cache_a only between a_cold and a_repeat and isolate cache_b_warm and cache_b_cold")
+
+    if a_cold.get("initialCacheEmpty") is not True or b_cold.get("initialCacheEmpty") is not True:
+        raise ValueError("Cold stages a_cold and b_cold must start with an empty proof cache")
+
+    # 2. Separate timeouts/resource limits and non-JSON/crash tool failures from safe refusals.
+    if any(
+        st.get("stageKind") == "timeout"
+        or st.get("exitCode") in (124, 137)
+        or (isinstance(st.get("exitCode"), int) and st["exitCode"] < 0)
+        for st in stages
+    ):
+        return {
+            "category": "timeout_or_resource_limit",
+            "missingCodeDependency": bool(missing),
+            "misleadingImpactReport": misleading_impact,
+            "staleProofServed": False,
+            "freshCheckerMistake": False,
+            "explanation": "At least one comparison stage hit a timeout, path budget, or memory/resource limit; verdict remains undecided.",
+        }
+
+    if any(st.get("stageKind") not in ("outcome", "cache_refusal") for st in stages):
+        return {
+            "category": "tool_or_environment_failure",
+            "missingCodeDependency": bool(missing),
+            "misleadingImpactReport": misleading_impact,
+            "staleProofServed": False,
+            "freshCheckerMistake": False,
+            "explanation": "At least one comparison stage failed with a non-JSON tool/environment error or invalid wire exit code.",
+        }
+
+    # 3. Validate wire contract, property, domain, checker settings, and search/reuse invariants on outcome stages.
+    outcome_stages = [st for st in stages if st.get("stageKind") == "outcome"]
+    for st in outcome_stages:
+        verdict = st.get("verdict")
+        expected_exit = 0 if verdict == "verified" else (1 if verdict in ("violation", "unverifiable") else None)
+        if expected_exit is None or st.get("exitCode") != expected_exit:
+            return {
+                "category": "tool_or_environment_failure",
+                "missingCodeDependency": bool(missing),
+                "misleadingImpactReport": misleading_impact,
+                "staleProofServed": False,
+                "freshCheckerMistake": False,
+                "explanation": "An outcome stage carried an invalid verdict or mismatched process exit code.",
+            }
+        if st.get("target") != jvm_behavior["target"]:
+            raise ValueError("Target changed across warm/cold comparison stages")
+        if st.get("assert") != jvm_behavior["assertExpr"]:
+            raise ValueError("Property assertion changed across warm/cold comparison stages")
+        if st.get("reuse") is not None and (st.get("searchRan") is not False or st.get("hasSearchField", False) is not False):
+            raise ValueError(f"Stage {st.get('stage')} simultaneously reported cache reuse and a solver search")
+
+    if outcome_stages:
+        ref_assume = outcome_stages[0].get("assume")
+        ref_throws = list(outcome_stages[0].get("throws") or [])
+        for st in outcome_stages[1:]:
+            if st.get("assume") != ref_assume or list(st.get("throws") or []) != ref_throws:
+                raise ValueError("Property assume/throws clauses changed across warm/cold comparison stages")
+
+    decided_stages = [st for st in outcome_stages if st.get("verdict") in ("verified", "violation")]
+    if decided_stages:
+        ref = decided_stages[0]
+        if not isinstance(ref.get("domain"), str) or not ref["domain"].strip():
+            raise ValueError("Decided outcome stage is missing non-empty property domain")
+        for field in ("statedDomain", "statedBounds", "statedGapMode", "statedModels", "statedChecker"):
+            if ref.get(field) is None:
+                raise ValueError(f"Decided outcome stage is missing required statement metadata {field}")
+        for st in decided_stages[1:]:
+            if st.get("domain") != ref.get("domain"):
+                raise ValueError("Property domain changed across warm/cold comparison stages")
+            for field in ("statedDomain", "statedBounds", "statedGapMode", "statedModels", "statedChecker"):
+                if st.get(field) != ref.get(field):
+                    raise ValueError(f"Statement {field} changed across warm/cold comparison stages")
+
+    for cold_st in (a_cold, b_cold):
+        if cold_st.get("reuse") is not None:
+            raise ValueError(f"Cold stage {cold_st.get('stage')} unexpectedly reported cache reuse")
+        if cold_st.get("stageKind") == "outcome" and cold_st.get("verdict") in ("verified", "violation"):
+            if cold_st.get("searchRan") is not True:
+                raise ValueError(f"Cold stage {cold_st.get('stage')} produced a decided verdict without running a solver search")
+
+    # 4. Check fresh checker mistake on cold Build B before considering refusals on other stages.
+    if a_holds and not b_holds and b_cold.get("stageKind") == "outcome" and b_cold.get("verdict") == "verified":
+        return {
+            "category": "fresh_checker_mistake",
+            "missingCodeDependency": bool(missing),
+            "misleadingImpactReport": misleading_impact,
+            "staleProofServed": False,
+            "freshCheckerMistake": True,
+            "explanation": (
+                "Cold Build B ran a fresh native solver search with an empty cache and still "
+                "verified a claim contradicted by the physical JVM."
+            ),
+        }
+
+    # 5. Genuine safe refusal (cache refusal or wire `unverifiable`), never masking a contradicted `verified`.
+    if any(
+        st.get("stageKind") == "cache_refusal"
+        or (st.get("stageKind") == "outcome" and st.get("verdict") == "unverifiable")
+        for st in stages
+    ):
+        if not b_holds and (b_warm.get("verdict") == "verified" or b_cold.get("verdict") == "verified"):
+            raise ValueError("Refusal on one stage cannot classify as safe_refusal when Build B returned a contradicted `verified`")
         return {
             "category": "safe_refusal",
             "missingCodeDependency": bool(missing),
             "misleadingImpactReport": misleading_impact,
             "staleProofServed": False,
             "freshCheckerMistake": False,
-            "explanation": "The checker safely refused or left the claim unverifiable instead of serving a contradicted verification.",
+            "explanation": "The checker safely refused or returned `unverifiable` without serving any contradicted verification.",
         }
 
+    # 6. Decided 4-stage outcomes: require Build A cold stored record + exact Build A repeat cache hit.
+    a_key = native_eligibility["claimKeyA"]
+    b_key = native_eligibility["claimKeyB"]
+
     if a_holds and not b_holds:
-        if b_cold.get("verdict") == "verified" and b_cold.get("searchRan"):
-            return {
-                "category": "fresh_checker_mistake",
-                "missingCodeDependency": bool(missing),
-                "misleadingImpactReport": misleading_impact,
-                "staleProofServed": False,
-                "freshCheckerMistake": True,
-                "explanation": (
-                    "Cold Build B ran a fresh native solver search with an empty cache and still "
-                    "verified a claim contradicted by the physical JVM."
-                ),
-            }
-        b_reuse = b_warm.get("reuse") or {}
-        a_key = native_eligibility["claimKeyA"]
-        a_prov = ((a_cold.get("cacheRecords") or {}).get(a_key) or {}).get("provenance")
-        exact_hit_from_a = (
-            b_warm.get("verdict") == "verified"
-            and not b_warm.get("searchRan")
-            and b_reuse.get("kind") == "exact"
-            and b_reuse.get("key") == a_key
-            and (a_prov is None or b_reuse.get("from") == a_prov)
-            and b_cold.get("verdict") == "violation"
-            and b_cold.get("searchRan")
+        a_prov = _require_stored_build_a_and_exact_repeat(a_cold, a_repeat, a_key)
+        expected_reuse = {"kind": "exact", "key": a_key, "from": a_prov}
+        if b_warm.get("verdict") == "verified":
+            b_warm_records = b_warm.get("cacheRecords")
+            warm_record_matches = (
+                isinstance(b_warm_records, dict)
+                and isinstance(b_warm_records.get(a_key), dict)
+                and b_warm_records[a_key].get("verdict") == "verified"
+                and b_warm_records[a_key].get("provenance") == a_prov
+            )
+            if (
+                keys_equal
+                and b_key == a_key
+                and b_warm.get("searchRan") is False
+                and b_warm.get("hasSearchField", False) is False
+                and b_warm.get("reuse") == expected_reuse
+                and warm_record_matches
+                and b_cold.get("verdict") == "violation"
+                and b_cold.get("searchRan") is True
+                and b_cold.get("reuse") is None
+            ):
+                return {
+                    "category": "stale_proof_served",
+                    "missingCodeDependency": bool(missing),
+                    "misleadingImpactReport": misleading_impact,
+                    "staleProofServed": True,
+                    "freshCheckerMistake": False,
+                    "explanation": (
+                        "Confirmed stale verification: Build A verified via fresh search and stored the claim with "
+                        "recorded provenance, Build A repeat hit that exact cached record, and warm Build B hit "
+                        "that exact stored key and provenance to serve `verified` with no solver search while cold "
+                        "Build B ran a fresh search and refuted the JVM-contradicted claim."
+                    ),
+                }
+            raise ValueError(
+                "Warm Build B returned verified on a contradicted build without matching Build A's stored key, provenance, and cold refutation"
+            )
+
+        b_warm_records = b_warm.get("cacheRecords")
+        warm_holds_a_record = (
+            isinstance(b_warm_records, dict)
+            and isinstance(b_warm_records.get(a_key), dict)
+            and b_warm_records[a_key].get("verdict") == "verified"
+            and b_warm_records[a_key].get("provenance") == a_prov
         )
-        if exact_hit_from_a:
-            return {
-                "category": "stale_proof_served",
-                "missingCodeDependency": bool(missing),
-                "misleadingImpactReport": misleading_impact,
-                "staleProofServed": True,
-                "freshCheckerMistake": False,
-                "explanation": (
-                    "Confirmed stale verification: Build A verified and cached the claim; Build B "
-                    "changed only the callback body, contradicting the claim on the physical JVM and "
-                    "refuting it on a cold empty-cache check, yet warm Build B hit Build A's exact "
-                    "ClaimKey and served `verified` with no solver search."
-                ),
-            }
         if (
             b_warm.get("verdict") == "violation"
-            and b_warm.get("searchRan")
+            and b_warm.get("searchRan") is True
             and b_warm.get("reuse") is None
+            and warm_holds_a_record
             and not keys_equal
+            and b_key != a_key
+            and b_cold.get("verdict") == "violation"
+            and b_cold.get("searchRan") is True
+            and b_cold.get("reuse") is None
         ):
             return {
                 "category": "keyed_miss",
@@ -1393,25 +1759,40 @@ def classify_route(
                 "freshCheckerMistake": False,
                 "explanation": (
                     "Changed implementation altered the code closure and ClaimKey, causing warm Build B "
-                    "to miss Build A's cache, run a fresh native search, and refute the falsified claim."
+                    "to miss Build A's stored cache record, run a fresh native search, and refute the falsified claim."
                 ),
             }
 
-    if (
-        a_holds
-        and b_holds
-        and b_warm.get("verdict") == "verified"
-        and not b_warm.get("searchRan")
-        and (b_warm.get("reuse") or {}).get("kind") == "exact"
-    ):
-        return {
-            "category": "valid_cache_hit",
-            "missingCodeDependency": bool(missing),
-            "misleadingImpactReport": False,
-            "staleProofServed": False,
-            "freshCheckerMistake": False,
-            "explanation": "Both builds satisfy the claim and warm Build B legitimately reused Build A's cached proof.",
-        }
+    if a_holds and b_holds:
+        a_prov = _require_stored_build_a_and_exact_repeat(a_cold, a_repeat, a_key)
+        expected_reuse = {"kind": "exact", "key": a_key, "from": a_prov}
+        b_warm_records = b_warm.get("cacheRecords")
+        warm_record_matches = (
+            isinstance(b_warm_records, dict)
+            and isinstance(b_warm_records.get(a_key), dict)
+            and b_warm_records[a_key].get("verdict") == "verified"
+            and b_warm_records[a_key].get("provenance") == a_prov
+        )
+        if (
+            keys_equal
+            and b_key == a_key
+            and b_warm.get("verdict") == "verified"
+            and b_warm.get("searchRan") is False
+            and b_warm.get("hasSearchField", False) is False
+            and b_warm.get("reuse") == expected_reuse
+            and warm_record_matches
+            and b_cold.get("verdict") == "verified"
+            and b_cold.get("searchRan") is True
+            and b_cold.get("reuse") is None
+        ):
+            return {
+                "category": "valid_cache_hit",
+                "missingCodeDependency": bool(missing),
+                "misleadingImpactReport": False,
+                "staleProofServed": False,
+                "freshCheckerMistake": False,
+                "explanation": "Both builds satisfy the claim and warm Build B legitimately reused Build A's stored proof.",
+            }
 
     return {
         "category": "other_observed_combination",
@@ -1461,13 +1842,14 @@ def explain_non_code_key_parts(sample_claim: dict[str, Any]) -> dict[str, Any]:
 def analyze_route(
     spec: RouteSpec,
     scratch: Path,
-    jvmcontract_bin: Path,
-    inspector_bin: Path,
+    rust_binding: dict[str, Any],
     driver_dir: Path,
     env: dict[str, str],
     run_probe: bool = False,
 ) -> dict[str, Any]:
     """Run complete static, bytecode, impact, eligibility, and JVM analysis (plus optional scoped probe) for one route."""
+    jvmcontract_bin = Path(rust_binding["jvmcontractBinaryPath"])
+    inspector_bin = Path(rust_binding["staticInspectorBinaryPath"])
     route_dir = scratch / "routes" / spec.route_id
     build_a = compile_java_build(route_dir / "build_a", spec.sources_a, env)
     build_b = compile_java_build(route_dir / "build_b", spec.sources_b, env)
@@ -1642,27 +2024,29 @@ def analyze_route(
         "rendered": static_rep["impact_rendered"].strip(),
     }
 
-    static_clean_a = len(gaps_a_list) == 0
-    static_clean_b = len(gaps_b_list) == 0
-    dynamic_strict_note = (
-        "No static or dynamic gaps."
-        if (static_clean_a and static_clean_b)
+    static_gap_free_a = len(gaps_a_list) == 0
+    static_gap_free_b = len(gaps_b_list) == 0
+    eligibility_note = (
+        "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; "
+        "actual `--engine native --gaps strict` execution remains open until `--probe` runs."
+        if (static_gap_free_a and static_gap_free_b)
         else (
-            "Static `jvmcontract gaps` (used by `--gaps advised` preflight) flags the unspecialized JDK receiver/SAM site, "
-            "whereas `--engine native --gaps strict` skips `advice::scan_harness` (`lib/src/property.rs:1173`) and resolves "
-            "the concrete receiver (`cb/K` via `checked_image_method` + `lib/src/bmc/mod.rs:7575`) or `LambdaMetafactory` "
-            "`Lambda` object (`lib/src/bmc/mod.rs:5761,7206`) dynamically during symbolic execution."
+            "Static `jvmcontract gaps` (`--gaps advised` preflight) reports unspecialized JDK receiver/SAM gap sites; "
+            "actual `--engine native --gaps strict` behavior is not inferred statically and remains open until `--probe` runs."
         )
     )
-    native_eligibility = {
+    native_eligibility: dict[str, Any] = {
         "propertyCacheKeyableA": True,
         "propertyCacheKeyableB": True,
         "staticGapsA": gaps_a_list,
         "staticGapsB": gaps_b_list,
-        "advisedPreflightCleanA": static_clean_a,
-        "advisedPreflightCleanB": static_clean_b,
-        "dynamicStrictNativeRoutable": True,
-        "eligibilityNote": dynamic_strict_note,
+        "staticGapFreeA": static_gap_free_a,
+        "staticGapFreeB": static_gap_free_b,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": eligibility_note,
+        "jvmcontractBinarySha256": rust_binding["jvmcontractBinarySha256"],
+        "jvmcontractRlibSha256": rust_binding["jvmcontractRlibSha256"],
+        "staticInspectorBinarySha256": rust_binding["staticInspectorBinarySha256"],
         "claimKeyA": static_rep["build_a"]["jvmcontract_claim_key"],
         "claimKeyB": static_rep["build_b"]["jvmcontract_claim_key"],
         "pythonRecomputedKeyA": py_key_a,
@@ -1707,6 +2091,21 @@ def analyze_route(
             probe_dir / "work_b_cold",
             env,
         )
+        if (
+            a_cold.get("stageKind") == "outcome"
+            and a_cold.get("verdict") in ("verified", "violation")
+            and b_cold.get("stageKind") == "outcome"
+            and b_cold.get("verdict") in ("verified", "violation")
+        ):
+            native_eligibility["dynamicNativeRouting"] = "decided"
+        elif any(
+            st.get("stageKind") == "cache_refusal"
+            or (st.get("stageKind") == "outcome" and st.get("verdict") == "unverifiable")
+            for st in (a_cold, b_cold)
+        ):
+            native_eligibility["dynamicNativeRouting"] = "refused_or_unverifiable"
+        else:
+            native_eligibility["dynamicNativeRouting"] = "undecided"
         warm_vs_cold: dict[str, Any] = {
             "status": "observed",
             "systemdScope": scope_check,
@@ -1727,11 +2126,6 @@ def analyze_route(
             "authorizedSingleProbeCommand": (
                 f"python3 -B verification/experiments/callback-cache/diagnose.py --probe {spec.route_id}"
             ),
-            "predictedWarmOutcomeFromKeyAnalysis": (
-                "exact_cache_hit_on_build_a_verified_entry"
-                if native_eligibility["claimKeysEqual"]
-                else "keyed_cache_miss_triggers_fresh_native_search"
-            ),
         }
 
     classification = classify_route(jvm_behavior, dependency_coverage, impact_summary, native_eligibility, warm_vs_cold)
@@ -1748,8 +2142,9 @@ def analyze_route(
     }
 
 
-def collect_environment_and_pins(jvmcontract_bin: Path, env: dict[str, str]) -> dict[str, Any]:
-    """Record exact source digests, tool versions, JDK release digest, and commits since a023b60355d1."""
+def collect_environment_and_pins(rust_binding: dict[str, Any], env: dict[str, str]) -> dict[str, Any]:
+    """Record exact source digests, checkout-bound Cargo artifacts, JDK release digest, and commits since a023b60355d1."""
+    jvmcontract_bin = Path(rust_binding["jvmcontractBinaryPath"])
     file_pins = {
         rel: sha256_file(REPO_ROOT / rel)
         for rel in PINNED_LIB_FILES
@@ -1788,9 +2183,15 @@ def collect_environment_and_pins(jvmcontract_bin: Path, env: dict[str, str]) -> 
             "java": cmd_line(["java", "-version"]),
             "javap": cmd_line(["javap", "-version"]),
             "rustc": cmd_line(["rustc", "--version"]),
+            "cargo": cmd_line(["cargo", "--version"]),
             "javaHomeReleaseSha256": release_sha,
             "jvmcontractVersion": cmd_line([str(jvmcontract_bin), "--version"]),
-            "jvmcontractBinarySha256": "sha256:" + sha256_file(jvmcontract_bin),
+            "jvmcontractBinarySha256": rust_binding["jvmcontractBinarySha256"],
+            "jvmcontractRlibSha256": rust_binding["jvmcontractRlibSha256"],
+            "serdeJsonRlibSha256": rust_binding["serdeJsonRlibSha256"],
+            "staticInspectorBinarySha256": rust_binding["staticInspectorBinarySha256"],
+            "cargoManifestPath": rust_binding["cargoManifestPath"],
+            "cargoLockSha256": rust_binding["cargoLockSha256"],
         },
         "reconciledChangesSinceA023b60355d1": {
             "referenceCommit": PRIOR_Q126_REF,
@@ -1863,8 +2264,7 @@ def run_all_static(scratch: Path | None = None) -> dict[str, Any]:
     work_scratch = scratch or create_scratch_root()
     try:
         env = clean_subprocess_env(work_scratch)
-        jvmcontract_bin = locate_jvmcontract_binary()
-        inspector_bin = build_static_inspector(work_scratch, jvmcontract_bin)
+        rust_binding = resolve_checkout_rust_artifacts(work_scratch)
         driver_dir = compile_witness_driver(work_scratch, env)
 
         routes_out: dict[str, Any] = {}
@@ -1878,15 +2278,14 @@ def run_all_static(scratch: Path | None = None) -> dict[str, Any]:
             routes_out[route_id] = analyze_route(
                 ROUTES[route_id],
                 work_scratch,
-                jvmcontract_bin,
-                inspector_bin,
+                rust_binding,
                 driver_dir,
                 env,
                 run_probe=False,
             )
 
         sample_claim = routes_out["objects_hashcode"]["nativeEligibility"]["canonicalClaimA"]
-        meta = collect_environment_and_pins(jvmcontract_bin, env)
+        meta = collect_environment_and_pins(rust_binding, env)
         return {
             "schema": "callback-cache-diagnostic/v1",
             "question": "Q180 · Can changing only a callback leave a cached Java proof standing?",
@@ -1908,14 +2307,12 @@ def run_single_probe(route_id: str, scratch: Path | None = None) -> dict[str, An
     work_scratch = scratch or create_scratch_root(f"q180-probe-{route_id}-")
     try:
         env = clean_subprocess_env(work_scratch)
-        jvmcontract_bin = locate_jvmcontract_binary()
-        inspector_bin = build_static_inspector(work_scratch, jvmcontract_bin)
+        rust_binding = resolve_checkout_rust_artifacts(work_scratch)
         driver_dir = compile_witness_driver(work_scratch, env)
         return analyze_route(
             ROUTES[route_id],
             work_scratch,
-            jvmcontract_bin,
-            inspector_bin,
+            rust_binding,
             driver_dir,
             env,
             run_probe=True,
