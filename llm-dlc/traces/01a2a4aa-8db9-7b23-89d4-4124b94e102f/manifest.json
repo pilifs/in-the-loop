@@ -12,33 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T01:35:47.844Z",
-  "duration_seconds": 276291,
+  "ended": "2026-12-27T02:15:22.112Z",
+  "duration_seconds": 278665,
   "stats": {
     "turns": 53,
-    "api_calls": 3756,
-    "tool_calls": 6528,
+    "api_calls": 3809,
+    "tool_calls": 6620,
     "tool_errors": 87,
     "compactions": 10,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6020083,
-      "output_tokens": 1210343,
-      "cache_read_input_tokens": 1003202166,
+      "input_tokens": 6052335,
+      "output_tokens": 1217429,
+      "cache_read_input_tokens": 1013288059,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3234,
-    "Bash": 2810,
-    "apply_patch": 233,
-    "followup_task": 110,
+    "exec": 3282,
+    "Bash": 2848,
+    "apply_patch": 234,
+    "followup_task": 111,
     "send_message": 83,
     "spawn_agent": 34,
     "list_agents": 8,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
+    "wait": 4,
     "wait_agent": 2
   },
   "files_touched": [
@@ -139,6 +140,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-10-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-8-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
@@ -354,24 +356,24 @@
     {
       "index": 10,
       "started": "2026-12-27T01:14:02.281Z",
-      "ended": "2026-12-27T01:35:47.844Z",
+      "ended": "2026-12-27T02:15:22.112Z",
       "turns": 0,
-      "api_calls": 138,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 183852,
-        "output_tokens": 37329,
-        "cache_read_input_tokens": 16682995,
+        "input_tokens": 216104,
+        "output_tokens": 44415,
+        "cache_read_input_tokens": 26768888,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 174323
+      "peak_context_tokens": 205755
     }
   ],
   "log": {
-    "sha256": "e19e8ecdf2c3b46e3325a8cdce9e80d6e822775d5defb8c56155dbae1503d650",
-    "bytes": 37142886,
-    "lines": 29930,
+    "sha256": "2c33bb5115b08f923eb2037162ade7f9d38ae6650ce93e95f3996d1e160bbdbb",
+    "bytes": 37458699,
+    "lines": 30329,
     "gzip_bytes": null,
-    "cutId": "e9d6ae74c3191adef1e5605eb2d3c90f6837e29c1a8fec9f1375f554cfc31402",
+    "cutId": "c8fd7d3d0c65422a3ac79faba0d1297b76cd32a83d9ab1996932ea79367913ac",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1192,6 +1194,14 @@
       "summary": "Resume interrupted briefing epoch changes on the next tick",
       "body": "A failed ledger or witness write could leave reads closed indefinitely, even after writes resumed. Complete the pending replay or revocation from the supervisor, keeping withdrawal in force. The new guard failed on all six controls at the first handoff and passed after the repair. All 18 synthetic write interruptions with active work released the slot. Four quick targets and 215 saved cases passed.",
       "log_sha256": "e19e8ecdf2c3b46e3325a8cdce9e80d6e822775d5defb8c56155dbae1503d650"
+    },
+    {
+      "change_id": "opuqpxxlxrswxlqosttunynmzxqxqorv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the interrupted replay fix and independent briefing checks",
+      "body": "Record the repaired epoch change, the extra claim and ownership controls, and the scope of the independent checks. The final quick series passed nine targets and 215 saved cases. All new tests have a strategy. The original recovery guard failed on all six cases before the fix and passed after it.",
+      "log_sha256": "2c33bb5115b08f923eb2037162ade7f9d38ae6650ce93e95f3996d1e160bbdbb"
     }
   ],
   "logs": {
@@ -1984,6 +1994,15 @@
       "lines": 29930,
       "gzip_bytes": null,
       "cutId": "e9d6ae74c3191adef1e5605eb2d3c90f6837e29c1a8fec9f1375f554cfc31402",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "2c33bb5115b08f923eb2037162ade7f9d38ae6650ce93e95f3996d1e160bbdbb": {
+      "url": null,
+      "bytes": 37458699,
+      "lines": 30329,
+      "gzip_bytes": null,
+      "cutId": "c8fd7d3d0c65422a3ac79faba0d1297b76cd32a83d9ab1996932ea79367913ac",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

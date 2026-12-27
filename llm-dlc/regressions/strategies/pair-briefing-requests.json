@@ -32,7 +32,10 @@
         "factory/test_pair_briefing_auth.py::Pairing.test_read_limit_is_per_session_and_rolls_without_charging_changes",
         "factory/test_pair_briefing_auth.py::Pairing.test_logout_is_local_reset_includes_unspent_proofs",
         "factory/test_pair_briefing_auth.py::Pairing.test_bounded_pools_keep_existing_entries_and_recover_capacity",
-        "factory/test_pair_briefing_auth.py::Pairing.test_invalid_clock_and_random_collisions_fail_closed"
+        "factory/test_pair_briefing_auth.py::Pairing.test_invalid_clock_and_random_collisions_fail_closed",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_refused_reader_leaves_no_order_behind",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_revocation_during_a_read_discards_the_old_document",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_accepted_review_keeps_its_session_and_bounds_the_list"
       ],
       "reason": "Exact deadlines, known pool sizes and chosen collisions expose reuse and accidental extension. A clock fixture cannot establish who controls a browser.",
       "alternative": "factory/test_pair_briefing_requests.py::Reviews.test_only_the_correct_capability_and_epoch_can_see_status_or_submit"
@@ -89,7 +92,13 @@
         "factory/test_pair_briefing_requests.py::Reviews.test_a_replaced_owner_gets_neither_words_nor_credit",
         "factory/test_pair_briefing_requests.py::Reviews.test_mixed_result_keeps_its_complete_historical_target_set",
         "factory/test_pair_briefing_requests.py::Reviews.test_only_an_explicit_confirmation_counts",
-        "factory/test_pair_briefing_requests.py::Reviews.test_words_that_are_not_approved_fail_their_target_only"
+        "factory/test_pair_briefing_requests.py::Reviews.test_words_that_are_not_approved_fail_their_target_only",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_failure_never_reports_a_replaced_target_as_its_own_outcome",
+        "factory/test_pair_briefing_requests.py::Reviews.test_evidence_after_the_claim_or_of_a_successor_is_never_covered",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_entry_needs_its_pairs",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_entry_with_new_wording_is_not_confirmed",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_answer_belongs_to_its_packet",
+        "factory/test_pair_briefing_requests.py::Reviews.test_unchanged_needs_the_words_that_the_packet_held"
       ],
       "reason": "Known initial marks, a repeated observation, an omitted confirmation and a refused text give the exact expected set. Invented text cannot establish real authorship.",
       "alternative": "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop"
@@ -117,7 +126,8 @@
         "factory/test_pair_briefing_requests.py::Reviews.test_an_interrupted_plan_goes_on_beside_other_news",
         "factory/test_pair_briefing_requests.py::Reviews.test_a_committed_input_survives_a_lost_lease",
         "factory/test_pair_briefing_requests.py::Reviews.test_a_ledger_from_before_the_order_retires_it",
-        "factory/test_pair_briefing_requests.py::Reviews.test_a_journal_from_before_the_order_retires_it"
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_journal_from_before_the_order_retires_it",
+        "factory/test_pair_briefing_requests.py::Reviews.test_the_pump_ends_an_empty_answer_and_recovers_a_failed_write"
       ],
       "reason": "The SQLite register and separately replaced ledger must survive reconstruction independently. An in-memory transaction would assume that result.",
       "alternative": "factory/test_pair_briefing_journal.py::Queue.test_a_lost_reply_repeats_the_same_request_and_recovery_precedes_busy",
@@ -136,7 +146,8 @@
       "strategy": "real boundary",
       "claim": "The disposable launcher serves both protocols, publishes the requested review and exits without calling the dispatcher.",
       "tests": [
-        "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop"
+        "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop",
+        "factory/test_pair_briefing_requests.py::Reviews.test_only_a_rehearsal_home_can_hold_the_source"
       ],
       "reason": "A simulated client would assume the actual launch, import chain, allowed subprocesses, control pipe and signal cleanup.",
       "alternative": "factory/test_pair_briefing_provider.py::BriefingProvider.test_five_operations_forward_only_contract_inputs_and_never_cache",

@@ -1,5 +1,11 @@
 # Synthetic briefing requests · Factory checks on 27 December 2026
 
+The final service revision is `1d97792085ef2e7536d5dc2924e8cf09ff47d8fa`.
+The independent test additions are in `8f3f2de4b182524bccd8fc4719f1dab61dd7a5a9`.
+Both use the same frozen contract. The timings below identify the measured
+revision separately. The later changes distinguish a paused advisor, handle
+reads across projection replay and recover a transient write failure.
+
 The [isolated source](../../factory/pair-briefing-requests.md) at
 `327b5cd46179deff639eb2bc7c4063c02b323910` accepted all 52 review intents
 and published 52 valid answers. The slowest acceptance took 195 ms against a
@@ -62,6 +68,10 @@ new reviews per minute is a rehearsal setting only.
 - Four further checks restored an older private ledger or Work repository
   under queued or claimed work. No orphan was delivered. Every subsequent
   request published and released the slot.
+- The final service revision passed all 24 restart and four restore cases again.
+  In a separate check of reads across 12 rebuilds, a paired reader received
+  24 successes and 116 temporary refusals. It stayed paired through every
+  replay. A subsequent revocation ended the session.
 - The [launcher check](../../factory/test_pair_briefing_rehearsal.py) watches
   imports and process launches while serving both sockets and publishing a review.
   Only the fixed Work operations ran. No message, approval, assignment, dispatch
@@ -97,3 +107,9 @@ the first, second or third ledger or witness write with an active lease for each
 of those three controls. All 18 cases freed the slot, refused the old answer
 and presented a fresh epoch. Rebuild kept the original session. Revocation and
 withdrawal ended it. Withdrawal required an explicit reopening.
+
+The independent reviewer also reported no duplicate review, mismatched
+receipt or blocked next request after 700 injected process kills. In 450
+invented histories covering 54,000 steps, the reviewer reported no remaining
+violation. These checks were separate from the timed trials and the quick
+selector. An interrupted initial setup still needs a new disposable home.
