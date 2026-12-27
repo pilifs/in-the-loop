@@ -12,28 +12,28 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T09:24:19.410Z",
-  "duration_seconds": 137305,
+  "ended": "2026-12-27T11:40:45.355Z",
+  "duration_seconds": 145491,
   "stats": {
-    "turns": 48,
-    "api_calls": 1686,
-    "tool_calls": 1688,
+    "turns": 53,
+    "api_calls": 1751,
+    "tool_calls": 1745,
     "tool_errors": 17,
     "compactions": 9,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3522,
-      "output_tokens": 1843558,
-      "cache_read_input_tokens": 527108515,
-      "cache_creation_input_tokens": 4482461
+      "input_tokens": 3672,
+      "output_tokens": 1910118,
+      "cache_read_input_tokens": 543394717,
+      "cache_creation_input_tokens": 4591977
     }
   },
   "tools": {
-    "Bash": 1625,
+    "Bash": 1676,
+    "SendMessage": 27,
     "Read": 24,
-    "SendMessage": 22,
     "Write": 13,
-    "ToolSearch": 2,
+    "ToolSearch": 3,
     "Edit": 1,
     "ListAgents": 1
   },
@@ -181,24 +181,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:14:41.181Z",
-      "ended": "2026-12-27T09:24:19.410Z",
-      "turns": 0,
-      "api_calls": 22,
+      "ended": "2026-12-27T11:40:45.355Z",
+      "turns": 5,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 41594,
-        "cache_read_input_tokens": 3704532,
-        "cache_creation_input_tokens": 178596
+        "input_tokens": 194,
+        "output_tokens": 108154,
+        "cache_read_input_tokens": 19990734,
+        "cache_creation_input_tokens": 288112
       },
-      "peak_context_tokens": 201406
+      "peak_context_tokens": 310922
     }
   ],
   "log": {
-    "sha256": "939482f720b9c04a47d0514cbc488990de7e512b63c28d50b6b5b2fa95ce97bd",
-    "bytes": 11639232,
-    "lines": 12757,
+    "sha256": "7ab546a4907e2f495f4bea5c36b942bae714d10165e8ba12137f084b29566d81",
+    "bytes": 12012268,
+    "lines": 13211,
     "gzip_bytes": null,
-    "cutId": "d6175dca2c9b38c111b471d1033c39722cd5ccfd2d94fc5d381b5f481a25e860",
+    "cutId": "6bec4adc1010b6356c09e41ebf920e220933aa5a4c0ba09fe393a337a3648f20",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -731,6 +731,14 @@
       "summary": "Keep each new proof's full assumptions in the recheck's reports",
       "body": "Until now a report of the recheck of older proofs (VF-055) kept a new proof's verdict and statistics, and only an experiment's output was held to what its proof assumes. again.py now writes the full stated list of every new proof into its report (assumptions.stated) and compares it with the stored proof's list for a task of an example, an answer kept outside the receipts, a task of the selector tool and a record of the older layout as well. Another assumption fails the job under otherAssumptions; where the stored proof states no list the new one is kept and named under nothingStored. The rewording of c7e7dedd7d counts as known only for a proof with a single startup root. An assumption that cites another proof of the same changed helper is no difference only if the tool can check four conditions (kind, basis, words and ID; both bytecode digests; domain, bounds, observations and other assumptions; the helper's proof at hand, verified, complete and assuming only that JDK classes are initialized), and the helper's proof is kept in the report.\n\nstated-assumptions.json is the record of the proofs already made in portions 0 to M2, written by stated_assumptions.py from the jobs' work folders and the outputs on the line: 421 entries over six routes, none missing. All are the stored lists or an accepted rewording except row 160 (another helper proof, which meets the four conditions) and row 286-2 beside the route, whose sentence on java.util.logging says more than the stored one. Row 286-2 is open and a question to the user. The results page and VF-055 say what is covered and what can't be compared.\n\nVerified with three new unit tests, 16 planted faults that the new tests each catch, and the quick run 34b81700288944a199856a2034dfc656 (4 files, 218 replays matched). No job, no checker run and no slow test has run; the tool-tier guard test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares was left out by the time filter.",
       "log_sha256": "939482f720b9c04a47d0514cbc488990de7e512b63c28d50b6b5b2fa95ce97bd"
+    },
+    {
+      "change_id": "wnpwtytwpluzsturwywwwzvlvkxkywtx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct six points of the review of the recheck's assumptions",
+      "body": "pr-r's review of d81f1ac216f4 (Q74 part 1, VF-055) found six defects, each reproduced. Corrected in again.py: every helper's proof of a chain is kept in the report, not only the first; proofs() reads the checker's file with one record or several, as statistics() does; a new record of the older layout that states no list where the stored one did is a difference; a domain, bounds or observations that neither record states counts as not checked, a helper's assumption is matched by kind, basis and words, and a helper that rests on another one must cite it by its key as the ID; an assumption without words no longer raises. A check with nothing stored is no longer called the same and is listed under nothingStoredAssumptions; a selector task without an answer is not compared.\n\nstated_assumptions.py no longer counts the 24 selector tasks of rows 345 and 347 that got no answer as proofs: the record has 397 entries, with 35 decided selector tasks (6,163 cases: 6,017 as stored, 138 reworded, 8 with nothing stored) and those 24 under withoutAProof, which is pr-r's own count. Row 286-2 is still listed as open here; the next commit settles it.\n\nVerified with a test case for each point, nine planted faults that the tests each catch, and the quick run 9a8f6d064ea94970821c594b86622a0e (clean, 218 replays matched). No job, no checker run and no slow test has run; one tool-tier guard was left out by the time filter.",
+      "log_sha256": "7ab546a4907e2f495f4bea5c36b942bae714d10165e8ba12137f084b29566d81"
     }
   ],
   "logs": {
@@ -1217,6 +1225,15 @@
       "lines": 12757,
       "gzip_bytes": null,
       "cutId": "d6175dca2c9b38c111b471d1033c39722cd5ccfd2d94fc5d381b5f481a25e860",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "7ab546a4907e2f495f4bea5c36b942bae714d10165e8ba12137f084b29566d81": {
+      "url": null,
+      "bytes": 12012268,
+      "lines": 13211,
+      "gzip_bytes": null,
+      "cutId": "6bec4adc1010b6356c09e41ebf920e220933aa5a4c0ba09fe393a337a3648f20",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

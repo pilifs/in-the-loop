@@ -865,7 +865,9 @@ class Compare(unittest.TestCase):
                     row = report["tasks"]["witness/names.stdout"]
                     self.assertEqual((row["same"], row["assumptions"]["same"]), (True, not other and not reworded), name)
             # An output of a checker that stated no assumptions has nothing to be held against.
-            self.assertEqual(report["tasks"]["witness/old.stdout"]["assumptions"], {"same": True, "reworded": [], "differ": [], "nothingStored": [0],
+            # Nothing stored to hold it against: kept, named, and not called the same.
+            self.assertEqual(report["nothingStoredAssumptions"], ["witness/old.stdout"])
+            self.assertEqual(report["tasks"]["witness/old.stdout"]["assumptions"], {"same": False, "reworded": [], "differ": [], "nothingStored": [0],
                                                                                     "stated": [[{"kind": "library", "basis": "engine", "text": "anything"}]]})
             self.assertEqual(row["assumptions"]["differ"], [{"check": 0, "then": [], "now": [{"kind": "library", "basis": "engine", "text": "other"}]}])
             self.assertEqual(again.compare_outputs(json.loads(self.proof(then, "other")), json.loads(self.proof(now, "another")))["assumptions"]["differ"],
@@ -901,8 +903,10 @@ class Compare(unittest.TestCase):
             folder = root / "examples/123-sample/receipts/example" / date
             (folder / "records").mkdir(parents=True)
             (folder / "result.json").write_text(json.dumps(receipt(at=date)))
-            # The oldest receipts keep the checker's record only inside the record of the whole execution.
-            (folder / "records" / name).write_text(json.dumps(said if name == "execution.json" else {"record": said["records"][1]}))
+            # The oldest receipts keep the checker's record only inside the record of the whole execution, and the
+            # checker's own file can hold one record or several.
+            (folder / "records" / name.removeprefix("several ")).write_text(json.dumps(
+                said if name == "execution.json" else {"records": [said["records"][1]]} if name.startswith("several ") else {"record": said["records"][1]}))
 
         def full(*texts):
             return [[{"kind": "library", "basis": "engine", "text": text} for text in texts]]
@@ -918,12 +922,13 @@ class Compare(unittest.TestCase):
                  ("none stated now", (known["then"],), (None,), 1, ["example"], [], None),
                  ("none stored", (None,), (known["then"],), 0, [], [], None))
         for name, stored, new, exits, other, reworded, since in cases:
-            for older in ("verifier.json", "execution.json"):
+            for older in ("verifier.json", "execution.json", "several verifier.json"):
                 with self.subTest(name, stored_in=older), tempfile.TemporaryDirectory() as directory:
                     root = Path(directory)
                     emit("2026-11-01", record(*stored), older)
+                    newer = "several verifier.json" if older.startswith("several") else "verifier.json"
                     with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root),
-                          patch.object(again.subprocess, "run", lambda *a, **k: emit("2026-12-27", record(*new)) or subprocess.CompletedProcess([], 0, stdout="")),
+                          patch.object(again.subprocess, "run", lambda *a, **k: emit("2026-12-27", record(*new), newer) or subprocess.CompletedProcess([], 0, stdout="")),
                           contextlib.redirect_stdout(io.StringIO()) as printed, contextlib.redirect_stderr(io.StringIO())):
                         self.assertEqual(again.run("123", ["example"], None), exits)
                     report = json.loads((root / "results/123.json").read_text())
@@ -932,6 +937,8 @@ class Compare(unittest.TestCase):
                     self.assertEqual((row["same"], report["changed"], report["otherAssumptions"], report["rewordedAssumptions"]), (True, [], other, reworded))
                     self.assertEqual(row["assumptions"]["stated"], [None] if new == (None,) else full(*new))
                     self.assertEqual(row["assumptions"].get("nothingStored"), [0] if stored == (None,) else None)
+                    self.assertEqual(report["nothingStoredAssumptions"], ["example"] if stored == (None,) else [])
+                    self.assertEqual(row["assumptions"]["same"], not other and not reworded and stored != (None,))
                     self.assertEqual([w["since"] for w in row["assumptions"]["reworded"]], [since] if since else [])
                     self.assertEqual("proved under other assumptions than the stored ones: example" in printed.getvalue(), bool(other))
         # A new attempt with another number of checks than the stored one has nothing to be held against one for one.
@@ -950,7 +957,7 @@ class Compare(unittest.TestCase):
             return {"key": named or key, "outcome": {"verdict": verdict}, "detail": {"statement": {"bounds": {"complete": complete, "unwind": 16}, "assumptions": list(assumptions)}}}
 
         code = {"before": "1" * 64, "after": "2" * 64}
-        rests = {"kind": "callee", "basis": "proved", "text": words.format(deeper)}
+        rests = {"kind": "callee", "basis": "proved", "text": words.format(deeper), "id": deeper}
         other = {"kind": "library", "basis": "engine", "text": "another"}
 
         def compare(then=None, now=None, proofs=None, digests=(code, code)):
@@ -962,7 +969,15 @@ class Compare(unittest.TestCase):
         self.assertEqual(accepted["helperProofs"], [{"check": 0, "callee": words.format("sha256:"), "then": old_key, "now": new_key}])
         self.assertEqual(accepted["helperProofsKept"], {new_key: cached(new_key)})  # the proof leaves with the report
         # A helper's proof may rest on another helper's, of which the same holds; and the accepted rewordings stay what they are.
-        self.assertEqual(compare(proofs={new_key: cached(new_key, assumptions=(jdk, rests)), deeper: cached(deeper)})["differ"], [])
+        chain = {new_key: cached(new_key, assumptions=(jdk, rests)), deeper: cached(deeper)}
+        self.assertEqual(compare(proofs=chain)["differ"], [])
+        self.assertEqual(compare(proofs=chain)["helperProofsKept"], chain)  # every proof of the chain leaves with the report
+        # A statement can hold the same words under another kind: only the assumption itself has to carry the key as its ID.
+        twin = check(new_key)
+        twin["stated"]["assumptions"].append({"kind": "library", "basis": "engine", "text": words.format(new_key)})
+        stored_twin = check(old_key)
+        stored_twin["stated"]["assumptions"].append({"kind": "library", "basis": "engine", "text": words.format(new_key)})
+        self.assertEqual(compare(stored_twin, twin)["differ"], [])
         (class_path, known), = again.REWORDED.items()
         both = compare(check(old_key, {"kind": "library", "basis": "engine", "text": known["then"]}), check(new_key, {"kind": "library", "basis": "engine", "text": class_path}))
         self.assertEqual((both["differ"], len(both["reworded"]), len(both["helperProofs"])), ([], 1, 1))
@@ -989,6 +1004,10 @@ class Compare(unittest.TestCase):
                    "the helper's proof assumes more": dict(proofs={new_key: cached(new_key, assumptions=(jdk, other))}),
                    "the helper's proof states no list": dict(proofs={new_key: {**cached(new_key), "detail": {"statement": {"bounds": {"complete": True}}}}}),
                    "the proof its helper rests on is missing": dict(proofs={new_key: cached(new_key, assumptions=(jdk, rests))}),
+                   "the helper cites the proof it rests on without its key as the ID": dict(proofs={new_key: cached(new_key, assumptions=(jdk, {**rests, "id": None})), deeper: cached(deeper)}),
+                   "neither record states a domain": dict(then=check(old_key, domain=None), now=check(new_key, domain=None)),
+                   "neither record states bounds": dict(then=check(old_key, bounds=None), now=check(new_key, bounds=None)),
+                   "neither record states observations": dict(then=check(old_key, observations=None), now=check(new_key, observations=None)),
                    "the proof its helper rests on assumes more": dict(proofs={new_key: cached(new_key, assumptions=(jdk, rests)), deeper: cached(deeper, assumptions=(other,))}),
                    "the helper's proof rests on itself": dict(proofs={new_key: cached(new_key, assumptions=({"kind": "callee", "basis": "proved", "text": words.format(new_key)},))})}
         for name, changed in failing.items():
@@ -998,8 +1017,15 @@ class Compare(unittest.TestCase):
                 self.assertNotIn("helperProofs", said)
                 self.assertFalse(said["same"])
 
+        # An assumption without words is a difference like any other, and stops nothing.
+        wordless = {"stated": {"assumptions": [{"kind": "library", "basis": "engine", "text": None}]}}
+        self.assertTrue(again.compare_assumptions([check(old_key)], [wordless])["differ"])
+        self.assertEqual(again.compare_assumptions([wordless], [wordless])["differ"], [])
+
         # Through the route of a row of the older layout: the helper's proof is read from the cache that the build left.
-        for name, helper, exits in (("with the helper's proof", cached(new_key), 0), ("without it", None, 1), ("a helper that assumes more", cached(new_key, assumptions=(jdk, other)), 1)):
+        # A new record that states nothing where the stored one stated a list is a difference too.
+        for name, helper, exits in (("with the helper's proof", cached(new_key), 0), ("without it", None, 1), ("a helper that assumes more", cached(new_key, assumptions=(jdk, other)), 1),
+                                    ("the new record states nothing", "none", 1)):
             with self.subTest(name), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 folder = root / "examples/123-sample"
@@ -1009,6 +1035,12 @@ class Compare(unittest.TestCase):
                 answer = json.loads(json.dumps(stored))
                 answer["attempt"] |= {"id": "new", "pipeline": {"sourceCommit": "new"}}
                 answer["evidence"]["stated"] = check(new_key)["stated"]
+                if helper == "none":
+                    del answer["evidence"]["stated"]
+                    helper = None
+                    silent = True
+                else:
+                    silent = False
                 (folder / "result.json").write_text(json.dumps(stored))
                 (root / "examples/index.json").write_text("old")
 
@@ -1031,16 +1063,18 @@ class Compare(unittest.TestCase):
                 self.assertEqual((row["same"], report["changed"]), (True, []))
                 self.assertEqual((report["otherAssumptions"], report["helperProofAssumptions"]), ([again.LAYOUT] if exits else [], [] if exits else [again.LAYOUT]))
                 self.assertEqual(row["assumptions"].get("helperProofsKept"), {new_key: helper} if helper else None)
+                if silent:
+                    self.assertEqual(row["assumptions"]["differ"], [{"checks": {"then": 1, "now": 0}}])
                 self.assertEqual("rest on another proof of the same changed helper" in printed.getvalue(), not exits)
 
     def test_a_selector_task_keeps_each_list_its_cases_state_once_and_another_assumption_in_one_case_fails_it(self):
         (class_path, known), = again.REWORDED.items()
 
-        def result(revision="parent", cases=(0, 1, 2)):
+        def result(revision="parent", cases=(0, 1, 2), status="established"):
             return {"schema": "native-selector-proof/v1", "identity": {"sourceClaim": "q", "inputsKey": "k", "revisions": [revision], "expected": "established"},
                     "task": "a", "revision": revision, "entry": "A#b(I)I", "guard": "code >= 0 && code < 3", "parameter": "code", "assertion": "result == 1",
                     "bounds": {"unwind": 8, "maxArrayLength": 8}, "envelope": [0, 2], "admitted": [0, 1, 2], "checker": {"commit": "old"},
-                    "checked": [{"selector": n, "status": "established", "raw": f"calls/k/cases/p{n}/native.json"} for n in cases], "status": "established", "wallSeconds": 1.5}
+                    "checked": [{"selector": n, "status": status, "raw": f"calls/k/cases/p{n}/native.json"} for n in cases], "status": status, "wallSeconds": 1.5}
 
         def put(root, run, said, texts):
             folder = root / "examples/123-sample/records/native-selectors" / said["revision"] / run
@@ -1056,6 +1090,20 @@ class Compare(unittest.TestCase):
 
         def lists(*texts):
             return [[{"kind": "library", "basis": "engine", "text": text} for text in texts]]
+
+        # A task without an answer has no proof, so the lists of its cases are held against nothing: it fails as changed.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            put(root, "20261121T000000Z-bbbbbbbb", result(), {"all": (known["then"],)})
+            (root / "examples/123-sample/target.json").write_text("upstream-build")
+            (root / "stored.json").write_text("{}")
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again.subprocess, "run", lambda argv, **k: put(root, "20261227T000000Z-eeeeeeee", result(cases=(0,), status="open"), {"all": ("another",)})
+                               or subprocess.CompletedProcess([], 0, stdout="")),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(again.main(["selectors", "123"]), 1)
+            report = json.loads((root / "results/selectors/123.json").read_text())
+            self.assertEqual((report["changed"], "assumptions" in report["tasks"]["a"], report.get("otherAssumptions")), (["a"], False, None))
 
         cases = (("every case as stored", {"all": (known["then"],)}, {"all": (known["then"],)}, 0, [], [], [{"cases": 3, "assumptions": lists(known["then"])}], None),
                  ("every case in today's words", {"all": (known["then"],)}, {"all": (class_path,)}, 0, [], ["a"], [{"cases": 3, "assumptions": lists(class_path)}], None),
@@ -1080,6 +1128,8 @@ class Compare(unittest.TestCase):
                 said = report["tasks"]["a"]["assumptions"]
                 self.assertEqual((report["tasks"]["a"]["same"], report["changed"], report["otherAssumptions"], report["rewordedAssumptions"]), (True, [], other, reworded))
                 self.assertEqual((said["stated"], said.get("nothingStored")), (stated, nothing))
+                self.assertEqual(said["cases"], {"nothing stored": 3} if nothing else {"reworded": 3} if reworded else {"differs": 1, "same": 2} if other else {"same": 3})
+                self.assertEqual(said["same"], not other and not reworded and not nothing)
                 if reworded:
                     self.assertEqual(said["reworded"], [{"since": known["since"], "now": class_path, "cases": 3}])
                 if other:

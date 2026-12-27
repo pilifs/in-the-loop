@@ -68,6 +68,8 @@ def verdict(said: dict) -> str:
     if said["reworded"]:
         return "reworded since " + ", ".join(sorted({w["since"] for w in said["reworded"]}))
     nothing = said.get("nothingStored")
+    if isinstance(nothing, int) and nothing and nothing < sum(s["cases"] for s in said["stated"]) and not said["differ"] and not said["reworded"]:
+        return f"same, and {nothing} cases with nothing stored"
     if nothing is True or (isinstance(nothing, list) and len(nothing) == len(said["stated"])) or (isinstance(nothing, int) and nothing and nothing == sum(s["cases"] for s in said["stated"])):
         return "nothing stored"
     return "same"
@@ -80,6 +82,7 @@ def add(route: str, row: str, job: str, name: str, said: dict, targets, cases: i
              [{"cases": s["cases"], "lists": kept(s["assumptions"])} for s in said["stated"]], "from": source}
     if cases is not None:
         entry["cases"] = cases
+        entry["caseCounts"] = said["cases"]  # how many cases the comparison put where
     if said["reworded"]:
         entry["reworded"] = sorted({(w["since"]) for w in said["reworded"]})
     if said["differ"]:
@@ -182,6 +185,9 @@ def selector_rows():
         path = (old.get(example) or {}).get(task)
         if path is None:
             MISSING.append({"route": "selector rows", "row": example[:3], "proof": task, "why": "no stored result of the selector tool"}); continue
+        if now.get("status") not in again.DECIDED:  # asked, and no answer: no proof, so no list of one
+            UNANSWERED["selector rows"][example[:3]] += 1
+            continue
         then = json.loads(path.read_text())
         said = again.selector_assumptions(then, path.parents[2], now, run)
         unread = len(now["checked"]) - sum(s["cases"] for s in said["stated"])
@@ -190,7 +196,6 @@ def selector_rows():
             COUNTS["selector rows"]["NOT RECOVERED"] += unread
         if said.get("nothingStored"):
             COUNTS["selector rows"]["of those: no stored case of the same value, or it states no list"] += said["nothingStored"]
-            said = {**said, "nothingStored": said["nothingStored"]}
         add("selector rows", example[:3], job, task, {**said, "nothingStored": None} if not said.get("nothingStored") else said, [now.get("entry")], cases=len(now["checked"]) - unread, source=source)
 
 
@@ -279,7 +284,7 @@ def helper_proofs() -> tuple[list[dict], list[dict]]:
         statement = detail.get("statement") or {}
         entry = cached.setdefault(said["key"], {"key": said["key"], "jobs": [], "verdict": (said.get("outcome") or {}).get("verdict"),
                                                 "checker": said.get("provenance", "").split(", on ")[0],   # without the folders of the machine it ran on
-                                                "target": statement.get("target") or detail.get("target"), "bounds": statement.get("bounds"),
+                                                "said": (detail.get("output") or "").strip().splitlines()[:1], "bounds": statement.get("bounds"),
                                                 "lists": kept([[{k: a.get(k) for k in ("kind", "basis", "text")} for a in statement.get("assumptions") or []]]),
                                                 "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(), "citedBy": []})
         if job not in entry["jobs"]:
@@ -322,7 +327,11 @@ if __name__ == "__main__":
             print("   DIFFERS", p["row"], p["proof"], json.dumps(p["differ"])[:400])
     routes = collections.defaultdict(collections.Counter)
     for proof in PROOFS:
-        routes[proof["route"]][proof["comparison"]] += proof.get("cases", 1)
+        if "caseCounts" in proof:  # a selector task is counted by its cases, each where the comparison put it
+            for what, count in proof["caseCounts"].items():
+                routes[proof["route"]]["reworded since " + ", ".join(proof["reworded"]) if what == "reworded" else what] += count
+        else:
+            routes[proof["route"]][proof["comparison"]] += 1
     files = collections.Counter()
     for path in glob.glob(str(WORK / "*older-*" / "*" / "work" / "**" / "proof-cache" / "claims" / "*" / "*.json"), recursive=True, include_hidden=True):
         files[json.loads(Path(path).read_text())["key"]] += 1

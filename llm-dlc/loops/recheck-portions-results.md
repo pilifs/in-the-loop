@@ -221,7 +221,8 @@ stored proof's list. That holds for a task of an example, an answer kept outside
 selector tool (each different list once, with the number of its cases), an experiment's output and a record of the
 older layout. Another assumption fails the job under `otherAssumptions`. Where the stored proof states no list, as
 one of before 22 November, there is nothing to hold the new one against: the new list is kept, the check is named
-under `nothingStored`, and the job doesn't fail for it. The answers beside the route are not asked through
+under `nothingStored` (in the report under `nothingStoredAssumptions`) and is not called the same, and the job
+doesn't fail for it. A task that got no answer has no proof, and nothing of it is compared. The answers beside the route are not asked through
 `again.py`, so no job compares theirs.
 
 **The proofs already made are in one record.** `verification/experiments/older-proofs-again/stated-assumptions.json`
@@ -232,7 +233,7 @@ the jobs' work folders and from the outputs on the line, and compared by the too
 |---|---:|---:|---:|---:|---|
 | Example rows (0 to 4, M0 to M2) | 245 tasks of 39 rows | 230 | 15 | 0 | |
 | Answers outside the receipts, stored (360, 366) | 12 tasks | 12 | 0 | 0 | |
-| Selector rows (portion 7) | 6,187 cases of 59 tasks | 6,031 | 138 | 18 | |
+| Selector rows (portion 7) | 6,163 cases of 35 tasks | 6,017 | 138 | 8 | 24 tasks got no answer |
 | Experiment statements (8a, 8b) | 70 outputs | 33 | 37 | 0 | 1 was not asked |
 | Older layout (5, 6) | 30 records | 10 | 0 | 10 | 9 state no list, 1 cites another helper proof |
 | Beside the route (portion 4) | 5 tasks | 0 | 4 | 0 | **1 open** |
@@ -242,10 +243,11 @@ the jobs' work folders and from the outputs on the line, and compared by the too
   attempt's folder and is the 245th. The 15 rewordings are the ones found by hand: 8 tasks of row 355
   (`eb98793d52`) and the 7 of row 310 (`c7e7dedd7d`, each with a single root). 15 tasks have no proof and so no
   list: 287 (2), 316 (2), 326 (3), 339 (8).
-- **Selector rows.** A case's output is in the run's pack, on the line. The 138 reworded cases are in rows 370
-  (128) and 372 (10), all `eb98793d52`. 18 cases have nothing stored to be held against, because the stored
-  result has no case of that value or its case states no list: 3 in row 341, 7 each in rows 345 and 347, and 1 in
-  row 363.
+- **Selector rows.** A case's output is in the run's pack, on the line. 35 of the 59 tasks were decided, with
+  6,163 cases. The 138 reworded cases are in rows 370 (128) and 372 (10), all `eb98793d52`. 8 cases have nothing
+  stored to be held against, because the stored result has no case of that value or its case states no list: 3
+  in row 341, 2 each in rows 345 and 347, and 1 in row 363. The other 24 tasks, 12 each in rows 345 and 347, got
+  no answer (the default charset), so they have no proof and no list, like the 15 tasks of the example rows.
 - **Experiment statements.** As counted before. The statement that row 370 didn't ask, `decision`, has no new
   proof, so there is nothing to recover.
 - **Older layout.** Ten stored records of the first days state no list (124, 125, 135 to 142), so the new lists
@@ -262,14 +264,16 @@ the jobs' work folders and from the outputs on the line, and compared by the too
   its words are the stored ones apart from the key, and its ID is that key; both versions' bytecode digests are
   the stored record's; the statement's domain, bounds, observations and other assumptions are the stored ones;
   and the new helper's proof is at hand under that key, verified, complete within its bounds, and assumes nothing
-  but that JDK classes are initialized (or another helper's proof of which the same holds). Row 160 meets all of
-  them. Its helper's proof was still in the job's folder and is in the record. The helper's proof of November is
+  but that JDK classes are initialized (or another helper's proof of which the same holds, cited by its key as
+  the assumption's ID). What neither record says, such as a missing domain, counts as not checked. Row 160 meets
+  all of them. Its helper's proof was still in the job's folder and is in the record. The helper's proof of November is
   in the repository only as its key, so the helper's own list of then can't be held against today's. A report
-  names such a task under `helperProofAssumptions` and keeps the helper's proof whole. Row 160 is the only proof
+  names such a task under `helperProofAssumptions` and keeps the helper's proof whole, with every proof that one
+  rests on in turn. Row 160 is the only proof
   of the recheck that cites one.
 - **Beside the route.** The stored outcome is the file that the job named in `target.json` wrote. 287-2, 288-1
-  and 289-2 state the class-path sentence in the words of `eb98793d52`; 290-2 has that and the sentence of
-  `c7e7dedd7d`, with a single root.
+  and 289-2 state the class-path sentence in the words of `eb98793d52`; 290-2 has that and eight sentences in the
+  words of `c7e7dedd7d`, one for each class whose initializer was observed, and none names a further root.
 - **Row 286-2 is open.** `vulnerable-protected-state-mutation`, refuted then and now, states 10 assumptions: 7 as
   stored, 2 in the accepted rewordings (`eb98793d52`, and `c7e7dedd7d` with a single root), and one that says
   more than the stored one. The sentence on `java.util.logging` ends "(Logger.isLoggable is false for CONFIG,
@@ -278,8 +282,15 @@ the jobs' work folders and from the outputs on the line, and compared by the too
   commit. It is neither of the accepted cases, so it is a question to the user and counts as open until they
   have answered.
 - **Not recoverable:** no full list of a finished proof is missing. What can't be compared is named above: the ten
-  older records and 18 selector cases with nothing stored, the nine effect and joint runs, and November's proof of
+  older records and 8 selector cases with nothing stored, the nine effect and joint runs, and November's proof of
   row 160's helper.
+
+**What the review found** in the first revision (`d81f1ac216f4`), all corrected with a test each: a helper's proof
+that another helper's rests on was checked and not kept in the report; the checker's file with several records
+was not read, so the task passed without a comparison; a new record of the older layout that states no list
+where the stored one did passed; a domain, bounds or observations that neither record states counted as equal; an
+assumption without words stopped the run with an error; and the record counted 24 selector tasks without an answer
+(rows 345 and 347) as finished proofs. pr-r's own count of the lists agreed with the record otherwise.
 
 ## What stays open
 
