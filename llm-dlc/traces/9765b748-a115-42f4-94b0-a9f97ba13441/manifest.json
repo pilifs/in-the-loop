@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T04:59:16.588Z",
-  "duration_seconds": 121402,
+  "ended": "2026-12-27T04:59:38.941Z",
+  "duration_seconds": 121425,
   "stats": {
     "turns": 44,
-    "api_calls": 1519,
-    "tool_calls": 1522,
+    "api_calls": 1520,
+    "tool_calls": 1523,
     "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3164,
-      "output_tokens": 1607792,
-      "cache_read_input_tokens": 465157106,
-      "cache_creation_input_tokens": 3993159
+      "input_tokens": 3166,
+      "output_tokens": 1608429,
+      "cache_read_input_tokens": 465412078,
+      "cache_creation_input_tokens": 3994573
     }
   },
   "tools": {
-    "Bash": 1469,
+    "Bash": 1470,
     "Read": 24,
     "Write": 13,
     "SendMessage": 12,
@@ -167,24 +167,24 @@
     {
       "index": 8,
       "started": "2026-12-27T04:28:23.228Z",
-      "ended": "2026-12-27T04:59:16.588Z",
+      "ended": "2026-12-27T04:59:38.941Z",
       "turns": 1,
-      "api_calls": 55,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 122,
-        "output_tokens": 64420,
-        "cache_read_input_tokens": 10632330,
-        "cache_creation_input_tokens": 232164
+        "input_tokens": 124,
+        "output_tokens": 65057,
+        "cache_read_input_tokens": 10887302,
+        "cache_creation_input_tokens": 233578
       },
-      "peak_context_tokens": 254974
+      "peak_context_tokens": 256388
     }
   ],
   "log": {
-    "sha256": "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b",
-    "bytes": 10437593,
-    "lines": 11428,
+    "sha256": "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77",
+    "bytes": 10441233,
+    "lines": 11435,
     "gzip_bytes": null,
-    "cutId": "dd2cb5b760920f3981f6db6167db650ff04f5ff775308083a6f29d4cc4d4f0f4",
+    "cutId": "8b6d3fd9e4a9ee0d5b8c8a626e913f71096e01765be85c248114dcf02b3d3e46",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -581,6 +581,14 @@
       "summary": "Run an example's recheck scripts as one run and compare assumptions",
       "body": "Round prf-4, repair of the recheck tool (verification/experiments/older-proofs-again/again.py) after portion 8b. The job of row 370 of older-experiment-statements failed on 93f934a892f7: its second script, fluent_witness.py, holds each proof to a file that the script before it writes, and the tool had put the stored copy of 23 November back right after the first script. That copy states the class-path assumption in the words from before eb98793d52, so the script refused today's proof of names and never asked decision. The script was right and is unchanged.\n\nThe new files of every script that writes in place now stay there until all scripts of the example have run. Then they go to results/experiments and the stored ones come back, also when a script raises or the run is stopped from outside: SIGTERM ends the tool as an exit does while a run is open. A kill that can't be caught is still handled at the next run.\n\nThe comparison of experiment outputs now also holds the assumptions that each new proof states (kind, basis, words) against the stored ones. Another assumption fails the run under its own list, otherAssumptions, with its own line. A sentence known to say the same in other words is listed under rewordedAssumptions and is no difference; the table REWORDED has one entry, the sentence of eb98793d52. The list changed means what it meant.\n\nTwo new unit tests, each shown to fail under planted faults (seven faults, in llm-dlc/loops/recheck-experiments-results.md), while the older test passes under all of them. The repaired comparison over the real stored and new outputs of the seven experiment rows gives what two counts by hand gave: 37 outputs of row 370 reworded only, all others the same. Escape record esc-e2cf521361904f8189960d6c0ee8f175 with the first failure, strategy experiment-scripts-in-one-run. Quick tests ran clean. No job was submitted or released, the checker did not run, and row 370 has not run again.",
       "log_sha256": "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b"
+    },
+    {
+      "change_id": "rwpwwpouulxszvqtqrsmzorqzwnzmwmm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix in the record of the recheck's scripts",
+      "body": "The escape record esc-e2cf521361904f8189960d6c0ee8f175 gets the commit that repairs it, 028cc8739c405bfe333647b31be0fab7feacceee. Quick tests for the change ran clean.",
+      "log_sha256": "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77"
     }
   ],
   "logs": {
@@ -959,6 +967,15 @@
       "lines": 11428,
       "gzip_bytes": null,
       "cutId": "dd2cb5b760920f3981f6db6167db650ff04f5ff775308083a6f29d4cc4d4f0f4",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "526baeaf538207b3f6b0c30df4067d01c99676364e6a43dcd934f8926363ab77": {
+      "url": null,
+      "bytes": 10441233,
+      "lines": 11435,
+      "gzip_bytes": null,
+      "cutId": "8b6d3fd9e4a9ee0d5b8c8a626e913f71096e01765be85c248114dcf02b3d3e46",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
