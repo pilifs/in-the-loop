@@ -55,8 +55,8 @@ changed files of the rehearsal names them as a gap, and one with changed parts d
 that a check ran again after a pause, or that a call was refused. The rehearsal adds these, and the reader knows them by who wrote them. It keeps a call as refused only if the part gave the expected reason and nothing changed.
 
 **A step that a part can't do yet is left out and named.** `Record.cannot` makes the call, keeps the refusal and goes on. As soon as the part can do it, the run stops there, so that somebody writes the scenario to its end.
-Every campaign run also names a stand-in: the queue hears of each delivery and of the work from the rehearsal, because nothing connects the messages to it yet. The report finds that in the records, whether the run says so or not.
-So no run counts as a demonstration before that connection is built.
+Every campaign run also names a stand-in: the queue hears of each delivery and of the work from the rehearsal and not from the messages. The report finds that in the records, whether the run says so or not.
+As long as that is so, no run counts as a demonstration. The scenarios don't use the connection of Q146 yet.
 
 `reader.read` turns the records into facts. It believes no summary that it can work out itself: it recomputes the result of each check from its parts and the digest of each assignment,
 and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. An ordinary message is free text, so the reader

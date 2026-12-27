@@ -1,8 +1,86 @@
-# The scenarios for the campaign rehearsal
+# The campaign rehearsal
 
-**No scenario has run.** Q113 has two parts so far, and both prepare the rehearsal. The [guide](../../factory/campaign_rehearsal/README.md) says what is there,
-and the [operator guide](../../factory/campaign_rehearsal/operator-guide.md) how a campaign would be run. Round `lab-q113` wrote the scenarios and their fixtures on
-`9560f0242bc2`. Round `lab-q113-e2` followed [edition 2](#edition-2) of the assignment. Both are of 27 December 2026.
+**Not ready for a real campaign.** All eleven scenarios ran once on 27 December 2026 with Q107 to Q112, in throwaway folders with invented members. Six went as they should,
+four stopped at a step that these versions can't do, and one showed a fault: a return lands although its grant was revoked. None counts as a demonstration, because the rehearsal itself
+told the queue about each delivery. The [guide](../../factory/campaign_rehearsal/README.md) says how the rehearsal works, and the [operator guide](../../factory/campaign_rehearsal/operator-guide.md) how a campaign would be run.
+
+## The joint rehearsal
+
+It ran on `593594ee16da`. That is `be6b9d8e73df` of the line with the scripts of the rehearsal, and every part stood there as it was reviewed. LAB and la-r had each checked before that the six
+reviewed parts are on the line and that no hold was known. **Q146 had landed on the line twelve minutes before and took no part.** So each gap below is one of these versions.
+
+| Scenario | Seen | Result | What is missing or wrong |
+| --- | --- | --- | --- |
+| `two-pairs` | 5 of 5 | As it should | |
+| `two-campaigns` | 5 of 5 | As it should | |
+| `final-admission` | 14 of 14 | As it should | |
+| `closure` | 5 of 5 | As it should | |
+| `abandonment` | 5 of 5 | As it should | |
+| `pause-at-the-return` | 7 of 7 | As it should | |
+| `three-pairs` | 3 of 6 | Stopped by a gap | No pair gets a second task after an accepted one, so `signpost` and `time` stay undone |
+| `pause-at-work` | 7 of 8 | Stopped by a gap | The same, after the pauses |
+| `interrupted-manager` | 6 of 7 | Stopped by a gap | The partner can't be told to close |
+| `five-pairs` | 5 of 7 | Went to its end without two messages | Nobody can ask for the two corrections. The pairs began them without a message, and the whole landed once |
+| `selective-review` | 5 of 6 | **Broken** | The grant is revoked right before the return, and the writer lands it |
+| `ordinary` | 6 of 6 | For the comparison | |
+
+The parts refused 31 steps that the scenarios try on purpose. Each was refused for the expected reason, and nothing had changed afterwards. The judge refuses 30 of them too. It has no rule for the last one, an ordinary message that waits for a landing.
+Six more steps had to be left out. The file of each run names them with the part's own words.
+
+**la-r checked it independently.** Six scenarios ran once more in la-r's own workspace, with the same counts, observations and order of events: `two-pairs`, `three-pairs`, `two-campaigns`, `interrupted-manager`, `closure` and `abandonment`.
+The other six were judged again from the saved files only. All twelve files give the same result once more: 2,338 records, 1,142 facts and 73 of 81 observations.
+la-r also followed the revoked grant through the journal, the writer's record, the line and the receipt. It wasn't renewed anywhere in between.
+
+**Simulated in every run:** the queue heard of each delivery and of the work from the rehearsal, a message arrived because the rehearsal said so, and all participants, the operator's key and the clock were invented.
+Nobody read or answered anything. No time was measured, so nothing here says how long a campaign takes.
+
+The twelve files hold every record, the facts read from them and the judge's answers. They are kept with the handoff report, and `results FOLDER` judges them again. The list of their digests has the SHA-256
+`b1b3e3b6644fac20d4cec0aebac978d3eb6ad54ec8f15791758d3a1e9434f568`.
+
+## What a campaign saves, and what it costs
+
+The same five contributions, once as a campaign and once under ordinary Pairs. Two of them change the same line, and two are right alone and wrong together.
+
+| | Campaign | Ordinary Pairs |
+| --- | --- | --- |
+| Signatures of the invented operator, who stands for Filip | 1 grant | 13, one for each message |
+| Landings by the watcher | 1 | 6 |
+| States of the line on which the check of the whole failed | 0 | 2 |
+| Messages to a seat | 10. The 4 for the corrections and the 10 for the close couldn't be sent, and the pairs closed by themselves | 26 |
+| Decisions of a manager | 6, and 5 merges on the private branch | 0 |
+| Actions of the dispatcher | 9: admit, start, close, and take or give back seats | 0 |
+| Reviews | 7 of contributions and 1 of the whole | 7 of contributions |
+| Contributions handed over again | 2 | 2 |
+| Checks of the whole after the first | 6 | 5, and only because the rehearsal ran them. Ordinary Pairs has none |
+
+- **What disappears:** a signature for each message, five landings, and the states in which the line is wrong.
+- **What moves to the manager:** assigning, merging, trying the whole and asking for the return.
+- **What stays:** one independent review for each contribution, and both corrections.
+- **What is new:** a review of the whole, the dispatcher's steps, and a manager who has to be there.
+
+**The 13 signatures don't show that Filip is asked twelve times less.** One message can go to several pairs, and under a standing or blanket approval `main:18` sends without asking each time. The landings and the wrong states of the line are real counts of these two runs.
+If contributions don't touch each other, there is nothing to correct, and ordinary Pairs has fewer steps.
+
+Repairs in the usual scope needed no decision of Filip: both corrections in `five-pairs`, a line that moved without breaking anything, and the reopened task in `final-admission`, which the dispatcher decides.
+
+## Can the Factory run campaigns now?
+
+**No.** The parts that ran keep their promises in most places: private work can't land by itself, a pause holds back assignments, merges, the return and the end, a lost reply never lands a return twice, and a wrong combination stays off the branch and the line.
+Four things stand in the way:
+
+1. **A revoked grant doesn't stop the return.** Filip has to decide which part stops it. LAB recommends that a revocation pauses the campaign in the same step. The builders of the writer's guard recommend a check at the writer's
+   last decision. Both can be done.
+2. **A second task and the close** failed on these versions. Q146 connects them and has to be rehearsed.
+3. **No message can ask for a correction** of a contribution that is right alone and doesn't fit the others. Nobody has this yet.
+4. **Real sessions, keys and waiting times** were never part of it, nor were a crash of the computer, the archive and the publication after a landing.
+
+**What makes this result invalid:** another version of one of the six parts, of ordinary Pairs or of the writer, another judge, or a file whose digest isn't in the list. Then the scenarios run again. On `d48df8ca035d` of the line
+only the tests of this folder ran, and they passed. The line had a changed membership part there, so none of the results above carries over to it.
+
+## How it was prepared
+
+Round `lab-q113` wrote the scenarios and their fixtures on `9560f0242bc2`. Round `lab-q113-e2` followed [edition 2](#edition-2) of the assignment and ran them. Both are of 27 December 2026.
+The sections below say what was found on the way, in the order in which it happened.
 
 ## Checked
 
@@ -125,15 +203,24 @@ whole campaign, a return with other checks or terms and an answer by somebody wh
 Tried on the same revision. The parts belong to others, and nothing was repaired here.
 
 1. **A round can't be closed.** After Q111 accepts a contribution, the dispatcher refuses the `close` for that pair, and then the start of its second task. It reads its own review record, and Q111 writes another one.
-   la-r confirmed it independently. It stops `three-pairs`, `selective-review` and `pause-at-work`. [Q111's guide](../../factory/campaign-integration.md#interfaces-still-to-connect) names it as an open connection.
+   la-r confirmed it independently. It stops `three-pairs`, `pause-at-work` and the end of `interrupted-manager`. An earlier version of this page also named `selective-review`. That was wrong: after a changed input a pair does get its second round. [Q111's guide](../../factory/campaign-integration.md#interfaces-still-to-connect) names it as an open connection.
 2. **A correction can't be asked for.** Two contributions are right alone and wrong together. The dispatcher sends a `revision` only after a negative review, and there is none. Q111 would take the
    correction. la-r confirmed both halves. The judge names this gap in every run in which such a message goes out. It stops `five-pairs`.
 3. **A revoked grant doesn't stop everything.** The messages stop. In the usual fixture a new task was still assigned, and its pair joined without a message. With the
    [planning intake](../../factory/planning-dispatch.md) enrolled both ask for the grant, which was read in the code and not tried here. In both cases a waiting merge and the return don't ask for it, and the merge went onto
-   the branch. The assignment says that a revoked grant can't silently continue, so the judge refuses it. Which part has to stop it is open.
+   the branch. The assignment says that a revoked grant can't silently continue, so the judge refuses it. Which part has to stop it is open. In the joint rehearsal the return landed with a revoked grant.
 
 A new start after the dispatcher's reopening does go out.
 
+### Found while the scenarios were written
+
+la-r tried changed records against the saved runs. Two kinds went by at first, and both are repaired:
+
+- **A copy of the first answer passed as a second question.** After a lost reply somebody asks for the same return again. The writer shows the same receipt, so the judge accepts that beside a refused second landing. Now it has to be a question of its own.
+- **An answer of the writer wasn't tied to its attempt.** The refusal of an earlier attempt could stand for a later one. Now each request, refusal and landing has to name the attempt, the base, what it replaces and the landing record.
+
+LAB's own check showed one wrong claim: that no ordinary round can wait for the line. It can, and in `three-pairs` it does. The dispatcher keeps its message back until `legend` has landed.
+
 ### Not run in edition 2
 
-The joint rehearsal, so none of the eleven scenarios and not the comparison. It needs Q107 to Q112 on one version of the line, and Q112 isn't there. No slow test, no proof and no job ran.
+No slow test, no proof and no job. Each scenario took between 18 and 76 seconds on a busy machine and at most 46 seconds of computing.

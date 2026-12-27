@@ -1,7 +1,8 @@
 # Run a campaign, for its operator
 
 **A campaign can't be started today.** Its parts work only in throwaway folders with invented members, and there is no installed command.
-This page says how an operator would run one, so that Filip can decide about a first real campaign. Where a step isn't rehearsed yet, it says so.
+This page says how an operator would run one, so that Filip can decide about a first real campaign. The [joint rehearsal](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#the-joint-rehearsal) went through
+these steps in such folders, except where this page says otherwise.
 
 A campaign lets two to five pairs work on one objective under one manager. Their work meets on a private branch and comes back to the line
 once. Use it when contributions touch each other and a check of the whole finds what no single review can see. If they don't touch each other,
@@ -70,12 +71,12 @@ After the last pair, retire the integration workspace. The private branch and ev
 
 ## Open before any real campaign
 
-These were found while the rehearsal was prepared. The [results page](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#gaps-between-the-parts) has the evidence.
+The [results page](../../llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#can-the-factory-run-campaigns-now) has the evidence.
 
-- After a contribution is accepted, the dispatcher can't close the pair's round, so the pair can't get a second task.
+- **A revoked grant stops the messages, and not the return.** In the rehearsal the return landed after the revocation. New tasks stop only where the [planning intake](../planning-dispatch.md) is enrolled. Until that is decided, pause the campaign first and then revoke the grant.
 - If a contribution with a good review doesn't fit the others, no message can ask its pair for a correction.
-- A revoked grant stops the messages, and new tasks only where the [planning intake](../planning-dispatch.md) is enrolled. A merge that is waiting and the return still go on. Until that is decided, pause the campaign when a grant is revoked.
-- Nothing guards the line yet. That is Q112.
+- After a contribution was accepted, the rehearsed versions couldn't close the pair's round by message, and the pair got no second task. Q146 connects this and hasn't been rehearsed with the others.
+- In the rehearsal the queue heard of each delivery from the rehearsal itself. Without Q146 an operator would have to do that by hand.
 
 **Activation is a decision of its own.** It needs these gaps closed, the whole rehearsal shown on one version of the line, real sessions and keys, an installed
 command, and the archive and cleanup told about the private branch. None of that follows from a good rehearsal, and none of it has been prepared.
