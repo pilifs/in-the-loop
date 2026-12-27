@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T14:00:29.615Z",
-  "duration_seconds": 50590,
+  "ended": "2026-12-27T14:03:31.927Z",
+  "duration_seconds": 50772,
   "stats": {
     "turns": 13,
-    "api_calls": 612,
-    "tool_calls": 1079,
+    "api_calls": 626,
+    "tool_calls": 1103,
     "tool_errors": 14,
     "compactions": 1,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1029531,
-      "output_tokens": 215859,
-      "cache_read_input_tokens": 163428666,
+      "input_tokens": 1034277,
+      "output_tokens": 217644,
+      "cache_read_input_tokens": 165366196,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 599,
-    "Bash": 428,
-    "apply_patch": 52
+    "exec": 613,
+    "Bash": 437,
+    "apply_patch": 53
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -80,24 +80,24 @@
     {
       "index": 1,
       "started": "2026-12-27T13:21:28.599Z",
-      "ended": "2026-12-27T14:00:29.615Z",
+      "ended": "2026-12-27T14:03:31.927Z",
       "turns": 0,
-      "api_calls": 122,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 134718,
-        "output_tokens": 30172,
-        "cache_read_input_tokens": 11823551,
+        "input_tokens": 139464,
+        "output_tokens": 31957,
+        "cache_read_input_tokens": 13761081,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 136273
+      "peak_context_tokens": 140871
     }
   ],
   "log": {
-    "sha256": "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8",
-    "bytes": 5557676,
-    "lines": 4933,
+    "sha256": "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983",
+    "bytes": 5613509,
+    "lines": 5045,
     "gzip_bytes": null,
-    "cutId": "7299a5c6ed197d4e9ed28727f2e9b1ff65f9072a886e41427a383f23904feec6",
+    "cutId": "5e7b203ecf7d7ec31449f38e2a36df3231dc924f8964e935fb667cea265b2c7e",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -278,6 +278,14 @@
       "summary": "Keep skipped and newly committed suites in covered quick checks",
       "body": "A completed opt-in suite can leave an empty timing entry. Recognize simple disabled suites without imports and require coverage again when enabled. Allow a cleanly absent file alongside reached established timings, while retaining damage markers and refusing to use a new file as the only baseline.\n\nBoth review cases failed on the submitted selector. Their isolated controls passed after correction. Quick series bba137ccd12e42f889e0d53c93fde198 passed 255 targets with 228 matching replay cases and four matched guards. It omitted 2,164 slower selections. The inventory, test strategy and guide checks passed.",
       "log_sha256": "35ae2dd546d3244bff290a3ad5f7f2f40a4a6b10ae8e921cc592776ce736d6d8"
+    },
+    {
+      "change_id": "mqxnkvyqonqozprlvxtrmtznmsvsmqou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both timing coverage regressions to the verified fix",
+      "body": "Record the prepared correction for skipped and newly committed suites, retaining the first faulty handoff. The six related records now have no outstanding entries. Quick series 22d8c0d90f33471bbb655e9036f5b572 passed 255 targets and 228 replay cases. Both new guards matched. The runner omitted 2,164 slower selections.",
+      "log_sha256": "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983"
     }
   ],
   "logs": {
@@ -431,6 +439,15 @@
       "lines": 4933,
       "gzip_bytes": null,
       "cutId": "7299a5c6ed197d4e9ed28727f2e9b1ff65f9072a886e41427a383f23904feec6",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "6924eb8d636331f40340d594f6ed362abb91b75553522d258a0ea158849d3983": {
+      "url": null,
+      "bytes": 5613509,
+      "lines": 5045,
+      "gzip_bytes": null,
+      "cutId": "5e7b203ecf7d7ec31449f38e2a36df3231dc924f8964e935fb667cea265b2c7e",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
