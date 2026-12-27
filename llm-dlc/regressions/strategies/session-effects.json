@@ -1,0 +1,44 @@
+{
+  "id": "session-effects",
+  "behavior": "Did a commit leave each required follow-up in the intended custody, even across retries and rewrites?",
+  "paths": [
+    "factory/services/session_effects.py",
+    "factory/session_effects_lab.py",
+    "factory/session_effects_example.py",
+    "factory/test_session_effects.py"
+  ],
+  "blocker": "Saved decisions omit the physical bytes at the post-commit boundary. A host record cannot supply the isolated local custody and intentional faults needed here.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A shared omission, wrong identity or extra effect disagrees with the independent schedule even when both sides agree.",
+      "tests": [
+        "factory/test_session_effects.py::Effects.test_same_missing_callback_on_both_sides_is_a_visible_failure",
+        "factory/test_session_effects.py::Effects.test_readback_must_match_the_occurrence_store_generation_and_version",
+        "factory/test_session_effects.py::Effects.test_observation_cannot_move_the_cut_or_reduce_its_obligations",
+        "factory/test_session_effects.py::Effects.test_only_predeclared_differences_can_be_excluded"
+      ],
+      "reason": "Pin independent required rows, vary each field separately and compare both ways. This cannot check a real local object.",
+      "alternative": "factory/test_session_effects.py::Archive.test_reopen_actual_local_archive_and_reject_damaged_readback"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unresolved predecessor stays visible without preventing independent streams from completing.",
+      "tests": [
+        "factory/test_session_effects.py::Effects.test_pending_unknown_and_lost_versions_do_not_clear_on_later_success"
+      ],
+      "reason": "Cross the three open states with a later success and an unrelated stream. Real retry durability needs the separate writer exercises.",
+      "alternative": "factory/test_session_effects.py::Effects.test_same_missing_callback_on_both_sides_is_a_visible_failure"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Read the actual restricted inventory and content back, including after a repeated archive callback.",
+      "tests": [
+        "factory/test_session_effects.py::Archive.test_reopen_actual_local_archive_and_reject_damaged_readback"
+      ],
+      "reason": "A returned digest alone cannot reveal lost local pack members. Run the actual callback on invented bytes and withhold one verified read.",
+      "shrink": "One small local record sealed twice and one changed read.",
+      "alternative": "factory/test_session_effects.py::Effects.test_readback_must_match_the_occurrence_store_generation_and_version"
+    }
+  ]
+}
