@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from factory import copies
 from factory.older.doc_links import (MODEL_HISTORY, broken, broken_in_reports, changed_paths, guides, links, prompt_errors, read_guide, read_result,
@@ -490,6 +491,65 @@ class TheCheck(unittest.TestCase):
             self.assertNotIn(page, changed)
             self.assertIn(self.root / "new.md", changed)
             self.assertEqual(len(broken(page, self.root, changed)), 2)
+
+    # guards: esc-5812ef2b75ed4632a7e1fe37b8d842ff
+    def test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name(self):
+        loops, line = "llm-dlc/loops/", {}
+        before = {"verification/findings.md": "### VF-12: A title", loops + "older.md": "[dead](old.md)", loops + "answers.md": "[dead](old.md)\n",
+                  loops + "trial-results.md": "[dead](old.md)\n", loops + 'odd "one"\n.md': "[dead](old.md)", loops + "queue.jsonl": json.dumps({"brief": loops + "03-brief.md"})}
+
+        def jj(args, **_):  # each revision is a dictionary of files. The tests below ask the real program
+            if "log" in args:
+                return "\n".join(line)
+            asked = "diff" not in args and json.loads(args[-1].partition(":")[2])
+            files = line[args[args.index("--from" if "diff" in args else "-r") + 1]]
+            if "list" in args:
+                return "".join(name + "\0" for name in files if Path(name).match(asked))
+            if "show" in args:
+                return files[asked]
+            now = {p.relative_to(self.root).as_posix(): p.read_text() for p in self.root.rglob("*") if p.is_file()}
+            return "".join(f"{name}\0{name}\0" for name in {*files, *now} if files.get(name) != now.get(name))
+
+        found = lambda base=None: broken_in_reports(self.root, changed_paths(self.root, base), base)
+        line["one"] = before
+        for name, text in before.items():
+            self.put(name, text)
+        with mock.patch("factory.older.doc_links.subprocess.check_output", jj):
+            self.assertEqual(found(), (0, []))
+            row = "[dead](old.md)\n| [fine](../../verification/findings.md#vf-12-a-title) | [new](../../verification/findings.md#vf-new-a-title) |"
+            for name in ("answers.md", "trial-results.md", "fresh.md"):
+                self.put(loops + name, row.replace("old.md", "fresh.md") if name == "fresh.md" else row)
+            for name in ("03-brief.md", "review-agent-template.md", "rounds/deeper.md"):
+                self.put(loops + name, "[another check or none](missing.md)")
+            self.put(loops + 'odd "one"\n.md', "More of [dead](old.md)")
+            alias = self.root / loops / "alias.md"
+            alias.symlink_to(self.put("verification/elsewhere.md", "[outside the folder](missing.md)"))
+            self.assertEqual(broken_in_reports(self.root, {alias}, "one"), (0, []))
+            wrong = [f"{loops}{name}:2: ../../verification/findings.md#vf-new-a-title: no such heading or anchor in verification/findings.md"
+                     for name in ("answers.md", "fresh.md", "trial-results.md")]
+            self.assertEqual((found(), found("one")), ((4, wrong), (4, wrong)))
+            for name in ("answers.md", "trial-results.md", "fresh.md"):
+                page = self.root / loops / name
+                page.write_text(page.read_text().replace("#vf-new-a-title", "#vf-12-a-title"))
+            self.assertEqual((found(), found("one")), ((4, []), (4, [])))
+            log = self.root / loops / "queue.jsonl"
+            log.rename(self.root / "log")
+            log.symlink_to(self.root / "log")
+            with self.assertRaisesRegex(SystemExit, "through a link"):
+                found()
+            self.assertEqual(broken_in_reports(self.root, {self.root / loops / "review-agent-template.md"}, "one"), (0, []))
+            log.unlink()
+            log.mkdir()
+            with self.assertRaisesRegex(SystemExit, "can't be read"):
+                found()
+            log.rmdir()
+            (self.root / "log").rename(log)
+            # A merge answers only for what neither side had.
+            line["two"] = before | {loops + "answers.md": "[dead](other.md)"}
+            self.put(loops + "answers.md", "[dead](old.md) [dead](other.md) [new](merged.md)")
+            self.assertEqual(found()[1], [loops + "answers.md:1: merged.md: no such local target"])
+        with self.assertRaisesRegex(ValueError, "expected a guide"):
+            read_guide(self.root, loops + "answers.md")
 
     @cost("tool")
     def test_a_changed_report_answers_for_the_links_it_gained(self):

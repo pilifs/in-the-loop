@@ -448,6 +448,8 @@ Historical reports stay outside the live guide scan.
 Use `python3 llm-dlc/tools/doc_links.py --changed` for local links, including callers of moved pages.
 At a merge this compares with each parent. One line can add a link while the other removes its target.
 Use `--from REV` for a series of commits or omit the options for all maintained guides.
+Both options also check the links that a changed page directly in `llm-dlc/loops` gained, whatever its name.
+A link that it had before may be dead by now. The queue's copies of briefs are left out.
 The check reads inline Markdown links, headings and explicit anchors. In Rust, Python, CSV, TAB
 and JSON files it checks the line numbers in `#L8` and `#L8-L12`. Read the cited lines too.
 A range can stay in bounds while the code it describes moves.

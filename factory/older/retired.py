@@ -216,13 +216,16 @@ def still_here(root: Path, found: list[dict], planned: bool = False) -> list[dic
             for f in e["files"] if present(root / f)]
 
 
-def queue_copies(root: Path) -> set[str]:
-    """The pages the queue's log names: its copies of the user's briefs, and the briefs written for it."""
+def queue_copies(root: Path, *, require_read=False) -> set[str]:
+    """The pages the queue's log names: its copies of the user's briefs, and the briefs written for it. A log that can't be
+    read names none, unless the caller has to know."""
     from factory.briefs import queue_state
 
     try:
         text = queue_state.journal_bytes(root).decode(errors="replace")
     except OSError:
+        if require_read:
+            raise
         return set()
     return set(re.findall(r'"(llm-dlc/loops/[^"]+\.md)"', text))
 

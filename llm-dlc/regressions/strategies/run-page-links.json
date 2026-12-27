@@ -1,0 +1,29 @@
+{
+  "id": "run-page-links",
+  "behavior": "Which links does a changed page of a run answer for?",
+  "paths": [
+    "factory/older/doc_links.py"
+  ],
+  "blocker": "The answer needs the files on disk and what jj says about each parent. No saved record holds both.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A page answers for the links it gained under any name, against each parent and against a named revision. Guides and the queue's copies of briefs are left out.",
+      "tests": [
+        "llm-dlc/tools/test_architecture.py::TheCheck.test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name"
+      ],
+      "reason": "The pages are made up and jj is a stand-in that knows two revisions.",
+      "alternative": "llm-dlc/tools/test_architecture.py::TheCheck.test_a_changed_report_answers_for_the_links_it_gained"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "jj lists and shows the pages of a revision as the check asks for them.",
+      "tests": [
+        "llm-dlc/tools/test_architecture.py::TheCheck.test_a_changed_report_answers_for_the_links_it_gained"
+      ],
+      "reason": "The stand-in repeats what jj is expected to say. This test asks the real one, on reports only, and is left out of the quick run.",
+      "shrink": "One repository with two commits and a merge.",
+      "alternative": "llm-dlc/tools/test_architecture.py::TheCheck.test_a_changed_page_of_a_run_answers_for_its_new_links_under_any_name"
+    }
+  ]
+}
