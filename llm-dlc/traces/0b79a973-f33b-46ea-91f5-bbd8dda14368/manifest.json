@@ -12,50 +12,54 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-26T23:57:18Z",
-  "ended": "2026-12-27T00:56:41Z",
-  "duration_seconds": 3563,
+  "ended": "2026-12-27T02:07:08Z",
+  "duration_seconds": 7790,
   "stats": {
     "turns": 1,
-    "api_calls": 12,
-    "tool_calls": 14,
-    "tool_errors": 0,
+    "api_calls": 45,
+    "tool_calls": 64,
+    "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 43578,
+    "peak_context_tokens": 133276,
     "usage": {
-      "input_tokens": 96093,
-      "output_tokens": 6163,
-      "cache_read_input_tokens": 325196,
+      "input_tokens": 220594,
+      "output_tokens": 25599,
+      "cache_read_input_tokens": 3517785,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 7,
-    "Bash": 6,
-    "manage_task": 1
+    "Bash": 26,
+    "Read": 26,
+    "manage_task": 8,
+    "update_steps": 3,
+    "Write": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/pairs-notes/cn-r-q65-plan.txt"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:18Z",
-      "ended": "2026-12-27T00:56:41Z",
+      "ended": "2026-12-27T02:07:08Z",
       "turns": 1,
-      "api_calls": 12,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 96093,
-        "output_tokens": 6163,
-        "cache_read_input_tokens": 325196,
+        "input_tokens": 220594,
+        "output_tokens": 25599,
+        "cache_read_input_tokens": 3517785,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 43578
+      "peak_context_tokens": 133276
     }
   ],
   "log": {
-    "sha256": "3bc26840110e092513a1867d12372a490b3f32b9c747367c616ae510cba47b1f",
-    "bytes": 111190,
-    "lines": 28,
+    "sha256": "f3f64f9bf0cd11c2f2b40e7d273d2e47c12ec87c692a2297c4542a33be8b0fc8",
+    "bytes": 387547,
+    "lines": 115,
     "gzip_bytes": null,
-    "cutId": "bb2461d38283825c9f1521ce5348693a3bd503659ff9b3fa3372d3b20bb9f0f2",
+    "cutId": "ffb7936471b076064d83001e06a6bdc93e508ff4034525137c1bb37f76c10a33",
     "generation": 1,
     "stream": "0b79a973-f33b-46ea-91f5-bbd8dda14368"
   },
@@ -68,6 +72,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "3bc26840110e092513a1867d12372a490b3f32b9c747367c616ae510cba47b1f"
+    },
+    {
+      "change_id": "qytmxutttvynusvqxoyskvytozxuqkvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 4 of the older proofs on 93f934a892f7 (verification pending)",
+      "body": "VF-055: rows 197,312,198,314,317,318,322,287,323,324,325,330,331,332,338,339,340,353,354,355,356,357,358,359,360,361,371,373,375,337 of older-example-proofs run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-337-dd8b9ea8\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f3f64f9bf0cd11c2f2b40e7d273d2e47c12ec87c692a2297c4542a33be8b0fc8"
     }
   ],
   "logs": {
@@ -77,6 +89,15 @@
       "lines": 28,
       "gzip_bytes": null,
       "cutId": "bb2461d38283825c9f1521ce5348693a3bd503659ff9b3fa3372d3b20bb9f0f2",
+      "stream": "0b79a973-f33b-46ea-91f5-bbd8dda14368",
+      "generation": 1
+    },
+    "f3f64f9bf0cd11c2f2b40e7d273d2e47c12ec87c692a2297c4542a33be8b0fc8": {
+      "url": null,
+      "bytes": 387547,
+      "lines": 115,
+      "gzip_bytes": null,
+      "cutId": "ffb7936471b076064d83001e06a6bdc93e508ff4034525137c1bb37f76c10a33",
       "stream": "0b79a973-f33b-46ea-91f5-bbd8dda14368",
       "generation": 1
     }
