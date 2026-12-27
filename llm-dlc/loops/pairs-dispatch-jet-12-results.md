@@ -102,3 +102,36 @@ distinguished five refusals. A missing read, no assignment, prose only,
 a later change of the same record and a record from another revision
 each identified the missing evidence. None could be released. A group
 now warns about an unstructured pair start before personal approval.
+
+## Four hours with a decision waiting
+
+Birch and Cedar were enrolled in a four-hour window. The list was
+separately signed for eight hours and chat for six. Cedar's waiting
+report and a separate unsigned message remained open. No permission
+changed during the exercise.
+
+Birch started Q1 under the window. After a simulated compaction a fresh
+reader retrieved the approved start. The reviewer reported after seven
+minutes on the movable clock. A standing close waited until the landing.
+The reviewer closed independently. Only the worker received the close.
+The next overview suggested Q2. Its independent authorization started
+the second round. Again a reader recovered the start and review was
+delayed. An early blanket close was refused. On the landing the worker
+closed first, leaving just the reviewer to collect the close.
+
+At the cutoff two decisions remained open and interactive review
+returned. The three blanket signatures covered six recipients. Five
+acknowledged. The sixth was the worker who had already closed.
+All three decision IDs and six delivery IDs matched the audit.
+The list close was separate. Its permission was still active, so
+after a restart the advisor still needed one landing wait.
+
+## Other controls
+
+In a simultaneous blanket release and personal chat approval there
+was one approval and one queue offer. A second request for a capped
+source failed without preventing an independent section from another
+source. A transport timeout stopped only its own pair. A third stopped
+the window. In a separate case three unacknowledged reads during busy
+time did not stop the window. After thirty idle minutes per message
+they did. A signed landing hold remained visible after expiry.

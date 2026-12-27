@@ -248,13 +248,29 @@ def deliveries(desk, view):
     return [brief(title, rows) for title, rows in observed.items()]
 
 
+def wait_status(d, needed):
+    try:
+        owner = permission.origin(d)[0]["owner"]
+        lock = recipient.collection(d, owner, landings=True)
+    except Problem:
+        lock = "unknown"
+    yield f"Landing wait {lock} · advisor liveness unknown"
+    if needed and lock == "not running":
+        from .dispatch_wait import watch_line
+        yield "After restart or compaction start one background wait · " + watch_line(d)
+
+
 def summary(desk, actor, number="", *, group=0, returning=False):
     from . import dispatch_decisions as decisions
     d = desk.d
     audit.access(d, actor)
     grant, ref = lookup(d, number)
+    active_grants = set()
     if not grant:
-        return ["No blanket window recorded.", *ready.permissions(d)]
+        lines = ["No blanket window recorded.", *ready.permissions(d, active_grants=active_grants)]
+        if not returning:
+            lines.extend(wait_status(d, lists.GRANT in active_grants))
+        return lines
     running, state = audit.state(d, grant, ref)
     title = f"{grant['number']} · {state}"
     if grant["scope"] != d.scope:
@@ -280,7 +296,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
             lines.append("Queue unavailable · " + str(exc))
     else:
         lines.extend(audit.accounting(d, grant, ref))
-        lines.extend(ready.permissions(d, after=grant["until"]))
+        lines.extend(ready.permissions(d, after=grant["until"], active_grants=active_grants))
         lines.append("No new offers from this window. Check independent permissions separately.")
     if not line.tip(d):
         lines.append("Writer line unavailable · landing status unknown")
@@ -313,9 +329,6 @@ def summary(desk, actor, number="", *, group=0, returning=False):
                 lines.append(f"{len(pending_ids)} not recorded yet · check decisions · dispatch park {grant['number']} FILE")
     lines.append("Details · dispatch window " + grant["number"] + " --group N · dispatch show " + grant["number"])
     if not returning:
-        lock = recipient.collection(d, grant["origin"]["owner"], landings=True)
-        lines.append(f"Landing wait {lock} · advisor liveness unknown")
-        if view.active and lock == "not running":
-            from .dispatch_wait import watch_line
-            lines.append("After restart or compaction start one background wait · " + watch_line(d))
+        needed = view.active or lists.GRANT in active_grants or window.GRANT in active_grants
+        lines.extend(wait_status(d, needed))
     return lines

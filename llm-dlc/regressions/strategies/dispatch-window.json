@@ -226,6 +226,15 @@
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftOrigin.test_prose_and_a_structured_start_without_both_reads_have_distinct_refusals"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftResume.test_restart_keeps_the_landing_wait_for_an_independent_standing_list"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A separate standing list can still need the landing wait without an active blanket.",
+      "reason": "Keep the list active and change the observed lock only. A running wait suppresses the restart command.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftResume.test_restart_keeps_the_landing_wait_for_an_independent_standing_list"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }
   ]

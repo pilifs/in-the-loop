@@ -15,7 +15,7 @@ from . import dispatch_routes as routes, dispatch_sources as sources, dispatch_s
 from .pair_dispatch import roster
 
 
-def permissions(d, *, after=None):
+def permissions(d, *, after=None, active_grants=None):
     """Check each independent clock, including when the blanket has ended."""
     for name, marker in (("Standing", lists.GRANT), ("Chat", permission.PERMISSION), ("Blanket", window.GRANT)):
         ref = d.work.value(marker)[0]
@@ -48,6 +48,8 @@ def permissions(d, *, after=None):
                     state = why
         except Problem:
             state = "expired" if end <= d.clock() else "unavailable"
+        if active_grants is not None and state == "active":
+            active_grants.add(marker)
         longer = " · outlives window" if state == "active" and after is not None and end > after else ""
         yield f"{name}{' ' + detail if detail else ''} · {state} · end {permission.utc(end)}{longer}"
 

@@ -1219,3 +1219,21 @@ class ShiftOrigin(unittest.TestCase):
             reads.popitem()
             with self.assertRaisesRegex(Problem, "read"):
                 sources.started(d, members, "window")
+
+
+class ShiftResume(unittest.TestCase):
+    def test_restart_keeps_the_landing_wait_for_an_independent_standing_list(self):
+        from factory.services import dispatch_window as window
+        d = Mock()
+        with (patch.object(window.audit, "access"),
+              patch.object(window, "lookup", return_value=(None, None)),
+              patch.object(window.permission, "origin", return_value=({"owner":"advisor"}, {}, {})),
+              patch.object(window.recipient, "collection", return_value="not running") as collection,
+              patch("factory.services.dispatch_wait.watch_line", return_value="dispatch wait --landings")):
+            def permissions(d, *, active_grants):
+                active_grants.add(window.lists.GRANT)
+                yield "Standing active"
+            with patch.object(window.ready, "permissions", side_effect=permissions):
+                self.assertIn("dispatch wait --landings", window.summary(d, "advisor")[-1])
+                collection.return_value = "running"
+                self.assertNotIn("dispatch wait --landings", " ".join(window.summary(d, "advisor")))
