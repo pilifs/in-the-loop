@@ -182,9 +182,33 @@ After release the participant joins an ordinary round and `sync` leads back to t
 A clean workspace may leave a revision there that the branch or a pin holds. Edits, conflicts and unpinned commits stay where they are.
 In an ordinary journal there is only the canonical line.
 
-**Between rounds** the workspaces of retained teams and of the manager count as owned.
-`prune_workspaces.all_owners(root, journal)` shows it for the disposable journal.
-An ordinary client of the same repository can't see them. Whoever makes campaigns operational has to give the cleanup this journal first.
+**Between rounds** each retained team owns both editor workspaces until its explicit
+release. The integration workspace stays reserved until branch retirement, even after
+the last team leaves. A pause, abandonment, interrupted move or closed round frees none of them.
+
+In a disposable `campaign_fixture.workshop()`, enter
+[`campaign_retention.rehearsal(journal)`](services/campaign_retention.py) before admission or cleanup.
+The [ordinary cleanup command](landing/prune_workspaces.py) then checks campaign
+history against the journal head and the reservations for both jj names and canonical
+folders. A marker in the disposable Git directory keeps a missing reader from looking
+like an empty list. If the reader is missing or disagrees with the journal, restore
+it and reconcile through the owning protocol before retrying.
+
+Acquisition and cleanup use the same repository lock. Cleanup checks again inside
+the lock before copying recovery files, before and after preserving recordings and
+after forgetting a listed workspace. It holds the lock through removal. A competing
+allocator retries and verifies the editor homes or vacant integration location
+under that lock. All ordinary ownership, merge and recovery checks still apply.
+
+The [recovery check](../llm-dlc/tools/test_prune_workspaces.py) covers both the
+directory holding a recovery entry and the resolved destination itself. The first
+rehearsal checked ancestors alone and attempted a copy when the destination was
+exactly a retained directory. The check records zero copy attempts there and
+verifies the bytes at an ordinary destination.
+
+This integration is off outside the fixture. Activation requires a durable enrollment
+and a reader in every cleanup process, with all reservation writers sharing the lock.
+The guard does not order an ordinary process or queue owner arriving after its last check.
 
 ## Use the contract in CAM-02 through CAM-07
 

@@ -368,16 +368,20 @@ def home(work, root, seat, assignment=None):
     return Released(root, Branches(work), [*mine.values()][-1]["campaign"]) if mine else pair_moves.Line(root)
 
 
-def kept(work):
-    """Every workspace that a campaign still needs, also while nobody has a round open."""
-    found, branches = {}, Branches(work)
+def reservations(work):
+    """The two identities and owner of every retained workspace, including between rounds."""
+    branches = Branches(work)
     for row in work.events(kind="CampaignAdmitted"):
         campaign = row["event"]["data"]["campaign"]
         view = branches.campaigns.inspect(campaign)
         branch, _, _ = branches._fold(campaign)
         for m in view["members"]:
             if m["team"] in view["retained"]:
-                found.update(dict.fromkeys((m["workspace"], m["folder"]), f"{m['seat']} in the campaign {campaign}"))
+                yield campaign, m, f"{m['seat']} in the campaign {campaign}"
         if branch and not branch["retired"]:
-            found.update(dict.fromkeys((branch["workspace"], branch["folder"]), f"the integration of the campaign {campaign}"))
-    return found
+            yield campaign, branch, f"the integration of the campaign {campaign}"
+
+
+def kept(work):
+    """Every workspace that a campaign still needs, also while nobody has a round open."""
+    return {where: label for _, row, label in reservations(work) for where in (row["workspace"], row["folder"])}

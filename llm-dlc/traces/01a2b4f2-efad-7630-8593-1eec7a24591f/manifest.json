@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T12:38:21.177Z",
-  "duration_seconds": 42499,
+  "ended": "2026-12-27T13:56:02.611Z",
+  "duration_seconds": 47161,
   "stats": {
-    "turns": 12,
-    "api_calls": 436,
-    "tool_calls": 740,
-    "tool_errors": 18,
-    "compactions": 0,
-    "peak_context_tokens": 514753,
+    "turns": 13,
+    "api_calls": 648,
+    "tool_calls": 1121,
+    "tool_errors": 25,
+    "compactions": 1,
+    "peak_context_tokens": 548623,
     "usage": {
-      "input_tokens": 1262090,
-      "output_tokens": 144115,
-      "cache_read_input_tokens": 131139882,
+      "input_tokens": 1473228,
+      "output_tokens": 201574,
+      "cache_read_input_tokens": 165372789,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 424,
-    "Bash": 287,
-    "apply_patch": 29
+    "exec": 635,
+    "Bash": 442,
+    "apply_patch": 44
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -39,18 +39,26 @@
     "~/code/in-the-loop-tec/engine/cli/tests/agents.rs",
     "~/code/in-the-loop-tec/engine/cli/tests/agents/collaboration.rs",
     "~/code/in-the-loop-tec/factory/base/headings.py",
+    "~/code/in-the-loop-tec/factory/base/pairing.py",
+    "~/code/in-the-loop-tec/factory/campaigns.md",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
+    "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
+    "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
+    "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/script_inventory.py",
     "~/code/in-the-loop-tec/jobs/test_script_inventory.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-73c29cd76c24447c95c4a6bb705bd437.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
     "~/code/in-the-loop-tec/llm-dlc/tools/test_finding_numbers.py",
+    "~/code/in-the-loop-tec/llm-dlc/tools/test_prune_workspaces.py",
     "~/code/in-the-loop-tec/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-tec/replays/numbers/component.py",
     "~/code/in-the-loop-tec/verification/README.md"
@@ -59,24 +67,38 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T12:38:21.177Z",
-      "turns": 12,
-      "api_calls": 436,
+      "ended": "2026-12-27T13:09:13.047Z",
+      "turns": 13,
+      "api_calls": 452,
       "usage": {
-        "input_tokens": 1262090,
-        "output_tokens": 144115,
-        "cache_read_input_tokens": 131139882,
+        "input_tokens": 1296037,
+        "output_tokens": 153579,
+        "cache_read_input_tokens": 139577707,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 514753
+      "peak_context_tokens": 548623
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T13:09:13.058Z",
+      "ended": "2026-12-27T13:56:02.611Z",
+      "turns": 0,
+      "api_calls": 196,
+      "usage": {
+        "input_tokens": 177191,
+        "output_tokens": 47995,
+        "cache_read_input_tokens": 25795082,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 178728
     }
   ],
   "log": {
-    "sha256": "2947b25cbae392b5a537a6b1992bf538054f1167d656906c85764145714008e0",
-    "bytes": 4401890,
-    "lines": 3493,
+    "sha256": "a157662a60adeb409a129282dda4796f6c663d4db0103208ca6a32082e8fcc0a",
+    "bytes": 6273166,
+    "lines": 5142,
     "gzip_bytes": null,
-    "cutId": "28e94fad55ee4e3bf5e12b032e358a175a716710bde878185b0c833ce43d9048",
+    "cutId": "b2411ef9a0e845778e08d5db722cfda285fafb71083d5df8d0a4664c5eb76924",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -217,6 +239,30 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "2947b25cbae392b5a537a6b1992bf538054f1167d656906c85764145714008e0"
+    },
+    {
+      "change_id": "lyvouzpxtrxxvwqlkpupxuymlrxmwkxk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect retained campaign workspaces during cleanup rehearsals",
+      "body": "Teach ordinary cleanup to compare both workspace identities with the retained history of an explicitly enrolled disposable journal. Keep the integration workspace through team release until branch retirement. Refuse incomplete evidence, and share the lock through reservation writes, recovery copies, preservation, forgetting and removal.\n\nExercised both orderings with recorded destructive effects and a disposable ITL reader. The quick selection by affected file passed 253 targets with 2,586 executions and 15 skips. All 228 replays matched. The slower tests remain outside this check.",
+      "log_sha256": "ca1fcc07e1098a030d17945e4d1f0a66f6379e11f4f30e25f4a560cd6990042c"
+    },
+    {
+      "change_id": "nxvzmmwxumswqupsvqlyrqpvqnkppzrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the recovery target itself for campaign ownership",
+      "body": "The first cleanup rehearsal checked only the ancestors of a resolved recovery destination. A directory can itself be the destination. Check both the containing directory and the target before copying in an enrolled rehearsal.\n\nA recorded copy attempt on the first handoff fell to zero. The ordinary destination control still received the verified bytes. All 58 selected quick tests passed with the new guard, and all 228 saved replays matched.",
+      "log_sha256": "717c6b524147dc3032e1e61cc52f5134e979aa2bebdaaf1227153fcaec0c16cd"
+    },
+    {
+      "change_id": "prlwnsquzzmspnnurtszkowwpnyxrltk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the campaign recovery regression to its verified fix",
+      "body": "Identify the correction that refused the recorded copy and passed the ordinary destination control. The register reports no outstanding need. The metadata checks passed 29 quick tests and all 228 saved replays.",
+      "log_sha256": "a157662a60adeb409a129282dda4796f6c663d4db0103208ca6a32082e8fcc0a"
     }
   ],
   "logs": {
@@ -343,6 +389,33 @@
       "lines": 3493,
       "gzip_bytes": null,
       "cutId": "28e94fad55ee4e3bf5e12b032e358a175a716710bde878185b0c833ce43d9048",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "ca1fcc07e1098a030d17945e4d1f0a66f6379e11f4f30e25f4a560cd6990042c": {
+      "url": null,
+      "bytes": 5940695,
+      "lines": 4555,
+      "gzip_bytes": null,
+      "cutId": "4f79b42a2a4a0703bbe689be07f4e73faa873d4d84ab047339fabf65f420ea05",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "717c6b524147dc3032e1e61cc52f5134e979aa2bebdaaf1227153fcaec0c16cd": {
+      "url": null,
+      "bytes": 6211309,
+      "lines": 4991,
+      "gzip_bytes": null,
+      "cutId": "efb92648a17655adb3ece87289e9d38dc7c93f4ea3a9252b72bf0f52f71beae5",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "a157662a60adeb409a129282dda4796f6c663d4db0103208ca6a32082e8fcc0a": {
+      "url": null,
+      "bytes": 6273166,
+      "lines": 5142,
+      "gzip_bytes": null,
+      "cutId": "b2411ef9a0e845778e08d5db722cfda285fafb71083d5df8d0a4664c5eb76924",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

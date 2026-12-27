@@ -18,8 +18,11 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 from engine.python import itl_work  # noqa: E402
 from factory.base import pairing  # noqa: E402
+from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import key  # noqa: E402
 from factory.landing import prune_workspaces  # noqa: E402
+from factory.rules.campaigns import DISPATCHER  # noqa: E402
+from factory.services import campaign_fixture as lab, campaign_retention, campaign_workspaces  # noqa: E402
 from factory.services import pair_moves, pairs  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -435,7 +438,7 @@ class QueueOwners(MadeUpQueue):
         self.assertIn("leads nowhere", prune_workspaces.queue_owners(self.root).unknown[0])
 
 
-class OwnersInTheAudit(MadeUpQueue):
+class Audit(MadeUpQueue):
     """The command itself on made-up folders. Everything it could delete or forget with is replaced, and counted."""
 
     def setUp(self):
@@ -455,7 +458,8 @@ class OwnersInTheAudit(MadeUpQueue):
             return confirmation
         repo = mock.Mock(root=self.root, intos=["c" * 40], into="c" * 40, into_label="@-", **{"reachable.return_value": mock.MagicMock(
             __contains__=lambda *_: not lost), "default_has.return_value": False, "archive_has.return_value": False})
-        found = [prune_workspaces.Workspace(name, folder, listed=True) for name, folder in self.spaces.items()]
+        found = [prune_workspaces.Workspace(name, folder, listed=name not in getattr(self, "unlisted", ()))
+                 for name, folder in self.spaces.items()]
         with mock.patch.multiple(prune_workspaces, Repo=lambda *_: repo, discover=lambda _: found, jj=self.jj, users=lambda _: [],
                                  run=lambda *_, **__: str(self.root).encode(), person_at_terminal=lambda: True, ignored=lambda *_: set(),
                                  sessions_dir=lambda _: None), \
@@ -464,6 +468,11 @@ class OwnersInTheAudit(MadeUpQueue):
                 contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said):
             return prune_workspaces.main(list(args)), said.getvalue()
 
+    def forgotten(self):
+        return [call.args[-1] for call in self.jj.call_args_list if call.args[1:3] == ("workspace", "forget")]
+
+
+class OwnersInTheAudit(Audit):
     def test_an_unknown_owner_keeps_every_workspace_out_of_the_suggestions(self):
         self.write({"entries": []})
         code, said = self.main("--json")
@@ -498,9 +507,6 @@ class OwnersInTheAudit(MadeUpQueue):
             said = json.loads(self.main("--json")[1])
             self.assertEqual((said["reclaimableBytes"], said["safeCount"], said["deleteCommand"]), (0, 0, None))
         self.assertFalse(self.rmtree.called or self.forgotten())
-
-    def forgotten(self):
-        return [call.args[-1] for call in self.jj.call_args_list if call.args[1:3] == ("workspace", "forget")]
 
     def test_an_audit_and_a_refused_recovery_destination_write_nothing(self):
         self.write({"entries": []})
@@ -585,6 +591,272 @@ class OwnersInTheAudit(MadeUpQueue):
                     others = ["two"] if change == owned else []   # nobody owns it, as long as the queue can be read
                     self.assertEqual(self.forgotten(), ["one"] * late + others)
                     self.assertEqual([call.args[0] for call in self.rmtree.call_args_list], [self.spaces[name] for name in others])
+
+
+@unittest.skipUnless(shutil.which("itl") and shutil.which("jj"), "needs the installed ITL and jj clients")
+class CampaignReader(Audit):
+    @cost("tool")
+    def test_the_ordinary_reader_and_the_fixture_read_the_same_journal(self):
+        work = lab.Journal(workspaces=True)
+        self.addCleanup(work._temp.cleanup)
+        self.root = work.root
+        self.enterContext(mock.patch.object(pairing, "common_dir", COMMON_DIR))
+        with lab.isolated(work), campaign_retention.rehearsal(work):
+            here = subprocess.run(["jj", "--ignore-working-copy", "workspace", "root", "--name", "default"],
+                                  cwd=self.root, env=work.env, check=True, capture_output=True, text=True)
+            self.assertEqual(Path(here.stdout.strip()).resolve(), self.root)
+            code, said = self.main("--json")
+            self.assertEqual(code, 0, said)
+            # An incomplete acquisition in this disposable journal, invisible to a scan of admissions alone.
+            itl_work.Work(self.root, by=itl_work.service("fixture")).apply(itl_work.put(pairing.reservation("workspace", "one"), "atlas", 0))
+            self.assertIn("restore the campaign", self.main("--json", "one")[1])
+
+
+class Ledger:
+    """Invented journal records, including corrupt reads and precise pauses at the write. No ITL process."""
+    def __init__(self):
+        self.rows, self.values, self.head = [], {}, 1
+
+    def send(self, request):
+        if "expect" in request and request["expect"] != self.head:
+            raise itl_work.Conflict("journal changed")
+        for change in request["changes"]:
+            if "put" in change:
+                put = change["put"]
+                self.values[put["name"]] = (put["value"], put["expect"] + 1)
+            else:
+                self.rows.append(dict(event=change["record"], seq=len(self.rows) + 1))
+        self.head += 1
+
+    def events(self, limit=None, **keys):
+        rows = [row for row in self.rows if all(row["event"].get(k, row["event"]["data"].get(k)) == v for k, v in keys.items())]
+        return iter(rows[:limit])
+
+    def value(self, name):
+        return self.values.get(name, (None, 0))
+
+    def ask(self, *questions):
+        answers = []
+        for question in questions:
+            if "list" in question:
+                answers.append(dict(events=[]))
+            elif "status" in question:
+                answers.append(dict(paused=False, generation=1))
+            else:
+                name = question["value"]
+                value, generation = self.value(name)
+                answers.append(dict(name=name, value=value, generation=generation))
+        return dict(head=self.head, answers=answers)
+
+
+class CampaignRetention(Audit):
+    """The ordinary command, the campaign protocol and a real file lock. Record jj and ITL effects in memory."""
+
+    def setUp(self):
+        super().setUp()
+        self.book = Ledger()
+        self.write({"entries": []})
+        marks = self.root / ".git/itl"
+        marks.mkdir(parents=True)
+        (marks / "repository").write_text("invented")
+        with mock.patch.object(lab.Journal, "__init__", itl_work.Work.__init__):
+            work = self.work = lab.Journal(self.root)
+        work.root, work.homes, work.real, work.base, work._enrolled = self.root, self.root, False, "a" * 40, False
+        work.events, work.value, work.ask = self.book.events, self.book.value, self.book.ask
+        self.client = itl_work.Work
+        self.enterContext(mock.patch.object(self.client, "send", self.book.send))
+        self.enterContext(mock.patch.object(itl_work, "Work", return_value=self.book))
+        work.seed(lab.TEAMS[:2])
+        self.proposal = lab.proposal(work, lab.TEAMS[:2])
+        work.real = True
+        for m in self.proposal["members"]:
+            path = work.place(m["workspace"])
+            (path / "file").write_text("edits")
+            self.spaces[m["workspace"]] = path
+        self.listed = self.spaces.copy()
+        self.enterContext(mock.patch.object(pair_moves.run_common, "workspaces", return_value=self.listed))
+        self.source = self.enterContext(campaign_retention.rehearsal(work))
+        self.branch = campaign_workspaces.Branches(work)
+        self.campaigns = self.branch.campaigns
+
+    def admit(self):
+        return self.campaigns.admit(DISPATCHER, self.proposal)
+
+    def change(self, action, **fields):
+        view = self.campaigns.inspect("atlas")
+        self.campaigns.change(DISPATCHER, "atlas", view["head"], view["generation"], action, key("why"), **fields)
+
+    def open_branch(self):
+        with mock.patch.object(pair_moves, "available"), mock.patch.object(self.branch, "reconcile"):
+            decision = self.branch.open(lab.agent("atlas"), "atlas", "integration", key("open"))
+        path = self.work.place("integration")
+        path.mkdir()
+        self.spaces["integration"] = self.listed["integration"] = path
+        return decision
+
+    def blocked(self):
+        report = json.loads(self.main("--json")[1])
+        return {ws["name"] for ws in report["workspaces"] if not ws["safe"]}
+
+    def test_idle_editors_and_integration_have_different_release_points(self):
+        self.assertFalse(self.blocked())
+        self.admit()
+        editors = {"Ash-W", "Ash-R", "Birch-W", "Birch-R"}
+        self.assertEqual(self.blocked(), editors)
+        decision = self.open_branch()
+        for action in (None, "pause", "abandon"):
+            if action:
+                self.change(action)
+            self.assertEqual(self.blocked(), editors | {"integration"})
+        self.change("release", team="Ash")
+        self.assertEqual(self.blocked(), {"Birch-W", "Birch-R", "integration"})
+        self.change("release", team="Birch")
+        self.assertEqual(self.blocked(), {"integration"})
+        self.write({"entries": [{"name": "job", "state": "queued", "settings": {"workspace": "integration"}}]})
+        with mock.patch.object(self.branch, "_ref", return_value=self.work.base), mock.patch.object(self.branch, "_in", return_value=True), \
+                mock.patch.object(pair_moves, "line"), mock.patch.object(pair_moves, "inspect", return_value=mock.Mock(dirty=False)):
+            self.branch.retire(DISPATCHER, "atlas", decision, key("end"))
+        self.assertIn("active queue entry job", self.main("integration")[1])
+        self.assertIn("recoverable from nowhere", self.main("Ash-W", lost=True)[1])
+        self.write({"entries": []})
+        self.assertFalse(self.blocked())
+
+    def test_a_move_and_its_close_do_not_free_the_pair(self):
+        self.admit()
+        # Supply an open round and interrupted move as observations. No campaign is started.
+        seat, ref = "Ash-W", key("open")
+        old = next(r["event"] for r in self.book.events(kind="PairAssigned", seat=seat))
+        self.work.apply(itl_work.record(ref, "PairAssigned", 1, "pairs/open", dict(old["data"], round="one"),
+                                        actor=old["actor"], inputs=[old["id"]]),
+                        itl_work.record(key("round"), "CampaignRound", 1, "round", dict(member=ref, campaign="atlas"),
+                                        actor=old["actor"], inputs=[ref]),
+                        itl_work.put(pairing.active(seat), ref, 2), itl_work.put("pairs/moving/" + seat, key("move"), 0))
+        self.assertEqual(self.campaigns.inspect("atlas")["rounds"], {seat: ref})
+        self.assertEqual(self.blocked(), {"Ash-W", "Ash-R", "Birch-W", "Birch-R"})
+        self.work.apply(itl_work.record(key(["closed", ref]), "PairHandoff", 1, "pairs/close", dict(member=ref, state="closed"),
+                                        actor=old["actor"], inputs=[ref]),
+                        itl_work.put(pairing.active(seat), None, 3), itl_work.put("pairs/moving/" + seat, None, 1))
+        self.assertIn("campaign atlas", self.main(seat)[1])
+
+    def test_name_or_canonical_folder_alone_prevents_archive_and_removal(self):
+        self.admit()
+        alias = self.root / "alias"
+        alias.symlink_to(self.spaces.pop("Ash-W"))
+        self.spaces["renamed"] = alias
+        self.unlisted = {"renamed"}
+        self.spaces["Ash-R"] = self.spaces.pop("two")
+        self.assertEqual(self.blocked(), {"renamed", "Ash-R", "Birch-W", "Birch-R"})
+        archive = self.root / "archive"
+        self.assertEqual(self.main("--delete", "--archive", str(archive), "renamed", "Ash-R", lost=True)[0], 1)
+        self.assertFalse(archive.exists() or self.forgotten() or self.rmtree.called or self.preserve.called)
+        self.assertEqual(self.main("--delete", "--archive", str(alias), "one", lost=True)[0], 1)
+        self.assertFalse((alias / "one").exists())
+        self.assertEqual(self.main("--delete", "one", answer=lambda: None)[0], 0)
+        self.assertEqual(self.forgotten(), ["one"])
+
+    # guards: esc-73c29cd76c24447c95c4a6bb705bd437
+    def test_the_recovery_target_itself_can_be_a_reserved_directory(self):
+        self.admit()
+        archive = self.root / "archive"
+        target = archive / "one/file"
+        target.parent.mkdir(parents=True)
+        target.symlink_to(self.spaces["Ash-W"])
+        args = ("--delete", "--archive", str(archive), "one")
+        with mock.patch.object(shutil, "copy2") as copying:
+            code, said = self.main(*args, lost=True)
+            copying.assert_not_called()
+        self.assertEqual(code, 1)
+        self.assertIn("outside owned workspaces", said)
+        self.assertTrue(target.is_symlink())
+        target.unlink()
+        self.main(*args, lost=True, answer=lambda: None, confirmation="no")
+        self.assertEqual(target.read_bytes(), (self.spaces["one"] / "file").read_bytes())
+        self.assertFalse(self.preserve.called or self.forgotten() or self.rmtree.called)
+
+    def test_missing_stale_and_inconsistent_ownership_never_means_free(self):
+        self.admit()
+        self.open_branch()
+        for broken in (mock.patch.object(self.work, "ask", return_value={"head": "stale"}),
+                       mock.patch.object(self.work, "events", return_value=iter(())),
+                       mock.patch.object(self.work, "events", side_effect=itl_work.Unavailable("lost")),
+                       mock.patch.dict(self.book.values, {pairing.reservation("workspace", "integration"): (None, 2)}),
+                       mock.patch.dict(self.book.values, {pairing.reservation("folder", key(str(self.spaces["one"]))): ("orphan", 1)})):
+            with broken:
+                self.assertIn("restore the campaign", self.main("--json")[1])
+        token = prune_workspaces.campaign_source.set(None)
+        try:
+            self.assertEqual(self.blocked(), set(self.spaces))
+        finally:
+            prune_workspaces.campaign_source.reset(token)
+        self.source.marker.unlink()
+        self.assertEqual(self.blocked(), set(self.spaces))
+
+    def test_admission_wins_during_confirmation_or_blocks_a_competing_cleanup(self):
+        attempts = []
+        original = self.book.send
+
+        def allocate(_, request):
+            attempts.append(self.main("--delete", "Ash-W", answer=lambda: None))
+            original(request)
+
+        with mock.patch.object(self.client, "send", allocate):
+            code, said = self.main("--delete", "Ash-W", answer=self.admit)
+        self.assertEqual(code, 1)
+        self.assertIn("guard unavailable", attempts[0][1])
+        self.assertIn("campaign atlas", said)
+        self.assertFalse(self.preserve.called or self.forgotten() or self.rmtree.called)
+
+    def test_cleanup_wins_through_copy_preservation_forget_and_removal(self):
+        effects = []
+
+        def race(effect):
+            effects.append(effect)
+            with self.assertRaisesRegex(Problem, "another pair operation"):
+                self.admit()
+
+        def remove(path):
+            race("remove")
+            self.listed.pop("Ash-W")  # record the removal, leaving the actual files in place
+
+        copy = shutil.copy2
+        self.preserve.side_effect = lambda *_: race("preserve")
+        self.jj.side_effect = lambda *args: ("forget" in args and race("forget")) or ""
+        self.rmtree.side_effect = remove
+        with mock.patch.object(shutil, "copy2", side_effect=lambda src, dest: race("copy") or copy(src, dest)):
+            code, said = self.main("--delete", "--archive", str(self.root / "archive"), "Ash-W", lost=True, answer=lambda: None)
+        self.assertEqual(code, 0, said)
+        self.assertEqual(effects, ["copy", "preserve", "forget", "remove"])
+        with self.assertRaisesRegex(Problem, "restore the assigned workspace"):
+            self.admit()
+
+    def test_a_branch_cannot_take_a_forgotten_name_at_removal(self):
+        self.admit()
+        self.unlisted = {"one"}
+        self.listed.pop("one")
+
+        def remove(path):
+            with mock.patch.object(pair_moves, "available"), mock.patch.object(self.branch, "reconcile"), \
+                    self.assertRaisesRegex(Problem, "another pair operation"):
+                self.branch.open(lab.agent("atlas"), "atlas", "one", key("branch"))
+
+        self.rmtree.side_effect = remove
+        self.assertEqual(self.main("--delete", "one", answer=lambda: None)[0], 0)
+        self.rmtree.assert_called_once_with(self.spaces["one"])
+        self.assertFalse(self.forgotten())
+        self.assertIsNone(self.campaigns.lookup("workspace", "one"))
+
+    def test_source_loss_during_preservation_or_forget_stops_the_next_effect(self):
+        for when in ("preserve", "forget", "unlisted"):
+            self.unlisted = {"Ash-W"} if when == "unlisted" else set()
+            self.source.marker.write_bytes(self.source.identity)
+            self.preserve.side_effect = lambda *_: when != "forget" and self.source.marker.unlink()
+            self.jj.side_effect = lambda *args: ("forget" in args and self.source.marker.unlink()) or ""
+            self.jj.reset_mock()
+            code, said = self.main("--delete", "Ash-W", answer=lambda: None)
+            self.assertEqual(code, 1)
+            self.assertIn("restore the campaign", said)
+            self.assertEqual(self.forgotten(), ["Ash-W"] if when == "forget" else [])
+            self.assertFalse(self.rmtree.called)
 
 
 class PairOwners(MadeUpQueue):
