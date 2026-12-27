@@ -1,0 +1,14 @@
+# Proposed declarations for the disposable briefing repository only.
+schema = "itl-events/v1"
+
+[BriefingRequested]
+version = 1
+role = "input"
+says = "An authorized fixture request reserves a review slot."
+facts = { manifest = "digest", request = { elsewhere = "frozen-request" }, deadline = "number", slot = "number" }
+
+[BriefingAnswered]
+version = 1
+role = "outcome"
+says = "The fixture recorded a terminal answer to the request."
+facts = { outcome = ["published", "partial", "cancelled", "expired", "failed", "superseded"], digest = "digest", result = { elsewhere = "private-answer" } }

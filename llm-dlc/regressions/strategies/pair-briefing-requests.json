@@ -1,0 +1,157 @@
+{
+  "id": "pair-briefing-requests",
+  "behavior": "Can an invented operator obtain one bounded review and a truthful receipt without sending work to a pair?",
+  "paths": [
+    "factory/services/pair_briefing_auth.py",
+    "factory/services/pair_briefing_journal.py",
+    "factory/services/pair_briefing_provider.py",
+    "factory/services/pair_briefing_rehearsal.py",
+    "factory/services/pair_briefing_requests.py",
+    "factory/services/pair_briefing_source.py",
+    "factory/services/pair-briefing-events.toml",
+    "factory/rules/pair_briefing_script.py"
+  ],
+  "blocker": "The public contract never exposes session state, grant generations, claim attempts, private evidence cuts or commit witnesses. No live inputs are authorized. Injected clocks and interruption points drive the broker directly. Separate disposable Work and socket checks establish effects.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A supervisor retries an interrupted epoch change and preserves an explicit hold.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Rotation.test_tick_finishes_interrupted_replay_without_reopening_a_hold"
+      ],
+      "reason": "One failed ledger write or failed projection and a counted epoch show exactly which change resumes. This fixture cannot establish SQLite commit behavior.",
+      "alternative": "factory/test_pair_briefing_requests.py::Reviews.test_replay_crossing_a_read_discards_only_that_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a valid proof and an unexpired session at the pinned origin convey the chosen capabilities.",
+      "tests": [
+        "factory/test_pair_briefing_auth.py::Pairing.test_one_use_and_only_the_first_valid_exchange_pins_the_origin",
+        "factory/test_pair_briefing_auth.py::Pairing.test_read_only_polling_and_rejected_changes_never_renew",
+        "factory/test_pair_briefing_auth.py::Pairing.test_only_new_acceptance_moves_idle_deadline_and_never_the_absolute_limit",
+        "factory/test_pair_briefing_auth.py::Pairing.test_read_limit_is_per_session_and_rolls_without_charging_changes",
+        "factory/test_pair_briefing_auth.py::Pairing.test_logout_is_local_reset_includes_unspent_proofs",
+        "factory/test_pair_briefing_auth.py::Pairing.test_bounded_pools_keep_existing_entries_and_recover_capacity",
+        "factory/test_pair_briefing_auth.py::Pairing.test_invalid_clock_and_random_collisions_fail_closed",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_refused_reader_leaves_no_order_behind",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_revocation_during_a_read_discards_the_old_document",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_accepted_review_keeps_its_session_and_bounds_the_list"
+      ],
+      "reason": "Exact deadlines, known pool sizes and chosen collisions expose reuse and accidental extension. A clock fixture cannot establish who controls a browser.",
+      "alternative": "factory/test_pair_briefing_requests.py::Reviews.test_only_the_correct_capability_and_epoch_can_see_status_or_submit"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The five exchanges enforce private socket ownership, bounded framing, expiry and independent read and command progress.",
+      "tests": [
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_five_operations_forward_only_contract_inputs_and_never_cache",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_bad_framing_credentials_and_bodies_never_reach_broker",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_unknown_peer_is_refused_before_read",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_bad_replies_cannot_disclose_or_claim_acceptance",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_command_proceeds_while_one_read_is_occupied",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_overlapping_socket_checks_each_see_the_private_directory",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_a_late_command_finishes_once_without_a_response",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_replaced_folder_cannot_receive_the_reply_or_lose_a_file",
+        "factory/test_pair_briefing_provider.py::BriefingProvider.test_only_an_empty_private_real_directory_can_start"
+      ],
+      "reason": "Only an actual Unix listener exercises directory offsets, concurrent accepts and disconnects during a reply.",
+      "alternative": "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop",
+      "shrink": "Use a disposable socket and fixed callback. Change one frame, inode or completion time at a time."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the matching private request and current slot can claim and answer a Work command once.",
+      "tests": [
+        "factory/test_pair_briefing_journal.py::Queue.test_a_lost_reply_repeats_the_same_request_and_recovery_precedes_busy",
+        "factory/test_pair_briefing_journal.py::Queue.test_only_owned_work_can_finish_and_failure_releases_a_lost_or_absent_lease",
+        "factory/test_pair_briefing_journal.py::Queue.test_actor_alone_cannot_recover_a_command_or_release_a_replaced_slot"
+      ],
+      "reason": "A mock cannot establish generation guards or how Work repeats a transaction after a lost reply.",
+      "alternative": "factory/test_pair_briefing_requests.py::Reviews.test_lost_answer_two_tabs_logout_and_restart_have_one_effect",
+      "shrink": "Use one isolated repository, one consumer and two invented commands. Drop one answer or move one generation."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Tabs, duplicates, ambiguous delivery and budget limits never authorize additional reviews.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Reviews.test_lost_answer_two_tabs_logout_and_restart_have_one_effect",
+        "factory/test_pair_briefing_requests.py::Reviews.test_only_the_correct_capability_and_epoch_can_see_status_or_submit",
+        "factory/test_pair_briefing_requests.py::Reviews.test_replay_crossing_a_read_discards_only_that_read",
+        "factory/test_pair_briefing_requests.py::Reviews.test_double_click_and_distinct_operator_budget_survive_repairing"
+      ],
+      "reason": "Count reservations and claims across a known sequence of gestures. This cannot exercise Work durability.",
+      "alternative": "factory/test_pair_briefing_journal.py::Queue.test_a_lost_reply_repeats_the_same_request_and_recovery_precedes_busy"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the selected owners and explicitly covered items advance on unchanged evidence. A newer arrival keeps its warning.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_selected_review_never_clears_a_linked_warning_or_changes_a_group",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_arrival_during_the_review_is_changed_again",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_arrival_after_the_answer_is_changed_again",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_replaced_owner_gets_neither_words_nor_credit",
+        "factory/test_pair_briefing_requests.py::Reviews.test_mixed_result_keeps_its_complete_historical_target_set",
+        "factory/test_pair_briefing_requests.py::Reviews.test_only_an_explicit_confirmation_counts",
+        "factory/test_pair_briefing_requests.py::Reviews.test_words_that_are_not_approved_fail_their_target_only",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_failure_never_reports_a_replaced_target_as_its_own_outcome",
+        "factory/test_pair_briefing_requests.py::Reviews.test_evidence_after_the_claim_or_of_a_successor_is_never_covered",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_entry_needs_its_pairs",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_entry_with_new_wording_is_not_confirmed",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_answer_belongs_to_its_packet",
+        "factory/test_pair_briefing_requests.py::Reviews.test_unchanged_needs_the_words_that_the_packet_held"
+      ],
+      "reason": "Known initial marks, a repeated observation, an omitted confirmation and a refused text give the exact expected set. Invented text cannot establish real authorship.",
+      "alternative": "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Late authority, lost claims, invalid output and a silent interpreter cannot strand the slot or confer new coverage.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_pause_or_an_absent_advisor_refuses_and_frees_the_slot",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_lost_worker_an_expiry_or_a_withdrawal_frees_the_slot",
+        "factory/test_pair_briefing_requests.py::Reviews.test_invalid_result_or_lost_lease_cannot_author_a_review",
+        "factory/test_pair_briefing_requests.py::Reviews.test_deadline_inside_publication_and_replaced_interpreter_do_not_win",
+        "factory/test_pair_briefing_requests.py::Reviews.test_fixture_pause_group_rebuild_and_no_reply"
+      ],
+      "reason": "Advance the clock beyond a lease or deadline and inspect both the registered marks and next admission. This does not measure a live interpreter.",
+      "alternative": "factory/test_pair_briefing_journal.py::Queue.test_only_owned_work_can_finish_and_failure_releases_a_lost_or_absent_lease"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Interrupted saves, stale plans and restores release one slot without executing an interpretation twice.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_uncertain_save_or_claim_never_spends_another_review",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_uncertain_end_never_spends_another_review",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_interrupted_plan_notices_a_later_report",
+        "factory/test_pair_briefing_requests.py::Reviews.test_an_interrupted_plan_goes_on_beside_other_news",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_committed_input_survives_a_lost_lease",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_ledger_from_before_the_order_retires_it",
+        "factory/test_pair_briefing_requests.py::Reviews.test_a_journal_from_before_the_order_retires_it",
+        "factory/test_pair_briefing_requests.py::Reviews.test_the_pump_ends_an_empty_answer_and_recovers_a_failed_write"
+      ],
+      "reason": "The SQLite register and separately replaced ledger must survive reconstruction independently. An in-memory transaction would assume that result.",
+      "alternative": "factory/test_pair_briefing_journal.py::Queue.test_a_lost_reply_repeats_the_same_request_and_recovery_precedes_busy",
+      "shrink": "Use a tiny private database, a deterministic Work stand-in and interrupt one boundary or restore one side."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The scripted interpreter accepts only a packet and has no import path to command handlers.",
+      "tests": [
+        "factory/test_pair_briefing_requests.py::Reviews.test_no_worker_or_dispatch_route_is_reachable"
+      ],
+      "reason": "An explicit import inventory catches direct dependencies. Static checks alone cannot rule out a runtime launch.",
+      "alternative": "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The disposable launcher serves both protocols, publishes the requested review and exits without calling the dispatcher.",
+      "tests": [
+        "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_launch_pair_publish_and_stop",
+        "factory/test_pair_briefing_requests.py::Reviews.test_only_a_rehearsal_home_can_hold_the_source"
+      ],
+      "reason": "A simulated client would assume the actual launch, import chain, allowed subprocesses, control pipe and signal cleanup.",
+      "alternative": "factory/test_pair_briefing_provider.py::BriefingProvider.test_five_operations_forward_only_contract_inputs_and_never_cache",
+      "shrink": "Use one process with an audit hook, a board read and one briefing review, then send SIGINT."
+    }
+  ]
+}

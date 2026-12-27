@@ -1,0 +1,40 @@
+{
+  "id": "esc-6cc9643bf5f7474aa466def2ba68b344",
+  "paths": [
+    "factory/services/pair_briefing_requests.py"
+  ],
+  "stage": "review",
+  "symptom": "A transient failure writing the private ledger or projection witness during rebuild or revocation left the source closed even after the supervisor resumed.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-10-results.md#interrupted-epoch-change",
+  "next": "Check the supervisor pass and the restart path together when adding a new epoch transition.",
+  "head": "09a2875741a528fc4805882db5c02da37ee88b29",
+  "submitted": "09a2875741a528fc4805882db5c02da37ee88b29",
+  "firstFailure": "09a2875741a528fc4805882db5c02da37ee88b29",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "component": "Factory Pairs briefing requests",
+  "originalRun": "mat-10",
+  "detectingRun": "mat-10",
+  "strategy": "pair-briefing-requests",
+  "expected": "The next supervisor pass completes an interrupted epoch change once writes succeed. A hold stays closed and a revoked session remains invalid.",
+  "invariant": "Every pending epoch change can finish without a reader, a repeated control or a restart.",
+  "cause": "The supervisor repeated a failed ledger save but only the control pipe and startup completed an epoch change.",
+  "miss": "missing case",
+  "whyMissed": "Interruption probes reconstructed the broker. None left the same supervisor running across a write failure during revocation or projection replay.",
+  "lesson": "Exercise the next supervisor pass after a transient failure as well as recovery after restart.",
+  "owner": "Factory Pairs briefing",
+  "guards": [
+    {
+      "selector": "factory/test_pair_briefing_requests.py::Rotation.test_tick_finishes_interrupted_replay_without_reopening_a_hold",
+      "strategy": "unit",
+      "claim": "One successful tick resumes a failed rotation, including a retained hold.",
+      "control": "The source stays closed before recovery. A second tick cannot rotate twice. An explicit withdrawal remains closed until reopened.",
+      "reason": "A restart can conceal a stuck supervisor.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-10-results.md#interrupted-epoch-change"
+      }
+    }
+  ],
+  "fix": "1d97792085ef2e7536d5dc2924e8cf09ff47d8fa"
+}
