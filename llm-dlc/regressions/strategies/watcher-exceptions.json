@@ -1,0 +1,47 @@
+{
+  "id": "watcher-exceptions",
+  "behavior": "Which watcher questions are open and which revisions do they affect?",
+  "paths": [
+    "factory/landing/watcher_exceptions.py",
+    "factory/services/watcher_repair.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "An open problem defers dependent work in the same repository.",
+      "tests": [
+        "replay:watcher-exceptions:made-up/conflict"
+      ],
+      "rule": "factory/landing/watcher_exceptions.py::deferred",
+      "origin": "synthetic",
+      "expected": "Only the conflict, child and merge require the open source decision. The other parent is independent."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Keep independent questions and decisions private and durable through restarts and repeated observations.",
+      "tests": [
+        "factory/test_watcher_exceptions.py::Exceptions.test_seen_notices_do_not_clear_questions_or_repeat_after_restart",
+        "factory/test_watcher_exceptions.py::Exceptions.test_closed_vocabulary_and_no_text_in_the_wakeup",
+        "factory/test_watcher_exceptions.py::Exceptions.test_a_hold_policy_release_or_unknown_effect_has_no_ordinary_clear",
+        "factory/test_watcher_exceptions.py::Exceptions.test_distinct_checks_block_only_their_dependency_closure",
+        "factory/test_watcher_exceptions.py::Exceptions.test_earlier_reviewer_observation_cannot_supply_a_worker",
+        "factory/test_watcher_exceptions.py::Exceptions.test_an_older_verdict_cannot_reopen_a_settled_question",
+        "factory/test_watcher_exceptions.py::Exceptions.test_missing_shared_fields_are_refused_uniformly"
+      ],
+      "reason": "A replay of the last row assumes that the database retained history, suppressed exact repeats and kept seen items open.",
+      "alternative": "replay:watcher-exceptions:made-up/conflict",
+      "shrink": "Use a fresh local directory and two readers with invented event and evidence IDs."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh writer outcome must cover this submission before recovery can conclude.",
+      "tests": [
+        "factory/test_watcher_exceptions.py::Exceptions.test_an_accepted_receipt_or_satisfaction_survives_replay_and_changed_advice",
+        "factory/test_watcher_exceptions.py::Exceptions.test_an_outstanding_or_unreadable_request_cannot_be_replaced",
+        "factory/test_watcher_exceptions.py::Exceptions.test_preparation_ignores_other_categories_and_sanitizes_side_summaries"
+      ],
+      "reason": "Compare exact writer receipts, unknown effects and non-source dispositions with the expected transitions. The separate disposable rehearsal checks real workspace and Git effects.",
+      "alternative": "factory/test_watcher_exceptions.py::Exceptions.test_seen_notices_do_not_clear_questions_or_repeat_after_restart"
+    }
+  ]
+}

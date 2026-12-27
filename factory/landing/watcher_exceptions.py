@@ -37,6 +37,17 @@ STEPS = {
     "edited": ("watcher", "verify-and-commit-whole-merge", "verified-resolution"),
     "retained": ("watcher", "inspect-later-edits", "clean-workspace-and-receipt"),
 }
+REASONS = {
+    "authored": ("source-conflict",),
+    "generated": ("generator-pending", "render-failed"),
+    "trace": ("missing-input", "conflicting-input"),
+    "check": ("failed", "incomplete"),
+    "review": ("missing", "changes", "conditional", "withdrawn", "undecided", "stale", "conflict"),
+    "policy": ("decision-required",),
+    "release": ("decision-required",),
+    "hold": ("held",),
+    "unknown-effect": ("receipt-unknown", "outcome-uncertain"),
+}
 FINAL = {"recheck", "accepted", "satisfied"}
 LABEL = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}"
 
@@ -58,6 +69,8 @@ def digest(value):
 def member(row):
     """Select the common v1 fields from a trusted observation. Ignore all messages and suggestions."""
     require(type(row) is dict and type(row.get("version")) is int and row["version"] == 1)
+    require({"repository", "assignment", "reviewers", "handoff", "scope", "edition", "base",
+             "revision", "expectedLine", "evidence"} <= row.keys(), "incomplete watcher evidence")
     fields = {k: _text(row.get(k), LABEL) for k in ("team", "round", "phase")}
     edition = row["edition"]
     fields.update(base=full_sha(row["base"]), edition=digest(edition) if edition is not None else None)
@@ -76,7 +89,7 @@ def member(row):
 
 def identity(pin, kind, subject):
     """Same question on the same worker revision survives a tip move or a changed verdict."""
-    require(kind in ROUTES)
+    require(isinstance(kind, str) and kind in ROUTES)
     return key([pin["repository"], pin["assignment"], pin["scope"], pin["revision"], kind, digest(subject)])
 
 
@@ -101,7 +114,7 @@ def deferred(records, repository, parents):
 
 def _notice(row):
     # Never expose paths, diffs, labels, report text, case data, Git IDs or a supplied reason.
-    return {k: row[k] for k in ("id", "notice", "kind", "owner", "next", "clears")}
+    return {k: row[k] for k in ("id", "notice", "kind", "reason", "owner", "next", "clears")}
 
 
 class Book:
@@ -170,15 +183,18 @@ class Book:
             db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (notice,))
             db.commit()
 
-    def report(self, observation, kind, subject, *, previous=None):
+    def report(self, observation, kind, subject, *, reason=None, previous=None):
         """Open or refresh a single question. SUBJECT identifies the check, decision or attempt."""
         pin = member(observation)
-        return self._append(pin, kind, subject, "open", previous)
+        return self._append(pin, kind, subject, "open", previous, reason=reason)
 
-    def _append(self, pin, kind, subject, state, previous, *, repair=None, proof=None):
+    def _append(self, pin, kind, subject, state, previous, *, reason=None, repair=None, proof=None):
         issue = identity(pin, kind, subject)
+        if reason is None:
+            reason = REASONS[kind][0]
+        require(reason in REASONS[kind], "unknown exception reason")
         route = STEPS.get(state, ROUTES[kind])
-        body = dict(id=issue, member=pin, kind=kind, subject=subject, disposition=state,
+        body = dict(id=issue, member=pin, kind=kind, subject=subject, reason=reason, disposition=state,
                     owner=route[0], next=route[1], clears=route[2])
         if state in FINAL:
             body.update(owner="runner", next="repeat-gates" if state == "recheck" else "inspect-receipt",
@@ -194,13 +210,16 @@ class Book:
                 if state == "open":
                     # A collector refresh cannot lose a prepared workspace, reopen
                     # a settled question on replay or cancel reconciliation.
-                    if old["member"] == pin:
+                    if old["member"] == pin and old["reason"] == reason:
                         return old
                     if old["disposition"] not in FINAL:
-                        body = {**old, "member": pin}
+                        body = {**old, "member": pin, "reason": reason}
                         del body["notice"], body["token"]
                     else:
-                        require(old["member"]["evidence"] != pin["evidence"], "new evidence required")
+                        require(old["disposition"] == "recheck", "writer outcome is final")
+                        prior = db.execute("SELECT body FROM history WHERE issue=?", (issue,))
+                        require(all(json.loads(body)["member"]["evidence"] != pin["evidence"] for body, in prior),
+                                "new evidence required")
                 if all(old.get(k) == body.get(k) for k in old.keys() | body.keys() if k not in ("token", "notice")):
                     return old
                 require(previous == old["token"], "exception changed")
@@ -220,10 +239,14 @@ class Book:
     def recheck(self, issue, previous, read):
         """A trusted evidence reader can return ordinary questions to the gates. Never release a person stop."""
         row = self.get(issue)
-        require(row and row["token"] == previous, "exception changed")
+        require(row and row["token"] == previous and row["disposition"] not in FINAL, "exception changed")
         require(row["kind"] in ("check", "review", "generated", "trace"), "separate authority required")
+        if row["kind"] == "review":
+            pin = row["member"]
+            require(pin["assignment"] and pin["reviewers"] and pin["handoff"], "incomplete review basis")
         answer = read(issue, previous)
         require(type(answer) is dict and answer == dict(id=issue, token=previous, result=row["clears"],
                                                        evidence=digest(answer.get("evidence"))),
                 "missing scoped verification")
-        return self._append(row["member"], row["kind"], row["subject"], "recheck", previous, proof=answer["evidence"])
+        return self._append(row["member"], row["kind"], row["subject"], "recheck", previous, reason=row["reason"],
+                            proof=answer["evidence"])

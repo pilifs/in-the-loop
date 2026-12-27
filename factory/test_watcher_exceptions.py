@@ -32,15 +32,18 @@ class Exceptions(unittest.TestCase):
         self.assertEqual(again.outstanding(), [issue])
         line = again.report(member(expectedLine="d"*40), "review", issue["subject"], previous=issue["token"])
         self.assertEqual(again.outstanding(notices=True), [])
-        changed = again.report(member(evidence=key("verdict-changed")), "review", issue["subject"], previous=line["token"])
+        changed = again.report(member(evidence=key("verdict-changed")), "review", issue["subject"],
+                               reason="changes", previous=line["token"])
         self.assertEqual(changed["id"], issue["id"])
         self.assertEqual(again.history(issue["id"]), [issue, line, changed])
         next_notice, = again.outstanding(notices=True)
         self.assertNotEqual(next_notice, notice)
+        self.assertEqual(next_notice["reason"], "changes")
         with self.assertRaises(ValueError):
             self.book.seen(issue["id"], notice["notice"])
         with self.assertRaises(ValueError):
-            self.book.report(pin, "review", issue["subject"], previous=line["token"])
+            self.book.report(pin, "review", issue["subject"],
+                               reason="changes", previous=line["token"])
         self.assertEqual(self.book.outstanding(notices=True), [next_notice])
 
     def test_closed_vocabulary_and_no_text_in_the_wakeup(self):
@@ -50,8 +53,10 @@ class Exceptions(unittest.TestCase):
             self.assertEqual((row["owner"], row["next"], row["clears"]), (owner, action, clears))
         notices = self.book.outstanding(notices=True)
         self.assertEqual(len(notices), len(cases.ROUTES))
+        with self.assertRaises(ValueError):
+            self.book.report(member(), "review", key(2), reason="private instructions")
         for n in notices:
-            self.assertEqual(set(n), {"id", "notice", "kind", "owner", "next", "clears"})
+            self.assertEqual(set(n), {"id", "notice", "kind", "reason", "owner", "next", "clears"})
             self.assertLess(len(encoded(n)), 350)
             self.assertNotIn("example", encoded(n))
         for bad in [dict(scope=key("wrong")), dict(revision="short"), dict(reviewers=["3"*64]*2),
@@ -88,3 +93,90 @@ class Exceptions(unittest.TestCase):
         row = self.book.report(member(assignment=None, handoff=None), "review", key("reviewer-only"))
         self.assertIsNone(row["member"]["assignment"])
         self.assertEqual(self.book.outstanding(notices=True)[0]["owner"], "reviewer")
+
+    def test_an_older_verdict_cannot_reopen_a_settled_question(self):
+        issue = self.book.report(member(), "review", key(1))
+        identifier = issue["id"]
+        newer = self.book.report(member(evidence=key("second")), "review", key(1), previous=issue["token"])
+        settled = self.book.recheck(identifier, newer["token"], lambda i, t: dict(
+            id=i, token=t, result="current-clear-verdict", evidence=key("verified")))
+        with self.assertRaises(ValueError):
+            self.book.report(member(), "review", key(1), previous=settled["token"])
+        with self.assertRaises(ValueError):
+            self.book.recheck(identifier, settled["token"], lambda i, t: dict(
+                id=i, token=t, result="verified-outcome", evidence=key("again")))
+        fresh = self.book.report(member(evidence=key("third")), "review", key(1), previous=settled["token"])
+        self.assertEqual(self.book.outstanding(), [fresh])
+
+    def test_missing_shared_fields_are_refused_uniformly(self):
+        pin = member()
+        for field in pin:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                cases.member({k: v for k, v in pin.items() if k != field})
+
+    def test_an_accepted_receipt_or_satisfaction_survives_replay_and_changed_advice(self):
+        from factory.services import watcher_repair
+        from unittest.mock import Mock, patch
+
+        for state in ("accepted", "satisfied"):
+            pin = member(revision=key(state)[:40])
+            name = "land-candidate/" + pin["revision"]
+            initial = self.book.report(pin, "unknown-effect", key(name))
+            authority = Mock()
+            authority.baseline.return_value = {"repository": pin["repository"]}
+            authority.receipt.return_value = dict(submission=name, repository=pin["repository"],
+                                                  state=state, descriptor="d"*40, after="e"*40)
+            authority.current_revision.side_effect = lambda r: r
+            authority.ancestor.return_value = True
+            gate = Mock(side_effect=AssertionError("must reconcile first"))
+            with patch.object(watcher_repair.run_common, "workspaces", return_value={}):
+                settled = watcher_repair.prepare(self.book, initial["id"], initial["token"], authority, gate)
+            self.assertEqual(settled["disposition"], state)
+            self.assertFalse(self.book.outstanding())
+            with self.assertRaises(ValueError):
+                self.book.report(dict(pin, evidence=key("new")), "unknown-effect", key(name), previous=settled["token"])
+            self.assertEqual(cases.Book(self.path).get(initial["id"]), settled)
+            authority.admit.assert_not_called()
+
+    def test_an_outstanding_or_unreadable_request_cannot_be_replaced(self):
+        from factory.services import watcher_repair
+        from factory.base.refs import WriterError
+        from unittest.mock import Mock, patch
+
+        authority = Mock()
+        pin = member()
+        authority.baseline.return_value = {"repository": pin["repository"]}
+        authority.receipt.return_value = None
+        authority.ref.return_value = "e"*40
+        requested = dict(head="e"*40, open=[dict(data=dict(submission="land-candidate/" + pin["revision"]))])
+        authority.record.read.side_effect = [requested, WriterError("private error text")]
+        for n in (1, 2):
+            first = self.book.report(pin, "authored", key(n))
+            with patch.object(watcher_repair.run_common, "workspaces", return_value={}):
+                resumed = watcher_repair.prepare(self.book, first["id"], first["token"], authority,
+                                                  Mock(side_effect=AssertionError("no replacement")))
+            self.assertEqual(resumed["disposition"], "reconcile")
+            self.assertNotIn("private error text", encoded(resumed))
+        authority.admit.assert_not_called()
+
+    def test_preparation_ignores_other_categories_and_sanitizes_side_summaries(self):
+        from factory.services import watcher_repair
+        from unittest.mock import Mock
+
+        writer = Mock()
+        for kind in ("policy", "hold", "release", "generated", "trace", "check", "review"):
+            item = self.book.report(member(), kind, key(kind))
+            with self.assertRaises(ValueError):
+                watcher_repair.prepare(self.book, item["id"], item["token"], writer, None)
+            self.assertEqual(watcher_repair.inspect(self.book, item["id"]), item)
+        self.assertFalse(writer.mock_calls)
+        private = "candidate instructions"
+        sides = ["hello 123456789abc " + private, private]
+        info = watcher_repair._summary(dict(before="a"*40, incoming="b"*40,
+            conflicts={f"file-{n}": sides for n in range(50)}, pendingGenerated=["llm-dlc/traces/made-up/input"],
+            settledByRule=["lib/tests/costs.json"]), {})
+        self.assertEqual((info["conflictCount"], len(info["conflicts"])), (50, 24))
+        self.assertEqual(info["conflicts"][0]["sides"], ["123456789abc", "b"*12])
+        self.assertEqual((info["pendingGenerated"], info["pendingGeneratedCount"]), ([], 1))
+        self.assertNotIn(private, encoded(info))
+        self.assertNotIn("made-up/input", encoded(info))
