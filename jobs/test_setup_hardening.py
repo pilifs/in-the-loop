@@ -22,6 +22,11 @@ from test_setup import request, lock
 
 
 class Hardening(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with contextlib.suppress(ImportError):
+            import jsonschema  # noqa: F401  (the first job loads it, which takes longer than the rest of a test)
+
     def setUp(self):
         context = contextlib.ExitStack()
         self.addCleanup(context.close)
@@ -116,7 +121,9 @@ class Hardening(unittest.TestCase):
         setup.write_json(args.request, document)
         self.assertEqual(setup.cmd_check(args), 0)
 
+    # guards: esc-7a3f4bbccf804822845717b959d8138c
     def test_active_source_survives_resolution_and_resubmission(self):
+        """What counts is the job in its file. The test once watched a function that wrote it, and failed when another one did."""
         op = setup.planned(request(), lock())[0]["operation"]
         key = readiness.key(op)
         path = str(Path(readiness.FOLDER) / (key + ".json"))
@@ -127,7 +134,8 @@ class Hardening(unittest.TestCase):
         config = {"runner":{"state_dir":self.root}}
         args = argparse.Namespace(keys=[key], again=True, dry_run=False, json=True, run_phase=None, by="unit test")
         with (patch.object(pipeline, "view_of", return_value=view), patch.object(pipeline, "load_config", return_value=config),
-              patch.object(pipeline, "sources_not_allowed", return_value=[]), patch.object(pipeline, "job_moment"),
+              patch.object(pipeline, "sources_not_allowed", return_value=[]), patch.object(pipeline, "job_moment"), patch.object(os, "fsync"),
+              patch.object(pipeline, "resolve", side_effect=lambda commit: commit),
               patch.object(pipeline, "show", side_effect=lambda rev, p: json.dumps(op) if p == path else None),
               patch.object(pipeline, "stamp_format", wraps=pipeline.stamp_format) as stamp):
             pipeline.cmd_resolve(args)
@@ -137,12 +145,12 @@ class Hardening(unittest.TestCase):
             self.assertEqual(job["source"]["revision"], "b" * 40)
             args = argparse.Namespace(id=job["id"], revision=None, drop=[], cpus=None, memory="3G", duration=None,
                                       memory_limit=None, timeout=None, disk=None, estimate_notes=None)
-            with patch.object(pipeline, "write_json") as save:
-                pipeline.cmd_resubmit(args)
-                self.assertEqual(save.call_args.args[1]["source"], job["source"])
-                args.refresh_source = True
-                pipeline.cmd_resubmit(args)
-                self.assertNotIn("source", save.call_args.args[1])
+            for name, refresh, source in (("20261227-000001-kept", False, job["source"]), ("20261227-000002-refreshed", True, None)):
+                args.refresh_source = refresh
+                with patch.object(pipeline, "new_id", return_value=name):      # two in one second would get one name
+                    pipeline.cmd_resubmit(args)
+                new = json.loads(pipeline.layout.find_job(self.root, name).read_bytes())
+                self.assertEqual((new["supersedes"], new.get("source")), (job["id"], source))
 
     def test_java_release_identity(self):
         for version, normalized, feature in [("1.8.0_512", "1.8.0_512", 8), ("8u512-b07", "1.8.0_512-b07", 8),

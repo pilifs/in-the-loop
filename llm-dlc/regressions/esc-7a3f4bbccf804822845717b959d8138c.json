@@ -1,0 +1,55 @@
+{
+  "id": "esc-7a3f4bbccf804822845717b959d8138c",
+  "strategy": "request-admission",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Readiness requests",
+  "paths": [
+    "jobs/test_setup_hardening.py",
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/test_setup_hardening.py::Hardening.test_active_source_survives_resolution_and_resubmission",
+    "jobs/pipeline.py::cmd_resubmit"
+  ],
+  "originalRun": "ink-12",
+  "detectingRun": "set-q87",
+  "head": "afc43fa619768f800df52b4a5139e0063aabef36",
+  "submitted": "18d08fce32ed71b2a8e7919b798895a0428209b3",
+  "firstFailure": "afc43fa619768f800df52b4a5139e0063aabef36",
+  "integrated": "3256df17d0d63791137ecf0bd6423c53b7319b92",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/escape-k-results.md#a-test-that-watched-how-a-job-is-written",
+  "expected": "The test passes as long as the written jobs name the right commit.",
+  "symptom": "The test of a resolution job's commit failed, because save.call_args was None. The written job was right.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-test-that-watched-how-a-job-is-written",
+  "invariant": "A test of a written job reads the job, so it holds for every way to write it.",
+  "cause": "The test watched pipeline.write_json, and since ebdb3f29ffb9 resubmit writes with another function. Since 9016cf876505 resubmit also asks Git for the commit that a job names, which the test hadn't made up.",
+  "miss": "test left out",
+  "whyMissed": "The quick run left the test out for its time, in the round that changed the writing and again in spy-14. Neither round named it.",
+  "lesson": "When a command writes or asks in a new way, search for the tests that replace the old function. The quick run may leave them out.",
+  "next": "Search the tests for pipeline.write_json when another command stops using it. Four of them still replace it for submit --manifest and resolve.",
+  "related": [
+    "esc-b53e581f89734bd5be5160aa37231cc0",
+    "esc-48f70e8fc80c4db7913d934bf350a7c4"
+  ],
+  "guards": [
+    {
+      "selector": "jobs/test_setup_hardening.py::Hardening.test_active_source_survives_resolution_and_resubmission",
+      "strategy": "unit",
+      "claim": "The test fails if a resolution job or its next submission loses the commit, names another one or keeps it in spite of --refresh-source.",
+      "control": "It passes for each function that writes the same file.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-test-that-watched-how-a-job-is-written"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 18d08fce32ed the old steps see no job, although resubmit wrote the right one.",
+    "fixed": "The test reads the job from its file. It passes on that code, on the code before and after, and fails if the commit gets lost.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-test-that-watched-how-a-job-is-written"
+  }
+}

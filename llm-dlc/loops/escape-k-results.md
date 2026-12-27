@@ -11,7 +11,8 @@ This round checked whether the tests around setup and test evidence notice the f
   [found two more](#found-on-the-way), which round spy-11 repaired. That round found
   [one more](#a-first-job-without-its-level), which round spy-12 repaired. Round spy-13 repaired
   [what `resubmit` did with a request](#a-job-that-is-submitted-again), and round spy-14 the case of
-  [a job that names a commit without its request](#a-job-that-names-a-commit-without-its-request).
+  [a job that names a commit without its request](#a-job-that-names-a-commit-without-its-request). Round spy-15 repaired
+  [a test that watched how a job is written](#a-test-that-watched-how-a-job-is-written).
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -357,6 +358,32 @@ These tests hold it, and each fails on `7336d9fb0dd1`. Only the last one starts 
 
 Thirty-two planted faults were all noticed. Git is now asked for each row of a manifest that names a commit and has a request. A preview of
 400 such rows took 3.8 s on a busy machine, and 0.6 s without a commit.
+
+### A test that watched how a job is written
+
+Round spy-15, 27 December, on `949b8b21a679`. `jobs/test_setup_hardening.py::Hardening.test_active_source_survives_resolution_and_resubmission`
+checks that a resolution job runs at the newest commit that still asks for it, and that `resubmit` keeps this commit unless
+`--refresh-source` is given. se-r saw it fail in the review of round set-q87. The commands were right and the test was out of date.
+This is [esc-7a3f4bbccf804822845717b959d8138c](../regressions/esc-7a3f4bbccf804822845717b959d8138c.json).
+
+A script repeated the old test's steps with made-up jobs:
+
+| Code | What the old steps saw | The test now |
+|---|---|---|
+| `9580aaa65675`, before round ink-12 | `pipeline.write_json` got the right job | Passes |
+| `18d08fce32ed`, round ink-12, landed at 05:12 UTC | Nothing, because `resubmit` writes with another function now | Passes |
+| `871c066e19c9`, with round spy-14, landed at 05:45 UTC | A refusal, because `resubmit` now asks Git for the made-up commit | Passes |
+
+Neither round noticed, because the quick run on this machine left the test out for its time, and neither named it.
+
+The test now reads each new job from its file, whichever function writes it, and Git knows the made-up commits. It stays in one piece, so
+the job that `resolve` really writes is the one that is submitted again. Most of its time went into loading `jsonschema` and into
+disk syncs. Without them it is quick enough for the quick run.
+
+In a copy of the code the commit got lost in ten ways, and the test failed each time. In one of them the job in memory was right and only
+the file lacked the commit. The old test couldn't have seen that. Two other ways to write the same file leave it passing.
+
+Four more tests replace `pipeline.write_json`. They cut off `submit --manifest` or collect what `resolve` writes, and both still use it.
 
 ## Planted faults
 
