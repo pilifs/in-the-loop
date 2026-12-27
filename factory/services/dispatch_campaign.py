@@ -153,7 +153,13 @@ class CampaignDispatch(Permissions):
 
     def __init__(self, dispatch):
         super().__init__(dispatch)
+        from .campaign_receipts import CampaignReceipts
+        self.receipts = CampaignReceipts(self)
         self.evidence = Evidence(dispatch)
+
+    def _proof(self, campaign):
+        from .campaign_receipts import connected
+        return self.receipts if connected(self.work, campaign) else self.evidence
 
     def document(self, digest):
         return decode(self.d.vault.read(digest))
@@ -191,22 +197,31 @@ class CampaignDispatch(Permissions):
 
     def assignment(self, view, item, kind):
         queue = self._selection(view)
+        proof = self._proof(view["campaign"])
         if queue and item not in view["outstanding"] and kind in ("close", "closed", "superseded"):
             work, opened, expected = rules.accepted(view, queue, item)
-            ref = self.evidence.integrated(work, expected["review"])
-            _, receipt = self.evidence.get(ref, "local-acceptance", item)
-            require(receipt == dict(expected, item=item), "queue and private acceptance differ")
+            ref = proof.integrated(work, expected["review"])
+            if proof is self.evidence:
+                _, receipt = self.evidence.get(ref, "local-acceptance", item)
+                require(receipt == dict(expected, item=item), "queue and private acceptance differ")
             return work, opened, None
         work, opened, source = rules.assignment(view, item, self.document, queue=queue,
                                                 asking=kind in ("exception", "question"))
         if queue and kind in ("start", "follow-up"):
             team = work["team"]
-            owners = {m["owner"] for m in rules.recipients(view, team)}
-            for _, previous in rules.attempts(queue):
-                if previous["status"] == "on-branch" and previous["work"]["team"] == team:
-                    prior = previous["work"]["item"]
-                    if self.work.value(PREFIX + "start/" + prior)[0]:
-                        require(owners <= self.evidence.closed(prior), "close the previous campaign round first")
+            if proof is self.receipts:
+                from .campaign_receipts import require_closed
+                require_closed(self.work, view, queue, team, work["task"])
+                if not self.work.value(PREFIX + "start/" + item)[0]:
+                    require(queue["tasks"][work["task"]]["held"]["status"] == "assigned",
+                            "start before any delivery observation")
+            else:
+                owners = {m["owner"] for m in rules.recipients(view, team)}
+                for _, previous in rules.attempts(queue):
+                    if previous["status"] == "on-branch" and previous["work"]["team"] == team:
+                        prior = previous["work"]["item"]
+                        if self.work.value(PREFIX + "start/" + prior)[0]:
+                            require(owners <= self.evidence.closed(prior), "close the previous campaign round first")
         if queue is not None and source and kind == "follow-up":
             _, finding = self.evidence.get(source, "finding")
             require(queue["tasks"][work["task"]]["origin"] == [finding["task"]], "different discovery origin")
@@ -273,15 +288,22 @@ class CampaignDispatch(Permissions):
         """Manager scheduling may narrow a start to an earlier private review."""
         require(isinstance(after, dict) and set(after) == {"local"}, "expected a private after.local condition")
         review = after["local"]
-        _, fact = self.evidence.get(review, "review")
+        proof = self._proof(view["campaign"])
+        if proof is self.receipts:
+            fact = proof.review_ticket(review)
+        else:
+            _, fact = proof.get(review, "review")
         require(rules.scope(fact) == rules.scope(view), "dependency outside the campaign")
         pair = rules.recipients(view, fact["team"])
         start = self.started(fact["item"], pair, grant)
         original = self.manifest(start)["assignment"]
         require(key(original) == fact["item"], "wrong prior assignment")
-        self.evidence.reviewed(original, review, positive=True)
+        if proof is self.receipts:
+            proof.reviewed(original, review, positive=True, accepted=fact["item"] not in view["outstanding"])
+        else:
+            proof.reviewed(original, review, positive=True)
         if delivering:
-            self.evidence.integrated(original, review)
+            proof.integrated(original, review)
         return review
 
     def _build(self, actor, grant, kind, args, *, delivery=None):
@@ -293,6 +315,7 @@ class CampaignDispatch(Permissions):
         require("item" in args, "name the exact outstanding item")
         item = args["item"]
         work, opened, source = self.assignment(view, item, kind)
+        proof = self._proof(view["campaign"])
         team = work["team"]
         cut = self._authorize(view, actor, team)
         pair = rules.recipients(view, team)
@@ -339,7 +362,7 @@ class CampaignDispatch(Permissions):
         elif kind == "revision":
             require(set(args) == {"item", "review"}, "give the rejected review")
             evidence.append(self.started(item, pair, grant))
-            review = self.evidence.reviewed(work, args["review"], positive=False)
+            review = proof.reviewed(work, args["review"], positive=False)
             evidence.append(args["review"])
             body = (f"Revise {review['revision']} against the recorded review {args['review']}. "
                      "Keep this assignment. Request fresh review.")
@@ -348,20 +371,25 @@ class CampaignDispatch(Permissions):
             require(set(args) == {"item", "after"} and isinstance(after, dict) and set(after) == {"local"},
                     "close requires after.local with the exact review")
             evidence.append(self.started(item, pair, grant))
-            review = self.evidence.reviewed(work, after["local"], positive=True)
+            if proof is self.receipts:
+                require(item not in view["outstanding"], "waiting for private integration")
+                review = proof.reviewed(work, after["local"], positive=True, accepted=True)
+            else:
+                review = proof.reviewed(work, after["local"], positive=True)
             evidence.append(after["local"])
             body = (f"Check private integration of {review['revision']}. Settle advice and close this campaign "
                     "round only. No canonical landing or new assignment.")
         else:
             raise Problem("unsupported campaign action")
         if kind == "close":
-            closed = self.evidence.closed(item)
+            closed = proof.closed(item)
             if delivery:
                 require(delivery not in closed, "member already closed")
-                self.evidence.integrated(work, args["after"]["local"])
+                if proof is self.evidence:
+                    proof.integrated(work, args["after"]["local"])
             else:
                 require(any(m["owner"] not in closed for m in pair), "both members already closed")
-        elif self.evidence.closed(item):
+        elif proof.closed(item):
             raise Problem("round is closing")
         if kind in ("start", "follow-up") and "after" in args:
             review = self._dependency(view, grant, args["after"], delivering=delivery is not None)
@@ -465,8 +493,9 @@ class CampaignDispatch(Permissions):
             if earlier["operation"] == "close":
                 args = earlier["arguments"]
                 item = args["item"]
-                current = self.evidence.last(item, "review")
-                if recipient in self.evidence.closed(item) or (current and current != args["after"]["local"]):
+                proof = self._proof(earlier["assignment"]["campaign"])
+                current = proof.last(item, "review")
+                if recipient in proof.closed(item) or (current and current != args["after"]["local"]):
                     continue  # That member can no longer act on this close.
             raise Problem("check the earlier campaign receipt")
 
@@ -478,7 +507,8 @@ class CampaignDispatch(Permissions):
         originals = [recipient_id(batch, seat["owner"]) for seat in people]
         selected = self.work.ask(*({"value": PREFIX + "recipient/" + ref} for ref in originals))
         ids = [r["value"] or ref for r, ref in zip(selected["answers"], originals, strict=True)]
-        closed = self.evidence.closed(doc["arguments"]["item"]) if doc["operation"] == "close" else set()
+        closed = (self._proof(doc["assignment"]["campaign"]).closed(doc["arguments"]["item"])
+                  if doc["operation"] == "close" else set())
         snapshot = self.work.ask(*({"show": delivery} for delivery in ids))
         if snapshot["head"] != selected["head"]:
             raise itl.Refused("headMoved", "recipient state changed during inspection")

@@ -226,8 +226,12 @@ on the private branch. A different settlement does not qualify.
 Both partners must record closure before their next start. Finish
 all closes before the manager asks the queue to finish the campaign.
 
-The queue's observations of delivery, activity and branch inclusion
-are separate fixture inputs. Dispatch does not advance those states.
+After CAM-05 starts and the grant is signed, the workshop dispatcher may call
+`desk.receipts.connect(DISPATCHER, campaign)` before the first assignment.
+This selects [recorded receipts](campaign-receipts.md) for delivery and activity.
+CAM-05 records the
+private acceptance. Both members close independently. In the standalone
+dispatch fixture the queue observations remain separate inputs.
 
 `desk.evidence.supply(campaign, item, kind, actor, **fields)` in the
 [evidence fixture](services/dispatch_campaign_evidence.py) returns a

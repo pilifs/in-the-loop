@@ -1,0 +1,39 @@
+{
+  "id": "esc-8c68f9fd897443459b23e53dc4653816",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign receipts",
+  "paths": [
+    "factory/services/campaign_receipts.py"
+  ],
+  "head": "0551ad354ca89dac9837afc89b01cfaacd23ee7c",
+  "submitted": "0551ad354ca89dac9837afc89b01cfaacd23ee7c",
+  "firstFailure": "0551ad354ca89dac9837afc89b01cfaacd23ee7c",
+  "originalRun": "mat-q146",
+  "detectingRun": "mat-q146, ma-r with LAB's landed fixture",
+  "symptom": "The unmodified LAB workshop stopped at its first ordinary queue observation after combining with the new adapter.",
+  "evidence": "llm-dlc/loops/campaign-receipts-results.md#explicit-enrollment",
+  "expected": "A campaign uses the receipt adapter only after its explicit durable opt-in, before any assignment.",
+  "invariant": "Adding the adapter cannot implicitly convert another workshop or mix observations.",
+  "cause": "The adapter interpreted an integration and a grant together as enrollment.",
+  "miss": "missing case",
+  "whyMissed": "The LAB fixture arrived after the original base. Its own quick cases did not run the combination.",
+  "lesson": "Check the same installed fixture both before and after explicit enrollment.",
+  "strategy": "campaign-receipts",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_receipts.py::Progress.test_enrollment_requires_its_own_permanent_marker",
+      "strategy": "unit",
+      "claim": "The presence of a grant and integration alone does not select connected progress.",
+      "control": "Leave the original fixture alone without the explicit marker. Keep the selection after revocation and reject a damaged marker.",
+      "reason": "Both existing prerequisites are common to an older fixture.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-receipts-results.md#explicit-enrollment"
+      }
+    }
+  ],
+  "owner": "Factory campaigns",
+  "next": "Require a deliberate choice before the first assignment."
+}
