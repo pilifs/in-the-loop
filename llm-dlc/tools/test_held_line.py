@@ -234,9 +234,9 @@ class LetGo(unittest.TestCase):
             self.enterContext(mock.patch.object(owner, name, value))
 
     @classmethod
-    def commit(cls, message, files, parent=None):
+    def commit(cls, message, files, parent=None, other=None):
         lines = ["commit refs/heads/made-up", "mark :1", "committer A <a@example.invalid> 0 +0000", f"data {len(message)}", message]
-        lines += [f"from {parent}"] * bool(parent)
+        lines += [f"from {parent}"] * bool(parent) + [f"merge {other}"] * bool(other)
         for path, text in files.items():
             lines += [f"M 100644 inline {path}", f"data {len(text)}", text]
         return cls.writer.call("fast-import", "--quiet", "--force", data="\n".join([*lines, "get-mark :1", ""]).encode()).decode().strip()
@@ -245,10 +245,10 @@ class LetGo(unittest.TestCase):
         self.list.write_text(json.dumps(places))
         held_line.LET_GO["H1"] = key([self.items, places])
 
-    def refused(self, candidate):
+    def refused(self, candidate, base=None):
         """None if the guard lets CANDIDATE pass, and otherwise which hold it names."""
         try:
-            return held_line.refuse(self.writer, self.mode, candidate, self.base)
+            return held_line.refuse(self.writer, self.mode, candidate, base or self.base)
         except writer.WriterError as error:
             return error.args[0].partition("(")[2].partition(")")[0]
 
@@ -290,6 +290,17 @@ class LetGo(unittest.TestCase):
         self.decide(self.places)
         held_line.LET_GO["H2"] = held_line.LET_GO.pop("H1")
         self.assertEqual(self.refused(self.tip), "H1")
+
+    @cost("tool")
+    def test_work_from_before_the_listed_places_needs_the_entry_even_once_they_are_on_the_line(self):
+        """The guard compares a merge with each of its parents. To the older one, what the line has had for long is new."""
+        older = self.commit("Older", {"mine": "text"}, self.base)
+        landing, newer = self.commit("Land it", {"mine": "text"}, self.tip, older), self.commit("Newer", {"mine": "text"}, self.tip)
+        self.decide(self.places)
+        for answers in ((None, None, False), ("H1", None, True)):
+            page = held_line.page_check(self.writer, self.mode)[0](self.files["notes"].encode(), "notes")
+            self.assertEqual((self.refused(landing, self.tip), self.refused(newer, self.tip), page), answers)
+            held_line.LET_GO.clear()
 
     def answers(self, pages):
         """What the page check says to each of PAGES, once the guard has said the same to a commit with that page alone."""

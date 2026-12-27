@@ -756,7 +756,10 @@ The user can let exact places of a kept result go out as they are. `LET_GO` in `
 then names the hold and a digest of the private list of places together with the hold's inventory. A place is
 one version of a file at one path, or the message of one commit. Everything else is still refused, including
 any later version of a listed file, also when a tool writes it. If the list is missing or differs, nothing passes.
-Remove the entry once these places are on develop.
+Keep the entry even once these places are on develop. The guard compares a merge with each of its parents, so without
+the entry it refuses to land or push any work that began before they reached the line. Remove it when no such work is
+left and the last merge of it is on develop.
+From then on the listed places are refused like any other text, also in a page that a tool writes again.
 
 Each check reads the decision anew. Once the user clears the hold, new text of it may land, be pushed and stand in
 generated pages. Pages that had left it out get it back with the next rendering. Waiting and kept holds refuse, so
