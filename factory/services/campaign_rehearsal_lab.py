@@ -5,8 +5,8 @@
 takes a campaign through three sequences of single steps and keeps their records in FOLDER, to test the reader and the judge. The scenarios themselves are in
 campaign_rehearsal_runs.py.
 
-Everybody in it is invented, and so are the key and the clock. The parts are the real ones, also the writer, which has a line of its own here. Nobody connects the messages
-to the queue yet, so the rehearsal tells it about each delivery. What a part can't do yet goes through `Record.cannot`, which shows the refusal and names the step.
+Everybody in it is invented, and so are the key and the clock. The parts are the real ones, also the writer, which has a line of its own here. The queue hears of deliveries
+and of the work from Q146, which reads the records of the messages and of the pairs. What a part can't do yet goes through `Record.cannot`, which shows the refusal and names the step.
 Nothing of this works outside its own temporary folder, and a scenario takes up to a minute, so no quick test runs one.
 """
 from __future__ import annotations
@@ -145,7 +145,7 @@ class Record:
             why = str(problem)
         else:
             raise AssertionError(f"{by} was allowed to do what had to be refused")
-        if says not in why:
+        if not says or says not in why:
             raise AssertionError(f"{by} was refused for another reason: {why}")
         if len(self.catch_up()) != before:
             raise AssertionError(f"{by} was refused, and something has changed all the same")
@@ -245,8 +245,9 @@ class Camp:
         self.change("plan", specs=specs)
         self.integration.start(DISPATCHER, self.reviewer)
         self.permit(limits)
+        self.desk.receipts.connect(DISPATCHER, name)
         self.seen, record.heads[name] = self.work.base, self
-        self.rooms, self.held, self.reviewed = {}, {}, {}
+        self.rooms, self.held, self.reviewed, self.starts = {}, {}, {}, {}  # by task. `starts` is by assignment
         record.catch_up()
 
     def spec(self, task, number, needs=MappingProxyType({})):
@@ -319,8 +320,15 @@ class Camp:
     def issue(self, kind, **args):
         """The message is decided, and nobody has got it yet."""
         batch = self.desk.issue(self.manager, self.desk.draft(self.manager, self.grant, kind, **args))
+        if kind == "start":
+            self.starts[args["item"]] = batch
         self.record.catch_up()
         return self.desk.status(batch)
+
+    def progress(self, task):
+        """The queue learns what the messages and the pair have recorded since the last time. The manager asks for it."""
+        self.desk.receipts.advance(self.manager, self.starts[self.held[task]["item"]])
+        self.record.catch_up()
 
     def deliver(self, row, result="accepted"):
         self.desk.offer(self.manager, row["delivery"])
@@ -367,33 +375,40 @@ class Camp:
         return room
 
     def begin(self, team, round_, task):
-        """Both have got their message. They join, and the queue hears of it."""
+        """Both have got their message. They join, and the worker says that the work has begun."""
         self.rooms[task] = [self.join(seat, round_) for seat in (f"{team}-W", f"{team}-R")]
-        for status in ("sent", "received", "active"):
-            self.change("delivery" if status != "active" else "activity", task=self.tasks[task], item=self.held[task]["item"], status=status)
+        self.rooms[task][0].status("working", PHASE)
+        self.progress(task)
         return task
 
     # A pair, and what the manager does with its contribution.
 
-    def returning(self, task):
-        """The queue sees the contribution come back. During a pause it takes no observation, and then the review waits for the end of the pause."""
-        self.change("activity", task=self.tasks[task], item=self.held[task]["item"], status="in-review")
+    def report(self, task, who, base=None):
+        """The worker hands the committed revision over, or the reviewer has looked at it."""
+        note = self.work.homes / "note"
+        note.write_text("invented\n")
+        room = self.rooms[task][("handoff", "reviewed").index(who)]
+        room.status(who, PHASE, revision=self.revision(task), base=base or self.held[task]["base"], report=note)
 
-    def hand(self, task, change, positive=True):
-        """The worker commits CHANGE, files by name, and both report. Returns the review."""
-        room, work = self.rooms[task][0], self.held[task]
+    def hand_over(self, task, change):
+        """The worker commits CHANGE, files by name, and reports it. The queue sees it come back. During a pause it takes nothing in, and the review waits for the end of the pause."""
+        room = self.rooms[task][0]
         for path, text in change.items():
             (room.root / path).write_text(text)
         pair_moves.jj(room.root, "commit", "-m", f"{task} for the card", snapshot=True)
-        revision, note = pair_moves.inspect(room.root).parent, self.work.homes / "note"
-        note.write_text("invented\n")
-        if self.queue.inspect(self.name)["tasks"][self.tasks[task]]["state"] == "active":
-            self.returning(task)
-        for one, word in zip(self.rooms[task], ("handoff", "reviewed")):
-            one.status(word, PHASE, revision=revision, base=work["base"], report=note)
-        review = self.reviewed[task] = self.integration.review(self.rooms[task][1].actor, work["item"], revision, positive)
+        self.report(task, "handoff")
+        self.progress(task)
+
+    def review(self, task, positive=True):
+        self.report(task, "reviewed")
+        review = self.reviewed[task] = self.integration.review(self.rooms[task][1].actor, self.held[task]["item"], self.revision(task), positive)
         self.record.catch_up()
         return review
+
+    def hand(self, task, change, positive=True):
+        """Both, one after the other. Returns the review."""
+        self.hand_over(task, change)
+        return self.review(task, positive)
 
     def rebase(self, task):
         """The worker goes on from the branch as it stands now, with nothing of the first version."""
@@ -492,6 +507,25 @@ class Camp:
         for room in self.rooms[task]:
             room.close()
         self.record.catch_up()
+
+    def close(self, task, seats=2):
+        """The manager tells both that their contribution is on the branch, and each closes. With SEATS 1 the reviewer hasn't got the message yet, and it is returned."""
+        rows = self.issue("close", item=self.held[task]["item"], after=dict(local=self.reviewed[task]))
+        for row, room in [*zip(rows, self.rooms[task])][:seats]:
+            self.deliver(row)
+            room.close()
+        self.record.catch_up()
+        return rows[-1]
+
+    def take_back(self, task):
+        """An assignment ends without a contribution. If its message went out, both close first, and Q146 sees that. If not, Q146 has to find that nothing went out."""
+        item = self.held[task]["item"]
+        if item in self.starts:
+            self.leave(task)
+            self.progress(task)
+        else:
+            self.desk.receipts.retract(self.manager, self.name, item)
+        self.change("reconcile", task=self.tasks[task], item=item)
 
     def freeze(self):
         frozen = self.integration.freeze(self.manager)
@@ -606,18 +640,15 @@ class Camp:
         return revision
 
     def begins_on(self, task, broken):
-        """The pair builds on a trial that failed, and reports it. Q111 has to refuse the review."""
+        """The pair builds on a trial that failed, and reports it. Q146 doesn't count that as handed over, and Q111 has to refuse the review."""
         worker, reviewer = self.rooms[task]
-        note = self.work.homes / "note"
-        note.write_text("invented\n")
         pair_moves.jj(worker.root, "new", broken, snapshot=True)
         (worker.root / "legend.py").open("a").write("# On the failed trial.\n")
         pair_moves.jj(worker.root, "commit", "-m", "on the failed trial", snapshot=True)
-        revision = pair_moves.inspect(worker.root).parent
-        self.returning(task)
-        for one, word in ((worker, "handoff"), (reviewer, "reviewed")):
-            one.status(word, PHASE, revision=revision, base=broken, report=note)
-        self.refused(reviewer.current()[0].name, "", partial(self.integration.review, reviewer.actor, self.held[task]["item"], revision, True),
+        for who in ("handoff", "reviewed"):
+            self.report(task, who, broken)
+        self.progress(task)
+        self.refused(reviewer.current()[0].name, "expected the current task in review", partial(self.integration.review, reviewer.actor, self.held[task]["item"], self.revision(task), True),
                      dict(kind="task", owner=self.name, task=task, state="active", pair=self.held[task]["team"], base=broken))
         pair_moves.jj(worker.root, "new", self.seen, snapshot=True)
 
@@ -820,9 +851,9 @@ def two_pauses(record):
     camp.advance(trial)
     camp.leave(task)
     task = camp.start("Cedar", "cedar-1")
-    camp.returning(task)
+    camp.hand_over(task, objective.CAMPAIGN[task])
     camp.decide("pause")
-    review = camp.hand(task, objective.CAMPAIGN[task])
+    review = camp.review(task)
     camp.refused(MANAGER, "campaign inactive", camp.changing("assign", team="Fir", round="fir-1", phase=PHASE), dict(kind="task", owner=camp.name, task="kilometres", state="assigned", pair="Fir", round="fir-1", by=MANAGER))
     camp.refused(MANAGER, "campaign inactive", camp.trying(review), *camp.merge(task))
     camp.decide("resume")
@@ -849,7 +880,7 @@ def side_by_side(record):
 
 STEPS = {"the-return": the_return, "two-pauses": two_pauses, "side-by-side": side_by_side}
 # What the rehearsal itself said in place of a part. Nobody may take these sequences for a demonstration.
-STAND_INS = ("the connection from the messages to the queue", "the transport of a message and whether it arrived", "every participant, the operator's key and the clock", "the watcher, who asks the writer")
+STAND_INS = ("the transport of a message and whether it arrived", "every participant, the operator's key and the clock", "the watcher, who asks the writer")
 
 
 def main(words):

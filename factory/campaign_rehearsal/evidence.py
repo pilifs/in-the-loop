@@ -18,6 +18,7 @@ PARTS = {  # the files without which a part isn't there
     "Q110": ("factory/rules/campaign_queue.py", "factory/services/campaign_queue.py"),
     "Q111": ("factory/rules/campaign_integration.py", "factory/services/campaign_integration.py", "factory/services/campaign_trials.py"),
     "Q112": ("factory/rules/campaign_admission.py", "factory/services/campaign_admission.py", "factory/landing/campaign_line.py"),
+    "Q146": ("factory/rules/campaign_receipts.py", "factory/services/campaign_receipts.py"),  # tells the queue what the messages and the pairs have recorded
 }
 
 OWN = ("factory/campaign_rehearsal", "factory/services/campaign_rehearsal_lab.py", "factory/services/campaign_rehearsal_runs.py")  # the rehearsal itself
@@ -52,6 +53,11 @@ def changed_here(root=ROOT):
     return [*OWN] if said is None else [line.strip().rpartition(" ")[2] for line in said.splitlines() if "/records/" not in line]
 
 
+def moved_on(ran, root=ROOT):
+    """Whether the rehearsal has another judge, reader or scenario now than in the tree that RAN."""
+    return git(root, "cat-file", "-t", f"{ran}^{{commit}}") == "commit" and git(root, "diff", "--quiet", str(ran), "HEAD", "--", *OWN) is None
+
+
 def known(part, revision, ran, root=ROOT):
     """Whether this part stood at this revision in the tree that RAN, and the history of this checkout has that tree. The checkout may be newer."""
     if any(not isinstance(one, str) or not re.fullmatch("[0-9a-f]{40}", one) for one in (revision, ran)) or git(root, "merge-base", "--is-ancestor", ran, "HEAD") is None:
@@ -60,7 +66,7 @@ def known(part, revision, ran, root=ROOT):
 
 
 def simulated(sources):
-    """What the records themselves show to be simulated: the queue has heard of a delivery or of work from the fixture and not from a part."""
+    """What the records themselves show to be simulated: the queue has heard of a delivery or of work from the fixture and not from Q146."""
     told = [one for one in sources if one.get("kind") == "CampaignQueueEntry" and one["data"].get("action") in ("delivery", "activity") and one["actor"].get("id") == "campaign-queue-fixture"]
     return ["the connection from the messages to the queue"] if told else []
 

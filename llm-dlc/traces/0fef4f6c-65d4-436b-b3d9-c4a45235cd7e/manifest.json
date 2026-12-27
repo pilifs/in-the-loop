@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T15:21:56.159Z",
-  "duration_seconds": 372310,
+  "ended": "2026-12-27T15:42:32.270Z",
+  "duration_seconds": 373546,
   "stats": {
-    "turns": 115,
-    "api_calls": 2315,
-    "tool_calls": 3043,
+    "turns": 116,
+    "api_calls": 2354,
+    "tool_calls": 3083,
     "tool_errors": 48,
-    "compactions": 25,
+    "compactions": 26,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 4888,
-      "output_tokens": 3850563,
-      "cache_read_input_tokens": 734454545,
-      "cache_creation_input_tokens": 13675768
+      "input_tokens": 4968,
+      "output_tokens": 3904353,
+      "cache_read_input_tokens": 752702905,
+      "cache_creation_input_tokens": 13893656
     }
   },
   "tools": {
-    "Bash": 2984,
+    "Bash": 3024,
     "TaskStop": 23,
     "ToolSearch": 15,
     "Write": 7,
@@ -402,24 +402,38 @@
     {
       "index": 25,
       "started": "2026-12-27T14:20:25.735Z",
-      "ended": "2026-12-27T15:21:56.159Z",
-      "turns": 0,
-      "api_calls": 77,
+      "ended": "2026-12-27T15:39:10.249Z",
+      "turns": 1,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 130585,
-        "cache_read_input_tokens": 25684444,
-        "cache_creation_input_tokens": 654918
+        "input_tokens": 222,
+        "output_tokens": 179181,
+        "cache_read_input_tokens": 43144904,
+        "cache_creation_input_tokens": 735758
       },
-      "peak_context_tokens": 484557
+      "peak_context_tokens": 565397
+    },
+    {
+      "index": 26,
+      "started": "2026-12-27T15:39:11.442Z",
+      "ended": "2026-12-27T15:42:32.270Z",
+      "turns": 0,
+      "api_calls": 6,
+      "usage": {
+        "input_tokens": 12,
+        "output_tokens": 5194,
+        "cache_read_input_tokens": 787900,
+        "cache_creation_input_tokens": 137048
+      },
+      "peak_context_tokens": 158599
     }
   ],
   "log": {
-    "sha256": "9b1714643926f41b1896d309eb29c9944464116d06cd832dadbabd8dfbaf40c1",
-    "bytes": 28658667,
-    "lines": 24301,
+    "sha256": "249d5830e2d69cf6742626c135a83cfe14639fe88875da10526786aced148fd6",
+    "bytes": 28973022,
+    "lines": 24658,
     "gzip_bytes": null,
-    "cutId": "bd40af34e31a5fd9f099a485e0260c9baf9d7ff864475cfe0a3dc85122667304",
+    "cutId": "c5834673d302d800e2634eb2c8d35a6271d6c5a65269e5ed30d0053032639a4b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2216,6 +2230,14 @@
       "summary": "Say exactly which rehearsal runs la-r repeated",
       "body": "la-r repeated eight of the twelve runs and not six, and judged the other four again from the saved files. The page now names them. It also says that four scenarios have a gap instead of that they stopped, because five-pairs went on to its landing, and that the queue was simulated in the campaign runs only.\n\nOnly the results page changed. The quick series dd113326005d passed with 543 tests and 230 saved cases.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9b1714643926f41b1896d309eb29c9944464116d06cd832dadbabd8dfbaf40c1"
+    },
+    {
+      "change_id": "mrruxkvntpwymltlzlxqrlyxwounkrsy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse campaigns with the queue fed by recorded receipts",
+      "body": "The campaign rehearsal told the queue about each delivery itself, so none of its runs could count as a demonstration, and four of twelve scenarios stopped early. The reviewed connection of Q146 (d08d62244253) reads those steps from the records of the messages and of the pairs. The scenarios use it now. Rounds are closed by message, a pair gets its second task, and an assignment is taken back through Q146.\n\nThe judge had a defect that was already on the line. It counted a round as closed when the seat had only read the message about it. Now only the seat's own close counts. The record is esc-4cb3d93c8dd94981856593c91e86c629. The first joint rehearsal isn't affected, because every pair closed by itself there.\n\nThe reader accepts a parent message from the advisor, which FAC had found missing, and each step of the queue has to name records that exist. A kept result of another version of the rehearsal is named as such and not called unusable.\n\nChecked with the quick series 053a465169ef4d4fa69119664969f212, 54 targets and 558 tests, clean. Its time filter left out guards in the rehearsal's own test file. Each of 13 checks was cut out once in a scratch copy, and a test noticed every cut. No whole scenario has run on this version yet, that comes next. No slow test ran. Everything stays in isolated folders with invented participants.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "249d5830e2d69cf6742626c135a83cfe14639fe88875da10526786aced148fd6"
     }
   ],
   "logs": {
@@ -3908,6 +3930,15 @@
       "lines": 24301,
       "gzip_bytes": null,
       "cutId": "bd40af34e31a5fd9f099a485e0260c9baf9d7ff864475cfe0a3dc85122667304",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "249d5830e2d69cf6742626c135a83cfe14639fe88875da10526786aced148fd6": {
+      "url": null,
+      "bytes": 28973022,
+      "lines": 24658,
+      "gzip_bytes": null,
+      "cutId": "c5834673d302d800e2634eb2c8d35a6271d6c5a65269e5ed30d0053032639a4b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

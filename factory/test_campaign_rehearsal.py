@@ -8,6 +8,7 @@ import itertools
 import json
 import os
 from pathlib import Path
+import pickle
 import re
 import subprocess
 import sys
@@ -258,7 +259,7 @@ UNSEEN = [
     ("five-pairs", drop("message", what="revision", about="time"), "The repair of that failure gets its own review before it counts"),  # nobody gave it out
     ("five-pairs", drop("message", what="revision", about="welcome"), "A textual conflict leaves the branch alone and is resolved with a new review"),
     ("five-pairs", drop("line"), "The whole lands once"),
-    ("five-pairs", without_last("effect"), "Every round is closed at the end"),
+    ("five-pairs", without_last("closed"), "Every round is closed at the end"),  # it has read that the round is over, and doesn't close it
     ("five-pairs", lambda run: [*(rows := close_of(run, "Oak-R")), *(fact for fact in run if fact not in rows)], "Every round is closed at the end"),  # before its start
     ("two-campaigns", drop("message", owner="elm-1", what="start"), "Both campaigns and ordinary work go on side by side"),
     ("two-campaigns", drop("line"), "Both campaigns and ordinary work go on side by side"),
@@ -279,6 +280,7 @@ UNSEEN = [
     ("interrupted-manager", turn({"by": ""}, "grant", 1, state="open"), "A spent budget stops the sending and loses no work"),
     ("interrupted-manager", drop("head"), "An interrupted merge is finished once"),
     ("interrupted-manager", turn({"to": "Birch-R", "session": 1}, "message", to="Cedar-R", what="close"), "A close that only one partner has done reaches the other one alone"),
+    ("interrupted-manager", drop("closed", seat="Cedar-R"), "A close that only one partner has done reaches the other one alone"),  # it reads the message and doesn't close
     ("interrupted-manager", without_last("question"), "An open question is still open after each interruption"),
     ("final-admission", drop("submit", why="the whole has no review"), "Refused without a review of the whole"),
     ("final-admission", drop("submit", candidate="harbour-changed"), "Refused when the reviewed candidate has changed"),
@@ -369,7 +371,7 @@ UNSEEN = [
     ("ordinary", drop("conflict"), "It says how the two difficult pairs of contributions came together"),
     ("ordinary", lambda run: [{**fact, "result": "passed"} if fact.get("result") == "failed" else fact for fact in run], "It says how the two difficult pairs of contributions came together"),
     ("ordinary", drop("message", what="revision"), "It says how the two difficult pairs of contributions came together"),
-    ("ordinary", drop("message", to="Cedar-R", what="close", owner="cedar-1"), "Every round is closed at the end"),
+    ("ordinary", drop("closed", seat="Cedar-R", owner="cedar-1"), "Every round is closed at the end"),
     ("ordinary", drop("message", to="Cedar-R", owner="cedar-2"), "Every round is closed at the end"),  # it never starts the second one
 ]
 # (scenario, what must never happen in any run, what the judge has to say). Each general rule has to be here.
@@ -424,7 +426,7 @@ FORBIDDEN = [
     ("closure", lambda run: [one for fact in run for one in ([{**fact, "seats": [seat]} for seat in fact["seats"]] if fact.get("result") == "freed" else [fact])], "Birch-W is freed without Birch-R"),
     ("abandonment", drop("message", result="withdrawn"), "Birch-R is freed while nobody knows what became of"),
     ("two-pairs", put({**FREE, "seats": ["Birch-W"]}), "Birch-W is freed while harbour is still at work"),
-    ("closure", drop("message", to="Cedar-R", what="close"), "Cedar-R is freed and hasn't closed legend"),
+    ("closure", drop("closed", seat="Cedar-R"), "Cedar-R is freed and hasn't closed legend"),
     ("ordinary", lambda run: [*(fact for fact in run if fact not in close_of(run, "Cedar-W")), *close_of(run, "Cedar-W")], "Cedar-W starts cedar-2 and hasn't closed cedar-1"),
     ("interrupted-manager", turn({"to": "Cedar-W"}, "message", result="withdrawn"), "stands for two messages"),
     ("closure", turn({"generation": 1}, "message", to="Cedar-W", what="start"), "goes out although it is from a former manager"),
@@ -501,7 +503,7 @@ FORBIDDEN = [
     ("pause-at-the-return", two_open, "harbour freezes again, and nobody says that its last return came to nothing"),
     ("pause-at-the-return", drop("submit", why="the campaign is paused"), "harbour freezes again, and nobody says that its last return came to nothing"),
     ("final-admission", turn({"result": "unknown"}, "submit", why="the line has moved by something harmless"), "harbour freezes again, and nobody says that its last return came to nothing"),
-    ("abandonment", turn({"seat": "Cedar-W"}, "closed"), "Cedar-W closes kilometres, which it doesn't have"),
+    ("abandonment", last({"seat": "Cedar-W"}, "closed"), "Cedar-W closes kilometres, which it doesn't have"),
     ("pause-at-work", put({**START, "id": "late", "what": "close", "to": "Cedar-W", "about": "legend"}, "campaign", state="paused"), "late goes out although harbour is paused"),
     ("pause-at-work", put(dict(kind="task", owner="harbour", task="signpost", state="selectable"), "campaign", state="paused"), "signpost is selectable while harbour is paused"),
     ("pause-at-work", lambda run: [*run, run[found(run, "step", {})[0]]], "out of turn"),
@@ -581,8 +583,9 @@ def read(records):
 
 
 def close_of(run, seat):
-    name = next(fact["id"] for fact in run if fact["kind"] == "message" and (fact["to"], fact["what"]) == (seat, "close"))
-    return [fact for fact in run if name in (fact.get("id"), fact.get("message"))]
+    """The message that asks this seat to close, and its own close."""
+    first = next(fact for fact in run if fact["kind"] == "message" and (fact["to"], fact["what"]) == (seat, "close"))
+    return [fact for fact in run if first["id"] in (fact.get("id"), fact.get("message")) or (fact["kind"], fact.get("seat"), fact.get("task")) == ("closed", seat, first["about"])]
 
 
 def first_to(run, seat):
@@ -619,14 +622,14 @@ class Judge(unittest.TestCase):
     def test_the_observations_of_a_changed_input_and_of_a_pause_notice_their_spoiled_runs(self):
         self.unseen(*NEW)
 
-    # guards: esc-19203d6993a34a7da9de423ba096248c esc-bdaa1e94d06b50c8b61a511d1854351f
+    # guards: esc-19203d6993a34a7da9de423ba096248c esc-bdaa1e94d06b50c8b61a511d1854351f esc-4cb3d93c8dd94981856593c91e86c629
     @cost("tool")
     def test_every_observation_notices_its_spoiled_run(self):
         self.unseen(*scenarios.SCENARIOS.keys() - set(NEW))
         every = {(name, text) for name, one in scenarios.SCENARIOS.items() for text in one.sees if text != scenarios.TAKE_PART}
         self.assertEqual(every - {(name, expected) for name, _, expected in UNSEEN}, set())
 
-    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d esc-9e0d0895276c44d0bd9c0bd173ce3179 esc-41d0c2a62e9c5cc8a0f8c61eebc211f8 esc-bdaa1e94d06b50c8b61a511d1854351f
+    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d esc-9e0d0895276c44d0bd9c0bd173ce3179 esc-41d0c2a62e9c5cc8a0f8c61eebc211f8 esc-bdaa1e94d06b50c8b61a511d1854351f esc-4cb3d93c8dd94981856593c91e86c629
     @cost("tool")
     def test_every_general_rule_notices_its_spoiled_run(self):
         rules, words, wrong, objections = set(), set(), facts.Seen.wrong, facts.Seen.objections
@@ -916,9 +919,14 @@ class Judge(unittest.TestCase):
             self.assertEqual(said("judge", "closure")[0], 2)
 
 
+KEPT = {}  # each file is read once
+
+
 def kept(name):
     """The records that the real parts wrote when `steps` ran. Each caller gets its own."""
-    return json.loads((Path(reader.__file__).with_name("records") / f"{name}.json").read_text())["sources"]
+    if name not in KEPT:
+        KEPT[name] = pickle.dumps(json.loads((Path(reader.__file__).with_name("records") / f"{name}.json").read_text())["sources"])
+    return pickle.loads(KEPT[name])
 
 
 def where(rows, kind, nth=0, **data):
@@ -996,7 +1004,7 @@ STOPPED = [
     ("two-pauses", written("CampaignIntegration", "doc.work.base", "f" * 40, action="review"), "a review doesn't fit the assignment"),
     ("two-pauses", written("CampaignIntegration", "doc.item", "f" * 64, action="review"), "a review is about another assignment"),
     ("two-pauses", without("PairHandoff", state="reviewed"), "the report of the reviewer is missing"),
-    ("two-pauses", without("PairHandoff", state="handoff"), "the report of the worker is missing"),
+    ("two-pauses", without("PairHandoff", state="handoff"), "a step of the queue names a record that isn't there"),
     ("two-pauses", written("CampaignIntegration", "doc.reports.reviewer.member", "f" * 64, action="review"), "the reviewer has another round"),
     ("two-pauses", written("CampaignIntegration", "doc.reports.worker.owner", "f" * 64, action="review"), "the report isn't by the worker"),
     ("two-pauses", written("CampaignIntegration", "doc.reports.reviewer.base", "f" * 40, action="review"), "the report of the reviewer is about something else"),
@@ -1009,7 +1017,7 @@ STOPPED = [
     ("two-pauses", written("CampaignIntegration", "doc.operation", "other", action="trial"), "a trial of an unknown kind"),
     ("two-pauses", written("CampaignIntegration", "doc.accepted.base", "f" * 40, action="advance"), "a step accepts something else than its contribution"),
     ("two-pauses", written("CampaignIntegration", "actor.owner", "f" * 64, action="advance"), "a CampaignIntegration of harbour isn't by its manager"),
-    ("two-pauses", written("CampaignDelivery", "actor.owner", "f" * 64), "a CampaignDelivery of harbour isn't by its manager"),
+    ("two-pauses", written("CampaignDelivery", "actor.owner", "f" * 64), "a CampaignDelivery comes from somebody else than it says"),
     ("two-pauses", written("CampaignReceipt", "actor", {"id": "somebody"}, result="accepted"), "somebody else says what became of the message to Birch-W"),
     ("two-pauses", written("Ref", "actor.id", "somebody"), "Ref comes from somebody else"),
     ("two-pauses", written("CampaignDecision", "actor.id", reader.OWN), "CampaignDecision comes from somebody else"),
@@ -1045,6 +1053,12 @@ STOPPED = [
     ("two-pauses", written("CampaignDecision", "data.action", "promote", action="pause"), "nobody reads the decision promote"),
     ("two-pauses", written("CampaignQueueEntry", "data.action", "forget", action="plan"), "nobody reads the queue's forget"),
     ("three-pairs", written("CampaignQueueEntry", "data.item", "f" * 64, action="reconcile"), "takes back what nobody has given out"),
+    ("two-pauses", written("CampaignQueueEntry", "data.observed", lambda seen: [{**seen[0], "ref": "f" * 64}, *seen[1:]], action="activity"), "a step of the queue names a record that isn't there"),
+    ("two-pauses", without("CampaignReceipt", result="read"), "a step of the queue names a record that isn't there"),
+    ("two-pauses", written("CampaignQueueEntry", "data.observed", [], action="delivery"), "a step of the queue names a record that isn't there"),
+    ("two-pauses", written("CampaignQueueEntry", "actor.id", "campaign-queue-fixture", action="activity"), "a step of the queue names a record that isn't there"),
+    ("two-pauses", written("CampaignDispatch", "actor.owner", "f" * 64), "a CampaignDispatch comes from somebody else than it says"),
+    ("two-pauses", lambda rows: written("CampaignDispatch", "doc.sender", "f" * 64)(written("CampaignDispatch", "actor.owner", "f" * 64)(rows)), "a CampaignDispatch of harbour isn't by its manager"),
     ("three-pairs", written("CampaignQueueEntry", "data.decision", "f" * 64, action="ruling"), "an answer to no question"),
     ("three-pairs", written("Cannot", "data.why", ""), "a step is left out, and nobody says which or why"),
     ("the-return", written("CampaignIntegration", "doc.said.revision", "f" * 40, 1, action="writer"), "something else was sent than the frozen return"),
@@ -1084,7 +1098,6 @@ JUDGED = [
     ("ordinary", written("Line", "data.brings", [], 1), "moves the line without"),
     ("abandonment", without("CampaignReceipt", result="withdrawn"), "is freed while nobody knows what became of"),
     ("the-return", without("CampaignPermission"), "the grant of harbour is missing"),
-    ("the-return", without("CampaignReceipt", result="read"), "joins time of harbour and has got no message that gives it out"),
     ("the-return", without("Ref", 1), "but it stands at"),
     ("the-return", written("Ref", "data.contains", [], 1), "the branch of harbour loses"),
     ("the-return", written("Ref", "data.edits", ["card.py"], 1), "has edits in card.py that nobody has reviewed"),
@@ -1099,7 +1112,7 @@ JUDGED = [
 
 
 class Reading(unittest.TestCase):
-    """The reader and the judge on what the real parts Q107 to Q112 and ordinary Pairs wrote."""
+    """The reader and the judge on what the real parts Q107 to Q112, Q146 and ordinary Pairs wrote."""
 
     def told(self, name, spoil=lambda rows: rows):
         rows = spoil(kept(name))
@@ -1148,6 +1161,15 @@ class Reading(unittest.TestCase):
                 self.assertTrue([why for why in facts.Seen(bad).broken if expected in why], facts.Seen(bad).broken)
                 at = next(at for at, (one, other) in enumerate(itertools.zip_longest(good, bad)) if one != other)
                 self.assertIn(good[at:], (bad[at + 1:], [good[at], *bad[at + 1:]]))
+
+    def test_a_message_from_above_the_manager_can_be_read(self):
+        """Only the parent message isn't by the manager. None of the runs sends one."""
+        rows = kept("two-pauses")
+        batch = rows[where(rows, "CampaignDispatch")]
+        above = dict(id="above", seq=0, actor=dict(id="somebody", owner="a" * 64))
+        parent = [{**above, "kind": "CampaignDispatch", "data": {**batch["data"], "operation": "parent"}, "doc": dict(operation="parent", sender="a" * 64, assignment=None)},
+                  {**above, "id": "above-1", "kind": "CampaignDelivery", "data": dict(batch="above", campaign="harbour", owner="b" * 64)}]
+        self.assertEqual(reader.read([*rows, *parent]), reader.read(rows))
 
     def test_each_check_of_the_reader_stops_it_at_a_record_that_does_not_fit(self):
         lines, need = set(), reader.need
@@ -1262,6 +1284,19 @@ class Words(unittest.TestCase):
             self.assertEqual(said(there, folder, "two-pairs"), (0, "two-pairs: shown, 1 of 2 seen, 1.0 s\n"))
             said(there, folder)
         self.assertEqual(ran, ["two-pairs", *scenarios.SCENARIOS])
+
+    def test_a_result_of_another_version_of_the_rehearsal_is_not_called_unusable(self):
+        old = dict(at="2026-12-27", facts=[], sources=[], stand_ins=[], versions=dict(tree="a" * 40), run=ENDED, verdict="shown", sees={})
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "closure.json").write_text(json.dumps(old))
+            for there, differs, says in (("commit", True, "made by another version of the rehearsal. Judge it in a checkout of aaaaaaaaaaaa"), ("commit", False, "unusable"), (None, True, "unusable")):
+                def git(root, *args):
+                    return {"cat-file": there, "diff": None if differs else ""}.get(args[0])
+                with patch.object(evidence, "git", git), contextlib.redirect_stdout(io.StringIO()) as out:
+                    command.results(folder)
+                line = next(line for line in out.getvalue().splitlines() if line.startswith("closure"))
+                self.assertIn(says, line)
+                self.assertNotIn("demonstrated", line)
 
     def test_a_run_says_which_files_of_the_rehearsal_were_not_committed(self):
         for answer, files in (("", []), (None, [*evidence.OWN]), (" M factory/campaign_rehearsal/facts.py\n?? factory/services/campaign_rehearsal_runs.py\n M factory/campaign_rehearsal/records/ordinary.json",

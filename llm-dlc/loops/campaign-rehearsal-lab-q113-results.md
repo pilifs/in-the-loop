@@ -221,6 +221,14 @@ la-r tried changed records against the saved runs. Two kinds went by at first, a
 
 LAB's own check showed one wrong claim: that no ordinary round can wait for the line. It can, and in `three-pairs` it does. The dispatcher keeps its message back until `legend` has landed.
 
+### Found with Q146
+
+**The judge counted a round as closed when its seat had only read the message about it.** The record is [esc-4cb3d93c8dd94981856593c91e86c629](../regressions/esc-4cb3d93c8dd94981856593c91e86c629.json). It was so from edition 1 on, and the invented good runs had the same mistake.
+Q146 counts only the seat's own close, and the first single step with it showed the difference. In a run where all five pairs read the message and nobody closes, `5baaf9638ed0` and `a74acbd6bab8` both say that every round is closed.
+Now that run lacks the evidence. The first joint rehearsal isn't affected, because no message could ask for a close there and every pair closed by itself.
+
+FAC found that the reader took every message of a campaign for one by its manager. The parent message comes from the advisor, and it can be read now. No run has sent one.
+
 ### Not run in edition 2
 
 No slow test, no proof and no job. Each scenario took between 18 and 76 seconds on a busy machine and at most 46 seconds of computing.

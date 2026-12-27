@@ -13,6 +13,9 @@ import tempfile
 from . import evidence, examples, facts, objective, scenarios
 
 
+UNUSABLE = "unusable, the file says something else than its facts do for this scenario"
+
+
 def told(name):
     with tempfile.TemporaryDirectory(prefix="campaign-rehearsal-") as folder:
         return examples.example(name, objective.Repository(folder))
@@ -28,7 +31,9 @@ def results(folder=None):
         if said:
             again = scenarios.report(name, said["facts"], **{key: said[key] for key in scenarios.GIVEN if key in said})
             same = json.loads(json.dumps(again)) == said
-            state = f"{said['at']}  " + ("demonstrated" if again["demonstrates"] else again["verdict"] + ", no demonstration") if same else "unusable, the file says something else than its facts do for this scenario"
+            state = f"{said['at']}  " + ("demonstrated" if again["demonstrates"] else again["verdict"] + ", no demonstration") if same else UNUSABLE
+            if not same and evidence.moved_on(tree := said["versions"].get("tree")):
+                state = f"{said['at']}  made by another version of the rehearsal. Judge it in a checkout of {tree[:12]}"
             said = again if same else None
         print(f"{name:22}{state:12}  {one.title}")
         for gap in said["gaps"] if said else ():
@@ -37,7 +42,7 @@ def results(folder=None):
 
 
 def parts(line="HEAD"):
-    """Which of the six parts are in this revision, and as of which commit. All six have to be there before a joint rehearsal."""
+    """Which of the seven parts are in this revision, and as of which commit. All of them have to be there before a joint rehearsal."""
     found = evidence.versions(line=line)
     for part, (revision, why) in found.items():
         print(f"{part}  {revision or '':42}{why or 'there'}")

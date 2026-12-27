@@ -6,7 +6,7 @@ outside its own temporary folder. What has run and what came out is on the [resu
 
 ```sh
 python3 -m factory.campaign_rehearsal              # the scenarios, and which have run
-python3 -m factory.campaign_rehearsal parts        # which of the six parts this checkout has, and as of which revision
+python3 -m factory.campaign_rehearsal parts        # which of the seven parts this checkout has, and as of which revision
 python3 -m factory.campaign_rehearsal show closure # who takes part, what happens, what has to be seen
 python3 -m factory.campaign_rehearsal judge closure RUN.json
 ```
@@ -34,9 +34,9 @@ branch that is recorded and not carried out yet. A `freeze` names what goes to t
 correction or another base, and an attempt from before it is worth nothing.
 
 `scenarios.report` makes the result to keep, with the date, the revision of each part, all facts, the records, how the run ended and the gaps. It counts as a demonstration
-only if the real parts Q107 to Q112 ran together to the end, nothing stood in for them or was left out, and the facts can be read from the records once more. Git says whether each part
+only if the real parts Q107 to Q112 and Q146 ran together to the end, nothing stood in for them or was left out, and the facts can be read from the records once more. Git says whether each part
 stood at its revision in the tree that ran. So copied facts with invented references show nothing.
-Keep it as `NAME.json` in one folder. `results FOLDER` then says for each scenario what came out, or that it hasn't run.
+Keep it as `NAME.json` in one folder. `results FOLDER` then says for each scenario what came out, or that it hasn't run. A result can be judged only by the version of the rehearsal that made it, and `results` names that version.
 
 The invented runs show nothing about the Factory. Their merges, conflicts and checks are real Git and real Python. Who refuses what is written into the story.
 
@@ -55,8 +55,8 @@ changed files of the rehearsal names them as a gap, and one with changed parts d
 that a check ran again after a pause, or that a call was refused. The rehearsal adds these, and the reader knows them by who wrote them. It keeps a call as refused only if the part gave the expected reason and nothing changed.
 
 **A step that a part can't do yet is left out and named.** `Record.cannot` makes the call, keeps the refusal and goes on. As soon as the part can do it, the run stops there, so that somebody writes the scenario to its end.
-Every campaign run also names a stand-in: the queue hears of each delivery and of the work from the rehearsal and not from the messages. The report finds that in the records, whether the run says so or not.
-As long as that is so, no run counts as a demonstration. The scenarios don't use the connection of Q146 yet.
+The queue hears of deliveries and of the work from [Q146](../campaign-receipts.md), which reads the records of the messages and of the pairs. If it heard of them from the fixture instead, the report would find that in the
+records and name it as a stand-in, whether the run says so or not. Such a run doesn't count as a demonstration.
 
 `reader.read` turns the records into facts. It believes no summary that it can work out itself: it recomputes the result of each check from its parts and the digest of each assignment,
 and it follows each review back to both reports of the pair. It stops at a record that it doesn't know and at two that can't both be true. An ordinary message is free text, so the reader

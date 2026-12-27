@@ -23,7 +23,7 @@ FACTS = {
     "head": ("owner before result", "after adds why mainline affected contains edits step"),  # contains: what is in it, edits: what no automatic merge gives
     "step": ("id owner before after adds", ""),                      # a decision to move the branch that is recorded, and hasn't moved it yet
     "joined": ("owner seat task", ""),                               # a seat is in a round. No record names the task of an ordinary one, so the round stands for it
-    "closed": ("owner seat task", ""),                               # a seat closes its round itself, which it may at any time
+    "closed": ("owner seat task", ""),                               # a seat closes its round itself, which it may at any time. A message can only ask for it
     "freeze": ("owner revision base", ""),                           # what goes to the review of the whole. An older attempt is worth nothing from then on
     "tried": ("owner would why", "by"),                              # a step that was refused, and the facts that it would have made
     "hold": ("revision state", "owner"),                             # of a revision, or with an owner of a whole campaign for this one reason
@@ -337,9 +337,7 @@ class Seen:
         if row["what"] == "revision" and row["owner"] in self.life and self.verdicts.get((row["owner"], task.get("revision"))) != "no" and NO_MESSAGE not in self.gaps:
             self.gaps.append(NO_MESSAGE)
         round_ = row["owner"], row["to"], row["about"]
-        if row["what"] == "close":
-            self.unclosed.discard(round_)
-        elif row["what"] in WORK:
+        if row["what"] in WORK:  # reading that a round is over doesn't end it, only the seat's own `closed` does
             self.given[round_] = self.at, row.get("session", 1)
             # A campaign may give a waiting pair more work, an ordinary round comes after the last one
             if others := sorted(owner for owner, seat, _ in self.unclosed if seat == row["to"] and owner != row["owner"] and not {owner, row["owner"]} & set(self.life)):

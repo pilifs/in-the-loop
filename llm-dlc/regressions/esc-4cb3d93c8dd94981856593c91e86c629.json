@@ -1,0 +1,58 @@
+{
+  "id": "esc-4cb3d93c8dd94981856593c91e86c629",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "integration",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/scenarios.py",
+    "factory/campaign_rehearsal/examples.py"
+  ],
+  "head": "a74acbd6bab87e3c1a33ba0045a38feed276fbfd",
+  "submitted": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "firstFailure": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "integrated": "804ed2845e2ed6dfab68a01bb23c5d34ed8b8063",
+  "detectingRun": "lab-q113-e2, single steps with Q146 before the second joint rehearsal",
+  "symptom": "The judge counted a round as closed as soon as the seat had read the message that asks for it. A seat that never closed its round went by.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146",
+  "expected": "Only the seat's own close ends its round. A message that was offered, read or acknowledged can't stand for it.",
+  "cause": "In the invented runs a message and its effect were one thing, so no run had a close of its own.",
+  "invariant": "A request is never taken for what it asks for.",
+  "miss": "unfaithful fixture",
+  "whyMissed": "The good runs were written with the same mistake, so the judge and its examples agreed. The first joint rehearsal didn't show it either, because no message could ask for a close then and the pairs closed by themselves.",
+  "lesson": "For each message in an invented run, ask which record of the recipient shows that it was carried out.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "If the last seat reads that its round is over and doesn't close it, the run doesn't show that every round is closed.",
+      "control": "The same run with the close is shown.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "A seat that has only read the message can't be given back.",
+      "control": "The good run in which it closes first is accepted.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the old rule put back, both guards fail.",
+    "fixed": "Both guards pass.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+  },
+  "gap": "The fix isn't committed yet.",
+  "owner": "LAB",
+  "next": "Name the fix once it is committed.",
+  "settledBy": "The commit with the fix and both guards in a quick run."
+}

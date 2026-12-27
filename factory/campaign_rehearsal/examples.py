@@ -81,9 +81,11 @@ class Story:
         self.start(owner, pair, task, **more)
 
     def close(self, owner, *tasks):
+        """Each seat is asked to close the round, and does."""
         for task in tasks:
             for seat in self.seats(self.pairs[owner, task]):
                 self.message(owner, seat, "close", task)
+                self.leave(owner, seat, task=task)
 
     def leave(self, owner, *seats, task):
         """These seats close their round themselves. No message asks for it."""
@@ -332,8 +334,10 @@ def interrupted_manager(s):
     s.trouble("interrupted merge", "the manager")
     s.merge("harbour", "legend")
     s.message("harbour", "Cedar-W", "close", "legend")
+    s.leave("harbour", "Cedar-W", task="legend")
     s.trouble("one-sided close", "the manager")
     s.message("harbour", "Cedar-R", "close", "legend")
+    s.leave("harbour", "Cedar-R", task="legend")
     s.tell("question", id="q1", owner="harbour", about="legend", state="open")
 
 

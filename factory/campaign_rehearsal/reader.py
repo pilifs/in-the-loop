@@ -17,6 +17,7 @@ from .facts import PERSON
 
 DISPATCHER, OPERATOR = "campaign-fixture-dispatcher", "campaign-trial-operator"
 WRITER, NOTICES, OWN = "campaign-return-fixture", "dispatch-notices", "the rehearsal"  # who answers for a return, who sends ordinary messages, and who looks at Git
+RECEIPTS = "campaign-receipts"  # who tells the queue what the records of the messages and of the pairs say
 SEEN = ("Ref", "Line", "Ran", "Outcomes", "Kept", "Decisions", "Answer", "Grant", "Trouble", "Begins", "Cannot", "Refused")  # the kinds of the rehearsal itself
 # What needs no fact, because another record says the same or it changes nothing that the judge asks about.
 QUIET = {
@@ -26,7 +27,7 @@ QUIET = {
     "CampaignIntegration": {"line"},
 }
 RECEIPT = ("submission", "attempt", "before", "after", "candidate", "descriptor")  # what the evidence of an acceptance says
-SILENT = ("PairMove", "PairMoveChecked", "DispatchDraft", "LandingRecordStarted")
+SILENT = ("PairMove", "PairMoveChecked", "DispatchDraft", "LandingRecordStarted", "CampaignReceiptConnection")
 CHAINED = ("CampaignBranch", "CampaignDecision", "CampaignQueueEntry")  # each names the one before it, and the first one the admission
 
 
@@ -79,6 +80,7 @@ class Campaign:
 class Reader:
     def __init__(self, sources):
         self.sources, self.facts, self.campaigns = list(sources), [], {}
+        self.places = {one["id"]: one.get("seq") for one in self.sources}
         self.batches, self.deliveries, self.members = {}, {}, {}
         self.people, self.rounds, self.handed = {}, {}, {}  # which seat an owner has, each round that a seat joined, each report
         self.signed = {}                                    # the parts of each approved ordinary message: for whom, and which landings it waits for
@@ -105,7 +107,7 @@ class Reader:
             if kind in CHAINED:
                 self.chained(source)
             need((kind in SEEN) == (source["actor"].get("id") == OWN), f"{kind} comes from somebody else")
-            if action in QUIET.get(kind, ()) or kind in SILENT:
+            if action in QUIET.get(kind, ()) and "observed" not in source["data"] or kind in SILENT:
                 continue
             if not hasattr(type(self), kind):
                 raise Unknown(f"nobody reads {kind} {action or ''}".strip())
@@ -176,9 +178,14 @@ class Reader:
 
     def CampaignDispatch(self, one):
         self.batches[one["id"]] = one["doc"]
-        self.by_manager(one)
+        self.by_sender(one, one["doc"])
         if said := one["doc"]["assignment"]:
             self.fits(said, self.work(said["campaign"], said["team"], said["round"]), "a message")
+
+    def by_sender(self, one, doc):
+        need(one["actor"].get("owner") == doc["sender"], f"a {one['kind']} comes from somebody else than it says")
+        if doc["operation"] != "parent":  # the only message that comes from above the manager
+            self.by_manager(one)
 
     def by_manager(self, one):
         campaign = self.campaigns[one["data"]["campaign"]]
@@ -186,7 +193,7 @@ class Reader:
 
     def CampaignDelivery(self, one):
         doc = self.batches[one["data"]["batch"]]
-        self.by_manager(one)
+        self.by_sender(one, doc)
         if work := doc["assignment"]:  # the others go to the parent and give nobody work
             campaign, owner = self.campaigns[work["campaign"]], one["data"]["owner"]
             need(campaign.seats.get(owner) in campaign.teams[work["team"]].values(), f"a message about {work['round']} goes to somebody else")
@@ -302,6 +309,8 @@ class Reader:
     def CampaignQueueEntry(self, one):
         data = one["data"]
         campaign, action = self.campaigns[data["campaign"]], data["action"]
+        if "observed" in data:  # Q146 took this step from records of the messages and of the pair
+            need(one["actor"]["id"] == RECEIPTS and data["observed"] and all(self.places.get(seen["ref"]) == seen["seq"] < one["seq"] for seen in data["observed"]), "a step of the queue names a record that isn't there")
         if action in ("plan", "discover"):
             for spec in data["specs"]:
                 campaign.needs[short(spec["task"])] = [short(need) for need in spec["needs"]]
@@ -336,6 +345,8 @@ class Reader:
             work = next((work for work in campaign.work.values() if work["item"] == data["item"]), None)
             need(work, "the queue takes back what nobody has given out")
             self.tell(one, "task", owner=campaign.name, task=short(work["task"]), state="superseded", pair=work["team"], why="the assignment is taken back", by=self.who(campaign, one["actor"]))
+        elif action in QUIET["CampaignQueueEntry"]:
+            pass  # a step by Q146 that needs no fact
         elif action == "input":
             changed, more = {short(data["task"])}, True
             while more:  # the queue takes back everything that needs it
