@@ -1,6 +1,7 @@
 """Review controls using retained prefixes, invented event tails and disposable Git objects."""
 import os
 from pathlib import Path
+from copy import deepcopy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -10,7 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.refs import key
 from factory.campaign_evidence import audit, boundaries, records
-from factory.campaign_rehearsal import objective
+from factory.campaign_rehearsal import facts, objective
 from factory.rules import campaign_dispatch, campaigns
 from factory.services import dispatch_campaign as dispatch
 from factory.test_campaign_evidence import extra, readback, report, trace
@@ -48,6 +49,34 @@ def observation(rows, who, **doc):
 
 
 class Boundaries(unittest.TestCase):
+    # guards: esc-ffc279c22b5d4c28abeb1e378e0640ff
+    def test_later_reports_keep_two_orders_and_need_the_matching_judge(self):
+        # Keep the old vocabulary in this control even after the newer judge arrives.
+        self.enterContext(patch.object(facts, "FACTS", {k: v for k, v in facts.FACTS.items() if k != "answered"}))
+        dated = trace()
+        dated["sources"] = [dict(dated["sources"][0]),
+                            dict(nth=1, kind="LandingRecordStarted", inputs=[], id=key("writer")),
+                            dict(id="seen-2", seq=1, kind="Answer", data={}, actor=dict(id="the rehearsal"))]
+        dated.update(run=dict(stopped=None, seconds=1.0, played=["invented"], changed=[]),
+                     scenario="closure", verdict="shown", facts=[dict(kind="answered", ref="seen-2")])
+        answer = audit.run(dated, dated, key(dated), full=True)
+        self.assertEqual(answer["independent"], "missing")
+        self.assertIn("joint-comparison", answer["gaps"])
+        self.assertEqual(answer["judge"]["reported"], "shown")
+        self.assertEqual(answer["byFact"], ["missing"])
+        self.assertEqual(audit.run(dated, None, None)["independent"], "missing")
+        for at, field in ((0, "seq"), (1, "nth"), (2, "seq")):
+            other = deepcopy(dated)
+            other["sources"][at][field] += 1
+            self.assertEqual(audit.run(other, other, key(other))["independent"], "contradictory")
+        other = deepcopy(dated)
+        other["run"]["played"].clear()
+        self.assertIn("different-run", audit.run(other, dated, key(dated))["contradictions"])
+        self.assertIn("different-report", audit.run(dict(dated, verdict="other"), dated, key(dated))["contradictions"])
+        other = deepcopy(dated)
+        other["facts"][0]["ref"] = "absent"
+        self.assertEqual(audit.run(other, other, key(other))["independent"], "contradictory")
+
     # guards: esc-11a4e1ebdc6d47a19f06e2d8bea06492
     def test_round_inputs_follow_the_journal(self):
         bounds = prefix(29).bounds

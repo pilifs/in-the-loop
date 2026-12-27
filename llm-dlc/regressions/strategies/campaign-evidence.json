@@ -157,6 +157,15 @@
       "reason": "Compare a recorded edit with a made-up path on one disposable revision. The Git control varied only canonical receipts. The three-read replay has neither an event history nor a Git boundary.",
       "strategy": "real boundary",
       "shrink": "Observe the actual disposable Git path or object inside an isolated directory."
+    },
+    {
+      "strategy": "deterministic test",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_later_reports_keep_two_orders_and_need_the_matching_judge"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "claim": "Check the separate writer and work orders while preserving the later reported verdict.",
+      "reason": "Interleave the two orders with a rehearsal observation and disturb one binding at a time. The saved read comparison cannot exercise the dated report format. No independent joint effects are established."
     }
   ]
 }

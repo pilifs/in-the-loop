@@ -118,6 +118,11 @@ def judgment(document, items, audit):
         audit.missing("sequence-only")
     elif not isinstance(name, str) or name not in scenarios.SCENARIOS:
         audit.conflict("unknown-scenario")
+    elif isinstance(document.get("run"), dict) and not {"approved", "answered"} <= language.FACTS.keys():
+        # A later dated report needs its own judge. The installed vocabulary
+        # cannot refute a result by failing to recognize a new kind of fact.
+        out.update(scenario=name, verdict="unavailable")
+        audit.missing("matching-judge")
     elif not items:
         out.update(scenario=name, verdict="unavailable")
         audit.missing("no-facts")
@@ -149,6 +154,40 @@ def metadata(doc):
                 standIns=stand, at=doc.get("at"))
 
 
+def joint_order(audit, source):
+    """Check the two recorded orders. No inference of an effect from a later, unsupported format."""
+    audit.missing("joint-comparison")
+    run = source["run"]
+    if run["played"] or metadata(source)["standIns"]:
+        audit.missing("substitutions")
+    if run["changed"]:
+        audit.missing("reviewed-code")
+    if run["stopped"] is not None:
+        audit.missing("stopped-run")
+    seen = set()
+    work = writer = 0
+    for position, row in enumerate(source["sources"]):
+        ident = row["id"]
+        require(isinstance(ident, str) and ident and ident not in seen)
+        seen.add(ident)
+        if "nth" in row:
+            writer += 1
+            require("seq" not in row and type(row["nth"]) is int and row["nth"] == writer
+                    and type(row["inputs"]) is list)
+        else:
+            if ident.startswith("seen-"):
+                require(ident == f"seen-{position}" and row["actor"] == {"id": "the rehearsal"})
+            else:
+                work += 1
+            require(type(row["seq"]) is int and row["seq"] == work)
+        if row["kind"] == "Cannot":
+            audit.missing("unfinished-step")
+    for index, fact in enumerate(audit.facts):
+        if fact.get("kind") != "trouble" and fact.get("ref") not in seen:
+            audit.rows[index] = BAD
+            audit.conflict("unresolved-reference")
+
+
 def run(claim, archive, pin, *, full=False, code=None, repository=None):
     """PIN is supplied separately by the reviewer. No path, verdict or selection in CLAIM can select evidence."""
     from .records import Records
@@ -174,12 +213,23 @@ def run(claim, archive, pin, *, full=False, code=None, repository=None):
         source = archive["record"] if bundle else archive
         if not exact(metadata(source), metadata(claim)):
             audit.conflict("different-run")
-        if any(claim[k] != archive.get(k) for k in ("run", "repository") if k in claim):
+        joint = isinstance(source.get("run"), dict)
+        # A dated report's run description is distinct from the sidecar's run digest.
+        if joint and not exact(claim.get("run"), source["run"]):
+            audit.conflict("different-run")
+        identifiers = ("repository",) if joint else ("run", "repository")
+        if any(claim[k] != archive.get(k) for k in identifiers if k in claim):
             audit.conflict("different-run")
         if not exact(source["sources"], claim.get("sources")):
             audit.conflict("different-source-list")
         if not source["sources"]:
             audit.missing("no-independent-records")
+        elif joint:
+            reported = ("verdict", "demonstrates", "sees", "broken", "gaps", "counts")
+            if ("facts" in source and not exact(items, source["facts"])) or any(
+                    k in source and not exact(claim.get(k), source[k]) for k in reported):
+                audit.conflict("different-report")
+            joint_order(audit, source)
         else:
             bounds = Boundaries(audit, archive if bundle else {}, source, claim, code, repository)
             Records(audit, bounds).check(source["sources"])

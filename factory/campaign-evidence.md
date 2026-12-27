@@ -59,6 +59,15 @@ result in separate custody. Use only invented data and disposable stores.
   top level or in `versions`. A scenario, step sequence, date, part revision,
   substitution or source order cannot be changed in the claim. A later
   capture needs its own independent pin and fresh review.
+- A later joint report carries a `run` object with the played roles,
+  changed files, duration and any stop. This differs from the independent
+  capture's `run` digest. Given a pin, this version checks the separate
+  journal and writer orders, rehearsal observation positions, unique
+  references and agreement with the selected report. It leaves the facts
+  missing with `joint-comparison`. Its comparison of the earlier sequences
+  cannot establish the newer writer events or effects. When the installed
+  judge lacks the later vocabulary, `judge.reported` keeps the original
+  verdict and `matching-judge` marks the missing evaluation.
 - `--code DIR` and `--repository DIR` select disposable, self-contained Git
   copies under the process's resolved temporary directory. Set `TMPDIR`
   to the scratch root before starting. No path is taken from the report. The code copy

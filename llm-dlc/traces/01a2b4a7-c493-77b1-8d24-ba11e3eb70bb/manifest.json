@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T15:17:01.545Z",
-  "duration_seconds": 55188,
+  "ended": "2026-12-27T15:33:13.086Z",
+  "duration_seconds": 56160,
   "stats": {
     "turns": 15,
-    "api_calls": 1074,
-    "tool_calls": 2039,
-    "tool_errors": 28,
+    "api_calls": 1115,
+    "tool_calls": 2135,
+    "tool_errors": 29,
     "compactions": 2,
     "peak_context_tokens": 550074,
     "usage": {
-      "input_tokens": 1340062,
-      "output_tokens": 441064,
-      "cache_read_input_tokens": 290374212,
+      "input_tokens": 1360304,
+      "output_tokens": 451555,
+      "cache_read_input_tokens": 297432402,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1058,
-    "Bash": 899,
-    "apply_patch": 82
+    "exec": 1099,
+    "Bash": 950,
+    "apply_patch": 86
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
@@ -119,24 +119,24 @@
     {
       "index": 2,
       "started": "2026-12-27T14:40:45.840Z",
-      "ended": "2026-12-27T15:17:01.545Z",
+      "ended": "2026-12-27T15:33:13.086Z",
       "turns": 0,
-      "api_calls": 155,
+      "api_calls": 196,
       "usage": {
-        "input_tokens": 160719,
-        "output_tokens": 34999,
-        "cache_read_input_tokens": 16884826,
+        "input_tokens": 180961,
+        "output_tokens": 45490,
+        "cache_read_input_tokens": 23943016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 162453
+      "peak_context_tokens": 182419
     }
   ],
   "log": {
-    "sha256": "d40a250293e907689dcc00522f0fd5248239488c516d325f995b826dc660bbf9",
-    "bytes": 10738742,
-    "lines": 8709,
+    "sha256": "d2a70c0b3d9e1bfdcd79b221c53470228807836b2418e612a14f65b1862d8124",
+    "bytes": 10956550,
+    "lines": 9038,
     "gzip_bytes": null,
-    "cutId": "6193294122ed397790edf0e0aadfb29e26cc9351745b40552aadcba51d767d36",
+    "cutId": "ef7f9775b004ca65d0f4886c71914b72846f99b91cf9245d9effebfb8fdc4de9",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -357,6 +357,14 @@
       "summary": "Link nine rehearsal review failures to their verified correction",
       "body": "Record 29af42d44db8e9406f2bf91cf952f30dbf088869 as the fix and preserve the first failed handoff. All nine guards matched that revision and the final series. Quick run 92e756ece7844badb03d4a31c62fe3e3 passed 257 targets and matched 231 replays, with 2538 tests run, 15 skipped and 2200 slower tests excluded.",
       "log_sha256": "d40a250293e907689dcc00522f0fd5248239488c516d325f995b826dc660bbf9"
+    },
+    {
+      "change_id": "rtmvxxmytznsxnqntrnymwulpmstynzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both record orders in later rehearsal reports",
+      "body": "Keep the reported verdict visible when the local judge predates the report. Verify the journal and writer orders, observation positions and reference coverage separately. These checks leave the later effects open for independent review.\n\nThe compatibility guard failed on 0f7fc9c91b63 and passed with all 24 targeted tests. Quick series 3558302300fd46c7a7151a1670212a47 passed 257 targets and matched ten guards and 231 replays, with 2544 tests executed, 15 skipped and 2195 slower tests left out.",
+      "log_sha256": "d2a70c0b3d9e1bfdcd79b221c53470228807836b2418e612a14f65b1862d8124"
     }
   ],
   "logs": {
@@ -600,6 +608,15 @@
       "lines": 8709,
       "gzip_bytes": null,
       "cutId": "6193294122ed397790edf0e0aadfb29e26cc9351745b40552aadcba51d767d36",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "d2a70c0b3d9e1bfdcd79b221c53470228807836b2418e612a14f65b1862d8124": {
+      "url": null,
+      "bytes": 10956550,
+      "lines": 9038,
+      "gzip_bytes": null,
+      "cutId": "ef7f9775b004ca65d0f4886c71914b72846f99b91cf9245d9effebfb8fdc4de9",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

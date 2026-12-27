@@ -32,3 +32,21 @@ To repeat after inspecting the quick selection, use
 `python3 lib/tools/test_costs.py run factory/test_campaign_evidence.py factory/test_campaign_evidence_review.py`.
 The [readback guide](../../factory/campaign-evidence.md) gives the limits
 on observed facts, substitutions and the final run boundary.
+
+## Later dated reports
+
+At `0f7fc9c91b6329dddb52767c63366fc5a9fc2def` a separate format comparison
+found an incompatibility with the first twelve joint reports. They count
+writer events separately and include new observations. The earlier reader
+and judge could not interpret that format. A conflict reported on that
+basis alone says nothing about the underlying behavior. A synthetic
+two-stream guard isolates the distinction from the separate joint review.
+
+The new guard failed on that submission in
+`ca5a0c487eb145c8b642b8137efaac8f` and passed with all 24 targeted tests
+in `2e927426fdbb428c82dd522024a04a48`. The separate disposable format
+comparison found intact orders and references in all twelve dated reports.
+Four reports contain a step that a component refused. Their supplied
+checksums identify the copies for comparison. They do not constitute
+independent custody or establish the reported behavior. No joint report
+counts as independently supported here.
