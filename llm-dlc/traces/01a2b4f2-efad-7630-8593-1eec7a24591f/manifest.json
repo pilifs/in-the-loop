@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T02:27:23.640Z",
-  "duration_seconds": 5842,
+  "ended": "2026-12-27T02:28:09.457Z",
+  "duration_seconds": 5888,
   "stats": {
     "turns": 3,
-    "api_calls": 114,
-    "tool_calls": 196,
-    "tool_errors": 8,
+    "api_calls": 119,
+    "tool_calls": 206,
+    "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 188789,
+    "peak_context_tokens": 191350,
     "usage": {
-      "input_tokens": 181088,
-      "output_tokens": 35628,
-      "cache_read_input_tokens": 13508486,
+      "input_tokens": 183693,
+      "output_tokens": 36641,
+      "cache_read_input_tokens": 14456740,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 112,
-    "Bash": 75,
-    "apply_patch": 9
+    "exec": 117,
+    "Bash": 79,
+    "apply_patch": 10
   },
   "files_touched": [
     "~/code/in-the-loop-tec/factory/base/headings.py",
@@ -49,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T02:27:23.640Z",
+      "ended": "2026-12-27T02:28:09.457Z",
       "turns": 3,
-      "api_calls": 114,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 181088,
-        "output_tokens": 35628,
-        "cache_read_input_tokens": 13508486,
+        "input_tokens": 183693,
+        "output_tokens": 36641,
+        "cache_read_input_tokens": 14456740,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 188789
+      "peak_context_tokens": 191350
     }
   ],
   "log": {
-    "sha256": "08336cea842a5bb2ade9fc2f116294c9d390660b2e7afd3bde86ad1c132c96ab",
-    "bytes": 1458285,
-    "lines": 882,
+    "sha256": "807cde604910dd26f28a4a2f8d83110738ebe0abf8a2f17fc4303f4d10699158",
+    "bytes": 1487549,
+    "lines": 929,
     "gzip_bytes": null,
-    "cutId": "0d290cea4a21026d0cc5f2340bf0f07b87e1e5a373f6a755c9dfe3172712d81f",
+    "cutId": "53fb124efa69bf809f870d1353f4ced4ed9f4839bc930388b440c20671cec9e5",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -103,6 +103,14 @@
       "summary": "Resolve links within the findings page when numbering entries",
       "body": "Review found that a cross-reference within the register lost its destination if it omitted the path. Recognize those links on the findings page only. Read the original heading before numbering the title so that another finding mentioned in the title can change numbers too.\n\nThe original handoff failed the two-entry example. The revised test includes a late link and a control on a different page. All three finding guards and all 216 saved replays passed. The quick selection passed 234 of 235 targets with the existing PID zero observer failure. The pinned writer comparison and the 57 destination checks still pass.",
       "log_sha256": "08336cea842a5bb2ade9fc2f116294c9d390660b2e7afd3bde86ad1c132c96ab"
+    },
+    {
+      "change_id": "wulvswqwzznnqmmzwypuomymsytvrosk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the cross-reference regression to its fix",
+      "body": "The same-page test failed at the first handoff. It passes at 7ce02a5fdbc1505e58625da5e7f140e2b08b364a with the other two finding checks. All 216 saved replays agreed. The series passed 235 of 236 quick targets, with the existing PID zero observer assertion still failing.",
+      "log_sha256": "807cde604910dd26f28a4a2f8d83110738ebe0abf8a2f17fc4303f4d10699158"
     }
   ],
   "logs": {
@@ -139,6 +147,15 @@
       "lines": 882,
       "gzip_bytes": null,
       "cutId": "0d290cea4a21026d0cc5f2340bf0f07b87e1e5a373f6a755c9dfe3172712d81f",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "807cde604910dd26f28a4a2f8d83110738ebe0abf8a2f17fc4303f4d10699158": {
+      "url": null,
+      "bytes": 1487549,
+      "lines": 929,
+      "gzip_bytes": null,
+      "cutId": "53fb124efa69bf809f870d1353f4ced4ed9f4839bc930388b440c20671cec9e5",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
