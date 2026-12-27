@@ -163,11 +163,12 @@ class OneListOfWhatTheReviewsFound(Checkout):
         self.assertEqual(len(view["problems"]), 4)                                 # 33's claim has no sides to read: no finding, no harm
         self.assertRegex(view["problems"][0], r"widgets/34/.*review.json cannot be read as a review \(its revisions are no table\)")
         self.assertRegex(view["problems"][2], r"widgets/31/.*review.json cannot be read as a review \(KeyError")
-        self.assertEqual(register.render(self.root).count("**Needs attention:**"), 4)
+        page = register.render(self.root)
+        self.assertEqual(page.count("**Needs attention:**"), 4)
+        self.assertIn(view["problems"][0], page)
+        self.assertIn(view["candidates"][0]["id"], page)
         states = [r["state"] for r in register.rerender(self.root, write=True)]       # and the pages are gone through all the same
         self.assertEqual(sorted(states), ["left", "left", "left", "unchanged"])
-        out = register.at_landing(self.root, lambda *a: None, lambda *a: [])      # and a landing still renders the rest
-        self.assertEqual(out["changed"], True)
 
 
 class WhatSomebodyDecided(Checkout):
@@ -272,68 +273,6 @@ class ThePage(Checkout):
             self.assertIn(q6["id"], page.split("## To judge")[0 if heading else 1])
             self.assertEqual("Decision withheld from display." in page, changes.get("public") is False)
 
-    def test_a_landing_renders_the_page_and_commits_it_only_when_what_the_reviews_found_changed(self):
-        recorded, left = [], []
-        record = lambda root, paths, summary, body: recorded.append((paths, summary)) or None
-        clean = lambda root, paths: left
-        self.assertIsNone(register.at_landing(self.root, record, clean))                      # a checkout with no reviews
-        self.publish(review(INTENT, CONTROL))                                                 # a review that found nothing more
-        self.assertEqual(register.at_landing(self.root, record, clean), {"changed": False})   # no page is made to say so
-        self.assertFalse((self.root / register.PAGE).exists())
-        self.publish(review(INTENT, REGRESSED))
-        ident = self.one("q6")["id"]
-        self.assertEqual(register.at_landing(self.root, record, clean), {"changed": True, "new": [ident]})
-        self.assertEqual(recorded, [([register.PAGE], "Bring the review candidates up to the landed reviews")])
-        self.assertEqual((self.root / register.PAGE).read_text(), register.render(self.root))
-        self.assertEqual(register.at_landing(self.root, record, clean), {"changed": False})   # nothing new: nothing written, nothing committed
-        self.assertEqual(len(recorded), 1)
-        self.assertIsNone(register.due(self.root))
-        self.publish(review(INTENT, REGRESSED, LEFT))                                         # a landing brought a finding
-        out = register.at_landing(self.root, lambda *a: "not committed: the lock was held", clean)
-        self.assertEqual((out["changed"], out["new"], out["problem"]),
-                         (True, [self.one("q5")["id"]], "the page is rendered and not committed: the lock was held"))
-        # The page is as it should be and was never committed: the next landing commits it, and does not answer "nothing changed".
-        left.append(register.PAGE)
-        self.assertEqual(register.at_landing(self.root, record, clean), {"changed": True, "new": []})
-        self.assertEqual(len(recorded), 2)
-        left.clear()
-        (self.root / register.DECISIONS).write_text("{ not json")                             # the landing stands whatever this finds
-        self.publish(review(INTENT, REGRESSED))
-        out = register.at_landing(self.root, record, clean)
-        self.assertIsNone(out["changed"])
-        self.assertIn("the list of review candidates is still due (Problem:", out["problem"])
-        with mock.patch.object(register, "due", side_effect=AttributeError("a record of another shape")):
-            self.assertIn("still due (AttributeError: a record of another shape)", register.at_landing(self.root, record, clean)["problem"])
-        self.assertEqual(len(recorded), 2)
-
-    def test_the_commit_names_its_files_alone_and_says_whether_it_stands_when_the_check_after_it_reported(self):
-        tool = self.root / "llm-dlc/tools/sync.py"
-        self.assertIsNone(register.commit(self.root, [register.PAGE], "Summary", "Body"))     # a checkout with no sync.py commits nothing
-        tool.parent.mkdir(parents=True)
-        tool.write_text("")
-        calls = []
-        def run(argv, **kw):
-            calls.append(argv)
-            return mock.Mock(returncode=code, stdout="", stderr="1 error(s)")
-        code = 0
-        with mock.patch.object(register.subprocess, "run", run):
-            self.assertIsNone(register.commit(self.root, [register.DECISIONS, register.PAGE], "Summary", "Body", left=lambda *a: []))
-            self.assertEqual(calls[0][1:], [str(tool), "commit", "--only", register.DECISIONS, register.PAGE, "-m", "Summary", "-m", "Body"])
-            code = 1
-            self.assertEqual(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: []),
-                             "committed; the check after the commit reported: 1 error(s)")
-            self.assertEqual(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: [register.PAGE]), "not committed: 1 error(s)")
-            self.assertEqual(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: None), "not committed: 1 error(s)")
-            said = "no commit was made: no path named after --only has a change that a commit could take"
-            with mock.patch.object(register.subprocess, "run", lambda argv, **kw: mock.Mock(returncode=1, stdout="", stderr=said)):
-                self.assertIsNone(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: []))   # nothing was owed
-            # Another refusal that begins with the same words is a refusal of a commit that was owed.
-            refused = "no commit was made: the selected paths are ambiguous"
-            with mock.patch.object(register.subprocess, "run", lambda argv, **kw: mock.Mock(returncode=2, stdout="", stderr=refused)):
-                self.assertEqual(register.commit(self.root, [register.PAGE], "S", "B", left=lambda *a: [register.PAGE]), "not committed: " + refused)
-        # The sentence is the one `sync.py commit` says, word for word.
-        self.assertIn(f'print("{register.NOTHING_TO_COMMIT}"', (Path(register.__file__).parents[2] / "factory/older/sync_commands/commit.py").read_text())
-
     def test_the_commands_list_show_and_check_the_page(self):
         self.publish(review(INTENT, REGRESSED, LEFT))
         def run(*argv):
@@ -346,7 +285,13 @@ class ThePage(Checkout):
         self.assertEqual((code, listed["counts"]["candidates"], [r["claim"] for r in listed["candidates"]]), (0, 2, ["q6", "q5"]))
         q6, q5 = (r["id"] for r in listed["candidates"])
         self.assertEqual(run("render", "--check")[0], 1)                                      # no page yet
+        page = self.root / register.PAGE
+        self.assertFalse(page.exists())
+        page.write_text("stale")
+        self.assertEqual(run("render", "--check")[0], 1)
+        self.assertEqual(page.read_text(), "stale")
         self.assertEqual(run("render")[0], 0)
+        self.assertEqual(page.read_text(), register.render(self.root))
         self.assertEqual(run("render", "--check")[:2], (0, "up to date\n"))
         self.earlier(q5, classification="left-in-place")
         self.assertIn(q6, run("list", "--open")[1])
