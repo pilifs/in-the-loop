@@ -1,0 +1,1323 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/319.json
+@@ -0,0 +1,1320 @@
++{
++ "example": "319-guava-last-put-hash-collision",
++ "buildExit": 0,
++ "tasks": {
++  "entries-fix": {
++   "before": {
++    "claimKey": "75c6e998d6dacabd",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T054518Z-8f460ca2",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "75c6e998d6dacabd",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061614Z-92aaf63e",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.5
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#entries(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.2 s; loops unwound 30 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.183301702,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": null,
++      "native": {
++       "paths": 122,
++       "merges": 0,
++       "solver_calls": 967,
++       "solving_seconds": 0.009471889,
++       "gates_evaluated": 4718,
++       "evaluating_seconds": 0.003783906,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 98,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 967,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 1036,
++       "clauses": 1,
++       "seconds": 0.18039698,
++       "loading_seconds": 0.004506418,
++       "decoding_seconds": 0.000509982,
++       "encoding_seconds": 0.019863749,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.18,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.005,
++         "lowering": 0.001,
++         "symbolic": 0.146,
++         "encoding": 0.02,
++         "solving": 0.009,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1036,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 29.817,
++        "seconds": 0.007,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.006,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 12,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.23,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.187,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.043
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "fix": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "entries-parent": {
++   "before": {
++    "claimKey": "75c6e998d6dacabd",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T054517Z-82196ccb",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "75c6e998d6dacabd",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T061647Z-d73eeb32",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 1.0
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#entries(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.2 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.18033189,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": "[-100000:100000]",
++      "native": {
++       "paths": 122,
++       "merges": 0,
++       "solver_calls": 965,
++       "solving_seconds": 0.009549107,
++       "gates_evaluated": 4692,
++       "evaluating_seconds": 0.003972458,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 101,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 965,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 1041,
++       "clauses": 1,
++       "seconds": 0.177161539,
++       "loading_seconds": 0.005650927,
++       "decoding_seconds": 0.000536806,
++       "encoding_seconds": 0.018249843,
++       "witness_seconds": 0.00018266
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.177,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.006,
++         "lowering": 0.001,
++         "symbolic": 0.143,
++         "encoding": 0.018,
++         "solving": 0.01,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1041,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.482,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.177,
++       "replay": 0.008,
++       "jvm": 0.251,
++       "other": 0.046
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "lookup-fix": {
++   "before": {
++    "claimKey": "cca230c3e68b0f36",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T054517Z-1292c5f4",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "cca230c3e68b0f36",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061728Z-9dae0add",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.5
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#lookup(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.2 s; loops unwound 30 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.166507467,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": null,
++      "native": {
++       "paths": 122,
++       "merges": 0,
++       "solver_calls": 697,
++       "solving_seconds": 0.007219825,
++       "gates_evaluated": 4448,
++       "evaluating_seconds": 0.004083388,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 98,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 697,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 1036,
++       "clauses": 1,
++       "seconds": 0.163206853,
++       "loading_seconds": 0.002729612,
++       "decoding_seconds": 0.000756761,
++       "encoding_seconds": 0.023297522,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.163,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.003,
++         "lowering": 0.001,
++         "symbolic": 0.129,
++         "encoding": 0.023,
++         "solving": 0.007,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1036,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 29.833,
++        "seconds": 0.007,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 12,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.213,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.17,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.042
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "fix": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "lookup-parent": {
++   "before": {
++    "claimKey": "cca230c3e68b0f36",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T054516Z-13942d30",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "cca230c3e68b0f36",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T061729Z-b6b83a7c",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.8
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#lookup(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.2 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.157413888,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": "[-100000:100000]",
++      "native": {
++       "paths": 122,
++       "merges": 0,
++       "solver_calls": 712,
++       "solving_seconds": 0.007744937,
++       "gates_evaluated": 4378,
++       "evaluating_seconds": 0.003952189,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 101,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 712,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 1041,
++       "clauses": 1,
++       "seconds": 0.154034667,
++       "loading_seconds": 0.002592808,
++       "decoding_seconds": 0.000405314,
++       "encoding_seconds": 0.022477559,
++       "witness_seconds": 0.00010767
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.154,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.003,
++         "lowering": 0.0,
++         "symbolic": 0.121,
++         "encoding": 0.022,
++         "solving": 0.008,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1041,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.467,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.154,
++       "replay": 0.011,
++       "jvm": 0.253,
++       "other": 0.049
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "size-fix": {
++   "before": {
++    "claimKey": "1b1f8c543f516867",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T054507Z-18f9e47e",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "1b1f8c543f516867",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061733Z-057825db",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.4
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#size(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.1 s; loops unwound 30 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.119343795,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": null,
++      "native": {
++       "paths": 122,
++       "merges": 0,
++       "solver_calls": 337,
++       "solving_seconds": 0.004121306,
++       "gates_evaluated": 1727,
++       "evaluating_seconds": 0.002007014,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 56,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 337,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 994,
++       "clauses": 1,
++       "seconds": 0.116605884,
++       "loading_seconds": 0.00270463,
++       "decoding_seconds": 0.000391064,
++       "encoding_seconds": 0.015629722,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.117,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.003,
++         "lowering": 0.0,
++         "symbolic": 0.094,
++         "encoding": 0.016,
++         "solving": 0.004,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 994,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 29.881,
++        "seconds": 0.008,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 12,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.165,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.125,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.04
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "fix": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "size-parent": {
++   "before": {
++    "claimKey": "1b1f8c543f516867",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T054455Z-edc320a4",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "1b1f8c543f516867",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T061734Z-041a77f3",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.6
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#size(int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (Bitwuzla) in 0.1 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.132505026,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": "[-100000:100000]",
++      "native": {
++       "paths": 122,
++       "merges": 0,
++       "solver_calls": 343,
++       "solving_seconds": 0.003790961,
++       "gates_evaluated": 1727,
++       "evaluating_seconds": 0.001705508,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 59,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 343,
++        "backing": 0,
++        "bitwuzla": 0,
++        "fallback": "bitwuzla",
++        "fallbackUsed": false
++       },
++       "variables": 999,
++       "clauses": 1,
++       "seconds": 0.130088358,
++       "loading_seconds": 0.003433018,
++       "decoding_seconds": 0.0006925,
++       "encoding_seconds": 0.015357363,
++       "witness_seconds": 0.001995211
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.13,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.003,
++         "lowering": 0.001,
++         "symbolic": 0.105,
++         "encoding": 0.015,
++         "solving": 0.004,
++         "trace": 0.002,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 999,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.397,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.13,
++       "replay": 0.008,
++       "jvm": 0.214,
++       "other": 0.045
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "unique-fix": {
++   "before": {
++    "claimKey": "cf4a0492f7bfb781",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T054520Z-5f6bfc43",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "cf4a0492f7bfb781",
++    "revisions": {
++     "fix": "87d550f3fe7dc22540b1b6dba21179a1b2b92658"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061736Z-856bedcc",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 2.8
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#lookup(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.7 s; loops unwound 30 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.673866632,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": null,
++      "native": {
++       "paths": 21,
++       "merges": 0,
++       "solver_calls": 109,
++       "solving_seconds": 0.090394104,
++       "gates_evaluated": 447,
++       "evaluating_seconds": 0.000535963,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 81,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 0,
++        "backing": 109,
++        "bitwuzla": 109,
++        "fallback": "bitwuzla",
++        "fallbackUsed": true,
++        "limitReached": "nodes"
++       },
++       "variables": 1168,
++       "clauses": 1,
++       "seconds": 0.665904623,
++       "loading_seconds": 0.0017477,
++       "decoding_seconds": 0.000322262,
++       "encoding_seconds": 0.531307301,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.666,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.002,
++         "lowering": 0.0,
++         "symbolic": 0.042,
++         "encoding": 0.531,
++         "solving": 0.09,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1168,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 29.326,
++        "seconds": 0.45,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.007,
++         "encoding": 0.44,
++         "solving": 0.002,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 38,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 2.584,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 1.116,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 1.468
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "fix": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "unique-parent": {
++   "before": {
++    "claimKey": "cf4a0492f7bfb781",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T054519Z-12e06050",
++    "checker": "5c449445239c1599827a18661dd3ef7a5a39d531b7c14d7ca8395066eb05c4e0"
++   },
++   "after": {
++    "claimKey": "cf4a0492f7bfb781",
++    "revisions": {
++     "parent": "825de9a2d00de439eea29112e92b98333d81d670"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "result == 1",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061739Z-cdb7a509",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 3.2
++   },
++   "same": true,
++   "solver": {
++    "before": "bitwuzla-finite",
++    "after": "bitwuzla-finite"
++   },
++   "statistics": [
++    {
++     "target": "mapgrid.Projection#lookup(int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (Bitwuzla): 1 properties proved over code: int in 0.9 s; loops unwound 30 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (Bitwuzla)",
++      "seconds": 0.927539554,
++      "properties": 1,
++      "unwind": 30,
++      "max_array_length": 12,
++      "stage": null,
++      "native": {
++       "paths": 21,
++       "merges": 0,
++       "solver_calls": 109,
++       "solving_seconds": 0.141897464,
++       "gates_evaluated": 447,
++       "evaluating_seconds": 0.000751289,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "word_operations": 81,
++       "finite_queries": {
++        "strategy": "bitwuzla-finite",
++        "limits": {
++         "maxInputs": 18,
++         "maxNodes": 750000,
++         "maxCache": 500000
++        },
++        "diagrams": 0,
++        "backing": 109,
++        "bitwuzla": 109,
++        "fallback": "bitwuzla",
++        "fallbackUsed": true,
++        "limitReached": "nodes"
++       },
++       "variables": 1168,
++       "clauses": 1,
++       "seconds": 0.919485622,
++       "loading_seconds": 0.002311753,
++       "decoding_seconds": 0.000391242,
++       "encoding_seconds": 0.739465498,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 30.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 30.0,
++        "seconds": 0.919,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.002,
++         "lowering": 0.0,
++         "symbolic": 0.035,
++         "encoding": 0.739,
++         "solving": 0.142,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1168,
++         "clauses": 1
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 29.072,
++        "seconds": 0.527,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.516,
++         "solving": 0.003,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 38,
++         "clauses": 1
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 2.923,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 1.446,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 1.477
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "parent": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
