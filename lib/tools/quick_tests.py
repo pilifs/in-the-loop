@@ -172,14 +172,44 @@ def texts(source):
             for f in c.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("test")}
 
 
-def rewritten(root, file, parents):
-    """The tests of FILE whose text none of the revisions PARENTS has."""
-    now = texts((root / file).read_text())
+class ComparisonError(Exception):
+    """An unresolved comparison could admit a slow method or hide a required edit."""
+
+
+def rewritten(root, file, parents, candidates=None):
+    """Only edits established against every parent. Any one match settles a method, even after a failed read."""
+    try:
+        now = texts((root / file).read_text())
+    except (OSError, UnicodeError, RecursionError):
+        raise ComparisonError(f"cannot read current source of {json.dumps(file)}") from None
+    if candidates is not None:
+        now = {test: now[test] for test in candidates & now.keys()}
+    problem = None if parents else "no comparison revision"
     for parent in parents:
-        shown = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "show", "-r", parent, f'root:"{file}"'],
-                               cwd=root, capture_output=True, text=True)
-        before = {} if shown.returncode else texts(shown.stdout)
+        if not now:
+            break
+        try:
+            shown = subprocess.run(["jj", "--ignore-working-copy", "--quiet", "file", "show", "-r", parent,
+                                    f"root:{json.dumps(file, ensure_ascii=False)}"],
+                                   cwd=root, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+            if shown.returncode:
+                # An absent path and an unreadable revision can both fail file show.
+                if _new_files(root, {file}, [parent]) != {file}:
+                    problem = f"cannot read source at {json.dumps(parent)}"
+                continue
+            before = texts(shown.stdout)
+        except UnicodeError:
+            problem = f"cannot decode source at {json.dumps(parent)}"
+            continue
+        except (OSError, subprocess.SubprocessError):
+            problem = f"cannot read source at {json.dumps(parent)}"
+            continue
+        except (SyntaxError, ValueError, RecursionError):
+            problem = f"cannot parse source at {json.dumps(parent)}"
+            continue
         now = {test: text for test, text in now.items() if before.get(test) != text}
+    if now and problem:
+        raise ComparisonError(f"{json.dumps(file)} · {problem} · {len(now)} slow method(s) still need comparison")
     return set(now)
 
 
@@ -194,10 +224,13 @@ def _new_files(root, files, parents):
                                      cwd=root, capture_output=True, text=True)
             if listing.returncode:
                 return None
-            files = files - set(listing.stdout.split("\0"))
+            paths = listing.stdout.split("\0")
+            if paths.pop() or not set(paths) <= files:
+                return None
+            files = files - set(paths)
             if not files:
                 break
-    except (OSError, UnicodeError):
+    except (OSError, UnicodeError, subprocess.SubprocessError):
         return None
     return files
 
@@ -229,13 +262,17 @@ def _all_skipped(path, names, env):
         return False
 
 
+def _default(row):
+    return row.get("tier", "unit") in ("unit", "tool") or row.get("tier") == "proof" and row.get("retier") == "pending"
+
+
 def timing_stop(runs, registered, discovered, known, problems, root, direct, parents):
     """Check the same samples that only() will filter. Never count other files, tiers or discovery markers."""
     reached = {label: env for label, _, env, _ in runs if label.endswith(".py") and label not in EVERYWHERE}
     candidates = {}
     for row in registered:
         file = row["file"]
-        if file in reached and (row["tier"] in ("unit", "tool") or row["tier"] == "proof" and row.get("retier") == "pending"):
+        if file in reached and _default(row):
             names = candidates.setdefault(file, set())
             if row["name"]:
                 names.add(row["name"])
@@ -284,15 +321,17 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
 def only(runs, inventory, changed, parents, root, known, once):
     """RUNS without the tests over LIMIT, how many those are, and which run all the same for a new time, if they are among
     those that were quick ONCE and there is a change. A file that has no other test isn't started."""
-    names, kept, out = defaultdict(set), [], {}
+    names, other_tiers, kept, out = defaultdict(set), defaultdict(set), [], {}
     for row in inventory["python"]:
         names[row["file"]].add(row["name"])
+        if not _default(row):
+            other_tiers[row["file"]].add(row["name"])
     for label, *_ in runs:
         slow = {test for test, took in known.get(label, {}).items() if len(took) == TRIES and min(took) > LIMIT} if label not in EVERYWHERE else set()
         if slow and label in changed:
             try:
-                slow -= rewritten(root, label, parents)
-            except SyntaxError:
+                slow -= rewritten(root, label, parents, slow - other_tiers[label])
+            except SyntaxError:  # The current file must still report its own import error.
                 slow = set()
         out[label] = slow
     room, again = AGAIN, []

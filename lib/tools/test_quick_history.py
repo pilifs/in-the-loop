@@ -18,7 +18,7 @@ import quick_tests as quick
 import test_costs as runner
 
 
-class TimingHistory(unittest.TestCase):
+class QuickFixture(unittest.TestCase):
     file = "test_first.py"
     fast, slow = "T.test_fast", "T.test_slow"
     source = "import unittest\nclass T(unittest.TestCase):\n    def test_fast(self): pass\n    def test_slow(self): pass\n"
@@ -39,7 +39,6 @@ class TimingHistory(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, HOME=str(top / "home"), XDG_CACHE_HOME=str(top / "isolated"),
                                      ITL_UNDER_TEST="1", VERIFY_JOB_ID="", ITL_TEST_CONTEXT=""))
         self.enterContext(patch.multiple(runner, ROOT=self.root, INVENTORY=self.inventory, join_kill_order=lambda: None,
-                                        changed_paths=lambda *_: ["helper.py"], parents_of=lambda *_: ["parent"],
                                         changed_selection=lambda *_: ([], {r["file"]: "fixture" for r in self.rows})))
         self.enterContext(patch.object(guard_links, "validate", return_value=[]))
         self.enterContext(patch.object(default_run, "lock"))
@@ -60,6 +59,12 @@ class TimingHistory(unittest.TestCase):
         result = self.invoke(*args, "--dry-run")
         self.assertEqual(result.code, 0, result.text)
         return result.text
+
+
+class TimingHistory(QuickFixture):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch.multiple(runner, changed_paths=lambda *_: ["helper.py"], parents_of=lambda *_: ["parent"]))
 
     def refused(self, reason, *args, unknown=2, files=1):
         for ending in (["--dry-run"], []):
@@ -247,6 +252,144 @@ class TimingHistory(unittest.TestCase):
                 self.assertIn("1 affected Python file", first)
                 self.assertIn("2 known methods", first)
                 self.assertIn("in-the-loop/python-case-seconds.json", shown[0])
+                self.assertNotIn("change commit", shown[0])
+
+
+class ParentComparison(QuickFixture):
+    def setUp(self):
+        super().setUp()
+        (self.root / ".jj").mkdir()
+        self.current = self.source.replace("test_fast(self): pass", "test_fast(self): pass  # comment")
+        self.current = self.current.replace("test_slow(self): pass", "test_slow(self): return 2")
+        (self.root / self.file).write_text(self.current)
+        self.path.write_text(json.dumps({self.file: {self.fast: [5] * 3, self.slow: [5] * 3}}))
+        self.parents = ["previous"]
+        self.sources = {"previous": self.source, "base": self.source}
+        self.listed = (0, self.file + "\0")
+        self.reads = []
+        self.enterContext(patch.object(quick.subprocess, "run", side_effect=self.jj))
+        self.draw = self.enterContext(patch.object(quick.random, "random", return_value=0))
+
+    def jj(self, argv, **kwargs):
+        self.assertEqual(argv[0], "jj")
+        code = 0
+        if "log" in argv:
+            output = "\n".join(self.parents)
+        elif "diff" in argv:
+            output = (self.file + "\0") * 2
+        elif "list" in argv:
+            code, output = self.listed
+        else:
+            self.assertIn("show", argv)
+            parent = argv[argv.index("-r") + 1]
+            self.reads.append(parent)
+            output = self.sources[parent]
+            if isinstance(output, BaseException):
+                raise output
+            if output is None:
+                code, output = 1, "private output"
+        return runner.subprocess.CompletedProcess(argv, code, output, "private diagnostic")
+
+    def stopped(self, *args, parent, reason, count=2):
+        for ending in (["--dry-run"], []):
+            result = self.invoke(*args, *ending)
+            self.assertEqual(result.code, 1, result.text)
+            for part in ("Quick tests stopped before launch", self.file, parent, reason, f"{count} slow method", "--dry-run"):
+                self.assertIn(part, result.text)
+            for part in ("private", "ITL test evidence", "nothing to run", " -m unittest ", "cargo test --manifest", "replay.py run"):
+                self.assertNotIn(part, result.text)
+        return result
+
+    def test_a_successful_diff_cannot_replace_the_parent_read(self):
+        for args, parent in ((["--changed"], "previous"), (["--from", "base"], "base")):
+            shown = self.preview(*args)
+            self.assertIn("ITL_TESTS_LEFT_OUT=" + self.fast, shown)
+            self.assertNotIn(self.slow, shown)
+            self.assertEqual(self.reads[-1], parent)
+            for failure, reason in ((None, "cannot read"), (OSError("private"), "cannot read"),
+                                    (UnicodeDecodeError("utf8", b"\xff", 0, 1, "private"), "cannot decode"),
+                                    ("class T(:  # private", "cannot parse")):
+                with self.subTest(parent=parent, reason=reason):
+                    self.sources[parent] = failure
+                    self.stopped(*args, parent=parent, reason=reason)
+        self.draw.assert_not_called()
+
+    def test_each_match_survives_an_unavailable_parent_in_either_order(self):
+        for self.parents in (["broken", "good"], ["good", "broken"]):
+            for failure in (None, "class T(:"):
+                self.sources.update(broken=failure, good=self.current)
+                shown = self.preview("--changed")
+                self.assertIn(self.fast + "\n" + self.slow, shown)
+                self.sources["good"] = self.source  # only the comment matches
+                self.stopped("--changed", parent="broken", reason="cannot parse" if failure else "cannot read", count=1)
+            self.sources["broken"] = self.current.replace("pass  # comment", "return 3")
+            self.assertIn(self.fast + "\n" + self.slow, self.preview("--changed"))
+        self.parents = []
+        self.stopped("--changed", parent="revision", reason="no comparison")
+        self.parents = ["broken", "good"]
+        self.sources.update(broken=None, good=self.source)
+        self.path.write_text(json.dumps({self.file: {self.fast: [5] * 3, self.slow: [0.1]}}))
+        self.assertIn("ITL_TESTS_LEFT_OUT=" + self.fast, self.preview("--changed"))
+
+    def test_absence_needs_a_successful_listing_and_new_methods_stay_visible(self):
+        self.sources["previous"] = None
+        for self.listed in ((1, ""), (0, self.file + "\0"), (0, "private output")):
+            self.stopped("--changed", parent="previous", reason="cannot read")
+        self.listed = (0, "")
+        self.assertNotIn("ITL_TESTS_LEFT_OUT", self.preview("--changed"))
+        self.sources["previous"] = self.source.replace("test_slow", "test_old")
+        (self.root / self.file).write_text(self.current + "    def test_new(self): pass\n")
+        shown = self.preview("--changed")
+        self.assertIn("unittest test_first", shown)
+        self.assertIn("ITL_TESTS_LEFT_OUT=" + self.fast, shown)
+        self.assertNotIn(self.slow, shown)
+        self.assertNotIn("T.test_new", shown)
+
+    def test_the_current_file_and_unaffected_routes_do_not_need_parent_evidence(self):
+        self.sources["previous"] = OSError("private")
+        self.assertIn("nothing to run", self.preview(self.file))
+        self.assertIn("unittest test_first", self.preview("--changed", "--slow"))
+        self.assertIn("unittest test_first", self.preview("--whole"))
+        (self.root / self.file).write_text("class T(:")
+        self.assertIn("unittest test_first", self.preview("--changed"))
+        (self.root / self.file).write_bytes(b"\xff")
+        broken = self.invoke("--changed", "--dry-run")
+        self.assertEqual(broken.code, 1)
+        self.assertIn("current source", broken.text)
+        (self.root / self.file).write_text(self.current)
+        self.path.write_text(json.dumps({self.file: {self.fast: [0.1], self.slow: [3, 4], "T.test_gone": [5] * 3}}))
+        self.assertIn("unittest test_first", self.preview("--changed"))
+        self.rows[1]["tier"] = "timing"
+        self.path.write_text(json.dumps({self.file: {self.fast: [0.1], self.slow: [5] * 3}}))
+        self.assertIn("unittest test_first", self.preview("--changed"))
+        self.assertEqual(self.reads, [])
+
+    def test_a_match_allows_the_same_bounded_draw_even_after_a_failed_read(self):
+        self.parents = ["unavailable", "previous"]
+        self.sources.update(previous=self.current, unavailable=None)
+        self.path.write_text(json.dumps({self.file: {self.fast: [0.6] * 3, self.slow: [0.7] * 3}}))
+        self.path.with_name("python-cases-once-quick.json").write_text(json.dumps({self.file: [self.fast, self.slow]}))
+        with patch.object(quick.random, "shuffle", side_effect=lambda items: None):
+            shown = self.preview("--changed")
+        self.assertEqual(self.draw.call_count, 2)
+        self.assertIn("now measured again: " + self.file + "::" + self.fast, shown)
+        self.assertIn("ITL_TESTS_LEFT_OUT=" + self.slow, shown)
+        self.sources["previous"] = self.source
+        self.stopped("--changed", parent="unavailable", reason="cannot read", count=1)
+        self.assertEqual(self.draw.call_count, 2)
+
+    def test_both_factory_answers_name_the_failed_comparison(self):
+        self.sources["base"] = "class T(: # private source"
+        stop = self.stopped("--from", "base", parent="base", reason="cannot parse")
+        good = tests.Said(0, "", self.root / "log")
+        with patch.object(tests, "tool", return_value=stop), \
+                patch.object(changes, "tool", side_effect=lambda path, *args: stop if path == changes.RUNNER else good):
+            for args in (["test", "run", "--from", "base"], ["change", "check", "--from", "base"]):
+                shown = []
+                self.assertEqual(cli.run(args, out=shown.append), 1)
+                for part in (self.file, "base", "cannot parse"):
+                    self.assertIn(part, shown[0].splitlines()[0])
+                self.assertNotIn("private", shown[0])
                 self.assertNotIn("change commit", shown[0])
 
 
