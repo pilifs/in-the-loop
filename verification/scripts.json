@@ -2039,6 +2039,77 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/conditional-gates/capture_conditional_gates.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/conditional-gates/check_conditional_gates.py"
+   ],
+   "pages": [
+    "verification/experiments/conditional-gates/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/conditional-gates/check_conditional_gates.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/conditional-gates/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/conditional-gates/extract_q178_reusable.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/conditional-gates/check_conditional_gates.py"
+   ],
+   "pages": [
+    "verification/experiments/conditional-gates/README.md",
+    "verification/experiments/conditional-gates/conditional-gates.lean-recipe.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/continuous-merged-pr-verification/commissioning_controls.py",
    "class": "historical-only tool",
    "why": "a run's record names it, and no job, test, code or live page does: it stays for that record's reader",
@@ -2147,6 +2218,106 @@
    "recordsCount": 0
   },
   {
+   "script": "verification/experiments/decoder-slices/capture_decoder_slices.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/decoder-slices/check_decoder_slices.py",
+    "verification/experiments/decoder-slices/verify_decoder_slices.py"
+   ],
+   "pages": [
+    "verification/experiments/decoder-slices/README.md",
+    "verification/experiments/decoder-slices/captures/production-2byte.capture.json",
+    "verification/experiments/decoder-slices/captures/targeted-4byte-and-boundary.capture.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/decoder-slices/check_decoder_slices.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/decoder-slices/test_decoder_slices.py"
+   },
+   "tests": [
+    "verification/experiments/decoder-slices/test_decoder_slices.py"
+   ],
+   "code": [],
+   "pages": [
+    "verification/experiments/decoder-slices/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/decoder-slices/test_decoder_slices.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/decoder-slices/test_decoder_slices.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json",
+    "verification/experiments/decoder-slices/README.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/decoder-slices/verify_decoder_slices.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/decoder-slices/test_decoder_slices.py"
+   },
+   "tests": [
+    "verification/experiments/decoder-slices/test_decoder_slices.py"
+   ],
+   "code": [
+    "verification/experiments/decoder-slices/check_decoder_slices.py"
+   ],
+   "pages": [
+    "verification/experiments/decoder-slices/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/deferred-queries/capture_deferred.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -2213,6 +2384,9 @@
    },
    "tests": [],
    "code": [
+    "verification/experiments/decoder-slices/capture_decoder_slices.py",
+    "verification/experiments/decoder-slices/check_decoder_slices.py",
+    "verification/experiments/decoder-slices/verify_decoder_slices.py",
     "verification/experiments/deferred-queries/capture_deferred.py",
     "verification/experiments/deferred-queries/check_deferred.py",
     "verification/experiments/merge-states/capture_merge.py",
@@ -2220,13 +2394,14 @@
     "verification/experiments/merge-states/verify_merge.py"
    ],
    "pages": [
+    "verification/experiments/decoder-slices/README.md",
+    "verification/experiments/decoder-slices/captures/production-2byte.capture.json",
+    "verification/experiments/decoder-slices/captures/targeted-4byte-and-boundary.capture.json",
     "verification/experiments/deferred-queries/README.md",
     "verification/experiments/merge-states/README.md",
-    "verification/experiments/merge-states/captures/compiled-branch-fixture.capture.json",
-    "verification/experiments/merge-states/captures/direct-two-stage.capture.json",
-    "verification/experiments/merge-states/captures/heap-same-shape.capture.json"
+    "verification/experiments/merge-states/captures/compiled-branch-fixture.capture.json"
    ],
-   "pagesCount": 5,
+   "pagesCount": 8,
    "records": [],
    "recordsCount": 0
   },
@@ -7938,7 +8113,7 @@
     "lib/benchmark/organic-java/README.md",
     "llm-dlc/index.json"
    ],
-   "pagesCount": 8,
+   "pagesCount": 9,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -13454,12 +13629,13 @@
    ],
    "pages": [
     "briefs/accepted/boot-u16-u20-logging.md",
+    "factory/proposals/pairs-review.md",
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
     "lib/README.md",
     "lib/tests/costs.json",
     "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
    ],
-   "pagesCount": 5,
+   "pagesCount": 6,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
@@ -13587,12 +13763,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 502,
+  "of": 509,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 21,
-   "supported campaign replay": 344,
+   "test": 22,
+   "supported campaign replay": 350,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
