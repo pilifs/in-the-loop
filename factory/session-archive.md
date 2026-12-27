@@ -115,4 +115,5 @@ prove atomic conditional creation and replacement, durable owner fencing and rol
 detection across restarts, reliable inventory, private credentials, independent closure
 availability and adherence to the host transfer budget. The fixture lock, versions and
 principals model these properties in one process only. Without guarded replacement the
-writer refuses to start. No live adapter, provisioning, activation or cleanup is included.
+writer refuses to start. The [R2 adapter](session-r2.md) is off and names what is still unproven.
+No provisioning, activation or cleanup is included.

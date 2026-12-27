@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T13:45:26.607Z",
-  "duration_seconds": 366581,
+  "ended": "2026-12-27T14:56:19.594Z",
+  "duration_seconds": 370834,
   "stats": {
-    "turns": 99,
-    "api_calls": 1937,
-    "tool_calls": 2586,
+    "turns": 100,
+    "api_calls": 1991,
+    "tool_calls": 2651,
     "tool_errors": 28,
-    "compactions": 20,
+    "compactions": 21,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 4122,
-      "output_tokens": 3394058,
-      "cache_read_input_tokens": 634399722,
-      "cache_creation_input_tokens": 11881399
+      "input_tokens": 4236,
+      "output_tokens": 3547355,
+      "cache_read_input_tokens": 653312696,
+      "cache_creation_input_tokens": 13055722
     }
   },
   "tools": {
-    "Bash": 2510,
+    "Bash": 2573,
     "SendMessage": 17,
+    "Write": 16,
     "Agent": 14,
-    "Write": 14,
     "ToolSearch": 11,
     "ListAgents": 5,
     "TaskStop": 5,
@@ -53,7 +53,9 @@
     "~/.cache/in-the-loop/reports/plan-itl-step-6-2026-12-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/findings-cleanup.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/ink-11-limit-and-stop.md",
-    "~/code/in-the-loop-monitor-fixes/factory/services/python_limit_start.py"
+    "~/code/in-the-loop-monitor-fixes/factory/services/python_limit_start.py",
+    "~/code/in-the-loop-monitor-fixes/factory/services/session_archive_r2.py",
+    "~/code/in-the-loop-monitor-fixes/factory/session_r2_fixture.py"
   ],
   "context_windows": [
     {
@@ -339,24 +341,38 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T13:45:26.607Z",
-      "turns": 7,
-      "api_calls": 118,
+      "ended": "2026-12-27T14:16:44.558Z",
+      "turns": 8,
+      "api_calls": 130,
       "usage": {
-        "input_tokens": 262,
-        "output_tokens": 219389,
-        "cache_read_input_tokens": 39314728,
-        "cache_creation_input_tokens": 680028
+        "input_tokens": 292,
+        "output_tokens": 225913,
+        "cache_read_input_tokens": 45331456,
+        "cache_creation_input_tokens": 1242723
       },
-      "peak_context_tokens": 538092
+      "peak_context_tokens": 563315
+    },
+    {
+      "index": 21,
+      "started": "2026-12-27T14:16:46.925Z",
+      "ended": "2026-12-27T14:56:19.594Z",
+      "turns": 0,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 84,
+        "output_tokens": 146773,
+        "cache_read_input_tokens": 12896246,
+        "cache_creation_input_tokens": 611628
+      },
+      "peak_context_tokens": 397821
     }
   ],
   "log": {
-    "sha256": "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd",
-    "bytes": 24974117,
-    "lines": 20579,
+    "sha256": "3a44e9ae4199f23a7c0f27bab7615315c9a6084616cbdf4c8a518d3639279f95",
+    "bytes": 25731315,
+    "lines": 21120,
     "gzip_bytes": null,
-    "cutId": "dad0ba8f657842323767ee1ad50e84bf910328e97e538c54df98a11ac0059ca2",
+    "cutId": "c328d4ed7996b4e931da2a4ac8244e29255c8db8332ee473bb022ed0db783cfc",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2336,6 +2352,14 @@
       "summary": "Name the test of contradictory summaries in the strategy",
       "body": "The strategy of the two comparisons lists what each test shows. The test in which a summary contradicts its own attempt was missing there. in-r noticed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd"
+    },
+    {
+      "change_id": "xlpnsktsvrvvpnwqpqlnxuswuotuysqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add a switched-off R2 transport for private session cuts",
+      "body": "The session archive could only be tried against a directory with a lock inside one process. That can't show whether a writer that was replaced is stopped by the store itself, or what a new process can know after a restart.\n\nThe adapter carries out the archive's reads and conditional writes as real S3 requests. It can't open a connection by itself, reads no credential file or environment variable, and nothing selects it. A caller has to supply the routing, two separate keys and the connection.\n\nR2 checks a condition only on the object it writes, so an owner holds one stream and not the whole store. Taking over rewrites the stream's pointer. Its version changes, and the store refuses what the earlier owner still sends. A create-only record of each move lets a new process notice a pointer that was removed or put back. Uncertain writes are looked up before anything is written again, and earlier parts are read again in full, because an opaque version proves no content.\n\nEverything was tried against a local stand-in with invented bytes, with clients and the stand-in in processes of their own where ownership is the question. No request went to R2. The guide says for each case whether it is prevented or only noticed, what R2 has to show first and what a private trial would need. A strict end of a lease needs a check in the store as it writes, or a trusted authority that holds the pointer that counts. That decision is the user's, and writes to R2 stay off until then.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3a44e9ae4199f23a7c0f27bab7615315c9a6084616cbdf4c8a518d3639279f95"
     }
   ],
   "logs": {
@@ -3983,6 +4007,15 @@
       "lines": 20579,
       "gzip_bytes": null,
       "cutId": "dad0ba8f657842323767ee1ad50e84bf910328e97e538c54df98a11ac0059ca2",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "3a44e9ae4199f23a7c0f27bab7615315c9a6084616cbdf4c8a518d3639279f95": {
+      "url": null,
+      "bytes": 25731315,
+      "lines": 21120,
+      "gzip_bytes": null,
+      "cutId": "c328d4ed7996b4e931da2a4ac8244e29255c8db8332ee473bb022ed0db783cfc",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
