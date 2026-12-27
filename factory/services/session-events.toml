@@ -1,0 +1,47 @@
+# Factory's disposable session rehearsal only. Never included in the shared landing declarations.
+schema = "itl-events/v1"
+
+[CutObserved]
+version = 1
+role = "input"
+says = "A collector saw a complete record boundary in one source generation"
+facts = { repo = "name", stream = "name", generation = "number", source = "name", boundary = "number" }
+optional = { previous = "event" }
+
+[CutGap]
+version = 1
+role = "input"
+says = "The collector could not establish the next complete boundary"
+facts = { repo = "name", stream = "name", generation = "number", reason = ["missing", "unreadable", "incomplete"] }
+optional = { previous = "event" }
+
+[CutSealed]
+version = 1
+role = "outcome"
+says = "An immutable occurrence pins the rendered prefix and the effective policy snapshot"
+facts = { repo = "name", observation = "event", normalizer = "name", redaction = "name", decisions = "name", length = "number", digest = "digest" }
+
+[CutBindingPrepared]
+version = 1
+role = "decision"
+says = "One proposed Git revision requires these exact occurrences"
+[CutBindingPrepared.facts]
+repo = "name"
+attempt = "name"
+revision = "git"
+change = "name"
+[CutBindingPrepared.facts.pins.list]
+facts = { cut = "event", activity = "name", basis = ["unknown", "declared", "confirmed", "ambiguous"], authors = { list = "name" } }
+optional = { childOf = "event" }
+
+[CutGitObserved]
+version = 1
+role = "input"
+says = "A reader observed an immutable Git outcome independently of the preparation"
+facts = { repo = "name", attempt = "name", revision = "git", landing = "git", line = "git", outcome = ["accepted", "satisfied", "refused"] }
+
+[CutBindingAccepted]
+version = 1
+role = "outcome"
+says = "The Git outcome and preparation agree on the attempt and revision"
+facts = { repo = "name", preparation = "event", outcome = "event" }
