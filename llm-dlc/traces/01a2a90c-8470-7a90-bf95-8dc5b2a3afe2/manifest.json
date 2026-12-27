@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T06:24:34.367Z",
-  "duration_seconds": 220050,
+  "ended": "2026-12-27T09:07:58.965Z",
+  "duration_seconds": 229855,
   "stats": {
-    "turns": 28,
-    "api_calls": 1476,
-    "tool_calls": 3079,
+    "turns": 29,
+    "api_calls": 1511,
+    "tool_calls": 3143,
     "tool_errors": 23,
     "compactions": 3,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 2619461,
-      "output_tokens": 476202,
-      "cache_read_input_tokens": 408575189,
+      "input_tokens": 2683572,
+      "output_tokens": 497693,
+      "cache_read_input_tokens": 415999804,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1626,
-    "exec": 1346,
+    "Bash": 1655,
+    "exec": 1381,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2026-12-26T15:55:19.475Z",
-      "ended": "2026-12-27T06:24:34.367Z",
-      "turns": 5,
-      "api_calls": 161,
+      "ended": "2026-12-27T09:07:58.965Z",
+      "turns": 6,
+      "api_calls": 196,
       "usage": {
-        "input_tokens": 281207,
-        "output_tokens": 31739,
-        "cache_read_input_tokens": 18220736,
+        "input_tokens": 345318,
+        "output_tokens": 53230,
+        "cache_read_input_tokens": 25645351,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 175364
+      "peak_context_tokens": 238405
     }
   ],
   "log": {
-    "sha256": "6c9a2f66d487c225306f9fee23c6de6a2f2706a3aca508ef8a5498b607de1748",
-    "bytes": 14689649,
-    "lines": 12040,
+    "sha256": "2d93f4257f10198455d62909e3f84483a35c0d4a26aa2e6845bdfb49cc0f887e",
+    "bytes": 15284325,
+    "lines": 12351,
     "gzip_bytes": null,
-    "cutId": "87b2b524b230a10430b8021aefe607995ae5d1c8ad59ecf858b900f078f73b12",
+    "cutId": "1cafb840c52dad38b1dc49ce2de7ecf936516146cdf2cffd383b400d2ad2fbf7",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -421,6 +421,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "6c9a2f66d487c225306f9fee23c6de6a2f2706a3aca508ef8a5498b607de1748"
+    },
+    {
+      "change_id": "rpnwmvnltnxwuluovwmxuqvxmtrqnlmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Store rendered session cuts as immutable deltas in a private fixture",
+      "body": "Require a scoped service reader and writer, the exact requested target and current authority. Check the rendered prefix, read back each new part and inventory, and conditionally advance the stream pointer. Keep historical and gzip restore independent of the source. The disposable transport models failure and ownership changes without changing the originals adapter or any production path. All 41 affected quick checks passed and 222 saved cases agreed.",
+      "log_sha256": "2d93f4257f10198455d62909e3f84483a35c0d4a26aa2e6845bdfb49cc0f887e"
     }
   ],
   "logs": {
@@ -763,6 +771,15 @@
       "lines": 12040,
       "gzip_bytes": null,
       "cutId": "87b2b524b230a10430b8021aefe607995ae5d1c8ad59ecf858b900f078f73b12",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "2d93f4257f10198455d62909e3f84483a35c0d4a26aa2e6845bdfb49cc0f887e": {
+      "url": null,
+      "bytes": 15284325,
+      "lines": 12351,
+      "gzip_bytes": null,
+      "cutId": "1cafb840c52dad38b1dc49ce2de7ecf936516146cdf2cffd383b400d2ad2fbf7",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
