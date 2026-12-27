@@ -6,7 +6,7 @@ import time
 from engine.python.itl_work import Work
 from factory.base import pairing
 from factory.base.refs import key
-from factory.rules import pair_updates as updates, pairs
+from factory.rules import pair_updates as updates, pair_watch, pairs
 from factory.services import pair_evidence as evidence
 
 MAX_AGE_MS = 60_000
@@ -34,7 +34,7 @@ def range_problems(authority, cut):
     return problems
 
 
-def capture(work, authority, path, repository):
+def capture(work, authority, path, repository, *, with_editors=False):
     """Bracket the writer pins with the same work head, including eventless owner changes."""
     for attempt in range(2):
         started, observed = time.monotonic(), now_ms()
@@ -53,7 +53,7 @@ def capture(work, authority, path, repository):
                 return unavailable("repository-changed")
             if not attempt and line.problem == "writer-moved":
                 continue
-            result = updates.board(cut, line, observed, issues)
+            result = updates.board(cut, line, observed, issues, with_editors=with_editors)
             if not (0 <= now_ms() - observed < MAX_AGE_MS and 0 <= time.monotonic() - started < MAX_AGE_MS / 1000):
                 return unavailable("observation-expired")
             return result
@@ -62,43 +62,36 @@ def capture(work, authority, path, repository):
     return unavailable("journal-moved")
 
 
-def read(root):
+def read(root, *, with_editors=False):
     try:
         path = pairing.common_dir(root) / "itl/repository"
         repository = path.read_text().strip()
         evidence.require(re.fullmatch("[0-9a-f]{32}", repository))
         work = Work(root, timeout=5, attempts=1)
-        return capture(work, evidence.LocalAuthority(root), path, repository)
+        return capture(work, evidence.LocalAuthority(root), path, repository, with_editors=with_editors)
     except evidence.UNREADABLE:
         return unavailable("source-unavailable")
 
 
-def watch(root, name, seconds):
+def watch(root, name, seconds, *, also=()):
     """Read again even at equal event sequence. Never carry a previous answer across a failure."""
     end = time.monotonic() + seconds
-    prior = None
+    names = sorted({name, *also}) if name else []
+    many = len(names) > 1
+    first = None
     while True:
-        result = read(root)
-        rows = result["updates"]
-        if name and rows:
-            rows = [r for r in rows if name in r["open"] or name in r["uncertain"]]
-            result = dict(result, updates=rows)
+        result = read(root, with_editors=True) if many else read(root)
+        if first and result["cut"] and result["cut"]["repository"] != first["cut"]["repository"]:
+            result = unavailable("repository-changed")
+        if many:
+            result, reason = pair_watch.select(result, names, first)
+        else:
+            result, reason = pair_watch.one(result, name, first)
         if not seconds:
             return result
-        stamp = tuple(r["material"] for r in rows or ())
         remaining = end - time.monotonic()
-        if result["problems"] or any(r["kind"] == "check" for r in rows):
-            reason = "check"
-        elif not rows:
-            reason = "no-assignment"
-        elif rows[0]["kind"] in ("blocked", "included"):
-            reason = rows[0]["kind"]
-        elif prior is not None and stamp != prior:
-            reason = "changed"
-        elif remaining <= 0:
-            reason = "timeout"
-        else:
-            prior = stamp
-            time.sleep(min(POLL_SECONDS, remaining))
-            continue
-        return dict(result, wait=reason)
+        if reason or remaining <= 0:
+            return dict(result, wait=reason or "timeout")
+        if first is None:
+            first = result
+        time.sleep(min(POLL_SECONDS, remaining))

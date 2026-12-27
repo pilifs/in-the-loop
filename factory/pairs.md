@@ -23,6 +23,7 @@ and changes to participant instructions need separate decisions.
 python3 factory pairs updates
 python3 factory pairs updates Cedar
 python3 factory pairs updates Cedar --wait 120
+python3 factory pairs updates Cedar --also Oak Elm --wait 120
 python3 factory pairs updates --full
 python3 factory pairs updates Cedar --json
 python3 factory pairs -- updates   # roster entry for a participant literally named updates
@@ -34,7 +35,20 @@ A review can match the phase, base and revision while the handoff remains outsid
 
 When a new worker takes over the same round, an earlier worker’s handoff can appear beside current progress. JSON keeps it under `earlierHandoff`. Its location says nothing about the new work. A new handoff supersedes it, and resuming that new work cannot bring the old handoff back.
 
-Use `--wait` with one name for up to 300 seconds. It reads immediately and about every 15 seconds, including a final read at timeout. Source reads take additional time. It ends on a changed update, inclusion, a blocker, uncertainty, loss of assignment or timeout. Each read checks the writer again even at the same ITL sequence. Equivalent reports and unrelated line movement stay quiet. A moving read gets one retry. Observations taking a minute or longer are discarded. Changes between reads can go unseen.
+Use `--wait` with a named selection for up to 300 seconds. It reads immediately and about every 15 seconds, including a final read at timeout. Source reads take additional time. It ends on a changed update, inclusion, a blocker, uncertainty, loss of assignment or timeout. Each read checks the writer again even at the same ITL sequence. Equivalent reports and unrelated line movement stay quiet. A moving read gets one retry. Observations taking a minute or longer are discarded. A timeout means only that no qualifying change was observed. Changes between reads can go unseen.
+
+Use `--also` for more exact editor names, up to eight distinct names and 32 entries counting repeats. Repeats count once in the answer. Every poll
+uses one shared observation. Two partners in the same round share a row. A change by an unselected
+partner can still affect that row. The first observation fixes the assignments being watched. If
+one seat leaves, check the remaining partner's update separately from the lost assignment.
+The wait never transfers to a new round because a name was reused.
+
+For several names, `--json` gives the original and current seat details in `scope`, plus
+`unresolved` names that need another look. A missing assignment, a change of owner and
+an unreadable source have separate labels. Read all rounds' `reasons` and `seatChanges` for
+simultaneous changes. The single `wait` value gives the first applicable reason in order
+of evidence problems, missing assignments, blockers, inclusion, other changes and timeout.
+Without `--wait` the command reads once. No background process or saved position remains.
 
 Read the UTC observation and message even on exit 0, which includes a quiet timeout or an empty selection. Exit 2 means invalid arguments. Exit 3 means evidence needs checking. An unreadable journal gives no answer about open work. In JSON, `updates` is then null. A verified empty selection is an empty list. Compare `material` only for the same assignment and repository. For independent verification use `python3 factory change show REVISION`.
 

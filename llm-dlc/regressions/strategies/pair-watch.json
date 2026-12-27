@@ -1,0 +1,46 @@
+{
+  "id": "pair-watch",
+  "behavior": "What ends one bounded watch across several exact editor names?",
+  "paths": [
+    "factory/rules/pair_watch.py",
+    "factory/rules/pair_updates.py",
+    "factory/services/pair_updates.py",
+    "factory/commands/pairs.py",
+    "factory/test_pair_updates.py"
+  ],
+  "blocker": "Call accounting omits the names, individual journal observations, binding generations and elapsed times between polls. The tests use invented events and a controlled clock.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "One observation covers all requested seats, with the same polling interval and one last read at the deadline.",
+      "tests": [
+        "factory/test_pair_updates.py::Capture.test_one_capture_covers_eight_names_without_private_data",
+        "factory/test_pair_updates.py::Wait.test_shared_wait_ignores_equivalent_and_unrelated_reports_through_the_final_read"
+      ],
+      "reason": "Count source and receipt calls on the same disposable board, then check the expected 15 and 3 second delays directly. The clock cannot reproduce live scheduling delays.",
+      "alternative": "factory/test_pair_updates.py::Wait.test_same_work_sequence_sees_inclusion_after_unrelated_and_repeat_reads"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every selected round can end the wait. Report simultaneous changes, losses of evidence and unresolved seats even at the display bound.",
+      "tests": [
+        "factory/test_pair_updates.py::Wait.test_simultaneous_blocker_and_inclusion_in_either_order_and_on_first_read",
+        "factory/test_pair_updates.py::Wait.test_partial_or_missing_never_returns_the_previous_answer",
+        "factory/test_pair_updates.py::Terminal.test_multiple_seats_are_bounded_before_any_read_and_short_output_names_every_round"
+      ],
+      "reason": "Compare the names of all eight invented blockers against the short display. Also reverse two rows with different reasons and discard an earlier answer after a failed read. Changes between two observations remain invisible.",
+      "alternative": "factory/test_pair_updates.py::Terminal.test_empty_selection_unreadable_source_and_unconfirmed_ownership_are_distinct"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A replacement, a change to a report, and a new assignment for an old name have distinct outcomes. A surviving partner remains visible.",
+      "tests": [
+        "factory/test_pair_updates.py::Wait.test_one_selected_assignment_closes_or_is_reused_while_its_partner_stays",
+        "factory/test_pair_updates.py::Wait.test_replacement_and_handoff_changes_are_separate_even_for_same_sequence_or_prefix",
+        "factory/test_pair_updates.py::Wait.test_unconfirmed_partner_and_status_only_change_in_a_quiet_round"
+      ],
+      "reason": "Two named assignments in a known round, a third with a reused name, and separate report and generation changes give independent expected identities. These fixtures cannot prove live assignment freshness.",
+      "alternative": "factory/test_pair_updates.py::Capture.test_owner_replacement_during_read_retries_at_the_same_sequence"
+    }
+  ]
+}
