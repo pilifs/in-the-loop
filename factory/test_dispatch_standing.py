@@ -1065,3 +1065,40 @@ class ClosingPersonal(unittest.TestCase):
             self.assertFalse(history.problem(self.d, "list", rows))
             closed.clear()
             self.assertIn("three consecutive", history.problem(self.d, "list", history.observations(self.d, "list")))
+
+    # guards: esc-f2c1b37a7e0642e19986d97c4cb0e478
+    def test_a_withdrawn_close_is_independent_of_a_different_completed_section(self):
+        from factory.services import dispatch_close as closing
+        old = dict(self.m, expires=500, draft=key("draft"), blanket=dict(grant="old", until=500))
+        self.d.work.value.return_value = ("old", 1)
+        self.d.vault.read.return_value = canonical(old)
+        states = {key("A"): "completed", key("B"): "withdrawn"}
+        self.d.work.ask.side_effect = lambda *qs: dict(answers=[dict(command=dict(state=states[q["show"]])) for q in qs])
+        with patch.object(closing, "current", return_value=[self.second]):
+            for message in (self.m, dict(self.m, blanket={}), dict(self.m, standing={})):
+                changes = closing.reserve(self.d, message, "fresh")
+                guards = [c["check"] for c in changes if "check" in c]
+                self.assertIn(dict(command=key("B"), state=["withdrawn"]), guards)
+            states[key("B")] = "pending"
+            with self.assertRaises(Problem):
+                closing.reserve(self.d, self.m, "new-personal")
+            states[key("A")] = "pending"
+            checks = [c["check"]["command"] for c in closing.reserve(self.d, self.m, "personal") if "check" in c]
+            self.assertEqual(set(checks), set(states))
+
+    # guards: esc-84c63e78437c42dfac101287b0614fd2
+    def test_recording_the_advisors_own_close_does_not_wake_it_again(self):
+        from factory.services import dispatch_close as closing
+        values = {}
+        self.d.work.value.side_effect = lambda name: values.get(name, (None, 0))
+        def poll(member, text, recorded):
+            with patch.object(closing, "half_closed", return_value=[(member, text, recorded)]):
+                messages, changes = closing.notices(self.d, [])
+            for c in changes:
+                item = c["put"]
+                values[item["name"]] = (item["value"], 1)
+            return messages
+        self.assertEqual(poll("W", "ready", False), ["ready"])
+        self.assertFalse(poll("W", "recorded", True))
+        self.assertTrue(poll("R", "recorded", True))
+        self.assertFalse(poll("R", "recorded", True))

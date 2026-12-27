@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T06:04:39.304Z",
-  "duration_seconds": 204057,
+  "ended": "2026-12-27T06:10:05.056Z",
+  "duration_seconds": 204383,
   "stats": {
     "turns": 34,
-    "api_calls": 3035,
-    "tool_calls": 5421,
+    "api_calls": 3058,
+    "tool_calls": 5459,
     "tool_errors": 89,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5115534,
-      "output_tokens": 1261832,
-      "cache_read_input_tokens": 864728597,
+      "input_tokens": 5128665,
+      "output_tokens": 1268888,
+      "cache_read_input_tokens": 876568215,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2986,
-    "Bash": 2359,
-    "apply_patch": 65,
+    "exec": 3009,
+    "Bash": 2373,
+    "apply_patch": 66,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T06:04:39.304Z",
+      "ended": "2026-12-27T06:10:05.056Z",
       "turns": 3,
-      "api_calls": 461,
+      "api_calls": 484,
       "usage": {
-        "input_tokens": 788304,
-        "output_tokens": 181154,
-        "cache_read_input_tokens": 138207540,
+        "input_tokens": 801435,
+        "output_tokens": 188210,
+        "cache_read_input_tokens": 150047158,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 508966
+      "peak_context_tokens": 521891
     }
   ],
   "log": {
-    "sha256": "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce",
-    "bytes": 30875990,
-    "lines": 24522,
+    "sha256": "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109",
+    "bytes": 30994734,
+    "lines": 24700,
     "gzip_bytes": null,
-    "cutId": "be7d0dab578edeab87c3a3acd172dcbd8e92025de5cd29dbe2a121b069c12abc",
+    "cutId": "b85c20b809c3d1239fd1b8b793bd7a3f4019e9a1dd545e7cf79ab7a0bc9c834c",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1102,6 +1102,14 @@
       "summary": "Connect the close and wait regressions to the corrected revision",
       "body": "Record 519fb76e77c68bf0ebd2b1882d146178c52dea50 as the repair. The four historical checks passed in eb6f6bdb9e97429984176a8a2be73175. The record-only run 22346ca906c54409b656408986ee2f8d passed 28 checks and 218 replays.",
       "log_sha256": "2747db52721abd26f6ec3c98dc2c0d6b2a821224c1c207666c31f85fba49f0ce"
+    },
+    {
+      "change_id": "ypklxyxkwsuvoqrrtzvqzzksupznsmwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Scope close retries to their original pair after withdrawal",
+      "body": "Use only this pair's receipt states for a fresh request after withdrawal. An actual takeover of a pending automatic selection still checks every earlier delivery through the write. Remember the first partial-close notice to avoid waking the advisor about its own response.\n\nBoth controls failed on 591d78e00749. The corrected exercises covered three approval paths and both waits. Quick run bc906b09944b4c5e8befd3e53fde2dec passed 2,480 checks and 218 replays.",
+      "log_sha256": "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109"
     }
   ],
   "logs": {
@@ -2047,6 +2055,15 @@
       "lines": 24522,
       "gzip_bytes": null,
       "cutId": "be7d0dab578edeab87c3a3acd172dcbd8e92025de5cd29dbe2a121b069c12abc",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "88fa48dbfcf921622a57aab8111f48022a33a91a0852d2a2e60a863ad953f109": {
+      "url": null,
+      "bytes": 30994734,
+      "lines": 24700,
+      "gzip_bytes": null,
+      "cutId": "b85c20b809c3d1239fd1b8b793bd7a3f4019e9a1dd545e7cf79ab7a0bc9c834c",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

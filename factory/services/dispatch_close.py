@@ -170,19 +170,20 @@ def retired(work, m, seat):
             and pairing.session(event["actor"]) == "pairs/session/" + seat["owner"])
 
 
-def reusable(d, prior, *, personal=False, standing=None):
+def reusable(d, state, prior, *, personal=False, standing=None):
     event = d.work.show(prior)["event"]
     old = decode(d.vault.read(event["data"]["manifest"]))
-    deliveries = [s["delivery"] for s in old["recipients"]]
-    commands = d.work.ask(*({"show": delivery} for delivery in deliveries))["answers"]
-    states = [row["command"]["state"] for row in commands]
+    recipients = old["recipients"]
+    commands = d.work.ask(*({"show": s["delivery"]} for s in recipients))["answers"]
+    observed = [(s, row["command"]["state"]) for s, row in zip(recipients, commands, strict=True)]
+    relevant = [(s, status) for s, status in observed if state.members.get(s["name"]) == s["assignment"]]
     allowed = {"pending", "withdrawn"}
     # Replacing a list ends unread notices from it. Only a separately
     # signed standing grant can reuse this existing list rule.
     if (standing and "standing" in old and old["standing"]["grant"] != standing
             and d.work.value(lists.GRANT)[0] == standing):
         allowed.update(("accepted", "offered"))
-    require(states and all(s in allowed for s in states),
+    require(relevant and all(status in allowed for _, status in relevant),
             "a close was already offered or its outcome is uncertain · check receipts")
     ended = old["expires"] <= d.clock() or d.work.value(slot(old["draft"]))[0] != prior
     if "standing" in old:
@@ -193,12 +194,16 @@ def reusable(d, prior, *, personal=False, standing=None):
     if "chat" in old:
         from .dispatch_permission import PERMISSION
         ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
-    if not ended and "pending" in states:
+    if not ended and any(status == "pending" for _, status in relevant):
         require(personal and ("standing" in old or "blanket" in old),
                 "a close is pending · check dispatch overview")
+        # Taking over a live reservation retires the whole automatic
+        # selection. Retrying an already withdrawn section does not.
+        require(all(status in ("pending", "withdrawn") for _, status in observed),
+                "the earlier message was partly offered · check receipts")
+        relevant = observed
     # Even after cancellation, an earlier offer may have raced the snapshot.
-    return [itl.check(command=delivery, state=[status])
-            for delivery, status in zip(deliveries, states, strict=True)]
+    return [itl.check(command=s["delivery"], state=[status]) for s, status in relevant]
 
 
 def earlier_closes(d, state, seats):
@@ -228,7 +233,7 @@ def claim(d, state, batch, *, personal=False, standing=None, seats=()):
         earlier.update(earlier_closes(d, state, seats))
     changes = []
     for prior in sorted(earlier):
-        changes.extend(reusable(d, prior, personal=personal, standing=standing))
+        changes.extend(reusable(d, state, prior, personal=personal, standing=standing))
     changes.extend(itl.put(name, batch, gen) for name, (_, gen) in slots.items())
     return changes
 
@@ -349,10 +354,14 @@ def notices(d, pairs):
     lines, changes = [], []
     for member, text, recorded in half_closed(d, pairs, delayed=True):
         marker = "dispatch/close/notice/" + key([d.scope, member, text])
-        if d.work.value(marker)[0]:
+        seen = "dispatch/close/notice/" + key([d.scope, member])
+        known, generation = d.work.value(seen)
+        if recorded and known or d.work.value(marker)[0]:
             continue
         lines.append(text)
         changes.append(itl.put(marker, True, 0))
+        if not known:
+            changes.append(itl.put(seen, True, generation))
     return lines, changes
 
 

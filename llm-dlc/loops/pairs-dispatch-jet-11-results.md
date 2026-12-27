@@ -161,3 +161,26 @@ The offered notice remained unique under both automatic paths.
 
 Moving the active member and then completing the move produced no wake.
 A later return to a previously reported reason stayed quiet as well.
+
+## A withdrawn pair beside a completed pair
+
+In the third review, a prior personal selection contained two closes.
+One pair acknowledged. The advisor withdrew the other pair's untouched
+section. A fresh close for that pair was refused even though its members
+had never received an offer. The completed recipients of the other
+section were being counted against the withdrawn pair.
+
+## A close following the advisor notice
+
+After the wait reported the remaining member, the advisor issued the close.
+The next wait reported the same member again just to say that the close
+had been recorded. This consumed a turn without any new task for the advisor.
+
+## Follow-up controls
+
+The two historical checks failed on `591d78e00749`. In the corrected exercise
+a completion in an unrelated section did not prevent a separate request
+for the withdrawn pair under chat, blanket or list authority. Taking over a
+still-pending automatic message continued to require every command to be
+untouched. On both automatic paths the wait remained quiet immediately after
+the advisor sent a close it had just recommended.
