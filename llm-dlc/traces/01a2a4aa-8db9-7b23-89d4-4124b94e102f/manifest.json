@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T13:45:57.574Z",
-  "duration_seconds": 320101,
+  "ended": "2026-12-27T13:51:16.021Z",
+  "duration_seconds": 320419,
   "stats": {
     "turns": 66,
-    "api_calls": 4741,
-    "tool_calls": 8499,
+    "api_calls": 4758,
+    "tool_calls": 8530,
     "tool_errors": 110,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6922378,
-      "output_tokens": 1506030,
-      "cache_read_input_tokens": 1323136501,
+      "input_tokens": 6927958,
+      "output_tokens": 1507636,
+      "cache_read_input_tokens": 1331761931,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4160,
-    "Bash": 3768,
+    "exec": 4177,
+    "Bash": 3782,
     "apply_patch": 296,
     "followup_task": 112,
     "send_message": 88,
@@ -402,24 +402,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T13:45:57.574Z",
+      "ended": "2026-12-27T13:51:16.021Z",
       "turns": 7,
-      "api_calls": 550,
+      "api_calls": 567,
       "usage": {
-        "input_tokens": 517039,
-        "output_tokens": 157661,
-        "cache_read_input_tokens": 161249041,
+        "input_tokens": 522619,
+        "output_tokens": 159267,
+        "cache_read_input_tokens": 169874471,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 504857
+      "peak_context_tokens": 510241
     }
   ],
   "log": {
-    "sha256": "9adb508c2b12d5778f0d70254c5de1fca546a93d3eeb24a7c2e5b1a2e3653f28",
-    "bytes": 45566936,
-    "lines": 37874,
+    "sha256": "f44b979b7fc2c7a755ed09fa4a98a04a2a40a8645bed3686c82aeac549139c96",
+    "bytes": 45644358,
+    "lines": 38012,
     "gzip_bytes": null,
-    "cutId": "514dfa68eed80220de4a35cc8efb00de3a64e2b312bd74edcdb7760d0b852d1d",
+    "cutId": "1c4b6560386530a46782bd7ad4d44f510cf9b8ffd30b274d31c1a88b5112cf53",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1480,6 +1480,14 @@
       "summary": "Require a close after an unread member joins a campaign round",
       "body": "Do not infer cessation from withdrawal when a member already joined. Recheck late joins before settlement and reassignment. Preserve the original observation and a separate close from each participant. The new guard failed on the handoff and passed after the change. A disposable exercise refused early reconciliation with two open members and with one. Thirteen quick targets, 12 guards and 229 saved cases passed.",
       "log_sha256": "9adb508c2b12d5778f0d70254c5de1fca546a93d3eeb24a7c2e5b1a2e3653f28"
+    },
+    {
+      "change_id": "wrnokwlwlqvvzrktqumpznuzloqzuozx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the early join regression to the verified withdrawal repair",
+      "body": "Record 94485555003f22279b81bb8b86c088535d83c7a2 as the repair. Run 46d71d3f6cda4378b82d5c9090fa99a0 passed 146 selected checks across 13 targets including all 12 linked guards. All 229 saved cases matched. The dry run and actual quick selector excluded 105 slower tests.",
+      "log_sha256": "f44b979b7fc2c7a755ed09fa4a98a04a2a40a8645bed3686c82aeac549139c96"
     }
   ],
   "logs": {
@@ -2542,6 +2550,15 @@
       "lines": 37874,
       "gzip_bytes": null,
       "cutId": "514dfa68eed80220de4a35cc8efb00de3a64e2b312bd74edcdb7760d0b852d1d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "f44b979b7fc2c7a755ed09fa4a98a04a2a40a8645bed3686c82aeac549139c96": {
+      "url": null,
+      "bytes": 45644358,
+      "lines": 38012,
+      "gzip_bytes": null,
+      "cutId": "1c4b6560386530a46782bd7ad4d44f510cf9b8ffd30b274d31c1a88b5112cf53",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
