@@ -101,6 +101,53 @@ protections, so the fixture needs fresh evidence before any work can resume.
 | `abandon` | The dispatcher can end a nonterminal campaign with holds and outstanding items intact. |
 | `release` | After closure or abandonment and reconciliation, the dispatcher explicitly releases one `team`. The final release frees the manager too. |
 
+## Work on a private head
+
+CAM-03 gives a campaign one private branch and one integration workspace. `workshop()` in the
+[fixture](services/campaign_fixture.py) adds a disposable jj repository with a workspace per seat.
+[Branches](services/campaign_workspaces.py) takes only a journal with such workspaces.
+
+```python
+from factory.rules.campaigns import DISPATCHER
+from factory.services import campaign_fixture as lab
+from factory.services.campaign_workspaces import Branches
+
+with lab.workshop() as journal:
+    branches, manager = Branches(journal), lab.agent("atlas")
+    branches.campaigns.admit(DISPATCHER, lab.proposal(journal, ("Ash", "Birch")))
+    branches.open(manager, "atlas", "atlas-integration", "0" * 64)
+    assert branches.head("atlas") == journal.base
+```
+
+The journal decides where the head is. Each `CampaignBranch` event names the one before it.
+In Git `refs/itl/campaign/v1/KEY/head` pins the head and `KEY/pins/REVISION` everything that was accepted or kept.
+`KEY` is the digest of the campaign's ID, `campaign_workspaces.ref` gives the whole name.
+Checkpoints and promotions push exact revisions to named branches, so these refs stay in the repository.
+If the ref and the record differ, `head` refuses. Then nobody can join, catch up, close or record another decision
+until the manager has called `reconcile`. It finishes the last recorded step and nothing else.
+
+| Call | Effect |
+| --- | --- |
+| `open(actor, campaign, workspace, evidence)` | Starts at the commissioned revision, reserves the integration workspace and creates it. |
+| `accept(actor, campaign, previous, revision, receipt)` | Moves the head to a merge that the manager has committed on it. |
+| `keep(actor, campaign, previous, revision, evidence)` | Pins a rejected or abandoned revision. Then its workspace can move on. |
+| `protect(actor, campaign)` | Gives CAM-01's workspace protection while the head is pinned and each reserved workspace is in its place. |
+| `survey(campaign)` | Says how each workspace stands, by its last snapshot: `current`, `behind`, `edits`, `conflict`, `private work`, `merge` or `missing`. |
+| `retire(actor, campaign, previous, evidence)` | Gives the integration workspace up after the last release. The branch and its pins stay. |
+
+`previous` is the last branch decision, or the admission before the first. Repeating a call returns its first receipt.
+
+**Which line a round has** follows from its assignment, never from a folder or a name.
+`join(room, campaign, round)` records a `CampaignRound` with the head it starts from, in the same transaction as the assignment.
+The usual `sync` and `close` then use the private head. A partner's revision has to descend from the head of the partner's round.
+After release the participant joins an ordinary round and `sync` leads back to the canonical line.
+A clean workspace may leave a revision there that the branch or a pin holds. Edits, conflicts and unpinned commits stay where they are.
+In an ordinary journal there is only the canonical line.
+
+**Between rounds** the workspaces of retained teams and of the manager count as owned.
+`prune_workspaces.all_owners(root, journal)` shows it for the disposable journal.
+An ordinary client of the same repository can't see them. Whoever makes campaigns operational has to give the cleanup this journal first.
+
 ## Use the contract in CAM-02 through CAM-07
 
 The [executable example](services/campaign_fixture.py) produces three views of the
@@ -120,7 +167,7 @@ dispatch, workspace movement, integration or canonical admission.
   `ordinary_checks` in its issuance transaction, as `Journal.offer` demonstrates.
 - **CAM-03.** Inspect retained teams, folder digests, workspace names and manager
   tenure even between rounds. An ordinary join in this journal checks the same
-  reservations. A regular Pairs journal has no campaign backend.
+  reservations. A regular Pairs journal has no campaign backend. See [the private head](#work-on-a-private-head).
 - **CAM-05 and CAM-06.** In `writer`, a `local-acceptance` identifies an exact
   contribution, review and checks. A `superseded` record identifies the old revision
   and its replacement. Neither a child nor an unapproved descendant is eligible for
@@ -128,6 +175,13 @@ dispatch, workspace movement, integration or canonical admission.
   candidate, expected canonical base, current included receipt digests, review and
   submission. The canonical writer still checks those facts and records its own
   admission. No example or membership decision establishes ancestry or admission.
+- **CAM-05.** Make and test the merge in the integration workspace, then call `accept`
+  with its commit and the `local-acceptance`. The call checks the receipt's scope, manager
+  generation and membership, that the base is a head which the worker's round really had,
+  and that the merge contains the contribution and descends from the current head. It refuses mainline
+  commits that the branch hasn't recorded, and everything else besides the merge commit that the receipt doesn't name. A newer mainline comes in by a `mainline-acceptance`,
+  which `campaign_fixture.rebased` shows. Its `expectedHead` is the current head and its `revision` the merge itself.
+  CAM-05 judges the verdict and the checks. `accept` only stores the digest of the receipt.
 - **CAM-07.** Reuse `rehearsal`, `proposal`, `example` and the isolated declarations.
   Replace the stand-ins with the reviewed components before drawing conclusions
   about the complete workflow. Keep ordinary journals outside the exercise.

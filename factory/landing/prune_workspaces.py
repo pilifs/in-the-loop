@@ -432,14 +432,15 @@ def queue_owners(root: Path) -> Owners:
     return owners
 
 
-def all_owners(root: Path) -> Owners:
-    """The owners in the brief queue, and those in the open rounds of `factory pairs` if this repository has ever used them."""
+def all_owners(root: Path, work=None) -> Owners:
+    """The owners in the brief queue, and those in the open rounds of `factory pairs` if this repository has ever used them.
+    Only an isolated test gives the journal, as WORK. One that knows campaigns names their workspaces too, the usual one can't."""
     owners = queue_owners(root)
     try:
         marks = pairing.common_dir(root) / "itl"   # where the repository names its shared journal, and pairs leaves its markers
-        if not os.path.lexists(marks) or not {"repository", "pairs"} & set(os.listdir(marks)):
+        if work is None and (not os.path.lexists(marks) or not {"repository", "pairs"} & set(os.listdir(marks))):
             return owners
-        for name, owner in pairing.open_workspaces(itl_work.Work(root)).items():
+        for name, owner in pairing.open_workspaces(work or itl_work.Work(root)).items():
             owners.known.setdefault(name, owner)
     except (itl_work.WorkError, Problem, OSError, KeyError, TypeError, ValueError, AttributeError):
         owners.unknown.append("the records of the pairs can't be read (`python3 factory pairs` says why)")

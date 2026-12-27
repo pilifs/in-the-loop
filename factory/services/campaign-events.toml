@@ -1,4 +1,4 @@
-# CAM-01 v1. Copied only into a disposable journal. No text or private message payloads.
+# CAM-01 and CAM-03, v1. Copied only into a disposable journal. No text or private message payloads.
 schema = "itl-events/v1"
 
 [CampaignAdmitted]
@@ -15,3 +15,18 @@ says = "The actor decided one change against the previous membership and manager
 facts = { campaign = "name", previous = "event", generation = "number", evidence = "digest", action = ["start", "pause", "resume", "replace", "hold", "clear", "open", "settle", "consolidate", "close", "abandon", "release"] }
 optional = { replacement = "digest", team = "name", item = "digest" }
 keys = { campaign = "campaign", previous = "previous" }
+
+[CampaignBranch]
+version = 1
+role = "decision"
+says = "The private branch was opened, moved from its expected head, given a pin or retired"
+facts = { campaign = "name", previous = "event", membership = "event", generation = "number", action = ["open", "advance", "incorporate", "keep", "retire"], head = "git", evidence = "digest" }
+optional = { workspace = "name", folder = "digest", revision = "git", mainline = "git" }
+keys = { campaign = "campaign", previous = "previous" }
+
+[CampaignRound]
+version = 1
+role = "input"
+says = "A reserved participant took a round on the accepted private head"
+facts = { campaign = "name", member = "event", seat = "name", team = "name", round = "name", branch = "event", base = "git", generation = "number" }
+keys = { campaign = "campaign", member = "member", seat = "seat" }

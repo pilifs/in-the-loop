@@ -77,6 +77,18 @@ class ReservationJournal(itl.Work):
             raise Problem("reserved for a campaign")
         return [itl.check(name=r["name"], generation=r["generation"]) for r in rows]
 
+    def home(self, root, seat, assignment=None):
+        """The line of a round, like pair_moves.Line. Never answer with the canonical one for want of a better."""
+        raise Problem("this journal can't tell the lines of its campaigns")
+
+    def campaign_round(self, root, actor, campaign, data):
+        """The line and the terms of a new round that the campaign opens for its own participant."""
+        raise Problem("this journal opens no campaign rounds")
+
+    def campaign_workspaces(self):
+        """The workspaces that campaigns keep between rounds, by name and by folder key, each with its owner."""
+        raise Problem("this journal can't tell the workspaces of its campaigns")
+
 
 @dataclass
 class Member:
@@ -105,13 +117,15 @@ def member(work, name):
 
 def open_workspaces(work):
     """Whose workspaces the open rounds keep. A round is open while one of its agents has it, and then it keeps those of all its
-    agents. Each is there by the name that jj gave it and by its enrolled folder's key, since jj can forget the name."""
+    agents. Each is there by the name that jj gave it and by its enrolled folder's key, since jj can forget the name.
+    A campaign in a rehearsal journal keeps its own between rounds too."""
+    reserved = work.campaign_workspaces() if isinstance(work, ReservationJournal) else {}
     for _ in range(3):
         try:
             rows = list(work.events(kind="PairAssigned"))
         except itl.Refused as nobody:
             if nobody.reason == "undeclared":   # no pair has ever used this journal
-                return {}
+                return reserved
             raise
         assigned = {row["event"]["id"]: row["event"]["data"] for row in rows}
         seats = sorted({data["seat"] for data in assigned.values()})
@@ -123,7 +137,7 @@ def open_workspaces(work):
         if len(current) != len(seats) or not all(row["generation"] for row in current):   # joining sets it with the assignment
             raise Problem("the assignments of the pairs are incomplete")
         rounds = {(assigned[row["value"]]["team"], assigned[row["value"]]["round"]) for row in current if row["value"] is not None}
-        return {where: f"{data['seat']} in the open pairs round {data['team']}/{data['round']}" for data in assigned.values()
+        return reserved | {where: f"{data['seat']} in the open pairs round {data['team']}/{data['round']}" for data in assigned.values()
                 if (data["team"], data["round"]) in rounds and (data["role"] in EDITORS or "workspace" in data)
                 for where in (word(data["workspace"], "workspace"), word(data["folder"], "folder key"))}
     raise Problem("the pairs changed while they were read")

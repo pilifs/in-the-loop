@@ -93,8 +93,8 @@ continues to read its live providers and does not depend on the store.
 ## Interactive pairs
 
 The [campaign membership fixture](campaigns.md) reserves invented teams across
-rounds in a disposable ITL journal. It includes the common queue, sender and writer
-example for isolated tests.
+rounds in a disposable ITL journal and gives a campaign [a private head](campaigns.md#work-on-a-private-head)
+in a disposable repository. It includes the common queue, sender and writer example for isolated tests.
 
 Use [the synthetic briefing rehearsal](pair-briefing.md) to maintain invented
 advisor records and read their projection with `python3 factory pairs briefing`.
