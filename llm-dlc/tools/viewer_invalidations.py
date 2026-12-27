@@ -4,6 +4,19 @@ from __future__ import annotations
 from typing import Any, Sequence
 
 
+def session_changes(before, after):
+    """Offline metrics scheduling by the selected inputs, even at a stationary Git tip."""
+    return ({sid for sid, stamp in after.items() if before.get(sid) != stamp},
+            before.keys() - after.keys())
+
+
+def history_changes(before, after):
+    """Recheck session dependents even when the Git path list is empty."""
+    refresh, removed = session_changes(before, after)
+    categories = {"session", "usage-day", "trace-archive", "issue"} if refresh or removed else set()
+    return refresh, removed, categories
+
+
 def classify_changed_paths(paths: Sequence[str], *, issue_inputs: Sequence[str] = ()) -> set[str]:
     """Map changed repository paths to affected viewer record categories."""
     cats: set[str] = set()

@@ -1,0 +1,270 @@
+{
+  "id": "session-history",
+  "behavior": "Which approved session history can an offline reader reproduce at this Git revision and ITL boundary?",
+  "paths": [
+    "factory/services/session_history.py",
+    "factory/services/session_views.py",
+    "factory/briefs/tool_time.py",
+    "factory/landing/writer_trace.py",
+    "lib/tools/cost_inventory.py",
+    "llm-dlc/tools/viewer_export/records_engine.py",
+    "llm-dlc/tools/viewer_invalidations.py",
+    "llm-dlc/tools/viewer_snapshot/traces.py",
+    "llm-dlc/tools/viewer_export/readers.py"
+  ],
+  "blocker": "A rendered row loses absent observations, superseded bindings and changes to the authority during the read. The fixtures supply an independent census, invented release objects, a changing authority and a real v1 replay. No real session export or authority is available for this rehearsal.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep each historical binding and one current session across all three layouts. Activity alone supplies no maker.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_mixed_ranges_keep_commit_pins_separate_from_activity_and_head"
+      ],
+      "reason": "The fixture fixes three independent links and six identities by hand. It assumes an approved projection of each historical range.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_offline_boundary_needs_independent_inventory_and_current_authority"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Fail incomplete if a snapshot is missing, modified or no longer selected.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_offline_boundary_needs_independent_inventory_and_current_authority"
+      ],
+      "reason": "The same bytes are offered before and after a hold. The test supplies the authority at the point of delivery.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_new_pins_cannot_cover_a_gap_duplicate_or_wrong_receipt"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check the independently frozen inventory and source bindings before reading objects.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_new_pins_cannot_cover_a_gap_duplicate_or_wrong_receipt"
+      ],
+      "reason": "Each contradiction gets fresh input digests. A source omitted by both independent operators remains outside this check.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_itl_correction_or_withdrawal_vetoes_even_a_positive_census"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recheck exact public receipts and honor withdrawals.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_itl_correction_or_withdrawal_vetoes_even_a_positive_census"
+      ],
+      "reason": "The fixture invalidates a completed receipt and then contrasts a stale grant with a reconciled denial. It assumes trusted receipt producers.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_mixed_ranges_keep_commit_pins_separate_from_activity_and_head"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Replace a tail once, preserve the neighbor and keep exact day and model totals.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_stationary_tip_refresh_matches_pinned_rebuild_and_known_usage"
+      ],
+      "reason": "Four hand-counted calls and an independent restore catch stale and duplicate charges. This does not test provider collection.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_correction_repricing_note_and_withdrawal_replace_stale_metrics"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Invalidate by approvals, release, price and note independently of Git paths.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_correction_repricing_note_and_withdrawal_replace_stale_metrics"
+      ],
+      "reason": "The expected price and token deltas are computed by hand. It assumes delivery of the new pin.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_summary_omission_safe_prior_and_rehold_during_render"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a checked current page, abridged page or independently permitted prior can appear.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_summary_omission_safe_prior_and_rehold_during_render"
+      ],
+      "reason": "The test changes selection inside the callback and checks the surviving sections. An invented authority supplies page checks.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_pending_append_needs_positive_prior_and_no_intervening_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A pending tail permits only a separately selected, still verified earlier page.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_pending_append_needs_positive_prior_and_no_intervening_hold"
+      ],
+      "reason": "A pending observation and subsequent withdrawal use the same Git tip. There is no real transfer.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_public_helper_counts_once_and_private_helper_is_never_opened"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Count public helper calls under the parent and exclude private helper bytes.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_public_helper_counts_once_and_private_helper_is_never_opened"
+      ],
+      "reason": "The private source has no readable object. The positive control adds five known input tokens.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Refuse a missing or corrupted rebuild.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage"
+      ],
+      "reason": "A spoiled object keeps its index entry. This checks the reader after transport, without verifying transport itself.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_withdrawal_covers_released_bytes_when_the_rendering_differs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check the name of the withdrawn representation as well as the source.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_withdrawal_covers_released_bytes_when_the_rendering_differs"
+      ],
+      "reason": "Two renderings deliberately share one released name. The case covers one destination.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_missing_binding_evidence_is_distinct_from_a_known_unbound_revision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep unknown, pending and incomplete outcomes distinct.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_missing_binding_evidence_is_distinct_from_a_known_unbound_revision"
+      ],
+      "reason": "Known revision membership and an unmatched attempt are supplied independently of the journal service.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_stationary_tip_refresh_matches_pinned_rebuild_and_known_usage"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Read an approved prior while a later binding awaits verification.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url"
+      ],
+      "reason": "Four truncated prefixes end at known stages, with no real destination.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_revisions_of_one_change_and_withheld_helpers_do_not_inflate_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Group the two recorded revisions by the accepted change and retain both links.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_revisions_of_one_change_and_withheld_helpers_do_not_inflate_counts"
+      ],
+      "reason": "An invented change and helper test the aggregate count. Actual change allocation is upstream.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recover the independently specified legacy session, usage and archive records on a clean tree.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
+      ],
+      "reason": "The test removes all generated files and denies host discovery. A disposable tree supplies legacy files in place of a Git process.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_records_delta_matches_audit_after_append_correction_reprice_and_withdrawal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Deliver matching incremental and complete Viewer inputs without a Git change.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_records_delta_matches_audit_after_append_correction_reprice_and_withdrawal"
+      ],
+      "reason": "An independent token and bucket oracle checks the shared adapters. An in-memory audit omits storage and publication.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_incomplete_or_wrong_boundary_never_becomes_a_complete_empty_export"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Refuse a missing or mismatched offline selection and report fallback as partial.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_incomplete_or_wrong_boundary_never_becomes_a_complete_empty_export"
+      ],
+      "reason": "The fixture fixes the revision and repository outside the candidate. It assumes a trusted selector.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_time_cost_and_trace_lookup_use_only_current_approved_inputs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use approved bindings and tool timings and drop them on withdrawal.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_time_cost_and_trace_lookup_use_only_current_approved_inputs"
+      ],
+      "reason": "A hand-written command outcome supplies a duration without running the tool. The fixture has no archive.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_raw_title_rechecked_even_when_omitted_summary_and_escaped_json_are_clear"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Narrow a title decision without disclosing the former title through the records cache.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_raw_title_rechecked_even_when_omitted_summary_and_escaped_json_are_clear"
+      ],
+      "reason": "A literal non-ASCII match checks both the original text and the stale row. The test supplies its own authority.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check an old reference under all three Git roots while ignoring obsolete addresses.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_an_old_range_keeps_the_exact_reference_without_its_historical_address"
+      ],
+      "reason": "An invented pinned tree retains a historical reference beside the new empty tree. The test cannot certify real Git range completeness.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An empty inventory, a session without a current row or an unlisted revision of a cut is missing.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_an_omission_from_the_inventory_is_missing_and_never_an_empty_history"
+      ],
+      "reason": "Each omission leaves every other input consistent, so no later comparison would notice it.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_new_pins_cannot_cover_a_gap_duplicate_or_wrong_receipt"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A denial covers equal bytes in its session and shows in the inventory.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_a_denial_covers_equal_bytes_and_cannot_hide_behind_another_label"
+      ],
+      "reason": "The denied row and the approved row differ in their occurrence only.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_withdrawal_covers_released_bytes_when_the_rendering_differs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use only the approved bytes and page fields.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_released_bytes_and_page_fields_must_be_the_approved_ones"
+      ],
+      "reason": "The changed object keeps its length and the changed page gets fresh document pins.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A verified candidate copy is a pending release. A refused permission is not.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_a_tail_bridges_a_verified_candidate_but_never_a_hold"
+      ],
+      "reason": "Both cases differ from a plain pending tail in the newest decision only.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Count a public helper once under a public parent and report a pending one.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_a_helper_counts_once_under_a_public_parent_and_shows_when_pending"
+      ],
+      "reason": "The totals alone look the same with a pending and without any helper.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_public_helper_counts_once_and_private_helper_is_never_opened"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The price date, exact prefixes and complete lines decide what a page claims.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_price_date_links_and_line_ends_decide_what_a_page_can_claim"
+      ],
+      "reason": "A cut-off last line or a wrong prefix would still give plausible numbers.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_correction_repricing_note_and_withdrawal_replace_stale_metrics"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A failing or unclear page check allows nothing, also for a prior page.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_a_failing_or_unclear_permission_allows_nothing"
+      ],
+      "reason": "The answers are supplied by the test. A real check may fail in other ways.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_summary_omission_safe_prior_and_rehold_during_render"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A new pending session gives partial coverage and an unknown token count stops the export.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_a_new_pending_session_or_an_unknown_token_count_is_never_complete"
+      ],
+      "reason": "Neither leaves a wrong row behind that a comparison with the audit could notice.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_incomplete_or_wrong_boundary_never_becomes_a_complete_empty_export"
+    }
+  ]
+}

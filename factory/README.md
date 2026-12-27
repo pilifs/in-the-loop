@@ -35,6 +35,8 @@ an unreadable or missing follow-up ledger returns 3. Only a successful lookup ca
 
 For an offline [session-log comparison](session-parity.md), supply frozen inventories and an independent release plan.
 The baseline works before the receiving store exists.
+To look up a commit or rebuild approved pages from a private copy, follow
+[Read a pinned session history offline](session-readers.md).
 
 Use `python3 factory redaction list` for waiting and kept holds, or add `--all` for cleared decisions.
 `python3 factory redaction show H7` explains one number, including sessions another hold still covers.

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T07:53:40.752Z",
-  "duration_seconds": 220785,
+  "ended": "2026-12-27T09:43:21.732Z",
+  "duration_seconds": 227366,
   "stats": {
-    "turns": 37,
-    "api_calls": 2084,
-    "tool_calls": 4363,
-    "tool_errors": 72,
-    "compactions": 4,
+    "turns": 39,
+    "api_calls": 2302,
+    "tool_calls": 4814,
+    "tool_errors": 73,
+    "compactions": 5,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4476664,
-      "output_tokens": 760882,
-      "cache_read_input_tokens": 614354040,
+      "input_tokens": 4750123,
+      "output_tokens": 831941,
+      "cache_read_input_tokens": 661773988,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2119,
-    "exec": 2039,
-    "apply_patch": 200,
+    "Bash": 2340,
+    "exec": 2254,
+    "apply_patch": 215,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -50,6 +50,7 @@
     "~/code/in-the-loop-opencode-pi/factory/actions.md",
     "~/code/in-the-loop-opencode-pi/factory/borders.py",
     "~/code/in-the-loop-opencode-pi/factory/briefs/queue_settings.py",
+    "~/code/in-the-loop-opencode-pi/factory/briefs/tool_time.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
     "~/code/in-the-loop-opencode-pi/factory/clients/agent_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
@@ -66,8 +67,17 @@
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/factory/landing/writer_trace.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
+    "~/code/in-the-loop-opencode-pi/factory/rules/landings.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_views.py",
+    "~/code/in-the-loop-opencode-pi/factory/session-readers.md",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_readers.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_views.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
+    "~/code/in-the-loop-opencode-pi/lib/tools/cost_inventory.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/finding-confirmation.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
@@ -77,6 +87,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-8-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-q81-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-32b96e4b6b3d4820b95ed5f0f2d0555f.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-46000c8692ce49f29ef15b6d7d815b05.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-c312d03379804646bddfa577ac13abc8.json",
@@ -103,7 +114,12 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_review_findings.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_viewer_snapshot_evidence.py",
-    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py"
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/trace_publisher.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/records_engine.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_invalidations.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_snapshot/traces.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/viewer-export.md"
   ],
   "context_windows": [
     {
@@ -165,24 +181,38 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T07:53:40.752Z",
-      "turns": 13,
-      "api_calls": 457,
+      "ended": "2026-12-27T09:01:45.800Z",
+      "turns": 15,
+      "api_calls": 491,
       "usage": {
-        "input_tokens": 1450053,
-        "output_tokens": 129636,
-        "cache_read_input_tokens": 136352122,
+        "input_tokens": 1491719,
+        "output_tokens": 140460,
+        "cache_read_input_tokens": 154060968,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 507550
+      "peak_context_tokens": 548829
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T09:01:45.808Z",
+      "ended": "2026-12-27T09:43:21.732Z",
+      "turns": 0,
+      "api_calls": 184,
+      "usage": {
+        "input_tokens": 231793,
+        "output_tokens": 60235,
+        "cache_read_input_tokens": 29711102,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 235884
     }
   ],
   "log": {
-    "sha256": "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d",
-    "bytes": 30961574,
-    "lines": 17361,
+    "sha256": "84e9fffce18cca178656df1093c6e29d28f448077f78630a864a19a3599b4de4",
+    "bytes": 34353456,
+    "lines": 19071,
     "gzip_bytes": null,
-    "cutId": "d0afdf2e60e618f53f397e0619e3c63295eed25c55a64d9cdf37e747baab593d",
+    "cutId": "4226005f6a489cf67134b39bd9881a86e6020f75b084388c7b198bb4508a07f5",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -787,6 +817,46 @@
       "summary": "Check withdrawal after the request reaches memory and disk",
       "body": "Keep the interruption inside the write and add one after the binding has saved the pending attempt. Verify that neither transport sent the prompt, then inspect the file and the same object before reopening and continuing once.\n\nIn bounded fixtures for Pi and OpenCode, omitting the in-memory restoration still passed the byte comparison. Both new tests failed at the record check. The normal path preserved the transcript and took the total from 57 to 114 tokens. The changed quick run passed 60 tests and 218 replays.",
       "log_sha256": "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d"
+    },
+    {
+      "change_id": "zsxvxtwtutsvunqsvumoqxkytmymvnmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin offline session reads to a verified prefix and independent census",
+      "body": "Reconcile the three historical origins and accepted ITL cuts before using any public release. Require a current selection and the exact read receipt. Preserve immutable revision links without treating activity as authorship. The caller supplies already approved evidence and bytes in isolation.\n\nThe changed quick run passed 33 tests and 222 replays. Invented cases cover mixed history, an omitted cut, an unsealed observation, invalidated verification and a hold after opening. No default reader or publication path changed.",
+      "log_sha256": "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd"
+    },
+    {
+      "change_id": "osvmsrqttvyknrpuqkrtlpmsmkqoomsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh offline session pages and metrics by approved input",
+      "body": "Use the normal turn formatter and per-call metrics to build replaceable views in memory. Key work by release, links, approvals, notes, helper inputs and applicable prices. Recheck permission before delivery and export only a portable private rebuild input. Retain a prior page only with an explicit selection and current permission.\n\nAddress review of the first part by also fencing historic release names, distinguishing missing evidence from unbound revisions, and counting eligible helper calls under their parent. The changed quick run passed 2564 tests and 222 replays. All twelve new controls passed separately in isolation. No live reads or publication.",
+      "log_sha256": "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d"
+    },
+    {
+      "change_id": "vmytoukvwtsuyzmpklsynsrlyxlqxxyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read offline session views in Factory and compare Viewer records",
+      "body": "Use an explicit repository and approved history for session lookups, cost and time analysis, disposable Viewer records and a private audit. Retain the original Git defaults. Move the offline scheduler and page helper away from watched inputs, check titles again before reuse and hash historical prefixes in one pass. Document remaining Git callers and the limits on a switch.\n\nTwenty isolated checks passed. A fresh process reproduced the pinned append view. All 243 changed quick targets passed with one verified retry in the unrelated older-proofs experiment, and 222 replays agreed. No service, live export or publication was exercised.",
+      "log_sha256": "d2c8c5f2fdcaf7b0547b7276670844f07c57a565ef1282155174d12e789415e9"
+    },
+    {
+      "change_id": "szyutlvlpyxpkpnmmvnrsmymltqxnmps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report partial coverage for pending session helpers",
+      "body": "Count pending helpers separately from held ones and invalidate coverage when no public row has changed. Include the reviewer’s additional controls for candidate copies, historical links, pricing, permissions and missing inputs. Keep pending calls out of totals until they are approved.\n\nAll 28 isolated checks passed. The changed quick run passed 157 tests and 222 replays, including the pending-helper guard. A fresh process reproduced the private view and the two Viewer adapters agreed at all seven invented boundaries.",
+      "log_sha256": "a5d0ec35fa17bb248c29339b2386533d8b7c29bbc9a96312545c2ccba582003e"
+    },
+    {
+      "change_id": "ytqpnnrsqqvznzrxmmnkouvsspxkpwns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the pending helper regression to its verified repair",
+      "body": "Record the historical comparison of the same helper guard at the submitted head and at the fix. The older reader reported complete coverage. The new one counts the pending helper and reports partial coverage, including when no published row changes.\n\nThe isolated differential reproduced the intended assertion failure and the pass. All 29 quick checks and 222 replays passed for the record and guide. The guide link check found no errors.",
+      "log_sha256": "84e9fffce18cca178656df1093c6e29d28f448077f78630a864a19a3599b4de4"
     }
   ],
   "logs": {
@@ -1399,6 +1469,51 @@
       "lines": 17361,
       "gzip_bytes": null,
       "cutId": "d0afdf2e60e618f53f397e0619e3c63295eed25c55a64d9cdf37e747baab593d",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd": {
+      "url": null,
+      "bytes": 32319238,
+      "lines": 17863,
+      "gzip_bytes": null,
+      "cutId": "c50bf49f52a03450aa26772d581e65815d8b7ef3e455a1962140015529e0cb69",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d": {
+      "url": null,
+      "bytes": 32749902,
+      "lines": 18074,
+      "gzip_bytes": null,
+      "cutId": "29d1a9c63bee7ddc19f138e8253a0d6ab0b6e9827cbca9a3e015a37ee9f9d319",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "d2c8c5f2fdcaf7b0547b7276670844f07c57a565ef1282155174d12e789415e9": {
+      "url": null,
+      "bytes": 33641260,
+      "lines": 18626,
+      "gzip_bytes": null,
+      "cutId": "c8a0d38efa8ab600278584b833abb0d44964edeb7b2d4fe0b51cd1edce053919",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a5d0ec35fa17bb248c29339b2386533d8b7c29bbc9a96312545c2ccba582003e": {
+      "url": null,
+      "bytes": 34224011,
+      "lines": 18981,
+      "gzip_bytes": null,
+      "cutId": "55d444a278c56514ab9368a6c120e7551b6f1c50342530dd5018c6eeb2d4313f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "84e9fffce18cca178656df1093c6e29d28f448077f78630a864a19a3599b4de4": {
+      "url": null,
+      "bytes": 34353456,
+      "lines": 19071,
+      "gzip_bytes": null,
+      "cutId": "4226005f6a489cf67134b39bd9881a86e6020f75b084388c7b198bb4508a07f5",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
