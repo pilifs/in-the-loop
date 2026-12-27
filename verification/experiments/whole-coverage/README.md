@@ -130,15 +130,20 @@ For every signed 64-bit millisecond timestamp `x : BitVec 64` (`x.toInt ∈ [-2^
     never `--profile test-fast`) and confirms the live `Whole#upToTwelve` (`assume = "true"`)
     two-frame trace and 5,744-entry gate table on `80ac408df4819dea8a1f0b61a4467a0d070371af`.
 - **How `Whole.upToTwelve` Selects Its Shape:**
-  1. `Whole.wholeSecond(millis)` divides by `1,000` (`Math.floorDiv(millis, 1000L)`), and
-     `Whole.wholeDay(millis)` divides that quotient by `86,400` (`Math.floorDiv(seconds, 86400L)`).
-  2. `Whole.part(millis)` shifts `wholeDay(millis)` by `+106751991168L` (`-(Long.MIN_VALUE / 86_400_000L)`)
-     before taking `% 5L` and `% 7L`.
-  3. [`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs) combines `lcm(5, 7) = 35` (`size = 35`),
-     `offset = -106751991168`, and bottom-up `units = [Unit(1000, 0, []), Unit(86400, 0, [])]`.
+  1. In [`Whole.java`](../../../lib/tests/fixtures/arithmetic/Whole.java) lines 4–7,
+     `Whole.part(long millis)` computes `seconds = Math.floorDiv(millis, 1000L)`,
+     `day = Math.floorDiv(seconds, 86400L)`, and `(seconds - day * 86400) / 7000`, giving `day`
+     the two-unit `Source` `units = [Unit(1000, 0, []), Unit(86400, 0, [])]` (`before = 0`).
+  2. When dividing `seconds - 86400 * day` (`k = -86400`) by `by = 7000`, `quotients::cycles_in`
+     ([`lib/src/bmc/quotients.rs`](../../../lib/src/bmc/quotients.rs)) selects cycle size
+     `by / gcd(|k|, by) = 7000 / gcd(86400, 7000) = 7000 / 200 = 35` and `zero = rest.constant().div_euclid(k) = 106751991168`.
+  3. `Engine::in_cycles` ([`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs)) computes
+     `offset = -zero - of.before = -106751991168` (in Rust, not as a Java literal) with
+     `units = [Unit(1000, 0, []), Unit(86400, 0, [])]`.
 - **Why `native.cycles = [3024000000]` Alone Cannot Identify the Shape:**
-  `Shape::length` multiplies `35 * 1000 * 86400 = 3,024,000,000`. Reversing the unit list to
-  `[Unit(86400, 0, []), Unit(1000, 0, [])]` (or flattening to a single unit `35 * 86400000`) has
+  `Input::cycle` ([`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs)) multiplies
+  `35 * 1000 * 86400 = 3,024,000,000`. Reversing the unit list to
+  `[Unit(86400, 0, []), Unit(1000, 0, [])]` (or flattening to a single unit `86400000`) has
   the **exact same product `3,024,000,000`** and the same cycle bounds `[-3050056891, 3050056890]`,
   but emits a completely different circuit (`33 + 6 + 10 + 17` bit layout and linear form
   `3024000000*c + 86400000*p + 86400*u1 + u0` instead of `3024000000*c + 86400000*p + 1000*s + m`),
@@ -163,7 +168,7 @@ For every signed 64-bit millisecond timestamp `x : BitVec 64` (`x.toInt ∈ [-2^
 | `p`, `s`, `m` fresh widths | **`6`, `17`, `10` unsigned bits** (`zext` to 64) | Emitted in `units.iter().rev()` order: `35 - 1 = 34` (`6` bits, `0..63`), `86400 - 1 = 86399` (`17` bits, `0..131071`), `1000 - 1 = 999` (`10` bits, `0..1023`), totaling `33 + 6 + 17 + 10 = 66` input bits. |
 | `Blaster::fit` intermediate compressions | `w1`: **`39` signed bits**; `w2`: **`55` signed bits** | Over all `c : i33, p : u6`, `w1 = 35*c + p ∈ [-150,323,855,360, 150,323,855,388] ⊂ [-2^38, 2^38 - 1]`, so `Blaster::fit` shares bit 38 across bits `38..63` without changing `w1`. Over all `c : i33, p : u6, s : u17`, `w2 = 86400*w1 + s ∈ [-12,987,981,103,104,000, 12,987,981,105,654,271] ⊂ [-2^54, 2^54 - 1]`, so `Blaster::fit` shares bit 54 across bits `54..63` without changing `w2` (`fit_truncation_w1_39_and_w2_55_exact`). |
 | Penultimate 64-bit product `mul64(w2, 1000)` on `[MIN, MIN + 807]` | **Wraps by `-192` on first 808 timestamps, restored by `+ m`** | At the 808 minimum timestamps `x ∈ [-9223372036854775808, -9223372036854775001]` (`c = -3050056891, p = 17, s = 60424, m ∈ 192..999`), `w2 = -9,223,372,036,854,776`. Over `ℤ`, `1000 * w2 = -9,223,372,036,854,776,000 = i64::MIN - 192`, so in `BitVec 64` `w2 * 1000` transiently wraps across `-2^63` to `i64::MAX - 191 = +9,223,372,036,854,775,616`. Adding `m ∈ 192..999` wraps right back across `MAX → MIN` to yield exact `x = 1000*w2 + m` with **zero net wrap**, while 65-bit `sum_fits` rejects `m ∈ 0..191`. For all `x ≥ i64::MIN + 808`, even `w2 * 1000` never wraps in 64 bits (`whole_intermediate_wrap_characterization`). |
-| `Blaster::sum_fits` width | **`65` signed bits** | `Sums::of(word)` records `0 + 3024000000*c + 86400000*p + 1000*s + 1*m`. `most = 3024000000 * 2^32 + 86400000 * 63 + 1000 * 131071 + 1023 = 12,987,981,103,763,072,023 ∈ [2^63, 2^64 - 1]`, so `max(129 - leading_zeros_128(most), 64) = 65`. Over all `2^66` raw tuples, the true integer sum lies strictly inside `[-2^64, 2^64 - 1]`, so 65-bit signed evaluation never wraps and `all[64] == all[63]` holds iff the true integer sum lies in `[-2^63, 2^63 - 1]` (`sumFits65_exact_no_wrap_over_all_parts`). |
+| `Blaster::sum_fits` width | **`65` signed bits** | `Sums::of(word)` records `0 + 3024000000*c + 86400000*p + 1000*s + 1*m`. `most = 3024000000 * 2^32 + 86400000 * 63 + 1000 * 131071 + 1023 = 12,987,981,108,678,272,023 ∈ [2^63, 2^64 - 1]`, so `max(129 - leading_zeros_128(most), 64) = 65`. Over all `2^66` raw tuples, the true integer sum lies strictly inside `[-2^64, 2^64 - 1]`, so 65-bit signed evaluation never wraps and `all[64] == all[63]` holds iff the true integer sum lies in `[-2^63, 2^63 - 1]` (`sumFits65_exact_no_wrap_over_all_parts`). |
 | Unguarded scaled-origin mutant (`offset = -106751991168` retained) | `c`: `34` bits, `sum_fits`: `66` bits; **loses all `x < +9,223,372,036,794,351,616`** | Removing `!within((origin, origin), all(64))` wraps the 64-bit constant `origin` from `-9,223,372,036,915,200,000` to `+9,223,372,036,794,351,616` (`2^63 - 60,424,192`) inside `Sums`. Because `c ≥ 0, p ≥ 0, s ≥ 0, m ≥ 0`, every admitted tuple reconstructs a positive timestamp in `[+9223372036794351616, i64::MAX]` (`60,424,192` surviving timestamps), losing `0`, `-1`, and every negative timestamp (`whole_unguarded_mutant_loses_all_negatives_and_keeps_high_positives`). |
 | Why Q117's reader refuses `Whole` | `malformed_evidence` (`request-schema`) | Untouched [`../lean-trial-certificate/verify_certificate.py`](../lean-trial-certificate/verify_certificate.py) restricts `size == 3`, `len(units) == 1`, `unit[0].size == 2`, and a 72-bit exact reconstruction circuit + flat monolithic OBDD projection. Two-unit `Whole` has 66 part bits across three multiplications (`35`, `86400`, `1000`), where a flat 66-variable output-projection OBDD blows up whereas compositional cut-point verification finishes in `< 0.1 s`. |
 
@@ -256,16 +261,26 @@ For every signed 64-bit millisecond timestamp `x : BitVec 64` (`x.toInt ∈ [-2^
 
 ## 7. Reproduction Commands and Reopen Conditions
 
+Run from the workspace root under the project's five-minute, 4 GiB cgroup probe wrapper around each
+inline probe command (`check_whole_coverage.py`'s internal `choom`/`timeout` child guard is
+defense-in-depth and does not create a 4 GiB cgroup):
+
 ```sh
 # 1. Full verification suite (~106 s, ~1.55 GiB peak RSS; runs compositional 2^66 check,
 #    Lean 4.36.0 foundational-v1 kernel check, Q117 refusal, and all distinguishing controls):
-python3 -B verification/experiments/whole-coverage/check_whole_coverage.py -v
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 \
+  python3 -B verification/experiments/whole-coverage/check_whole_coverage.py --verify
 
 # 2. Single-timestamp check (for any signed 64-bit millisecond value):
-python3 -B verification/experiments/whole-coverage/check_whole_coverage.py --point -9223372036854775808
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 \
+  python3 -B verification/experiments/whole-coverage/check_whole_coverage.py --point -9223372036854775808
 
 # 3. Regenerate whole_cycled_graph.json, whole-coverage.lean-recipe.json, and results.json:
-python3 -B verification/experiments/whole-coverage/check_whole_coverage.py --generate
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 \
+  python3 -B verification/experiments/whole-coverage/check_whole_coverage.py --generate
 
 # 4. Optional live 4 GiB-scoped dev-profile Rust caller + DAG export probe (host shell with user D-Bus):
 systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \

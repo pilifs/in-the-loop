@@ -3106,23 +3106,27 @@ def validate_live_probe_outputs(
     )
     require(
         caller_all.get("target") == "Whole#upToTwelve"
+        and caller_all.get("assume") == "true"
+        and caller_all.get("assert") == "result"
         and caller_all.get("verdict") == "verified"
         and caller_all.get("problem") is None
         and caller_all.get("refused") is None
         and caller_all.get("vacuous") is None
         and isinstance(caller_all.get("native"), dict)
-        and caller_all["native"].get("cycles") == [WHOLE_CYCLE_PRODUCT]
+        and caller_all["native"].get("cycles", []) == [WHOLE_CYCLE_PRODUCT]
         and caller_all.get("cycledTrace") == EXPECTED_RUST_CYCLED_TRACE,
         f"live Whole#upToTwelve (assume=true) caller output/trace mismatch: {caller_all}",
     )
     require(
         caller_sing.get("target") == "Whole#upToTwelve"
+        and caller_sing.get("assume") == "millis == -1"
+        and caller_sing.get("assert") == "result"
         and caller_sing.get("verdict") == "verified"
         and caller_sing.get("problem") is None
         and caller_sing.get("refused") is None
         and caller_sing.get("vacuous") is None
         and isinstance(caller_sing.get("native"), dict)
-        and caller_sing["native"].get("cycles") == []
+        and caller_sing["native"].get("cycles", []) == []
         and caller_sing.get("cycledTrace") == [],
         f"live Whole#upToTwelve singleton-guard bypass output/trace mismatch: {caller_sing}",
     )
@@ -3333,10 +3337,10 @@ def run_scoped_dev_rust_probe() -> dict[str, Any]:
             "hasRoomWithoutTranscript": rust_dag["hasRoomWithoutTranscript"],
             "hasRoomWithTranscript": rust_dag["hasRoomWithTranscript"],
             "liveCallerVerdict": caller_all["verdict"],
-            "liveCallerCycles": caller_all["native"]["cycles"],
+            "liveCallerCycles": caller_all["native"].get("cycles", []),
             "liveCallerTrace": caller_all["cycledTrace"],
             "singletonCallerVerdict": caller_sing["verdict"],
-            "singletonCallerCycles": caller_sing["native"]["cycles"],
+            "singletonCallerCycles": caller_sing["native"].get("cycles", []),
             "singletonGuardBypassEmptyTrace": len(caller_sing["cycledTrace"]) == 0,
         }
 
@@ -3703,6 +3707,8 @@ class WholeCoverageChecks(unittest.TestCase):
         }
         valid_caller_all = {
             "target": "Whole#upToTwelve",
+            "assume": "true",
+            "assert": "result",
             "verdict": "verified",
             "problem": None,
             "refused": None,
@@ -3710,43 +3716,67 @@ class WholeCoverageChecks(unittest.TestCase):
             "native": {"cycles": [WHOLE_CYCLE_PRODUCT]},
             "cycledTrace": copy.deepcopy(EXPECTED_RUST_CYCLED_TRACE),
         }
-        valid_caller_sing = {
+        # Stats::cycles is #[serde(skip_serializing_if = "Vec::is_empty")], so empty cycles omits key!
+        valid_caller_sing_omitted = {
             "target": "Whole#upToTwelve",
+            "assume": "millis == -1",
+            "assert": "result",
             "verdict": "verified",
             "problem": None,
             "refused": None,
             "vacuous": None,
-            "native": {"cycles": []},
+            "native": {},
             "cycledTrace": [],
         }
+        valid_caller_sing_explicit = {
+            **valid_caller_sing_omitted,
+            "native": {"cycles": []},
+        }
         validate_live_probe_outputs(
-            Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, valid_caller_sing
+            Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, valid_caller_sing_omitted
+        )
+        validate_live_probe_outputs(
+            Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, valid_caller_sing_explicit
         )
 
-        # Negative controls on class digest, caller verdict, vacuous marker, cycles, and traces
+        # Negative controls on class digest, assume/assert, caller verdict, vacuous marker, cycles, and traces
         with self.assertRaises(RuntimeError):
-            validate_live_probe_outputs("0" * 64, valid_dag, self.bundle, valid_caller_all, valid_caller_sing)
+            validate_live_probe_outputs(
+                "0" * 64, valid_dag, self.bundle, valid_caller_all, valid_caller_sing_omitted
+            )
+
+        bad_assume = {**valid_caller_all, "assume": "millis >= 0"}
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs(
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_assume, valid_caller_sing_omitted
+            )
+
+        bad_assert = {**valid_caller_sing_omitted, "assert": "!result"}
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs(
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, bad_assert
+            )
 
         bad_verdict = {**valid_caller_all, "verdict": "refused"}
         with self.assertRaises(RuntimeError):
             validate_live_probe_outputs(
-                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_verdict, valid_caller_sing
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_verdict, valid_caller_sing_omitted
             )
 
         bad_vacuous = {**valid_caller_all, "vacuous": "domain-empty"}
         with self.assertRaises(RuntimeError):
             validate_live_probe_outputs(
-                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_vacuous, valid_caller_sing
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_vacuous, valid_caller_sing_omitted
             )
 
         bad_trace = copy.deepcopy(valid_caller_all)
         bad_trace["cycledTrace"][0]["offset"] = 0
         with self.assertRaises(RuntimeError):
             validate_live_probe_outputs(
-                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_trace, valid_caller_sing
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_trace, valid_caller_sing_omitted
             )
 
-        bad_sing = {**valid_caller_sing, "native": {"cycles": [WHOLE_CYCLE_PRODUCT]}}
+        bad_sing = {**valid_caller_sing_omitted, "native": {"cycles": [WHOLE_CYCLE_PRODUCT]}}
         with self.assertRaises(RuntimeError):
             validate_live_probe_outputs(
                 Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, bad_sing

@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T19:35:14Z",
-  "duration_seconds": 41082,
+  "ended": "2026-12-27T19:43:16Z",
+  "duration_seconds": 41564,
   "stats": {
     "turns": 2,
-    "api_calls": 586,
-    "tool_calls": 849,
+    "api_calls": 602,
+    "tool_calls": 872,
     "tool_errors": 30,
     "compactions": 5,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 4089052,
-      "output_tokens": 1211404,
-      "cache_read_input_tokens": 153966234,
+      "input_tokens": 4156474,
+      "output_tokens": 1230913,
+      "cache_read_input_tokens": 158601421,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 320,
-    "Read": 297,
-    "Edit": 114,
+    "Bash": 327,
+    "Read": 310,
+    "Edit": 116,
     "Write": 68,
-    "update_steps": 28,
+    "update_steps": 29,
     "manage_task": 22
   },
   "files_touched": [
@@ -156,24 +156,24 @@
     {
       "index": 5,
       "started": "2026-12-27T19:08:34Z",
-      "ended": "2026-12-27T19:35:14Z",
+      "ended": "2026-12-27T19:43:16Z",
       "turns": 0,
-      "api_calls": 59,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 312337,
-        "output_tokens": 70274,
-        "cache_read_input_tokens": 9766038,
+        "input_tokens": 379759,
+        "output_tokens": 89783,
+        "cache_read_input_tokens": 14401225,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 263111
+      "peak_context_tokens": 316688
     }
   ],
   "log": {
-    "sha256": "d6eabe56b21ecbb7450320d4e706a228ac7915c6e04a01dd5016597b580caf61",
-    "bytes": 7377206,
-    "lines": 1571,
+    "sha256": "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82",
+    "bytes": 7530374,
+    "lines": 1612,
     "gzip_bytes": null,
-    "cutId": "5f9d94946212c703118360ac6eb758866fa5aa465755c7e847da9fae455a544b",
+    "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -274,6 +274,14 @@
       "summary": "Harden Whole graph metadata validation and live-probe staging",
       "body": "Validate full attribution, effectiveShape, stage widths, 2-frame trace, and summary against derived Whole#upToTwelve expectations, reject null/boolean/non-list gate and literal nodes cleanly under fresh digests, stage models/ and solvers/ in scratch crate copies, and validate Whole.class digest, verified non-vacuous caller verdicts, native.cycles, and full 2-frame requested/effective traces (with 11 unit tests passing).",
       "log_sha256": "d6eabe56b21ecbb7450320d4e706a228ac7915c6e04a01dd5016597b580caf61"
+    },
+    {
+      "change_id": "zxyvwmpllszzmxxoptxwsorpktvwxquv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix singleton cycles serde omission check and Whole caller docs",
+      "body": "Use .get('cycles', []) in live probe validation for empty Stats::cycles (omitted under skip_serializing_if), validate assume and assert on both caller runs, test omitted vs explicit empty cycles in test_11, and align README.md with Whole.part ((seconds - day * 86400) / 7000), quotients::cycles_in (7000 / gcd(86400, 7000) = 35), Engine::in_cycles (-zero - of.before), Input::cycle, exact most = 12,987,981,108,678,272,023, and 4 GiB systemd-run scope.",
+      "log_sha256": "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82"
     }
   ],
   "logs": {
@@ -373,6 +381,15 @@
       "lines": 1571,
       "gzip_bytes": null,
       "cutId": "5f9d94946212c703118360ac6eb758866fa5aa465755c7e847da9fae455a544b",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "832616e6be6efd671f940f809be74ac1340ffc6008894a8e7bb59e7539f6fd82": {
+      "url": null,
+      "bytes": 7530374,
+      "lines": 1612,
+      "gzip_bytes": null,
+      "cutId": "4a53fa8d238bf8ebc1e6493576fd85d9f48450664b2f9dd55ee51c505d43933d",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

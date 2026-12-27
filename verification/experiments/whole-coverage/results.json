@@ -5,7 +5,7 @@
   "verdict": "VERIFIED_ALL_2_POW_64_MODEL_AND_5744_GATE_GRAPH",
   "quantifiedClaim": "For every signed 64-bit millisecond timestamp x in [-2^63, 2^63 - 1], the two-unit Blaster::cycled representation selected by Whole.upToTwelve (width=64, size=35, units=[(1000,0), (86400,0)], requested offset=-106751991168 falling back via origin=-9223372036915200000 < -2^63 to effective offset=0) admits a unique (c : i33, p : u6, s : u17, m : u10) assignment across all 2^66 part-bit combinations that satisfies all six emitted conditions (including 65-bit Blaster::sum_fits) and reconstructs x = 1000*(86400*(35*c + p) + s) + m without net 64-bit wrap (accounting for the transient -192 modular borrow in mul64(w2, 1000) across [I64_MIN, I64_MIN + 807] cancelled by adding m in 192..999).",
   "pinsAndCallerAttribution": {
-    "workspaceHead": "ee2582c2239c1a49421c51582f5fc6f75409d7ee",
+    "workspaceHead": "ea0b1f1f6c1cb6cf03c03e9fda674819a7843611",
     "q118WorkspaceBase": "ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52",
     "q118TrialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
     "headLibSrcTreeSha1": "86ca96e0274392395b0df8aadd5217d01710b8a5",
@@ -197,8 +197,8 @@
     "recipeSha256": "23976e2fa29c4365de17b69601b174729fb30c2436617914a8c30ac2ed08e96a",
     "modulePath": "verification/experiments/whole-coverage/WholeCoverage.lean",
     "moduleSha256": "5cf2e21415d6cec1c4fa00bbf228dba9b03867d249784d979928f2886aabe2cc",
-    "wallSeconds": 66.0574,
-    "peakKiB": 1626676,
+    "wallSeconds": 75.1857,
+    "peakKiB": 1626448,
     "modelId": "67b01c7bed4f36fb0984708b25def29fede536f305bdbbf58afd3c9e5b551724",
     "registrationSha256": "31596411bacb56728de88eefac9a06890d3aa4732fc473e4c7b67a81d84247f1",
     "tool": {
@@ -356,8 +356,8 @@
       "stage_word_64bit",
       "stage_sum_fits_65bit"
     ],
-    "elapsedMs": 72.88,
-    "wallSeconds": 0.0737
+    "elapsedMs": 80.641,
+    "wallSeconds": 0.0815
   },
   "q117OriginalReaderRefusal": {
     "actual_size35_two_units": {
@@ -866,13 +866,13 @@
       "verdict": "inconclusive",
       "subkind": "bdd_node_budget_exhausted",
       "reason": "ROBDD exceeded node budget 16",
-      "elapsedMs": 5.521
+      "elapsedMs": 6.722
     },
     "inconclusiveSatBudget": {
       "verdict": "inconclusive",
       "subkind": "sat_conflict_budget_exhausted",
       "reason": "SAT search exceeded conflict budget 5",
-      "elapsedMs": 18.091
+      "elapsedMs": 23.991
     },
     "restoredCommutedReversedGraph": {
       "verdict": "verified_all_2_pow_64",
@@ -904,7 +904,7 @@
         "stage_word_64bit",
         "stage_sum_fits_65bit"
       ],
-      "elapsedMs": 72.292
+      "elapsedMs": 84.378
     }
   },
   "liveScopedDevRustProbe": {
