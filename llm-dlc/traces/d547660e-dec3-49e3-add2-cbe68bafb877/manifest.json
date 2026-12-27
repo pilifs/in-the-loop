@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-27T04:50:30Z",
-  "duration_seconds": 119969,
+  "ended": "2026-12-27T05:05:25Z",
+  "duration_seconds": 120864,
   "stats": {
     "turns": 13,
-    "api_calls": 1183,
-    "tool_calls": 1921,
-    "tool_errors": 99,
+    "api_calls": 1200,
+    "tool_calls": 1945,
+    "tool_errors": 100,
     "compactions": 9,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 7884294,
-      "output_tokens": 1338399,
-      "cache_read_input_tokens": 338458487,
+      "input_tokens": 7954475,
+      "output_tokens": 1361354,
+      "cache_read_input_tokens": 343918715,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1118,
-    "Read": 520,
-    "manage_task": 136,
-    "Write": 88,
+    "Bash": 1135,
+    "Read": 523,
+    "manage_task": 137,
+    "Write": 91,
     "Edit": 32,
     "update_steps": 19,
     "schedule": 8
@@ -80,8 +80,10 @@
     "~/.cache/in-the-loop/reports/prf-2-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-3-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-4-portions.md",
+    "~/.cache/in-the-loop/reports/prf-4/answer-25bfddbd1607.md",
     "~/.cache/in-the-loop/reports/prf-4/note-portion-8a.md",
     "~/.cache/in-the-loop/reports/prf-4/note-portion-8b.md",
+    "~/.cache/in-the-loop/reports/prf-4/note-recheck-tool-review-1.md",
     "~/.cache/in-the-loop/reports/prf-4/note-results-review-1.md",
     "~/.cache/in-the-loop/reports/prf-4/note-results-reviewed.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-mirrors.md",
@@ -96,6 +98,7 @@
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-7.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-8a.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-8b.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-recheck-tool.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-repair.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-results.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-trial-197.md",
@@ -245,24 +248,24 @@
     {
       "index": 9,
       "started": "2026-12-27T04:01:38Z",
-      "ended": "2026-12-27T04:50:30Z",
+      "ended": "2026-12-27T05:05:25Z",
       "turns": 0,
-      "api_calls": 105,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 400294,
-        "output_tokens": 114151,
-        "cache_read_input_tokens": 18740010,
+        "input_tokens": 470475,
+        "output_tokens": 137106,
+        "cache_read_input_tokens": 24200238,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 296333
+      "peak_context_tokens": 350182
     }
   ],
   "log": {
-    "sha256": "54286c32503cd809c10c40c7918640190268d8beab17c936d7d0854c0de9c924",
-    "bytes": 13383982,
-    "lines": 3343,
+    "sha256": "2211a2a487a1bc738a64e5d6d2f1b70ab22f8db6ef9e7fd3bb3dbe6c64ed2695",
+    "bytes": 13523491,
+    "lines": 3386,
     "gzip_bytes": null,
-    "cutId": "9fefffbe275e409fc64b97e1b787bb522218f829de6f7625bc51d0a86f11dcae",
+    "cutId": "4c00509bb9f7618a3cc5f6f967ccfb3108d88dfc004622381505edc2a5cf1435",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -707,6 +710,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261227-045445-resolve-5161bcdbb9e4-read-the-local-git: passed: 1 passed step(s) in 0.2s, peak 33.1 MiB (estimated 2m00s, 512.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "54286c32503cd809c10c40c7918640190268d8beab17c936d7d0854c0de9c924"
+    },
+    {
+      "change_id": "lqyssvlkyxrntzpxvxsuynyutrpvmvlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-313-64251139: passed: 1 passed step(s) in 18.1s, peak 349.9 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2211a2a487a1bc738a64e5d6d2f1b70ab22f8db6ef9e7fd3bb3dbe6c64ed2695"
     }
   ],
   "logs": {
@@ -1049,6 +1060,15 @@
       "lines": 3343,
       "gzip_bytes": null,
       "cutId": "9fefffbe275e409fc64b97e1b787bb522218f829de6f7625bc51d0a86f11dcae",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "2211a2a487a1bc738a64e5d6d2f1b70ab22f8db6ef9e7fd3bb3dbe6c64ed2695": {
+      "url": null,
+      "bytes": 13523491,
+      "lines": 3386,
+      "gzip_bytes": null,
+      "cutId": "4c00509bb9f7618a3cc5f6f967ccfb3108d88dfc004622381505edc2a5cf1435",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }
