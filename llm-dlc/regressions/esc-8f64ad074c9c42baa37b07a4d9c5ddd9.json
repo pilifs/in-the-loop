@@ -1,0 +1,43 @@
+{
+  "id": "esc-8f64ad074c9c42baa37b07a4d9c5ddd9",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "pre-existing",
+  "component": "Pairs close results",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_routes.py"
+  ],
+  "head": "47b13563627e15463951d4e84f744f4c946afa72",
+  "firstFailure": "47b13563627e15463951d4e84f744f4c946afa72",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 isolated client result exercise",
+  "symptom": "The blanket check refused a client result when both members had already closed.",
+  "expected": "Record a known outcome for an existing attempt, without exposing a new notice.",
+  "invariant": "A completed close does not erase the fact that the client received an earlier offer.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-relay-result-after-closure",
+  "cause": "The recording path asked whether the pair still needed the close.",
+  "miss": "missing scenario",
+  "whyMissed": "The early close cases ran before transport or after the result, outside the interval for recording a client response.",
+  "lesson": "Close a recipient after the adapter has seen the offer and before recording its response.",
+  "next": "Test an outstanding attempt beside the response to a changed relay destination.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingReceipt.test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read",
+      "strategy": "unit",
+      "claim": "An attempted blanket close can record the queue result even if both seats have since closed.",
+      "control": "The receipt cannot authorize a new offer or a read.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-relay-result-after-closure"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-relay-result-after-closure",
+    "failure": "Both members had closed and the source check refused the client outcome.",
+    "fixed": "The outcome is stored but a delivery attempt or read still fails."
+  }
+}

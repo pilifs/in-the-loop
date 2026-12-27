@@ -106,3 +106,20 @@ a first reservation. The repeated request stopped after one queue call. The
 control changed the prior message to an unrelated assignment and still
 allowed a close. Both archive versions recognized an existing read. Old
 readers cannot enforce the reduced audience, so do not mix running versions.
+
+## A relay result after closure
+
+On `ed1171b724a9`, the independent disposable reviewer issued a relay,
+closed the addressed member and then recorded acceptance. The second
+destination lookup applied the first-offer check again and refused to
+record the result. The attempt could then age into a false stop. A separate
+exercise with the older blanket path showed a related refusal when both
+members had closed before a queue or relay result was recorded.
+
+The historical guards reproduced the address lookup failure on `ed1171b724a9`
+and the first handoff `4a5f207fdcf5`. The both-closed blanket exercise
+failed on both and on `47b13563627e`. The correction records an outcome
+only for an existing queue or relay attempt. It cannot offer or read a
+notice. The eight disposable cases covered one or both members closing after
+a relay, both closing during a queue call, and a changed Claude destination
+under each permission. A changed destination still recorded unknown.

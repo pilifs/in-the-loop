@@ -860,3 +860,64 @@ class ClosingWait(unittest.TestCase):
             self.assertNotIn("withdraw", text)
         rows[1]["availability"] = "moving"
         self.assertIsNone(closing.stalled(d, m, "batch", rows))
+
+
+class ClosingReceipt(unittest.TestCase):
+    def attempted(self, route, window):
+        from factory.services import dispatch_delivery as delivery
+        d = Mock()
+        desk = delivery.Deliveries(d)
+        ref, who, rev = key("relay"), dict(id="reader"), "a"*40
+        seat = dict(name="R", owner="original", assignment=key("assigned"), route=route, delivery=ref)
+        m = dict(author="Sketch", draft=key("draft"), expires=4000, recipients=[seat],
+                 sections=[dict(members=["R"], after=dict(landed=[rev]))])
+        if window:
+            seat.update(team="elm", round="leaf")
+            req = dict(category="close", reference=dict(team="elm", round="leaf"))
+            m.update(blanket=dict(grant="blanket"),
+                     group=dict(requests=[req], checked=dict(sections=[dict(category="close", revision=rev, review=key(2))])))
+        else:
+            m["standing"] = dict(request=dict(kind="close"), revision=rev, grant="list")
+        desk.manifest = Mock(return_value=m)
+        desk.check_relay = Mock()
+        d.programs.directory.return_value = [dict(sessionId="reader", name="Elm-R")]
+        event = dict(kind="DispatchDelivery", item="dispatch/" + ref,
+                     data=dict(batch="batch", owner="original", manifest=key(m), route=route))
+        row = dict(event=event, command=dict(state="attempting", generation=1, selected=True))
+        d.work.show.side_effect = lambda k: row if k == ref else None
+        d.work.value.side_effect = lambda n: (key("Elm-R"), 1) if n.startswith("dispatch/attempt/") else ("batch", 2)
+        active = {k: v for k, v in seat.items() if k not in ("delivery", "route")}
+        roster = ([(active, {}, who)], dict(answers=[{}]))
+        self.enterContext(patch.object(delivery, "roster", return_value=roster))
+        self.enterContext(patch.object(delivery.standing, "gate", return_value=[]))
+        self.enterContext(patch.object(delivery.line, "gate", return_value=([rev], [])))
+        self.enterContext(patch.object(delivery.line, "check"))
+        self.enterContext(patch("factory.services.dispatch_close.gate", side_effect=Problem("already closed")))
+        self.enterContext(patch.object(delivery.blanket, "gate", side_effect=Problem("both closed")))
+        return desk, ref
+
+    # guards: esc-95ace21013604637bee65fa41224eb5a
+    def test_relays_record_an_existing_attempt_after_independent_closure(self):
+        from factory.services import dispatch_routes as routes
+        desk, ref = self.attempted("relay", False)
+        self.assertEqual(routes.relayed(desk, "actions", ref, "accepted"), "accepted")
+        desk.check_relay.assert_called_with(unittest.mock.ANY, "actions")
+        self.assertEqual(desk.work.apply.call_args.args[-1]["answer"]["state"], "accepted")
+        desk.d.programs.directory.return_value = [dict(sessionId="reader", name="Different")]
+        self.assertEqual(routes.relayed(desk, "actions", ref, "accepted"), "unknown")
+        desk.check_relay.side_effect = Problem("wrong sender")
+        with self.assertRaisesRegex(Problem, "wrong sender"):
+            routes.relayed(desk, "another", ref, "accepted")
+
+    # guards: esc-8f64ad074c9c42baa37b07a4d9c5ddd9
+    def test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read(self):
+        desk, ref = self.attempted("queue", True)
+        desk.finish(ref, "accepted")
+        self.assertEqual(desk.work.apply.call_args.args[-1]["answer"]["state"], "accepted")
+        with self.assertRaisesRegex(Problem, "both closed"):
+            desk.ticket(ref)
+        result = desk.ticket(ref, recording=True)
+        for action in ("attempting", "offered", "read"):
+            with self.assertRaisesRegex(Problem, "transport receipt"):
+                desk.transition(result, action, "reader")
+        desk.work.apply.assert_called_once()

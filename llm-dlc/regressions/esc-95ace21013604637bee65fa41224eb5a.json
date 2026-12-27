@@ -1,0 +1,44 @@
+{
+  "id": "esc-95ace21013604637bee65fa41224eb5a",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs close results",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/services/dispatch_routes.py"
+  ],
+  "head": "ed1171b724a9e070ec3d93b74f32541a32112df2",
+  "firstFailure": "ed1171b724a9e070ec3d93b74f32541a32112df2",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 isolated client result exercise",
+  "symptom": "After a relay was issued, an independent close stopped the advisor from recording acceptance.",
+  "expected": "Record a known outcome for an existing attempt, without exposing a new notice.",
+  "invariant": "A completed close does not erase the fact that the client received an earlier offer.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-relay-result-after-closure",
+  "cause": "The address lookup repeated the first-offer check while recording acceptance.",
+  "miss": "missing scenario",
+  "whyMissed": "The early close cases ran before transport or after the result, outside the interval for recording a client response.",
+  "lesson": "Close a recipient after the adapter has seen the offer and before recording its response.",
+  "next": "Test an outstanding attempt beside the response to a changed relay destination.",
+  "submitted": "4a5f207fdcf593447cada526392694f5639cb430",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingReceipt.test_relays_record_an_existing_attempt_after_independent_closure",
+      "strategy": "unit",
+      "claim": "An independent close does not prevent recording a relay acceptance for an earlier attempt.",
+      "control": "A changed destination is unknown and a different sender is refused.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-relay-result-after-closure"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-relay-result-after-closure",
+    "failure": "Recording a known relay result repeated a first-offer lookup and failed because the recipient had closed.",
+    "fixed": "The address is still verified and the accepted result for the original attempt is recorded."
+  }
+}

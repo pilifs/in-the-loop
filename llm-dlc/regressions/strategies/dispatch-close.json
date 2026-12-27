@@ -152,6 +152,24 @@
       "tests": [
         "factory/test_dispatch_standing.py::ClosingWait.test_a_stalled_close_warns_once_and_only_suggests_withdrawing_untouched_work"
       ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingReceipt.test_relays_record_an_existing_attempt_after_independent_closure"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A relay outcome can be recorded after the original seat closes.",
+      "reason": "The direct caller and relay address still need verification. Compare a known destination, a renamed destination and a different sender.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingReceipt.test_relays_record_an_existing_attempt_after_independent_closure"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingReceipt.test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A blanket close can record an existing queue outcome after both closures without granting delivery.",
+      "reason": "Compare receipt-only transitions against normal offer and read checks on the same command.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingReceipt.test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read"
+      ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }
   ]

@@ -84,6 +84,7 @@ class Ticket:
     checks: tuple = ()
     revisions: tuple = ()
     answer: str | None = None
+    receipt_only: bool = False
 
     @property
     def delivery(self):
@@ -156,6 +157,12 @@ class Deliveries:
         require(actor is None or actor == caller, "only the intended session may collect this message")
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
         self.d.expiry(m["expires"])
+        if (recording and actor is None and command["state"] == "attempting"
+                and seat["route"] in ("queue", "relay")
+                and any(seat in people for people, _, _ in closing.sections(m))):
+            # A client may already have seen the notice. Pin its outcome to
+            # this attempt even if the pair has since finished independently.
+            return Ticket(batch, m, seat, caller, snapshot, "attempting", receipt_only=True)
         checks = []
         pending = command["state"] in AWAITING_DELIVERY
         if "chat" in m and pending:
@@ -172,8 +179,7 @@ class Deliveries:
                 line.check(self.d, revisions)
         if "blanket" in m and pending and (command["state"] == "pending" or actor is None):
             checks = blanket.gate(self.d, m, batch, seat)
-        if command["state"] not in ("read", "completed") and (pending or actor is not None) and not (
-                recording and actor is None and command["state"] == "attempting"):
+        if command["state"] not in ("read", "completed") and (pending or actor is not None):
             checks.extend(closing.gate(self.d, m, batch, seat["name"]))
         self.d.expiry(m["expires"])
         if "chat" in m and pending:
@@ -191,6 +197,8 @@ class Deliveries:
 
     def transition(self, ticket, result, actor, *, destination=None):
         ident = ticket.delivery
+        require(not ticket.receipt_only or result in ("accepted", "unknown"),
+                "a transport receipt cannot offer or collect a message")
         receipt = key(["receipt", ident, result])
         state = "completed" if result == "acknowledged" else result
         changes = [*guards(ticket.snapshot), *ticket.checks, itl.check(name=slot(ticket.document["draft"]), generation=2),

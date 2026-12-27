@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:33:51.708Z",
-  "duration_seconds": 202209,
+  "ended": "2026-12-27T05:42:06.083Z",
+  "duration_seconds": 202704,
   "stats": {
     "turns": 34,
-    "api_calls": 2960,
-    "tool_calls": 5293,
+    "api_calls": 2986,
+    "tool_calls": 5338,
     "tool_errors": 88,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5059171,
-      "output_tokens": 1231877,
-      "cache_read_input_tokens": 828747498,
+      "input_tokens": 5079189,
+      "output_tokens": 1242015,
+      "cache_read_input_tokens": 840748319,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2911,
-    "Bash": 2309,
-    "apply_patch": 62,
+    "exec": 2937,
+    "Bash": 2327,
+    "apply_patch": 63,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:33:51.708Z",
+      "ended": "2026-12-27T05:42:06.083Z",
       "turns": 3,
-      "api_calls": 386,
+      "api_calls": 412,
       "usage": {
-        "input_tokens": 731941,
-        "output_tokens": 151199,
-        "cache_read_input_tokens": 102226441,
+        "input_tokens": 751959,
+        "output_tokens": 161337,
+        "cache_read_input_tokens": 114227262,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 453440
+      "peak_context_tokens": 473154
     }
   ],
   "log": {
-    "sha256": "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b",
-    "bytes": 30397493,
-    "lines": 23885,
+    "sha256": "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb",
+    "bytes": 30572839,
+    "lines": 24106,
     "gzip_bytes": null,
-    "cutId": "5556e38f5b4477461e1ab77243d703ad203c465a5e3324e407277882dd0272fe",
+    "cutId": "839e51a4d6a14fab385661ca0a4be834999f1500b586cb2bd96e41ca85e32f97",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1070,6 +1070,14 @@
       "summary": "Wake the advisor for a lasting partial close or stalled delivery",
       "body": "Require the matching closure of the original partner before notifying the advisor. Give the second member two minutes to finish. Expose a changed scheduled close once with the exact command for taking back untouched work.\n\nQuick run fa336438a83340eeadcb69110b4f4692 passed 2,482 checks and 218 replays. The isolated wait stayed quiet through staggered joins and quick closes. It gave one warning after either member repeated a report on both approval paths.",
       "log_sha256": "26eb7ab997260680e33a398e6aa07bcd49f5ab2d29fbbb0faefd57df4224df4b"
+    },
+    {
+      "change_id": "vqytrxqxssoposxnpyklktunrzvtkxqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record an existing close attempt after a partner finishes",
+      "body": "A relay result could be rejected by a second offer check when the recipient had just closed. The same happened to a queue result after both members closed. Limit the recording ticket to the existing attempt. Preserve the slot, sender and destination checks and reject a new delivery or read through that ticket.\n\nHistorical guards for esc-95ace21013604637bee65fa41224eb5a and esc-8f64ad074c9c42baa37b07a4d9c5ddd9 failed on the first handoff. All eight disposable cases and 2,482 quick checks with 218 replays passed in the corrected exercises and run d9a13f1ff0e74ac3b820f79f182e6e79.",
+      "log_sha256": "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb"
     }
   ],
   "logs": {
@@ -1979,6 +1987,15 @@
       "lines": 23885,
       "gzip_bytes": null,
       "cutId": "5556e38f5b4477461e1ab77243d703ad203c465a5e3324e407277882dd0272fe",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "dd8b4ad07dcb2e5e72e4750c7910627558710e09d09fd6abb7c56d2db717d8fb": {
+      "url": null,
+      "bytes": 30572839,
+      "lines": 24106,
+      "gzip_bytes": null,
+      "cutId": "839e51a4d6a14fab385661ca0a4be834999f1500b586cb2bd96e41ca85e32f97",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
