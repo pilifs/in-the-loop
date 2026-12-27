@@ -149,6 +149,7 @@ change.
 ## Review controls
 
 At `6a434552d968` three [controls](test_session_store_parity.py) failed on invented inputs.
+All three passed on the repair in `73fc72cee954`.
 
 - A successful Git observation missing its preparation and a selected preparation missing
   its outcome could both leave a verified result. Check both directions of the join, even
