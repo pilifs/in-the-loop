@@ -1,0 +1,44 @@
+{
+  "id": "esc-ab94a7a7bbe5428eb09304392da24dbe",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "watcher checkpoint rehearsal",
+  "head": "e6fb65b05b45555c5705bb886ab32969ffbebb73",
+  "submitted": "e6fb65b05b45555c5705bb886ab32969ffbebb73",
+  "firstFailure": "e6fb65b05b45555c5705bb886ab32969ffbebb73",
+  "originalRun": "jav-q169",
+  "detectingRun": "jav-q169 first review",
+  "paths": [
+    "factory/services/watcher_checkpoint.py"
+  ],
+  "symptom": "At second 29 a grant until second 30 could be extended to second 1000 with its original checks from second 0.",
+  "evidence": "factory/watcher-checkpoint.md#review-controls",
+  "next": "Require newer observations before a grant can be extended.",
+  "strategy": "watcher-checkpoint",
+  "invariant": "A grant cannot outlive its original deadline on the same checks.",
+  "expected": "A grant cannot outlive its original deadline on the same checks.",
+  "cause": "Renewal checked evidence freshness only once the previous grant had expired.",
+  "miss": "missing scenario",
+  "whyMissed": "The expiry case exercised renewal after expiry and never just before it.",
+  "lesson": "Check both sides of the expiry boundary and distinguish an idempotent repeat from an extension.",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_checkpoint.py::Trial.test_extension_requires_new_observations",
+      "strategy": "tool",
+      "claim": "A grant cannot outlive its original deadline on the same checks.",
+      "control": "An exact repeat is idempotent and a new check may support a later deadline.",
+      "reason": "The expiry case exercised renewal after expiry and never just before it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/watcher-checkpoint.md#review-controls"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "At second 29 a grant until second 30 could be extended to second 1000 with its original checks from second 0.",
+    "fixed": "The same observation can repeat the deadline but cannot extend it.",
+    "evidence": "factory/watcher-checkpoint.md#review-controls"
+  }
+}

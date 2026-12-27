@@ -91,12 +91,42 @@ def _inspect(git, s, pin):
             raise Blocked("global no-push decision")
 
 
+def _test_ranges(pin):
+    yield "local", pin["local"]
+    if pin["outgoing"] != pin["local"]:
+        yield "outgoing", pin["outgoing"]
+
+
+def _covers(run, span):
+    return (type(run) is dict and run.get("from") == span["base"]
+            and run.get("revision") == span["revision"] and run.get("tree") == span["tree"])
+
+
+def _clean(run):
+    """The same predicate admits a first result and identifies adverse results to retain."""
+    return (run.get("endTree") == run["tree"] and run.get("treeVerified") is True
+            and run.get("result") == "clean-pass" and run.get("firstAttempt") is True
+            and run.get("complete") is True and type(run.get("executed")) is int and run["executed"] > 0
+            and type(run.get("skipped")) is int and run["skipped"] == 0 and run.get("replays") == "matched")
+
+
+def _adverse(pin, epoch, evidence):
+    if (type(evidence) is not dict or evidence.get("subject") != key([pin, epoch])
+            or type(evidence.get("quick")) is not dict):
+        return False
+    for name, span in _test_ranges(pin):
+        run = evidence["quick"].get(name)
+        if _covers(run, span) and not _clean(run):
+            return True
+    return False
+
+
 def _checks(pin, epoch, evidence, now):
     """Consume a trusted observation of each gate. Missing, mixed and retried runs cannot pass."""
     subject = key([pin, epoch])
     check(type(evidence) is dict and set(evidence) == {"subject", "checkedAt", "quick", *GATES}
           and evidence["subject"] == subject and type(evidence["checkedAt"]) is int
-          and 0 <= evidence["checkedAt"] <= now,
+          and max(a["at"] for a in pin["mapping"]) <= evidence["checkedAt"] <= now,
           "incomplete or stale checks")
     for gate, decision in GATES.items():
         item = evidence[gate]
@@ -105,22 +135,15 @@ def _checks(pin, epoch, evidence, now):
               and item.get("gate") == gate and item.get("complete") is True
               and item.get("receipt") == key(["invented", gate, decision, subject, evidence["checkedAt"]]),
               f"missing or adverse {gate}")
-    expected = {"local": pin["local"]}
-    if pin["outgoing"] != pin["local"]:
-        expected["outgoing"] = pin["outgoing"]
+    expected = dict(_test_ranges(pin))
     check(type(evidence["quick"]) is dict and set(evidence["quick"]) == set(expected), "missing test range")
     for name, span in expected.items():
         run = evidence["quick"][name]
-        check(type(run) is dict and set(run) == {"inputs", "from", "revision", "tree", "endTree", "treeVerified",
-                                                "result", "firstAttempt", "complete", "executed", "skipped", "replays"}
-              and run.get("inputs") == key([subject, name, "quick-changed/v1", span, evidence["checkedAt"]])
-              and run.get("from") == span["base"]
-              and run.get("revision") == span["revision"] and run.get("tree") == run.get("endTree") == span["tree"]
-              and run.get("treeVerified") is True and run.get("result") == "clean-pass"
-              and run.get("firstAttempt") is True and run.get("complete") is True
-              and type(run.get("executed")) is int and run["executed"] > 0
-              and type(run.get("skipped")) is int and run["skipped"] == 0
-              and run.get("replays") == "matched", f"unverified {name} tests")
+        fields = {"inputs", "from", "revision", "tree", "endTree", "treeVerified", "result",
+                  "firstAttempt", "complete", "executed", "skipped", "replays"}
+        check(_covers(run, span) and set(run) == fields and _clean(run)
+              and run["inputs"] == key([subject, name, "quick-changed/v1", span, evidence["checkedAt"]]),
+              f"unverified {name} tests")
 
 
 def _authorized(git, ledger, s, pin):
@@ -245,15 +268,16 @@ class FixtureAuthority:
             try:
                 _checks(pin, s["epoch"], evidence, s["now"])
                 previous = s["permissions"].get(selection)
-                check(evidence["checkedAt"] >= s["epochAt"] and
-                      (not previous or s["now"] < previous["until"] or evidence["checkedAt"] >= previous["until"]),
-                      "stale check time")
+                checked = evidence["checkedAt"]
+                check(checked >= s["epochAt"], "checks predate the current authority")
+                if previous:
+                    prior = previous["evidence"]["checkedAt"]
+                    check(checked >= prior and (until <= previous["until"] or checked > prior),
+                          "a longer grant requires newer checks")
+                    check(s["now"] < previous["until"] or checked >= previous["until"], "checks expired")
             except Blocked as exc:
                 # Keep adverse results even if the caller catches the refusal or the controller restarts.
-                if (type(evidence) is dict and evidence.get("subject") == key([pin, s["epoch"]])
-                        and type(evidence.get("quick")) is dict
-                        and any(type(run) is dict and (run.get("result") == "failed" or run.get("firstAttempt") is False)
-                                for run in evidence["quick"].values())):
+                if _adverse(pin, s["epoch"], evidence):
                     s["failedFirst"][selection] = key(evidence)
                 if selection in s["permissions"]:
                     self._invalidate(s)

@@ -17,7 +17,7 @@ from factory.services.session_journal import _environment
 from factory.services.session_release_delivery import Blocked, Interrupted
 from factory.services.session_release_git import DEVELOP
 from factory.services.watcher_checkpoint import _checks, rehearsal, request_id, schedule
-from factory.watcher_checkpoint_fixture import authorize, evidence
+from factory.watcher_checkpoint_fixture import authorize, evidence, observe
 from cost_tier import cost
 
 
@@ -27,6 +27,17 @@ def manifest(sid):
 
 
 class Cadence(unittest.TestCase):
+    # guards: esc-bddb5597692842f7987807b223c36985
+    def test_documented_quick_selection_has_a_pre_suite_baseline(self):
+        guide = Path(__file__).with_name("watcher-checkpoint.md").read_text()
+        base = "02547ec2c760f4bec5a3e565258953314609f6fc"
+        commands = [line for line in guide.splitlines() if line.startswith("checkpoint_trial lib/tools/test_costs.py")]
+        self.assertEqual(commands, [
+            f"checkpoint_trial lib/tools/test_costs.py run --dry-run --changed --from {base}",
+            f"checkpoint_trial lib/tools/test_costs.py run --changed --from {base}",
+        ])
+        self.assertIn('ln -s "$(command -v node)" "$D/bin/node"', guide)
+
     def test_oldest_or_fifth_and_trusted_triggers(self):
         arrivals = [dict(at=t) for t in (0, 50, 100, 150, 200, 500)]
         self.assertFalse(schedule("immediate", 0, [], [])["due"])
@@ -144,19 +155,58 @@ class Trial(unittest.TestCase):
                 self.owner.grant({**pin, field: "changed"}, original, 60)
         self.assertEqual(self.git.refs(), (self.base, self.base))
 
+    # guards: esc-d38e77cf87e3418ba162ad1f81033355
     @cost("tool")
     def test_first_failure_survives_new_permission_and_restart(self):
         self.owner.mode(True)
+        public = self.base
+        for name, change in (("local", {"result": "failed/incomplete"}), ("outgoing", {"result": "incomplete"}),
+                             ("local", {"skipped": 1}), ("outgoing", {"replays": "mismatch"})):
+            public = self.git.commit([public])
+            self.admit(public=public)
+            pin = self.controller.select()
+            bad = self.fresh(pin)
+            bad["quick"][name].update(change)
+            with self.assertRaises(Blocked):
+                self.owner.grant(pin, bad, 60)
+            self.owner.revoke()
+            with self.assertRaises(Blocked):
+                authorize(self.owner, self.resume(), pin)
+            self.assertIn(key(pin), self.resume().handback()["failedFirst"])
+        self.admit(public=self.git.commit([public]))
+        authorize(self.owner, self.resume(), self.controller.select())
+        self.assertEqual(self.git.refs(), (self.base, self.base))
+
+    # guards: esc-f2916a9306d34857b202f1ed8dfb917d
+    @cost("tool")
+    def test_checks_cannot_predate_an_admission(self):
+        self.owner.mode(True)
+        self.admit()
+        early = self.controller.handback()
+        self.owner.advance(100)
         self.admit()
         pin = self.controller.select()
-        bad = self.fresh(pin)
-        bad["quick"]["local"]["result"] = "failed"
         with self.assertRaises(Blocked):
-            self.owner.grant(pin, bad, 60)
-        self.owner.revoke()
+            self.owner.grant(pin, evidence(pin, early), 200)
+        authorize(self.owner, self.resume(), pin)
+        self.assertEqual(self.git.refs(), (self.base, self.base))
+
+    # guards: esc-ab94a7a7bbe5428eb09304392da24dbe
+    @cost("tool")
+    def test_extension_requires_new_observations(self):
+        self.owner.mode(True)
+        self.admit()
+        pin = self.controller.select()
+        initial = self.fresh(pin)
+        self.owner.grant(pin, initial, 30)
+        self.owner.advance(29)
+        self.owner.grant(pin, initial, 30)
         with self.assertRaises(Blocked):
-            authorize(self.owner, self.resume(), pin)
-        self.assertIn(key(pin), self.resume().handback()["failedFirst"])
+            self.owner.grant(pin, initial, 1000)
+        self.owner.grant(pin, self.fresh(pin), 31)
+        self.owner.advance(1)
+        self.owner.grant(pin, self.fresh(pin), 1000)
+        self.assertEqual(self.controller.enqueue(pin)["state"], "queued")
         self.assertEqual(self.git.refs(), (self.base, self.base))
 
     @cost("tool")
@@ -390,3 +440,25 @@ class Trial(unittest.TestCase):
         self.assertEqual(status["checkpoints"], 0)
         self.assertEqual(status["requests"][identity]["state"], "uncertain")
         self.assertEqual(self.git.refs(), (self.base, self.head))
+
+
+class Comparison(unittest.TestCase):
+    def setUp(self):
+        # Independently check the archive list seen by a clean exercise.
+        from factory.base.places import scratch
+
+        root = Path(self.enterContext(scratch("checkpoint-compare-")))
+        archive = Path(__file__).resolve().parents[1] / "llm-dlc/tools/artifacts.py"
+        output = subprocess.check_output([sys.executable, str(archive), "list", "--offline", "--json"],
+                                         env=_environment(root), cwd=root, timeout=5)
+        self.assertEqual(json.loads(output), [])
+
+    @cost("tool")
+    def test_immediate_trace(self):
+        self.assertEqual(observe("immediate"), dict(checkpoints=9, pending=0, oldestSeconds=0,
+                                                  maxAgeAtCheckpoint=15, dependencySeconds=[15]))
+
+    @cost("tool")
+    def test_grouped_trace(self):
+        self.assertEqual(observe("grouped"), dict(checkpoints=3, pending=1, oldestSeconds=60,
+                                                 maxAgeAtCheckpoint=900, dependencySeconds=[15]))

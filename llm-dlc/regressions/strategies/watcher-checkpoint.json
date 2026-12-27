@@ -4,7 +4,8 @@
   "paths": [
     "factory/services/watcher_checkpoint.py",
     "factory/services/session_release_git.py",
-    "factory/watcher_checkpoint_fixture.py"
+    "factory/watcher_checkpoint_fixture.py",
+    "factory/watcher-checkpoint.md"
   ],
   "claims": [
     {
@@ -36,7 +37,9 @@
         "factory/test_watcher_checkpoint.py::Trial.test_first_failure_survives_new_permission_and_restart",
         "factory/test_watcher_checkpoint.py::Trial.test_global_stop_keeps_two_admissions_and_an_absent_side_parent",
         "factory/test_watcher_checkpoint.py::Trial.test_queued_delivery_requires_unchanged_current_authority",
-        "factory/test_watcher_checkpoint.py::Trial.test_projected_side_hold_and_unknown_revision_stop_queued_delivery"
+        "factory/test_watcher_checkpoint.py::Trial.test_projected_side_hold_and_unknown_revision_stop_queued_delivery",
+        "factory/test_watcher_checkpoint.py::Trial.test_checks_cannot_predate_an_admission",
+        "factory/test_watcher_checkpoint.py::Trial.test_extension_requires_new_observations"
       ],
       "reason": "A recorded list assumes which ancestors and session manifests survive a merge. Read the objects again, change an independent approval and check every protected Git ref.",
       "alternative": "replay:watcher-checkpoint:made-up/deadline",
@@ -59,6 +62,26 @@
       "reason": "A saved final ref cannot distinguish another request reaching the same revision from the original effect. Compare the real local ref log, ledger facts and persisted intent.",
       "alternative": "factory/test_watcher_checkpoint.py::Trial.test_shadow_and_flush_never_supply_authority",
       "shrink": "Issue only to a disposable writer ledger. Interrupt before the local ref update, before the receipt and before the final answer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "During the first series the documented preview and run have a baseline before the untimed suite.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Cadence.test_documented_quick_selection_has_a_pre_suite_baseline"
+      ],
+      "reason": "Read the commands in order and compare the exact known pre-suite revision. This does not prove the installed programs or the timing cache are available.",
+      "alternative": "factory/test_watcher_checkpoint.py::Comparison.test_grouped_trace"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The two policy traces preserve main, tags and stand-in stores while reporting dependency delay, oldest age and checkpoint count.",
+      "tests": [
+        "factory/test_watcher_checkpoint.py::Comparison.test_immediate_trace",
+        "factory/test_watcher_checkpoint.py::Comparison.test_grouped_trace"
+      ],
+      "reason": "A scheduling replay assumes the deliveries and exact readbacks that produce the final counters. Exercise both complete traces against local Git.",
+      "alternative": "replay:watcher-checkpoint:made-up/deadline",
+      "shrink": "Use the same nine ordinary admissions, one dependency and one deadline tick with fake time in each disposable store."
     }
   ]
 }

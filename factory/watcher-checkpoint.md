@@ -25,17 +25,23 @@ and simulated ages for this trace only.
 
 ## Reproduce the result
 
-Use an existing checkout and the installed Python, Git and jj. In Bash, make a fresh
+Use the reviewed series in an existing checkout with Python, Git, jj and Node.
+Node serves the adjacent session release tests. In Bash, make a fresh
 directory under the assigned scratch location. Copy only the timing baseline into
 its cache. The following block checks the isolated archive list, runs the fixed
-comparison and previews the quick selection.
+comparison and previews the quick selection. Use the series base below while the
+new suite has no timing samples. A named-file preview against a parent that
+already contains the suite can stop for missing history. On later lines with
+samples, use the usual named quick preview and run for this file instead.
 
 ```bash
+set -eu
 umask 077
 D=$(mktemp -d "${TMPDIR:-$HOME/.cache/in-the-loop}/watcher-checkpoint-XXXXXXXX")
 mkdir -p "$D"/{home,bin,tmp,state,data,config,config/jj,cache/in-the-loop,archive,lists,stores,journals,remotes,tests,transfers}
 cp "$HOME/.cache/in-the-loop/python-case-seconds.json" "$D/cache/in-the-loop/"
 ln -s "$(command -v jj)" "$D/bin/jj"
+ln -s "$(command -v node)" "$D/bin/node"
 checkpoint_trial() {
   env -i PATH="$D/bin:/usr/bin:/bin" LANG=C.UTF-8 HOME="$D/home" TMPDIR="$D/tmp" \
     XDG_CONFIG_HOME="$D/config" XDG_CACHE_HOME="$D/cache" XDG_STATE_HOME="$D/state" \
@@ -46,16 +52,16 @@ checkpoint_trial() {
     ITL_JOURNAL_HOME="$D/journals" ITL_REMOTES_HOME="$D/remotes" ITL_TEST_RUNS="$D/tests" \
     ITL_HOOKS=off PYTHONNOUSERSITE=1 PYTHONPYCACHEPREFIX="$D/cache/pyc" python3 "$@"
 }
-test "$(checkpoint_trial llm-dlc/tools/artifacts.py list --offline --json)" = '[]' &&
-  checkpoint_trial -m factory.watcher_checkpoint_fixture &&
-  checkpoint_trial lib/tools/test_costs.py run --dry-run factory/test_watcher_checkpoint.py
+test "$(checkpoint_trial llm-dlc/tools/artifacts.py list --offline --json)" = '[]'
+checkpoint_trial -m factory.watcher_checkpoint_fixture
+checkpoint_trial lib/tools/test_costs.py run --dry-run --changed --from 02547ec2c760f4bec5a3e565258953314609f6fc
 ```
 
 Stop on any setup failure, missing timing data or selection that includes a slower
 test. After checking that preview, run the quick cases and the saved replay.
 
 ```bash
-checkpoint_trial lib/tools/test_costs.py run factory/test_watcher_checkpoint.py
+checkpoint_trial lib/tools/test_costs.py run --changed --from 02547ec2c760f4bec5a3e565258953314609f6fc
 checkpoint_trial lib/tools/replay.py run watcher-checkpoint
 ```
 
@@ -78,7 +84,8 @@ Historical evidence alone grants no permission.
 2. The owner supplies complete first-attempt quick results for those inputs, including
    verified start and end trees and matching replays. Each lint, claims, open questions,
    redaction impact, custody, guard and preview decision covers the same selection and
-   authority generation. An observed first failure stays with that selection. Only a
+   authority generation. A check must be as recent as the last admission it covers.
+   Extending a grant requires newer checks. An observed first failure stays with that selection. Only a
    separate, unexpired fixture grant allows enqueue. A changed decision invalidates old
    checks. A global stop leaves local admissions available. Revision holds check the
    entire ancestry on both sides, including a parent whose contents disappeared.
@@ -119,3 +126,15 @@ the writer's delivery lease and the [checkpoint](../llm-dlc/tools/checkpoint.py)
 intent and receipt under lost replies. Verify these together against an authorized
 destination before considering activation. Any cadence change or unattended push
 requires Filip's separate decision.
+
+## Review controls
+
+Review of `e6fb65b05b45` found the following differences on disposable inputs.
+The [regression tests](test_watcher_checkpoint.py) preserve the corrected controls.
+
+| Input | First handoff | Corrected result |
+|---|---|---|
+| A first result of `failed/incomplete` or `incomplete`, a skipped test or a replay mismatch | Clean retry accepted on the same selection | The adverse result survives a controller restart and a new grant request. A different selection can still qualify. |
+| Checks dated second 0 on a prefix that grew at second 100 | Grant issued | The early observation fails. A check at second 100 qualifies. |
+| At second 29, extend a grant ending at 30 to 1000 using the original checks | Extension accepted | A repeat with the same deadline is harmless. Extension requires newer checks. |
+| New isolated timing cache after commit, without samples for this suite | Named preview stopped before launch | The changed-series preview recognizes the new file against its original base and excludes slower tests. |
