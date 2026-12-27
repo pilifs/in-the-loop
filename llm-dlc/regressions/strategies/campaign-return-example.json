@@ -1,0 +1,77 @@
+{
+  "id": "campaign-return-example",
+  "behavior": "What evidence would a one-item request need when two individually passing contributions fail together?",
+  "paths": [
+    "factory/services/campaign_return_example.py",
+    "factory/services/campaign_return_lab.py",
+    "factory/test_campaign_return_example.py",
+    "factory/campaign-return/combined-only.json",
+    "factory/services/campaign_return_card.py"
+  ],
+  "blocker": "The current campaign cannot issue the required request. A captured refusal is checked against a frozen example. A different journal with trial-only events illustrates the missing steps. There is no authorized operational repair to replay.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The existing grant leaves this correction uncovered and no branch movement follows the refusal.",
+      "reason": "Remove the separately recorded pause or revocation. A missing stop must change the answer. A stop in the example cannot establish universal enforcement.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_the_actual_grant_stops_before_any_repair_and_stays_revoked"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_a_bad_component_is_not_a_combination_failure"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A component already failing on its own is outside the question.",
+      "reason": "Keep the combined failure and give one child a failing standalone check. The frozen example must distinguish them even if the live workshop changes.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_a_bad_component_is_not_a_combination_failure"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_no_other_grant_head_or_unsettled_attempt_can_take_over"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The exact prior state, owners, grant and limits must remain current.",
+      "reason": "Vary each pin and stop independently. The comparison assumes trusted observations and cannot authorize an actual reopening.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_no_other_grant_head_or_unsettled_attempt_can_take_over"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_only_the_dispatcher_after_the_answer_can_reopen_this_exact_item"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The hypothetical operator answer is separate from dispatcher-only reopening of one assignment.",
+      "reason": "Pause the example before the decision and replace the dispatcher and selected item. A fresh role is simulated, never enrolled.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_only_the_dispatcher_after_the_answer_can_reopen_this_exact_item"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_each_read_and_its_own_delivery_are_required"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Both original recipients need their own confirmed commands before a proposed edit.",
+      "reason": "Change one command's state or receipt at a time. The separate disposable journal demonstrates persistence without any transport.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_each_read_and_its_own_delivery_are_required"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_an_assumed_edit_changed_review_or_second_acceptance_fails"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The illustrated correction, reviews, checks and single disposition form an ordered chain.",
+      "reason": "Remove one step or substitute an earlier digest. Repeat the same acceptance. The fixture cannot prove review quality.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_an_assumed_edit_changed_review_or_second_acceptance_fails"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_the_actual_grant_stops_before_any_repair_and_stays_revoked"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The current public Q113 judge also leaves this partial correction uncovered.",
+      "reason": "Use the public reader on the original records. A change to the public observation needs independent reconciliation.",
+      "tests": [
+        "factory/test_campaign_return_example.py::ReturnExample.test_public_judge_also_leaves_the_correction_uncovered"
+      ],
+      "alternative": "factory/test_campaign_return_example.py::ReturnExample.test_the_actual_grant_stops_before_any_repair_and_stays_revoked"
+    }
+  ]
+}

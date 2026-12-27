@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T22:45:38.135Z",
-  "duration_seconds": 352482,
+  "ended": "2026-12-27T23:24:10.793Z",
+  "duration_seconds": 354794,
   "stats": {
     "turns": 69,
-    "api_calls": 5703,
-    "tool_calls": 10485,
-    "tool_errors": 131,
+    "api_calls": 5831,
+    "tool_calls": 10773,
+    "tool_errors": 139,
     "compactions": 13,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 8008503,
-      "output_tokens": 1763958,
-      "cache_read_input_tokens": 1601037352,
+      "input_tokens": 8470941,
+      "output_tokens": 1807314,
+      "cache_read_input_tokens": 1653476890,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5048,
-    "Bash": 4774,
-    "apply_patch": 353,
+    "exec": 5171,
+    "Bash": 4926,
+    "apply_patch": 364,
     "followup_task": 120,
     "send_message": 105,
-    "spawn_agent": 51,
+    "spawn_agent": 53,
     "list_agents": 11,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
@@ -145,6 +145,8 @@
     "~/code/in-the-loop-factory-views/factory/services/campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_receipts.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_return_example.py",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_return_lab.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_trials.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_workspaces.py",
     "~/code/in-the-loop-factory-views/factory/services/campaigns.py",
@@ -182,6 +184,7 @@
     "~/code/in-the-loop-factory-views/factory/test_campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_receipts.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_rehearsal.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_return_example.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_revocation.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_dispatch_blanket.py",
@@ -206,6 +209,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-integration-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-receipts-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-return-example-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/dispatch-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/dispatch-refusals-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
@@ -473,24 +477,24 @@
     {
       "index": 13,
       "started": "2026-12-27T21:09:55.014Z",
-      "ended": "2026-12-27T22:45:38.135Z",
+      "ended": "2026-12-27T23:24:10.793Z",
       "turns": 0,
-      "api_calls": 334,
+      "api_calls": 462,
       "usage": {
-        "input_tokens": 347105,
-        "output_tokens": 93528,
-        "cache_read_input_tokens": 69682505,
+        "input_tokens": 809543,
+        "output_tokens": 136884,
+        "cache_read_input_tokens": 122122043,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 341638
+      "peak_context_tokens": 465454
     }
   ],
   "log": {
-    "sha256": "f2020e7c06237668bbcd9d13556c4b9a75d7785bb7b16e0b63b5d63bbdb49c60",
-    "bytes": 55035544,
-    "lines": 45563,
+    "sha256": "1c020986509bfbe47a0581e4262b5657759cb798e3e2d6270f5253f6413268f2",
+    "bytes": 56296560,
+    "lines": 46590,
     "gzip_bytes": null,
-    "cutId": "cc5f13a38363b2a0d03dda46b48770c507168898179aedc222c4ebe27d671fb1",
+    "cutId": "4a2d4859f4b6d219d7b120ae9d6079ca404ba9d62745fbf9058ce01db8ea4589",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1719,6 +1723,38 @@
       "summary": "Link the dispatch comparison findings to their corrected cases",
       "body": "Record the revision that corrected the four observed comparisons. The same 191 quick checks passed with no changes to live behavior.",
       "log_sha256": "f2020e7c06237668bbcd9d13556c4b9a75d7785bb7b16e0b63b5d63bbdb49c60"
+    },
+    {
+      "change_id": "olmqzzwvmyvlpqwokmuwqrrpoultylrx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse a combined campaign failure and isolate a repair proposal",
+      "body": "Record the two individually positive contributions that fail together. The existing dispatcher refuses a revision, the earlier passing head remains and the campaign pauses. Keep a separate hypothetical one-item repair in a second disposable Work journal. Check both receipts, independent reviews, changed scope, stop controls and retry recovery without touching the pilot or its evidence. The focused exercise took 14 seconds. All 150 selected quick checks and 240 replays passed. Slower tests stayed out.",
+      "log_sha256": "149185dceefea43bceed8c81d6d1a6feb1655e8c98f448818f24a1934a436ea1"
+    },
+    {
+      "change_id": "ukypusyksmtvlxxnqtstovqsstzzxqqx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the captured campaign failure from the changing workshop",
+      "body": "Freeze the trusted card inputs and read the two original trials directly. Keep a separate compatibility check against the public evidence judge. Verify pause, command generation, both recipients and the recording actor. Describe what the workshop permits before an explicit pause. The fresh example, 151 quick checks, 240 replays and 238 changed proposal field controls passed without changing campaign enforcement or pilot pins.",
+      "log_sha256": "bf5b705590fdbb2d0664b74ddc7d94e71d3f8556c58acdeaccac1d25d1be7d65"
+    },
+    {
+      "change_id": "uyqynowosllvskuvsxwprvuvzpnqwkns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the campaign example findings to the verified correction",
+      "body": "Pin the three review repairs and retain the original failure observations. All 151 selected quick checks passed. The campaign pilot is still blocked.",
+      "log_sha256": "52571bcc1d091cbc6784109891e72be20f81072bb3b37790e7bcb10a21203359"
+    },
+    {
+      "change_id": "wzxptkoqrppnrwqyvqsupzuzlknnsrwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check each captured campaign failure condition independently",
+      "body": "Vary each positive verdict with an updated document digest, the line, head, worker report, observed refusal and failing tree on separate in-memory copies. All 151 quick checks and 240 replays passed. The recording and original pilot remain unchanged.",
+      "log_sha256": "1c020986509bfbe47a0581e4262b5657759cb798e3e2d6270f5253f6413268f2"
     }
   ],
   "logs": {
@@ -2970,6 +3006,42 @@
       "lines": 45563,
       "gzip_bytes": null,
       "cutId": "cc5f13a38363b2a0d03dda46b48770c507168898179aedc222c4ebe27d671fb1",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "149185dceefea43bceed8c81d6d1a6feb1655e8c98f448818f24a1934a436ea1": {
+      "url": null,
+      "bytes": 55941895,
+      "lines": 46227,
+      "gzip_bytes": null,
+      "cutId": "32452af14f6ef5ff1eb8b7808ae45b9197f8de2ff46d9b345cd5bca76068995e",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "bf5b705590fdbb2d0664b74ddc7d94e71d3f8556c58acdeaccac1d25d1be7d65": {
+      "url": null,
+      "bytes": 56195498,
+      "lines": 46457,
+      "gzip_bytes": null,
+      "cutId": "39bc41fa73742edbf59569f1179b014073b03d9e89d4201afd95ca06bee0f5ed",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "52571bcc1d091cbc6784109891e72be20f81072bb3b37790e7bcb10a21203359": {
+      "url": null,
+      "bytes": 56233657,
+      "lines": 46495,
+      "gzip_bytes": null,
+      "cutId": "0f4c14a1825c08739f2ba5e156ebf1aed1105b907d2e74d9a1ca1f75bcd777ca",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "1c020986509bfbe47a0581e4262b5657759cb798e3e2d6270f5253f6413268f2": {
+      "url": null,
+      "bytes": 56296560,
+      "lines": 46590,
+      "gzip_bytes": null,
+      "cutId": "4a2d4859f4b6d219d7b120ae9d6079ca404ba9d62745fbf9058ce01db8ea4589",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
