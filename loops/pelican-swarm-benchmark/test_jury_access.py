@@ -139,7 +139,38 @@ def invented_page(rows):
         return reader.page(reader.load(HERE))
 
 
+def example_citation():
+    guide = (HERE / "jury.md").read_text(encoding="utf-8")
+    section = guide.split("#### Reopen the exact mark")[1]
+    return section.split("```text\n")[1].split("\n```")[0].splitlines()
+
+
 class CitationControl(unittest.TestCase):
+    def test_the_guide_references_the_checked_inputs_and_rule(self):
+        checked = reader.load(HERE)
+        first, pitches = visible(reader.page(checked))
+        sentence, cell, fragment = example_citation()
+        self.assertEqual(fragment, f"#pelican={first['edition']}&pitch=61&scope=restricted&study=access&column=Luna.bundled")
+        row = pitches[61]["access"]
+        self.assertEqual(first["excluded"], ["Haiku.bundled", "Luna.bundled"])
+        self.assertEqual(row["votes"]["Luna.bundled"], "N")
+        raw = row["row"].split(",")[first["access"].split(",").index("Luna.bundled")]
+        self.assertEqual(cell, f"Access line {row['line']} · Luna.bundled · {raw} · no · excluded")
+        counted = [*pitches[61]["jury"]["votes"].values(),
+                   *(v for k, v in row["votes"].items() if k not in first["excluded"])]
+        self.assertEqual(Counter(counted), {"Y": 11, "?": 1})
+        self.assertIn("Excluding both “Offer while rating” judgments leaves 11 yeses and 1 unresolved reading.", sentence)
+
+        def edition(data):
+            return visible(reader.page(data))[0]["edition"]
+
+        self.assertEqual(edition(dict(reversed(checked.items()))), first["edition"])
+        with patch.object(reader, "COMPARISON_RULE", "invented-rule"):
+            self.assertNotEqual(edition(checked), first["edition"])
+        for name in (SCORES, VOTES, RATINGS):
+            pins = {**checked["pins"], name: "0" * 64}
+            self.assertNotEqual(edition(dict(checked, pins=pins)), first["edition"])
+
     def test_moving_only_the_marks_moves_the_narrow_answer_and_its_source(self):
         rows = [line.split(",") for line in (HERE / RATINGS).read_text("ascii").splitlines()]
         author, offer = (rows[0].index("Luna." + arm) for arm in ("author", "bundled"))
@@ -147,8 +178,9 @@ class CitationControl(unittest.TestCase):
             left, right = row[author].split("."), row[offer].split(".")
             left[1], right[1] = right[1], left[1]
             row[author], row[offer] = ".".join(left), ".".join(right)
-        _, after = visible(invented_page(rows))
+        changed, after = visible(invented_page(rows))
         self.assertEqual(transitions(after), TRANSITIONS)
+        self.assertNotIn(changed["edition"], example_citation()[-1])
         for n, line, group, col, raw in [(9, 6, "no", author, "fixed.YN.1"),
                                          (11, 7, "yes", offer, "direct.YN.1")]:
             row = after[n]["access"]

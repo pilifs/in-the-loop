@@ -17,7 +17,7 @@ h1{font-size:clamp(29px,3.2vw,44px);margin:20px 0 6px}
 .brand{font-size:21px;font-weight:bold}
 header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 header{padding:14px 0;border-bottom:1px solid var(--line)}
-button,input,select{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:inherit;
+button,input,select,textarea{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:inherit;
   font:inherit;min-width:0;padding:7px 11px}
 button,summary{cursor:pointer;font-weight:600}
 button:hover{border-color:var(--sea);background:#ebf3ec}
@@ -41,7 +41,15 @@ small,footer,.note,#count{font-size:13px;color:var(--quiet)}
 #pitches{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-height:390px;overflow:auto;padding:5px;margin:6px -5px 0}
 #pitches button{padding:6px 1px;font-weight:500}
 #all{border:none;color:var(--sea);text-decoration:underline;padding:5px}
-#error{color:#932f1e}
+#error,#refError{color:#932f1e}
+#reopen{margin:10px 0}
+#reopen summary,#cite summary{color:var(--sea)}
+#reopen .row,#cite .row{margin:7px 0;justify-content:flex-start}
+#reference{min-width:160px}
+#citation{width:100%;margin-top:8px;resize:vertical;font:14px/1.5 system-ui,sans-serif}
+#kept{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#kept button{font-weight:500}
+#kept button[aria-current=true]{border-color:var(--sea);background:#e7f2eb}
 article{padding:clamp(14px,2vw,24px)}
 #answer{color:var(--sea);font-weight:650}
 #answer[data-group=no]{color:#9b331d}
@@ -85,14 +93,26 @@ footer p+p{margin-top:6px}
 </head>
 <body>
 <header><span class="brand">Pelican Workshop</span>
-<div role="group" aria-label="Claim scope">
+<div id="modes" role="group" aria-label="Claim scope">
 <button id="alone" aria-pressed="false">Jury alone</button>
 <button id="both" aria-pressed="true">Jury + Access</button>
 <button id="restricted" aria-pressed="false">Exclude “Offer while rating”</button>
 </div></header>
+<details id="reopen">
+<summary>Reopen a citation<span id="savedCount"></span></summary>
+<div class="row">
+<label for="reference">Paste the last line starting with #</label>
+<input id="reference" autocomplete="off" spellcheck="false" placeholder="#pelican=…">
+<button id="open">Open reference</button>
+</div>
+<p id="refError" role="alert"></p>
+<button id="browse" hidden>Browse without a citation</button>
+<div id="kept" role="group" aria-label="Citations kept in this tab"></div>
+</details>
+<noscript>Enable JavaScript to inspect this local file.</noscript>
+<div id="reader" hidden>
 <h1>“Both models gave this rewrite an overall yes every time.”</h1>
 <p id="scope"></p>
-<noscript>Enable JavaScript to inspect this local file.</noscript>
 <nav id="groups" aria-label="Filter by Access verdicts"></nav>
 <div id="change" hidden>
 <div class="row"><label for="transitions"><b>Compare full and restricted results</b></label>
@@ -125,6 +145,18 @@ footer p+p{margin-top:6px}
 <p><code id="heading"></code></p><p><code id="line"></code></p>
 <p>Only the highlighted cell supplies this rating. Access records lookup, marks and attempts in that order.</p>
 </details>
+<details id="cite">
+<summary>Cite this mark</summary>
+<textarea id="citation" rows="5" aria-label="Sentence and reference" readonly spellcheck="false"></textarea>
+<div class="row">
+<button id="selectText">Select text to copy</button>
+<button id="keep">Keep in this tab</button>
+<span id="saved" role="status"></span>
+</div>
+<p>Copy with your keyboard. Keep a copy outside the tab to use later.
+Only the last line reopens the mark on a matching page. It identifies a cell
+but cannot authenticate a sender or verify a quotation.</p>
+</details>
 </section>
 <p class="note">The first mark scores the action, the second the condition. YY and YX count as yes.
 X means the reader saw no explicit condition. An N on either question gives no. All other pairs are unresolved.</p>
@@ -136,6 +168,7 @@ X means the reader saw no explicit condition. An N on either question gives no. 
 <p id="mixed"></p>
 <details><summary>Checked editions and sample</summary><div id="pins"></div></details>
 </footer>
+</div>
 <script type="application/json" id="data">__COMPARISON__</script>
 <script>
 "use strict";
@@ -172,6 +205,58 @@ function highlight(id, row, index) {
     else box.append(cell);
   });
 }
+// References carry only an address. Resolve every other fact on this copy.
+function reference(p, scope, study, column) {
+  return "#pelican=" + data.edition + "&pitch=" + p.pitch + "&scope=" + scope +
+         "&study=" + study + "&column=" + column;
+}
+function resolve(text) {
+  const match = /^#pelican=([a-f0-9]{64})&pitch=([1-9][0-9]{0,2})&scope=(alone|both|restricted)&study=(jury|access)&column=([A-Za-z]+[.][a-z]+)$/.exec(text);
+  if (!match) return {error:"Malformed citation. Paste the complete # line."};
+  const [, edition, id, scope, study, column] = match;
+  if (edition !== data.edition) return {error:"Edition mismatch. Check the three tables and comparison rule."};
+  const pitch = pitches.find(p => p.pitch === Number(id));
+  if (!pitch) return {error:"This pitch does not have four Jury yeses in this edition."};
+  if (scope === "alone" && study === "access") return {error:"Jury alone has no Access ratings."};
+  if (!pitch[study]) return {error:"This pitch is outside the Access sample."};
+  if (!Object.hasOwn(pitch[study].votes, column)) return {error:"This column is not a reader rating in that study."};
+  return {pitch, scope, study, column};
+}
+function statement(p, scope) {
+  const subject = "Pitch " + p.pitch;
+  if (scope === "alone") return "In Jury alone, all four verdicts on pitch " + p.pitch + " were yes.";
+  if (!p.access) {
+    const limit = scope === "restricted" ? " Excluding both “Offer while rating” judgments leaves Jury alone." : "";
+    return subject + " had four Jury yeses and was outside the Access sample." + limit;
+  }
+  const full = {yes:"had 14 yeses", no:"had a no", open:"had a gap and no negative verdict"};
+  const original = subject + " " + full[p.group] + " across Jury and Access.";
+  if (scope === "both") return original;
+  const votes = [...Object.values(p.jury.votes), ...counted(p)];
+  const parts = [];
+  for (const [code, one, many] of [["Y","yes","yeses"], ["N","no","noes"],
+                                   ["?","unresolved reading","unresolved readings"]]) {
+    const n = votes.filter(v => v === code).length;
+    if (n) parts.push(n + " " + (n === 1 ? one : many));
+  }
+  const last = parts.pop();
+  return original + " Excluding both “Offer while rating” judgments leaves " +
+    (parts.length ? parts.join(", ") + " and " : "") + last + ".";
+}
+const kept = new Map();
+let selected;
+function keep() {
+  if (!kept.has(selected.ref)) {
+    const item = add(el("kept"), "button", selected.label);
+    const ref = selected.ref;
+    item.onclick = () => reopen(ref);
+    kept.set(ref, item);
+    el("savedCount").textContent = " · " + kept.size + " kept in this tab";
+  }
+  el("reopen").open = true;
+  kept.get(selected.ref).setAttribute("aria-current", true);
+  el("saved").textContent = "Available under Reopen a citation until this page reloads.";
+}
 function inspect(button) {
   const {study, column, verdict} = button.dataset;
   const record = current[study], header = data[study];
@@ -179,10 +264,19 @@ function inspect(button) {
   const raw = record.row.split(",")[index];
   const marks = study === "jury" ? raw : raw.split(".")[1];
   el("where").textContent = path[study] + " · line " + record.line + " · " + column + " · " + raw;
-  const status = mode !== "restricted" ? "" : excluded.has(column) ? "Excluded · " : "Counted · ";
+  const countedHere = mode === "restricted" && excluded.has(column) ? "Excluded" : "Counted";
+  const status = mode === "restricted" ? countedHere + " · " : "";
+  const result = verdict === "?" ? "unresolved" : words[verdict].toLowerCase();
   el("meaning").textContent = status + "Action " + words[marks[0]].toLowerCase() + " · " +
     (marks[1] === "X" ? "no explicit condition seen" : "condition kept " + words[marks[1]].toLowerCase()) +
-    " · overall " + (verdict === "?" ? "unresolved" : words[verdict].toLowerCase());
+    " · overall " + result;
+  const ref = reference(current, mode, study, column);
+  const name = study === "jury" ? "Jury" : "Access";
+  const cell = [name + " line " + record.line, column, raw, result, countedHere.toLowerCase()].join(" · ");
+  selected = {ref, label:"Pitch " + current.pitch + " · " + el(mode).textContent + " · " + name + " · " + column};
+  el("citation").value = [statement(current, mode), cell, ref].join("\n");
+  el("saved").textContent = "";
+  for (const [key, item] of kept) item.setAttribute("aria-current", key === ref);
   highlight("heading", header, index);
   highlight("line", record.row, index);
   for (const mark of document.querySelectorAll("td button")) mark.setAttribute("aria-current", mark === button);
@@ -226,7 +320,7 @@ function addedVerdicts(votes) {
   const prefix = votes.length === 8 ? "Of the eight retained Access verdicts, " : "Of the ten Access verdicts, ";
   return prefix + (parts.length ? parts.join(", ") + " and " : "") + last + ".";
 }
-function show(p) {
+function show(p, target) {
   current = p;
   el("find").value = "";
   el("error").textContent = "";
@@ -260,9 +354,14 @@ function show(p) {
     }
   }
   el("claim").textContent = sentence;
-  const retained = [...el("access").querySelectorAll("tr:not(.excluded) button")];
-  inspect(retained.find(b => b.dataset.verdict === "N") || retained.find(b => b.dataset.verdict === "?") ||
-          retained[0] || document.querySelector("#jury button"));
+  if (target) {
+    const cells = el(target.study).querySelectorAll("td button");
+    inspect([...cells].find(b => b.dataset.column === target.column));
+  } else {
+    const retained = [...el("access").querySelectorAll("tr:not(.excluded) button")];
+    inspect(retained.find(b => b.dataset.verdict === "N") || retained.find(b => b.dataset.verdict === "?") ||
+            retained[0] || document.querySelector("#jury button"));
+  }
   for (const item of el("pitches").children) {
     const active = +item.textContent === p.pitch;
     item.setAttribute("aria-pressed", active);
@@ -274,7 +373,7 @@ function reveal() {
   const chosen = box.querySelector('[aria-pressed="true"]');
   box.scrollTop = chosen.offsetTop - box.firstElementChild.offsetTop;
 }
-function list(group, pick) {
+function list(group, pick, target) {
   filter = group;
   const shown = subsets.get(group) || pitches.filter(p => !group || outcome(p) === group);
   el("transitions").value = subsets.has(group) ? group : "";
@@ -283,10 +382,10 @@ function list(group, pick) {
   const box = el("pitches");
   box.replaceChildren();
   for (const p of shown) add(box, "button", p.pitch).onclick = () => show(p);
-  show(pick || shown[0]);
+  show(pick || shown[0], target);
   reveal();
 }
-function scope(next) {
+function scope(next, target) {
   mode = next;
   for (const name of ["alone","both","restricted"]) el(name).setAttribute("aria-pressed", mode === name);
   el("groups").hidden = el("mixed").hidden = mode === "alone";
@@ -304,7 +403,7 @@ function scope(next) {
     add(item, "span", restricted && key === "yes" ? "All eight yes" : label);
     item.onclick = () => list(key);
   }
-  list("", current);
+  list("", target ? target.pitch : current, target);
 }
 function find() {
   const value = el("find").value.trim();
@@ -347,12 +446,44 @@ el("pitches").onkeydown = event => {
     step.focus();
   }
 };
-window.addEventListener("resize", reveal);
+window.addEventListener("resize", () => { if (!el("reader").hidden) reveal(); });
 for (const name of ["alone","both","restricted"]) el(name).onclick = () => scope(name);
 el("all").onclick = () => list("", current);
 el("go").onclick = find;
 el("find").onkeydown = event => { if (event.key === "Enter") find(); };
-scope("both");
+function reopen(text) {
+  const target = resolve(text);
+  el("reference").value = "";
+  el("reopen").open = true;
+  el("refError").textContent = target.error || "";
+  el("browse").hidden = !target.error;
+  el("reader").hidden = el("modes").hidden = !!target.error;
+  if (target.error) {
+    selected = null;
+    for (const item of kept.values()) item.removeAttribute("aria-current");
+    el("citation").value = "";
+    el("reference").focus();
+    return;
+  }
+  scope(target.scope, target);
+  keep();
+}
+function start() {
+  if (location.hash) return reopen(location.hash);
+  el("refError").textContent = "";
+  el("browse").hidden = true;
+  el("reader").hidden = el("modes").hidden = false;
+  current = pitches[0];
+  scope("both");
+}
+el("open").onclick = () => reopen(el("reference").value.trim());
+el("reference").onkeydown = event => { if (event.key === "Enter") el("open").click(); };
+el("browse").onclick = () => { if (location.hash) location.hash = ""; else start(); };
+el("keep").onclick = keep;
+el("selectText").onclick = () => { el("citation").focus(); el("citation").select(); };
+add(el("pins"), "p", "Comparison " + data.rule + " · edition " + data.edition);
+window.addEventListener("hashchange", start);
+start();
 </script>
 </body>
 </html>
