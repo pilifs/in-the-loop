@@ -14,6 +14,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 import escapes
 import replay
 from factory.commands import changes, tests
+from factory.run import render
 from factory.landing import finding_numbers
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -229,6 +230,10 @@ class Escapes(unittest.TestCase):
             self.assertNotIn("guardSelection", check.data["tests"])
             self.assertIn(record["next"], "\n".join(check.lines))
             self.assertIn("guard health no linked guards", "\n".join(check.lines))
+            self.assertNotIn("Guard comparison", render(check))
+            empty = self.rendered_check(file, guardSelection=[])
+            self.assertEqual(empty.data["tests"]["guardSelection"], [])
+            self.assertNotIn("Guard comparison", render(empty))
             selector = "jobs/test_read.py::Reader.test_first"
             capture(self.root, **record, guards=[dict(selector=selector)])
             item = dict(escape=record["id"], selector=selector, status="matched")
@@ -239,6 +244,7 @@ class Escapes(unittest.TestCase):
                 lines, data = tests.handoff([file], None, 'ITL test evidence ' + json.dumps(dict(run="r1", guardSelection=values)))
                 self.assertEqual(data["guardSelection"], [dict(item, status=expected)])
                 self.assertEqual(any(line.startswith("Guard " + expected) for line in lines), expected != "matched")
+            self.comparison_with_a_linked_guard(file, item)
             (self.root / file).write_text("{")
             check = changes.check()
             self.assertEqual(check.code, 0)
@@ -246,6 +252,53 @@ class Escapes(unittest.TestCase):
             self.assertIn("lessons unavailable", "\n".join(check.lines))
             with mock.patch.object(changes, "tool", return_value=tests.Said(1, "failed", Path("log"))):
                 self.assertEqual(changes.check().code, 1)
+
+    def rendered_check(self, file, *, failed=False, **evidence):
+        suites = [dict(state="verified-retry", target=f"test_{i}.py") for i in range(17)]
+        if failed:
+            suites.append(dict(state="failed/incomplete", target="test_bad.py", firstFailure=dict(names=["Bad.test_one"])))
+        receipt = dict(run="r1", suites=suites, **evidence)
+        message = "" if "guardSelection" in evidence else "guards of earlier defects: not compared, ValueError: private details differ\n"
+        text = message + "ITL test evidence " + json.dumps(receipt) + "\ndefault tier: " + ("17 of 18" if failed else "17 of 17") + " passed"
+
+        def answer(path, *args):
+            return tests.Said(int(failed), text, Path("log")) if path == changes.RUNNER else tests.Said(0, "", Path("log"))
+
+        with (mock.patch("test_costs.changed_paths", return_value=[file]) as diff, mock.patch.object(changes, "tool", side_effect=answer) as tools):
+            check = changes.check()
+            diff.assert_called_once()
+            self.assertEqual(sum(c.args[0] == changes.RUNNER for c in tools.call_args_list), 1)
+        self.assertEqual(check.code, int(failed))
+        self.assertIn("more lines with --full", render(check))
+        self.assertNotIn("private details", render(check, full=True))
+        return check
+
+    def comparison_with_a_linked_guard(self, file, item):
+        source = self.root / "jobs/test_read.py"
+        source.parent.mkdir(exist_ok=True)
+        source.write_text(f"class Reader(unittest.TestCase):\n    # guards: {item['escape']}\n    def test_first(self): pass\n")
+        inventory = self.root / "lib/tests/costs.json"
+        inventory.parent.mkdir(parents=True)
+        inventory.write_text(json.dumps(dict(python=[dict(file="jobs/test_read.py", name="Reader.test_first", tier="unit")])))
+        missing = self.rendered_check(file)
+        self.assertIn("ok    tests: 17 of 17 passed", render(missing))
+        self.assertIn("Guard comparison missing", render(missing))
+        self.assertIn("1 linked", render(missing, full=True))
+        self.assertNotIn("guardSelection", json.loads(render(missing, as_json=True))["tests"])
+        for values, status in (([item], "matched"), ([], "unavailable"), (None, "unavailable"),
+                               (["private details differ"], "unavailable"), ([item, item], "ambiguous"),
+                               ([dict(item, status="time filter")], "time filter"), ([dict(item, selector="other")], "unavailable")):
+            with self.subTest(values=values):
+                shown = self.rendered_check(file, guardSelection=values)
+                data = json.loads(render(shown, as_json=True))["tests"]
+                self.assertEqual(data["guardHealth"], missing.data["tests"]["guardHealth"])
+                self.assertEqual(data["guardSelection"], [dict(item, status=status)])
+                self.assertIn("1 " + status, render(shown))
+                self.assertNotIn("Guard comparison missing", render(shown))
+                self.assertIn(item["selector"], render(shown, full=True))
+        failed = self.rendered_check(file, failed=True)
+        for line in ("STOP  tests", "Guard comparison missing", "failed: test_bad.py", "Bad.test_one"):
+            self.assertIn(line, render(failed))
 
     @cost("tool")
     def test_two_independent_captures_survive_merge_numbering_and_replay_maintenance(self):

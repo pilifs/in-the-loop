@@ -1638,7 +1638,11 @@ the run also says what it did with the guards. It lists each one that it didn't 
 
 Only `matched` is a pass. A guard comment above a test doesn't start it. The list is advice and never changes the exit code. `--dry-run` shows it before
 anything starts, with `planned` for the guards that would run. The rows are in the evidence line and the run's record as `guardSelection`.
-Without that key nothing was compared. `python3 factory test guards --run RUN_ID` decides by the same rules.
+Without that key nothing was compared. When the related records name guards, `python3 factory change check`
+flags a missing comparison beside the test verdict. In its JSON, `tests.expectedGuards` gives the number
+expected when positive. A missing `guardSelection` stays absent. A supplied list is reconciled by record
+and exact selector. Missing rows become `unavailable` and duplicates `ambiguous`. An empty list with
+no expected guards stays empty. `python3 factory test guards --run RUN_ID` checks an existing receipt.
 
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.

@@ -12,61 +12,64 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T07:06:18.735Z",
-  "duration_seconds": 25739,
+  "ended": "2026-12-27T07:15:49.984Z",
+  "duration_seconds": 26310,
   "stats": {
     "turns": 5,
-    "api_calls": 195,
-    "tool_calls": 342,
-    "tool_errors": 7,
+    "api_calls": 229,
+    "tool_calls": 406,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 272169,
+    "peak_context_tokens": 301744,
     "usage": {
-      "input_tokens": 264931,
-      "output_tokens": 66749,
-      "cache_read_input_tokens": 33248298,
+      "input_tokens": 294826,
+      "output_tokens": 79640,
+      "cache_read_input_tokens": 42961770,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 191,
-    "Bash": 130,
-    "apply_patch": 21
+    "exec": 225,
+    "Bash": 155,
+    "apply_patch": 26
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
+    "~/code/in-the-loop-eff/factory/commands/changes.py",
     "~/code/in-the-loop-eff/factory/commands/tests.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
     "~/code/in-the-loop-eff/lib/README.md",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/test_escapes.py",
     "~/code/in-the-loop-eff/lib/tools/test_failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T07:06:18.735Z",
+      "ended": "2026-12-27T07:15:49.984Z",
       "turns": 5,
-      "api_calls": 195,
+      "api_calls": 229,
       "usage": {
-        "input_tokens": 264931,
-        "output_tokens": 66749,
-        "cache_read_input_tokens": 33248298,
+        "input_tokens": 294826,
+        "output_tokens": 79640,
+        "cache_read_input_tokens": 42961770,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 272169
+      "peak_context_tokens": 301744
     }
   ],
   "log": {
-    "sha256": "b5a0d1359ef6460187c4ada07b79fc6b670c6dd656bc01701862f031367b9a8f",
-    "bytes": 2190222,
-    "lines": 1576,
+    "sha256": "30e5d98e0e5f4c039f0248957dd6299890b0b192db47b15e9798db98a2921d0e",
+    "bytes": 2421946,
+    "lines": 1841,
     "gzip_bytes": null,
-    "cutId": "c62e69208bc1c426427fc0341f3057c5ed42c8111eba4039fd9c82ed6228c785",
+    "cutId": "3a44098ab446acac66e52da31fa203613c64d72984dbbeb83c4158c044718a64",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -167,6 +170,14 @@
       "summary": "Link the three comparison regressions to their correction",
       "body": "Record fd2ebb3255261a167d24ae7965046f6311a4efc6 as the fix for the retry scope and chronology errors. The first failing head and demonstration remain on each record. All three links resolved and their exact guards matched in the quick series of 240 targets and 218 saved cases.",
       "log_sha256": "b5a0d1359ef6460187c4ada07b79fc6b670c6dd656bc01701862f031367b9a8f"
+    },
+    {
+      "change_id": "rklxmpnyzkkrpzwmlqxtqvrkruxqmpmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show a missing guard comparison beside the quick check verdict",
+      "body": "The short and full change check used to read alike for a matched selector and an absent comparison. Use the existing related records to show expected guards and the receipt's results, with missing evidence explicitly unknown. Preserve the absent key, legitimate empty list, selector outcomes and exit code. List failed tests before recovered retries when output is cut short.\n\nInvented fixtures covered healthy links, missing, duplicate, omitted, empty and malformed results, long output, and a failed test. The quick series passed all 239 targets with 218 saved cases in agreement. Inventory lint and guide checks passed. Slower tests were left out.",
+      "log_sha256": "30e5d98e0e5f4c039f0248957dd6299890b0b192db47b15e9798db98a2921d0e"
     }
   ],
   "logs": {
@@ -230,6 +241,15 @@
       "lines": 1576,
       "gzip_bytes": null,
       "cutId": "c62e69208bc1c426427fc0341f3057c5ed42c8111eba4039fd9c82ed6228c785",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "30e5d98e0e5f4c039f0248957dd6299890b0b192db47b15e9798db98a2921d0e": {
+      "url": null,
+      "bytes": 2421946,
+      "lines": 1841,
+      "gzip_bytes": null,
+      "cutId": "3a44098ab446acac66e52da31fa203613c64d72984dbbeb83c4158c044718a64",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

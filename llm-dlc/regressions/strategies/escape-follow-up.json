@@ -1,7 +1,7 @@
 {
   "id": "escape-follow-up",
   "behavior": "What still needs attention after the first report?",
-  "paths": ["factory/briefs/regression_record.py", "lib/tools/escapes.py", "lib/tools/guard_links.py", "factory/commands/tests.py",
+  "paths": ["factory/briefs/regression_record.py", "lib/tools/escapes.py", "lib/tools/guard_links.py", "factory/commands/tests.py", "factory/commands/changes.py",
             "factory/landing/writer_workspace.py", "lib/tools/guard_preview.py"],
   "claims": [
     {
@@ -67,7 +67,8 @@
       ],
       "exceptions": {
         "lib/tools/test_escapes.py::Escapes.test_handoff_uses_the_existing_diff_and_keeps_the_check_verdict": {
-          "claim": "Report changed IDs despite a no-escape note and require the exact run selector for a match."
+          "claim": "Report changed IDs and distinguish a missing comparison from exact matches and legitimate empty results, even beside a failure in a truncated answer.",
+          "reason": "A replay of the follow-up facts lacks the runner's evidence line and the CLI line limit. Render the same change with an absent key, empty, malformed, repeated and matched rows."
         }
       },
       "reason": "Vary missing fields, malformed reports and contradictory selections independently of the saved partial proof.",

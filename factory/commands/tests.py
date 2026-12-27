@@ -202,6 +202,19 @@ def guard_selection(records, reported):
             for r in records for g in r.get("guards", [])]
 
 
+def guard_notice(data):
+    """An advisory for the verdict line, even when the following details will be cut short."""
+    expected = data.get("expectedGuards")
+    if not expected:
+        return ""
+    if "guardSelection" not in data:
+        return f"Guard comparison missing · {expected} expected · execution unknown"
+    counts = Counter(g["status"] for g in data["guardSelection"])
+    results = ", ".join(f"{n} {status}" for status, n in counts.items())
+    problem = data.get("guardProblem")
+    return f"Guard comparison {problem} · {results}" if problem else f"Guards · {results}"
+
+
 def handoff(files, since, output):
     """Reuse the quick check's file list and run receipt. An advisory can never fail a check."""
     lines, data = [], {}
@@ -213,40 +226,56 @@ def handoff(files, since, output):
             data["changedIds"] = ids
         records = log.lookup(ROOT, files=files)
         report = account(output)
+        expected = sum(len(r.get("guards", [])) for r in records)
+        if expected:
+            data["expectedGuards"] = expected
         if "guardSelection" in report:
-            checks = guard_selection(records, report["guardSelection"])
+            reported = report["guardSelection"]
+            checks = guard_selection(records, reported)
             data["guardSelection"] = checks
+            if expected:
+                if reported == []:
+                    data["guardProblem"] = "empty"
+                elif not isinstance(reported, list) or any(not isinstance(row, dict) for row in reported):
+                    data["guardProblem"] = "malformed"
+                elif len(reported) != expected:
+                    data["guardProblem"] = "incomplete"
             lines += [f"Guard {g['status']}  {g['escape']}  {g['selector']}" for g in checks if g["status"] != "matched"]
         if not records:
             return lines, data
         run = report.get("run")
         see = "python3 factory test escapes --changed" + (" --from " + since if since else "")
         health = log.health(ROOT, records)["guardHealth"]
-        lines += [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files, health)]
+        links = health.removesuffix(", execution not checked")
+        lines += [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files, links)]
         return lines, dict(data, run=run, related=[r["id"] for r in records], guardHealth=health)
     except Exception:
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
-def said(run: Said, seconds: float) -> list[str]:
+def said(run: Said, seconds: float, *, failures_first=False) -> list[str]:
     rows, data = run.text.strip().splitlines(), account(run.text)
     if not data:
         return [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
     total = rows[-1].partition(" tier: ")[2] or rows[-1]
-    lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)", *(row for row in rows if " tests that take over " in row)]
+    messages = [row for row in rows if not row.startswith("ITL test evidence ")]
+    lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)", *(row for row in messages if " tests that take over " in row)]
     if saved := data.get("replaySummary"):
         counts = saved["counts"]
         detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))
         state = "" if saved["complete"] else " · incomplete"
         lines.append(f"saved cases  {detail or 'no evidence'}{state} · history {saved['history']}")
-    for suite in data["suites"]:
+    suites = data["suites"]
+    if failures_first:
+        suites = sorted(suites, key=lambda s: s["state"] != "failed/incomplete")
+    for suite in suites:
         first = suite.get("firstFailure") or {}
         lines.append(f"  {'failed' if suite['state'] == 'failed/incomplete' else 'failed once, passed again'}: {suite['target']}")
         names = first.get("names") or []
         lines += [*(f"    {name}" for name in names[:3]), *([f"    and {len(names) - 3} more"] if len(names) > 3 else [])]
         if first.get("log"):
             lines.append(f"    log: ~/.local/state/in-the-loop/test-runs/{data['run']}/{first['log']}")
-    differs = [row for row in rows if " differ" in row and "for a known reason" not in row]
+    differs = [row for row in messages if " differ" in row and "for a known reason" not in row]
     return [*lines, *(f"  {row[:300]}" for row in differs[:5]), *([] if "incomplete" not in rows[-1] else [f"  {rows[-1]}"])]
 
 
