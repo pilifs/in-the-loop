@@ -563,8 +563,7 @@ impl Engine<'_> {
         // The classes whose static state the code reads are initialized, or have no initializer to run.
         for c in uses.iter() {
             if !matches!(path.classes.get(c), Some(ClassState::Done | ClassState::Assumed)) {
-                let runs = std::iter::once(c.clone()).chain(self.cp.superclasses(c)).any(|s| self.cp.application(&s).ok().flatten().is_some_and(|cf| cf.method("<clinit>", "()V").is_some()));
-                if runs {
+                if self.cp.is_application(c) && !crate::shared::initializers(self.cp, c)?.is_empty() {
                     return None;
                 }
             }

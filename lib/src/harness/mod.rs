@@ -470,6 +470,12 @@ pub enum FieldKind {
 }
 
 impl Fields {
+    /// Even a nested field can cause the comparison itself to dispatch application code.
+    pub(crate) fn calls_accessors(&self) -> bool {
+        self.fields.iter().any(|(name, kind)| name.ends_with("()")
+            || matches!(kind, FieldKind::Object(inner) if inner.calls_accessors()))
+    }
+
     /// Each primitive or array field by its path (`amount.cents`), with its type, depth first.
     pub fn paths(&self) -> Vec<(String, Type)> {
         let mut out = Vec::new();
@@ -1459,6 +1465,16 @@ impl Layout {
                 Slot::Plain(_) => Vec::new(),
             })
             .collect()
+    }
+
+    /// These calls are made by the observer, outside the target and constructor closures.
+    pub(crate) fn calls_accessors(&self) -> bool {
+        self.result_fields.0.iter().chain(&self.result_fields.1).any(Fields::calls_accessors)
+            || self.records().into_iter().any(|s| match s {
+                Slot::Record { record, before, .. } => std::iter::once(record).chain(before)
+                    .any(|r| r.fields.as_ref().is_some_and(Fields::calls_accessors)),
+                _ => false,
+            })
     }
 
     /// The dependencies the inputs' constructions pass null ([`RecordType::dependencies`]), in the previous version

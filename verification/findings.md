@@ -54,6 +54,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   Example 285 uses separate dependency paths. The relevant accepted setters in examples
   286 and 288 assign the named field directly. Four records could not be parsed.
   Records without branch evidence, private archives and held results remain outside this conclusion.
+  A follow-up read of the 19 public jobs flagged in a search of 1,829 jobs with original
+  outputs found no affected accepted result. Some routes were visible only in the originals.
+  Jobs without surviving evidence remain unknown.
 - **Evidence**: Collection at `0e98e2281945` applied the first exception trial's
   [index](../q126/index.json) and [bundle](../q126/evidence.tar.gz) at the repository root.
   The other 11 pairs are under `outputs/q126/` beside each receipt. Moving the first pair

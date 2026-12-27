@@ -8,6 +8,9 @@
 //! and never its arithmetic. A 64-bit division in a helper is what turns a proof into a time-out when each version
 //! carries its own copy; as one function, it costs nothing.
 //!
+//! A shared call must preserve initialization and exceptional behavior. A stub cannot start the application
+//! classes of the real call, throw a relocated application exception or reproduce the state of a caught
+//! exception. Its equality test also loses the sign of floating zero. Check both closures before sharing.
 //! The abstraction is sound for a proof: the stub behaves as every function the callee could be, the callee
 //! itself included, so what holds of the two versions with the stub holds of them as written. It can be too
 //! coarse for a counterexample, which is why one found with it is replayed through the bytecode as written and,
@@ -164,6 +167,9 @@ pub fn plan_with(before: &ClassPath, after: &ClassPath, before_target: &MemberRe
 
 /// [`plan_with`], which a ledger of R3's measurement times ([`crate::reuse::preparation`]).
 fn plan_untimed(before: &ClassPath, after: &ClassPath, before_target: &MemberRef, target: &MemberRef, plain: bool, prove: &mut Prover) -> Plan {
+    if result_dispatches(before, before_target) || result_dispatches(after, target) {
+        return Plan::default();
+    }
     let after_reach = reach(after, target);
     let before_reach = reach(before, before_target);
     let mut plan = Plan::default();
@@ -178,7 +184,12 @@ fn plan_untimed(before: &ClassPath, after: &ClassPath, before_target: &MemberRef
             continue;
         }
         let Some(closure) = pure_closure(after, callee) else { continue };
-        let identical = closure.methods.iter().all(|m| !after.is_application(&m.owner) || same_method(before, after, m));
+        let Some(previous) = pure_closure(before, callee) else { continue };
+        if !can_redirect(before, &previous, &before_reach) || !can_redirect(after, &closure, &after_reach) {
+            continue;
+        }
+        let identical = previous.methods == closure.methods
+            && closure.methods.iter().all(|m| !after.is_application(&m.owner) || same_method(before, after, m));
         let (throws, proved) = if identical {
             if trivial(after, &closure) || !closure.throws.iter().all(|t| constructor(after, t).is_some()) {
                 continue;
@@ -186,11 +197,7 @@ fn plan_untimed(before: &ClassPath, after: &ClassPath, before_target: &MemberRef
             (closure.throws.clone(), None)
         } else {
             // A changed helper: pure in both versions, provable as one function, and proved so.
-            let Some(previous) = pure_closure(before, callee) else { continue };
             if !provable(after, callee, &closure) || !provable(before, callee, &previous) || (trivial(after, &closure) && trivial(before, &previous)) {
-                continue;
-            }
-            if !uninitialized(after, &closure) || !uninitialized(before, &previous) {
                 continue;
             }
             let throws: BTreeSet<String> = closure.throws.union(&previous.throws).cloned().collect();
@@ -217,6 +224,28 @@ fn plan_untimed(before: &ClassPath, after: &ClassPath, before_target: &MemberRef
     // A callee only ever called from inside another shared callee is never reached once that one is a stub.
     plan.callees = candidates.into_iter().filter(|c| after_reach.callers.get(&c.member()).is_some_and(|callers| callers.iter().any(|caller| !inside.contains(caller)))).collect();
     plan
+}
+
+/// The caller's bytecode need never call the methods the harness observes. In particular the
+/// implementation of an accessor or equals may be inherited. Leave those calls to the harness.
+pub(crate) fn result_dispatches(cp: &ClassPath, target: &MemberRef) -> bool {
+    let Ok(method) = crate::classfile::MethodDescriptor::parse(&target.descriptor) else { return true };
+    let class = match method.ret {
+        Type::Object(class) => class,
+        Type::Array(element) => return !element.is_primitive(),
+        _ => return false,
+    };
+    if class == "java/lang/String" {
+        return false;
+    }
+    let Ok(Some(cf)) = cp.application(&class) else { return true };
+    if cf.is_interface() || cf.is_abstract() || cf.is_enum() {
+        return true;
+    }
+    match crate::equivalence::fields_of(cp, &class, &mut Vec::new()) {
+        Ok(Ok(fields)) => fields.calls_accessors(),
+        _ => true,
+    }
 }
 
 /// Whether each of `roots`, with everything it reaches, is identical in both versions: a record's constructor,
@@ -272,6 +301,8 @@ pub fn sharing(callees: &[Callee], used: &[String]) -> String {
 
 /// The methods a target reaches, in one version.
 struct Reach {
+    /// A catch or finally block might inspect the exception object, including its message.
+    handlers: bool,
     /// Every application method reached, and the JDK ones whose bytecode the proof analyses, with the shape of
     /// each (`None` when its code could not be decoded).
     methods: Vec<(MemberRef, Option<Vec<String>>)>,
@@ -300,7 +331,7 @@ struct Reach {
 }
 
 fn reach(cp: &ClassPath, root: &MemberRef) -> Reach {
-    let mut out = Reach { methods: Vec::new(), classes: BTreeMap::new(), static_calls: BTreeSet::new(), callers: BTreeMap::new(), instance_calls: BTreeSet::new(), statics: BTreeSet::new(), fields: BTreeSet::new(), named: BTreeSet::new(), closed: true };
+    let mut out = Reach { methods: Vec::new(), classes: BTreeMap::new(), static_calls: BTreeSet::new(), callers: BTreeMap::new(), instance_calls: BTreeSet::new(), statics: BTreeSet::new(), fields: BTreeSet::new(), named: BTreeSet::new(), closed: true, handlers: false };
     let mut seen: HashSet<MemberRef> = HashSet::new();
     let mut work: VecDeque<MemberRef> = VecDeque::from([root.clone()]);
     // The root's own class is initialized by the call itself, before its first instruction.
@@ -331,6 +362,7 @@ fn reach(cp: &ClassPath, root: &MemberRef) -> Reach {
             out.closed = false;
             continue;
         };
+        out.handlers |= !code.exception_table.is_empty();
         for handler in &code.exception_table {
             if let Some(caught) = &handler.catch_type {
                 out.name(cp, caught);
@@ -489,25 +521,9 @@ impl Reach {
         if !cp.is_application(class) {
             return;
         }
-        let interface = cp.application(class).ok().flatten().is_some_and(|c| c.is_interface());
-        let mut run = vec![class.to_string()];
-        if !interface {
-            run.extend(cp.superclasses(class));
-            for i in cp.all_interfaces(class) {
-                if cp.application(&i).ok().flatten().is_some_and(|c| c.methods.iter().any(|m| !m.is_abstract() && !m.is_static())) {
-                    run.push(i);
-                }
-            }
-        }
-        for c in run {
-            if !cp.is_application(&c) {
-                continue;
-            }
-            if let Ok(Some(declared)) = cp.application(&c) {
-                if declared.method("<clinit>", "()V").is_some() {
-                    work.push_back(MemberRef::new(&c, "<clinit>", "()V"));
-                }
-            }
+        match initializers(cp, class) {
+            Some(roots) => work.extend(roots),
+            None => self.closed = false,
         }
     }
 
@@ -1191,20 +1207,39 @@ struct Closure {
     floating: bool,
 }
 
-/// Whether no application class whose methods `closure` holds, nor any of its application superclasses, has a
-/// static initializer: a call into them, redirected or not, initializes nothing.
-fn uninitialized(cp: &ClassPath, closure: &Closure) -> bool {
-    closure.methods.iter().filter(|m| cp.is_application(&m.owner)).all(|m| {
-        let mut class = Some(m.owner.clone());
-        while let Some(name) = class.filter(|c| cp.is_application(c)) {
-            let Ok(Some(file)) = cp.application(&name) else { return false };
-            if file.method("<clinit>", "()V").is_some() {
-                return false;
+/// Share the JVMS 5.5 walk with the identity check. Missing application bytes cannot
+/// certify that there is no initializer. Initializing an interface only runs its own code.
+pub(crate) fn initializers(cp: &ClassPath, owner: &str) -> Option<Vec<MemberRef>> {
+    let mut classes = vec![owner.to_string()];
+    if !cp.application(owner).ok()??.is_interface() {
+        classes.extend(cp.superclasses(owner));
+        for name in cp.all_interfaces(owner) {
+            if cp.is_application(&name) && cp.application(&name).ok()??.methods.iter().any(|m| !m.is_static() && !m.is_abstract()) {
+                classes.push(name);
             }
-            class = file.super_class.clone();
         }
-        true
-    })
+    }
+    let mut roots = Vec::new();
+    for name in classes {
+        if cp.is_application(&name) && cp.application(&name).ok()??.method("<clinit>", "()V").is_some() {
+            roots.push(MemberRef::new(&name, "<clinit>", "()V"));
+        }
+    }
+    Some(roots)
+}
+
+/// Even an identical helper may be the first active use of a class. A handler can distinguish
+/// a real JDK exception from the message-less instance a stub constructs.
+fn can_redirect(cp: &ClassPath, closure: &Closure, reach: &Reach) -> bool {
+    if closure.floating || (closure.raises && closure.throws.is_empty()) {
+        return false;
+    }
+    if !closure.throws.is_empty() && (reach.handlers || !reach.closed || closure.throws.iter().any(|t|
+        !matches!(cp.load(t), Ok(Some(c)) if c.origin == crate::classpath::Origin::Jdk))) {
+        return false;
+    }
+    closure.methods.iter().filter(|m| cp.is_application(&m.owner))
+        .all(|m| initializers(cp, &m.owner).is_some_and(|roots| roots.is_empty()))
 }
 
 /// Whether a changed helper's closure in one version is of the narrow kind a proof of its equivalence lets one stub
@@ -1244,6 +1279,7 @@ fn trivial(cp: &ClassPath, closure: &Closure) -> bool {
 fn pure_closure(cp: &ClassPath, root: &MemberRef) -> Option<Closure> {
     let mut out = Closure { methods: Vec::new(), throws: BTreeSet::new(), raises: false, floating: false };
     let mut seen: HashSet<MemberRef> = HashSet::new();
+    let mut calls = BTreeMap::<MemberRef, BTreeSet<MemberRef>>::new();
     let mut work: VecDeque<MemberRef> = VecDeque::from([root.clone()]);
     while let Some(reference) = work.pop_front() {
         if !seen.insert(reference.clone()) {
@@ -1252,15 +1288,20 @@ fn pure_closure(cp: &ClassPath, root: &MemberRef) -> Option<Closure> {
         let (class, method) = cp.find_method(&reference.owner, &reference.name, &reference.descriptor)?;
         let declared = MemberRef::new(&class.name, &reference.name, &reference.descriptor);
         let callees = local_facts(cp, &class, &method, reference == *root, &mut out)?;
+        for callee in &callees {
+            let (owner, _) = cp.find_method(&callee.owner, &callee.name, &callee.descriptor)?;
+            calls.entry(declared.clone()).or_default().insert(MemberRef::new(&owner.name, &callee.name, &callee.descriptor));
+        }
         out.methods.push(declared);
         work.extend(callees);
     }
-    Some(out)
+    // A finite table cannot model recursion that may instead exhaust the Java stack.
+    recursive(&calls).is_none().then_some(out)
 }
 
 /// Checks one method of a pure closure and returns the static callees it has; adds what it can throw.
 fn local_facts(cp: &ClassPath, class: &ClassFile, method: &Method, root: bool, closure: &mut Closure) -> Option<Vec<MemberRef>> {
-    if !method.is_static() || method.is_native() {
+    if !method.is_static() || method.is_native() || method.access & flags::SYNCHRONIZED != 0 {
         return None;
     }
     let code = method.code.as_ref()?;
@@ -1276,11 +1317,14 @@ fn local_facts(cp: &ClassPath, class: &ClassFile, method: &Method, root: bool, c
     let mut callees = Vec::new();
     for (_, insn) in code.instructions().ok()? {
         match insn {
-            Insn::Ldc(i) => {
-                if !matches!(pool.loadable(i).ok()?, BootstrapArg::Int(_) | BootstrapArg::Float(_) | BootstrapArg::Long(_) | BootstrapArg::Double(_) | BootstrapArg::Str(_) | BootstrapArg::Units(_)) {
-                    return None;
-                }
-            }
+            Insn::Ldc(i) => match pool.loadable(i).ok()? {
+                BootstrapArg::Int(_) | BootstrapArg::Long(_) | BootstrapArg::Str(_) | BootstrapArg::Units(_) => {}
+                _ => return None,
+            },
+            Insn::FConst(_) | Insn::DConst(_) | Insn::Load(Kind::Double | Kind::Float, _)
+            | Insn::Store(Kind::Double | Kind::Float, _) | Insn::Arith(_, Kind::Double | Kind::Float)
+            | Insn::Convert(Kind::Double | Kind::Float, _) | Insn::Convert(_, crate::classfile::Narrow::To(Kind::Double | Kind::Float)) => return None,
+            Insn::Cmp(op) if matches!(op.kind, Kind::Double | Kind::Float) => return None,
             Insn::GetStatic(_) | Insn::PutStatic(_) | Insn::GetField(_) | Insn::PutField(_) => return None,
             Insn::ArrayLoad(_) | Insn::ArrayStore(_) | Insn::NewArray(_) | Insn::ANewArray(_) | Insn::MultiANewArray(..) | Insn::ArrayLength => return None,
             Insn::MonitorEnter | Insn::MonitorExit | Insn::Jsr(_) | Insn::Ret(_) | Insn::CheckCast(_) | Insn::InstanceOf(_) | Insn::InvokeInterface(_) => return None,
