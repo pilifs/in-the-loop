@@ -53,3 +53,18 @@ its close. The closed seat had no eligible notice. Both members subsequently
 received a separately authorized queue entry once. The same checks refused
 a changed owner, a later round, an intervening blocker, expired permission,
 the stop switch and the loss of the required revision from the writer line.
+
+## Last check before the client starts
+
+The isolated reviewer rehearsal at `47b13563627e` changed the seat while
+the queue adapter rechecked the ticket. The client had not been called, yet
+the outcome was recorded as unknown. In the first close revision an independent
+close after reservation could also leave the attempt outstanding until the
+ten-minute stop. Neither observation establishes that a client saw a notice.
+
+The historical guard against the earlier queue and paste adapters failed at
+both local checks. With the correction, all four refusals return an unexposed
+reservation to pending. A timeout raised by the queue call still consumes
+the attempt. With both permission types the isolated exercise closed a seat
+in each of the two gaps. The client received zero calls for that seat, the
+other member could still read, and a ten-minute clock advance found no stop.

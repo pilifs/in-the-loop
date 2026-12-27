@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:18:55.476Z",
-  "duration_seconds": 201313,
+  "ended": "2026-12-27T05:23:26.787Z",
+  "duration_seconds": 201585,
   "stats": {
     "turns": 34,
-    "api_calls": 2897,
-    "tool_calls": 5182,
-    "tool_errors": 85,
+    "api_calls": 2918,
+    "tool_calls": 5219,
+    "tool_errors": 86,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5001888,
-      "output_tokens": 1200855,
-      "cache_read_input_tokens": 801894325,
+      "input_tokens": 5021825,
+      "output_tokens": 1210038,
+      "cache_read_input_tokens": 810465577,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2848,
-    "Bash": 2264,
-    "apply_patch": 59,
+    "exec": 2869,
+    "Bash": 2279,
+    "apply_patch": 60,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -49,6 +49,7 @@
     "factory/services/dispatch_blanket.py",
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_clients.py",
     "factory/services/dispatch_close.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_entry.py",
@@ -175,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:18:55.476Z",
+      "ended": "2026-12-27T05:23:26.787Z",
       "turns": 3,
-      "api_calls": 323,
+      "api_calls": 344,
       "usage": {
-        "input_tokens": 674658,
-        "output_tokens": 120177,
-        "cache_read_input_tokens": 75373268,
+        "input_tokens": 694595,
+        "output_tokens": 129360,
+        "cache_read_input_tokens": 83944520,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 396826
+      "peak_context_tokens": 416560
     }
   ],
   "log": {
-    "sha256": "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76",
-    "bytes": 29921110,
-    "lines": 23341,
+    "sha256": "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a",
+    "bytes": 30091500,
+    "lines": 23517,
     "gzip_bytes": null,
-    "cutId": "4a69363a93c0a90c23b626d370743cd9556563f0cefbb440de3190f9a94d812f",
+    "cutId": "8d8232794812689c5fbcc725f043c6f31df5c202990d86c40461c48fb364d44d",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1037,6 +1038,14 @@
       "summary": "Report the remaining Pairs member and keep personal closes usable",
       "body": "Share one transition notice between concurrent waits and active grants. Show the old round, remaining member and evidence state. Keep personal approvals independent of automatic review checks, reserve each affected seat, and let the sender withdraw an untouched obsolete close. Link the three historical checks to their repair.\n\nQuick run 4f4129d28e3d42028c186bdf0e2f0036 passed 2,509 checks and 218 replays. Two disposable cycles exercised delayed review, reader restart, scheduled and blanket closes and a separate authorized start. The standing list, blanket and both together covered both close orders and one superseded report.",
       "log_sha256": "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76"
+    },
+    {
+      "change_id": "kvyrtsoxpoqozslqzouvopynmqxoskmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release a Pairs attempt refused before the client starts",
+      "body": "Give back the reserved attempt when a local check fails before returning the notice or invoking the queue client. A timeout, an actual unknown result or a lost reply still cannot be retried. Protect any concurrent read with the command state and reservation generation.\n\nThe four historical local refusals failed on 47b13563627e and passed after the change. Disposable journals on both routes observed no client call or false stop. Quick run 5d87f6627c384761b6d7ca7d2babac20 passed 2,497 checks and 218 replays.",
+      "log_sha256": "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a"
     }
   ],
   "logs": {
@@ -1910,6 +1919,15 @@
       "lines": 23341,
       "gzip_bytes": null,
       "cutId": "4a69363a93c0a90c23b626d370743cd9556563f0cefbb440de3190f9a94d812f",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "4249f875becded4250c6b03ce9933d04440080a294d15ccc50ed4cc832e2207a": {
+      "url": null,
+      "bytes": 30091500,
+      "lines": 23517,
+      "gzip_bytes": null,
+      "cutId": "8d8232794812689c5fbcc725f043c6f31df5c202990d86c40461c48fb364d44d",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

@@ -46,8 +46,7 @@ def mark(d, ticket, result):
     changes = []
     if ticket.state == "pending" and result in ("attempting", "read"):
         marker = history.offered(ticket.delivery)
-        if not d.work.value(marker)[0]:
-            changes.append(itl.put(marker, int(d.clock()), 0))
+        changes.append(itl.put(marker, int(d.clock()), d.work.value(marker)[1]))
     if result == "unknown":
         stop = lock(ref, ["pair", ticket.seat["team"]])
         if not d.work.value(stop)[0]:

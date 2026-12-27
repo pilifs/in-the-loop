@@ -11,6 +11,8 @@
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
     "factory/services/dispatch_wait.py",
+    "factory/services/dispatch_routes.py",
+    "factory/services/dispatch_clients.py",
     "factory/services/pair_dispatch.py",
     "factory/test_dispatch_standing.py",
     "factory/test_dispatch_blanket.py"
@@ -113,6 +115,15 @@
       "reason": "Keep review and handoff fixed while the independently verified hold state changes.",
       "tests": [
         "factory/test_dispatch_standing.py::Closing.test_a_landing_hold_prevents_automatic_close_until_released"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingAttempt.test_final_lookup_cannot_count_as_an_unknown_client_result"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a notice known to be unexposed can return to pending.",
+      "reason": "Interrupt both validations after claim, before queue or paste, and then raise a client timeout. Inspect the attempted call and rollback separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingAttempt.test_final_lookup_cannot_count_as_an_unknown_client_result"
       ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }

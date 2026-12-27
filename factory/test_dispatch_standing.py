@@ -754,3 +754,43 @@ class Closing(unittest.TestCase):
                 closing.inspect(self.d, self.m["recipients"])
             held.return_value = []
             self.assertEqual(closing.inspect(self.d, self.m["recipients"]).revision, self.rev)
+
+
+class ClosingAttempt(unittest.TestCase):
+    def exercise(self, route, fail_at):
+        from factory.services import dispatch_routes as routes, dispatch_delivery as delivery
+        d = Mock()
+        desk = delivery.Deliveries(d)
+        ref = key(1)
+        seat = dict(name="W", route=route, delivery=ref, owner="owner")
+        desk.status = Mock(return_value=[dict(seat, state="waiting", availability="open")])
+        pending = delivery.Ticket("batch", {}, seat, {}, {}, "pending")
+        trying = delivery.Ticket("batch", {}, seat, {}, {}, "attempting")
+        checks = [pending, pending, trying, trying]
+        if fail_at:
+            checks[fail_at-1] = Problem("already closed")
+        desk.ticket = Mock(side_effect=checks)
+        desk.transition = Mock(return_value=dict(repeated=False))
+        desk.finish = Mock()
+        d.work.value.return_value = (True, 1)
+        d.programs.queue.side_effect = TimeoutError()
+        with patch("factory.services.dispatch_recipient.collection", return_value=None):
+            lines = routes.offer(desk, "batch")
+        return desk, lines
+
+    # guards: esc-bbaef2a2b5d746d3b03eb2b4d8b8da90
+    def test_final_lookup_cannot_count_as_an_unknown_client_result(self):
+        for route in ("queue", "paste"):
+            for stage in (3, 4):
+                with self.subTest(route=route, stage=stage):
+                    desk, lines = self.exercise(route, stage)
+                    desk.d.programs.queue.assert_not_called()
+                    desk.finish.assert_not_called()
+                    desk.work.apply.assert_called_once()
+                    rollback = desk.work.apply.call_args.args[-1]["answer"]
+                    self.assertEqual((rollback["state"], rollback["from"]), ("pending", ["attempting"]))
+                    self.assertFalse(any("Delivery " in line for line in lines))
+        desk, _ = self.exercise("queue", None)
+        desk.d.programs.queue.assert_called_once()
+        desk.finish.assert_called_once_with(key(1), "unknown")
+        desk.work.apply.assert_not_called()

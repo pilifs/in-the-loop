@@ -9,7 +9,7 @@ from factory.rules.pair_dispatch import decode, require
 
 
 class NotStarted(Exception):
-    """The OS refused to start this program. No client could have seen a notice."""
+    """Local checks or an OS refusal prevented launch. No client could have seen a notice."""
 
 
 def binary(name):
