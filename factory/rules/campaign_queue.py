@@ -16,7 +16,7 @@ MANAGER = {
     "reshape": "sources specs", "priority": "task priority", "block": "task issue",
     "resume": "task decision", "assign": "team round phase", "reconcile": "task item",
     "accept": "task item", "adopt": "task item", "finish": "",
-    "retire": "task", "depend": "task needs canonical",
+    "retire": "task", "depend": "task needs canonical", "restore": "",
 }
 FIXTURE = {
     "delivery": "task item status", "activity": "task item status",
@@ -76,6 +76,9 @@ def _prepared(q):
     done, waits = set(), {}
     for n in _order(q["tasks"]):
         t = q["tasks"][n]
+        if t["retired"]:
+            waits[n] = []
+            continue
         waiting = [d for d in (t["replacedBy"] or t["needs"]) if d not in done]
         if len(t["replacedBy"]) > 1 and not t["assembly"] and not waiting:
             waiting.append("assembly")
@@ -169,18 +172,49 @@ def _reshape(q, view, fields, reason):
         if len(after) == 1:
             after[0][field] = sorted(set(after[0][field]) | inherited)
         else:
-            require(inherited <= set().union(*(t[field] for t in after)), "split loses a prerequisite or shared scope")
+            covered = set().union(*(t[field] for t in after))
+            if field == "shares":
+                require(all(any(_covers(parent, child) for child in covered) for parent in inherited),
+                        "split loses a shared scope")
+            else:
+                require(inherited <= covered, "split loses a prerequisite")
     _order(q["tasks"])
 
 
-def _retire(q, task, reason):
-    n = task["task"]
-    require(n not in q["required"] and not task["held"] and not task["accepted"],
-            "only an unassigned discovery can be retired")
-    for other in q["tasks"].values():
-        if not other["retired"]:
-            require(n not in (other["replacedBy"] or other["needs"]), "a dependency still requires the task")
-    task["retired"] = reason
+def _family(tasks, name):
+    """Reshaping preserves an obligation. Discovery and prerequisites do not merge obligations."""
+    neighbors = {n: set(t["replacedBy"]) for n, t in tasks.items()}
+    for n, t in tasks.items():
+        for child in t["replacedBy"]:
+            neighbors[child].add(n)
+    pending, found = [name], {name}
+    while pending:
+        more = neighbors[pending.pop()] - found
+        pending.extend(more)
+        found.update(more)
+    return found
+
+
+def _retire(q, task, reason, *, outside=False):
+    tasks = q["tasks"]
+    group = _family(tasks, task["task"])
+    require(group.isdisjoint(q["required"]), "cannot retire a commissioned outcome or any of its parts")
+    for n in group:
+        row = tasks[n]
+        require(not row["held"] and not row["accepted"] and not row["retired"],
+                "reconcile the entire discovery first")
+        require(not row["decision"] or outside and row is task, "another decision is pending")
+    consumers = {n for n, t in tasks.items() if n not in group and not t["retired"] and not t["replacedBy"]
+                 and not group.isdisjoint(t["needs"])}
+    require(not consumers or outside, "a dependency still requires the task")
+    for n in group:
+        tasks[n]["retired"] = reason
+    # Only an explicit scope refusal can remove a prerequisite. Keep the
+    # consumers, their checks and any outstanding attempt, now stale.
+    for n in consumers:
+        tasks[n]["needs"] = [d for d in tasks[n]["needs"] if d not in group]
+    if consumers:
+        _invalidate(q, consumers)
 
 
 def _depend(q, view, task, fields):
@@ -201,9 +235,12 @@ def _blocked(q, task, issue, reason):
                                    owner="manager" if issue == "delay" else "Filip")
 
 
+def _covers(parent, child):
+    return child == parent or child.startswith(parent + "/")
+
+
 def _overlaps(a, b):
-    return any(x == y or x.startswith(y + "/") or y.startswith(x + "/")
-               for x in a["shares"] for y in b["shares"])
+    return any(_covers(x, y) or _covers(y, x) for x in a["shares"] for y in b["shares"])
 
 
 def _stale(attempt, task, view):
@@ -220,6 +257,12 @@ def _missing(view, work):
 
 def _marker_missing(q, view):
     return q["marker"] and not q["finished"] and _missing(view, q["markerWork"])
+
+
+def _reserve_queue(q, view, item):
+    team = view["retained"][0]
+    q.update(marker=item, markerWork=dict(membership=view["head"], team=team, item=item))
+    return dict(action="open", team=team, item=item)
 
 
 def _status(task, view, waits, holders):
@@ -411,6 +454,10 @@ def fold(q, view, action, reason, fields):
     expected = (MANAGER | FIXTURE).get(action)
     require(expected is not None and set(fields) == set(expected.split()), "wrong queue fields")
     require(not q["finished"] and view["eligible"], "campaign inactive or queue finished")
+    if action == "restore":
+        require(_marker_missing(q, view), "queue reservation is intact")
+        item = key(["queue/restore", q["marker"], view["head"], reason])
+        return q, _reserve_queue(q, view, item)
     require(not _marker_missing(q, view), "lost queue reservation")
     values = deepcopy(fields)
     tasks = q["tasks"]
@@ -421,9 +468,8 @@ def fold(q, view, action, reason, fields):
             _task(view, n)
             digest(check)
         require(commission(view, required) == view["frozen"], "wrong frozen commission")
-        q.update(required=required, marker=key(["queue/open", view["campaign"], view["frozen"]]))
-        q["markerWork"] = dict(membership=view["head"], team=view["retained"][0], item=q["marker"])
-        return q, dict(action="open", team=view["retained"][0], item=q["marker"])
+        q["required"] = required
+        return q, _reserve_queue(q, view, key(["queue/open", view["campaign"], view["frozen"]]))
     require(q["required"], "commission the queue first")
     if action == "plan":
         _add(q, view, values["specs"], [], reason)
@@ -459,9 +505,11 @@ def fold(q, view, action, reason, fields):
         return q, dict(action="settle", item=q["marker"])
     else:
         n = _task(view, values["task"])
-        require(n in tasks and not tasks[n]["replacedBy"] and not tasks[n]["retired"], "unknown or superseded task")
+        require(n in tasks and not tasks[n]["retired"] and (action == "retire" or not tasks[n]["replacedBy"]),
+                "unknown or superseded task")
         t = tasks[n]
-        require(not t["held"] or not _missing(view, t["held"]["work"]), "lost task reservation")
+        lost = t["held"] and _missing(view, t["held"]["work"])
+        require(not lost or action in ("withdrawn", "reconcile"), "lost task reservation")
         if action == "input":
             require(t["content"] != digest(values["content"]), "unchanged input")
             t["content"] = values["content"]
@@ -483,7 +531,7 @@ def fold(q, view, action, reason, fields):
             if action == "resume":
                 require(issue == "delay", "needs a decision from Filip")
             elif issue == "scope" and values["answer"] == "outside":
-                _retire(q, t, reason)
+                _retire(q, t, reason, outside=True)
             else:
                 require(issue != "delay" and values["answer"] == ("within" if issue == "scope" else "retain"),
                         "changed commitments need a new commission")
@@ -504,6 +552,8 @@ def fold(q, view, action, reason, fields):
                 a["status"] = "retired" if action == "reconcile" else "on-branch"
                 a["outcome"] = reason
                 t["held"] = None
+                if lost:
+                    return q, None  # Never settle an absent or reissued CAM-01 reservation.
                 return q, dict(action="settle", item=a["work"]["item"])
             else:
                 _advance(t, a, action, values)

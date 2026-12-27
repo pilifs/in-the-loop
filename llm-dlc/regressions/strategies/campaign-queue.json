@@ -104,6 +104,42 @@
       "reason": "Recovery must distinguish a membership decision outside the queue from the queue’s own atomic reservation changes.",
       "alternative": "factory/test_campaign_queue.py::Selection.test_manager_change_requires_explicit_adoption_and_a_new_witness",
       "shrink": "Rotate the manager after one reviewed attempt or settle a reservation outside the queue and inspect again after releasing all teams."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An external settlement must never release unverified work or prevent explicit recovery.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_external_settlement_requires_explicit_recovery"
+      ],
+      "reason": "Remove the observed reservation, require proof of withdrawal and count exactly one new marker. This cannot verify journal atomicity.",
+      "alternative": "factory/test_campaign_queue.py::Recovery.test_abandoned_queue_stays_readable_after_external_settlement_and_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reshaping must preserve both required and optional status.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_retire_only_entire_unneeded_discovery_groups"
+      ],
+      "reason": "The replacement graph and the commissioned set independently determine which leaves must survive. A fixture cannot adjudicate real scope.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_split_combine_reorder_and_credit_follow_the_original_outcome"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A denied optional dependency must not lock a required outcome or count as accepted.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_negative_ruling_reopens_dependent_without_dropping_its_check"
+      ],
+      "reason": "Dropping an optional edge must change the dependent version while leaving its check intact. A synthetic ruling cannot authorize a real amendment.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_pending_decisions_cannot_drop_a_required_check_or_hide_late_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A split may refine the shared scope without making sibling paths conflict.",
+      "tests": [
+        "factory/test_campaign_queue.py::Selection.test_split_directory_into_disjoint_paths"
+      ],
+      "reason": "An explicit parent and sibling names distinguish a descendant from a similar prefix. This test cannot verify a manager's file inventory.",
+      "alternative": "factory/test_campaign_queue.py::Selection.test_unknown_delivery_keeps_pair_and_shared_scope_until_withdrawn"
     }
   ]
 }

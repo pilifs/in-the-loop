@@ -314,6 +314,69 @@ class Selection(Scenario, unittest.TestCase):
         self.assertEqual(self.view()["tasks"][INDEX]["attempts"][0]["status"], "superseded")
         self.assertEqual(self.view()["tasks"][INDEX]["state"], "selectable")
 
+    # guards: esc-de65c62f068349919e6d2cdc08ad4129
+    def test_external_settlement_requires_explicit_recovery(self):
+        self.act("plan", specs=[spec(INDEX), spec(LINKS)])
+        self.assign()
+        outstanding = self.members["outstanding"]
+        item = self.attempt(INDEX)["work"]["item"]
+        del outstanding[item]
+        self.assertRaises(Problem, self.update, INDEX, "delivery", status="sent")
+        self.assertRaises(Problem, self.update, INDEX, "reconcile")
+        self.assertNotIn(A, self.view()["available"])
+        self.update(INDEX, "withdrawn")
+        self.update(INDEX, "reconcile")  # No second CAM-01 settlement.
+        self.assertIn(A, self.view()["available"])
+        marker = self.q["marker"]
+        del outstanding[marker]
+        self.assertFalse(self.view()["selectable"])
+        self.assertRaises(Problem, self.assign, B)
+        self.act("restore")
+        self.assertNotEqual(self.q["marker"], marker)
+        self.assertRaises(Problem, self.act, "restore")
+        self.assign(B)
+        self.assertEqual(self.attempt(INDEX)["work"]["attempt"], 2)
+
+    # guards: esc-27cd4ac5fc0b47a6a1ad8933367d91d6
+    def test_retire_only_entire_unneeded_discovery_groups(self):
+        self.act("plan", specs=[spec(INDEX), spec(LINKS)])
+        self.act("discover", specs=[spec(CHECK)], source=INDEX, scope="within")
+        self.act("reshape", sources=[CHECK], specs=[spec(NOTES), spec(LABELS)])
+        self.act("reshape", sources=[NOTES, LABELS], specs=[spec(BOTH)])
+        self.act("retire", task=CHECK)
+        self.assertEqual(self.view()["summary"]["open"], 2)
+        self.assertTrue(all(self.q["tasks"][n]["retired"] for n in (CHECK, NOTES, LABELS, BOTH)))
+        self.act("reshape", sources=[INDEX], specs=[spec(INDEX+"A"), spec(INDEX+"B")])
+        self.assertRaises(Problem, self.act, "retire", task=INDEX+"A")
+        self.assertFalse(self.view()["readyToReturn"])
+
+    # guards: esc-0c2717d0b65f4b0e9c41c03f846bee57
+    def test_negative_ruling_reopens_dependent_without_dropping_its_check(self):
+        self.act("plan", specs=[spec(INDEX)])
+        self.act("discover", source=INDEX, specs=[spec(CHECK)], scope="within")
+        self.act("plan", specs=[spec(LINKS, needs=[CHECK])])
+        self.assertRaises(Problem, self.act, "retire", task=CHECK)
+        self.act("block", task=CHECK, issue="scope")
+        self.act("ruling", task=CHECK, decision=self.q["tasks"][CHECK]["decision"], answer="outside")
+        self.assertIn(LINKS, self.view()["selectable"])
+        row = self.view()["tasks"][LINKS]
+        self.assertEqual((row["version"], row["criteria"]), (2, required(LINKS)))
+        self.assertEqual(self.view()["summary"]["open"], 2)
+        self.assertFalse(self.view()["summary"]["decisions"])
+        self.assertFalse(self.view()["readyToReturn"])
+
+    # guards: esc-dfe571e897fc4857aba317e8ca6e15cd
+    def test_split_directory_into_disjoint_paths(self):
+        self.act("plan", specs=[spec(INDEX, shares=["api"]), spec(LINKS, shares=["api"], priority=9)])
+        self.assertRaises(Problem, self.act, "reshape", sources=[INDEX],
+                          specs=[spec(CHECK, shares=["api2/one"]), spec(NOTES)])
+        self.act("reshape", sources=[INDEX], specs=[spec(CHECK, shares=["api/one"]), spec(NOTES, shares=["api/two"])])
+        self.assign(A)
+        self.assertEqual(self.view()["selectable"], [NOTES])
+        self.assign(B)
+        self.assertFalse(self.view()["selectable"])
+        self.assertEqual(set(self.view()["tasks"][LINKS]["waitingFor"]), {CHECK, NOTES})
+
     def test_malformed_actions_or_foreign_backend_cannot_enter_the_queue(self):
         self.assertRaises(Problem, CampaignQueue, object())
         self.assertRaises(Problem, self.act, "dispatch", message="none")
@@ -438,9 +501,24 @@ class Recovery(Scenario, unittest.TestCase):
 
         change("settle", item=item)
         self.assertIn("released-outside-queue", self.view()["tasks"][INDEX]["waitingFor"])
-        self.assertRaises(Problem, self.update, INDEX, "withdrawn")
+        self.assertRaises(Problem, self.update, INDEX, "delivery", status="sent")
         self.assertRaises(Problem, self.assign, A, 2)
         self.assign(B)
+        # A reissued item is not ours. Retiring our attempt leaves it alone.
+        change("open", team=A, item=item)
+        self.update(INDEX, "withdrawn")
+        self.update(INDEX, "reconcile")
+        self.assertEqual(desk.inspect("atlas")["outstanding"][item], A)
+        change("settle", item=item)
+        self.assertIn(A, self.view()["available"])
+        link = self.attempt(LINKS)["work"]["item"]
+        marker, = set(desk.inspect("atlas")["outstanding"]) - {link}
+        change("settle", item=marker)
+        self.act("restore")
+        known = desk.inspect("atlas")["outstanding"]
+        self.assertNotIn(marker, known)
+        self.assertIn(link, known)
+        self.assertEqual(len(known), 2)
         change("pause")
         change("abandon")
         for item in list(desk.inspect("atlas")["outstanding"]):

@@ -1,0 +1,39 @@
+{
+  "id": "esc-0c2717d0b65f4b0e9c41c03f846bee57",
+  "paths": [
+    "factory/rules/campaign_queue.py"
+  ],
+  "stage": "review",
+  "symptom": "A scope ruling rejecting an optional prerequisite could never settle while another task depended on it.",
+  "evidence": "llm-dlc/loops/campaign-queue-results.md#negative-scope-rulings",
+  "next": "Check the outcome of a refusal when another task is waiting.",
+  "head": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "submitted": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "firstFailure": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q110",
+  "detectingRun": "mat-q110",
+  "component": "Factory campaign queue",
+  "strategy": "campaign-queue",
+  "expected": "Record the negative decision, remove the excluded dependency and invalidate affected versions.",
+  "invariant": "A denied optional dependency must not lock a required outcome or count as accepted.",
+  "cause": "A scope refusal used the same rule as discretionary manager retirement and left the dependency in place.",
+  "miss": "missing case",
+  "whyMissed": "The out-of-scope example had no incoming dependency.",
+  "lesson": "Check the outcome of a refusal when another task is waiting.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_queue.py::Selection.test_negative_ruling_reopens_dependent_without_dropping_its_check",
+      "strategy": "unit",
+      "claim": "A denied optional dependency must not lock a required outcome or count as accepted.",
+      "control": "The manager cannot remove a needed task. A ruling outside the commission reopens the dependent and preserves its original acceptance check.",
+      "reason": "Check the outcome of a refusal when another task is waiting.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-queue-results.md#negative-scope-rulings"
+      }
+    }
+  ]
+}

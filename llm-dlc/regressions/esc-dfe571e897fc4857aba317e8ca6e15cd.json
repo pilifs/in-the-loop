@@ -1,0 +1,39 @@
+{
+  "id": "esc-dfe571e897fc4857aba317e8ca6e15cd",
+  "paths": [
+    "factory/rules/campaign_queue.py"
+  ],
+  "stage": "review",
+  "symptom": "Splitting an API directory between two files failed even though the two outputs were independent.",
+  "evidence": "llm-dlc/loops/campaign-queue-results.md#folder-refinement",
+  "next": "Test both descendants and similar names that are not descendants.",
+  "head": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "submitted": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "firstFailure": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q110",
+  "detectingRun": "mat-q110",
+  "component": "Factory campaign queue",
+  "strategy": "campaign-queue",
+  "expected": "Check whole path components when the manager narrows a declared shared directory.",
+  "invariant": "A split may refine the shared scope without making sibling paths conflict.",
+  "cause": "Coverage compared exact strings while conflicts already considered the path hierarchy.",
+  "miss": "missing case",
+  "whyMissed": "The original split used two separate named scopes, one on each side.",
+  "lesson": "Test both descendants and similar names that are not descendants.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_queue.py::Selection.test_split_directory_into_disjoint_paths",
+      "strategy": "unit",
+      "claim": "A split may refine the shared scope without making sibling paths conflict.",
+      "control": "A similar prefix cannot cover a directory. Two distinct descendants can proceed together and another user of the parent directory stays blocked.",
+      "reason": "Test both descendants and similar names that are not descendants.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-queue-results.md#folder-refinement"
+      }
+    }
+  ]
+}

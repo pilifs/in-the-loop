@@ -1,0 +1,39 @@
+{
+  "id": "esc-de65c62f068349919e6d2cdc08ad4129",
+  "paths": [
+    "factory/rules/campaign_queue.py"
+  ],
+  "stage": "review",
+  "symptom": "After an external CAM-01 settlement, an active queue could display a lost task or queue reservation but could never reconcile it.",
+  "evidence": "llm-dlc/loops/campaign-queue-results.md#external-settlement",
+  "next": "Keep the view readable and the explicit recovery path usable after ownership changes.",
+  "head": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "submitted": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "firstFailure": "d088c573bf17d03715086f011285eeba21cc04eb",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q110",
+  "detectingRun": "mat-q110",
+  "component": "Factory campaign queue",
+  "strategy": "campaign-queue",
+  "expected": "Allow explicit restoration of the queue marker or verified reconciliation of a lost task without settling another reservation.",
+  "invariant": "An external settlement must never release unverified work or prevent explicit recovery.",
+  "cause": "A missing reservation refused even confirmed withdrawal, and the queue marker had no recovery action.",
+  "miss": "missing case",
+  "whyMissed": "The cancellation check ended after inspecting a released roster. It never tried to continue a still-active queue.",
+  "lesson": "Keep the view readable and the explicit recovery path usable after ownership changes.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_queue.py::Selection.test_external_settlement_requires_explicit_recovery",
+      "strategy": "unit",
+      "claim": "An external settlement must never release unverified work or prevent explicit recovery.",
+      "control": "A missing item still blocks normal progress. Only withdrawal then reconciliation makes another assignment possible. Marker restoration does not settle work.",
+      "reason": "Keep the view readable and the explicit recovery path usable after ownership changes.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-queue-results.md#external-settlement"
+      }
+    }
+  ]
+}

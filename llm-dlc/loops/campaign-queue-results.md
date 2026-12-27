@@ -62,3 +62,36 @@ machine restart. The fixture models inclusion as an observed set of
 receipt digests or canonical revisions. It does not prove ancestry.
 The delivery and integration owners must replace the stand-ins and
 rehearse the complete workflow before considering real use.
+
+## Findings after the first handoff
+
+The reviewer reproduced the following cases against
+`d088c573bf17d03715086f011285eeba21cc04eb` in the isolated campaign fixture.
+The four new guards failed on the original rules in quick run
+`d9a646c914724685bc202b3d22e4c301`. They passed together on the repaired
+rules in `026c6110e3b345c68af79bbd375b4a13`.
+
+### External settlement
+
+After an external CAM-01 settlement, the task refused even verified withdrawal
+and a missing queue marker stopped all progress. Recovery now requires evidence
+of withdrawal and explicit reconciliation. This retires the attempt without
+settling the old item twice. A separate restoration opens a new marker once.
+
+### Retiring optional groups
+
+A split or combination prevented retirement even for an optional discovery.
+Retirement now checks the entire replacement group. The fixture retired an
+unused split and recombination together and refused to retire a required part.
+
+### Negative scope rulings
+
+A scope refusal could not end an optional prerequisite with a waiting consumer.
+The same edge now stops discretionary retirement but an explicit negative
+ruling removes it and reopens the consumer with its original acceptance check.
+
+### Folder refinement
+
+Splitting an API directory between two files failed. Each half can now name a
+distinct child path. A similar prefix still fails and a task sharing the entire
+folder still waits for both halves.

@@ -85,6 +85,7 @@ of an identical successful request returns only its receipt ID.
 | Action | Required fields and effect |
 |---|---|
 | `commission` | `required` opens a queue reservation so membership cannot consolidate between assignments. Its team anchors the reservation and can still take work. |
+| `restore` | No extra fields. Explicitly replace a missing queue reservation on an eligible campaign. Existing task reservations stay intact. |
 | `plan` | `specs` contains new required tasks as in the example. IDs follow `CAMPAIGN/task/NAME`. A task's `check` must match the manifest. `content` identifies its inputs. |
 | `discover` | One entry in `specs`, its source task in `source` and `scope` of `within` or `uncertain`. Keep a decision pending for uncertain scope. Origin alone creates no prerequisite. |
 | `priority` | `task` and `priority`. Lowest number first, then full task ID. |
@@ -92,7 +93,7 @@ of an identical successful request returns only its receipt ID.
 | `reshape` | Replace `sources` by `specs` in one decision. Split one task or combine several. Preserve the union of external prerequisites and shared paths. |
 | `block` | `task` and `issue` of `delay`, `scope`, `commitment` or `check`. The reason identifies the question. Preserve its version and owner. |
 | `resume` | `task` and exact `decision`. The manager may resolve only a delay. |
-| `retire` | `task` ends an unassigned, unaccepted discovery with no dependents or pending decision. Required work and parts of a required outcome cannot be retired. |
+| `retire` | `task` ends the whole optional discovery group, including split and combined parts. All must be unassigned, unaccepted, free of pending decisions and have no outside dependents. Required work cannot be retired. |
 | `assign` | `team`, `round` and `phase`. Choose the first eligible task for an available team. Round names are unique per team. Record a fresh attempt and its CAM-01 reservation together. |
 | `reconcile` | `task` and exact `item` after evidence that delivery and work have stopped. A new assignment can then use a different team. |
 | `accept`, `adopt` | `task` and `item` settle a reviewed contribution with an exact current private receipt. A successor uses `adopt` only after a fresh history observation under the new tenure. |
@@ -101,7 +102,9 @@ of an identical successful request returns only its receipt ID.
 The [selection rules](rules/campaign_queue.py) skip tasks waiting for evidence,
 a decision or a conflicting resource. Use the same relative path or interface
 label in `shares` for competing tasks. A folder also covers its descendants.
-Splits can assign independent parts in parallel. Each part has its own checks.
+Splits can assign independent parts in parallel. A manager may refine a folder
+to the specific paths each part needs. Record why those paths cover the work.
+Each part has its own checks.
 The original outcome still needs an assembly check after **all** parts are on
 the current history. A combination carries all component checks. Changing a
 prerequisite invalidates dependent results and assembly evidence. An older
@@ -136,7 +139,9 @@ prove Git ancestry. There is no call to the dispatcher.
   this condition. `input` supplies a changed `content` digest for a `task`.
   A fixture `ruling` names the pending `task`, `decision` and `answer` of
   `within` or `outside` for scope, or `retain` for the original commitment
-  or check. A changed commission requires a separately authorized amendment.
+  or check. Only an explicit `outside` ruling can remove an optional prerequisite
+  from waiting consumers. They reopen with the same checks and must reconcile
+  stale attempts. A changed commission requires a separately authorized amendment.
   No action here approves it.
 
 ## Recover after an interruption
@@ -157,7 +162,10 @@ prove Git ancestry. There is no call to the dispatcher.
    after authorized resumption. After abandonment the dispatcher reconciles
    outstanding membership items through CAM-01. A settlement outside this
    queue remains visible as an exception and cannot reactivate old work.
-   Preserve the history. Do not rewrite reservations by hand.
+   While active, use `restore` if the queue marker was lost. For a lost task
+   reservation, confirm `withdrawn` and then `reconcile`. The pair remains
+   unavailable until then. This cannot release a reservation reissued to
+   someone else. Preserve history. Do not rewrite reservations by hand.
 5. Require all necessary outcomes, assemblies and decisions before `finish`.
    The result is one campaign ready for its separate integration and admission
    checks. This exercise stops at consolidation.
