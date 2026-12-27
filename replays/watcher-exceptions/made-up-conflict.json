@@ -1,0 +1,14 @@
+{
+  "id": "made-up/conflict",
+  "why": "One source conflict defers its descendants, including a merge. The other parent and an answered question do not block unrelated work.",
+  "input": {
+    "repository": "fixture",
+    "records": [
+      {"id":"source","member":{"repository":"fixture","revision":"conflict"},"disposition":"prepared"},
+      {"id":"done","member":{"repository":"fixture","revision":"other"},"disposition":"accepted"},
+      {"id":"elsewhere","member":{"repository":"second","revision":"other"},"disposition":"open"}
+    ],
+    "parents": {"merge":["child","other"],"child":["conflict"],"conflict":[],"other":[]}
+  },
+  "answer": {"conflict":["source"],"child":["source"],"merge":["source"]}
+}
