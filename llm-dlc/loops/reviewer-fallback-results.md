@@ -4,26 +4,23 @@
 approval, assignments and receipts below are invented. Nothing here activates
 an alternate, lets a session switch clients or changes publication authority.
 
-## Five checks before a long window
+## Before opening the window
 
-1. Identify the exact blocking repair, worker, primary reviewer and *one named*
-   independent alternate on a different eligible provider and capacity pool.
-   Verify the alternate has no authorship, schedule conflict, pause or campaign
-   reservation. A second window can have the same limit.
-2. Confirm the operator permits this provider, data class, cost and reviewer.
-   Filip retains the real names and transfer decision. Availability alone
-   grants nothing. Waiting is always an option.
-3. Ask only for supported evidence the person supplies. Record its provider,
-   pool, availability, observation time and expiry. Unknown, stale, future or
-   wrong-pool evidence means unknown capacity. Never infer a balance or reset
-   from an outage or an idle client. Keep account details out of the record.
-4. Save the exact worker and reviewer assignments, current owners and
-   generations, original workspace, base, phase, candidate, frozen scope,
-   handoff, combined checks and unresolved findings. Identify the person
-   checking delivery and the owner of each separate hold.
-5. Confirm who will reconcile a stopped review. The actions advisor reports
-   the gap to Filip. Only Filip can authorize this transfer. The watcher
-   preserves all checks, holds and publication decisions while the review waits.
+| Fill in | Invented example |
+|---|---|
+| Blocking repair, owner and exact range | Label counts, Maple, range below |
+| Primary, provider and shared limit | Oak, North, North-shared exhausted |
+| Independent alternate, provider and separate limit | Ivy, West, West-independent available |
+| Evidence source and freshness | Supplied trial status, minute 100, expires at 150 |
+| Who can approve the people, range and route | Filip alone |
+| What stays blocked | Publication, integration and every existing hold |
+| If any check is uncertain | Wait for Filip |
+
+Compare **both** providers and pools. Another window can share the same
+outage. No evidence, a stale observation or an unknown pool means unknown
+capacity. Confirm independence, provider eligibility, cost, privacy, and
+that the person is free of pauses, conflicting assignments and campaign
+reservations. Do not inspect accounts or change settings.
 
 ## Decide whether to wait
 
@@ -36,45 +33,80 @@ an alternate, lets a session switch clients or changes publication authority.
 
 ## Recovery record
 
-**Invented case.** Maple owns the label fix. Oak is the reviewer on North.
-Another North window shares the exhausted pool. Willow is an independent
-reviewer on West in a separate pool. The invented status at minute 100
-reports availability through minute 149. At minute 110 it is current.
-At minute 150 or without that source, capacity is unknown. This observation
-describes availability only. No amount, reset or right to spend is inferred.
+**Invented case.** A provider outage interrupted Oak. Ivy was already
+registered on another team. Willow was a fresh session, used in a
+separate same-seat control. At minute 110, West's supplied status was
+current. Nothing inferred how much quota remained or when it would reset.
 
-The person confirms Oak has stopped, reconciles the earlier notice, confirms
-eligibility, budget and privacy, and separately approves Willow for Oak's
-exact seat and candidate. Preserve this record privately with the handoff.
+### A named alternate with a seat
+
+1. Have the actions advisor tell Filip and window 0 precisely which old review
+   is suspended. Keep publication blocked. Preserve the old report, receipt,
+   exact assignment, generation, unresolved findings and delivery state.
+   Tell the returning primary through the authorized coordination channel to
+   wait for reconciliation and never reclaim a seat or start another review.
+2. A named alternate cannot adopt Oak's registration, even after closing
+   their prior round. Ask Filip for **separate explicit approval** of the new
+   round, its worker, reviewer, work edition and exact range. Existing
+   commitments, holds, all required reviewers and pauses still apply.
+   Reconcile the earlier delivery and workspaces first. Neither a stop
+   nor this checklist authorizes a close, move, new start or reuse of a grant.
+   If closing or moving the worker with unintegrated work is not allowed,
+   keep waiting for Filip. The exercise substitutes initial workspace readiness.
+3. Only when independently permitted, finish the necessary prior assignments
+   under the ordinary rules. Maple and Ivy use their own seats and registered
+   folders for the fresh round. Require a new handoff and an independent
+   full-range review including open findings, combined checks and any later
+   changes. A late report in the old round counts only there.
+4. Immediately before relying on the report, window 0 rechecks owner,
+   generations, roster, exact phase, base, candidate, edition, current line,
+   combined checks and remaining issues. Compare all evidence again before
+   landing. On disagreement, keep the step blocked for Filip. An observed
+   match grants no authority. Publication has its own authorization.
+
+### Same-seat continuation control
+
+The [existing replacement path](../../factory/pairs.md#reuse-the-same-workspace)
+is for an eligible fresh session in the original registered workspace
+when Filip expressly authorizes continuation of that same logical seat.
+The assignment ID stays the same. It cannot prove a stopped owner,
+consent or generation stability. Serialize the transfer with the person.
+Check the owner and generation immediately before and after it. Reconcile
+any uncertain result instead of trying again. The new owner must report
+working immediately and alert window 0 that the old review no longer counts.
+An earlier message does not transfer. Even a fresh report from that new
+owner can disagree with the dispatch reader. Keep that route blocked.
+
+| Moment | Short list | Current-owner overview | Dispatch source |
+|---|---|---|---|
+| Oak reviewed | reviewed | observed match | matches |
+| Willow replaced Oak, no progress yet | reviewed | unmatched | matches the old report |
+| Willow reports working | working | unmatched | refused |
+| Willow reviews | reviewed | observed match | refused |
+| Fresh round, Ivy working | working | unmatched | refused |
+| Fresh round, Ivy reviewed | reviewed | observed match | matches |
+
+The [Q164 verdict rehearsal](../../factory/pair-verdicts.md) separately
+returned stale on replacement. It is inactive. Do not infer how the other
+readers behave from it. Oak's ordinary writes failed after replacement,
+but a separately authorized return with the same assignment ID changed
+the owner **again**, to generation 3. That is why the returning primary
+must wait for instructions and the watcher must recheck ownership.
 
 | Field | Trial observation |
 |---|---|
-| Team, round, phase, scope | album, labels, repair, frozen album edition 1 |
-| Worker and reviewer | Maple and Oak. The alternate is Willow. Each assignment ID is derived from its seat, team and round. |
+| Team, rounds, phase, scope | album, labels then labels-2, repair, frozen album edition 1 |
 | Base | `da058286cb920f1e6938e05a43263603a91c46f1` |
 | First candidate | `2d56f1b94137778a0970725b532c704920a7d10e` |
 | Later candidate | `e0218c70076f7176be25e097685f213f2c384896` |
-| Transfer | Same registered review folder, assignment ID and role. Oak's owner generation changed from 1 to 2. Willow alone could report. |
-| Dispositions | Oak's earlier clear became stale. Willow recorded a label issue. The later candidate required a fresh review of the prior finding, changed range and combined checks. Retrying each write kept one decision. |
-| Remaining gates | The final clear allowed the next check only. Writer evidence, integration fault, preview, publication request and holds stayed separate. |
+| Same-seat control | Oak → Willow → Oak, generations 1 → 2 → 3. The replacement required new review, and the return retired it again. |
+| Fresh round | Maple and Ivy, only Ivy reviewing. A prior finding and stale combined checks prevented clearance until independently resolved. A repeated decision kept its original receipt. |
+| Remaining gates | Integration fault, preview, authorization, publication and holds all separate. |
 
-The [existing replacement path](../../factory/pairs.md#reuse-the-same-workspace)
-uses the old logical seat, role, team, round and exact active assignment
-from its original workspace. Verify the authorized owner and generation
-immediately before and after the change. The assignment ID survives replacement.
-The join argument alone cannot prove personal consent or fence a change since
-the person checked it. Serialize the change with the person. On an intervening
-owner, move or ambiguous result, stop and reconcile before another attempt.
-The returning primary cannot reclaim the seat. Any later transfer needs a
-fresh decision. Treat notice ownership separately and require current delivery
-evidence. The replacement cannot inherit the predecessor's pending message.
-
-The alternate reviews the exact frozen edition, full diff and combined result,
-prior issues, check receipts and limitations. Preserve unresolved blockers.
-A new candidate or changed phase, base, owner, edition, handoff or check record
-requires reassessment and fresh coverage. Reconcile an unknown decision by its
-original request and predecessor before appending anything. The ordinary
-[handoff procedure](../../factory/pairs.md#review-and-handoff) still applies.
+Keep the [ordinary handoff procedure](../../factory/pairs.md#review-and-handoff).
+The demonstration's two unintegrated candidates have empty trees. A new
+round for an actual blocked fix is conditional on existing workspace and
+writer rules. The test authorizes no exception.
 
 ## Repeat on invented evidence
 
@@ -96,3 +128,23 @@ cannot prove actual merit, remaining quota, delivery to a real replacement or
 a live integration. No provider, protected mailbox, deployment or publication
 is contacted. [Checklist controls](../../factory/test_reviewer_fallback.py)
 vary each missing condition separately.
+
+## Review corrections
+
+The first reviewed handoff `7b065696d74b923b62fd2f2320e8c3c7c6c8d84f` was outside
+the writer line `8535618d73943efcf8cbc4837271e8854f13982e` when the reviewer
+reported four failures. A former owner could replace the session again.
+An already registered alternate could not adopt the old seat. The short
+list and dispatch source check still saw the earlier review after replacement.
+The latter refused the new review. Finally the checklist compared only one
+literal provider and pool. These are gaps in the exercise and its instructions.
+No enforcement change is part of this review.
+
+The corrected run used all three readers on actual disposable journal
+events. It rejected the other seat both before and after closure and a
+new session in the wrong folder. Four separate reconstructions checked
+why the checklist must compare generations, keep the seat registration
+after close, refuse a stale short report and compare a shared provider
+other than North. The weaker answers were respectively current, continue
+in the old seat, matching and independent. All four corrected answers
+withheld those conclusions.

@@ -1,0 +1,42 @@
+{
+  "id": "esc-e6a09507bb2243c18e29c76b2e4e053c",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory reviewer fallback rehearsal",
+  "paths": [
+    "factory/services/reviewer_fallback_lab.py",
+    "llm-dlc/loops/reviewer-fallback-results.md"
+  ],
+  "head": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "submitted": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "firstFailure": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "originalRun": "mat-q228",
+  "detectingRun": "mat-q228, ma-r review",
+  "symptom": "An alternate with an existing seat could not replace the reviewer even after closing its own round.",
+  "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "expected": "Use a separately authorized fresh round for a named alternate with a prior seat. Reserve same-seat continuation for an eligible new session in the registered folder.",
+  "invariant": "A session remains bound to its own seat after closure.",
+  "cause": "The invented alternate had no prior seat.",
+  "miss": "missing case",
+  "whyMissed": "The invented alternate had no prior seat.",
+  "lesson": "Include a closed alternate and a wrong workspace in handover trials.",
+  "strategy": "reviewer-fallback",
+  "owner": "Factory review continuity",
+  "next": "Repeat the isolated exercise when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_reviewer_fallback.py::Fallback.test_named_alternate_needs_an_independent_round",
+      "strategy": "unit",
+      "claim": "Use a separately authorized fresh round for a named alternate with a prior seat. Reserve same-seat continuation for an eligible new session in the registered folder.",
+      "control": "Try an unregistered continuation and an alternate whose own prior round closed.",
+      "reason": "The invented alternate had no prior seat.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections"
+      }
+    }
+  ]
+}

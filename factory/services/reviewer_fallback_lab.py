@@ -21,8 +21,8 @@ from factory import ROOT
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import encoded, key
-from factory.rules import pair_verdicts as rule
-from . import pair_moves, pair_verdicts as verdicts, pairs
+from factory.rules import pair_verdicts as rule, pairs as overview
+from . import dispatch_sources, pair_evidence, pair_moves, pair_verdicts as verdicts, pairs
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,8 @@ class Transfer:
     provider: str
     pool: str
     target: rule.Target
+    primary_provider: str
+    primary_pool: str
 
 
 def preflight(change, now, evidence, *, stopped, notice, consent, eligible, independent,
@@ -64,7 +66,11 @@ def preflight(change, now, evidence, *, stopped, notice, consent, eligible, inde
         return "wait for confirmed stop"
     if notice != "reconciled":
         return "reconcile delivery"
-    if change.provider == "North" or change.pool == "North-shared":
+    scopes = change.primary_provider, change.primary_pool, change.provider, change.pool
+    if not all(isinstance(value, str) and value.strip() for value in scopes):
+        return "wait for capacity evidence"
+    primary, pool, alternate, other = (value.strip().casefold() for value in scopes)
+    if primary == alternate or pool == other:
         return "shared outage"
     if not all(flag is True for flag in (eligible, independent, budget, privacy)):
         return "wait for eligibility"
@@ -75,6 +81,45 @@ def preflight(change, now, evidence, *, stopped, notice, consent, eligible, inde
             type(change.generation) is not int or change.generation < 1 or change != consent):
         return "wait for the person"
     return "check the current seat in person"
+
+
+def route(*, registered, closed, original_folder):
+    """Options to put to the person. Neither is permission to join."""
+    if registered is True:
+        return "request a fresh round" if closed is True else "wait"
+    if registered is False and original_folder is True:
+        return "ask about same-seat continuation"
+    return "wait"
+
+
+def same_owner(expected, observed):
+    return (all(isinstance(row, tuple) and len(row) == 2 and isinstance(row[0], str) and row[0].strip()
+                and type(row[1]) is int and row[1] > 0 for row in (expected, observed)) and observed == expected)
+
+
+def agree(readers, *, current_owner, fresh_review):
+    """Reader agreement alone never proves that a finding was resolved."""
+    return current_owner is True and fresh_review is True and readers == ("reviewed", "observed-match", True)
+
+
+def _readers(worker, target, seat):
+    """Exercise the short list, the current-owner overview and the dispatch source check."""
+    short, = worker.board(seat)
+    assert short["assignment"] == target.reviewers[0]
+    cut = pair_evidence.journal(worker.work, target.repository)
+    assert not cut.problem
+    by_id = {binding.member: binding for binding in cut.bindings}
+    people = [overview.observe([e for e in cut.events if e.member == member], by_id[member])
+              for member in (target.assignment, *target.reviewers)]
+    current = overview.coverage(people, cut.events)["state"]
+    try:
+        dispatch_sources.reviewed(worker, dict(team=target.team, round=target.round,
+                                               reviewer=seat, revision=target.revision))
+        accepted = True
+    except Problem:
+        accepted = False
+    print(target.round, seat, short["state"], current, "source matches" if accepted else "source refused")
+    return short["state"], current, accepted
 
 
 def _write(path, content):
@@ -123,10 +168,10 @@ def _exercise(root):
     member = old.join("Oak", "reviewer", "album", "labels")
     report, note, series, details = [root / file for file in ("report", "note", "series", "details")]
 
-    def handoff(revision):
+    def handoff(revision, number="labels"):
         digest = _write(report, "Review labeling for " + revision)
         worker.status("handoff", "repair", revision, base, report)
-        target = rule.Target(repository, "album", "labels", "repair", assignment, (member,), base, revision,
+        target = rule.Target(repository, "album", number, "repair", assignment, (member,), base, revision,
                              key("frozen album edition 1"), digest, "")
         receipt = dict(version=1, repository=repository, scope=target.scope, base=base, revision=revision,
                        run=key(["invented combined checks", revision])[:32], status="passed", complete=True)
@@ -153,7 +198,8 @@ def _exercise(root):
     owner_key = pairs.address("owner", "Oak")
     owner, generation = worker.work.value(owner_key)
     assert owner == pairing.session(old.actor)
-    transfer = Transfer(member, owner, generation, pairing.session(alternate.actor), "West", "West-independent", target)
+    transfer = Transfer(member, owner, generation, pairing.session(alternate.actor), "West", "West-independent", target,
+                        "North", "North-shared")
     capacity = Capacity("West", "West-independent", 100, 150, True)
     facts = dict(stopped=True, notice="reconciled", eligible=True, independent=True, budget=True, privacy=True,
                  ordinary=True, paused=False, consent=transfer)
@@ -176,6 +222,18 @@ def _exercise(root):
         print(name, "·", result)
     assert before == worker.work.ask({"status": {}})["head"]
 
+    # A named alternate with an existing seat is a different case from a new session.
+    own = root / "ivy"
+    own.mkdir()
+    ivy = pairs.Pairs(own, actor=itl.agent("claude", "Ivy"))
+    ivy.join("Ivy", "reviewer", "folio", "prior")
+    assert route(registered=True, closed=False, original_folder=False) == "wait"
+    _refused(ivy.join, "Oak", "reviewer", "album", "labels", replace=member)
+    ivy.close()
+    _refused(ivy.join, "Oak", "reviewer", "album", "labels", replace=member)
+    _refused(pairs.Pairs(review, actor=ivy.actor).join, "Oak", "reviewer", "album", "labels", replace=member)
+    _refused(pairs.Pairs(own, actor=alternate.actor).join, "Oak", "reviewer", "album", "labels", replace=member)
+    assert agree(_readers(worker, target, "Oak"), current_owner=True, fresh_review=True)
     # Separate, explicit participant action with stand-in evidence of the person's exact approval.
     assert preflight(transfer, 110, capacity, **facts) == "check the current seat in person"
     assert facts["consent"] == transfer and worker.work.value(owner_key) == (owner, generation)
@@ -187,8 +245,12 @@ def _exercise(root):
     _refused(old.current)
     _refused(old.status, "working", "repair")
     answer(target, "stale")
+    assert _readers(worker, target, "Oak") == ("reviewed", "unmatched", True)
     _refused(record, alternate, target, original, prior)
+    alternate.status("working", "repair")
+    assert _readers(worker, target, "Oak") == ("working", "unmatched", False)
     fresh = review_event(alternate, target, "Willow checked the exact range and found an unresolved label")
+    assert _readers(worker, target, "Oak") == ("reviewed", "observed-match", False)
     _refused(record, alternate, target, fresh, prior, blockers=["label"])
     issue = record(alternate, target, fresh, prior, blockers=["label"], decision="changes")
     answer(target, "changes")
@@ -213,6 +275,45 @@ def _exercise(root):
     assert worker.work.value(owner_key) == (transfer.alternate, generation+1)
     print("later revision · fresh review · three distinct dispositions including the original · no authorization")
     print("trial range", base, first, second, "· owner generations", generation, generation+1)
+
+    # Negative control. A separate fictional person-authorized return shows why
+    # the stable assignment ID cannot attest to the owner or their generation.
+    assert old.join("Oak", "reviewer", "album", "labels", replace=member) == member
+    changed = worker.work.value(owner_key)
+    assert changed == (owner, generation+2) and not same_owner((transfer.alternate, generation+1), changed)
+    _refused(alternate.current)
+    answer(later, "stale")
+    print("separate return · generation", changed[1], "· reconcile before relying on any earlier review")
+
+    # Independently authorized scenario using Ivy's own seat and a fresh round.
+    assert route(registered=True, closed=True, original_folder=False) == "request a fresh round"
+    named = replace(transfer, alternate=pairing.session(ivy.actor), generation=changed[1], target=later)
+    assert preflight(named, 110, capacity, **facts) == "wait for the person"
+    # The fictional person separately approved this exact target and named the
+    # new round and both seats. Consent for Willow does not cover this round.
+    plan = (named, "labels-2", "Maple", "Ivy")
+    assert preflight(named, 110, capacity, **(facts | dict(consent=plan[0]))) == "check the current seat in person"
+    assert same_owner((named.owner, named.generation), worker.work.value(owner_key))
+    worker.close()
+    assignment = worker.join(plan[2], "worker", "album", plan[1])
+    member = ivy.join(plan[3], "reviewer", "album", plan[1])
+    expected = worker.work.value(pairs.address("owner", "Ivy"))
+    assert expected[0] == named.alternate
+    ivy.status("working", "repair")
+    independent = handoff(second, "labels-2")
+    answer(independent, "undecided")
+    _refused(old.join, "Oak", "reviewer", "album", "labels-2")
+    review_event(old, later, "Late old-round report")
+    assert _readers(worker, independent, "Ivy") == ("working", "unmatched", False)
+    new = review_event(ivy, independent, "Independent full-range check including the unresolved label")
+    result = record(ivy, independent, new)
+    assert result == record(ivy, independent, new)
+    answer(independent, "clear")
+    observed = _readers(worker, independent, "Ivy")
+    assert agree(observed, current_owner=same_owner(expected, worker.work.value(pairs.address("owner", "Ivy"))),
+                 fresh_review=True)
+    assert len(list(worker.work.events(kind=rule.KIND, member=member))) == 1
+    print("fresh round · only Ivy reviewed · one new decision · no landing authorization")
 
 
 def main():

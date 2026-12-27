@@ -1,0 +1,42 @@
+{
+  "id": "esc-75e7fcbd26164abb98a72cab99664b4a",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory reviewer fallback rehearsal",
+  "paths": [
+    "factory/services/reviewer_fallback_lab.py",
+    "llm-dlc/loops/reviewer-fallback-results.md"
+  ],
+  "head": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "submitted": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "firstFailure": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "originalRun": "mat-q228",
+  "detectingRun": "mat-q228, ma-r review",
+  "symptom": "The short report and dispatch source reader still accepted the predecessor's review immediately after transfer. The source reader later refused the replacement's review.",
+  "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "expected": "Keep the change blocked on reader disagreement. Require fresh owner evidence and a separate review for the exact scope.",
+  "invariant": "The inactive verdict reader cannot stand for the readers currently in use.",
+  "cause": "The trial observed only the optional verdict path.",
+  "miss": "missing case",
+  "whyMissed": "The trial observed only the optional verdict path.",
+  "lesson": "Compare every current reader across replacement, first progress and fresh review.",
+  "strategy": "reviewer-fallback",
+  "owner": "Factory review continuity",
+  "next": "Repeat the isolated exercise when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_reviewer_fallback.py::Fallback.test_all_observations_need_the_new_round",
+      "strategy": "unit",
+      "claim": "Keep the change blocked on reader disagreement. Require fresh owner evidence and a separate review for the exact scope.",
+      "control": "Separate a stale list row from a matching overview and check both source dispositions.",
+      "reason": "The trial observed only the optional verdict path.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections"
+      }
+    }
+  ]
+}

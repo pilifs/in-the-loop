@@ -33,6 +33,33 @@
         "factory/test_reviewer_fallback.py::Fallback.test_named_consent_does_not_transfer_to_another_owner_or_range"
       ],
       "alternative": "factory/test_reviewer_fallback.py::Fallback.test_only_recent_supplied_evidence_of_the_right_pool_can_describe_capacity"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the old reviewer out by instruction and recheck the owner and generation before relying on review.",
+      "reason": "Keep the owner and vary only the generation, then replace both. The separate disposable exercise checks actual Work records.",
+      "tests": [
+        "factory/test_reviewer_fallback.py::Fallback.test_return_requires_rechecking_owner_and_generation"
+      ],
+      "alternative": "factory/test_reviewer_fallback.py::Fallback.test_no_inference_from_an_outage_a_timeout_or_unknown_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use a separately authorized fresh round for a named alternate with a prior seat. Reserve same-seat continuation for an eligible new session in the registered folder.",
+      "reason": "Try an unregistered continuation and an alternate whose own prior round closed. The separate disposable exercise checks actual Work records.",
+      "tests": [
+        "factory/test_reviewer_fallback.py::Fallback.test_named_alternate_needs_an_independent_round"
+      ],
+      "alternative": "factory/test_reviewer_fallback.py::Fallback.test_no_inference_from_an_outage_a_timeout_or_unknown_delivery"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the change blocked on reader disagreement. Require fresh owner evidence and a separate review for the exact scope.",
+      "reason": "Separate a stale list row from a matching overview and check both source dispositions. The separate disposable exercise checks actual Work records.",
+      "tests": [
+        "factory/test_reviewer_fallback.py::Fallback.test_all_observations_need_the_new_round"
+      ],
+      "alternative": "factory/test_reviewer_fallback.py::Fallback.test_no_inference_from_an_outage_a_timeout_or_unknown_delivery"
     }
   ]
 }

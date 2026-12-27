@@ -1,0 +1,42 @@
+{
+  "id": "esc-639899e8ca6244d68d2e4ce7760f6db3",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory reviewer fallback rehearsal",
+  "paths": [
+    "factory/services/reviewer_fallback_lab.py",
+    "llm-dlc/loops/reviewer-fallback-results.md"
+  ],
+  "head": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "submitted": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "firstFailure": "7b065696d74b923b62fd2f2320e8c3c7c6c8d84f",
+  "originalRun": "mat-q228",
+  "detectingRun": "mat-q228, ma-r review",
+  "symptom": "A returning original reviewer could rejoin the same logical seat with the still-current assignment ID, despite the rehearsal claiming it could not.",
+  "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "expected": "Keep the old reviewer out by instruction and recheck the owner and generation before relying on review.",
+  "invariant": "An unchanged assignment ID cannot prove continued ownership.",
+  "cause": "The rehearsal checked only ordinary access after replacement.",
+  "miss": "missing case",
+  "whyMissed": "The rehearsal checked only ordinary access after replacement.",
+  "lesson": "Exercise the generation change after a return as well as the immediate loss of access.",
+  "strategy": "reviewer-fallback",
+  "owner": "Factory review continuity",
+  "next": "Repeat the isolated exercise when current readers change.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections",
+  "guards": [
+    {
+      "selector": "factory/test_reviewer_fallback.py::Fallback.test_return_requires_rechecking_owner_and_generation",
+      "strategy": "unit",
+      "claim": "Keep the old reviewer out by instruction and recheck the owner and generation before relying on review.",
+      "control": "Keep the owner and vary only the generation, then replace both.",
+      "reason": "The rehearsal checked only ordinary access after replacement.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/reviewer-fallback-results.md#review-corrections"
+      }
+    }
+  ]
+}

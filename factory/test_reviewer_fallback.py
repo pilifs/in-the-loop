@@ -7,19 +7,46 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base.refs import key
 from factory.rules.pair_verdicts import Target
-from factory.services.reviewer_fallback_lab import Capacity, Transfer, preflight
+from factory.services.reviewer_fallback_lab import Capacity, Transfer, agree, preflight, route, same_owner
 
 
 class Fallback(unittest.TestCase):
     def setUp(self):
         scope = Target("c" * 32, "album", "labels", "repair", key("writer"), (key("reader"),),
                        "a" * 40, "b" * 40, key("edition"), key("handoff"), key("checks"))
-        self.proposal = Transfer(key("reader"), "Oak", 1, "Willow", "West", "West-independent", scope)
+        self.proposal = Transfer(key("reader"), "Oak", 1, "Willow", "West", "West-independent", scope,
+                                 "North", "North-shared")
         self.capacity = Capacity("West", "West-independent", 100, 150, True)
         self.facts = dict(stopped=True, notice="reconciled", eligible=True, independent=True, budget=True,
                           privacy=True, ordinary=True, paused=False, consent=self.proposal)
         self.next = "check the current seat in person"
 
+    # guards: esc-639899e8ca6244d68d2e4ce7760f6db3
+    def test_return_requires_rechecking_owner_and_generation(self):
+        expected = "Willow", 2
+        self.assertTrue(same_owner(expected, expected))
+        for observed in (("Oak", 3), ("Willow", 4), ("Oak", 2), None):
+            self.assertFalse(same_owner(expected, observed))
+
+    # guards: esc-e6a09507bb2243c18e29c76b2e4e053c
+    def test_named_alternate_needs_an_independent_round(self):
+        for original in (True, False):
+            self.assertEqual(route(registered=True, closed=False, original_folder=original), "wait")
+            self.assertEqual(route(registered=True, closed=True, original_folder=original), "request a fresh round")
+        self.assertEqual(route(registered=False, closed=False, original_folder=False), "wait")
+        self.assertEqual(route(registered=False, closed=False, original_folder=True), "ask about same-seat continuation")
+
+    # guards: esc-75e7fcbd26164abb98a72cab99664b4a
+    def test_all_observations_need_the_new_round(self):
+        for observed in (("reviewed", "unmatched", True), ("reviewed", "observed-match", False),
+                         ("working", "unmatched", False)):
+            self.assertFalse(agree(observed, current_owner=True, fresh_review=True))
+        fresh = ("reviewed", "observed-match", True)
+        self.assertTrue(agree(fresh, current_owner=True, fresh_review=True))
+        self.assertFalse(agree(fresh, current_owner=True, fresh_review=False))
+        self.assertFalse(agree(fresh, current_owner=False, fresh_review=True))
+
+    # guards: esc-64f17b0012bf41f6a2db9cc865aa6bc9
     def test_only_recent_supplied_evidence_of_the_right_pool_can_describe_capacity(self):
         self.assertEqual(self.capacity.summary(100, "West", "West-independent"), "available")
         self.assertEqual(replace(self.capacity, available=False).summary(110, "West", "West-independent"), "unavailable")
@@ -32,6 +59,13 @@ class Fallback(unittest.TestCase):
             other = replace(self.proposal, **fields)
             self.assertEqual(preflight(other, 110, replace(self.capacity, **fields),
                                        **(self.facts | dict(consent=other))), "shared outage")
+        for fields in (dict(primary_provider="WEST"), dict(primary_pool=" west-independent ")):
+            other = replace(self.proposal, **fields)
+            self.assertEqual(preflight(other, 110, self.capacity, **(self.facts | dict(consent=other))), "shared outage")
+        for field in ("primary_provider", "primary_pool", "provider", "pool"):
+            other = replace(self.proposal, **{field: ""})
+            self.assertEqual(preflight(other, 110, self.capacity, **(self.facts | dict(consent=other))),
+                             "wait for capacity evidence")
 
     def test_no_inference_from_an_outage_a_timeout_or_unknown_delivery(self):
         self.assertEqual(preflight(self.proposal, 110, self.capacity, **self.facts), self.next)
