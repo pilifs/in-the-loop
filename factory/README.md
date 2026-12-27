@@ -133,6 +133,8 @@ Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) fo
 
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
 
+The [collector of outstanding revisions](watcher-collector.md) lists what pairs have handed over and the line doesn't have. It is switched off and has only seen invented pairs.
+
 ## What every command keeps to
 
 - **A short answer shows up to 15 lines** followed by any continuation notice and suggested command. `--full` prints all lines and `--json` gives the data. Guide sections, findings and answers passed through from older tools are shown in full.
