@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-27T06:22:40.227Z",
-  "duration_seconds": 214592,
+  "ended": "2026-12-27T07:36:52.942Z",
+  "duration_seconds": 219045,
   "stats": {
-    "turns": 91,
-    "api_calls": 896,
-    "tool_calls": 1253,
-    "tool_errors": 12,
+    "turns": 95,
+    "api_calls": 938,
+    "tool_calls": 1303,
+    "tool_errors": 15,
     "compactions": 10,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1982,
-      "output_tokens": 1107923,
-      "cache_read_input_tokens": 240255722,
-      "cache_creation_input_tokens": 5322456
+      "input_tokens": 2084,
+      "output_tokens": 1160491,
+      "cache_read_input_tokens": 257188796,
+      "cache_creation_input_tokens": 5441732
     }
   },
   "tools": {
-    "Bash": 1237,
+    "Bash": 1285,
+    "ToolSearch": 4,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
-    "ToolSearch": 3,
-    "TaskStop": 2,
+    "TaskStop": 3,
     "Skill": 1,
     "Write": 1
   },
@@ -185,24 +185,24 @@
     {
       "index": 10,
       "started": "2026-12-26T17:04:16.594Z",
-      "ended": "2026-12-27T06:22:40.227Z",
-      "turns": 9,
-      "api_calls": 78,
+      "ended": "2026-12-27T07:36:52.942Z",
+      "turns": 13,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 180,
-        "output_tokens": 83441,
-        "cache_read_input_tokens": 18408656,
-        "cache_creation_input_tokens": 377418
+        "input_tokens": 282,
+        "output_tokens": 136009,
+        "cache_read_input_tokens": 35341730,
+        "cache_creation_input_tokens": 496694
       },
-      "peak_context_tokens": 351765
+      "peak_context_tokens": 471041
     }
   ],
   "log": {
-    "sha256": "fc0f50b820b329e6f8846597d26ee58dec397c78314b0faa83a50e36d9ec4546",
-    "bytes": 11609771,
-    "lines": 9991,
+    "sha256": "3f9c4ac5a72dd829958a1732e1ee70c40fd98983ae70f4a49d16b5c01cd43922",
+    "bytes": 12009582,
+    "lines": 10391,
     "gzip_bytes": null,
-    "cutId": "2e70ebda30ea46dd23fb9e8ac8275001badc90c18e045959bb9d6433990f10a5",
+    "cutId": "1fdc00e56e499bdb555f8eb121d1359a8a633230c9c28c8eb2df1aa561fe220c",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -751,6 +751,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "fc0f50b820b329e6f8846597d26ee58dec397c78314b0faa83a50e36d9ec4546"
+    },
+    {
+      "change_id": "pmoxornkwstmkqqukmqmwntoxxoqlykv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that only a finished confirmation read as other is kept",
+      "body": "Two test cases for the comparison of saved confirmations. A saved reading other than \"other\" is refused on its own, even if every other field would fit. An assessment that was never finished is not kept either.\n\nInvented claims only. No product code changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3f9c4ac5a72dd829958a1732e1ee70c40fd98983ae70f4a49d16b5c01cd43922"
     }
   ],
   "logs": {
@@ -1255,6 +1263,15 @@
       "lines": 9991,
       "gzip_bytes": null,
       "cutId": "2e70ebda30ea46dd23fb9e8ac8275001badc90c18e045959bb9d6433990f10a5",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "3f9c4ac5a72dd829958a1732e1ee70c40fd98983ae70f4a49d16b5c01cd43922": {
+      "url": null,
+      "bytes": 12009582,
+      "lines": 10391,
+      "gzip_bytes": null,
+      "cutId": "1fdc00e56e499bdb555f8eb121d1359a8a633230c9c28c8eb2df1aa561fe220c",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

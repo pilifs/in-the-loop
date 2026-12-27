@@ -33,12 +33,17 @@ def digest(value):
 
 
 def polarity(claim):
-    """Match claimOutcome in viewer verdicts.ts, before any collapse by PR or claim name."""
+    """Select the confirmation required by the recorded fix answer, independently of its display label."""
+    return _polarity(claim, read_outcome=True)
+
+
+def _polarity(claim, *, read_outcome):
     sides = claim.get("sides")
     row = sides.get("fix") if isinstance(sides, dict) else None
     if not isinstance(row, dict):
         return "other"
-    conclusion = str(row.get("conclusion") or "").strip()
+    answer = review_findings.recorded_conclusion(row) if read_outcome else row.get("conclusion")
+    conclusion = str(answer or "").strip()
     if conclusion in {"unexpected difference", "refuted", "refuted by original JVM", "violation"} or (
             str(row.get("kind") or "").strip() == "qualified counterexample"):
         return "contradicted"
@@ -116,6 +121,13 @@ def identity(d):
     return "proof-" + digest(src)
 
 
+def _review(root, path, cache):
+    reviews = cache.setdefault("reviews", {}) if cache is not None else {}
+    if path not in reviews:
+        reviews[path] = json.loads((root / checked_path(path)).read_bytes())
+    return reviews[path]
+
+
 def evidence(root, row, proposal, *, cache=None):
     """Bind actual inputs, independent of how long the collector ran or when it copied them."""
     files = {checked_path(p) for p in proposal.get("inputs", [])}
@@ -134,13 +146,7 @@ def evidence(root, row, proposal, *, cache=None):
         plan = posixpath.join(posixpath.dirname(path), "plan.json")
         if (root / plan).is_file():
             files.add(plan)
-        reviews = cache.setdefault("reviews", {}) if cache is not None else None
-        if reviews is not None and path in reviews:
-            review = reviews[path]
-        else:
-            review = json.loads((root / path).read_bytes())
-            if reviews is not None:
-                reviews[path] = review
+        review = _review(root, path, cache)
         claim = next((c for c in review.get("claims", []) if isinstance(c, dict) and c.get("id") == row.get("claim")), {})
         subject = {k: row.get(k) for k in ("id", "revisions", "url", "pullRequest", "assessment", "review",
                                            "claim", "kind", "statement", "question", "domain", "role", "expected",
@@ -165,6 +171,41 @@ def evidence(root, row, proposal, *, cache=None):
     return subject
 
 
+def matches_recorded(root, row, binding, revision, *, cache=None):
+    """Check a saved assessment against today's inputs. Never used to admit a new proposal."""
+    expected = revision["evidenceSha256"]
+    saved = revision["binding"]
+    if binding == saved:
+        return digest(binding) == expected
+    reason = binding.get("polarity")
+    if (not row or revision["proposal"].get("review") != "reviewed" or saved.get("polarity") != "other"
+            or reason not in ("matched-defect", "contradicted") or binding["triggerReason"] != reason
+            or binding["triggerReview"] != binding["review"] or saved.get("claimSha256") != binding["claimSha256"]):
+        return False
+
+    def claim_at(path):
+        claims = _review(root, path, cache)["claims"]
+        claim, = [c for c in claims if c.get("id") == binding["claim"]]
+        return claim
+
+    # Reconstruct the old reader's three derived fields. An earlier review
+    # could supply the trigger when this review had no recognized answer.
+    try:
+        claim = claim_at(binding["review"])
+        if (digest(claim) != binding["claimSha256"] or "conclusion" in claim["sides"]["fix"]
+                or _polarity(claim, read_outcome=False) != "other" or _polarity(claim, read_outcome=True) != reason):
+            return False
+        prior = dict(binding, polarity="other", triggerReview=None, triggerReason=None)
+        for path in reversed(row["earlierReviews"]):
+            previous = _polarity(claim_at(path), read_outcome=False)
+            if previous != "other":
+                prior.update(triggerReview=path, triggerReason=previous)
+                break
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return False
+    return prior == saved and digest(prior) == expected
+
+
 def attach(root, row, *, cache=None):
     """A VF citation, a historical classification and a current review are independent facts."""
     old = row.get("decision") or {}
@@ -178,7 +219,7 @@ def attach(root, row, *, cache=None):
     row["confirmation"] = d
     row["choice"] = (old.get("choices") or [{}])[-1].get("choice", "pending")
     binding = evidence(root, row, d, cache=cache)
-    row["needsReview"] = (digest(binding) != latest["evidenceSha256"] or
+    row["needsReview"] = (not matches_recorded(root, row, binding, latest, cache=cache) or
                           any(v is None for v in binding["files"].values()))
     if row["needsReview"]:
         row["stale"] = True

@@ -185,19 +185,6 @@ def _strip_ref_prefix(title: str) -> str:
 # ---- Domain 1: Verified changes (reviews + examples) ------------------------
 
 
-def _side_conclusion(side: dict[str, Any]) -> str | None:
-    """project_assessment.question_result copies a side's conclusion to outcome."""
-    if "conclusion" in side:
-        return side["conclusion"]  # Even an explicit null takes precedence.
-    # Preserve the exact prediction and observation terms in review_findings.standing
-    # and an explicit open answer. Leave routing holds and unfamiliar wording unset.
-    outcome = side.get("outcome")
-    if outcome in ("matched", "matched on every replayed input", "established",
-                   "unexpected difference", "refuted by original JVM", "refuted", "observed only", "open"):
-        return outcome
-    return None
-
-
 def read_changes(
     git: GitPinned,
     *,
@@ -211,6 +198,8 @@ def read_changes(
     When only_change_ids is given, rebuilds every affected change completely across
     all of its assessments and examples (preserving claim IDs, both sides, and identity).
     """
+    from review_findings import recorded_conclusion
+
     notes: list[str] = []
     review_paths = [
         p
@@ -286,7 +275,7 @@ def read_changes(
                 if isinstance(srow, dict):
                     sides_out[side_name] = {
                         "kind": srow.get("kind"),
-                        "conclusion": _side_conclusion(srow),
+                        "conclusion": recorded_conclusion(srow),
                     }
             claims_out.append(
                 {
