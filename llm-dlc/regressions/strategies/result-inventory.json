@@ -1,0 +1,44 @@
+{
+  "id": "result-inventory",
+  "behavior": "Can a frozen relay and its checked Git objects reproduce the collector's whole index without any saved indexes?",
+  "paths": [
+    "jobs/result_inventory.py",
+    "jobs/result_inventory_lab.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Keep missing, obsolete and changed index bytes distinct from nested output names.",
+      "tests": ["replay:result-inventory:made-up/stale"],
+      "rule": "jobs/result_inventory.py::compare",
+      "origin": "synthetic",
+      "expected": "Only the root is present in both sets and differs. The new overflow index is missing and the old day is obsolete. The nested path belongs to neither set."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A complete prefix must correspond to the same repository and the admitted Git line.",
+      "tests": [
+        "jobs/test_result_inventory.py::Projection.test_repeated_out_of_order_and_truncated_prefix",
+        "jobs/test_result_inventory.py::Projection.test_feed_recorder_scope_cursor_and_fields",
+        "jobs/test_result_inventory.py::Projection.test_different_writer_line_and_missing_admission_ref",
+        "jobs/test_result_inventory.py::Projection.test_unknown_held_and_different_repository"
+      ],
+      "reason": "A replay of admitted IDs would assume Git reachability, event order and the relay's actual serialization.",
+      "alternative": "jobs/test_result_inventory.py::Projection.test_receipt_attention_and_prepared_events_cannot_select_a_tree",
+      "shrink": "Use one disposable Work stream with two events per landing and compare an old prefix after a later landing."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The collector and a separate expected row list give the exact bytes after withholding the indexes.",
+      "tests": [
+        "jobs/test_result_inventory.py::Projection.test_exact_collector_output_and_independent_oracle",
+        "jobs/test_result_inventory.py::Projection.test_clean_script_lookup",
+        "jobs/test_result_inventory.py::Projection.test_stale_status_and_return_to_earlier_pin",
+        "jobs/test_result_inventory.py::Projection.test_the_existing_audit_locates_the_stale_row"
+      ],
+      "reason": "A synthetic comparison of file maps alone assumes path discovery, Git reads, JSON order and consumer behavior.",
+      "alternative": "replay:result-inventory:made-up/stale",
+      "shrink": "Use two tied flat results, one dated job, one overflow job, one duplicate copy and one specification without a receipt."
+    }
+  ]
+}
