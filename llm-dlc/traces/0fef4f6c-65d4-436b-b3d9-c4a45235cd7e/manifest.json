@@ -1811,6 +1811,22 @@
       "log_sha256": "9316c32aa1a4da290356e3bf0052918ef534105ff59b402970109b2b67cb61bf"
     },
     {
+      "change_id": "opnvtnwwnsloxzztnklsvuwruvnvzupx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let two tests accept the seconds a held JBMC run really took",
+      "body": "A test of the second attempt on Z3 expected the note in the log to say \"after 1 s\". On a busy machine the run was held after two seconds, the note rightly said so, and the test failed and held up a push. The note now has to give the seconds that the result records. A second test in the file had the same words. Without a proof there is no such record, so there the note has to give a whole number from one second to the length of the run. Nothing else that the tests check has changed, and neither has the product.\n\nWith a pause of 1, 3 or 5 seconds before the run is held, planted in a scratch copy, the old tests fail and the new ones pass. The new ones still fail if the note is missing or gives no or wrong seconds, and if the proof isn't taken. The quick tests that the change reaches passed. Slow tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f57db9383e6232363600939a69a4bfcf3e9ab04072dceea17da1cf4b77597587"
+    },
+    {
+      "change_id": "vunxorytsxonostostrxywnvlxsqmkqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the second test to the length of the run",
+      "body": "Without a proof the note may give any whole number of seconds from one to the length of the run. The limit was rounded up, so it was up to a second too generous, and a number such as 01 was accepted. The reviewer found both. The record names its fix and no longer names a revision for the failure, because that isn't known. The results page says where each pause was.\n\nThe quick series over both commits passed. Slow tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c2fd611a0a0402beeb3ee076165b3b6df9d77d399f1a677d29862282eed19fef"
+    },
+    {
       "change_id": "tpqmslqwzoxrqotlqtqtymtzzvykwwvr",
       "commit_id": null,
       "immutable": false,
@@ -2168,6 +2184,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7dde80d2bfe7aca67ee26399b58daf2dccee63803ae054ec8fa9e765765c092a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3d779a6762115910eba057cecfc47de60d1cec9f1854592410183d30551569b7": {
+      "bytes": 21163637,
+      "lines": 19094,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "af3a7c532158af13da25c17995d21f938e0a933f52398375dcb9cafdaa066213",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -2909,6 +2934,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "c2fd611a0a0402beeb3ee076165b3b6df9d77d399f1a677d29862282eed19fef": {
+      "bytes": 21144822,
+      "lines": 19065,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9c861ae9bb28fe92192231c7792dad64e0bb67cd4962315031ad8ca7f5b3122c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c": {
       "bytes": 6253678,
       "lines": 5566,
@@ -3197,6 +3231,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "f57db9383e6232363600939a69a4bfcf3e9ab04072dceea17da1cf4b77597587": {
+      "bytes": 21113308,
+      "lines": 19028,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a92a80dcbe303e919d6e57ad5012d8b8a2ce083ee722534a5697d384f2d644a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "f90e9481c01274ca7a2ed05a3f877e7bc07f19580ec70c6e16ce2a7612c12021": {
       "bytes": 2754587,
       "lines": 2226,
@@ -3266,15 +3309,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "3d779a6762115910eba057cecfc47de60d1cec9f1854592410183d30551569b7": {
-      "url": null,
-      "bytes": 21163637,
-      "lines": 19094,
-      "gzip_bytes": null,
-      "cutId": "af3a7c532158af13da25c17995d21f938e0a933f52398375dcb9cafdaa066213",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
