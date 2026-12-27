@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:56:47.895Z",
-  "ended": "2026-12-27T13:13:49.015Z",
-  "duration_seconds": 47821,
+  "ended": "2026-12-27T13:33:52.158Z",
+  "duration_seconds": 49024,
   "stats": {
-    "turns": 12,
-    "api_calls": 349,
-    "tool_calls": 616,
+    "turns": 14,
+    "api_calls": 398,
+    "tool_calls": 700,
     "tool_errors": 1,
     "compactions": 0,
-    "peak_context_tokens": 412276,
+    "peak_context_tokens": 445324,
     "usage": {
-      "input_tokens": 729731,
-      "output_tokens": 111250,
-      "cache_read_input_tokens": 84601562,
+      "input_tokens": 763129,
+      "output_tokens": 122587,
+      "cache_read_input_tokens": 105520731,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 338,
-    "Bash": 263,
-    "apply_patch": 15
+    "exec": 385,
+    "Bash": 298,
+    "apply_patch": 17
   },
   "files_touched": [
     "~/code/in-the-loop-jav/README.md",
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:56:47.895Z",
-      "ended": "2026-12-27T13:13:49.015Z",
-      "turns": 12,
-      "api_calls": 349,
+      "ended": "2026-12-27T13:33:52.158Z",
+      "turns": 14,
+      "api_calls": 398,
       "usage": {
-        "input_tokens": 729731,
-        "output_tokens": 111250,
-        "cache_read_input_tokens": 84601562,
+        "input_tokens": 763129,
+        "output_tokens": 122587,
+        "cache_read_input_tokens": 105520731,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 412276
+      "peak_context_tokens": 445324
     }
   ],
   "log": {
-    "sha256": "660f22cb17c7886acc586dece168a281aaaec3ab0e22fc4a9ba8be198809d174",
-    "bytes": 3487330,
-    "lines": 2737,
+    "sha256": "820ffeef76005f074f3a3230abe8d435058ef62e02db51baab925e7e33585b8a",
+    "bytes": 3793978,
+    "lines": 3112,
     "gzip_bytes": null,
-    "cutId": "cb0ac7eb38eb26ec22d6536c7adc414b6daaf4d67dd957da2b3f64c0d3efc603",
+    "cutId": "e94a735bbfb2bcce35ba424f20f7daba540970fa09dcfefe4c8f26f92a2f9ce3",
     "generation": 1,
     "stream": "01a2b4a7-b632-7c40-bff2-fb4a64f071fc"
   },
@@ -217,6 +217,14 @@
       "summary": "Correct the histories behind Java examples 338 and 586",
       "body": "Separate the original Commons IO parent counterexample from the proof on the fix. Of the 36 histories, 12 read without resetting and 24 reset. Show how the JUnit factory's empty stream differs from the challenge's empty container even though both suites failed on both deployments. Explain the label for an unrun example without inferring a verdict from origin.\n\nChecked the driver and adapter against every selector and the original byte receipts. Traced all three JUnit histories and compared both JVM observations for each. The catalog, filter section, B11 row and generated lists are unchanged. All 27 selected suites and 228 saved replays passed. The two wording errors have manual checks recorded for follow-up.",
       "log_sha256": "660f22cb17c7886acc586dece168a281aaaec3ab0e22fc4a9ba8be198809d174"
+    },
+    {
+      "change_id": "luvyrxkltrwyrxvrquynosolvppttoms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain why a verdict search can miss a proved example",
+      "body": "Distinguish the optional verdict for an example from its display label, test result and task statuses. Show why 017 matches the verified filter, why 338 matches either task status separately, and how to reach the two byte receipts. Point to the JVM observations for 586 even though it has neither a verdict nor target tasks.\n\nChecked the catalog fields, the matching logic, all six documented queries and both byte receipts. Verified that the adjacent sections and generated lists are unchanged. All 29 selected quick tests and 228 saved replays passed. Guide links and retired names passed.",
+      "log_sha256": "820ffeef76005f074f3a3230abe8d435058ef62e02db51baab925e7e33585b8a"
     }
   ],
   "logs": {
@@ -334,6 +342,15 @@
       "lines": 2737,
       "gzip_bytes": null,
       "cutId": "cb0ac7eb38eb26ec22d6536c7adc414b6daaf4d67dd957da2b3f64c0d3efc603",
+      "stream": "01a2b4a7-b632-7c40-bff2-fb4a64f071fc",
+      "generation": 1
+    },
+    "820ffeef76005f074f3a3230abe8d435058ef62e02db51baab925e7e33585b8a": {
+      "url": null,
+      "bytes": 3793978,
+      "lines": 3112,
+      "gzip_bytes": null,
+      "cutId": "e94a735bbfb2bcce35ba424f20f7daba540970fa09dcfefe4c8f26f92a2f9ce3",
       "stream": "01a2b4a7-b632-7c40-bff2-fb4a64f071fc",
       "generation": 1
     }
