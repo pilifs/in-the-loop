@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-java-relocated-result: the Java checker reports differences in unchanged methods
+### VF-217: the Java checker reports differences in unchanged methods
 
 - **Importance**: 1
 - **Status**: open
@@ -101,7 +101,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   unverifiable. One request crashed. Of the 55 violations, 53 captured the intended
   difference. Of 33 neighboring programs, 23 had a refutation
   for the intended reason. The two additional reports for `ret-equals` and `ret-object`
-  came from [the harness's separate class copies](findings.md#vf-new-java-relocated-result).
+  came from [the harness's separate class copies](findings.md#vf-217-the-java-checker-reports-differences-in-unchanged-methods).
   For `ret-equals` the native checker could not resolve the previous
   method on either [cache check](java-shortcuts/records/cache/ret-equals/index.json).
   Other refusals covered three setter contracts, two recursion limits, one unwinding
