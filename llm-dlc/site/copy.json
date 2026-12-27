@@ -34,7 +34,7 @@
       "page": "verdicts",
       "slot": "refuted",
       "format": "text",
-      "text": "A check on the compared revision can contradict a prediction or show that a predicted problem occurred. Neither result alone confirms a defect in the project. Effects on callers need a separate assessment."
+      "text": "In a review, evidence from the compared revision contradicted the prediction. A qualified counterexample takes precedence over a “matched” result. A constructed example can show a violation without a prediction. An older mark alone cannot tell you who was wrong or which version it concerns."
     },
     {
       "page": "verdicts",
@@ -46,7 +46,7 @@
       "page": "verdicts",
       "slot": "observed",
       "format": "text",
-      "text": "What the original JVM did on recorded inputs"
+      "text": "The check showed this behavior under the stated conditions. In a review, this includes a problem that occurred as predicted on the compared revision. The observation alone cannot confirm a defect."
     },
     {
       "page": "verdicts",
@@ -58,13 +58,13 @@
       "page": "verdicts",
       "slot": "observed.short",
       "format": "text",
-      "text": "what the JVM did on recorded inputs"
+      "text": "behavior seen in the check, including a predicted problem"
     },
     {
       "page": "verdicts",
       "slot": "refuted.short",
       "format": "text",
-      "text": "prediction contradicted or predicted problem observed"
+      "text": "in a review, evidence contradicted the prediction"
     },
     {
       "page": "verdicts",
@@ -106,7 +106,7 @@
       "page": "projects",
       "slot": "footnote",
       "format": "text",
-      "text": "A claim states what should hold for callers. Check the assessment for the exact limits of the result."
+      "text": "A review can predict a problem. When that problem occurs as predicted, the result is Observed. Refuted means the evidence contradicted the prediction. Read the assessment for what callers saw and the limits of the check. Harm to supported callers requires a separate judgment."
     },
     {
       "page": "issues",
@@ -184,7 +184,7 @@
       "page": "prompts",
       "slot": "list",
       "format": "json",
-      "text": "[{\"title\":\"What changed for this caller?\",\"text\":\"What changed for the caller? Use only the public review or relevant public excerpt I supply. If it’s missing or just a label, ask for the review and wait. Compare the same call on both recorded revisions. Give each return value and any other observable effects. Include a control if available. Cite the evidence and mark unsupported details unknown.\"},{\"title\":\"Does this result cover my case?\",\"text\":\"Does this result cover my case? I’ll describe how my case differs and share a public review or relevant public excerpt. If either is missing or the evidence is just a label, ask for what’s missing and wait. For each check, identify the method, inputs and assumptions. Cite the supplied evidence to explain which parts of my case it covers and what remains unknown.\"},{\"title\":\"One refuted claim, explained\",\"text\":\"Help me interpret a claim marked Refuted. If I haven’t provided the public assessment for that specific claim, ask me for it. What did the review predict, and what did the compared revision do? Did the result contradict the prediction or show a problem the review predicted? Cite the evidence for your answer. What does a separate judgment establish about effects on callers? The label alone cannot confirm a defect. Leave unsupported answers unknown.\"}]"
+      "text": "[{\"title\":\"What changed for this caller?\",\"text\":\"What changed for the caller? Use only the public review or relevant public excerpt I supply. If it’s missing or just a label, ask for the review and wait. Compare the same call on both recorded revisions. Give each return value and any other observable effects. Include a control if available. Cite the evidence and mark unsupported details unknown.\"},{\"title\":\"Does this result cover my case?\",\"text\":\"Does this result cover my case? I’ll describe how my case differs and share a public review or relevant public excerpt. If either is missing or the evidence is just a label, ask for what’s missing and wait. For each check, identify the method, inputs and assumptions. Cite the supplied evidence to explain which parts of my case it covers and what remains unknown.\"},{\"title\":\"Did the review predict what happened?\",\"text\":\"Help me interpret a review claim marked Observed or Refuted. Use only the public assessment or excerpt I supply for this claim. If it’s missing or just a label, ask me for the assessment and wait. Cite the prediction and the recorded result on the compared revision, including any qualified counterexample. Did the evidence contradict the prediction or match it, even if the review predicted a problem? Describe any observed effect on callers. Report any separate judgment about harm to supported callers. If none is supplied, say that harm is unknown.\"}]"
     },
     {
       "page": "factory",
