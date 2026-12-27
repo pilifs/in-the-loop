@@ -1,0 +1,923 @@
+{
+  "schema": "whole-coverage/v1",
+  "question": "Q181",
+  "handoff": "java/whole-coverage",
+  "verdict": "VERIFIED_ALL_2_POW_64_MODEL_AND_5744_GATE_GRAPH",
+  "quantifiedClaim": "For every signed 64-bit millisecond timestamp x in [-2^63, 2^63 - 1], the two-unit Blaster::cycled representation selected by Whole.upToTwelve (width=64, size=35, units=[(1000,0), (86400,0)], requested offset=-106751991168 falling back via origin=-9223372036915200000 < -2^63 to effective offset=0) admits a unique (c : i33, p : u6, s : u17, m : u10) assignment across all 2^66 part-bit combinations that satisfies all six emitted conditions (including 65-bit Blaster::sum_fits) and reconstructs x = 1000*(86400*(35*c + p) + s) + m without net 64-bit wrap (accounting for the transient -192 modular borrow in mul64(w2, 1000) across [I64_MIN, I64_MIN + 807] cancelled by adding m in 192..999).",
+  "pinsAndCallerAttribution": {
+    "workspaceHead": "80ac408df4819dea8a1f0b61a4467a0d070371af",
+    "q118WorkspaceBase": "ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52",
+    "q118TrialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+    "headLibSrcTreeSha1": "86ca96e0274392395b0df8aadd5217d01710b8a5",
+    "q118LibSrcTreeSha1": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+    "changedLibSrcFilesSinceQ118": [
+      "lib/src/bmc/ties.rs",
+      "lib/src/equivalence.rs",
+      "lib/src/harness/mod.rs",
+      "lib/src/lib.rs",
+      "lib/src/proof_cache.rs",
+      "lib/src/property.rs",
+      "lib/src/reuse/footprint.rs",
+      "lib/src/shared.rs",
+      "lib/src/shortcut_tests.rs",
+      "lib/src/summary.rs",
+      "lib/src/witness.rs"
+    ],
+    "allPinnedSourcesIdenticalToQ118": true,
+    "pinnedFiles": {
+      "lib/tests/fixtures/arithmetic/Whole.java": {
+        "expectedSha256": "085879b5ed52e5cd23ed3fe99935cbb6b32f3a26c96f38a0036aa5e86cc5743c",
+        "actualSha256": "085879b5ed52e5cd23ed3fe99935cbb6b32f3a26c96f38a0036aa5e86cc5743c",
+        "gitBlobSha1": "cf485e12d3276e480865a0b9c714ed5219634756",
+        "headGitBlobSha1": "cf485e12d3276e480865a0b9c714ed5219634756",
+        "matched": true
+      },
+      "lib/src/bmc/cycles.rs": {
+        "expectedSha256": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+        "actualSha256": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+        "gitBlobSha1": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "headGitBlobSha1": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "matched": true
+      },
+      "lib/src/bmc/bits/cycles.rs": {
+        "expectedSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+        "actualSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+        "gitBlobSha1": "666951a8ed545000db32a2091f1431af496fcd27",
+        "headGitBlobSha1": "666951a8ed545000db32a2091f1431af496fcd27",
+        "matched": true
+      },
+      "lib/src/bmc/bits/bounds.rs": {
+        "expectedSha256": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+        "actualSha256": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+        "gitBlobSha1": "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "headGitBlobSha1": "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "matched": true
+      },
+      "lib/src/bmc/bits.rs": {
+        "expectedSha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+        "actualSha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+        "gitBlobSha1": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699",
+        "headGitBlobSha1": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699",
+        "matched": true
+      },
+      "lib/src/bmc/sums.rs": {
+        "expectedSha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965",
+        "actualSha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965",
+        "gitBlobSha1": "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1",
+        "headGitBlobSha1": "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-lean/ExportedBridge.lean": {
+        "expectedSha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+        "actualSha256": "f528325ba9eb8d5bd9cf92c6a1296df2c5db2953a08de14cfd4750d3ef83385f",
+        "gitBlobSha1": "f089cf78839678b4a06713d432b1ab7087888691",
+        "headGitBlobSha1": "f089cf78839678b4a06713d432b1ab7087888691",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-certificate/verify_certificate.py": {
+        "expectedSha256": "89a0669d8632cc1f8ed14f899b8693f52a834a7c4bbc75f75d2ad2b8e091f703",
+        "actualSha256": "89a0669d8632cc1f8ed14f899b8693f52a834a7c4bbc75f75d2ad2b8e091f703",
+        "gitBlobSha1": "19d28dbe2427cae48e5f473cbfa45a7b4c2d8bfb",
+        "headGitBlobSha1": "19d28dbe2427cae48e5f473cbfa45a7b4c2d8bfb",
+        "matched": true
+      },
+      "verification/experiments/lean-trial-jvm/results.json": {
+        "expectedSha256": "53723528cb8342c00f48a004b628dd44f9a5fbc18bde86354a68b77baf9cee25",
+        "actualSha256": "53723528cb8342c00f48a004b628dd44f9a5fbc18bde86354a68b77baf9cee25",
+        "gitBlobSha1": "f2bf3588106651c84c7cc4d1c02f6c1a89202cec",
+        "headGitBlobSha1": "f2bf3588106651c84c7cc4d1c02f6c1a89202cec",
+        "matched": true
+      },
+      "lib/src/bmc/quotients.rs": {
+        "actualSha256": "3fc331871c545cc0976cacf36506a3ec68e359d431b4e9db003be12e02b7b736",
+        "gitBlobSha1": "088d350114967e7d8e0a42027183febb0c268601",
+        "headGitBlobSha1": "088d350114967e7d8e0a42027183febb0c268601",
+        "matched": true
+      },
+      "lib/Cargo.toml": {
+        "actualSha256": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+        "gitBlobSha1": "018c659ce0c6def549a42530518f46f3280970cd",
+        "headGitBlobSha1": "018c659ce0c6def549a42530518f46f3280970cd",
+        "matched": true
+      },
+      "lib/Cargo.lock": {
+        "actualSha256": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+        "gitBlobSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "headGitBlobSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "matched": true
+      }
+    },
+    "retainedCallerObservation": {
+      "source": "verification/experiments/lean-trial-jvm/results.json",
+      "target": "Whole#upToTwelve",
+      "assume": "true",
+      "observedFrames": [
+        {
+          "branch": "fallback_zero_origin",
+          "first": "0",
+          "first_last_fits": true,
+          "last": "6100113781",
+          "least": "-9223372036854775808",
+          "most": "9223372036854775807",
+          "offset": -106751991168,
+          "origin": "-9223372036915200000",
+          "origin_fits": false,
+          "size": 35,
+          "terms": 4,
+          "terms_fits": true,
+          "unit_constants": [
+            0,
+            0
+          ],
+          "unit_sizes": [
+            1000,
+            86400
+          ],
+          "width": 64
+        },
+        {
+          "branch": "ordinary_direct",
+          "first": "-3050056891",
+          "first_last_fits": true,
+          "last": "3050056890",
+          "least": "-9223372036854775808",
+          "most": "9223372036854775807",
+          "offset": 0,
+          "origin": "0",
+          "origin_fits": true,
+          "size": 35,
+          "terms": 4,
+          "terms_fits": true,
+          "unit_constants": [
+            0,
+            0
+          ],
+          "unit_sizes": [
+            1000,
+            86400
+          ],
+          "width": 64
+        }
+      ],
+      "transcriptBypassObserved": true
+    },
+    "liveJavacCompilation": {
+      "available": true,
+      "javacPath": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem/bin/javac",
+      "javacVersion": "javac 25.0.5",
+      "compiledWholeClassSha256": "7e634d3078fa71c0995da135664285eb3de0df7a8bf50300d506ab8e491d3203",
+      "matchesQ118WholeClassSha256": true
+    }
+  },
+  "graphArtifact": {
+    "path": "verification/experiments/whole-coverage/whole_cycled_graph.json",
+    "fileSha256": "e2a50d278e7a3499a0b5e10c95b74108c456a63f030d880a21fb3d05ec35f40b",
+    "graphSha256": "2c48816e61121c157a86dc2f47c80dc529993b3c30bec4f18fabb23758ba3eec",
+    "bundleSha256": "c3af64568f2ecb9caedd71a79867b808da63190cb0e49ce7f7a23004f7d23682",
+    "defsCount": 5744,
+    "totalInputBits": 66,
+    "partFreshBits": [
+      33,
+      6,
+      17,
+      10
+    ],
+    "condLits": [
+      -116,
+      -197,
+      -216,
+      -661,
+      -1550,
+      5743
+    ],
+    "q114CrossValidation803GatesExact": true
+  },
+  "leanKernelProof": {
+    "recipePath": "verification/experiments/whole-coverage/whole-coverage.lean-recipe.json",
+    "recipeSha256": "23976e2fa29c4365de17b69601b174729fb30c2436617914a8c30ac2ed08e96a",
+    "modulePath": "verification/experiments/whole-coverage/WholeCoverage.lean",
+    "moduleSha256": "5cf2e21415d6cec1c4fa00bbf228dba9b03867d249784d979928f2886aabe2cc",
+    "wallSeconds": 72.5727,
+    "peakKiB": 1625952,
+    "modelId": "67b01c7bed4f36fb0984708b25def29fede536f305bdbbf58afd3c9e5b551724",
+    "registrationSha256": "31596411bacb56728de88eefac9a06890d3aa4732fc473e4c7b67a81d84247f1",
+    "tool": {
+      "id": "tool:lean-4.36.0",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "tree": {
+        "sha256": "32d6e66dd0b21d51786e6108094efabced998c36fbadb49c74e6db218e0987f0",
+        "files": 18261,
+        "bytes": 3216410722
+      },
+      "executableSha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "checkedCount": 12,
+    "controlStatus": "false proposition rejected",
+    "declarations": [
+      {
+        "name": "WholeCoverage.whole_requested_fallback_and_circuit",
+        "status": "checked",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_offset0_direct_matches_fallback",
+        "status": "checked",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.wrong_unit_order_has_same_product_but_different_circuit",
+        "status": "checked",
+        "axioms": [
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_caller_eligibility_and_bypasses",
+        "status": "checked",
+        "axioms": []
+      },
+      {
+        "name": "WholeCoverage.sumFits65_exact_no_wrap_over_all_parts",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.fit_truncation_w1_39_and_w2_55_exact",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_preserves_all_signed64",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_intermediate_wrap_characterization",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_sound_and_unique_over_all_66_bits",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_unguarded_mutant_loses_all_negatives_and_keeps_high_positives",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_rejected_edge_tuples",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      {
+        "name": "WholeCoverage.whole_boundary_and_q118_points",
+        "status": "checked",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    ],
+    "trustNegativeControls": {
+      "staleModuleSha256Rejected": {
+        "run": "missing inputs",
+        "firstBlocker": "recover WholeCoverage.lean at SHA-256 0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "sorryProofHoleRejected": {
+        "declarationStatus": "additional dependency",
+        "dependencies": {
+          "sorryAx": "proof hole"
+        }
+      }
+    }
+  },
+  "compositionalGraphVerification": {
+    "verdict": "verified_all_2_pow_64",
+    "domainBits": 64,
+    "partInputBits": 66,
+    "dagStats": {
+      "totalEntries": 5744,
+      "definedGates": 5743,
+      "inputsSeen": 66,
+      "opCounts": {
+        "constTrue": 1,
+        "input": 66,
+        "and": 3345,
+        "xor": 2331,
+        "ite": 0
+      },
+      "wordArity": 64,
+      "condArity": 6
+    },
+    "certifiedLocalAdderRelations": 3308,
+    "maxRobddNodesUsed": 9981,
+    "stagesVerified": [
+      "c_bounds_robbd_2_pow_33",
+      "p_bound_robbd_2_pow_6",
+      "s_bound_robbd_2_pow_17",
+      "m_bound_robbd_2_pow_10",
+      "stage_w1_39bit",
+      "stage_w2_55bit",
+      "stage_word_64bit",
+      "stage_sum_fits_65bit"
+    ],
+    "elapsedMs": 89.854,
+    "wallSeconds": 0.0909
+  },
+  "q117OriginalReaderRefusal": {
+    "actual_size35_two_units": {
+      "refused": true,
+      "verdict": "malformed_evidence",
+      "stage": "request-schema",
+      "detail": "trial reader restricts shape to size == 3 and signed 64-bit offset so the 72-bit exact bound holds"
+    },
+    "size3_two_units": {
+      "refused": true,
+      "verdict": "malformed_evidence",
+      "stage": "request-schema",
+      "detail": "trial reader restricts shape.units to exactly 1 unit"
+    }
+  },
+  "boundaryAndQ118Points": [
+    {
+      "label": "i64_min",
+      "x": "-9223372036854775808",
+      "witness": {
+        "c": -3050056891,
+        "p": 17,
+        "s": 60424,
+        "m": 192
+      },
+      "penultimateMul1000Wraps": true,
+      "admitted": true,
+      "reconstructed64": "-9223372036854775808",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "i64_min_plus_1",
+      "x": "-9223372036854775807",
+      "witness": {
+        "c": -3050056891,
+        "p": 17,
+        "s": 60424,
+        "m": 193
+      },
+      "penultimateMul1000Wraps": true,
+      "admitted": true,
+      "reconstructed64": "-9223372036854775807",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "i64_min_plus_807_wrap_end",
+      "x": "-9223372036854775001",
+      "witness": {
+        "c": -3050056891,
+        "p": 17,
+        "s": 60424,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": true,
+      "admitted": true,
+      "reconstructed64": "-9223372036854775001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "i64_min_plus_808_nowrap_start",
+      "x": "-9223372036854775000",
+      "witness": {
+        "c": -3050056891,
+        "p": 17,
+        "s": 60425,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-9223372036854775000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_cycle_minus_1",
+      "x": "-3024000001",
+      "witness": {
+        "c": -2,
+        "p": 34,
+        "s": 86399,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-3024000001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_cycle_exact",
+      "x": "-3024000000",
+      "witness": {
+        "c": -1,
+        "p": 0,
+        "s": 0,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-3024000000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_cycle_plus_1",
+      "x": "-3023999999",
+      "witness": {
+        "c": -1,
+        "p": 0,
+        "s": 0,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-3023999999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_day_minus_1",
+      "x": "-86400001",
+      "witness": {
+        "c": -1,
+        "p": 33,
+        "s": 86399,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-86400001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_day_exact",
+      "x": "-86400000",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 0,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-86400000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_day_plus_1",
+      "x": "-86399999",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 0,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-86399999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "q118_neg_2400001",
+      "x": "-2400001",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 83999,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-2400001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "q118_neg_2400000",
+      "x": "-2400000",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 84000,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-2400000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "q118_neg_2399999",
+      "x": "-2399999",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 84000,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-2399999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_sec_minus_1",
+      "x": "-1001",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 86398,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-1001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_sec_exact",
+      "x": "-1000",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 86399,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-1000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_sec_plus_1",
+      "x": "-999",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 86399,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "neg_one",
+      "x": "-1",
+      "witness": {
+        "c": -1,
+        "p": 34,
+        "s": 86399,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "-1",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "zero",
+      "x": "0",
+      "witness": {
+        "c": 0,
+        "p": 0,
+        "s": 0,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "0",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_one",
+      "x": "1",
+      "witness": {
+        "c": 0,
+        "p": 0,
+        "s": 0,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "1",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_sec_minus_1",
+      "x": "999",
+      "witness": {
+        "c": 0,
+        "p": 0,
+        "s": 0,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_sec_exact",
+      "x": "1000",
+      "witness": {
+        "c": 0,
+        "p": 0,
+        "s": 1,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "1000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_sec_plus_1",
+      "x": "1001",
+      "witness": {
+        "c": 0,
+        "p": 0,
+        "s": 1,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "1001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_day_minus_1",
+      "x": "86399999",
+      "witness": {
+        "c": 0,
+        "p": 0,
+        "s": 86399,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "86399999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_day_exact",
+      "x": "86400000",
+      "witness": {
+        "c": 0,
+        "p": 1,
+        "s": 0,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "86400000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_day_plus_1",
+      "x": "86400001",
+      "witness": {
+        "c": 0,
+        "p": 1,
+        "s": 0,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "86400001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_cycle_minus_1",
+      "x": "3023999999",
+      "witness": {
+        "c": 0,
+        "p": 34,
+        "s": 86399,
+        "m": 999
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "3023999999",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_cycle_exact",
+      "x": "3024000000",
+      "witness": {
+        "c": 1,
+        "p": 0,
+        "s": 0,
+        "m": 0
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "3024000000",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "pos_cycle_plus_1",
+      "x": "3024000001",
+      "witness": {
+        "c": 1,
+        "p": 0,
+        "s": 0,
+        "m": 1
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "3024000001",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "i64_max_minus_1",
+      "x": "9223372036854775806",
+      "witness": {
+        "c": 3050056890,
+        "p": 17,
+        "s": 25975,
+        "m": 806
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "9223372036854775806",
+      "uniqueAcross2Pow66": true
+    },
+    {
+      "label": "i64_max",
+      "x": "9223372036854775807",
+      "witness": {
+        "c": 3050056890,
+        "p": 17,
+        "s": 25975,
+        "m": 807
+      },
+      "penultimateMul1000Wraps": false,
+      "admitted": true,
+      "reconstructed64": "9223372036854775807",
+      "uniqueAcross2Pow66": true
+    }
+  ],
+  "distinguishingControls": {
+    "missingInteriorConditionExclusionConfirmed": {
+      "verdict": "confirmed_lost_input",
+      "stage": "extra_condition_guard",
+      "lostTimestamp": -432198765432109,
+      "canonicalWitness": {
+        "c": -142923,
+        "p": 4,
+        "s": 40967,
+        "m": 891
+      },
+      "canonicalAdmitted": false,
+      "canonicalReconstructed": -432198765432109,
+      "alternativesChecked": true,
+      "alternativeEncodingsAdmitted": 0,
+      "satConflicts": 833
+    },
+    "missingInteriorOutputRemapConfirmed": {
+      "verdict": "confirmed_lost_input",
+      "stage": "output_xor_modifier",
+      "lostTimestamp": -432198765432109,
+      "canonicalWitness": {
+        "c": -142923,
+        "p": 4,
+        "s": 40967,
+        "m": 891
+      },
+      "canonicalAdmitted": true,
+      "canonicalReconstructed": -432198765432110,
+      "alternativesChecked": true,
+      "alternativeEncodingsAdmitted": 0,
+      "satConflicts": 834
+    },
+    "missingInteriorWithoutAltSearchUnconfirmed": {
+      "verdict": "unconfirmed_loss",
+      "stage": "extra_condition_guard",
+      "lostTimestamp": -432198765432109,
+      "canonicalWitness": {
+        "c": -142923,
+        "p": 4,
+        "s": 40967,
+        "m": 891
+      },
+      "canonicalAdmitted": false,
+      "canonicalReconstructed": -432198765432109,
+      "alternativesChecked": false
+    },
+    "wrongUnitOrder86400Then1000": {
+      "verdict": "refused_wrong_unit_order",
+      "reason": "units [86400, 1000] share cycle product 3024000000 with [1000, 86400] but reverse unit roles and emitted widths/coefficients"
+    },
+    "staleShapeAttribution": {
+      "verdict": "refused_stale_attribution",
+      "reason": "requestedShape does not match Whole#upToTwelve caller selection"
+    },
+    "inconclusiveBddBudget": {
+      "verdict": "inconclusive",
+      "subkind": "bdd_node_budget_exhausted",
+      "reason": "ROBDD exceeded node budget 16",
+      "elapsedMs": 4.945
+    },
+    "inconclusiveSatBudget": {
+      "verdict": "inconclusive",
+      "subkind": "sat_conflict_budget_exhausted",
+      "reason": "SAT search exceeded conflict budget 5",
+      "elapsedMs": 17.8
+    },
+    "restoredCommutedReversedGraph": {
+      "verdict": "verified_all_2_pow_64",
+      "domainBits": 64,
+      "partInputBits": 66,
+      "dagStats": {
+        "totalEntries": 5744,
+        "definedGates": 5743,
+        "inputsSeen": 66,
+        "opCounts": {
+          "constTrue": 1,
+          "input": 66,
+          "and": 3345,
+          "xor": 2331,
+          "ite": 0
+        },
+        "wordArity": 64,
+        "condArity": 6
+      },
+      "certifiedLocalAdderRelations": 3308,
+      "maxRobddNodesUsed": 9981,
+      "stagesVerified": [
+        "c_bounds_robbd_2_pow_33",
+        "p_bound_robbd_2_pow_6",
+        "s_bound_robbd_2_pow_17",
+        "m_bound_robbd_2_pow_10",
+        "stage_w1_39bit",
+        "stage_w2_55bit",
+        "stage_word_64bit",
+        "stage_sum_fits_65bit"
+      ],
+      "elapsedMs": 81.677
+    }
+  },
+  "liveScopedDevRustProbe": {
+    "executed": false,
+    "status": "not_requested_or_no_4g_systemd_scope",
+    "reason": "Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined (consider using --machine=<user>@.host --user to connect to bus of other user)",
+    "prescribedCommand": "systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300 python3 verification/experiments/whole-coverage/check_whole_coverage.py --run-scoped-rust-probe --update-results"
+  },
+  "correspondenceSeparation": {
+    "kernelProvedInLean4_36_0": [
+      "Two-unit Blaster::cycled Frame-0 scaled-origin fallback (-9223372036915200000 < -2^63 -> offset 0) and exact emitted parameters (33/6/17/10 part bits, 65-bit sum_fits)",
+      "Universal 2^64 all-input coverage and 2^66 soundness + uniqueness bijection for WholeConditionsHold and WholeReconstruct64",
+      "Exact stage-by-stage intermediate wrap characterization including transient mul64(w2, 1000) modular borrow on [I64_MIN, I64_MIN + 807] and Blaster::fit 39-bit / 55-bit sign extensions",
+      "Unguarded scaled-origin mutant losing all timestamps < 9223372036794351616 while keeping [9223372036794351616, I64_MAX]",
+      "Wrong unit order [86400, 1000] sharing product 3024000000 while reversing unit widths and linear coefficients"
+    ],
+    "checkedByZeroHintCompositionalConsumer": [
+      "All 2^66 part-bit assignments on the 5,744-entry, 6-condition Boolean gate DAG whole_cycled_graph.json agree with WholeConditionsHold and WholeReconstruct64"
+    ],
+    "sourceToGraphAndCallerBridge": "Pinned Rust/Java sources match Q118 byte-for-byte, Whole.class matches Q118 when javac is present, and BlasterMirror matches all 803 gates of Q114's landed Rust export byte-for-byte (plus reviewer lc-r-2's live 4 GiB-scoped dev observation of 5,744 defs and 6 conditions on base 80ac408df481); run --run-scoped-rust-probe in a host shell with user D-Bus to re-execute live Rust caller + DAG export directly.",
+    "firstGap": "Whole.upToTwelve's downstream Java property verdict (0 <= part <= 12) and full Rust source-to-Lean AST extraction remain outside the kernel-proved input-encoding theorem."
+  },
+  "reopenConditions": [
+    "Any SHA-256 change to Whole.java, lib/src/bmc/cycles.rs, lib/src/bmc/bits/cycles.rs, lib/src/bmc/bits/bounds.rs, lib/src/bmc/bits.rs, lib/src/bmc/sums.rs, or lib/src/bmc/quotients.rs",
+    "Any change to lib/lean/toolchain.json, lib/lean/foundational-v1.json, lib/python/lean_kernel.py, or compiled Whole.class",
+    "Any change to WholeCoverage.lean, whole-coverage.lean-recipe.json, whole_cycled_graph.json, or check_whole_coverage.py"
+  ]
+}

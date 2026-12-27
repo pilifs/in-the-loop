@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T17:38:40Z",
-  "duration_seconds": 34088,
+  "ended": "2026-12-27T19:22:40Z",
+  "duration_seconds": 40328,
   "stats": {
     "turns": 2,
-    "api_calls": 457,
-    "tool_calls": 648,
-    "tool_errors": 24,
-    "compactions": 3,
+    "api_calls": 561,
+    "tool_calls": 822,
+    "tool_errors": 30,
+    "compactions": 5,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 2740963,
-      "output_tokens": 843806,
-      "cache_read_input_tokens": 120138629,
+      "input_tokens": 3989221,
+      "output_tokens": 1172525,
+      "cache_read_input_tokens": 148320693,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 250,
-    "Read": 202,
-    "Edit": 104,
-    "Write": 61,
-    "update_steps": 18,
-    "manage_task": 13
+    "Bash": 312,
+    "Read": 280,
+    "Edit": 112,
+    "Write": 68,
+    "update_steps": 28,
+    "manage_task": 22
   },
   "files_touched": [
     "verification/experiments/lean-trial-kani/Cargo.toml",
@@ -51,6 +51,10 @@
     "verification/experiments/probe-admission/check_admission.py",
     "verification/experiments/probe-admission/probe_driver.rs",
     "verification/experiments/probe-admission/run_admission.py",
+    "verification/experiments/whole-coverage/README.md",
+    "verification/experiments/whole-coverage/WholeCoverage.lean",
+    "verification/experiments/whole-coverage/check_whole_coverage.py",
+    "verification/experiments/whole-coverage/whole_probe.rs",
     "~/.cache/in-the-loop/lc-2-q115-reasons/binding.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/cap-required.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/exact-repro.txt",
@@ -124,24 +128,52 @@
     {
       "index": 3,
       "started": "2026-12-27T14:55:50Z",
-      "ended": "2026-12-27T17:38:40Z",
+      "ended": "2026-12-27T18:26:57Z",
       "turns": 1,
-      "api_calls": 67,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 750076,
-        "output_tokens": 245431,
-        "cache_read_input_tokens": 17576942,
+        "input_tokens": 1291638,
+        "output_tokens": 272034,
+        "cache_read_input_tokens": 28572590,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 455665
+      "peak_context_tokens": 504256
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T18:27:07Z",
+      "ended": "2026-12-27T19:08:34Z",
+      "turns": 0,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 494190,
+        "output_tokens": 270721,
+        "cache_read_input_tokens": 13065919,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 483229
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T19:08:34Z",
+      "ended": "2026-12-27T19:22:40Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 212506,
+        "output_tokens": 31395,
+        "cache_read_input_tokens": 4120497,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 187623
     }
   ],
   "log": {
-    "sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359",
-    "bytes": 5084328,
-    "lines": 1214,
+    "sha256": "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6",
+    "bytes": 7172048,
+    "lines": 1514,
     "gzip_bytes": null,
-    "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
+    "cutId": "14d7c0a576135ed47ac6b63465819899538e963fc5afc6cbe4ec0e553a71fc24",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -226,6 +258,14 @@
       "summary": "Withhold false-production-verdict promotion without JVM harness replay",
       "body": "Record target_class_sha256 and assertion_text in PropertyContextRecord and unconditionally withhold CONFIRMED_FALSE_PRODUCTION_VERDICT inside the input-relation diagnostic (returning UNSUPPORTED_OR_MISMATCHED_EVIDENCE / confirmed_false_production_verdict_withheld_requires_external_jvm_harness_replay when an external refutation receipt is supplied), because preserved input-relation analysis proves witness admission versus witness loss (SURPRISING_LOST_INPUT) whereas refuting an arbitrary --assert claim on production requires external real-JVM replay of the exact verified PropertyHarness.class and target .class bytes. Verified via check_admission.py (11 tests), doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
       "log_sha256": "0bf214b1e2504c6dbbbf82e7ae344a1ec65228fc132ff5cfcfe7291aab6e0359"
+    },
+    {
+      "change_id": "loppxyuxlsqwuovmwllpwozmkvwtkvlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check all 2^64 signed timestamps in two-unit Whole encoding",
+      "body": "Add isolated Q181 verification package under verification/experiments/whole-coverage/ proving universal 2^64 signed millisecond coverage and 2^66 soundness/uniqueness for Whole.upToTwelve's two-unit Blaster::cycled representation (width=64, size=35, units=[1000, 86400], offset=-106751991168 falling back via scaled origin -9223372036915200000 < -2^63 to offset=0, part widths 33/6/17/10, 39/55-bit Blaster::fit, transient mul64(w2, 1000) -192 borrow on [MIN, MIN+807], and 65-bit sum_fits) in Lean 4.36.0 under foundational-v1 and verifying agreement across all 2^66 tuples on the 5,744-gate, 6-condition DAG via a zero-hint compositional consumer plus distinguishing controls. Verified with check_whole_coverage.py -v, doc_links.py --changed, escapes --changed, and test_costs.py run --changed (run f90e1d82791648088623b27d3a86aafe: 17/18 targets and 236/236 replays passed in sandbox; nested-bwrap test_workflow_replay.py left for host shell).",
+      "log_sha256": "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6"
     }
   ],
   "logs": {
@@ -307,6 +347,15 @@
       "lines": 1214,
       "gzip_bytes": null,
       "cutId": "9e6c3f4ee07719a7dfc40aa9254ce8f0c981fdca68b15361cd221b94fb9abf0f",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "e4b2718f64a32aa32ca627fdf5feea60e3f2614d7c3ad21b63ae902bb2ac9cb6": {
+      "url": null,
+      "bytes": 7172048,
+      "lines": 1514,
+      "gzip_bytes": null,
+      "cutId": "14d7c0a576135ed47ac6b63465819899538e963fc5afc6cbe4ec0e553a71fc24",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
