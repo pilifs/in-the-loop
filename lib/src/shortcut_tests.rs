@@ -23,6 +23,7 @@ class Amount extends Shape {
 }
 class Net extends Amount implements Price { Net(int x) { super(x); } }
 class Box { final Price price; Box(int x) { price = new Net(x); } }
+class ArrayBox { final Net[] prices; ArrayBox(int x) { prices = new Net[] { new Net(x) }; } }
 class Bad extends RuntimeException { public Bad() {} }
 class Init { static { Cases.k = INITIAL; } static int square(int x) { return x * x; } }
 interface Hook { int seed = Cases.seed(); default int f() { return 1; } }
@@ -108,6 +109,8 @@ fn observer_calls_prevent_the_identical_exit_and_cached_claims() {
     crate::tool_tier!();
     let Some((dir, before, after)) = builds() else { return };
     let root = dir.path();
+    let fields = crate::equivalence::fields_of(&after, "tiny/ArrayBox", &mut Vec::new()).unwrap().unwrap_err();
+    assert!(fields.contains("the field prices of tiny.ArrayBox has type tiny.Net[]"), "{fields}");
     for (name, descriptor) in [("price", "(I)Ltiny/Price;"), ("boxed", "(I)Ltiny/Box;"),
                                ("shape", "(I)Ltiny/Shape;"), ("opaque", "(I)Ljava/lang/Object;"), ("array", "(I)[Ltiny/Net;")] {
         let method = MemberRef::new("tiny/Cases", name, descriptor);
@@ -118,6 +121,12 @@ fn observer_calls_prevent_the_identical_exit_and_cached_claims() {
         let sig = MethodDescriptor::parse(descriptor).unwrap();
         let names = ["x".to_string()];
         let mut layout = Layout::plain(&names, &sig.params);
+        if name == "array" {
+            // The same build must also reach an explained refusal before the solver.
+            assert!(shared::plan(&before, &before, &method, &method, true).identical.is_none());
+            let gap = crate::harness::generate("tiny/Cases", name, &layout, &sig.ret, None, 8, None).unwrap_err();
+            assert!(gap.to_string().contains("returns tiny.Net[]"), "{gap}");
+        }
         if matches!(name, "price" | "boxed") {
             let Type::Object(class) = &sig.ret else { unreachable!() };
             let fields = crate::equivalence::fields_of(&after, class, &mut Vec::new()).unwrap().unwrap();

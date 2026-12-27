@@ -94,3 +94,19 @@ reported observations. None changed a verdict.
 | [Mutual](../../lib/tests/summaries.rs) | The proof succeeded with zero callee assumptions where the test expected one. | Neither method can rely on its partner in the cycle. |
 | [Timer](../../lib/tests/dependencies.rs) | The exact rerun bypassed the cache even with the clock set to null. | Decline both shortcuts for the interface field. With primitive fields, allow an exact hit and miss on a constructor edit. |
 | [Tag, two cases](../../lib/tests/interface_regression.rs) | Replay displayed the accessor values instead of the implementation fields. | Check both versions through `getKey()` and `getValue()` on ordinary and null requests. |
+
+### Arrays of references
+
+The `ret-array` comparison returned `q.Net[]`. On `9f8efd7c8378` the generated
+comparison tried to compare references as primitives and stopped with exit 101.
+On the base revision `5b7cc3e4df11`, [generation](../../lib/src/equivalence.rs)
+already preceded the identical-method exit, so even an unchanged pair could reach
+this branch.
+
+The [array unit test](../../lib/src/harness/mod.rs) reproduced the panic on the
+batch revision without starting a solver. With the correction it gets a named
+refusal for `q.Net[]`, `String[]` and `int[][]` in the ordinary comparison harness.
+Primitive arrays still generate a comparison. The [class-file test](../../lib/src/shortcut_tests.rs)
+also checks the unchanged pair and an object with an array field.
+The separate [paired check](../../lib/src/pairing.rs) still accepts `String[]` inputs.
+The queue did not run the correction.

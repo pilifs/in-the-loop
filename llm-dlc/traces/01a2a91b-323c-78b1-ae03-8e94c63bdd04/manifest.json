@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T14:24:46.576Z",
-  "duration_seconds": 247991,
+  "ended": "2026-12-27T15:11:47.281Z",
+  "duration_seconds": 250811,
   "stats": {
     "turns": 32,
-    "api_calls": 2858,
-    "tool_calls": 5371,
-    "tool_errors": 52,
+    "api_calls": 2913,
+    "tool_calls": 5487,
+    "tool_errors": 61,
     "compactions": 7,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5162024,
-      "output_tokens": 960997,
-      "cache_read_input_tokens": 773127973,
+      "input_tokens": 5205241,
+      "output_tokens": 974235,
+      "cache_read_input_tokens": 782958047,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2775,
-    "Bash": 2367,
-    "apply_patch": 182,
+    "exec": 2830,
+    "Bash": 2424,
+    "apply_patch": 186,
     "wait": 26,
     "send_message_to_user_async": 12,
     "sleep": 6,
@@ -114,6 +114,7 @@
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-04167980bf0e4baeba4cc34a0bf9c079.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-4e3f52b3a9a74edbba19be82deb6ffb7.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-512155c9e7ec4a70a7743bb2d97e3c15.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-9f726b454c5541f1a2185a20a5ebab44.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-drain-reason.json",
@@ -256,24 +257,24 @@
     {
       "index": 7,
       "started": "2026-12-27T13:59:37.446Z",
-      "ended": "2026-12-27T14:24:46.576Z",
+      "ended": "2026-12-27T15:11:47.281Z",
       "turns": 0,
-      "api_calls": 138,
+      "api_calls": 193,
       "usage": {
-        "input_tokens": 152622,
-        "output_tokens": 31805,
-        "cache_read_input_tokens": 15994608,
+        "input_tokens": 195839,
+        "output_tokens": 45043,
+        "cache_read_input_tokens": 25824682,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 158137
+      "peak_context_tokens": 200867
     }
   ],
   "log": {
-    "sha256": "431db44e4682234ac076cf068b351ac7a9a6765887b5e192b0de01d241c50a67",
-    "bytes": 28004355,
-    "lines": 22414,
+    "sha256": "23fdf85e077c4148220a9c625dd48a54f9398b65b4c6d4bab442356aab803620",
+    "bytes": 28432105,
+    "lines": 22863,
     "gzip_bytes": null,
-    "cutId": "69ce0046f04439af496e3f732751faccf1b81121d9fa47f4b7914ff94ab5f816",
+    "cutId": "85b489d0da35a56553bbae66b35853402f33ef08329bfcb5bb1b97d1415dd7bf",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -734,6 +735,14 @@
       "summary": "Queue the VF-216 synthetic comparisons (verification pending)",
       "body": "The reviewed q126-repair manifest pins 9f8efd7c8378 and contains 24 jobs for the five false claims, neighboring programs and controls. Use this batch once. Do not resubmit failed or incomplete jobs. Each comparison has separate output paths and a bound of four sequential requests per job.\n\nAll job fields and 110 output paths matched the reviewed manifest. Quick series checks passed 261 Python cases and 228 replays. The identical library tree passed 1,068 Rust unit and tool cases. The test register and guide links passed.\n\n20261227-134400-q126-repair-price-76a3c832\n20261227-134400-q126-repair-setter-9cfd4dd8\n20261227-134400-q126-repair-bad-96f3eac8\n20261227-134400-q126-repair-inverse-de468cf4\n20261227-134400-q126-repair-init-dfcefbe0\n20261227-134400-q126-repair-jdk-e382686c\n20261227-134400-q126-repair-repeat-price-ca19aab2\n20261227-134400-q126-repair-repeat-setter-74485e07\n20261227-134400-q126-repair-repeat-bad-09ce4e9f\n20261227-134400-q126-repair-repeat-inverse-bcf56ae3\n20261227-134400-q126-repair-repeat-init-ec47a6fe\n20261227-134400-q126-repair-accessors-18f58807\n20261227-134400-q126-repair-objects-15b269bf\n20261227-134400-q126-repair-values-b1c17b74\n20261227-134400-q126-repair-receivers-bcc19a1b\n20261227-134400-q126-repair-other-writes-bfb72f0e\n20261227-134400-q126-repair-exceptions-0105a5c0\n20261227-134400-q126-repair-arguments-23ec77e1\n20261227-134400-q126-repair-classes-f757cf33\n20261227-134400-q126-repair-interfaces-3461fe39\n20261227-134400-q126-repair-integer-helpers-f2e74a9b\n20261227-134400-q126-repair-native-helpers-16e8f594\n20261227-134400-q126-repair-native-sharing-1ae2ce51\n20261227-134400-q126-repair-cache-c1b0e62f",
       "log_sha256": "431db44e4682234ac076cf068b351ac7a9a6765887b5e192b0de01d241c50a67"
+    },
+    {
+      "change_id": "xmsuwkxpklnwoxloypxoxmqusnnkyryt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse unsupported array elements before generating comparisons",
+      "body": "The VF-216 ret-array job reached an unreachable reference case while generating an element-by-element comparison. The existing harness only supports primitive elements. Name unsupported array results and parameters at entry and preserve the separate String array input path. No checker or cache rule changes for other types.\n\nThe array unit test reproduced the panic on the batch head without a solver. With this fix all 18 harness unit tests, four focused class-file tests, 261 quick Python cases and 228 saved replays passed. No job was repeated. The array refusal is supported by the quick tests only.",
+      "log_sha256": "23fdf85e077c4148220a9c625dd48a54f9398b65b4c6d4bab442356aab803620"
     }
   ],
   "logs": {
@@ -1193,6 +1202,15 @@
       "lines": 22414,
       "gzip_bytes": null,
       "cutId": "69ce0046f04439af496e3f732751faccf1b81121d9fa47f4b7914ff94ab5f816",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "23fdf85e077c4148220a9c625dd48a54f9398b65b4c6d4bab442356aab803620": {
+      "url": null,
+      "bytes": 28432105,
+      "lines": 22863,
+      "gzip_bytes": null,
+      "cutId": "85b489d0da35a56553bbae66b35853402f33ef08329bfcb5bb1b97d1415dd7bf",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

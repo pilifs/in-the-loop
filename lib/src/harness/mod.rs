@@ -2182,6 +2182,16 @@ pub fn generate(class_internal: &str, method: &str, layout: &Layout, ret: &Type,
 }
 
 fn generate_untimed(class_internal: &str, method: &str, layout: &Layout, ret: &Type, unchanged_unless: Option<&str>, max_array_length: u32, before: Option<&BeforeMethod>) -> Result<Harness, Error> {
+    // This harness compares array elements as primitive values. A reference
+    // needs an observation of its own, which the element loop cannot emit.
+    // String[] inputs supported by the paired property check take another path.
+    let unsupported_array = |t: &Type| matches!(t, Type::Array(element) if !element.is_primitive());
+    if unsupported_array(ret) {
+        return Err(Error::new(format!("{method} returns {}. This check compares only arrays with primitive elements.", ret.java_name())));
+    }
+    if let Some(p) = layout.params.iter().find(|p| unsupported_array(&p.ty)) {
+        return Err(Error::new(format!("parameter {} has type {}. This check compares only arrays with primitive elements.", p.name, p.ty.java_name())));
+    }
     let mut harness = generate_in(class_internal, method, layout, ret, unchanged_unless, max_array_length, before, false)?;
     harness.probe = generate_in(class_internal, method, layout, ret, unchanged_unless, max_array_length, before, true)?.bytes;
     Ok(harness)
@@ -5168,8 +5178,19 @@ mod tests {
         assert_eq!(accessor_calls("previous.tokens + previousTokens.x - result.tokens()", "previous", &old), "previous.tokens() + previousTokens.x - result.tokens()");
     }
 
+    // guards: esc-512155c9e7ec4a70a7743bb2d97e3c15
     #[test]
     fn generates_an_equivalence_harness_over_arrays() {
+        // VF-216 ret-array. Reject the comparison before emitting the element loop.
+        for (descriptor, name) in [("[Lq/Net;", "q.Net[]"), ("[[I", "int[][]"), ("[Ljava/lang/String;", "java.lang.String[]")] {
+            let array = Type::parse(descriptor).unwrap();
+            let scalar = Layout::plain(&["x".into()], &[Type::Int]);
+            let reason = generate("q/M", "price", &scalar, &array, None, 8, None).unwrap_err().to_string();
+            assert!(reason.contains(&format!("returns {name}")) && reason.contains("primitive elements"), "{reason}");
+            let input = Layout::plain(&["items".into()], &[array]);
+            let reason = generate("q/M", "size", &input, &Type::Int, None, 8, None).unwrap_err().to_string();
+            assert!(reason.contains(&format!("parameter items has type {name}")), "{reason}");
+        }
         let params = params(&["chars".into(), "out".into()], &[Type::Array(Box::new(Type::Char)), Type::Array(Box::new(Type::Byte))]);
         let harness = generate("net/example/Utf8", "encodeInto", &flat(&params), &Type::Int, None, 6, None).unwrap();
         let class = ClassFile::parse(&harness.bytes).unwrap();

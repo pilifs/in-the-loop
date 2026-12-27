@@ -388,6 +388,9 @@ The final state of the receiver counts too. For example, a timer with a clock
 interface field loses both shortcuts even when the constructor always receives
 a null clock and the method returns an integer. A timer with only primitive fields
 can still reuse an exact proof, provided the constructors also match.
+The ordinary regression harness compares arrays with primitive elements.
+It refuses a result such as `Price[]` or `int[][]` by name before generating the comparison.
+The paired property check still supports `String[]` inputs.
 Replay executes the declared accessors, including inherited ones. Failure to read an
 observation leaves the replay incomplete. The running binary's digest in the cache key
 also separates earlier checkers. See [VF-216](../verification/findings.md#vf-216-the-java-checker-verified-five-claims-that-a-jvm-contradicts)
