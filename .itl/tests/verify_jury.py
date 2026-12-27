@@ -1,7 +1,12 @@
 """Check selected evidence, counts and classifications against Pelican's independent jury reader."""
+import argparse
 from collections import Counter
+from contextlib import redirect_stdout
+import csv
+import io
 from pathlib import Path
 import sys
+import textwrap
 import tomllib
 from unittest.mock import patch
 
@@ -14,6 +19,16 @@ import project_jury
 from itl_inference import decode, pin, require
 from itl_questions import case_groups
 from itl_support import Study, agreement_evidence, compare
+
+
+COLUMNS = ("Haiku.real", "Luna.real", "Haiku.duplicate", "Luna.duplicate")
+EXAMPLES = {
+    "Two more Ys": (273, 1),
+    "Gap without conflict": (10, 23),
+    "X without N": (60, 508),
+    "N without X": (24, 79),
+    "Both N and X": (2, 27),
+}
 
 
 def check(answer, cases, arms, removed, minimum):
@@ -234,10 +249,19 @@ def check_work_lists(early, late, cases):
     return result
 
 
+def raw_marks(case):
+    marks = []
+    for column in COLUMNS:
+        model, arm = column.split(".")
+        vote = case["votes"][model][arm]
+        marks.append(vote["action"] + vote["condition"])
+    return tuple(marks)
+
+
 def check_guide(lists, cases):
     guide = (PROJECT / "jury.md").read_text(encoding="utf-8")
     exercise = guide.split("## Which provisional citations survive a second reading?")[1]
-    before, answer = exercise.split("<details>")
+    before, answer = exercise.split("</details>", 1)[0].split("<details>")
     require("Haiku.duplicate" not in before and "Luna.duplicate" not in before,
             "follow-up visible before the exercise")
 
@@ -248,27 +272,25 @@ def check_guide(lists, cases):
     for decision, ids in lists.items():
         links = " · ".join(map(link, ids))
         require(f"| {decision} | {len(ids)} | {links} |" in answer, f"wrong list for {decision}")
-    columns = "Haiku.real", "Luna.real", "Haiku.duplicate", "Luna.duplicate"
-    require("| Pitch | " + " | ".join(columns) + " | Decision |" in answer, "wrong condition columns")
+    require("| Pitch | " + " | ".join(COLUMNS) + " | Decision |" in answer, "wrong condition columns")
     for n, decision in [(20, "Cite both"), (17, "Keep one"), (75, "Withdraw")]:
         case = cases[n-1]
-        marks = []
-        for column in columns:
-            model, arm = column.split(".")
-            vote = case["votes"][model][arm]
-            marks.append(vote["action"] + vote["condition"])
+        marks = raw_marks(case)
         label = "Keep only Luna" if decision == "Keep one" else decision
-        require(case["id"] in lists[decision] and marks[:2] == ["Y?", "YY"] and marks[-1] == "YY"
+        require(case["id"] in lists[decision] and marks[:2] == ("Y?", "YY") and marks[-1] == "YY"
                 and f"| {link(case['id'])} | {' | '.join(marks)} | {label} |" in answer,
                 f"wrong example or source at {n}")
 
+    for group, (count, n) in EXAMPLES.items():
+        key = f"pitch-{n:03}"
+        first, second, haiku, luna = raw_marks(cases[n-1])
+        require(first[1] == second[1] == "Y" and duplicate_group(haiku[1], luna[1]) == group and
+                f"| {group} | {count} | {link(key)} | {haiku} | {luna} |" in guide,
+                f"wrong two-model example for {group}")
 
-def check_rotation(raw, scores, spec, early, original):
+
+def invented(lines, scores, spec):
     """Only a test copy has a different pin. No real input bypasses the projector."""
-    lines = [line.split(",") for line in raw.decode("ascii").splitlines()]
-    column = lines[0].index("Haiku.duplicate")
-    lines[17][column], lines[20][column], lines[75][column] = (
-        lines[20][column], lines[75][column], lines[17][column])
     changed = ("\n".join(",".join(row) for row in lines) + "\n").encode("ascii")
     try:
         project_jury.project(changed)
@@ -283,10 +305,96 @@ def check_rotation(raw, scores, spec, early, original):
     for minimum in (1, 2):
         late[minimum] = Study(h, dict(spec, rule=dict(type="agreement", minimum=minimum))).answer()
         check(late[minimum], data["cases"], ["real", "duplicate"], None, minimum)
-    rotated = check_work_lists(early, late, data["cases"])
+    return changed, data["cases"], late
+
+
+def check_rotation(raw, scores, spec, early, original):
+    lines = [line.split(",") for line in raw.decode("ascii").splitlines()]
+    column = lines[0].index("Haiku.duplicate")
+    lines[17][column], lines[20][column], lines[75][column] = (
+        lines[20][column], lines[75][column], lines[17][column])
+    _, cases, late = invented(lines, scores, spec)
+    rotated = check_work_lists(early, late, cases)
     moved = {"pitch-020": "pitch-017", "pitch-075": "pitch-020", "pitch-017": "pitch-075"}
     for name, ids in original.items():
         require(rotated[name] == sorted(moved.get(k, k) for k in ids), f"wrong rotation in {name}")
+
+
+def duplicate_group(haiku, luna):
+    """Only for pitches with two first Ys. One contrary mark outweighs a gap."""
+    marks = {haiku, luna}
+    if "N" in marks:
+        return "Both N and X" if "X" in marks else "N without X"
+    if "X" in marks:
+        return "X without N"
+    return "Gap without conflict" if "?" in marks else "Two more Ys"
+
+
+def citations(raw, cases, early, late, gains):
+    """Cross-check the four raw cells and their classification with the two-origin answers."""
+    first = {k for k, v in early[2]["cases"].items() if v.get("value") == "Y"}
+    combined = {k for k, v in late[2]["cases"].items() if v.get("value") == "Y"}
+    require(len(first) == 369 and len(combined) == 295 and combined - first == set(gains),
+            "changed two-model citations")
+    require("pitch-008" in first and "pitch-020" in combined - first, "wrong starting population")
+    rows, favorable = {}, set()
+    table = csv.DictReader(raw.decode("ascii").splitlines())
+    for line, (case, row) in enumerate(zip(cases, table, strict=True), 2):
+        key = case["id"]
+        cells = tuple(row[column] for column in COLUMNS)
+        require(key == f"pitch-{int(row[table.fieldnames[0]]):03}" and cells == raw_marks(case),
+                f"different citation at line {line}")
+        a, b, c, d = (cell[1] for cell in cells)
+        require((key in first) == (a == b == "Y"), f"wrong initial support at {key}")
+        group = duplicate_group(c, d) if key in first else None
+        if group:
+            require((key in combined) == (group in ("Two more Ys", "Gap without conflict")),
+                    f"wrong continuing support at {key}")
+        if all(jury_card.verdict(*cell) == "Y" for cell in cells):
+            favorable.add(key)
+        rows[key] = (line, cells, group, key in combined)
+    require(Counter(group for _, _, group, _ in rows.values() if group)
+            == {label: n for label, (n, _) in EXAMPLES.items()}, "different duplicate groups")
+    require(len((first - combined) & favorable) == 56, "different conflicts with four overall yeses")
+    return rows, favorable
+
+
+def check_swap(raw, scores, spec, early, gains, rows, favorable):
+    lines = [line.split(",") for line in raw.decode("ascii").splitlines()]
+    for name in COLUMNS[2:]:
+        col = lines[0].index(name)
+        lines[1][col], lines[508][col] = lines[508][col], lines[1][col]
+    changed, cases, late = invented(lines, scores, spec)
+    swapped, yes = citations(changed, cases, early, late, gains)
+    require(yes == favorable, "swapping YY and YX changed overall verdicts")
+    moved = {"pitch-001": "pitch-508", "pitch-508": "pitch-001"}
+    for key, (line, cells, _, _) in rows.items():
+        other = moved.get(key, key)
+        _, donor, decision, support = rows[other]
+        require(swapped[key] == (line, cells[:2] + donor[2:], decision, support),
+                f"wrong decision or citation after exchange at {key}")
+
+
+def show_citations(rows, pitch):
+    if pitch == "all":
+        for label in EXAMPLES:
+            ids = [key.removeprefix("pitch-") for key, (_, _, group, _) in rows.items() if group == label]
+            print(f"{label} ({len(ids)})")
+            print(textwrap.fill(" ".join(ids), width=79))
+        print("Inspect any ID with --citations NNN")
+        return
+    line, cells, group, kept = rows[pitch]
+    print(pitch, "· votes.csv line", line)
+    for column, code in zip(COLUMNS, cells, strict=True):
+        print(f"  {column:<16} {code}  condition {code[1]}")
+    print("First reading · Did both mark kept?", "Yes" if group else "No")
+    print("Combined · Is kept uncontested with two models?", "Yes" if kept else "No")
+    repeated = all(v[1] == "Y" for v in cells[2:])
+    print("Duplicate · Did both explicitly mark kept?", "Yes" if repeated else "No")
+    if group:
+        print("Retain" if kept else "Qualify", "the combined claim ·", group)
+    else:
+        print("Gain after rereading" if kept else "Outside the original 369")
 
 
 def verify():
@@ -352,7 +460,25 @@ def verify():
     print("New Y from another reading", len(extra), "from accepting one model", len(fewer), "in common", 0)
     for name, keys in lists.items():
         print(name, len(keys), *keys)
+    rows, favorable = citations(raw, control["cases"], early, late, extra)
+    check_swap(raw, scores, spec, early, extra, rows, favorable)
+    return rows
 
 
 if __name__ == "__main__":
-    verify()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--citations", nargs="?", const="all", metavar="PITCH",
+                        help="list the five two-model groups or inspect a number or pitch-NNN")
+    args = parser.parse_args()
+    if args.citations is None:
+        verify()
+    else:
+        pitch = args.citations
+        if pitch != "all":
+            pitch = pitch.removeprefix("pitch-")
+            if not (pitch.isascii() and pitch.isdigit() and len(pitch) <= 3 and 1 <= int(pitch) <= 950):
+                parser.error("choose a pitch from 1 to 950")
+            pitch = f"pitch-{int(pitch):03}"
+        with redirect_stdout(io.StringIO()):
+            rows = verify()
+        show_citations(rows, pitch)
