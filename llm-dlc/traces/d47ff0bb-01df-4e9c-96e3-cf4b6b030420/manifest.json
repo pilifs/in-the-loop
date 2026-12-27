@@ -2200,6 +2200,14 @@
       "summary": "End the hook of a plain commit normally if its log fails",
       "body": "After an error, the hook of a plain commit writes to the private hook log. If that log couldn't be written either, the hook ended with an uncaught exception after its answer and printed the detail of the failed write.\n\nBoth log calls of the hook now go through one that never fails and never tries again. The answer and the end are the same as with a log that works, for Claude Code and for Antigravity, also if another operation has the repository.\n\nThe hook at the end of a turn has the same fault. It has a record of its own and isn't repaired here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675"
+    },
+    {
+      "change_id": "roxrmuvmuwspxplmrvnsolmqxzmytpot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the failing hook log",
+      "body": "The defect record now names 446d0bcd8c3d as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675"
     }
   ],
   "logs": {
