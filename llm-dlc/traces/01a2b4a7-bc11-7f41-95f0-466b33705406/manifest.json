@@ -1,0 +1,129 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are COR, the worker of team cor. Read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round cor-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-26T23:57:11.558Z",
+  "ended": "2026-12-27T01:07:12.373Z",
+  "duration_seconds": 4201,
+  "stats": {
+    "turns": 2,
+    "api_calls": 127,
+    "tool_calls": 235,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 233999,
+    "usage": {
+      "input_tokens": 225698,
+      "output_tokens": 42909,
+      "cache_read_input_tokens": 19849994,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 126,
+    "Bash": 92,
+    "apply_patch": 17
+  },
+  "files_touched": [
+    "engine/cli/README.md",
+    "engine/cli/src/main.rs",
+    "engine/cli/src/provenance/collaboration/display.rs",
+    "engine/cli/tests/agents.rs",
+    "llm-dlc/loops/commit-link-coverage-results.md",
+    "llm-dlc/regressions/esc-11171aed74c64b30bce648eb74e966ed.json",
+    "llm-dlc/regressions/esc-5cae719fd4a44022860bd8224b5ee53c.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-26T23:57:11.558Z",
+      "ended": "2026-12-27T01:07:12.373Z",
+      "turns": 2,
+      "api_calls": 127,
+      "usage": {
+        "input_tokens": 225698,
+        "output_tokens": 42909,
+        "cache_read_input_tokens": 19849994,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 233999
+    }
+  ],
+  "log": {
+    "sha256": "89fb17438beddfbd20920ad9f1d48dbc92292a968fb5d99bfc20adb1c556deb8",
+    "bytes": 1773553,
+    "lines": 986,
+    "gzip_bytes": null,
+    "cutId": "0bcf7d969e05f0954a56be3663fe2cb8f25ff4a5b1c4a58fc3080249d2cce250",
+    "generation": 1,
+    "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mtpwvysypromktmpkxsxytmvtzprsrzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain contribution links and maker gaps in itl why --collaboration",
+      "body": "A whole-session link can survive withdrawal of the link to a single command. Show each link, its journal position and its state at the selected reading. Keep maker receipts, recording gaps and review coverage separate, including on replay. The renderer uses the existing report and leaves source selection and withholding unchanged.\n\nCompared development builds with disposable Git repositories and checked v2 snapshots. Session-only replay stayed pinned. A report relying on the withdrawn command still returned exit 3 and empty stdout after relinking. The quick run passed 509 tests and matched 215 replays. The slower tests were left out.",
+      "log_sha256": "d5f68143d888ebc5630139b2dd20c89319aed223f43e3a31ce15c5a0ef1bc39e"
+    },
+    {
+      "change_id": "tzpxnkomsuyqpvnwzzvprqmmknntnuzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve why a caller or journal could not be checked",
+      "body": "The collaboration report now distinguishes six reasons for an unavailable caller. A failed journal remains distinguishable from a journal with a colliding prefix. The report identifies discovery and writer descriptor failures separately.\n\nTwo focused guards failed on the first handoff and passed on this change. Replaying one synthetic report with six receipts and an unavailable worktree journal showed each reason and the one remaining link. The quick series passed 511 tests, matched 215 replays and matched six regression guards. Ten slower tests stayed out.",
+      "log_sha256": "13d7cda8c66eae518dd2a10a8e0182a14c5458ed7b6520a6e2627243934b34ab"
+    },
+    {
+      "change_id": "wunmmmvuzkplusukrkvswowkmzwxllxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both collaboration regression records to the verified fix",
+      "body": "Record the exact revision that restored the missing receipt reasons and source identities. All six linked guards matched in a quick run from the original base, with 511 tests passing and 215 saved replays agreeing.",
+      "log_sha256": "89fb17438beddfbd20920ad9f1d48dbc92292a968fb5d99bfc20adb1c556deb8"
+    }
+  ],
+  "logs": {
+    "d5f68143d888ebc5630139b2dd20c89319aed223f43e3a31ce15c5a0ef1bc39e": {
+      "url": null,
+      "bytes": 1398371,
+      "lines": 639,
+      "gzip_bytes": null,
+      "cutId": "8a305a00532d2fdc63bf67e0df68e0e62631f3a97bbbd35227c4a74058314224",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "13d7cda8c66eae518dd2a10a8e0182a14c5458ed7b6520a6e2627243934b34ab": {
+      "url": null,
+      "bytes": 1730211,
+      "lines": 928,
+      "gzip_bytes": null,
+      "cutId": "2fa06d4ec27aa93f46fd17b9b94f5c577b54e226ff3c8e8cd737558645f753d9",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "89fb17438beddfbd20920ad9f1d48dbc92292a968fb5d99bfc20adb1c556deb8": {
+      "url": null,
+      "bytes": 1773553,
+      "lines": 986,
+      "gzip_bytes": null,
+      "cutId": "0bcf7d969e05f0954a56be3663fe2cb8f25ff4a5b1c4a58fc3080249d2cce250",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-cor"
+}

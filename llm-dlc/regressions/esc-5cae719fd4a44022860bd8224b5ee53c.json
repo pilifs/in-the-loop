@@ -1,0 +1,41 @@
+{
+  "id": "esc-5cae719fd4a44022860bd8224b5ee53c",
+  "date": "2026-12-27",
+  "component": "Commit collaboration text",
+  "paths": ["engine/cli/src/provenance/collaboration/display.rs"],
+  "stage": "review",
+  "classification": "escape",
+  "head": "73b9c8d3cf17d7845ed49edaebc8cb325b32b0c0",
+  "firstFailure": "73b9c8d3cf17d7845ed49edaebc8cb325b32b0c0",
+  "fix": "2ab959a1bed1e4a64afc5d8286f71fe565050b25",
+  "submitted": "73b9c8d3cf17d7845ed49edaebc8cb325b32b0c0",
+  "originalRun": "cor-1",
+  "detectingRun": "cor-1",
+  "symptom": "Writer receipts with distinct caller gaps all said caller unavailable.",
+  "evidence": "llm-dlc/loops/commit-link-coverage-results.md#why-the-caller-is-missing",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/commit-link-coverage-results.md",
+  "expected": "Every receipt keeps the recorded reason for missing caller evidence.",
+  "invariant": "The absence of a caller never erases the reason recorded for that receipt.",
+  "cause": "The renderer checked only the caller basis and used one phrase for all gaps.",
+  "miss": "missing scenario",
+  "whyMissed": "The original case had unavailable as both its basis and reason.",
+  "lesson": "Hold the caller basis fixed and vary the recorded reason.",
+  "next": "Check new caller reasons beside the ordinary unavailable receipt.",
+  "guards": [{
+    "selector": "engine/cli/src/main.rs::provenance::collaboration::display::tests::a_missing_maker_keeps_the_reason_on_its_receipt",
+    "strategy": "unit",
+    "claim": "Six recorded reasons stay distinct even when the maker is unknown.",
+    "control": "The unavailable reason still prints caller unavailable.",
+    "reason": "The distinction is in the existing receipt and can be tested directly in the renderer.",
+    "demonstration": {
+      "kind": "historical",
+      "evidence": "llm-dlc/loops/commit-link-coverage-results.md#why-the-caller-is-missing"
+    }
+  }],
+  "differential": {
+    "failure": "The excluded case printed caller unavailable.",
+    "fixed": "The excluded case says caller recording excluded and all six reasons pass.",
+    "evidence": "llm-dlc/loops/commit-link-coverage-results.md#checked-replay"
+  }
+}

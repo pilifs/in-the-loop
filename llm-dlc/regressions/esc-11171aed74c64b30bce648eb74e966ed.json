@@ -1,0 +1,41 @@
+{
+  "id": "esc-11171aed74c64b30bce648eb74e966ed",
+  "date": "2026-12-27",
+  "component": "Commit collaboration text",
+  "paths": ["engine/cli/src/provenance/collaboration/display.rs"],
+  "stage": "review",
+  "classification": "escape",
+  "head": "73b9c8d3cf17d7845ed49edaebc8cb325b32b0c0",
+  "firstFailure": "73b9c8d3cf17d7845ed49edaebc8cb325b32b0c0",
+  "fix": "2ab959a1bed1e4a64afc5d8286f71fe565050b25",
+  "submitted": "73b9c8d3cf17d7845ed49edaebc8cb325b32b0c0",
+  "originalRun": "cor-1",
+  "detectingRun": "cor-1",
+  "symptom": "The report omitted the ID of a journal it could not open and left a writer descriptor failure unidentified.",
+  "evidence": "llm-dlc/loops/commit-link-coverage-results.md#which-source-could-not-be-checked",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/commit-link-coverage-results.md",
+  "expected": "The reader can tell which source was unavailable while retaining known links.",
+  "invariant": "A gap identifies the affected journal or writer source within the checked report.",
+  "cause": "Only assertion failures qualified the journal ID and the general gap line discarded the source.",
+  "miss": "missing scenario",
+  "whyMissed": "The first mixed-source case had an open journal with an unreadable attachment.",
+  "lesson": "Compare a journal that cannot open with one that opens but cannot verify its links.",
+  "next": "Keep one working source beside each unavailable source, including colliding prefixes.",
+  "guards": [{
+    "selector": "engine/cli/src/main.rs::provenance::collaboration::display::tests::a_gap_names_the_source_that_could_not_be_checked",
+    "strategy": "unit",
+    "claim": "A missing journal is distinguishable from an available journal and a descriptor failure.",
+    "control": "A link from the readable journal remains active despite the matching prefix.",
+    "reason": "A synthetic report can give both journals the same prefix deterministically.",
+    "demonstration": {
+      "kind": "historical",
+      "evidence": "llm-dlc/loops/commit-link-coverage-results.md#which-source-could-not-be-checked"
+    }
+  }],
+  "differential": {
+    "failure": "The unavailable journal ID was absent and the writer gap said only unavailable.",
+    "fixed": "The text distinguishes the journal IDs and names the descriptor and discovery gaps.",
+    "evidence": "llm-dlc/loops/commit-link-coverage-results.md#checked-replay"
+  }
+}
