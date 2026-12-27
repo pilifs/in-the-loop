@@ -489,6 +489,30 @@
       "log_sha256": "4224050c5c1481ee52b389b96db08fe69bedde0c51c5baa82c7a06830776f1a4"
     },
     {
+      "change_id": "zknotlyrzmlmymqlqlmmynyukupqvsrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record portions 0 to 4 of the recheck of older proofs in VF-055",
+      "body": "Round prf-4. The recheck ran its portions 0 to 4 on 93f934a892f7 on 27 December 2026. Of 197 tasks with a stored answer, 186 got it again, each with the checker's statistics and the solver of its stored answer. No verdict turned into its opposite, and no proof is contradicted by a JVM. Ten tasks got no answer: row 287 (2 tasks, the checker did not finish within the 600 seconds its stored answers had) and row 339 (8 tasks, the checker now declines a return of the default charset). One task of row 338 got its stored answer and lost its receipt to the example tools' check. PRF and pr-r counted every portion apart and agree.\n\nllm-dlc/loops/recheck-portions-results.md has the portions row by row and the three rows. VF-055 and VF-158 get a dated note. By the user's decision of 27 December the two stored answers of row 287 stay as they are and are marked as not confirmed: a note in the example's example.json and a paragraph on its page say so. results/197.json was the trial job's report, which the queue would not overwrite; row 197's own report of portion 0 replaces it, from the job's result folder (same three verdicts).\n\nNo job was started for this and nothing of the checker changed. Quick tests for the change ran clean (run fcbc1bcc637043a6a6a57d6d1f289791), validate_example.py 287 passed, doc_links.py --changed found 0 unresolved links. The results of VF-158's 30 rows follow after portions 5 and 6.",
+      "log_sha256": "a7be4f86af03d7d595d7b455b78779f251218f30bdf02f1da6a9fe2c8bde07d3"
+    },
+    {
+      "change_id": "mlyouxvymnzmwpknsszkrmsmzomnlrnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the 30 older-layout answers of the recheck and close VF-158",
+      "body": "Round prf-4. Portions 5 and 6 of the recheck of older proofs ran on 93f934a892f7 on 27 December 2026: the 30 examples of the older layout that VF-158 names, 30 jobs, all passed. All 30 answers are the stored ones, 16 established and 14 refuted, with the same sources, engine, vacuity and obligations. Two differences are no other answer and were checked row by row: ten stored records name no claim ID and the new ones do, and three domains now say that an array is not null or that two arrays are not the same one, words for a restriction that always applied. PRF and pr-r counted both portions apart and agree.\n\nVF-158's closing condition is met, so its status is closed and its entry moves to the closed ones. The results page now covers portions 0 to 6 (227 answers asked again, 216 as stored, 10 without an answer, 1 not saved, none turned into its opposite), VF-055's note says so, and row 339 is linked to VF-210 to VF-212, which describe the same stop at the default charset. VF-055 stays open.\n\nNo job was started for this and nothing of the checker changed. Quick tests for the change ran clean, and doc_links.py --changed found 0 unresolved links.",
+      "log_sha256": "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c"
+    },
+    {
+      "change_id": "lqtkwzrmxorwztryzvrmlotnoolszpot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the three result folders on the recheck's results page",
+      "body": "From pr-r's review of 9c3a469ae806: the page said that the results of every job are under verification/results/2026/12/23. That holds only for portions 0 to 4. The 30 jobs of the older layout are under 2026/12/25 and the trial job and the two jobs of VF-002 under 2026/12/27, by the day each job was first written. A second change note holds the page's new digest. Quick tests for the change ran clean.",
+      "log_sha256": "fcdf50dee90256d28a824d7f2f7631d84c25b9c58382024af82b882b528ef799"
+    },
+    {
       "change_id": "kosqwwqukxrtwuquvslsoqlmpwvxwzxt",
       "commit_id": null,
       "immutable": false,
@@ -566,6 +590,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "1c5a00315337f0920e6d2875d99469239c6054c7bbff55bbf0a27a93bc52677a": {
+      "bytes": 10032781,
+      "lines": 10922,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f0ba10a94ead5c0fcb3f0b8a2c7ae1dd0882ef13105ca1938286d1a263a19cbd",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "27288f3ac4ce202883afa4f8bfa409c9f06a912e50027d0d635b3fb36cb302c6": {
       "bytes": 1133369,
       "lines": 1043,
@@ -620,6 +653,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "4224050c5c1481ee52b389b96db08fe69bedde0c51c5baa82c7a06830776f1a4": {
+      "bytes": 9656567,
+      "lines": 10409,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e93a57a7771610c44ae65dd11befc2dee4e5c781c85a667024b7af8dc804b514",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "446ab789789e4ee1775ee4726397d2bc78685dbf26d0896dbcca70bd94fd4020": {
       "bytes": 6831938,
       "lines": 7070,
@@ -653,6 +695,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "137b09f5af4856e40e3c1ab49854afe2cf3951d9d2f18ad13996ec22e9d593b2",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "48b3a59e93be16e357dab77c8d3e69c35b9b4a38cfbea082c09581dacbddd75c": {
+      "bytes": 9907841,
+      "lines": 10749,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "18dd89d779ad47c6d21ce8aa9a51499fd5f6efc96ff596b1c4c3b6b0f1df0f44",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
@@ -710,6 +761,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "8d3fa652adc2497ce56904bb26df50a11ef68df32b02d2ba87c990884339081f": {
+      "bytes": 9932236,
+      "lines": 10783,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "924daaedff418bac16a9856c75d354fb6a0eff28ed2769ec49ae574a3228650d",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "8e24cfe7691299ffc230139be012c79d428ecf500cd97eefb524a2e0e120af8a": {
       "bytes": 8470247,
       "lines": 9000,
@@ -746,6 +806,15 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
+    "a7be4f86af03d7d595d7b455b78779f251218f30bdf02f1da6a9fe2c8bde07d3": {
+      "bytes": 9784090,
+      "lines": 10591,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "99019f09e97c74670eefdecf377e2608c51aa0c8dd670f6b10cc5f3a82fd48d1",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
     "aa940a6003836627c5dcae85f1522d36666f3ef53c7865f2e375f18f25deb5d2": {
       "bytes": 8630170,
       "lines": 9223,
@@ -770,6 +839,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "349dc5840f9c0d0073e65ad1c0854dcacd2bd54f32bce3006a676067a17bfc1b",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "d4f250adc97f0c4cb59b7e9468981d9f2ffde923045c87f52c1656edca6074d6": {
+      "bytes": 9839323,
+      "lines": 10663,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "28a1f0c2f5033c751248bfaf71e5fc0f801f6bf82861fcf4f5ccf079f94797e0",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
@@ -827,39 +905,12 @@
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     },
-    "4224050c5c1481ee52b389b96db08fe69bedde0c51c5baa82c7a06830776f1a4": {
-      "url": null,
-      "bytes": 9656567,
-      "lines": 10409,
+    "fcdf50dee90256d28a824d7f2f7631d84c25b9c58382024af82b882b528ef799": {
+      "bytes": 10017135,
+      "lines": 10894,
       "gzip_bytes": null,
-      "cutId": "e93a57a7771610c44ae65dd11befc2dee4e5c781c85a667024b7af8dc804b514",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "d4f250adc97f0c4cb59b7e9468981d9f2ffde923045c87f52c1656edca6074d6": {
       "url": null,
-      "bytes": 9839323,
-      "lines": 10663,
-      "gzip_bytes": null,
-      "cutId": "28a1f0c2f5033c751248bfaf71e5fc0f801f6bf82861fcf4f5ccf079f94797e0",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "8d3fa652adc2497ce56904bb26df50a11ef68df32b02d2ba87c990884339081f": {
-      "url": null,
-      "bytes": 9932236,
-      "lines": 10783,
-      "gzip_bytes": null,
-      "cutId": "924daaedff418bac16a9856c75d354fb6a0eff28ed2769ec49ae574a3228650d",
-      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
-      "generation": 1
-    },
-    "1c5a00315337f0920e6d2875d99469239c6054c7bbff55bbf0a27a93bc52677a": {
-      "url": null,
-      "bytes": 10032781,
-      "lines": 10922,
-      "gzip_bytes": null,
-      "cutId": "f0ba10a94ead5c0fcb3f0b8a2c7ae1dd0882ef13105ca1938286d1a263a19cbd",
+      "cutId": "f1af1245e55eb42b63fb6d595662b8fa23c61f6d23add0c661312a06859c6c96",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
