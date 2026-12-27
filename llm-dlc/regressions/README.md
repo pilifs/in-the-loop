@@ -91,6 +91,8 @@ the proposal, a counterexample and the remaining risk. A second sighting only ad
 
 Keep a guard's claim, control and reason in its record. Check the exact selector with
 `python3 factory test strategy SELECTOR`. The overview also counts unreviewed inventory tests.
+An explicit lookup says `No match` when the records, strategies and test inventory all miss.
+A matched scope can have zero unreviewed tests. Neither answer shows that tests ran.
 
 - For Python use `path/to/test_name.py::Class.test_method`. Put `# guards: ID` on the line before the
   method and its decorators. List multiple IDs separated by spaces.

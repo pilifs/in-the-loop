@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import claim_strategy as strategies
 import guard_evidence
 import guard_links
+from factory import run as cli
 from factory.commands import tests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,13 @@ class Claims(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(value if isinstance(value, str) else json.dumps(value))
 
+    def lookup(self, query, first):
+        answer = tests.strategy(query)
+        self.assertEqual(answer.code, 0)
+        for full in (False, True):
+            self.assertEqual(cli.render(answer, full=full).splitlines()[0], first)
+        return json.loads(cli.render(answer, as_json=True))
+
     def test_one_test_can_check_two_claims_and_a_shared_exception_does_not_classify_its_neighbors(self):
         names = ["Read.test_one", "Read.test_two", "Read.test_legacy"]
         self.write("test_read.py", "class Read(unittest.TestCase):\n" + "".join(f"    def {n.split('.')[1]}(self): pass\n" for n in names))
@@ -42,10 +50,27 @@ class Claims(unittest.TestCase):
         self.assertEqual(data["legacy"], [dict(selector=other, tier="unit")])
         resolved = data["strategies"][0]["claims"]
         self.assertEqual([c["claim"] for c in resolved], ["Reject invalid inputs", "Reject duplicates", "Open once"])
-        self.assertEqual(tests.strategy(one).data["strategies"], tests.strategy("read").data["strategies"])
+        empty = dict(guardHealth="no linked guards", guards=[], issues=[], records=[], strategies=[], unreviewed=0, legacy=[])
+        header = "Guard health  no linked guards · 0 unreviewed tests in scope"
+        one_legacy = "Guard health  no linked guards · 1 unreviewed tests in scope"
+        for query in (one, "read", "reader.py"):
+            self.assertEqual(self.lookup(query, header), dict(empty, strategies=data["strategies"]))
+        self.assertEqual(sum(c["selector"] == one for c in resolved), 2)
+        self.assertEqual(self.lookup(other, one_legacy), dict(empty, unreviewed=1, legacy=data["legacy"]))
+        self.assertEqual(self.lookup(None, one_legacy), dict(empty, unreviewed=1, strategies=data["strategies"]))
+        record = dict(id="esc-" + "a"*32, paths=["other/source.py"], stage="review", symptom="Missed",
+                      evidence="sample.md", next="Check it")
+        self.write(self.folder.parent / (record["id"] + ".json"), record)
+        self.assertEqual(self.lookup(record["id"], header), dict(empty, records=[record]))
+        self.assertEqual(self.lookup("./other/", header), dict(empty, records=[record]))
+        for query in ("test_read.py::Read.test_ona", "misspelled.py", "./missing/"):
+            with self.subTest(query=query):
+                self.assertEqual(self.lookup(query, "No match in escape records, strategies or the test inventory."), empty)
         with self.assertRaisesRegex(ValueError, "missing strategy"):
             strategies.catalog(self.root, [{"strategy": [], "id": "bad"}])
         self.write(self.folder / "read.json", dict(group, paths=["../other"]))
+        with self.assertRaises(tests.Refused):
+            tests.strategy("misspelled.py")
         with self.assertRaisesRegex(ValueError, "strategy"):
             strategies.catalog(self.root, [])
         for change in [dict(reason=""), dict(alternative=""), dict(alternative=one), dict(alternative="missing"),
@@ -64,7 +89,12 @@ class Claims(unittest.TestCase):
         self.write(self.folder / "example.json", group)
         log = dict(id="one", strategy="example", guards=[{"selector": "replays/demo/a.json"}])
         self.assertIn("example", strategies.catalog(self.root, [log], {}))
+        with self.assertRaises(tests.Refused):
+            tests.strategy("missing.py")  # No inventory yet.
         self.write("lib/tests/costs.json", dict(python=[], rust=[]))
+        direct = self.lookup(claim["tests"][0], "Guard health  no linked guards · 0 unreviewed tests in scope")
+        self.assertEqual(direct["strategies"][0]["id"], "example")
+        self.assertEqual(self.lookup("./replays/demo/", "Guard health  no linked guards · 0 unreviewed tests in scope"), direct)
         self.write("reader.py", "def renamed(data): return True")
         self.assertTrue(guard_links.validate(self.root, ["reader.py"], []))
         (self.root / "reader.py").unlink()

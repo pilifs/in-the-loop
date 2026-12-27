@@ -310,7 +310,11 @@ def strategy(root, query=None):
             if selector not in reviewed and (not scope or scope in (selector, test["file"], target)
                                            or test["file"].startswith(scope + "/") or target.startswith(scope + "/")):
                 legacy.append(dict(selector=selector, tier=test["tier"]))
-    lines = [f"Guard health  {data['guardHealth']} · {len(legacy)} unreviewed tests in scope", *data["issues"]]
+    if query is not None and not (rows or groups or legacy):
+        heading = "No match in escape records, strategies or the test inventory."
+    else:
+        heading = f"Guard health  {data['guardHealth']} · {len(legacy)} unreviewed tests in scope"
+    lines = [heading, *data["issues"]]
     for row in rows:
         if row.get("strategy"):
             lines.append(f"{row['id']}  {row.get('vf', '')}  {row['next']}")
