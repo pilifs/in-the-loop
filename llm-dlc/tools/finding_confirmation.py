@@ -33,12 +33,12 @@ def digest(value):
 
 
 def polarity(claim):
-    """Match claimOutcome in viewer verdicts.ts, before any collapse by PR or claim name."""
+    """Select the confirmation required by the recorded fix answer, independently of its display label."""
     sides = claim.get("sides")
     row = sides.get("fix") if isinstance(sides, dict) else None
     if not isinstance(row, dict):
         return "other"
-    conclusion = str(row.get("conclusion") or "").strip()
+    conclusion = str(review_findings.recorded_conclusion(row) or "").strip()
     if conclusion in {"unexpected difference", "refuted", "refuted by original JVM", "violation"} or (
             str(row.get("kind") or "").strip() == "qualified counterexample"):
         return "contradicted"

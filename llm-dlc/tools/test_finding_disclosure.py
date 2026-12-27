@@ -89,6 +89,23 @@ class Disclosure(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
+    def test_a_matched_prediction_still_needs_its_own_confirmation(self):
+        claim = dict(id="q", role="Remaining defect",
+                     sides={"fix": {"outcome": "matched", "observed": {"return": "rounded"}}})
+        review = claims.review(claim)
+        inputs = dict(files={}, externalInputs={}, receipts={}, inputSha256="fixture", batchSha256=None,
+                      selectedJobs=[], view=dict(jobs=[]), pair={})
+        with (patch.object(disclosure, "_outputs", return_value=({}, review, {"claims": [claim]})),
+              patch.object(review_preparation, "input_identity", return_value="fixture")):
+            args = self.root, "fixture", {"files": {}}, inputs
+            item = disclosure.assess(*args)
+            self.assertEqual(item.triggers, {"q": "matched-defect"})
+            result = disclosure.assess(*args, answer(item))
+            self.assertEqual(result.answers["fixture"], "clear")
+            self.assertEqual(result.answers["fixture#qualification"], "clear")
+            candidate = review_findings.candidate_id(review, "remaining-defect", "q")
+            self.assertEqual(result.answers["fixture#" + candidate], "pending")
+
     def test_polarity_and_current_confirmation_are_both_needed(self):
         plain, disclosed = (example(self.root, n == 2, pr=n) for n in (1, 2))
         case, manifest, snap, request = disclosed

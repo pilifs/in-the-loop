@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T06:22:39.742Z",
-  "duration_seconds": 215324,
+  "ended": "2026-12-27T07:20:57.353Z",
+  "duration_seconds": 218822,
   "stats": {
-    "turns": 32,
-    "api_calls": 1956,
-    "tool_calls": 4069,
-    "tool_errors": 69,
+    "turns": 35,
+    "api_calls": 2003,
+    "tool_calls": 4171,
+    "tool_errors": 71,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4357094,
-      "output_tokens": 713699,
-      "cache_read_input_tokens": 556974364,
+      "input_tokens": 4400286,
+      "output_tokens": 729805,
+      "cache_read_input_tokens": 576313879,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1957,
-    "exec": 1915,
-    "apply_patch": 192,
+    "Bash": 2011,
+    "exec": 1960,
+    "apply_patch": 195,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -86,11 +86,14 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/finding_confirmation.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/metrics.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/review_findings.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_finding_confirmation.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_finding_disclosure.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_roles.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
@@ -160,24 +163,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T06:22:39.742Z",
-      "turns": 8,
-      "api_calls": 329,
+      "ended": "2026-12-27T07:20:57.353Z",
+      "turns": 11,
+      "api_calls": 376,
       "usage": {
-        "input_tokens": 1330483,
-        "output_tokens": 82453,
-        "cache_read_input_tokens": 78972446,
+        "input_tokens": 1373675,
+        "output_tokens": 98559,
+        "cache_read_input_tokens": 98311961,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 388810
+      "peak_context_tokens": 431758
     }
   ],
   "log": {
-    "sha256": "578a495d58e51b89d36acc73ffaffb9b6da4d6a1c2419e06ee3564f22cc83077",
-    "bytes": 29137904,
-    "lines": 16257,
+    "sha256": "76c45d43808f202264780a4712952acfe341e3393c5679c8ca42eb0821ce7323",
+    "bytes": 29752102,
+    "lines": 16640,
     "gzip_bytes": null,
-    "cutId": "b01d45edc54f4d66f8daf36fc2e34ac22802c133d6b6b726a5c668c6f1866ba8",
+    "cutId": "d3b823d08b8d25874992d62527aa1a678aeca2772c8488476d9554143ec6f7aa",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -758,6 +761,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-326-1da902c2: failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3 Collected by the shared verification keeper.",
       "log_sha256": "578a495d58e51b89d36acc73ffaffb9b6da4d6a1c2419e06ee3564f22cc83077"
+    },
+    {
+      "change_id": "uryqztqpvrqyvkkquymyttwqrwnyypvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read reassessment outcomes in the confirmation check",
+      "body": "The change reader and the confirmation check read the same recorded side answer. A present conclusion takes precedence, including an explicit null. Only an absent conclusion allows a recognized outcome to supply the answer.",
+      "log_sha256": "76c45d43808f202264780a4712952acfe341e3393c5679c8ca42eb0821ce7323"
     }
   ],
   "logs": {
@@ -1343,6 +1354,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "76c45d43808f202264780a4712952acfe341e3393c5679c8ca42eb0821ce7323": {
+      "url": null,
+      "bytes": 29752102,
+      "lines": 16640,
+      "gzip_bytes": null,
+      "cutId": "d3b823d08b8d25874992d62527aa1a678aeca2772c8488476d9554143ec6f7aa",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

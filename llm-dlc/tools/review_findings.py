@@ -33,7 +33,17 @@ PAGE = "review-candidates.md"  # under verification/: the list every finding rea
 
 AS_PREDICTED = {"matched", "matched on every replayed input", "established"}
 NOT_AS_PREDICTED = {"unexpected difference", "refuted by original JVM", "refuted"}
+REASSESSMENT_ANSWERS = frozenset(AS_PREDICTED | NOT_AS_PREDICTED | {"observed only", "open"})
 ABSENT = object()
+
+
+def recorded_conclusion(side):
+    """The side answer shared by change rows and confirmation checks, before any display label."""
+    if "conclusion" in side:
+        return side["conclusion"]  # An explicit null also takes precedence.
+    # project_assessment.question_result copies the answer to outcome.
+    word = side.get("outcome")
+    return word if isinstance(word, str) and word in REASSESSMENT_ANSWERS else None
 
 
 def observed(row):

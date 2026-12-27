@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import finding_confirmation as fc
 import finding_decisions as decisions
@@ -32,6 +32,55 @@ def proposal(ident, **fields):
                 revisit="Another entry point bypasses the guard", attack="no: the public method excludes this input",
                 checks=[dict(target="Merge", result="reproduced", detail="Zero accepted", evidence=RECEIPT)])
     return {**base, **fields}
+
+
+class RecordedAnswers(unittest.TestCase):
+    def test_confirmation_and_change_reader_use_the_same_fix_answer(self):
+        from viewer_export import readers
+
+        # The recorded word and the need for confirmation are separate facts.
+        answers = {
+            "matched": "matched-defect",
+            "matched on every replayed input": "matched-defect",
+            "observed only": "matched-defect",
+            "established": "other",
+            "unexpected difference": "contradicted",
+            "refuted by original JVM": "contradicted",
+            "refuted": "contradicted",
+            "open": "other",
+        }
+        self.assertEqual(set(answers), rf.REASSESSMENT_ANSWERS)
+        cases = [(dict(outcome=word), word, reason) for word, reason in answers.items()]
+        cases += [
+            ({}, None, "other"),
+            (dict(conclusion=None, outcome="refuted"), None, "other"),
+            (dict(conclusion="open", outcome="matched"), "open", "other"),
+            (dict(conclusion="matched", outcome="open"), "matched", "matched-defect"),
+            (dict(conclusion="refuted", outcome="open"), "refuted", "contradicted"),
+            (dict(conclusion="violation"), "violation", "contradicted"),
+            (dict(kind="qualified counterexample", outcome="open"), "open", "contradicted"),
+            (dict(status="refuted"), None, "other"),
+        ]
+        cases += [(dict(outcome=value), None, "other") for value in
+                  ("withheld at routing", "withheld at admission", "unknown", "violation", " matched ", None, {"status": "refuted"})]
+        path = sample.CASE + "/review.json"
+        pin = Mock()
+        pin.list_paths.side_effect = lambda prefix: [path] if prefix == "verification/projects" else []
+        pin.first_added.return_value = {}
+        for role in ("Remaining defect", "Intent"):
+            claims = [dict(id=str(i), role=role, sides=dict(parent=dict(outcome="refuted"), fix=fix))
+                      for i, (fix, _, _) in enumerate(cases)]
+            pin.read_many.return_value = {path: json.dumps(sample.review(*claims)).encode()}
+            rows, _, _ = readers.read_changes(pin)
+            (_, change), = rows
+            for claim, projected, (_, word, reason) in zip(claims, change["reviews"][0]["claims"], cases, strict=True):
+                with self.subTest(role=role, fix=claim["sides"]["fix"]):
+                    recorded = projected["sides"]["fix"]["conclusion"]
+                    self.assertEqual(recorded, word)
+                    self.assertEqual(rf.recorded_conclusion(claim["sides"]["fix"]), recorded)
+                    expected = "other" if role == "Intent" and reason == "matched-defect" else reason
+                    self.assertEqual(fc.polarity(projected), expected)
+                    self.assertEqual(fc.polarity(claim), expected)
 
 
 class Investigation(sample.Checkout):
