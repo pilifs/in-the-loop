@@ -3430,6 +3430,14 @@
       "summary": "Read the written job in the test of a resolution's commit",
       "body": "A test checks that a resolution job runs at the newest commit that still asks for it, and that resubmit keeps this commit. It watched pipeline.write_json. Since round ink-12 resubmit writes with another function, so the test failed although the job was right. Since round spy-14 resubmit also asks Git for the commit, which the test hadn't made up. The quick run left the test out both times.\n\nThe test now reads each new job from its file, whichever function writes it. It takes 0.03 instead of 0.2 to 0.35 seconds, because loading jsonschema and disk syncs no longer count, and is back in the quick run.\n\nIt passes on the code before ink-12, with ink-12 and with spy-14. In a copy the commit got lost in ten ways, and the test failed each time. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e"
+    },
+    {
+      "change_id": "nxluyyslopvytnwwqmvxnukzkumuqnts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair of the test that watched the old writer",
+      "body": "The record of the outdated test now names 04fc42364448 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7da485107484ba6de36a064b1b42b64514e9e8771d845d97eea860d0bbfcf73e"
     }
   ],
   "logs": {
