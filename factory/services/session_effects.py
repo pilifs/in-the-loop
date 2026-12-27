@@ -49,14 +49,24 @@ class Read:
 
 def compare(scope, expected, observed, *, pin):
     """A receipt cannot supply its own expectation. One hole holds back only that stream."""
-    if pin != key([scope, [vars(n) for n in expected]]) or not expected:
+    if (pin != key([scope, [vars(n) for n in expected]]) or not expected
+            or not isinstance(scope.get("case"), str) or not scope["case"]):
         raise ValueError("missing or changed effects schedule")
+    def valid(row):
+        return (isinstance(row.stream, str) and row.stream and isinstance(row.destination, str) and row.destination
+                and type(row.position) is int and row.position > 0
+                and type(row.generation) is int and row.generation > 0)
+
     found = defaultdict(list)
     for row in observed:
+        if not valid(row):
+            raise ValueError("invalid observation")
         found[row.stream, row.position].append(row)
     last, blocked, labels, states, proofs = {}, set(), set(), {}, []
     for n in expected:
-        if (n.position != last.get(n.stream, 0) + 1 or n.label in labels
+        if (not valid(n) or type(n.required) is not bool or not isinstance(n.digest, str)
+                or not re.fullmatch("[0-9a-f]{64}", n.digest) or not isinstance(n.label, str)
+                or n.position != last.get(n.stream, 0) + 1 or n.label in labels
                 or not re.fullmatch(r"[a-z0-9-]+", n.label)):
             raise ValueError("invalid effects schedule")
         last[n.stream] = n.position
@@ -86,14 +96,16 @@ def compare(scope, expected, observed, *, pin):
     if extra:
         counts["unexpected"] += extra
     gaps = sum(counts[k] for k in ACTIONS)
-    return dict(states=states, counts=dict(counts), gaps=gaps, verified=not gaps, authorized=False,
+    # Destinations and deliberate exclusions are side-specific. Content and order must agree.
+    cut = key([scope["case"], [[n.label, n.stream, n.position, n.generation, n.digest] for n in expected]])
+    return dict(cut=cut, states=states, counts=dict(counts), gaps=gaps, verified=not gaps, authorized=False,
                 next=[ACTIONS[k] for k in ACTIONS if counts[k]],
                 evidence=key([pin, proofs, sorted(key(vars(o)) for rows in found.values() for o in rows)]))
 
 
 def matrix(legacy, events):
     """A shared omission fails both columns. Explicit exclusions stay visible."""
-    if legacy["states"].keys() != events["states"].keys():
+    if legacy["cut"] != events["cut"] or legacy["states"].keys() != events["states"].keys():
         raise ValueError("different logical cuts")
     return dict(rows=[dict(effect=k, legacy=v, events=events["states"][k])
                       for k, v in legacy["states"].items()],

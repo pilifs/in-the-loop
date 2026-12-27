@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tempfile
 
-CASES = ("readback", "explicit", "ordinary", "partial", "satisfied", "missing", "failure", "rewrite")
+CASES = ("readback", "explicit", "automatic", "ordinary", "partial", "satisfied", "missing", "failure", "rewrite",
+         "merge", "replace", "interrupts", "originals", "providers", "siblings")
 
 
 def run(case):
@@ -70,25 +71,40 @@ def child(case):
     if case == "readback":
         print(json.dumps(readback_control()))
         return
-    columns = []
+    from factory import session_effects_cases as cases
+
+    other = {"interrupts":cases.interrupts, "originals":cases.originals, "merge":cases.merge,
+             "replace":cases.replace_commit, "siblings":cases.siblings}
+    columns = {}
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        for side in (False, True):
+        for side in (True, False):
             with lab(side) as trial:
-                if case in ("failure", "rewrite"):
+                if case == "providers":
+                    # Both inventories must use the same invented workspace in the helper metadata.
+                    if side:
+                        workspace = trial.root
+                    result = cases.providers(trial, workspace)
+                elif case in other:
+                    result = other[case](trial)
+                elif case in ("failure", "rewrite"):
                     result = failure(trial, case == "rewrite")
                 else:
                     result = commit_case(trial, case)
-                columns.append(result)
-    left, right = columns
+                columns[side] = result
+    left, right = columns[False], columns[True]
     check(left.keys() == right.keys(), "inconsistent scenario")
     print(json.dumps(dict(case=case, stages={k:matrix(left[k], right[k]) for k in left},
-                          expectedOutcomes=True, remoteVerified=False, authorized=False), sort_keys=True))
+                          expectedOutcomes=all(r["expectedOutcomes"] for col in columns.values() for r in col.values()),
+                          remoteVerified=False, authorized=False), sort_keys=True))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=CASES)
     try:
-        print(json.dumps(run(parser.parse_args().case), sort_keys=True))
+        result = run(parser.parse_args().case)
+        print(json.dumps(result, sort_keys=True))
+        if not result.get("expectedOutcomes", result.get("verified")):
+            raise SystemExit(1)
     except (ValueError, OSError, subprocess.SubprocessError):
         raise SystemExit("Comparison stopped. Keep the obligation open and verify the disposable setup.") from None

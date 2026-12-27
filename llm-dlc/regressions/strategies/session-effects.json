@@ -5,7 +5,8 @@
     "factory/services/session_effects.py",
     "factory/session_effects_lab.py",
     "factory/session_effects_example.py",
-    "factory/test_session_effects.py"
+    "factory/test_session_effects.py",
+    "factory/session_effects_cases.py"
   ],
   "blocker": "Saved decisions omit the physical bytes at the post-commit boundary. A host record cannot supply the isolated local custody and intentional faults needed here.",
   "claims": [
@@ -16,7 +17,8 @@
         "factory/test_session_effects.py::Effects.test_same_missing_callback_on_both_sides_is_a_visible_failure",
         "factory/test_session_effects.py::Effects.test_readback_must_match_the_occurrence_store_generation_and_version",
         "factory/test_session_effects.py::Effects.test_observation_cannot_move_the_cut_or_reduce_its_obligations",
-        "factory/test_session_effects.py::Effects.test_only_predeclared_differences_can_be_excluded"
+        "factory/test_session_effects.py::Effects.test_only_predeclared_differences_can_be_excluded",
+        "factory/test_session_effects.py::Effects.test_equal_labels_cannot_join_different_cases_digests_or_invalid_schedules"
       ],
       "reason": "Pin independent required rows, vary each field separately and compare both ways. This cannot check a real local object.",
       "alternative": "factory/test_session_effects.py::Archive.test_reopen_actual_local_archive_and_reject_damaged_readback"

@@ -21,7 +21,7 @@ class Effects(unittest.TestCase):
                      Need("other", "two", 1, "restricted", 1, key("c"))]
         self.seen = [Read(n.stream, n.position, n.destination, n.generation, n.digest, key(["receipt", n.label]))
                      for n in self.plan]
-        self.scope = {"repository":"invented", "before":"base", "journal":"cut", "stores":"local"}
+        self.scope = {"case":"commit", "repository":"invented", "before":"base", "journal":"cut", "stores":"local"}
         self.pin = key([self.scope, [vars(n) for n in self.plan]])
 
     def observe(self, rows):
@@ -51,6 +51,20 @@ class Effects(unittest.TestCase):
                 compare(dict(self.scope, **{change:"changed"}), self.plan, self.seen, pin=self.pin)
         with self.assertRaises(ValueError):
             compare(self.scope, self.plan[1:], self.seen[1:], pin=self.pin)
+
+    def test_equal_labels_cannot_join_different_cases_digests_or_invalid_schedules(self):
+        baseline = self.observe(self.seen)
+        for change in (dict(stream=""), dict(destination=""), dict(digest=None),
+                       dict(generation=True), dict(generation=0), dict(position=True)):
+            altered = [replace(self.plan[0], **change), *self.plan[1:]]
+            pin = key([self.scope, [vars(n) for n in altered]])
+            with self.assertRaises(ValueError):
+                compare(self.scope, altered, self.seen, pin=pin)
+        other = [replace(self.plan[0], digest=key("different")), *self.plan[1:]]
+        for scope, plan in [(dict(self.scope, case="replay"), self.plan), (self.scope, other)]:
+            answer = compare(scope, plan, self.seen, pin=key([scope, [vars(n) for n in plan]]))
+            with self.assertRaisesRegex(ValueError, "logical cuts"):
+                matrix(baseline, answer)
 
     def test_pending_unknown_and_lost_versions_do_not_clear_on_later_success(self):
         for state in ("pending", "unavailable", "irrecoverable"):

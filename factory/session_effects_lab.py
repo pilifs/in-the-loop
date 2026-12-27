@@ -174,6 +174,7 @@ class Trial:
         self.owner, self.git, self.home = shop.owner, shop.authority, home
         self.root = shop.root
         self.main = home / "alpha.jsonl"
+        self.chosen = b"chosen\n"
         self.folder = self.root / RUN / "demo"
         self.submission = "commit/explicit"
         self.attempt = None
@@ -209,7 +210,7 @@ class Trial:
         self.shop.jj("new", self.shop.base).check_returncode()
         self.main_bytes = say("first")
         put(self.main, self.main_bytes)
-        self.changes = {"authored.md":b"chosen\n"}
+        self.changes = {"authored.md":self.chosen}
         if case == "partial":
             self.changes["aside.md"] = b"unselected\n"
         self.requested = set(self.changes) - {"aside.md"}
@@ -233,6 +234,10 @@ class Trial:
             writer_commit.after_plain_commit(self.shop.services, self.git, self.main,
                                             dict(commit_id=self.source, description=MESSAGE),
                                             dict(commit_id=working), self.missed)
+        elif case == "automatic":
+            check(writer_commit.commit(self.shop.services, self.git, self.only, MESSAGE) == 0,
+                  "automatic admission refused")
+            self.submission = self.git.read(self.git.ref(JOURNAL))[0]["submission"]
         else:
             self.retry()
         return self.receipt()
@@ -257,11 +262,10 @@ class Trial:
               and self.git.ancestor(receipt["candidate"], self.git.ref(LINE)), "unconfirmed commit")
         return receipt
 
-
     def expectations(self, outcome="accepted"):
         return [
             required("receipt", "git", outcome.encode()),
-            required("selection", "tree", b"chosen\n"),
+            required("selection", "tree", self.chosen),
             required("original", self.original(self.main)[1], self.main_bytes),
             required("redacted", "segments", canonical(self.main_bytes)),
             required("binding", "journal" if self.events else "manifest", canonical(self.main_bytes)),
@@ -338,9 +342,9 @@ def schedule(trial, case, extra, outcome="accepted"):
 def _decision(answer, **expected):
     # An intentionally broken control succeeds only when exactly those faults were found.
     problems = {k:v for k,v in answer["states"].items() if v not in ("excluded","complete")}
-    check(problems == {k.replace("_","-"):v for k,v in expected.items()}
-          and answer["gaps"] == len(expected), "unexpected effects " + str(problems))
-    return answer
+    matches = (problems == {k.replace("_", "-"):v for k,v in expected.items()}
+               and answer["gaps"] == len(expected))
+    return dict(answer, expectedOutcomes=matches)
 
 
 def commit_case(t, case):
@@ -366,8 +370,11 @@ def commit_case(t, case):
     if case == "ordinary":
         t.run("first", extension)
         for _ in range(2):
-            writer_commit.after_plain_commit(t.shop.services, t.git, t.main,
-                                             dict(commit_id=first["candidate"]), {}, t.missed)
+            if t.events:
+                check(t.retry() == first, "ordinary retry changed receipt")
+            else:
+                writer_commit.after_plain_commit(t.shop.services, t.git, t.main,
+                                                 dict(commit_id=first["candidate"]), {}, t.missed)
         result["replayed"] = _decision(after(t.committed(first)))
         return result
     if case == "satisfied":
@@ -420,6 +427,7 @@ def failure(t, rewrite):
     if rewrite:
         # A rewrite before the first successful capture creates the first physical generation.
         # It cannot satisfy the earlier *logical* occurrence.
+        result["raw-replacement"] = _decision(final(rows), middle_1="different", middle_2="missing")
         later_read, = [v for v in rows if v.stream == "middle"]
         check(later_read.digest == digest(later), "replacement not read back")
         rows[rows.index(later_read)] = replace(later_read, position=2)
