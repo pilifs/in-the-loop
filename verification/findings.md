@@ -21,6 +21,49 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-java-shortcut-contradictions: the Java checker verified five claims that a JVM contradicts
+
+- **Importance**: 1
+- **Status**: open
+- **Raised**: 2026-12-27. The [12 jobs](batches/q126-java-shortcuts.json) used
+  [made-up programs](java-shortcuts/README.md) at `9c6760cae194`. Their receipts identify the runner.
+  Each comparison ran twice in fresh processes. The two JVM builds used the same binary names,
+  OpenJDK 25.0.5 and javac 25.0.5 with parameter names and Java 17 class files.
+- **Found**: All five ordinary checks reported verification for every Java `int` input.
+  The JVM contradicted each claim within its stated domain. In the four equivalence checks
+  the comparison run changed only `--no-shared-callees` and the work directory.
+  The property check used the native engine with and without the setter lemma.
+
+| Case and first receipt | JVM observation and ordinary proof | Comparison without the shortcut |
+|---|---|---|
+| [1. Returned object](results/2026/12/27/20261227-113435-q126-java-shortcuts-price-a-e69262af/result.json) | The statement compares the returned `Price` through `cents()`. At 5 it gave 5 and 6. Only `Net.cents()` changed. The checker declared the reachable methods identical and ran no solver. | Unverifiable. See the replay issue below. |
+| [2. Setter contract](results/2026/12/27/20261227-113435-q126-java-shortcuts-setter-a-f52af52b/result.json) | The checker proved that `setLevel(v)` changes only `level` on a fresh account, whose `locked` flag starts false. It applied that guarantee after the caller set the flag true and verified that the caller returns true. The setter cleared the flag. The JVM returned false at 5 and 0. | Refuted at 0. Declaring both writes also refuted the claim. The fresh account alone satisfies the lemma. |
+| [3. Application exception](results/2026/12/27/20261227-113435-q126-java-shortcuts-bad-a-1069de42/result.json) | The checker shared `H.square` across the two builds. At −1 the old caller caught its own `Bad` and returned 0. The new one threw `Bad`. The shared helper failed to preserve the old exception's class identity. | Refuted at −1. The [JDK exception control](results/2026/12/27/20261227-113435-q126-java-shortcuts-jdk-a-bc736e3a/result.json) was refuted in both modes. |
+| [4. Signed zero](results/2026/12/27/20261227-113435-q126-java-shortcuts-inverse-a-ab66a212/result.json) | At 0, `H.inverse` received −0.0 and +0.0. The comparison with zero returned false and true. The shared helper treated the arguments as equal. The observed result is boolean. | Refuted at 0. |
+| [5. Class initialization](results/2026/12/27/20261227-113435-q126-java-shortcuts-init-a-2021e050/result.json) | Each JVM first initialized `H` at the call to `H.square`. Its initializer stored 1 or 2 in `M.k`. At 0 the results were 1 and 2. Sharing the helper bypassed initialization. | Refuted at 0. |
+
+- **Case 1 replay**: JBMC found a real difference at 0. The JVM gave 0 and 1 through
+  `cents()`. Replay compared the stored field `Net{c=0}` on both sides and discarded that
+  difference. Disabling the early exit removed the incorrect verification but left this second fault.
+- **Controls**: All unchanged pairs verified. The separate changed controls for cases 3–5
+  were refuted with sharing enabled. The recorded ordinary proofs used JBMC 6.11.0 for
+  those three cases and named the helpers. Both callers were redirected to the generated class.
+- **Scope**: A search of 15,814 loose records and 15,499 packed native records in the
+  examples and verification results at `4177dc809f02` found no established impact on an
+  accepted application result. Example 120 shares integer helpers with a JDK exception.
+  Example 285 uses separate dependency paths. The relevant accepted setters in examples
+  286 and 288 assign the named field directly. Four records could not be parsed.
+  Records without branch evidence, private archives and held results remain outside this conclusion.
+- **Evidence**: Collection at `0e98e2281945` applied the first exception trial's
+  [index](../q126/index.json) and [bundle](../q126/evidence.tar.gz) at the repository root.
+  The other 11 pairs are under `outputs/q126/` beside each receipt. Moving the first pair
+  changed the result folder pinned by `jobs/audit.py verify` despite identical file bytes,
+  so the original paths remain.
+- **Needs**: Repair the shortcuts and replay without weakening the stated claims. Check
+  neighboring cases and prevent reuse of obsolete proofs.
+- **Closes when**: Neither a fresh nor a cached check verifies any of the five false claims,
+  replay preserves the observed difference and the controls still hold. Record any refusal and its cost.
+
 ### VF-208: L1/66 landing · the proof now reaches the time limit
 
 - **Importance**: 2
