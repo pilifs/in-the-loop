@@ -1,0 +1,39 @@
+{
+  "id": "esc-d63a560be22742f3a456c9484b6952a1",
+  "paths": [
+    "factory/services/campaign_workspaces.py"
+  ],
+  "stage": "review",
+  "symptom": "An interrupted advance prevented close, release and retirement after dispatcher abandonment.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#abandonment-with-a-pending-pin",
+  "next": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+  "head": "ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8",
+  "submitted": "ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8",
+  "firstFailure": "110c19c085e40b1888d6656984f49f2f6967e257",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+  "invariant": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+  "cause": "Ref reconciliation required an active campaign even when the dispatcher was disposing of an ended one.",
+  "miss": "missing case",
+  "whyMissed": "The clean abandonment case had no pending private decision.",
+  "lesson": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_abandonment_releases_seats_after_interrupted_pin",
+      "strategy": "tool",
+      "claim": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+      "control": "After a failed resume check abandon, finish only the existing pin and prove closure and retirement with no new assignment.",
+      "reason": "The clean abandonment case had no pending private decision.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#abandonment-with-a-pending-pin"
+      }
+    }
+  ]
+}

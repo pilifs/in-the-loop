@@ -1,0 +1,39 @@
+{
+  "id": "esc-2b35b225b3dd4d58ac3674ec22e4a035",
+  "paths": [
+    "factory/services/campaign_integration.py"
+  ],
+  "stage": "review",
+  "symptom": "A different final report after acceptance made the prior contribution unusable even after both members closed.",
+  "evidence": "llm-dlc/loops/campaign-integration-results.md#later-closed-handoff",
+  "next": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+  "head": "ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8",
+  "submitted": "ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8",
+  "firstFailure": "110c19c085e40b1888d6656984f49f2f6967e257",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "originalRun": "mat-q111",
+  "detectingRun": "mat-q111",
+  "component": "Factory campaign integration",
+  "strategy": "campaign-integration",
+  "expected": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+  "invariant": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+  "cause": "Validation still relied on the last report after the round had ended.",
+  "miss": "missing case",
+  "whyMissed": "Reassertion was possible while the pair was active but never after closing.",
+  "lesson": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+  "owner": "Factory campaigns",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_integration.py::Workshop.test_closed_followup_does_not_replace_accepted_receipt",
+      "strategy": "tool",
+      "claim": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+      "control": "Keep the original signed-off revision, identify the excluded handoff and require independent review before return.",
+      "reason": "Reassertion was possible while the pair was active but never after closing.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-integration-results.md#later-closed-handoff"
+      }
+    }
+  ]
+}

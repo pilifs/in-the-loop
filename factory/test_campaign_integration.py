@@ -475,3 +475,71 @@ class Workshop(unittest.TestCase):
         again = self.i.freeze(M)
         self.assertNotEqual(again, frozen)
         self.assertRaises(Problem, self.i.ready, again)
+
+    def interrupt_after_decision(self):
+        self.begin(spec(A))
+        ash = self.assign("Ash", A)
+        trial = self.trial(self.review(ash, units=2))
+        with patch.object(self.b, "reconcile", side_effect=InterruptedError):
+            self.assertRaises(InterruptedError, self.i.advance, M, trial)
+        self.membership("pause")
+        return trial, ash
+
+    # guards: esc-88d2aa08a4fb4e25b0df88001e143bc7
+    @cost("tool")
+    def test_successor_finishes_only_the_prior_recorded_move(self):
+        trial, _ = self.interrupt_after_decision()
+        successor = lab.agent("successor")
+        self.membership("replace", replacement=campaigns.owner(successor))
+        self.b.protect(successor, "atlas")
+        self.j.protect(self.b.campaigns.inspect("atlas"), ("dispatch", "writer"))
+        self.assertRaises(Problem, self.b.reconcile, successor, "atlas")
+        self.membership("resume")
+        self.assertRaises(Problem, self.i.advance, M, trial)
+        original = self.i.history()[-1]
+        self.assertEqual(self.i.advance(successor, trial), original["id"])
+        self.assertEqual(self.b.head("atlas"), original["after"])
+        self.assertEqual(self.i.history()[-1], original)
+
+    # guards: esc-d63a560be22742f3a456c9484b6952a1
+    @cost("tool")
+    def test_abandonment_releases_seats_after_interrupted_pin(self):
+        trial, ash = self.interrupt_after_decision()
+        self.membership("resume")
+        with patch.object(self.j, "checks", {}):
+            self.assertRaises(Problem, self.i.advance, M, trial)
+            self.membership("abandon")
+            self.assertRaises(Problem, self.b.reconcile, M, "atlas")
+            self.assertTrue(self.b.reconcile(D, "atlas")["moved"])
+        self.assertFalse(self.q.inspect("atlas")["selectable"])
+        self.assertRaises(Problem, self.trial)
+        for room in ash[:2]:
+            room.close()
+        v = self.b.inspect("atlas")
+        for item in v["outstanding"]:
+            self.membership("settle", item=item)
+        for team in v["retained"]:
+            self.membership("release", team=team)
+        self.b.retire(D, "atlas", v["branch"]["decision"], key("retire"))
+        self.assertTrue(self.b.inspect("atlas")["branch"]["retired"])
+
+    # guards: esc-2b35b225b3dd4d58ac3674ec22e4a035
+    @cost("tool")
+    def test_closed_followup_does_not_replace_accepted_receipt(self):
+        self.begin(spec(A))
+        ash = self.assign("Ash", A)
+        self.i.advance(M, self.trial(self.review(ash, units=2)))
+        original = self.i.history()[-1]["local"]
+        later = self.make(ash[0].root, units=4)
+        ash[0].status("handoff", "card", revision=later, base=self.j.base, report=self.j.homes / "note")
+        self.b.keep(M, "atlas", self.b.inspect("atlas")["branch"]["decision"], later, key("outside"))
+        for room in ash[:2]:
+            room.close()
+        self.do("finish")
+        frozen = self.i.freeze(M)
+        self.assertRaises(Problem, self.i.ready, frozen)
+        self.i.verdict(R, frozen, True)
+        ready = self.i.ready(frozen)
+        self.assertEqual(ready["members"][A], original)
+        self.assertEqual([e["revision"] for e in ready["exceptions"]], [later])
+        self.assertFalse(self.b._in(later, ready["revision"]))

@@ -142,6 +142,36 @@
       "reason": "The runner shared the integration folder and handled only some exceptions. All checks returned explicit outcomes and left no files.",
       "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
       "shrink": "Write scratch output before raising an exception. Verify a recorded unavailable answer and an untouched original folder."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_successor_finishes_only_the_prior_recorded_move"
+      ],
+      "reason": "The pin check required the original manager generation and workspace protection needed a completed pin. The interruption exercise resumed with the same manager.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Restore protection while paused and refuse movement. After resuming refuse the old manager and finish exactly one recorded move with the successor."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_abandonment_releases_seats_after_interrupted_pin"
+      ],
+      "reason": "Ref reconciliation required an active campaign even when the dispatcher was disposing of an ended one. The clean abandonment case had no pending private decision.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "After a failed resume check abandon, finish only the existing pin and prove closure and retirement with no new assignment."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.",
+      "tests": [
+        "factory/test_campaign_integration.py::Workshop.test_closed_followup_does_not_replace_accepted_receipt"
+      ],
+      "reason": "Validation still relied on the last report after the round had ended. Reassertion was possible while the pair was active but never after closing.",
+      "alternative": "factory/test_campaign_integration.py::Decisions.test_reopen_needs_every_fact_about_this_one_frozen_return",
+      "shrink": "Keep the original signed-off revision, identify the excluded handoff and require independent review before return."
     }
   ]
 }

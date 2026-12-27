@@ -235,8 +235,8 @@ class Branches:
             require(view["state"] != "paused" and not view["holds"] and not view["control"]["paused"]
                     and not view["control"]["stopped"], "pending private move waits for authorized resume")
             if before:
-                require(view["protected"] and view["state"] in ("active", "consolidating")
-                        and history[-1]["generation"] == view["generation"]
+                cleanup = view["state"] == "abandoned" and actor == DISPATCHER
+                require((cleanup or view["protected"] and view["state"] in ("active", "consolidating"))
                         and self._ref(campaign, "pins/" + branch["head"]) == branch["head"],
                         "pending private move needs current authority and the exact pin")
                 if self.work.value(campaigns.PREFIX + campaign + "/integration")[0]:
@@ -256,7 +256,14 @@ class Branches:
         """CAM-01's workspace protection, given only while the branch is pinned and every retained workspace is where it was."""
         view = self.inspect(campaign)
         require(actor == DISPATCHER or owner(actor) == view["manager"], "not the current manager")
-        self.head(campaign)
+        branch = view["branch"]
+        if not branch["pinned"]:
+            # A successor needs protection before resume, but cannot move
+            # the ref before resume. Check both pins without moving either.
+            require(view["state"] == "paused" and len(branch["heads"]) > 1
+                    and self._ref(campaign) == branch["heads"][-2]
+                    and self._ref(campaign, "pins/" + branch["head"]) == branch["head"],
+                    "the private branch differs from its record")
         self._place(view["branch"])
         known = pair_moves.run_common.workspaces(self.root)
         for m in view["members"]:

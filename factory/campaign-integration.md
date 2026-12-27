@@ -46,8 +46,11 @@ and obtain another exact handoff and positive verdict. Nobody can add unreviewed
 the manager's merge. A late contribution must still match its open assignment and is tested
 on the **current** passing head. If a child has taken a newer canonical line on its own,
 the trial refuses it. Leave that change to a separate mainline trial. Ordinary status
-updates after acceptance preserve the original evidence. A different final submission
-requires reconciliation before the manager may rely on that receipt again.
+updates after acceptance preserve the original evidence. A different open final
+report requires reconciliation before a combined return. If the pair closes after
+a later handoff, the accepted receipt stays with the original revision. The next
+freeze lists the other report under `exceptions` with `reason=outside-acceptance`.
+The independent reviewer and CAM-06 must account for these exclusions.
 
 ## Recover without a second acceptance
 
@@ -68,9 +71,17 @@ ref move alone. Preserve the committed Work transaction, reservations and origin
 evidence. A completed review can be kept against its exact reports and a late writer
 answer can settle uncertainty. Neither releases work during the pause. After the
 dispatcher resumes, revalidate the current roster, protections, generation, holds,
-pin, recorded receipt and named checks before finishing the one move. A new freeze
-needs a fresh combined verdict. An explicit abandonment still ends the campaign
-through CAM-01. It does not itself release a seat.
+pin, recorded receipt and named checks before finishing the one move. A successor
+can restore workspace protection during pause by verifying both the old head and
+the exact pin of the pending decision. After resume, the current manager can finish
+that recorded transaction. This cannot transfer authority to start a correction
+from another tenure. A new freeze needs a fresh combined verdict.
+
+If the named checks no longer pass, leave the pin pending. On explicit dispatcher
+abandonment through CAM-01 the campaign ends. Only the dispatcher can then
+reconcile the recorded pin for cleanup. A hold still stops that move. It authorizes
+no work. Close the rounds, settle outstanding items, release the seats and retire
+the workspace separately.
 
 ## Freeze and respond to line movement
 

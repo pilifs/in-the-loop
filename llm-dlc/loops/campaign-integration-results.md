@@ -131,3 +131,26 @@ A two-commit correction passed against a further descendant. The final
 combined candidate `ae8f01ae522c5d08ae2be1d1717e3d78f08c919c` kept the
 same Birch receipt and needed another positive verdict. Neither the
 manager nor a queue settlement moved the disposable canonical line.
+
+## Further recovery findings
+
+The independent reviewer observed three more failures on
+`110c19c085e40b1888d6656984f49f2f6967e257`. The same code was in the second
+handoff `ceab979b4a2f2e7853e3f3d1e07ba9228d17ecb8`.
+All three new guards failed in `a22949368c7b40cbbb67d5bc928d21df`.
+They passed in `48418bf9327b442189855c7fd9881673` after the changes.
+
+### Successor recovery
+
+Replacing a manager during an interrupted move prevented the new manager from finishing the recorded decision.
+Allow the new authorized manager to reconcile the same decision after restoring protections and validating its evidence.
+
+### Abandonment with a pending pin
+
+An interrupted advance prevented close, release and retirement after dispatcher abandonment.
+Let the dispatcher reconcile the recorded pin for terminal cleanup without granting any new work.
+
+### Later closed handoff
+
+A different final report after acceptance made the prior contribution unusable even after both members closed.
+Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.

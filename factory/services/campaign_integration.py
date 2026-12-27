@@ -68,6 +68,11 @@ class Integration:
         trial = _last(history, "trial", id=accepted["trial"])
         require(trial and trial["result"] == "passed" and trial["checks"] == accepted["checks"]
                 and trial["candidate"] == decision["head"], "missing tested inputs")
+        # Only the dispatcher can reach this case. The campaign has
+        # ended. Restore the recorded pin for custody and seat cleanup,
+        # even if fresh checks would no longer permit work on this head.
+        if view["state"] == "abandoned":
+            return
         # A pause or hold may have intervened between the journal and Git.
         # Recheck the exact recorded result instead of retrying the merge.
         boundary = next(i for i, row in enumerate(view["history"]) if row["id"] == decision["membership"])
@@ -156,20 +161,26 @@ class Integration:
         require(all(review[k] == v for k, v in current.items()), "reviewed inputs changed")
         return task, current
 
-    def _validate_members(self, history, members):
-        """Closing the original round is fine. Replacing either final report is not."""
+    def _validate_members(self, history, members, *, freeze=False):
+        """The original approved report stays authoritative for the exact commit it covered."""
+        exceptions = []
         for local in members.values():
             review = _last(history, "review", id=local["review"])
             require(review and review["positive"] and review["revision"] == local["revision"]
                     and review == _last(history, "review", item=review["item"]), "superseded child verdict")
             for report in review["reports"].values():
-                final = [r["event"] for r in self.work.events(kind="PairHandoff", member=report["member"],
-                         newest=True) if r["event"]["data"]["state"] == report["state"]]
+                events = [r["event"] for r in self.work.events(kind="PairHandoff", member=report["member"], newest=True)]
+                final = [e for e in events if e["data"]["state"] == report["state"]]
                 original = next((e for e in final if e["id"] == report["report"]), None)
-                require(original and all(final[0]["data"].get(k) == report[k] for k in ("revision", "base", "phase"))
-                        and owner(final[0]["actor"]) == report["owner"]
+                require(original and owner(original["actor"]) == owner(final[0]["actor"]) == report["owner"]
                         and pairs.Notes(pairing.common_dir(self.work.root)).read(original["data"], "report"),
                         "child report changed or unavailable")
+                if any(final[0]["data"].get(k) != report[k] for k in ("revision", "base", "phase")):
+                    require(not freeze or events[0]["data"]["state"] == "closed",
+                            "reconcile the different open report before returning")
+                    exceptions.append(dict(task=local["task"], member=report["member"], report=final[0]["id"],
+                                           revision=final[0]["data"]["revision"], reason="outside-acceptance"))
+        return sorted(exceptions, key=lambda x: x["report"])
 
     def _members(self, history, q):
         members, checks = {}, {}
@@ -180,7 +191,6 @@ class Integration:
                         "missing private acceptance")
                 members[name] = found["local"]
                 checks.update(task["criteria"])
-        self._validate_members(history, members)
         return members, checks
 
     def _freeze(self, view, history):
@@ -213,6 +223,7 @@ class Integration:
         head, line = b["head"], self._line()
         q = self.queue.inspect(self.name)
         members, criteria = self._members(history, q)
+        self._validate_members(history, members)
         op, freeze, child = "line", None, None
         if review:
             child, report = self._review(view, history, review)
@@ -280,7 +291,7 @@ class Integration:
         history = self.history()
         done = _last(history, "advance", trial=trial)
         if done:
-            require(done["actor"] == actor, "another actor made the decision")
+            require(owner(actor) == self.branch.campaigns.inspect(self.name)["manager"], "not the current manager")
             self.branch.reconcile(actor, self.name)
             return done["id"]
         view, history = self._read(actor)
@@ -336,19 +347,20 @@ class Integration:
         q = self.queue.inspect(self.name)
         require(q["finished"] and not q["missing"] and not q["assemblies"] and not q["summary"]["open"]
                 and not q["summary"]["decisions"], "missing work at consolidation")
+        members, criteria = self._members(history, q)
+        exceptions = self._validate_members(history, members, freeze=True)
         prior = _last(history, "freeze")
         if prior:
             if (prior["membership"] == view["head"] and prior["branch"] == b["decision"]
-                    and prior["control"] == view["control"]):
+                    and prior["control"] == view["control"] and prior["exceptions"] == exceptions):
                 return prior["id"]
             self._settled(history, prior["id"])
-        members, criteria = self._members(history, q)
         require(members and all(self.branch._in(r["revision"], b["head"]) for r in members.values()),
                 "missing private contributions")
         checks = trials.checks(self.work, self.branch._place(b), b["head"], set(criteria.values()) | set(q["required"].values()))
         require(checks["result"] == "passed", "combined checks did not pass")
         return self._record(view, history, actor, "freeze", dict(base=b["mainline"], candidate=b["head"],
-                            checks=checks, members=members, required=q["required"], queue=q["head"]))
+                            checks=checks, members=members, required=q["required"], queue=q["head"], exceptions=exceptions))
 
     def ready(self, frozen):
         """Read-only. The canonical writer must independently verify the same inputs at admission."""
@@ -357,7 +369,8 @@ class Integration:
         require(f["id"] == frozen and view["state"] == "consolidating" and self._line() == f["base"]
                 and not _last(history, "writer", subject=frozen), "return stale or already attempted")
         self._positive(view, history, frozen)
-        self._validate_members(history, f["members"])
+        require(self._validate_members(history, f["members"], freeze=True) == f["exceptions"],
+                "coverage changed since review")
         require(self.work.ask({"status": {}})["head"] == view["snapshot"], "evidence changed")
         return rules.combined(view, f, _last(history, "verdict", subject=frozen))
 

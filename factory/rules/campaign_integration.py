@@ -73,5 +73,5 @@ def combined(view, frozen, verdict):
     result_.update(kind="canonical-return", membership=view["head"], expectedBase=frozen["base"],
                    revision=frozen["candidate"], included=sorted(key(r) for r in frozen["members"].values()),
                    review=verdict["id"], checks=key(frozen["checks"]), freeze=frozen["id"],
-                   members=frozen["members"], required=frozen["required"], exceptions=[])
+                   members=frozen["members"], required=frozen["required"], exceptions=frozen["exceptions"])
     return dict(result_, submission="commit/" + key(result_))
