@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T13:10:42.066Z",
-  "duration_seconds": 364497,
+  "ended": "2026-12-27T13:39:14.639Z",
+  "duration_seconds": 366209,
   "stats": {
-    "turns": 96,
-    "api_calls": 1908,
-    "tool_calls": 2558,
+    "turns": 98,
+    "api_calls": 1933,
+    "tool_calls": 2582,
     "tool_errors": 28,
     "compactions": 20,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 4054,
-      "output_tokens": 3332302,
-      "cache_read_input_tokens": 620426842,
-      "cache_creation_input_tokens": 11788949
+      "input_tokens": 4112,
+      "output_tokens": 3388573,
+      "cache_read_input_tokens": 632263335,
+      "cache_creation_input_tokens": 11873121
     }
   },
   "tools": {
-    "Bash": 2482,
+    "Bash": 2506,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -339,24 +339,24 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T13:10:42.066Z",
-      "turns": 4,
-      "api_calls": 89,
+      "ended": "2026-12-27T13:39:14.639Z",
+      "turns": 6,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 194,
-        "output_tokens": 157633,
-        "cache_read_input_tokens": 25341848,
-        "cache_creation_input_tokens": 587578
+        "input_tokens": 252,
+        "output_tokens": 213904,
+        "cache_read_input_tokens": 37178341,
+        "cache_creation_input_tokens": 671750
       },
-      "peak_context_tokens": 445642
+      "peak_context_tokens": 529814
     }
   ],
   "log": {
-    "sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b",
-    "bytes": 24702136,
-    "lines": 20333,
+    "sha256": "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea",
+    "bytes": 24945127,
+    "lines": 20545,
     "gzip_bytes": null,
-    "cutId": "c7a6b0e90ab763549aef6c64d5c97f5cfb4e4e36ba575b8b07a33709caf930eb",
+    "cutId": "3300b2e3bbc9e41dbbff99728a53d5a298378936ef03af969983a44d39cf7276",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2320,6 +2320,14 @@
       "summary": "Name the repair in the record of the packages",
       "body": "The defect record now names 002e2156de07 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b"
+    },
+    {
+      "change_id": "qortluvqrysloksqwzloztwmymltzkln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show which tests a second saved run exercised",
+      "body": "Two quick runs of one change can draw different tests at equal totals. A reviewer's run once drew a test that the worker's run had left out, and it failed. factory test failures can't show that, since it only follows failures of the first run.\n\nfactory test added compares all Python tests that two saved runs exercised. New failures come first, also those that passed on retry, and each says why it is new. If one side is missing, unfinished or contradicts itself, a test of the other run stays open and is never called its own, and its failure is only maybe new. Skips and tests that were only planned don't count as exercised. The exit code follows the gaps, not the failures.\n\nIt opens the two receipts and their attempts, nothing else. factory test failures has the same answers as before and still reads later attempts only for files with a first failure.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea"
     }
   ],
   "logs": {
@@ -3949,6 +3957,15 @@
       "lines": 20333,
       "gzip_bytes": null,
       "cutId": "c7a6b0e90ab763549aef6c64d5c97f5cfb4e4e36ba575b8b07a33709caf930eb",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea": {
+      "url": null,
+      "bytes": 24945127,
+      "lines": 20545,
+      "gzip_bytes": null,
+      "cutId": "3300b2e3bbc9e41dbbff99728a53d5a298378936ef03af969983a44d39cf7276",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

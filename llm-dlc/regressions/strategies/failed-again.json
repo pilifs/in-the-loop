@@ -1,6 +1,6 @@
 {
   "id": "failed-again",
-  "behavior": "Did the second run exercise each Python test that failed on the first attempt?",
+  "behavior": "Did the second run exercise each Python test that failed on the first attempt, and what did it add?",
   "paths": ["factory/commands/tests.py", "lib/tools/failed_again.py", "lib/tools/guard_evidence.py"],
   "blocker": "The comparison must follow the right receipt references and refuse indirect or mismatched files. A replay of resolved outcomes would assume that step. Actual attempts are private.",
   "claims": [
@@ -36,6 +36,38 @@
       "reason": "An in-memory observation would assume that a symlink was refused before reading and no investigation was written.",
       "shrink": "Use just two temporary run folders, one direct first attempt and one indirect second attempt.",
       "alternative": "lib/tools/test_failed_again.py::Failures.test_lost_or_conflicting_evidence_cannot_hide_a_neighbor"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Swapping a test at equal totals shows what each run added, and a new failure stays visible after its retry passed.",
+      "tests": [
+        "lib/tools/test_failed_again.py::Added.test_a_swap_at_equal_totals_shows_what_each_run_added",
+        "lib/tools/test_failed_again.py::Added.test_equal_selections_add_nothing_and_a_namesake_elsewhere_is_another_test",
+        "lib/tools/test_failed_again.py::Added.test_a_skip_is_no_execution_and_a_changed_result_stays_visible"
+      ],
+      "reason": "The invented selections have known differences. Totals and file results are the same in both runs, so only the names can tell.",
+      "alternative": "lib/tools/test_failed_again.py::Failures.test_equal_totals_same_target_and_a_namesake_elsewhere"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A side whose record can lack something never leaves a test to the other run, and a failure is new only if the first run can show it.",
+      "tests": [
+        "lib/tools/test_failed_again.py::Added.test_a_side_with_a_gap_never_leaves_a_test_to_the_other",
+        "lib/tools/test_failed_again.py::Added.test_a_failure_that_only_the_summary_names_is_still_new",
+        "lib/tools/test_failed_again.py::Added.test_new_failures_and_gaps_come_before_a_long_list"
+      ],
+      "reason": "Each kind of gap needs a neighbour whose answer is known. Real pairs of runs rarely have more than one.",
+      "alternative": "lib/tools/test_failed_again.py::Failures.test_lost_or_conflicting_evidence_cannot_hide_a_neighbor"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The wide comparison opens the two receipts and their attempts, and nothing else.",
+      "tests": [
+        "lib/tools/test_failed_again.py::Added.test_order_missing_runs_and_the_read_boundary"
+      ],
+      "reason": "The answer can't show what else was read.",
+      "shrink": "Two temporary runs with one attempt each, beside an empty third one.",
+      "alternative": "lib/tools/test_failed_again.py::Failures.test_order_ids_and_the_private_read_boundary"
     }
   ]
 }
