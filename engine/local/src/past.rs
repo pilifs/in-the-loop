@@ -541,15 +541,17 @@ impl<S: Subject> Open<S> {
     /// Whether the rows are those that follow from the journal. An error is always about the journal.
     pub(super) fn agree(dir: &Path, lock: Option<File>, journal: Captured, beside: S::Beside) -> rows::Result<bool> {
         let journal = Rc::new(journal);
-        let past = Past::<S>::load(dir, journal.clone(), beside.clone());
+        let kept = Past::<S>::load(dir, journal.clone(), beside.clone());
         drop(lock);
-        let agree = past.and_then(Past::follow).and_then(|past| {
-            // What this read had to make again would be compared with itself.
-            if past.mended.borrow().is_some() { return Ok(false); }
-            Ok(past.compare()?.1.is_none())
-        });
-        // Rows can name a wrong place, and reading there fails as if the journal was damaged. If all of it is sound, it was them.
-        agree.or_else(|_| Past::<S>::replay(dir, journal, beside).map(|_| false))
+        let kept = kept.and_then(Past::follow);
+        // This one read tells whether the journal is sound. If it is, all that went wrong before was about the rows: they can
+        // name a wrong place, and reading there fails as if the journal was damaged.
+        let again = Past::<S>::replay(dir, journal, beside)?;
+        let Ok(kept) = kept else { return Ok(false) };
+        // Those that had to be made again on the way would be compared with themselves.
+        if kept.mended.borrow().is_some() { return Ok(false); }
+        let differs = kept.layers.borrow().differs(&again.layers.borrow());
+        Ok(matches!(differs, Ok(None)))
     }
 
     /// The bytes that add these events, and the head they make. See [Self::check].

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T06:30:17.401Z",
-  "duration_seconds": 340472,
+  "ended": "2026-12-27T06:34:05.951Z",
+  "duration_seconds": 340701,
   "stats": {
     "turns": 90,
-    "api_calls": 1803,
-    "tool_calls": 2447,
+    "api_calls": 1805,
+    "tool_calls": 2449,
     "tool_errors": 28,
     "compactions": 19,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3820,
-      "output_tokens": 3162802,
-      "cache_read_input_tokens": 587271941,
-      "cache_creation_input_tokens": 10099571
+      "input_tokens": 3824,
+      "output_tokens": 3166842,
+      "cache_read_input_tokens": 588358372,
+      "cache_creation_input_tokens": 10107383
     }
   },
   "tools": {
-    "Bash": 2371,
+    "Bash": 2373,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,24 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T06:30:17.401Z",
+      "ended": "2026-12-27T06:34:05.951Z",
       "turns": 7,
-      "api_calls": 126,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 276,
-        "output_tokens": 163815,
-        "cache_read_input_tokens": 41218891,
-        "cache_creation_input_tokens": 570705
+        "input_tokens": 280,
+        "output_tokens": 167855,
+        "cache_read_input_tokens": 42305322,
+        "cache_creation_input_tokens": 578517
       },
-      "peak_context_tokens": 541138
+      "peak_context_tokens": 548950
     }
   ],
   "log": {
-    "sha256": "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976",
-    "bytes": 23661099,
-    "lines": 19410,
+    "sha256": "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694",
+    "bytes": 23683482,
+    "lines": 19426,
     "gzip_bytes": null,
-    "cutId": "25f2500b8cd165512e9e2f9a7533c1d300df7d7e9d0ddf4ae972980626477647",
+    "cutId": "1b86a01147aeb635f200f548d6751f6914fb62402d4631dfc58339f6afca619c",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2138,6 +2138,14 @@
       "summary": "Name the final repair in both records of the history check",
       "body": "Both defect records now name 37d23311e179 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1e54d6f02d8291b6fccd3796e564a933f57cf5ea5281a4e268302512dfc42976"
+    },
+    {
+      "change_id": "syxqzlrxuyzzwuppuklysmsymlkwoxwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let one full read decide whether a history is sound",
+      "body": "The history check could read all records a second time after an error. If the first read had only failed for a moment, the lookup files would have been blamed. Now the records are read once in full. An error there is always an error of the history. Only after that does anything count as wrong lookup files. in-r pointed this out in the review.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694"
     }
   ],
   "logs": {
@@ -3650,6 +3658,15 @@
       "lines": 19410,
       "gzip_bytes": null,
       "cutId": "25f2500b8cd165512e9e2f9a7533c1d300df7d7e9d0ddf4ae972980626477647",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "bcab6c40d7d64f1e35726a50a30419b8b2e49b8b771be7a23b4692dbf8d6a694": {
+      "url": null,
+      "bytes": 23683482,
+      "lines": 19426,
+      "gzip_bytes": null,
+      "cutId": "1b86a01147aeb635f200f548d6751f6914fb62402d4631dfc58339f6afca619c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
