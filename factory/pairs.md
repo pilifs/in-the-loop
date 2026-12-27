@@ -71,7 +71,30 @@ Owners returning after integration share one reminder. Moves off replaced histor
 
 A direct acceptance can admit a merge commit. A satisfied request found the revision already included. Indirect inclusion has ancestry evidence without a direct receipt. Each owner's close is separate. A closed roster cannot prove a landing. **Watcher questions** need the owning queue, outside this view.
 
-Use `--full` for reasons, expiry, event IDs and history. In `--json`, compare two saved answers offline.
+Use `--full` for reasons, expiry, event IDs and history. Keep each `--json` answer private.
+
+### Compare saved desk answers
+
+Save each reading in a new owner-only file outside the checkout. For example, in a private directory,
+set `umask 077` before redirecting output. With the two files already saved, compare them in reading order.
+
+```sh
+python3 factory pairs changes before.json after.json
+python3 factory pairs changes before.json after.json --full
+```
+
+This reads only the two files. Normal call accounting still applies. Use regular files you own,
+up to 16 MiB each, with no access for others. A symlink, malformed answer, incompatible policy
+or different known repository stops the comparison with exit 2.
+
+The short answer counts unchanged open checks and leads with changes and gaps. Use `--full` or
+`--json` for every subject, version, group membership and both sets of positions. A group can
+gain and lose members at the same count. A matching review can end a check while both seats
+remain open. Only an explicit close in consistent forward history counts as a new closure.
+Missing coverage leaves disappeared checks unverified. Exit 3 means partial evidence or
+uncertain work order, including a lower sequence or another head at the same sequence.
+Changes are relative to the supplied order. The two files alone cannot establish writer
+ancestry, a current landing, or permission to act. For a manual comparison, follow these steps.
 
 - Check the response `schema`, `policy` and `cut.repository` first. The work head and sequence and the writer line and journal are independent pins. `observedAt` is the read time in Unix milliseconds.
 - Compare `coverage` and the `subject` and `material` fields on rounds and actions. A stable subject groups a concern. A changed material version warrants another look. Pure clock changes and unrelated commits leave versions alone. Check assignment and owner generation before acting.
