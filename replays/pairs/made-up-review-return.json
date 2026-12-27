@@ -1,0 +1,98 @@
+{
+ "id": "made-up/review-return",
+ "why": "Previous journal cuts do not retain their mutable ownership bindings. The reviewer explicitly ended the watch before any candidate, so the new handoff needs one check by Actions and a matching report by Oak.",
+ "input": {
+  "continuity": true,
+  "now": 1800000,
+  "events": [
+   {
+    "seq": 1,
+    "id": "w",
+    "member": "w",
+    "kind": "PairAssigned",
+    "team": "wood",
+    "round": "first",
+    "seat": "Cedar",
+    "role": "worker",
+    "actor": "one"
+   },
+   {
+    "seq": 2,
+    "id": "r",
+    "member": "r",
+    "kind": "PairAssigned",
+    "team": "wood",
+    "round": "first",
+    "seat": "Oak",
+    "role": "reviewer",
+    "actor": "two"
+   },
+   {
+    "seq": 3,
+    "id": "old",
+    "member": "r",
+    "kind": "PairHandoff",
+    "actor": "two",
+    "at": 1200000,
+    "state": "incomplete",
+    "phase": "part",
+    "report": true
+   },
+   {
+    "seq": 4,
+    "id": "stop",
+    "member": "r",
+    "kind": "PairBoundary",
+    "actor": "two",
+    "at": 1500000,
+    "point": "stop"
+   },
+   {
+    "seq": 5,
+    "id": "new",
+    "member": "w",
+    "kind": "PairHandoff",
+    "actor": "one",
+    "at": 1800000,
+    "state": "handoff",
+    "phase": "part",
+    "report": true,
+    "base": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   }
+  ],
+  "bindings": [
+   {
+    "member": "w",
+    "active": true,
+    "generation": 1,
+    "active_generation": 1,
+    "owner": "one"
+   },
+   {
+    "member": "r",
+    "active": true,
+    "generation": 1,
+    "active_generation": 1,
+    "owner": "two"
+   }
+  ],
+  "results": [
+   {
+    "incoming": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "state": "outside"
+   }
+  ]
+ },
+ "answer": {
+  "rounds": [
+   "Matching review due from Oak. Oak reported incomplete before handoff (10m ago). Oak declared a stop (5m ago). Actions should check whether a return is needed."
+  ],
+  "checks": [
+   [
+    "review",
+    "check"
+   ]
+  ]
+ }
+}

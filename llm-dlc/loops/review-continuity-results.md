@@ -1,0 +1,44 @@
+# Who picks up a review
+
+Q157 compares the worker receipt, desk and one-round update on the same
+invented facts. The first observation is from
+`324a56b4d3302406cb26d975d87f3f47a87d7867`. The [saved replay](../../replays/pairs/made-up-review-return.json)
+contains an incomplete report from Oak, a declared stop five minutes later
+and Cedar's handoff another five minutes after that.
+
+## What the short views said
+
+Before the change, Cedar received only `part  handoff  h`. The desk offered
+two checks for Oak, to check the uncovered range and identify the outstanding
+check. Its one-round update said that Oak had reported blocked or incomplete
+work. None identified who should check whether Oak needed a return.
+An initial working report before the candidate even placed the review in the
+desk's in-progress category.
+
+The receipt now keeps that first line and the same JSON event ID. It adds
+the team, round, short revision, review obligation and a route to the full
+evidence. The desk and update display the same explanation.
+
+> wood/first  bbbbbbbbbbbb  Matching review due from Oak. Oak reported incomplete before handoff (10m ago). Oak declared a stop (5m ago). Actions should check whether a return is needed.
+
+The desk groups those two checks on one row and retains both subjects.
+A new report can change the next check. Age alone never changes it.
+When the report matches, the desk still leaves verdicts and readiness open.
+
+## Other controls
+
+- With just the worker's initial working report, a long build and an
+  interrupted build have identical evidence. Cedar owns the next update.
+- A review may come first on the same assignment. A later revision, different
+  phase, replaced base, resumed work or a missing current owner prevents the
+  earlier observation from clearing a new request. The full range is used even
+  when two printed prefixes coincide.
+- A required decision belongs in the affected person's private blocked report
+  with its owner, effect and resume condition. An unfinished check can be
+  reported as incomplete. A routine wait carries no implied decision.
+- The [invented cases](../../factory/test_review_continuity.py) check each
+  reviewer separately, loss of observation just after the write, repeated
+  reads, a restarted watch, hidden rows and an unchanged handoff event.
+  The private report body, live availability and the cause of silence remain
+  outside the observation. No reminder, client action or new permission is
+  created.

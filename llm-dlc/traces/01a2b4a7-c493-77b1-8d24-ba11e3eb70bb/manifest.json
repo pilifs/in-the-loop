@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T12:46:40.405Z",
-  "duration_seconds": 46167,
+  "ended": "2026-12-27T13:23:18.679Z",
+  "duration_seconds": 48365,
   "stats": {
-    "turns": 12,
-    "api_calls": 633,
-    "tool_calls": 1147,
-    "tool_errors": 14,
+    "turns": 13,
+    "api_calls": 714,
+    "tool_calls": 1308,
+    "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 549924,
     "usage": {
-      "input_tokens": 885391,
-      "output_tokens": 271150,
-      "cache_read_input_tokens": 155653210,
+      "input_tokens": 984943,
+      "output_tokens": 309778,
+      "cache_read_input_tokens": 181034561,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 620,
-    "Bash": 474,
-    "apply_patch": 53
+    "exec": 701,
+    "Bash": 545,
+    "apply_patch": 62
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
@@ -39,10 +39,14 @@
     "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
+    "~/code/in-the-loop-fac/factory/commands/pairs.py",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
+    "~/code/in-the-loop-fac/factory/rules/pair_updates.py",
+    "~/code/in-the-loop-fac/factory/rules/pairs.py",
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
+    "~/code/in-the-loop-fac/factory/rules/review_continuity.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_blanket.py",
@@ -70,7 +74,9 @@
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
-    "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md"
+    "~/code/in-the-loop-fac/factory/test_review_continuity.py",
+    "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
+    "~/code/in-the-loop-fac/replays/pairs/component.py"
   ],
   "context_windows": [
     {
@@ -90,24 +96,24 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T12:46:40.405Z",
-      "turns": 3,
-      "api_calls": 179,
+      "ended": "2026-12-27T13:23:18.679Z",
+      "turns": 4,
+      "api_calls": 260,
       "usage": {
-        "input_tokens": 250150,
-        "output_tokens": 55631,
-        "cache_read_input_tokens": 32331840,
+        "input_tokens": 349702,
+        "output_tokens": 94259,
+        "cache_read_input_tokens": 57713191,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 255918
+      "peak_context_tokens": 354961
     }
   ],
   "log": {
-    "sha256": "ce16b1d0e4a6b0042bac770c9c2939b20fc67366168d84f0b4d73b8169b7ed11",
-    "bytes": 6727923,
-    "lines": 5138,
+    "sha256": "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0",
+    "bytes": 7590531,
+    "lines": 5809,
     "gzip_bytes": null,
-    "cutId": "4cc1d37c64e9cf9e2c5667fce1eaae2eac70cd2beb4b3af514756de9df1df9ce",
+    "cutId": "ef2f3d7f621cdaa3af69f608417486b7e1a242714d0ca6d9522588fb7cfa4c80",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -272,6 +278,14 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "ce16b1d0e4a6b0042bac770c9c2939b20fc67366168d84f0b4d73b8169b7ed11"
+    },
+    {
+      "change_id": "noysnvnmwnqnpoxuntwnxktxrsvltmkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show who owes a matching review when a handoff arrives",
+      "body": "The worker receipt, desk and one-round update now identify an uncovered range and each reviewer. A declared stop or incomplete watch can suggest checking for a return. Initial sync, silence, age and a later working report provide no evidence of availability or a verdict. An interrupted observation leaves the original handoff receipt intact.\n\nRun d8646a8598724b5aab0bc476cdf0ad40 passed 253 quick targets, including 12 new invented-history controls. All 229 replays matched. The timing filter omitted the previous briefing recovery guard. No slower tier or live trials ran.",
+      "log_sha256": "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0"
     }
   ],
   "logs": {
@@ -452,6 +466,15 @@
       "lines": 5138,
       "gzip_bytes": null,
       "cutId": "4cc1d37c64e9cf9e2c5667fce1eaae2eac70cd2beb4b3af514756de9df1df9ce",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "c60789d6a4127f663b68de9016836aa1c1c75cbd3507015374e16cf339652fe0": {
+      "url": null,
+      "bytes": 7590531,
+      "lines": 5809,
+      "gzip_bytes": null,
+      "cutId": "ef2f3d7f621cdaa3af69f608417486b7e1a242714d0ca6d9522588fb7cfa4c80",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

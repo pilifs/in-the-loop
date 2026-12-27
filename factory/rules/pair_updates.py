@@ -2,7 +2,7 @@
 from dataclasses import replace
 
 from factory.base.refs import full_sha, key
-from factory.rules import pairs
+from factory.rules import pairs, review_continuity
 
 ORDER = ("check", "blocked", "included", "reviewed", "handoff", "active")
 
@@ -107,7 +107,7 @@ def earlier_handoff(seats, last, writer, issues):
         return dict(seat=seat["seat"], revision=hand.revision, integration=state)
 
 
-def notice(row, cut, writer, owners, last, silent, issues):
+def notice(row, cut, writer, owners, last, silent, issues, now_ms=None):
     seats = [p for p in row["seats"] if p["role"] in ("worker", "reviewer")]
     active = [p for p in seats if p["active"]]
     uncertain = [p["seat"] for p in seats if p["active"] is None]
@@ -115,9 +115,8 @@ def notice(row, cut, writer, owners, last, silent, issues):
     worker = workers[0] if len(workers) == 1 else None
     report = worker and last.get(worker["assignment"])
     handoff = report and report.state == "handoff"
-    blockers = [p["seat"] for p in row["seats"] if p["active"] and p["current"]
+    blockers = [p for p in row["seats"] if p["active"] and p["current"]
                 and (p["progress"] or {}).get("state") in ("blocked", "incomplete")]
-    blocker = ", ".join(blockers) + " reported blocked or incomplete work." if blockers else ""
     scope = dict(phase=report.phase, base=report.base, revision=report.revision) if handoff else None
     review = row["review"]["state"]
     different = []
@@ -127,6 +126,10 @@ def notice(row, cut, writer, owners, last, silent, issues):
         # Never import a later assignment's generations through a closed seat.
         identities = [(p["assignment"], owners.get(p["assignment"]) if p["active"] is not False else "closed")
                       for p in seats]
+        explain = not cut.paused and kind not in ("included", "reviewed") and integration not in pairs.INCLUDED
+        detailed = explain and handoff and worker["active"] and pairs.scope(worker, "handoff") and not row["baseReplaced"]
+        blocker = " ".join(f"{p['seat']} reported {p['progress']['state']}." for p in blockers
+                           if not detailed or p["role"] != "reviewer")
         message = " ".join(filter(None, (blocker, text)))
         if different:
             message += " Review reported from a different base."
@@ -134,6 +137,12 @@ def notice(row, cut, writer, owners, last, silent, issues):
         if earlier:
             message += f' Earlier handoff ({earlier["seat"]}) · ' + location(earlier["revision"], earlier["integration"])
             material.append(earlier)
+        if explain:
+            # Reading a minute later must not wake a bounded watch.
+            detail = review_continuity.summary(row)
+            if detail:
+                material.append(detail)
+                message = " ".join(filter(None, (message, review_continuity.summary(row, now_ms))))
         return dict(team=row["team"], round=row["round"], open=[p["seat"] for p in active],
                     uncertain=uncertain, kind=kind, message=message, material=key(material),
                     handoff=scope, review=review, otherReviewBases=different, integration=integration,
@@ -222,7 +231,8 @@ def board(cut, writer, now_ms, issues=None):
     # needs its own first report, even if the original owner never reported.
     silent = {e.id for e in cut.events if e.kind == "PairAssigned" and e.id not in last
               and e.id in owners and owners[e.id][0] != e.actor}
-    rows = [notice(row, cut, writer, owners, last, silent, issues or {}) for row in view["rounds"] if not row["closed"]]
+    rows = [notice(row, cut, writer, owners, last, silent, issues or {}, now_ms)
+            for row in view["rounds"] if not row["closed"]]
     rows.sort(key=lambda r: (ORDER.index(r["kind"]), r["team"], r["round"]))
     problems = [p for p in (writer.problem, "journal-paused" if cut.paused else "") if p]
     return dict(schema="factory.pairs.updates/v1", observedAt=now_ms, cut=view["cut"], problems=problems, updates=rows)

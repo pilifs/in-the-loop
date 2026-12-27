@@ -181,6 +181,25 @@ def withdraw(room, advice):
     return Answer([f"withdrawn  {advice}"], {"withdrawn": advice})
 
 
+def handoff_lines(room, identity):
+    """Reporting succeeded already. A failed or superseded observation must never ask for a second write."""
+    from ..rules.review_continuity import summary
+    from ..services import pair_evidence
+
+    try:
+        data = pair_evidence.read(room.root)
+        for row in data["rounds"]:
+            for person in row["seats"]:
+                report = person["progress"] or {}
+                if (person["active"] and person["role"] == "worker" and report.get("state") == "handoff"
+                        and report.get("id") == identity):
+                    label = f"{row['team']}/{row['round']}  {report['revision'][:12]}"
+                    return [label + "  " + summary(row, data["observedAt"]), "Details · python3 factory pairs desk --full"]
+    except pair_evidence.UNREADABLE:
+        pass
+    return ["Handoff recorded. Check the current assignment and review with python3 factory pairs desk --full."]
+
+
 @command("pairs status", CHANGE)
 @participant
 def status(room, state, phase, *, rev="", base="", report=""):
@@ -188,9 +207,20 @@ def status(room, state, phase, *, rev="", base="", report=""):
 
     Use working, waiting, testing, blocked, incomplete, reviewed or handoff.
     A reviewer marks reviewed and the worker marks handoff with --base SHA,
-    --rev SHA and --report FILE. Use full IDs and a short private report."""
+    --rev SHA and --report FILE. Use full IDs and a short private report.
+    For either role use blocked with --report for a required decision. Name
+    the decision, who owns it, what it stops and what permits a return.
+    Use waiting for a routine wait and incomplete for an unfinished check.
+    Keep the reason in the report. Handoff shows the observed review gap."""
     identity = room.status(state, phase, rev or None, base or None, report or None)
-    return Answer([f"{phase}  {state}  {identity}"], {"event": identity})
+    lines = [f"{phase}  {state}  {identity}"]
+    if state == "handoff":
+        lines.extend(handoff_lines(room, identity))
+    elif state == "blocked":
+        lines.append("Record the decision, owner, effect and resume condition in the private report.")
+    elif state == "incomplete":
+        lines.append("Keep the reason for stopping and the remaining checks in the private report.")
+    return Answer(lines, {"event": identity})
 
 
 @command("pairs sync", CHANGE)
@@ -235,7 +265,8 @@ def desk(*, landing_hold=False):
     return overview(read(ROOT, landing_hold=landing_hold))
 
 
-def working(row):
+def working(row, now_ms=None):
+    from ..rules.review_continuity import summary
     descriptions = []
     for seat in row["seats"]:
         progress = seat["progress"] or {}
@@ -244,13 +275,14 @@ def working(row):
             state = "last reported " + state
         details = [seat["seat"], state, progress.get("phase", ""), progress.get("revision", "")[:12]]
         descriptions.append(" ".join(filter(None, details)))
-    return (f"{row['team']}/{row['round']}  " + ", ".join(descriptions)
+    text = (f"{row['team']}/{row['round']}  " + ", ".join(descriptions)
             + f"  review {row['review']['state']}  inclusion {row['integration']['state']}")
+    return (text + "  " + summary(row, now_ms)).rstrip()
 
 
-def evidence(row):
+def evidence(row, now_ms=None):
     yield f"{row['team']}/{row['round']}  {row['subject']}  version {row['material']}"
-    yield working(row)
+    yield working(row, now_ms)
     result = row["integration"]
     if result["incoming"]:
         yield f"  {result['incoming']}  {result['state']}  {result['after']}  {result['descriptor']}".rstrip()
@@ -280,7 +312,7 @@ def step_text(row):
         step = "Wait for the reported landing hold to clear before verification"
     else:
         step = CHECKS[why][0]
-    if len(members) == 1:
+    if len(members) == 1 or why == "review":
         m = members[0]
         return "  ".join(filter(None, (m["round"], m["owner"] or "owner unknown", m["revision"][:12], step)))
     names = list(dict.fromkeys((m["team"], m["round"]) for m in members))
@@ -311,7 +343,7 @@ def overview(data):
     else:
         lines.append("Needs you  No decision established by the available pair evidence.")
     for i, row in enumerate(active[:5]):
-        lines.append(("Working  " if not i else "         ") + working(row))
+        lines.append(("Working  " if not i else "         ") + working(row, data["observedAt"]))
     if not active:
         lines.append("Working  " + ("Roster unknown. Check ITL." if unknown else "No active assignments."))
     if len(active) > 5:
@@ -335,7 +367,7 @@ def overview(data):
     if coming["hidden"]:
         details.extend(["More checks", *steps[limit:]])
     for row in rounds:
-        details.extend(evidence(row))
+        details.extend(evidence(row, data["observedAt"]))
     return Answer(lines, data, code=LATER if gaps else 0, details=tuple(details))
 
 

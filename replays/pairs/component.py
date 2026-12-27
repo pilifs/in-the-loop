@@ -1,7 +1,7 @@
 """What an observer can conclude from selected facts at two independent cuts."""
-from factory.rules import pairs
+from factory.rules import pairs, review_continuity
 
-WATCH = [pairs]
+WATCH = [pairs, review_continuity]
 
 
 def history():
@@ -17,6 +17,9 @@ def answer(given):
     results = tuple(pairs.Inclusion(**result) for result in given["results"])
     writer = pairs.Writer("line", "writer", results, replaced_bases=tuple(given.get("replaced", ())))
     view = pairs.evaluate(work, writer, given.get("now", 0), landing_hold=given.get("hold", False))
+    if given.get("continuity"):
+        return dict(rounds=[review_continuity.summary(row, view["observedAt"]) for row in view["rounds"]],
+                    checks=[[r["reason"], r["priority"]] for r in view["comingUp"]["rows"]])
     if given.get("short"):
         summary = view["comingUp"]
         return dict(hidden=summary["hidden"], rows=[

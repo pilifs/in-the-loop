@@ -151,7 +151,7 @@ def observe(events, binding):
         missing.append("binding")
         active = None
     owner = binding.owner if active else None
-    current = bool(owner and (not last or last.actor == owner))
+    current = bool(owner and (last.actor == owner if last else not seat.actor or seat.actor == owner))
     if active and not current:
         missing.append("current-owner-report")
     pending = set(advice) - retired
@@ -187,6 +187,10 @@ def observe(events, binding):
 
     counts = {point: sum(a.id in held and a.point == point for a in advice.values())
               for point in ("checkpoint", "handoff", "stop")} if known else None
+    # A predecessor's boundary remains in history. Only this owner's own
+    # declaration can describe a stop or return on the current assignment.
+    watch = boundary if (current and seat.role == "reviewer" and boundary and boundary.actor == owner
+                         and boundary.point in ("start", "stop") and (not last or boundary.seq > last.seq)) else None
     return dict(assignment=seat.id, seat=seat.seat, role=seat.role, active=active,
                 generation=binding.generation if active else None, availability="unknown",
                 activeGeneration=binding.active_generation if active else None,
@@ -194,6 +198,7 @@ def observe(events, binding):
                 moving=binding.moving if active else None, current=current,
                 progress=timeline(last) if last else None, report=bool(last and last.report),
                 boundary=timeline(boundary) if boundary else None,
+                watch=timeline(watch) if watch else None,
                 cleanup="closed" if closed and active is False else "open" if active else "unknown",
                 held=counts, inbox=len(inbox) if known else None, returns=returns, missing=missing)
 
@@ -208,9 +213,10 @@ def scope(person, state):
 
 
 def review_after(events, member, target):
-    """Only reports after the last resumption can cover this handoff, in either reporting order."""
-    return max((e.seq for e in events if e.member == member and e.kind == "PairHandoff"
-                and (e.state != "handoff" or (e.phase, e.base, e.revision) != target)), default=0)
+    """A reviewer can report first, but only for this worker's current assignment and range."""
+    return max((e.seq for e in events if e.member == member and (e.kind == "PairAssigned" or
+                e.kind == "PairHandoff" and (e.state != "handoff" or (e.phase, e.base, e.revision) != target))),
+               default=0)
 
 
 def coverage(people, events):
@@ -223,7 +229,7 @@ def coverage(people, events):
         resumed = review_after(events, worker["assignment"], target)
         matched = [p["assignment"] for p in reviewers if scope(p, "reviewed") == target
                    and p["progress"]["seq"] > resumed]
-    if not worker or not reviewers:
+    if not worker or not reviewers or any(p["active"] is None and p["role"] in ("worker", "reviewer") for p in people):
         state = "unknown"
     elif not target:
         state = "no-current-handoff"
@@ -300,6 +306,7 @@ def describe(journal, writer, events, bindings, results, now_ms):
 
     subject = key([journal.repository, team, name])
     actions = []
+    history = [timeline(e) for e in events]
 
     def suggest(p, code, evidence=(), stop=None):
         step, expires = CHECKS[code]
@@ -343,7 +350,7 @@ def describe(journal, writer, events, bindings, results, now_ms):
                                                                if p["assignment"] in review["matches"])])
             else:
                 for p in people:
-                    if p["active"] and p["role"] == "reviewer" and p["assignment"] not in review["matches"]:
+                    if p["current"] and p["role"] == "reviewer" and p["assignment"] not in review["matches"]:
                         suggest(p, "review", [report["id"], p["assignment"]])
     if not actions and not closed:
         person = next((p for p in people if p["active"] and p["role"] == "worker"),
@@ -352,7 +359,11 @@ def describe(journal, writer, events, bindings, results, now_ms):
     actions.sort(key=lambda a: list(CHECKS).index(a["reason"]))
     # Only a move needing a check changes the recommendation. The raw intent
     # and its generation are always visible in the seat and history.
-    material = [(p["assignment"], p["generation"], p["cleanup"], p["held"], p["inbox"],
+    review_checks = {a["assignment"] for a in actions if a["reason"] == "review"}
+    handoff_seq = evidence_order(history)[report["id"]] if review_checks else 0
+    material = [(p["assignment"], p["generation"], p["activeGeneration"], p["cleanup"], p["held"], p["inbox"],
+                 ((p["watch"] or {}).get("point"), (p["progress"] or {}).get("seq", 0) > handoff_seq)
+                 if p["assignment"] in review_checks else None,
                  [(p["progress"] or {}).get(k) for k in ("state", "phase", "base", "revision")])
                 for p in people]
     version = key([POLICY, subject, material, review, asdict(integration), missing,
@@ -368,7 +379,7 @@ def describe(journal, writer, events, bindings, results, now_ms):
                 seats=people, review=review, integration=asdict(integration), pin=writer.line or None,
                 baseReplaced=replaced if base and not (unknown or writer.problem) else None,
                 ready=None, missing=missing, problems=problems, actions=actions,
-                history=[timeline(e) for e in events])
+                history=history)
 
 
 def evidence_order(history):
@@ -397,26 +408,29 @@ def coming_up(rounds, writer, landing_hold):
     for row in rounds:
         order = evidence_order(row["history"])
         members = {p["assignment"]: p for p in row["seats"]}
+        reviews = {a["assignment"]: a["subject"] for a in row["actions"] if a["reason"] == "review"}
         for a in row["actions"]:
             why = a["reason"]
             if why in ("observe", "check-return"):
                 continue  # Passive work and the separate Needs you section.
             member = members[a["assignment"]]
             reported = (member["progress"] or {}).get("state")
-            working = member["current"] and reported in ("working", "testing")
-            # The named worker is the contact for a verification. A matching
-            # report does not establish anyone has taken that check.
-            underway = why == "decide" or (why == "review" and working)
-            if why == "blocked" and member["role"] == "reviewer":
-                underway = any(p["role"] == "worker" and p["current"] and
-                               (p["progress"] or {}).get("state") in ("working", "testing") for p in members.values())
+            # Initial sync reports working too. Only a later update can move a
+            # review behind new checks, and it still says nothing about liveness.
+            later = (why == "review" and member["current"] and reported in ("working", "testing", "waiting")
+                     and member["progress"]["seq"] > order[a["evidence"][0]] and not member["watch"])
             if why == "verify" and wait:
                 why = wait
             shared = why in ("cleanup", "move", "writer-paused", "landing-hold") or (
                 why == "check-writer" and writer.problem)
-            group = why if shared else a["subject"]
-            priority = ("unassigned" if not a["owner"] else "in-progress" if underway else
-                        "waiting" if why in ("writer-paused", "landing-hold") else "check")
+            # An incomplete review and its uncovered handoff share a single
+            # short check. Keep both evidence subjects in the full observation.
+            if why == "incomplete" and a["assignment"] in reviews:
+                group, why = reviews[a["assignment"]], "review"
+            else:
+                group = why if shared else a["subject"]
+            priority = ("unassigned" if not a["owner"] else "in-progress" if why == "decide" else
+                        "waiting" if later or why in ("writer-paused", "landing-hold") else "check")
             # A missing intent is itself a reason to check, with no sequence
             # from which to infer freshness.
             seq = max((order.get(ref, 0) for ref in a["evidence"]), default=0)

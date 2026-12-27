@@ -1,0 +1,74 @@
+{
+  "id": "review-continuity",
+  "behavior": "Who owes the next update or a matching review on an ordinary Pairs handoff?",
+  "paths": [
+    "factory/rules/review_continuity.py",
+    "factory/rules/pairs.py",
+    "factory/rules/pair_updates.py",
+    "factory/commands/pairs.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "An incomplete review and explicit stop before the candidate leave one check for Actions and a matching report due from the reviewer.",
+      "tests": [
+        "replay:pairs:made-up/review-return"
+      ],
+      "rule": "factory/rules/review_continuity.py::summary",
+      "origin": "synthetic",
+      "expected": "The stop is recorded by the current owner and the worker arrives later. No reviewer has covered this range. The observer cannot know whether the reviewer is available."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A committed handoff keeps its event ID across a failed or superseded read. Observers never repeat the write.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_late_first_handoff_keeps_the_event_and_shows_the_same_missing_review",
+        "factory/test_review_continuity.py::Continuity.test_observation_failure_never_rewrites_a_handoff_or_displays_a_newer_one_in_its_place"
+      ],
+      "reason": "Count calls on the participant and present a different current receipt or a failing reader. The saved projection does not perform a status write.",
+      "alternative": "replay:pairs:made-up/review-return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the exact current worker and reviewer range counts. The reports can arrive in either order.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_start_and_wait_never_settle_a_review_but_a_matching_report_clears_it",
+        "factory/test_review_continuity.py::Continuity.test_full_scope_and_a_resumption_barrier_survive_identical_prefixes",
+        "factory/test_review_continuity.py::Continuity.test_multiple_reviewers_closed_watch_missing_and_replaced_owners",
+        "factory/test_review_continuity.py::Continuity.test_a_review_cannot_precede_the_current_worker_assignment"
+      ],
+      "reason": "Vary one full identifier, binding or assignment at a time and compare exact match sets. One saved journal cannot distinguish a resumed worker or several reviewers.",
+      "alternative": "replay:pairs:made-up/review-return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Order comes from declared evidence and carries no inference about activity or cause.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_initial_sync_and_silence_cannot_explain_a_build_or_an_interruption",
+        "factory/test_review_continuity.py::Continuity.test_stopped_incomplete_waiting_and_blocked_have_distinct_next_checks",
+        "factory/test_review_continuity.py::Continuity.test_an_explicit_stop_can_end_a_working_watch_but_no_predecessor_can_do_so"
+      ],
+      "reason": "Compare two identical histories at different ages and the explicit stop, start, wait, blocker and working transitions. Check which person owns the next step. The replay holds just one stop.",
+      "alternative": "replay:pairs:made-up/review-return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reading a view after interruption leaves the same obligation. Time alone cannot change watch material.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_no_timer_signal_and_observer_restart_after_a_changed_head"
+      ],
+      "reason": "Interrupt the real bounded read loop with a test clock and alternate observations. A saved answer cannot exercise interruption and restart.",
+      "alternative": "replay:pairs:made-up/review-return"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A replaced or included candidate creates no new return request. Every overflow row stays reachable.",
+      "tests": [
+        "factory/test_review_continuity.py::Continuity.test_replaced_base_and_inclusion_do_not_suggest_an_old_review",
+        "factory/test_review_continuity.py::Continuity.test_short_overflow_keeps_all_outstanding_reviewers_in_full"
+      ],
+      "reason": "Render the same invented journal through the short and full views and compare the exact names, including beyond both limits. A one-round replay cannot show overflow.",
+      "alternative": "replay:pairs:made-up/review-return"
+    }
+  ]
+}
