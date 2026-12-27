@@ -12,31 +12,37 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:09:26Z",
-  "ended": "2026-12-27T22:24:43Z",
-  "duration_seconds": 51317,
+  "ended": "2026-12-27T23:20:49Z",
+  "duration_seconds": 54683,
   "stats": {
     "turns": 2,
-    "api_calls": 662,
-    "tool_calls": 839,
-    "tool_errors": 39,
+    "api_calls": 737,
+    "tool_calls": 932,
+    "tool_errors": 42,
     "compactions": 6,
     "peak_context_tokens": 512286,
     "usage": {
-      "input_tokens": 5319845,
-      "output_tokens": 1399758,
-      "cache_read_input_tokens": 181079476,
+      "input_tokens": 5658830,
+      "output_tokens": 1534848,
+      "cache_read_input_tokens": 209059372,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 346,
-    "Bash": 280,
-    "Edit": 88,
-    "Write": 48,
-    "manage_task": 40,
-    "update_steps": 37
+    "Read": 366,
+    "Bash": 325,
+    "Edit": 97,
+    "Write": 60,
+    "update_steps": 43,
+    "manage_task": 41
   },
   "files_touched": [
+    "verification/experiments/array-obligations/README.md",
+    "verification/experiments/array-obligations/array_obligation_consumer.py",
+    "verification/experiments/array-obligations/check_array_obligations.py",
+    "verification/experiments/array-obligations/fixtures/ArrayOps.java",
+    "verification/experiments/array-obligations/fixtures/first.request.txt",
+    "verification/experiments/array-obligations/fixtures/wide.request.txt",
     "verification/experiments/conditional-gates/ConditionalApplications.lean",
     "verification/experiments/conditional-gates/ConditionalGates.lean",
     "verification/experiments/conditional-gates/ExpectedConditionalDimacs.lean",
@@ -54,6 +60,10 @@
     "verification/experiments/lean-trial-lean/ExportedBridge.lean",
     "verification/experiments/lean-trial-lean/README.md",
     "verification/experiments/lean-trial-lean/check_trial.py",
+    "~/.cache/in-the-loop/array-obligations-q206/adopt-binary-provenance.txt",
+    "~/.cache/in-the-loop/array-obligations-q206/adopt-bounds-wording.txt",
+    "~/.cache/in-the-loop/array-obligations-q206/adopt-class-identity.txt",
+    "~/.cache/in-the-loop/array-obligations-q206/baseline/ArrayOps.java",
     "~/.cache/in-the-loop/conditional-gates-q202/adopt-measurements.txt",
     "~/.cache/in-the-loop/conditional-gates-q202/emit_applications.py",
     "~/.cache/in-the-loop/conditional-gates-q202/sample-layout-mutated.json",
@@ -77,7 +87,9 @@
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-control-trust.txt",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-disposable-model.txt",
     "~/.cache/in-the-loop/reports/lc-1-q140-decide-missing-condition.txt",
-    "~/.cache/in-the-loop/reports/lc-1-q178-L-C-1.md"
+    "~/.cache/in-the-loop/reports/lc-1-q178-L-C-1.md",
+    "~/.cache/in-the-loop/reports/lc-1-q202-L-C-1.md",
+    "~/.cache/in-the-loop/reports/lc-1-q206-L-C-1.md"
   ],
   "context_windows": [
     {
@@ -167,24 +179,24 @@
     {
       "index": 6,
       "started": "2026-12-27T21:51:39Z",
-      "ended": "2026-12-27T22:24:43Z",
+      "ended": "2026-12-27T23:20:49Z",
       "turns": 0,
-      "api_calls": 71,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 316774,
-        "output_tokens": 45519,
-        "cache_read_input_tokens": 10683681,
+        "input_tokens": 655759,
+        "output_tokens": 180609,
+        "cache_read_input_tokens": 38663577,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 235723
+      "peak_context_tokens": 495783
     }
   ],
   "log": {
-    "sha256": "9c9aacc240c9855cca3eeca419003bc8a8ed8b406558cf0407ab474d52fad1b3",
-    "bytes": 8370286,
-    "lines": 1680,
+    "sha256": "5905a58feb8659e450ab576d6e181576bbc6269feddc3bae84c0d4a4339b5fda",
+    "bytes": 9055756,
+    "lines": 1865,
     "gzip_bytes": null,
-    "cutId": "7b6e647a4b9d21ef2f5ca76584c6f07fc412064e01fbce78598d0845bae01b27",
+    "cutId": "b0df5e3383ef34280ddff53c6294d459bf90af99973cc7902bbb29bfb19a9301",
     "generation": 1,
     "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36"
   },
@@ -261,6 +273,22 @@
       "summary": "Prove conditional gate clause semantics for arbitrary layouts",
       "body": "Generalize Q178 (GateClauseEquiv) under verification/experiments/conditional-gates/ into a reusable Lean 4.36.0 theorem package (ConditionalGates.lean, foundational-v1, zero bv_decide/native_decide/sorry) for finite topologically well-formed Boolean conditional gate graphs with arbitrary input/output widths, explicit noncontiguous input-variable maps, fixed true literal +1, signed inputs to AND/XOR/ITE, caller-selected outputs and guards, exact remaining-input characterization under signed assumptions, folding/sharing and injective renaming preservation, and strict Option refusal of aliased inputs, .xH overrides, forward/gap references, and incomplete outputs.\n\nApply the same theorem to two non-cycle Rust Blaster Boolean captures (32-bit conditional update over 2^66 inputs with 666 emitted DIMACS clauses and 16-bit negated-guard shared-subexpression selection over 2^50 inputs with 292 emitted DIMACS clauses) in ConditionalApplications.lean and ExpectedConditionalDimacs.lean, register conditional-gates.lean-recipe.json (12 checked declarations, modelId 1daf04a2d8e38ea9e19f0004d1d4f1ed15ccfc1e4b07adc97d68cab77388b424), and provide check_conditional_gates.py (2^66/2^50 ROBDD + slack semantic-witness controls and --check-layout-json [--lean-check]) and capture_conditional_gates.py (--replay-check). Verified via cold/repeat/warm Lean 4.36.0 kernel probes, disposable fresh-identity and custom-layout checks, doc_links.py --changed, and test_costs.py run --changed (run a2fe10f9d29d4682a51f066b1c3a3246, 18/18 suites, 238 replays).",
       "log_sha256": "9c9aacc240c9855cca3eeca419003bc8a8ed8b406558cf0407ab474d52fad1b3"
+    },
+    {
+      "change_id": "ryvvvumrnszuzowxxlnyslvxwstvxzut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Validate first-index array induction obligations offline",
+      "body": "Add a standalone pure-Python offline obligation consumer under verification/experiments/array-obligations/ (array_obligation_consumer.py, zero solver calls, zero imports from lib/ or jvm_array_induction.py) for jvmcontract induce --emit-only first-index array searches. Starting from caller-owned least-index-frame-total-v1 requests and raw .class bytes, decode JVMS Ch. 4/6 class and method bytecode independently, qualify static initializers, recover the forwarding helper, 32-bit cursor, CFG edges, array reads, normal hit/miss exits, exceptional-edge dispositions, and unchanged-heap requirement, parse and sort/width-check QF_ABV obligations.smt2 queries, and reconcile positive sat domain sanity checks and refutation-polarity unsat proof obligations against a bytecode-keyed inventory across ArrayOps#first([II)I (10 VCs) and ArrayOps#wide([JJ)I (11 VCs) without changing the consumer.\n\nProvide check_array_obligations.py, saved packets, fixtures, README.md, and results.json exercising live induce --emit-only parity, verbatim lib/tests/induction.rs (bbee98e8...) vs isolated fixture (6f1daab0...) class-identity distinction, 3-run isolated consumer measurements, 18 disposable mutation controls (dropped miss exit, same-count/label frame replacement, polarity reversal, narrowed long, class exchange, and unrecognized SMT/bytecode fragments), and physical JVM checks (empty miss, duplicate targets, 64-bit [0, 4294967296] low-half collision, and pre-loop vs VF-057 loop-hit heap-writing helpers). Verified via check_array_obligations.py --verify, doc_links.py --changed, and test_costs.py run --changed (run b2abe458d95d45aca2befdf15ab5e73e, 19/19 suites, 240 replays).",
+      "log_sha256": "0cd444062f8c8c71bbfbb2feaa84e033f57c02dc2128debbfcf61c28f17ab463"
+    },
+    {
+      "change_id": "wnxnpsznzunmupwzllpwousurspmwrqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify offline array-bounds obligation vs independent safety basis",
+      "body": "State in array_obligation_consumer.py, README.md, and results.json that safety:array_bounds asks in refutation polarity whether an out-of-bounds read is possible without certifying an offline solver answer, while citing 0 <=s cursor from the loop invariant and cursor <s length from the if_icmpge loop-continuation branch as the independent safety justification. Verified via check_array_obligations.py --verify, doc_links.py --changed, and test_costs.py run --changed (run bac2803e47bb44699460b7c37e2829be, 19/19 suites, 240 replays).",
+      "log_sha256": "5905a58feb8659e450ab576d6e181576bbc6269feddc3bae84c0d4a4339b5fda"
     }
   ],
   "logs": {
@@ -342,6 +370,24 @@
       "lines": 1680,
       "gzip_bytes": null,
       "cutId": "7b6e647a4b9d21ef2f5ca76584c6f07fc412064e01fbce78598d0845bae01b27",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "0cd444062f8c8c71bbfbb2feaa84e033f57c02dc2128debbfcf61c28f17ab463": {
+      "url": null,
+      "bytes": 9024608,
+      "lines": 1847,
+      "gzip_bytes": null,
+      "cutId": "68e4667d0d98d98ac0bc5351259d55d1fb64d08a4e3258283c49986f58a3228f",
+      "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
+      "generation": 1
+    },
+    "5905a58feb8659e450ab576d6e181576bbc6269feddc3bae84c0d4a4339b5fda": {
+      "url": null,
+      "bytes": 9055756,
+      "lines": 1865,
+      "gzip_bytes": null,
+      "cutId": "b0df5e3383ef34280ddff53c6294d459bf90af99973cc7902bbb29bfb19a9301",
       "stream": "6de7dab2-3120-4bf9-beba-84f6bf716f36",
       "generation": 1
     }
