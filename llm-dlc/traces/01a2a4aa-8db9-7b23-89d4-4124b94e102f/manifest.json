@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T13:31:29.685Z",
-  "duration_seconds": 319233,
+  "ended": "2026-12-27T13:37:27.278Z",
+  "duration_seconds": 319591,
   "stats": {
     "turns": 66,
-    "api_calls": 4686,
-    "tool_calls": 8374,
-    "tool_errors": 108,
+    "api_calls": 4711,
+    "tool_calls": 8430,
+    "tool_errors": 109,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6893248,
-      "output_tokens": 1491109,
-      "cache_read_input_tokens": 1296096728,
+      "input_tokens": 6907645,
+      "output_tokens": 1498479,
+      "cache_read_input_tokens": 1308189638,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4105,
-    "Bash": 3702,
-    "apply_patch": 292,
+    "exec": 4130,
+    "Bash": 3732,
+    "apply_patch": 293,
     "followup_task": 112,
     "send_message": 88,
     "spawn_agent": 44,
@@ -52,8 +52,10 @@
     "~/code/in-the-loop-factory-views/factory/briefs/compaction_watch.py",
     "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
+    "~/code/in-the-loop-factory-views/factory/campaign-dispatch.md",
     "~/code/in-the-loop-factory-views/factory/campaign-integration.md",
     "~/code/in-the-loop-factory-views/factory/campaign-queue.md",
+    "~/code/in-the-loop-factory-views/factory/campaign-receipts.md",
     "~/code/in-the-loop-factory-views/factory/campaign_rehearsal/facts.py",
     "~/code/in-the-loop-factory-views/factory/campaigns.md",
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
@@ -400,24 +402,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T13:31:29.685Z",
+      "ended": "2026-12-27T13:37:27.278Z",
       "turns": 7,
-      "api_calls": 495,
+      "api_calls": 520,
       "usage": {
-        "input_tokens": 487909,
-        "output_tokens": 142740,
-        "cache_read_input_tokens": 134209268,
+        "input_tokens": 502306,
+        "output_tokens": 150110,
+        "cache_read_input_tokens": 146302178,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 476325
+      "peak_context_tokens": 490451
     }
   ],
   "log": {
-    "sha256": "41fb23090c14020119c6c4d017387f4fd7f348cd1c6f580e4db7bc745081b7e2",
-    "bytes": 45224068,
-    "lines": 37412,
+    "sha256": "4003a6eefbdcabfe389a889bb8efa9713b991deb013b57d3b72bcd69274f5c11",
+    "bytes": 45391701,
+    "lines": 37623,
     "gzip_bytes": null,
-    "cutId": "4f4ae6a2a876c72e9e43f506d8ae9509d33b59d57043f3e9313b99aa4e1dcd3d",
+    "cutId": "49b575990b18b6d752c47f21d60c306668fee269a809decf7a0f9ffc69dcaf9a",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1462,6 +1464,14 @@
       "summary": "Recover stopped campaign attempts and retain valid private receipts",
       "body": "Keep rejected early reports visible without counting them. Confirm every reader closed and every unread delivery was withdrawn before allowing reconciliation. A newly authorized manager may account for stopped work without activating it. Check the current grant but retain exact accepted reviews across an authorized restart. The scratch quick selection passed 13 targets and 229 saved cases. Three disposable exercises reproduced the review scenarios.",
       "log_sha256": "41fb23090c14020119c6c4d017387f4fd7f348cd1c6f580e4db7bc745081b7e2"
+    },
+    {
+      "change_id": "yyxvwmronokoolmzlmsomspplkoqwzmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how LAB can use campaign receipts and recover a partial start",
+      "body": "Record the source positions for the isolated close, replacement, manager change and reopened correction exercises. Keep the failed combination message and the joint rehearsal separate. The full-range dry run would repeat a now-filtered workshop check, so the checks were verified in stages. All 13 targets since the registered test cut passed, as did 11 guards and 229 saved cases. The time filter omitted 105 tests.",
+      "log_sha256": "4003a6eefbdcabfe389a889bb8efa9713b991deb013b57d3b72bcd69274f5c11"
     }
   ],
   "logs": {
@@ -2506,6 +2516,15 @@
       "lines": 37412,
       "gzip_bytes": null,
       "cutId": "4f4ae6a2a876c72e9e43f506d8ae9509d33b59d57043f3e9313b99aa4e1dcd3d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "4003a6eefbdcabfe389a889bb8efa9713b991deb013b57d3b72bcd69274f5c11": {
+      "url": null,
+      "bytes": 45391701,
+      "lines": 37623,
+      "gzip_bytes": null,
+      "cutId": "49b575990b18b6d752c47f21d60c306668fee269a809decf7a0f9ffc69dcaf9a",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

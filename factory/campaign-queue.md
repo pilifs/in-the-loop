@@ -115,6 +115,10 @@ attempt remains reserved until reconciled.
 
 ## Fixture boundaries
 
+In a [connected workshop](campaign-receipts.md), advance delivery and activity
+from the original dispatch batch. The separate observations below serve
+standalone tests. A supplied acceptance cannot satisfy a connected close.
+
 `queue.observe(seen, action, evidence, **fields)` records a synthetic source
 fact with its own fixture actor. The evidence is a digest. These stand-ins
 exercise consumers of the contracts. They do not confer real authority or
