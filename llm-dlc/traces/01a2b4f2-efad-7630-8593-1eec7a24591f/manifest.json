@@ -12,35 +12,40 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T02:37:09.334Z",
-  "duration_seconds": 6427,
+  "ended": "2026-12-27T05:16:17.373Z",
+  "duration_seconds": 15975,
   "stats": {
-    "turns": 4,
-    "api_calls": 136,
-    "tool_calls": 230,
-    "tool_errors": 9,
+    "turns": 5,
+    "api_calls": 192,
+    "tool_calls": 335,
+    "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 201660,
+    "peak_context_tokens": 290503,
     "usage": {
-      "input_tokens": 194194,
-      "output_tokens": 39025,
-      "cache_read_input_tokens": 17781529,
+      "input_tokens": 283635,
+      "output_tokens": 61238,
+      "cache_read_input_tokens": 31906620,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 132,
-    "Bash": 88,
-    "apply_patch": 10
+    "exec": 187,
+    "Bash": 133,
+    "apply_patch": 15
   },
   "files_touched": [
+    "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration/advice.rs",
+    "~/code/in-the-loop-tec/engine/cli/tests/agents.rs",
+    "~/code/in-the-loop-tec/engine/cli/tests/agents/collaboration.rs",
     "~/code/in-the-loop-tec/factory/base/headings.py",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
     "~/code/in-the-loop-tec/llm-dlc/tools/test_finding_numbers.py",
     "~/code/in-the-loop-tec/llm-dlc/tools/writer_projections.py",
     "~/code/in-the-loop-tec/replays/numbers/component.py"
@@ -49,24 +54,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T02:37:09.334Z",
-      "turns": 4,
-      "api_calls": 136,
+      "ended": "2026-12-27T05:16:17.373Z",
+      "turns": 5,
+      "api_calls": 192,
       "usage": {
-        "input_tokens": 194194,
-        "output_tokens": 39025,
-        "cache_read_input_tokens": 17781529,
+        "input_tokens": 283635,
+        "output_tokens": 61238,
+        "cache_read_input_tokens": 31906620,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201660
+      "peak_context_tokens": 290503
     }
   ],
   "log": {
-    "sha256": "ab3d2d54d21520950804766d4419da46aa3c6d20f71913b3a9ba1a560f6a11be",
-    "bytes": 1585473,
-    "lines": 1052,
+    "sha256": "9adea8c28811a096a25af2437123bbede79323618c17aaaee744bb34018b1632",
+    "bytes": 2380484,
+    "lines": 1501,
     "gzip_bytes": null,
-    "cutId": "04fd6107e933d3ce639bbbc408fe3f99733651676fb76047580cd3b69682eec6",
+    "cutId": "4276dfa43982a2e4fac7e7102ebfaab854b099d39062b72587a4778fdb9136fc",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -119,6 +124,14 @@
       "summary": "older-answers-beside-the-route · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-231000-older-answers-beside-288-1-2e1a1682: passed: 2 passed step(s) in 4m14s, peak 555.2 MiB (estimated 25m00s, 4.0 GiB); 10 output file(s) changed; signals: jvmcontract:holds×1 Applied 10 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ab3d2d54d21520950804766d4419da46aa3c6d20f71913b3a9ba1a560f6a11be"
+    },
+    {
+      "change_id": "srwxvmvypwykyrkstymvlzrqrtnqtswt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release portion M1 of the older proofs",
+      "body": "VF-055, at the user's word: rows 310,311,315,316,320 of older-example-proofs with local mirrors, on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9adea8c28811a096a25af2437123bbede79323618c17aaaee744bb34018b1632"
     }
   ],
   "logs": {
@@ -173,6 +186,15 @@
       "lines": 1052,
       "gzip_bytes": null,
       "cutId": "04fd6107e933d3ce639bbbc408fe3f99733651676fb76047580cd3b69682eec6",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "9adea8c28811a096a25af2437123bbede79323618c17aaaee744bb34018b1632": {
+      "url": null,
+      "bytes": 2380484,
+      "lines": 1501,
+      "gzip_bytes": null,
+      "cutId": "4276dfa43982a2e4fac7e7102ebfaab854b099d39062b72587a4778fdb9136fc",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
