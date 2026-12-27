@@ -1,0 +1,69 @@
+{
+  "id": "session-parity",
+  "behavior": "What disappears when the session-log inventory changes?",
+  "paths": [
+    "factory/landing/session_parity.py",
+    "factory/landing/session_inventory.py",
+    "factory/landing/session_stores.py",
+    "factory/landing/session_work.py",
+    "factory/session_parity_fixture.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "A release name needs a positive decision and retains conflicting denials.",
+      "tests": [
+        "replay:session-parity:made-up/denials"
+      ],
+      "rule": "factory/landing/session_inventory.py::disposition",
+      "origin": "synthetic",
+      "expected": "Withdrawals survive uploads. A take-down stays open for a person and a successor needs its own evidence."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reconcile the pinned union both ways, retaining equal captures and legacy gaps.",
+      "tests": [
+        "factory/test_session_parity.py::SessionParity.test_inventory_before_the_receiver_exists",
+        "factory/test_session_parity.py::SessionParity.test_each_omission_stands_alone",
+        "factory/test_session_parity.py::SessionParity.test_extra_duplicate_invented_binding_and_changed_disposition",
+        "factory/test_session_parity.py::SessionParity.test_losing_all_manifests_and_emptying_candidate_cannot_pass",
+        "factory/test_session_parity.py::SessionParity.test_a_missing_late_batch_or_workspace_invalidates_coverage",
+        "factory/test_session_parity.py::SessionParity.test_denials_hold_even_when_both_origins_are_wrong",
+        "factory/test_session_parity.py::SessionParity.test_publication_then_withdrawal_replaces_the_earlier_fact",
+        "factory/test_session_parity.py::SessionParity.test_conflicting_successors_never_lift_an_archive_denial",
+        "factory/test_session_parity.py::SessionParity.test_restricted_twin_needs_a_distinct_public_binding"
+      ],
+      "reason": "The replay sees only one release name. Hand-counted projections cover three clients, omitted sources and a workspace withdrawal, with no claim about a real export.",
+      "alternative": "replay:session-parity:made-up/denials"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Match every store against its own plan and bytes at one reconciled boundary.",
+      "tests": [
+        "factory/test_session_parity.py::SessionParity.test_equal_digests_and_segmented_delivery",
+        "factory/test_session_parity.py::SessionParity.test_empty_store_is_a_measured_difference",
+        "factory/test_session_parity.py::SessionParity.test_wrong_legacy_is_distinct_and_does_not_authorize_replacement",
+        "factory/test_session_parity.py::SessionParity.test_wrong_receipt_provenance_and_encoding",
+        "factory/test_session_parity.py::SessionParity.test_swapping_in_denied_bytes_keeps_counts_but_fails",
+        "factory/test_session_parity.py::SessionParity.test_encoded_digest_agreement_still_needs_decoded_identity",
+        "factory/test_session_parity.py::SessionParity.test_incomplete_listings_never_assert_absence",
+        "factory/test_session_parity.py::SessionParity.test_duplicate_and_ambiguous_physical_objects",
+        "factory/test_session_parity.py::SessionParity.test_local_only_and_safe_reasons",
+        "factory/test_session_parity.py::SessionParity.test_input_pins_and_symlink_refusal"
+      ],
+      "reason": "A disposition alone cannot check decoding, exact file identities, receipts or a torn listing.",
+      "alternative": "replay:session-parity:made-up/denials",
+      "shrink": "Use only short local objects with separate plans and stores. Keep one split stream and three listing pages."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Compare stage counters only on matching inputs and count hard-linked disk blocks once.",
+      "tests": [
+        "factory/test_session_parity.py::SessionParity.test_work_units_links_and_unknowns",
+        "factory/test_session_parity.py::SessionParity.test_different_store_workloads_are_incomparable_without_client_data"
+      ],
+      "reason": "The fixture supplies two names for one file and then changes the workload. Timings and remote billing remain unknown.",
+      "alternative": "factory/test_session_parity.py::SessionParity.test_equal_digests_and_segmented_delivery"
+    }
+  ]
+}
