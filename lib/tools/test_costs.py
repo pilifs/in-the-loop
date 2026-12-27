@@ -1687,6 +1687,9 @@ def linked_guards(root, *change):
     return lambda run=None: None if plan is None else tried(lambda tool: tool.selection(root, plan, run))
 
 
+QUICK_ONLY_SCOPE = "--quick-only needs default-tier Python files or --changed/--from, without --whole, --slow or --only rust"
+
+
 def run_tier(
     tier,
     path=INVENTORY,
@@ -1707,6 +1710,7 @@ def run_tier(
     slow=False,
     parents=(),
     files=(),
+    quick_only=False,
 ):
     """Run one tier and report a verified retry separately from a clean pass.
 
@@ -1718,6 +1722,9 @@ def run_tier(
     retries a file's failed cases, and only those, after other Python files finish and checks that each executed and passed.
     The attempt journal keeps both results.
     """
+    if quick_only and (tier != "default" or slow or only == "rust" or not files and changed is None):
+        print(QUICK_ONLY_SCOPE, file=sys.stderr)
+        return 2
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
     registered = len(doc.get("python", ()))
@@ -1736,8 +1743,9 @@ def run_tier(
         # Decide before creating even an empty receipt or starting the Rust and replay workers.
         problems = quick_tests.TimingProblems()
         known = quick_tests.times(problems=problems)
+        whole = quick_tests.automatic_whole(files) if quick_only else None
         stop = quick_tests.timing_stop(runs, doc["python"][:registered], doc["python"][registered:],
-                                       known, problems, Path(root), files or changed, parents)
+                                       known, problems, Path(root), files or changed, parents, whole=whole)
         if not stop:
             try:
                 selection = {}
@@ -1747,6 +1755,11 @@ def run_tier(
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")
+        if quick_only and not stop:
+            stop = quick_tests.quick_only_stop(Path(root), runs, doc["python"][:registered], known, again, whole)
+            if stop and dry_run:
+                quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
+                                         once if changed else {}, changed_scope)
         if stop:
             sys.stdout.flush()  # Factory combines both streams and keeps the final diagnostic.
             print(stop, file=sys.stderr)
@@ -2121,6 +2134,10 @@ def main(argv=None):
     r.add_argument("--python-jobs", type=int, default=PYTHON_JOBS, metavar="N",
                    help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
+    r.add_argument("--quick-only", action="store_true",
+                   help="with files or --changed/--from, refuse the entire request before launch for a retained slow "
+                        "Python method or an unresolved conflict. Only the three automatic whole suites are exempt. "
+                        "Preview first. Each invocation checks its own draw. Rust timings are outside this check.")
     r.add_argument("--changed", action="store_true", help="only the quick tests that what changed in @ (jj diff) reaches, "
                    "also through other modules; cargo test when lib/ or engine/ changed. A case's own file "
                    "(verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is a merge, "
@@ -2192,6 +2209,8 @@ def main(argv=None):
         run_evidence.report()
         return 0
     if a.command == "run":
+        if a.quick_only and (a.whole or a.slow or a.tier != "default" or a.only == "rust" or not (a.changed or a.since or a.files)):
+            p.error(QUICK_ONLY_SCOPE)
         if a.slow and not (a.changed or a.since):
             p.error("--slow needs --changed or --from")
         if a.files and (a.changed or a.since or a.only or a.test or a.tier != "default"):
@@ -2221,7 +2240,7 @@ def main(argv=None):
                 return 1
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
-                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files)
+                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files, quick_only=a.quick_only)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -2240,7 +2259,8 @@ def main(argv=None):
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
-                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents, files=files)
+                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents, files=files,
+                        quick_only=a.quick_only)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

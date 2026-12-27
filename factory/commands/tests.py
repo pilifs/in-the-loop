@@ -474,12 +474,20 @@ def handoff(files, since, output):
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
-def quick_stop(run: Said) -> list[str]:
+STOP_LINES = 4  # first identity, guidance, two more identities
+
+
+def quick_stop(run: Said, *, full=False) -> list[str]:
     """The selector refuses before there is a test receipt. Keep the reason and recovery together."""
     lines = run.text.rstrip().splitlines() if run.code else []
     for i, line in enumerate(lines):
         if line.startswith("Quick tests stopped before launch") and not account(run.text):
-            return lines[i:i + 2]
+            stop = lines[i:i + 2]
+            if line.startswith("Quick tests stopped before launch · --quick-only · "):
+                stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
+            if not full and len(stop) > STOP_LINES:
+                return [*stop[:STOP_LINES], f"  {len(stop)-STOP_LINES} more quick-only details"]
+            return stop
     return []
 
 
@@ -539,24 +547,32 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
 
 
 @command("test run", START, replaces=["test_costs.py run --changed"])
-def run_tests(*files: "FILE", from_: "REV" = None, slow=False):
+def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False):
     """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
     longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out.
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
+    After previewing, use --quick-only to stop the whole request on a retained slow Python method or an
+    uncertain conflict. Only automatic inclusion of the three whole suites is exempt. Rust timings are outside this check.
     Selections for remeasurement describe this run's draw. They do not show whether a case ran or passed.
     See lib/README.md for recovery."""
+    if quick_only and slow:
+        raise Refused("--quick-only and --slow cannot be combined", WRONG)
     if files and (from_ or slow):
         raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
-    done = tool(RUNNER, "run", *which, slow=True)
+    done = tool(RUNNER, "run", *which, *(["--quick-only"] if quick_only else []), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
+    details = ()
+    if quick_only and (stop := quick_stop(done, full=True)):
+        report["quickStop"] = stop
+        details = tuple(stop[STOP_LINES:])
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
-    return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0)
+    return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)
 
 
 def can_hold_tests(file: str) -> bool:

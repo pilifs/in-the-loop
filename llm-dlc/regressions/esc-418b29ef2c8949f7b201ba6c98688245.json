@@ -1,0 +1,46 @@
+{
+  "id": "esc-418b29ef2c8949f7b201ba6c98688245",
+  "date": "2026-12-27",
+  "head": "aff1e55e008703853816417060f2c472e1a46bed",
+  "submitted": "aff1e55e008703853816417060f2c472e1a46bed",
+  "firstFailure": "aff1e55e008703853816417060f2c472e1a46bed",
+  "stage": "review",
+  "paths": [
+    "lib/tools/quick_tests.py",
+    "factory/commands/tests.py",
+    "factory/commands/changes.py"
+  ],
+  "symptom": "When several selected methods stopped a quick-only invocation, only the first method and a count remained. The other identities were lost before the agent could ask about them.",
+  "evidence": "llm-dlc/loops/quick-only-results.md#one-draw",
+  "next": "Keep the rejected names from the same invocation available through both Factory commands.",
+  "classification": "escape",
+  "component": "Quick selection refusal",
+  "originalRun": "189d613ed06e485e98c50bcb4e9bf2e0",
+  "detectingRun": "Q247 independent review",
+  "expected": "A bounded summary and the full refusal should describe the same selected methods.",
+  "invariant": "A later draw cannot supply the names omitted from the original answer.",
+  "cause": "The runner summarized the list before Factory could keep its details.",
+  "miss": "weak assertion",
+  "whyMissed": "The multiple-conflict control only asserted the first name and remaining count.",
+  "lesson": "Test a list longer than the short answer and recover every name from that invocation without another draw.",
+  "strategy": "quick-only",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/quick-only-results.md#one-draw",
+    "failure": "When several selected methods stopped a quick-only invocation, only the first method and a count remained. The other identities were lost before the agent could ask about them.",
+    "fixed": "The full and structured views retain every identity from the refusal."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_only.py::Refusal.test_the_same_refusal_keeps_every_identity_beyond_the_short_answer",
+      "strategy": "unit",
+      "claim": "A bounded summary and the full refusal should describe the same selected methods.",
+      "control": "Only three names and the remaining count appear in the short view, alongside the independent check results.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/quick-only-results.md#one-draw"
+      }
+    }
+  ],
+  "fix": "ea521bfbbb0d3a739df7a6b7574a8f77d06889c5"
+}

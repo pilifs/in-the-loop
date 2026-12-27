@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T22:49:36.526Z",
-  "duration_seconds": 264354,
+  "ended": "2026-12-27T23:23:22.877Z",
+  "duration_seconds": 266381,
   "stats": {
     "turns": 46,
-    "api_calls": 4864,
-    "tool_calls": 8766,
-    "tool_errors": 142,
+    "api_calls": 4968,
+    "tool_calls": 8967,
+    "tool_errors": 146,
     "compactions": 11,
     "peak_context_tokens": 550226,
     "usage": {
-      "input_tokens": 7512091,
-      "output_tokens": 1926139,
-      "cache_read_input_tokens": 1407294187,
+      "input_tokens": 7608876,
+      "output_tokens": 1961512,
+      "cache_read_input_tokens": 1438903333,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4798,
-    "Bash": 3768,
-    "apply_patch": 188,
+    "exec": 4902,
+    "Bash": 3854,
+    "apply_patch": 199,
     "send_message_to_user_async": 5,
     "wait": 4,
     "sleep": 2,
@@ -42,6 +42,7 @@
     "factory/README.md",
     "factory/campaign-dispatch.md",
     "factory/campaigns.md",
+    "factory/commands/changes.py",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
     "factory/commands/tests.py",
@@ -108,6 +109,7 @@
     "lib/tools/test_named_tests.py",
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_history.py",
+    "lib/tools/test_quick_only.py",
     "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
@@ -273,24 +275,24 @@
     {
       "index": 11,
       "started": "2026-12-27T21:15:01.973Z",
-      "ended": "2026-12-27T22:49:36.526Z",
+      "ended": "2026-12-27T23:23:22.877Z",
       "turns": 2,
-      "api_calls": 221,
+      "api_calls": 325,
       "usage": {
-        "input_tokens": 247855,
-        "output_tokens": 64441,
-        "cache_read_input_tokens": 35270385,
+        "input_tokens": 344640,
+        "output_tokens": 99814,
+        "cache_read_input_tokens": 66879531,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 251606
+      "peak_context_tokens": 341765
     }
   ],
   "log": {
-    "sha256": "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5",
-    "bytes": 47454715,
-    "lines": 39174,
+    "sha256": "3164e3c771f590e6f5838e0c6b9d6925be2c3649187cdf5cd958d5ff4b4bea25",
+    "bytes": 48266646,
+    "lines": 40001,
     "gzip_bytes": null,
-    "cutId": "79c20c6b9cfab177a52452a2bee13f22a68e47aa966386601be6da62ddd01e9a",
+    "cutId": "36bcfac828057fd0eba250c63e1e3d2f7b41b6e16cf3be082f17bda4bbc50d5b",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1679,6 +1681,30 @@
       "summary": "Clarify outstanding guard work in a test handoff",
       "body": "Label outstanding register needs and check that an unmatched requested guard is visible before recorded matches. Vary a diagnostic and a replay status independently to check that free text stays out.\n\nThe 42 focused quick tests passed. The changed selection passed all 299 suites and 240 replays, with 2,363 slower registrations time-filtered. Lint and guide links passed.",
       "log_sha256": "cf22eb1337f6bf3682d648c31e33200736a7e5a379ba7240480c0aecf9995fb5"
+    },
+    {
+      "change_id": "zkzvztqnkztozprrtypmxypowopksnpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard the actual Python selection with an opt-in quick-only check",
+      "body": "A preview can draw a different method from the invocation. Check the selected methods after filtering and drawing but before the workers, builds, replay and receipt. Refuse retained slow methods and unresolved conflicts outside the three automatically included suites. Expose --quick-only on the shared runner and both Factory wrappers and keep their independent results.\n\nSwapped two draws at equal counts with simulated workers and checked both refusal and permitted execution. The isolated Python selection passed 309 suites and 240 replays. The guarded preview and ordinary invocation preserved the same omission notices. Lint and links passed. The filter excluded 2,404 slow registrations and the isolated offline Cargo cache lacked cadical for the Rust tiers check.",
+      "log_sha256": "be9787d487a74766417430f9669e656061f964f8cd123eb09b6d598d68c607de"
+    },
+    {
+      "change_id": "xmxnsuknpswpprpsxzqwvpynrnqstvlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the complete list of conflicts from one quick-only refusal",
+      "body": "The review found that a stopped invocation lost every method after the first. Another invocation can draw different names. Keep the complete list for the full and JSON answers and show three names with the remaining count in the short Factory output. Document the impact of draw history and keep independent checks visible.\n\nThe new guard failed on aff1e55e0087 and passed after the correction. Added controls for class cost tags, filtered siblings, nonlocal sources and command-line previews. All 309 selected suites, 240 replays, lint and guide links passed. The time filter excluded 2,403 slower registrations.",
+      "log_sha256": "5a69f9ff137d1af37f78ce706d91fc6f7e0fbb0e44983a274689955d154ce8cd"
+    },
+    {
+      "change_id": "mrzmuvsozmnktxkpzpuvqpnzyvsppkkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the quick-only refusal guard to its correction",
+      "body": "The regression now references the fix that preserves every rejected method from the same selection. The metadata check, the three automatic suites, replays, lint and guide checks passed.",
+      "log_sha256": "3164e3c771f590e6f5838e0c6b9d6925be2c3649187cdf5cd958d5ff4b4bea25"
     }
   ],
   "logs": {
@@ -3164,6 +3190,33 @@
       "lines": 39174,
       "gzip_bytes": null,
       "cutId": "79c20c6b9cfab177a52452a2bee13f22a68e47aa966386601be6da62ddd01e9a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "be9787d487a74766417430f9669e656061f964f8cd123eb09b6d598d68c607de": {
+      "url": null,
+      "bytes": 48071071,
+      "lines": 39687,
+      "gzip_bytes": null,
+      "cutId": "4764ae043d24c909ae9fc0f5ae32813a97988f8ab8726b3cd13b5bfee55b3d8a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "5a69f9ff137d1af37f78ce706d91fc6f7e0fbb0e44983a274689955d154ce8cd": {
+      "url": null,
+      "bytes": 48241774,
+      "lines": 39951,
+      "gzip_bytes": null,
+      "cutId": "dbd03a0216ce6f6c8c9d5d33b33251d9dd4f1f2cf592c2b00644d9f39f5b8f57",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "3164e3c771f590e6f5838e0c6b9d6925be2c3649187cdf5cd958d5ff4b4bea25": {
+      "url": null,
+      "bytes": 48266646,
+      "lines": 40001,
+      "gzip_bytes": null,
+      "cutId": "36bcfac828057fd0eba250c63e1e3d2f7b41b6e16cf3be082f17bda4bbc50d5b",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
