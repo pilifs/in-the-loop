@@ -341,8 +341,13 @@ It was the same with `--revision`, for a job from a file, for a row of a manifes
 commit when it is submitted again. A job without a request can still name any commit.
 
 Such a job wasn't always stuck. It runs if the request was answered for another job. Whether that has happened depends on the
-machine and the day, so the commands refuse it all the same. The jobs committed so far name a commit for 833 requests. One of these commits
-lacked the request, and that job ran because others had asked for the same one.
+machine and the day, so the commands refuse it all the same.
+
+In made-up repositories with real Git, 60 of 96 combinations went wrong before. Exactly these are refused now, and the other 36 are
+accepted as before.
+
+A name that moves, such as `HEAD~1`, is looked up when the job is submitted. Once the job itself is committed, it can mean another
+commit, which may lack the request. sp-r showed this. It was so before and hasn't changed.
 
 These tests hold it, and each fails on `7336d9fb0dd1`. Only the last one starts processes, for its real commits:
 
