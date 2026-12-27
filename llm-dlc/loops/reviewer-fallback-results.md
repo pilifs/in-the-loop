@@ -104,6 +104,7 @@ must wait for instructions and the watcher must recheck ownership.
 | Remaining gates | Integration fault, preview, authorization, publication and holds all separate. |
 
 Keep the [ordinary handoff procedure](../../factory/pairs.md#review-and-handoff).
+The landed-assignment shortcut from Q191 cannot finish an unlanded repair.
 The demonstration's two unintegrated candidates have empty trees. A new
 round for an actual blocked fix is conditional on existing workspace and
 writer rules. The test authorizes no exception.
