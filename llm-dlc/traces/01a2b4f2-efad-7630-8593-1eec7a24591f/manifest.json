@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T20:46:03.053Z",
-  "duration_seconds": 71761,
+  "ended": "2026-12-27T20:48:19.695Z",
+  "duration_seconds": 71898,
   "stats": {
     "turns": 18,
-    "api_calls": 1154,
-    "tool_calls": 2153,
+    "api_calls": 1173,
+    "tool_calls": 2191,
     "tool_errors": 37,
     "compactions": 2,
     "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2319796,
-      "output_tokens": 373348,
-      "cache_read_input_tokens": 320424900,
+      "input_tokens": 2325643,
+      "output_tokens": 375142,
+      "cache_read_input_tokens": 323389016,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1135,
-    "Bash": 922,
-    "apply_patch": 96
+    "exec": 1154,
+    "Bash": 939,
+    "apply_patch": 98
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -124,24 +124,24 @@
     {
       "index": 2,
       "started": "2026-12-27T20:22:36.572Z",
-      "ended": "2026-12-27T20:46:03.053Z",
+      "ended": "2026-12-27T20:48:19.695Z",
       "turns": 0,
-      "api_calls": 117,
+      "api_calls": 136,
       "usage": {
-        "input_tokens": 148190,
-        "output_tokens": 32628,
-        "cache_read_input_tokens": 12989742,
+        "input_tokens": 154037,
+        "output_tokens": 34422,
+        "cache_read_input_tokens": 15953858,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 153938
+      "peak_context_tokens": 159554
     }
   ],
   "log": {
-    "sha256": "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf",
-    "bytes": 11029713,
-    "lines": 9295,
+    "sha256": "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557",
+    "bytes": 11119665,
+    "lines": 9450,
     "gzip_bytes": null,
-    "cutId": "724c2834c41013a79ab9d11326ba5abf17918e373f0d04e0a2c083cbf1ac5c4c",
+    "cutId": "381af02eaa411f00012bf0419ff656412aa162a1a0ad5b0071384f409b837dad",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -378,6 +378,14 @@
       "summary": "Keep retired deliveries out of mailbox gap reports",
       "body": "A retired assignment or a previous activation could leave a working inbox reporting unavailable indefinitely. Count definite native exclusions as ended. When an activation check can also indicate missing evidence, ask the dispatcher about the original draft. Keep unknown refusals and transient failures visible.\n\nReject malformed and wrong-operation continuations before comparing ownership. Verified the three failing checks from the initial review and the controls for current work, ambiguous evidence and stale bindings. Quick run 4d0ebe070dbb4c239519b8e608e29408 passed 281 targets, five exact guards and 238 saved replays. Slower tests stayed out.",
       "log_sha256": "ae7785068f67becb74f13d18767bb95d80d821afa4540ec01822c3945d7374bf"
+    },
+    {
+      "change_id": "vrsptvwrvlrklrwrtlvzporosytxwpmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the two mailbox regressions to their verified fix",
+      "body": "Record 4d98e9ceb15a02f9af373a532702f4326ac8091d as the implementation that corrected stale delivery and cursor classification. The original handoff and three failing checks remain in the records. The final quick selection of the same 315 reached files passed 281 targets in run 9f7c649497eb4832b4a427c8beba930c, with 238 saved replays in agreement. The five mailbox cases over the quick cutoff stayed out.",
+      "log_sha256": "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557"
     }
   ],
   "logs": {
@@ -612,6 +620,15 @@
       "lines": 9295,
       "gzip_bytes": null,
       "cutId": "724c2834c41013a79ab9d11326ba5abf17918e373f0d04e0a2c083cbf1ac5c4c",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "5f776fe8a6c8ea7cfa5999f5e70e58cf37c54a286ba7e1b6c10ad85f80510557": {
+      "url": null,
+      "bytes": 11119665,
+      "lines": 9450,
+      "gzip_bytes": null,
+      "cutId": "381af02eaa411f00012bf0419ff656412aa162a1a0ad5b0071384f409b837dad",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
