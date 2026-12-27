@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T17:38:03.743Z",
-  "duration_seconds": 63650,
+  "ended": "2026-12-27T19:01:45.730Z",
+  "duration_seconds": 68672,
   "stats": {
-    "turns": 15,
-    "api_calls": 1234,
-    "tool_calls": 2397,
-    "tool_errors": 34,
+    "turns": 18,
+    "api_calls": 1317,
+    "tool_calls": 2569,
+    "tool_errors": 37,
     "compactions": 2,
     "peak_context_tokens": 550074,
     "usage": {
-      "input_tokens": 1428229,
-      "output_tokens": 474159,
-      "cache_read_input_tokens": 323195323,
+      "input_tokens": 1496359,
+      "output_tokens": 492523,
+      "cache_read_input_tokens": 346888757,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1216,
-    "Bash": 1087,
-    "apply_patch": 92,
+    "exec": 1296,
+    "Bash": 1172,
+    "apply_patch": 99,
     "wait": 2
   },
   "files_touched": [
@@ -55,6 +55,8 @@
     "~/code/in-the-loop-fac/factory/rules/planning_selection.py",
     "~/code/in-the-loop-fac/factory/rules/review_continuity.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
+    "~/code/in-the-loop-fac/factory/services/campaign_rehearsal_lab.py",
+    "~/code/in-the-loop-fac/factory/services/campaign_rehearsal_runs.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_blanket.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_campaign.py",
@@ -81,12 +83,15 @@
     "~/code/in-the-loop-fac/factory/services/selection_sources.py",
     "~/code/in-the-loop-fac/factory/test_campaign_evidence.py",
     "~/code/in-the-loop-fac/factory/test_campaign_evidence_review.py",
+    "~/code/in-the-loop-fac/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
     "~/code/in-the-loop-fac/factory/test_review_continuity.py",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-evidence-results.md",
+    "~/code/in-the-loop-fac/llm-dlc/loops/campaign-rehearsal-revocation.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
+    "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-rehearsal.json",
     "~/code/in-the-loop-fac/replays/pairs/component.py"
   ],
   "context_windows": [
@@ -121,24 +126,24 @@
     {
       "index": 2,
       "started": "2026-12-27T14:40:45.840Z",
-      "ended": "2026-12-27T17:38:03.743Z",
-      "turns": 0,
-      "api_calls": 315,
+      "ended": "2026-12-27T19:01:45.730Z",
+      "turns": 3,
+      "api_calls": 398,
       "usage": {
-        "input_tokens": 248886,
-        "output_tokens": 68094,
-        "cache_read_input_tokens": 49705937,
+        "input_tokens": 317016,
+        "output_tokens": 86458,
+        "cache_read_input_tokens": 73399371,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 249165
+      "peak_context_tokens": 316782
     }
   ],
   "log": {
-    "sha256": "615c5a6133e0ae1d2fd619ff36a0a2158eb29102b08ba45eec466d774fd8c7a2",
-    "bytes": 11663572,
-    "lines": 10019,
+    "sha256": "4636fb5ed4266a15c4d2d320297f2e84eb4ce4e621d557940801078ebf5e90c3",
+    "bytes": 12388613,
+    "lines": 10670,
     "gzip_bytes": null,
-    "cutId": "b5ed7b47ce114f4a6670c93d8e55afab270729b8a9669ae82263704d70e210fe",
+    "cutId": "8820183171feb72b013652d59c7f100ec3674fb9d470eb6c67477632fca90893",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -391,6 +396,22 @@
       "summary": "Record the verified fix for the historical campaign fixtures",
       "body": "Link the integration failure to fd73c53bab201a9204aee1919b8ebccdcf8dd91c while preserving the originally submitted revision and observed failure.\n\nQuick series 920126c09d1f4dc4afb04fb1b970947f matched 11 guards and 236 replays. All 272 targets passed, 2872 tests ran, 15 skipped and 2265 slower tests remained excluded.",
       "log_sha256": "615c5a6133e0ae1d2fd619ff36a0a2158eb29102b08ba45eec466d774fd8c7a2"
+    },
+    {
+      "change_id": "wunqwstttyppzrzrnnuqpkqmuuzkpwyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Renew permission before resuming the campaign rehearsal",
+      "body": "Give the replacement manager and the interrupted manager a current grant before the dispatcher resumes work. In selective review, verify that the revoked return made no change, settle it as never sent, then renew, resume and submit only after a fresh freeze and review. Leave the product and saved recordings unchanged.\n\nThree script controls failed on the earlier steps. Quick run 51d52cda1d5b4a44b1418c295e66db4c passed 43 rehearsal and eight revocation tests. Series 3e21bd400c214c32b3dd303975482f22 passed 72 tests and matched 236 replays. Eleven slower tests stayed out. No full rehearsal ran.",
+      "log_sha256": "ad4713a05030b9949a845a201ec5c1d65edfd93d71fb89470819ba4cbeebf5d9"
+    },
+    {
+      "change_id": "lukrqnyolrtyuywstszsroxpuvywxsuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the rehearsal renewal controls to their verified revision",
+      "body": "Record 6f6d39f0bf6ce06c241dad24b2c699f9eeeb80e5 as the Q177 rehearsal adaptation. The three new guards matched that commit.\n\nQuick series 9839dfb7ac574fdab3d51a0a154f1726 passed all 72 selected tests, including the three renewal controls, and matched 236 replays. Eleven slower tests were left out.",
+      "log_sha256": "4636fb5ed4266a15c4d2d320297f2e84eb4ce4e621d557940801078ebf5e90c3"
     }
   ],
   "logs": {
@@ -670,6 +691,24 @@
       "lines": 10019,
       "gzip_bytes": null,
       "cutId": "b5ed7b47ce114f4a6670c93d8e55afab270729b8a9669ae82263704d70e210fe",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "ad4713a05030b9949a845a201ec5c1d65edfd93d71fb89470819ba4cbeebf5d9": {
+      "url": null,
+      "bytes": 12345291,
+      "lines": 10593,
+      "gzip_bytes": null,
+      "cutId": "e9495cc8ac5a5278ae8596a26620eaecbca44f02027528f0562131d7deb852e3",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "4636fb5ed4266a15c4d2d320297f2e84eb4ce4e621d557940801078ebf5e90c3": {
+      "url": null,
+      "bytes": 12388613,
+      "lines": 10670,
+      "gzip_bytes": null,
+      "cutId": "8820183171feb72b013652d59c7f100ec3674fb9d470eb6c67477632fca90893",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
