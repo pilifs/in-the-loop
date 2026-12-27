@@ -1,0 +1,212 @@
+{
+ "example": "149-full-jitter-proved-on-the-contract-library-s-contracts-alone-checked-once-and-not-again-by-the-run",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+     "startLine": 1,
+     "code": ""
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+     "startLine": 1,
+     "code": "package net.terminalvalue.crosscut.retry;\n\nimport java.util.Random;\n\n/**\n * Full jitter: a retry waits a time drawn uniformly from nothing up to the exponential backoff's delay, so that the\n * clients one failure released together do not come back together (Brooker, \"Exponential Backoff And Jitter\",\n * 2015; Resilience4j's {@code IntervalFunction.ofExponentialRandomBackoff}). The draw is seeded by the request and\n * the attempt, so that a test, or a replay of a request log, sees the waits the service saw.\n */\npublic final class Jitter {\n\n    private Jitter() {}\n\n    /**\n     * The wait before the given attempt of a request, in milliseconds: at least zero and less than the ceiling, the\n     * base doubled {@code attempt} times and stopping at the cap. The doubling is a shift, and it stops one short of\n     * the base's sign bit, the base's leading zeros less one, so that the ceiling stays positive however many\n     * attempts there were; the cap is reached long before that for any policy in use.\n     */\n    public static int fullJitterMillis(int baseMillis, int capMillis, int attempt, long requestId) {\n        if (baseMillis <= 0 || capMillis < baseMillis || attempt < 0) {\n            throw new IllegalArgumentException(\"the base must be positive, the cap at least the base, the attempt not negative\");\n        }\n        int shift = Math.min(attempt, Integer.numberOfLeadingZeros(baseMillis) - 1);\n        int ceiling = Math.min(capMillis, baseMillis << shift);\n        return new Random(requestId * 31 + attempt).nextInt(ceiling);\n    }\n}\n"
+    },
+    "domain": "baseMillis: int \u00d7 capMillis: int \u00d7 attempt: int \u00d7 requestId: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result >= 0 && result < capMillis",
+      "status": "established"
+     }
+    ],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "76bcbf93bfa0e095",
+    "attempt": "20261107T175016Z-684086e0",
+    "checker": "a160795f1fb80c35b51640b8f76e56f4ea58c1092bb356f31a9786c4a667c12a"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+     "startLine": 1,
+     "code": ""
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/Jitter.java",
+     "startLine": 1,
+     "code": "package net.terminalvalue.crosscut.retry;\n\nimport java.util.Random;\n\n/**\n * Full jitter: a retry waits a time drawn uniformly from nothing up to the exponential backoff's delay, so that the\n * clients one failure released together do not come back together (Brooker, \"Exponential Backoff And Jitter\",\n * 2015; Resilience4j's {@code IntervalFunction.ofExponentialRandomBackoff}). The draw is seeded by the request and\n * the attempt, so that a test, or a replay of a request log, sees the waits the service saw.\n */\npublic final class Jitter {\n\n    private Jitter() {}\n\n    /**\n     * The wait before the given attempt of a request, in milliseconds: at least zero and less than the ceiling, the\n     * base doubled {@code attempt} times and stopping at the cap. The doubling is a shift, and it stops one short of\n     * the base's sign bit, the base's leading zeros less one, so that the ceiling stays positive however many\n     * attempts there were; the cap is reached long before that for any policy in use.\n     */\n    public static int fullJitterMillis(int baseMillis, int capMillis, int attempt, long requestId) {\n        if (baseMillis <= 0 || capMillis < baseMillis || attempt < 0) {\n            throw new IllegalArgumentException(\"the base must be positive, the cap at least the base, the attempt not negative\");\n        }\n        int shift = Math.min(attempt, Integer.numberOfLeadingZeros(baseMillis) - 1);\n        int ceiling = Math.min(capMillis, baseMillis << shift);\n        return new Random(requestId * 31 + attempt).nextInt(ceiling);\n    }\n}\n"
+    },
+    "domain": "baseMillis: int \u00d7 capMillis: int \u00d7 attempt: int \u00d7 requestId: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [
+     {
+      "kind": "property",
+      "name": "property-1",
+      "statement": "result >= 0 && result < capMillis",
+      "status": "established"
+     }
+    ],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "76bcbf93bfa0e095",
+    "attempt": "20261227T032605Z-7d445f6e",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.retry.Jitter#fullJitterMillis",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over baseMillis: int \u00d7 capMillis: int \u00d7 attempt: int \u00d7 requestId: long in 0.1 s; loops unwound 16 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.08788869,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 6,
+       "merges": 0,
+       "solver_calls": 6,
+       "conflicts": 268,
+       "calls_drawn": 1,
+       "solving_seconds": 0.015579565,
+       "gates_evaluated": 1051,
+       "evaluating_seconds": 0.000132778,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1215,
+       "clauses": 3796,
+       "seconds": 0.022891082,
+       "loading_seconds": 0.000615009,
+       "decoding_seconds": 8.6271e-05,
+       "encoding_seconds": 0.001273812,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "advised",
+      "gaps": [
+       {
+        "id": "jdk-constructor:java.util.Random.<init>(J)V@jdk-25.0.5",
+        "kind": "jdk-constructor",
+        "call": "java.util.Random.<init>(long)",
+        "sites": [
+         "net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27"
+        ],
+        "approximation": "constructs the object and does nothing else: it throws nothing and keeps nothing of its arguments",
+        "treatment": "contract",
+        "contract": {
+         "summary": "throws nothing; modifies nothing",
+         "written_by": "an agent (Claude Opus 5.5), from the documentation of Random(long): it sets the seed, and throws nothing",
+         "evidence": "tested",
+         "testing": {
+          "inputs": 168,
+          "returned": 168,
+          "thrown": [],
+          "outside": 0,
+          "exhausted": 0,
+          "seed": 1,
+          "jdk": "25.0.5"
+         },
+         "unproved": "only a static method's contract is proved against the JDK's bytecode: the call has an object whose state the tool's own checker does not keep",
+         "recorded": "checked once, on JDK 25.0.5 by jvmcontract 0.1.0, and recorded in the contract library, not checked again by this run",
+         "file": "lib/models/contracts/java.util.Random.contracts",
+         "line": 5
+        }
+       },
+       {
+        "id": "jdk-primitive-method:java.util.Random.nextInt(I)I@jdk-25.0.5",
+        "kind": "jdk-primitive-method",
+        "call": "java.util.Random.nextInt(int)",
+        "sites": [
+         "net.terminalvalue.crosscut.retry.Jitter.fullJitterMillis:27"
+        ],
+        "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
+        "treatment": "contract",
+        "contract": {
+         "summary": "throws java.lang.IllegalArgumentException when bound <= 0; then 0 <= result && result < bound; modifies this",
+         "written_by": "an agent (Claude Opus 5.5), from the documentation of Random.nextInt(int): a value at least zero and below the bound",
+         "evidence": "tested",
+         "testing": {
+          "inputs": 166,
+          "returned": 82,
+          "thrown": [
+           84
+          ],
+          "outside": 0,
+          "exhausted": 0,
+          "seed": 1,
+          "jdk": "25.0.5",
+          "receiver": "new java.util.Random()"
+         },
+         "unproved": "only a static method's contract is proved against the JDK's bytecode: the call has an object whose state the tool's own checker does not keep",
+         "recorded": "checked once, on JDK 25.0.5 by jvmcontract 0.1.0, and recorded in the contract library, not checked again by this run",
+         "file": "lib/models/contracts/java.util.Random.contracts",
+         "line": 10
+        }
+       }
+      ],
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.995,
+        "seconds": 0.023,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.005,
+         "encoding": 0.001,
+         "solving": 0.016,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1215,
+         "clauses": 3796
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.102,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.003,
+       "contracts": 0.003,
+       "runs": 0.023,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.073
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

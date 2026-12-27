@@ -1,0 +1,161 @@
+{
+ "example": "150-a-retry-throttle-rewritten-with-min-and-max-proved-equal-on-every-throttle-its-constructor-makes",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+     "startLine": 16,
+     "code": " */\npublic static boolean recorded(Throttle throttle, boolean failed) {\n    int ceiling = throttle.limits.maxTokens() * 1000;\n    if (failed) {\n        throttle.milliTokens = throttle.milliTokens >= 1000 ? throttle.milliTokens - 1000 : 0;\n    } else {\n        int raised = throttle.milliTokens + throttle.limits.tokenRatioMilli();\n        throttle.milliTokens = raised < ceiling ? raised : ceiling;\n    }\n    return throttle.milliTokens > ceiling / 2;\n}\n\n/**\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+     "startLine": 16,
+     "code": " */\npublic static boolean recorded(Throttle throttle, boolean failed) {\n    int ceiling = throttle.limits.maxTokens() * 1000;\n    int next = failed ? throttle.milliTokens - 1000 : throttle.milliTokens + throttle.limits.tokenRatioMilli();\n    throttle.milliTokens = Math.max(0, Math.min(next, ceiling));\n    return 2 * throttle.milliTokens > ceiling;\n}\n\n/**\n"
+    },
+    "domain": "throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts \u00d7 failed: boolean",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "5186d1a2455567c1",
+    "attempt": "20261108T200023Z-bc88a332",
+    "checker": "7462d0c9f8f1270418b2abf2b03f073c57f7818d691b0c311b442be20cddf8ea"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+     "startLine": 16,
+     "code": " */\npublic static boolean recorded(Throttle throttle, boolean failed) {\n    int ceiling = throttle.limits.maxTokens() * 1000;\n    if (failed) {\n        throttle.milliTokens = throttle.milliTokens >= 1000 ? throttle.milliTokens - 1000 : 0;\n    } else {\n        int raised = throttle.milliTokens + throttle.limits.tokenRatioMilli();\n        throttle.milliTokens = raised < ceiling ? raised : ceiling;\n    }\n    return throttle.milliTokens > ceiling / 2;\n}\n\n/**\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+     "startLine": 16,
+     "code": " */\npublic static boolean recorded(Throttle throttle, boolean failed) {\n    int ceiling = throttle.limits.maxTokens() * 1000;\n    int next = failed ? throttle.milliTokens - 1000 : throttle.milliTokens + throttle.limits.tokenRatioMilli();\n    throttle.milliTokens = Math.max(0, Math.min(next, ceiling));\n    return 2 * throttle.milliTokens > ceiling;\n}\n\n/**\n"
+    },
+    "domain": "throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts \u00d7 failed: boolean",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "5186d1a2455567c1",
+    "attempt": "20261227T032609Z-390ca157",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.retry.RetryThrottling#recorded",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts \u00d7 failed: boolean in 0.1 s; loops unwound 16 times with unwinding assertions",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.097528776,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 7,
+       "merges": 0,
+       "solver_calls": 8,
+       "conflicts": 1720,
+       "inputs_tried": 6002,
+       "calls_tried": 12,
+       "solving_seconds": 0.084907092,
+       "gates_evaluated": 1395,
+       "evaluating_seconds": 0.000629072,
+       "divisions": 0,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "quotients": 2,
+       "variables": 1461,
+       "clauses": 4678,
+       "seconds": 0.096770052,
+       "loading_seconds": 0.000640161,
+       "decoding_seconds": 0.000166084,
+       "encoding_seconds": 0.001508014,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 600.0,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 600.0,
+        "seconds": 0.097,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.01,
+         "encoding": 0.002,
+         "solving": 0.085,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1461,
+         "clauses": 4678
+        }
+       },
+       {
+        "checker": "native",
+        "purpose": "probe",
+        "stage": null,
+        "budget_seconds": 599.902,
+        "seconds": 0.01,
+        "ended": "violation",
+        "ending": "counterexample",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 199,
+         "clauses": 403
+        }
+       }
+      ],
+      "phases": {
+       "seconds": 0.141,
+       "setup": 0.0,
+       "harness": 0.0,
+       "gaps": 0.0,
+       "contracts": 0.0,
+       "runs": 0.107,
+       "replay": 0.0,
+       "jvm": 0.0,
+       "other": 0.034
+      }
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

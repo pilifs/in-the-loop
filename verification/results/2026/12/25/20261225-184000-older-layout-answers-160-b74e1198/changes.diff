@@ -1,0 +1,601 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/160.json
+@@ -0,0 +1,135 @@
++{
++ "example": "160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 18,
++     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token, which is {@code nowNanos} less the part of a period that has not earned one yet.\n     * That part is kept, so that a bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        return nowNanos - (nowNanos - lastNanos) % periodNanos;\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 18,
++     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token. The part of a period that has not earned one yet is left after it, so that a\n     * bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        long periods = (nowNanos - lastNanos) / periodNanos;\n        return lastNanos + periods * periodNanos;\n    }\n}\n"
++    },
++    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [
++     {
++      "callee": "TokenBucket.lastAfter",
++      "shared": true
++     }
++    ],
++    "claim": "6fc5e1efc8eeeddb",
++    "attempt": "20261108T200035Z-3d00b93b",
++    "checker": "7462d0c9f8f1270418b2abf2b03f073c57f7818d691b0c311b442be20cddf8ea"
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 18,
++     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token, which is {@code nowNanos} less the part of a period that has not earned one yet.\n     * That part is kept, so that a bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        return nowNanos - (nowNanos - lastNanos) % periodNanos;\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++     "startLine": 18,
++     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token. The part of a period that has not earned one yet is left after it, so that a\n     * bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        long periods = (nowNanos - lastNanos) / periodNanos;\n        return lastNanos + periods * periodNanos;\n    }\n}\n"
++    },
++    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [
++     {
++      "callee": "TokenBucket.lastAfter",
++      "shared": true
++     }
++    ],
++    "claim": "6fc5e1efc8eeeddb",
++    "attempt": "20261227T032608Z-16971574",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true,
++   "statistics": [
++    {
++     "target": "net.terminalvalue.crosscut.ratelimit.RetryAfter#nanosUntilToken",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long in 0.0 s; loops unwound 16 times with unwinding assertions; TokenBucket.lastAfter changed, its two versions proved to have the same outcome on every input (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b), and taken as one function in both",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.012581979,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": null,
++      "native": {
++       "paths": 3,
++       "merges": 0,
++       "solver_calls": 0,
++       "calls_drawn": 2,
++       "solving_seconds": 0.0,
++       "gates_evaluated": 127,
++       "evaluating_seconds": 1.3595e-05,
++       "divisions": 2,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 1,
++       "clauses": 1,
++       "seconds": 0.010135247,
++       "loading_seconds": 0.00067729,
++       "decoding_seconds": 0.0004524,
++       "encoding_seconds": 0.000220036,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 599.887755509,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 599.886,
++        "seconds": 0.01,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.001,
++         "lowering": 0.0,
++         "symbolic": 0.009,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1,
++         "clauses": 1
++        }
++       }
++      ]
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller/result.json
+@@ -0,0 +1,368 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "6fc5e1efc8eeeddb",
++    "format": 1,
++    "example": "160",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.crosscut.ratelimit.RetryAfter#nanosUntilToken",
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/RetryAfter.java",
++      "behaviourChangeIntended": false
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": null,
++      "proofCache": "fresh: helpers' proofs made in the run"
++    },
++    "inputs": {
++      "patch": "7b770a6cf0d76c09d68f8476bbb0cc6193acea40b866f8f4cebee3a0ef9f96bb",
++      "before": {
++        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
++        "files": 58
++      },
++      "after": {
++        "sha256": "3ea2b211f511efece9fff4a19c6f8902646d760686be77d1376ed2cd38d34234",
++        "files": 58
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T032608Z-16971574",
++    "claim": "6fc5e1efc8eeeddb",
++    "startedAt": "2026-12-27T03:26:08+00:00",
++    "seconds": 4.1,
++    "engine": "native",
++    "options": [
++      "--engine",
++      "native",
++      "--gaps",
++      "strict",
++      "--cache",
++      "build/proof-cache"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
++        "files": 42
++      },
++      "after": {
++        "sha256": "e06f15ea3f8bfa84eeca1ed0c9c43199707e63b28dd1a2ff4e7fcd0302c2ee96",
++        "files": 42
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-160-b74e1198",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-160-b74e1198/20261225-184000-older-layout-answers-160-b74e1198.001.c08797/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 0,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "complete": true
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac patched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.4,
++        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
++        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
++      },
++      {
++        "name": "javac patched crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.1,
++        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
++        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
++      },
++      {
++        "name": "the crosscut tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/04-the-crosscut-tests.stdout",
++        "stderr": "logs/04-the-crosscut-tests.stderr"
++      },
++      {
++        "name": "javac unpatched crosscut main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.2,
++        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
++        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
++      },
++      {
++        "name": "jvmcontract equivalence",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.3,
++        "stdout": "logs/06-jvmcontract-equivalence.stdout",
++        "stderr": "logs/06-jvmcontract-equivalence.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/07-version-of-java.stdout",
++        "stderr": "logs/07-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.3,
++        "stdout": "logs/08-version-of-javac.stdout",
++        "stderr": "logs/08-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-08praoiq/attempts/160/attempt-45wajw7a"
++  },
++  "conclusion": {
++    "claim": "6fc5e1efc8eeeddb",
++    "attempt": "20261227T032608Z-16971574",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✓ Verified: equivalent on every input",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.crosscut.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++      "startLine": 18,
++      "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token, which is {@code nowNanos} less the part of a period that has not earned one yet.\n     * That part is kept, so that a bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        return nowNanos - (nowNanos - lastNanos) % periodNanos;\n    }\n}\n"
++    },
++    "after": {
++      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
++      "startLine": 18,
++      "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token. The part of a period that has not earned one yet is left after it, so that a\n     * bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        long periods = (nowNanos - lastNanos) / periodNanos;\n        return lastNanos + periods * periodNanos;\n    }\n}\n"
++    },
++    "casesTotal": null,
++    "domain": "tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long",
++    "counterexamples": [],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long in 0.0 s; loops unwound 16 times with unwinding assertions; TokenBucket.lastAfter changed, its two versions proved to have the same outcome on every input (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b), and taken as one function in both",
++    "problem": null,
++    "statement": "statement.java",
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.013,
++      "properties": 1,
++      "unwind": 16,
++      "maxArrayLength": 8,
++      "stage": null,
++      "sharedCallees": [
++        "TokenBucket.lastAfter"
++      ],
++      "deadlineSeconds": 599.887755509,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budgetSeconds": 599.886,
++          "seconds": 0.01,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.009,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 1,
++            "clauses": 1
++          }
++        }
++      ],
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solverCalls": 0,
++        "callsDrawn": 2,
++        "solvingSeconds": 0.0,
++        "gatesEvaluated": 127,
++        "evaluatingSeconds": 1.3595e-05,
++        "divisions": 2,
++        "divisionsBuilt": 0,
++        "multiplications": 0,
++        "multiplicationsBuilt": 0,
++        "variables": 1,
++        "clauses": 1,
++        "seconds": 0.010135247,
++        "loadingSeconds": 0.00067729,
++        "decodingSeconds": 0.0004524,
++        "encodingSeconds": 0.000220036,
++        "witnessSeconds": 0.0
++      },
++      "gapMode": "strict"
++    },
++    "stated": {
++      "kind": "regression",
++      "domain": {
++        "parameters": [
++          {
++            "name": "tokens",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "lastNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "nowNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "periodNanos",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          },
++          {
++            "name": "capacity",
++            "type": "long",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "sharedArrays": false,
++        "text": "tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long"
++      },
++      "assumptions": [
++        {
++          "kind": "callee",
++          "text": "TokenBucket.lastAfter(long, long, long, long, long), changed, is one function in both versions: a regression proof of its own (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b) shows its two versions give the same result or throw the same exception on every input of its parameter types, so every call in either version is in that proof's domain",
++          "basis": "proved",
++          "id": "sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result, equal in both versions",
++        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared"
++      },
++      "bounds": {
++        "unwind": 16,
++        "maxArrayLength": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "25.0.5"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gapMode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "harness",
++        "text": "Nothing skips an input in the domain before the calls, so the verdict is about every one of them."
++      }
++    },
++    "helpers": [
++      {
++        "callee": "TokenBucket.lastAfter",
++        "shared": true,
++        "note": "its two versions have the same outcome, result or exception, on every input, proved now and stored in the proof cache (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b); one function in both versions",
++        "action": "shared",
++        "class": "net.terminalvalue.crosscut.ratelimit.TokenBucket",
++        "descriptor": "(JJJJJ)J",
++        "key": "sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b",
++        "source": "proved-now"
++      }
++    ],
++    "replay": null
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
++        "bytes": 2174
++      },
++      {
++        "path": "statement.java",
++        "sha256": "41d1581a97025ba5032c39e3509c89cc568f20900165c81d288cfc54533bfcc8",
++        "bytes": 2412
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "0632f3bc6992a5dfdcf65e10719f0e8e23c064e33a33d5782e58a5534e6ecc41",
++        "bytes": 1243
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller/result.sarif
+@@ -0,0 +1,65 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": []
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller/statement.java
+@@ -0,0 +1,12 @@
++/** Generated by jvmcontract: asserts that two versions of a method agree. The class file JBMC checks is generated directly; this is the same statement, for readers. */
++public final class EquivalenceHarness {
++    public static void check(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {
++        long a = 0;
++        int ea = 0;
++        try { a = before.net.terminalvalue.crosscut.ratelimit.RetryAfter.nanosUntilToken(tokens, lastNanos, nowNanos, periodNanos, capacity); } catch (java.lang.NumberFormatException t) { ea = 1; } catch (java.lang.ArithmeticException t) { ea = 2; } catch (java.lang.NullPointerException t) { ea = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { ea = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { ea = 5; } catch (java.lang.IndexOutOfBoundsException t) { ea = 6; } catch (java.lang.NegativeArraySizeException t) { ea = 7; } catch (java.lang.ClassCastException t) { ea = 8; } catch (java.lang.IllegalStateException t) { ea = 9; } catch (java.lang.IllegalArgumentException t) { ea = 10; } catch (java.lang.UnsupportedOperationException t) { ea = 11; } catch (java.util.NoSuchElementException t) { ea = 12; } catch (java.util.ConcurrentModificationException t) { ea = 13; } catch (java.lang.RuntimeException t) { ea = 14; } catch (java.lang.Error t) { ea = 15; }
++        long b = 0;
++        int eb = 0;
++        try { b = net.terminalvalue.crosscut.ratelimit.RetryAfter.nanosUntilToken(tokens, lastNanos, nowNanos, periodNanos, capacity); } catch (java.lang.NumberFormatException t) { eb = 1; } catch (java.lang.ArithmeticException t) { eb = 2; } catch (java.lang.NullPointerException t) { eb = 3; } catch (java.lang.ArrayIndexOutOfBoundsException t) { eb = 4; } catch (java.lang.StringIndexOutOfBoundsException t) { eb = 5; } catch (java.lang.IndexOutOfBoundsException t) { eb = 6; } catch (java.lang.NegativeArraySizeException t) { eb = 7; } catch (java.lang.ClassCastException t) { eb = 8; } catch (java.lang.IllegalStateException t) { eb = 9; } catch (java.lang.IllegalArgumentException t) { eb = 10; } catch (java.lang.UnsupportedOperationException t) { eb = 11; } catch (java.util.NoSuchElementException t) { eb = 12; } catch (java.util.ConcurrentModificationException t) { eb = 13; } catch (java.lang.RuntimeException t) { eb = 14; } catch (java.lang.Error t) { eb = 15; }
++        assert ea == eb && (ea != 0 || a == b);
++    }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller/verifier-output.txt
+@@ -0,0 +1,6 @@
++note: TokenBucket.lastAfter's own check took 0.112 s
++note: TokenBucket.lastAfter, changed: its two versions have the same outcome, result or exception, on every input, proved now and stored in the proof cache (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b); one function in both versions
++note: the proof cache has no result for this claim (sha256:7fea5455a8f4fa93c763ff0503fe6a0a8d05ecb453054107ebbb6ab40300fc82); proving
++note: the proof cache took 0.115 s to compute this claim's key (both versions' closures, the harness's digest and the tools') and 0.000 s to look it up
++✓ net.terminalvalue.crosscut.ratelimit.RetryAfter#nanosUntilToken behaves as before on every input (jvmcontract's own checker (CaDiCaL): 1 properties proved over tokens: long × lastNanos: long × nowNanos: long × periodNanos: long × capacity: long in 0.0 s; loops unwound 16 times with unwinding assertions; TokenBucket.lastAfter changed, its two versions proved to have the same outcome on every input (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b), and taken as one function in both)
++note: stored in the proof cache as claim sha256:7fea5455a8f4fa93c763ff0503fe6a0a8d05ecb453054107ebbb6ab40300fc82

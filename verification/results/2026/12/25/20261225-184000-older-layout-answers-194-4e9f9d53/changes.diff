@@ -1,0 +1,635 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/194.json
+@@ -0,0 +1,167 @@
++{
++ "example": "194-a-bulk-order-s-quote-event-sent-twice-refuted-on-the-route-s-trace-in-exact-order",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++     "startLine": 16,
++     "code": "\n    @PostMapping(\"/quotes\")\n    public long quote(@RequestParam long cents, @RequestParam int quantity) {\n        long total = Pricing.total(new Quote(cents, quantity));\n        if (total > 0) kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n        return total;\n    }\n\n    /** The case this loop leaves unresolved: a string response, built by string concatenation. */\n    @PostMapping(\"/quotes/text\")\n    public String quoteText(@RequestParam long cents, @RequestParam int quantity) {\n        return \"total \" + Pricing.total(new Quote(cents, quantity));\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++     "startLine": 16,
++     "code": "\n    @PostMapping(\"/quotes\")\n    public long quote(@RequestParam long cents, @RequestParam int quantity) {\n        long total = Pricing.total(new Quote(new Money(cents), quantity));\n        if (total > 0) {\n            kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n            if (quantity >= 10) kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n        }\n        return total;\n    }\n\n    /** The case this loop leaves unresolved: a string response, built by string concatenation. */\n    @PostMapping(\"/quotes/text\")\n    public String quoteText(@RequestParam long cents, @RequestParam int quantity) {\n        return \"total \" + Pricing.total(new Quote(new Money(cents), quantity));\n    }\n}\n"
++    },
++    "domain": "cents: long \u00d7 quantity: int (the request's inputs, the same in both builds)",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [
++     {
++      "kind": "entry point",
++      "subject": "POST /quotes",
++      "symbol": "shop.QuotesController#quote",
++      "verdict": "violation"
++     },
++     {
++      "kind": "entry point",
++      "subject": "POST /quotes/text",
++      "symbol": "shop.QuotesController#quoteText",
++      "verdict": "unverifiable"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Pricing#discount",
++      "symbol": "shop.Pricing#discount",
++      "verdict": "verified"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Pricing#total",
++      "symbol": "shop.Pricing#total",
++      "verdict": "verified"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Pricing#withQuantity",
++      "symbol": "shop.Pricing#withQuantity",
++      "verdict": "verified"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Money#cents (was shop.Quote#cents)",
++      "symbol": "shop.Money#cents",
++      "verdict": "unverifiable"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Quote#quantity",
++      "symbol": "shop.Quote#quantity",
++      "verdict": "unverifiable"
++     }
++    ],
++    "counts": {
++     "obligations": {
++      "preserved": 7,
++      "unresolved": 1
++     },
++     "decisions": {
++      "approved exclusion": 0,
++      "domain restriction": 0,
++      "environment assumption": 0,
++      "mapping": 0,
++      "observation change": 0
++     }
++    },
++    "helpers": [],
++    "claim": "6f022296e888596a",
++    "attempt": "20261108T200104Z-181dab2b",
++    "checker": "7462d0c9f8f1270418b2abf2b03f073c57f7818d691b0c311b442be20cddf8ea"
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++     "startLine": 16,
++     "code": "\n    @PostMapping(\"/quotes\")\n    public long quote(@RequestParam long cents, @RequestParam int quantity) {\n        long total = Pricing.total(new Quote(cents, quantity));\n        if (total > 0) kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n        return total;\n    }\n\n    /** The case this loop leaves unresolved: a string response, built by string concatenation. */\n    @PostMapping(\"/quotes/text\")\n    public String quoteText(@RequestParam long cents, @RequestParam int quantity) {\n        return \"total \" + Pricing.total(new Quote(cents, quantity));\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++     "startLine": 16,
++     "code": "\n    @PostMapping(\"/quotes\")\n    public long quote(@RequestParam long cents, @RequestParam int quantity) {\n        long total = Pricing.total(new Quote(new Money(cents), quantity));\n        if (total > 0) {\n            kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n            if (quantity >= 10) kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n        }\n        return total;\n    }\n\n    /** The case this loop leaves unresolved: a string response, built by string concatenation. */\n    @PostMapping(\"/quotes/text\")\n    public String quoteText(@RequestParam long cents, @RequestParam int quantity) {\n        return \"total \" + Pricing.total(new Quote(new Money(cents), quantity));\n    }\n}\n"
++    },
++    "domain": "cents: long \u00d7 quantity: int (the request's inputs, the same in both builds)",
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [
++     {
++      "kind": "entry point",
++      "subject": "POST /quotes",
++      "symbol": "shop.QuotesController#quote",
++      "verdict": "violation"
++     },
++     {
++      "kind": "entry point",
++      "subject": "POST /quotes/text",
++      "symbol": "shop.QuotesController#quoteText",
++      "verdict": "unverifiable"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Pricing#discount",
++      "symbol": "shop.Pricing#discount",
++      "verdict": "verified"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Pricing#total",
++      "symbol": "shop.Pricing#total",
++      "verdict": "verified"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Pricing#withQuantity",
++      "symbol": "shop.Pricing#withQuantity",
++      "verdict": "verified"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Money#cents (was shop.Quote#cents)",
++      "symbol": "shop.Money#cents",
++      "verdict": "unverifiable"
++     },
++     {
++      "kind": "kernel",
++      "subject": "shop.Quote#quantity",
++      "symbol": "shop.Quote#quantity",
++      "verdict": "unverifiable"
++     }
++    ],
++    "counts": {
++     "obligations": {
++      "preserved": 7,
++      "unresolved": 1
++     },
++     "decisions": {
++      "approved exclusion": 0,
++      "domain restriction": 0,
++      "environment assumption": 0,
++      "mapping": 0,
++      "observation change": 0
++     }
++    },
++    "helpers": [],
++    "claim": "6f022296e888596a",
++    "attempt": "20261227T034203Z-7d63018d",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/194-a-bulk-order-s-quote-event-sent-twice-refuted-on-the-route-s-trace-in-exact-order/result.json
+@@ -0,0 +1,320 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "6f022296e888596a",
++    "format": 1,
++    "example": "194",
++    "statement": {
++      "approach": "B9",
++      "target": "shop.QuotesController#quote",
++      "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++      "behaviourChangeIntended": false
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": null
++    },
++    "inputs": {
++      "patch": "f1ddc2410bf8edf4c6819e8550977e7c6d5104dfcc9dc4e572355120ddefdbc2",
++      "before": {
++        "sha256": "b36b893061fec0c205c851c8dc97a015a435afd7f6e5df3062db82c6429b23e8",
++        "files": 11
++      },
++      "after": {
++        "sha256": "8e2070462064033179fe1073bc59d637c0b00a42f634c100139f1133c5c18286",
++        "files": 12
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T034203Z-7d63018d",
++    "claim": "6f022296e888596a",
++    "startedAt": "2026-12-27T03:42:03+00:00",
++    "seconds": 3.5,
++    "engine": "native",
++    "options": [
++      "--cache",
++      "build/proof-cache"
++    ],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "4ec839b2f46a475fa68dea3f300c18f7572bcbee45d536aa234b4ff13988d2f8",
++        "files": 4
++      },
++      "after": {
++        "sha256": "6eea31eaefbcf83b12f0ed3719d6f8428542e15972a4a751988107241f509467",
++        "files": 5
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-194-4e9f9d53",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-194-4e9f9d53/20261225-184000-older-layout-answers-194-4e9f9d53.001.ba7302/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 1,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": null,
++      "maxArrayLength": null,
++      "complete": null
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac shop stubs",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.4,
++        "stdout": "logs/02-javac-shop-stubs.stdout",
++        "stderr": "logs/02-javac-shop-stubs.stderr"
++      },
++      {
++        "name": "javac patched shop main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.6,
++        "stdout": "logs/03-javac-patched-shop-main.stdout",
++        "stderr": "logs/03-javac-patched-shop-main.stderr"
++      },
++      {
++        "name": "javac patched shop tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.6,
++        "stdout": "logs/04-javac-patched-shop-tests.stdout",
++        "stderr": "logs/04-javac-patched-shop-tests.stderr"
++      },
++      {
++        "name": "the shop tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/05-the-shop-tests.stdout",
++        "stderr": "logs/05-the-shop-tests.stderr"
++      },
++      {
++        "name": "javac shop stubs",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.7,
++        "stdout": "logs/06-javac-shop-stubs.stdout",
++        "stderr": "logs/06-javac-shop-stubs.stderr"
++      },
++      {
++        "name": "javac unpatched shop main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.7,
++        "stdout": "logs/07-javac-unpatched-shop-main.stdout",
++        "stderr": "logs/07-javac-unpatched-shop-main.stderr"
++      },
++      {
++        "name": "jvmcontract compare",
++        "status": "exited",
++        "exitCode": 1,
++        "seconds": 0.4,
++        "stdout": "logs/08-jvmcontract-compare.stdout",
++        "stderr": "logs/08-jvmcontract-compare.stderr"
++      },
++      {
++        "name": "jvmcontract compare --json, rerun on the same cache",
++        "status": "exited",
++        "exitCode": 1,
++        "seconds": 0.1,
++        "stdout": "logs/09-jvmcontract-compare-json-rerun-on-the-same-cache.stdout",
++        "stderr": "logs/09-jvmcontract-compare-json-rerun-on-the-same-cache.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/10-version-of-java.stdout",
++        "stderr": "logs/10-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/11-version-of-javac.stdout",
++        "stderr": "logs/11-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-6c0tom2c/attempts/194/attempt-i9xxzvhe"
++  },
++  "conclusion": {
++    "claim": "6f022296e888596a",
++    "attempt": "20261227T034203Z-7d63018d",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✗ Violation: counterexample found",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea shop.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++      "startLine": 16,
++      "code": "\n    @PostMapping(\"/quotes\")\n    public long quote(@RequestParam long cents, @RequestParam int quantity) {\n        long total = Pricing.total(new Quote(cents, quantity));\n        if (total > 0) kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n        return total;\n    }\n\n    /** The case this loop leaves unresolved: a string response, built by string concatenation. */\n    @PostMapping(\"/quotes/text\")\n    public String quoteText(@RequestParam long cents, @RequestParam int quantity) {\n        return \"total \" + Pricing.total(new Quote(cents, quantity));\n    }\n}\n"
++    },
++    "after": {
++      "file": "examples/apps/shop/src/main/java/shop/QuotesController.java",
++      "startLine": 16,
++      "code": "\n    @PostMapping(\"/quotes\")\n    public long quote(@RequestParam long cents, @RequestParam int quantity) {\n        long total = Pricing.total(new Quote(new Money(cents), quantity));\n        if (total > 0) {\n            kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n            if (quantity >= 10) kafka.send(\"quotes\", new QuoteEvent(total, quantity));\n        }\n        return total;\n    }\n\n    /** The case this loop leaves unresolved: a string response, built by string concatenation. */\n    @PostMapping(\"/quotes/text\")\n    public String quoteText(@RequestParam long cents, @RequestParam int quantity) {\n        return \"total \" + Pricing.total(new Quote(new Money(cents), quantity));\n    }\n}\n"
++    },
++    "casesTotal": null,
++    "domain": "cents: long × quantity: int (the request's inputs, the same in both builds)",
++    "counterexamples": [
++      {
++        "input": "POST /quotes: cents=1, quantity=10",
++        "contract": "returns 9; KafkaTemplate.send(topic=\"quotes\", data.total=9, data.quantity=10)",
++        "actual": "returns 9; KafkaTemplate.send(topic=\"quotes\", data.total=9, data.quantity=10); KafkaTemplate.send(topic=\"quotes\", data.total=9, data.quantity=10)"
++      }
++    ],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "reused from the proof cache (claim sha256:ad209c364ac88e88143ec0fd25780e7e0fca2b2b8886afa6c7ee89afb4872970, jvmcontract 0.1.0 (sha256:b5e2ddfffac5), --engine native, at 2026-12-27T03:42:06Z, on copies of before/classes and examples/apps/shop/build/main): found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as observe(cents=2, quantity=19), shrunk to the input above in 19 interpreter runs, replayed in the interpreter; domain cents: long × quantity: int",
++    "problem": null,
++    "statement": null,
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "replay": {
++      "by": "jvm",
++      "reproduced": true
++    },
++    "search": null,
++    "stated": null,
++    "joint": {
++      "parts": [
++        {
++          "kind": "entry point",
++          "subject": "POST /quotes",
++          "symbol": "shop.QuotesController#quote",
++          "verdict": "violation",
++          "why": null,
++          "reused": true,
++          "callees": []
++        },
++        {
++          "kind": "entry point",
++          "subject": "POST /quotes/text",
++          "symbol": "shop.QuotesController#quoteText",
++          "verdict": "unverifiable",
++          "why": "what the analysis can't see stays unresolved: the old build: a dynamic call site the walk doesn't follow: StringConcatFactory.makeConcatWithConstants in QuotesController.quoteText(long, int) (string concatenation: the string's value isn't modeled); the new build: a dynamic call site the walk doesn't follow: StringConcatFactory.makeConcatWithConstants in QuotesController.quoteText(long, int) (string concatenation: the string's value isn't modeled)",
++          "reused": false,
++          "callees": []
++        },
++        {
++          "kind": "kernel",
++          "subject": "shop.Pricing#discount",
++          "symbol": "shop.Pricing#discount",
++          "verdict": "verified",
++          "why": null,
++          "reused": true,
++          "callees": []
++        },
++        {
++          "kind": "kernel",
++          "subject": "shop.Pricing#total",
++          "symbol": "shop.Pricing#total",
++          "verdict": "verified",
++          "why": null,
++          "reused": true,
++          "callees": [
++            "Pricing.discount"
++          ]
++        },
++        {
++          "kind": "kernel",
++          "subject": "shop.Pricing#withQuantity",
++          "symbol": "shop.Pricing#withQuantity",
++          "verdict": "verified",
++          "why": null,
++          "reused": true,
++          "callees": []
++        },
++        {
++          "kind": "kernel",
++          "subject": "shop.Money#cents (was shop.Quote#cents)",
++          "symbol": "shop.Money#cents",
++          "verdict": "unverifiable",
++          "why": "class not found in the previous version: shop.Money",
++          "reused": false,
++          "callees": []
++        },
++        {
++          "kind": "kernel",
++          "subject": "shop.Quote#quantity",
++          "symbol": "shop.Quote#quantity",
++          "verdict": "unverifiable",
++          "why": "the receiver is made differently in the two versions: this: a Quote made by its constructor, Quote(cents: long, quantity: int), from any arguments it accepts before, this: a Quote made by its constructor, Quote(amount: Money(cents: long), quantity: int), from any arguments it accepts now; a receiver of another construction or other fields is not supported yet",
++          "reused": false,
++          "callees": []
++        }
++      ],
++      "obligations": {
++        "preserved": 7,
++        "unresolved": 1
++      },
++      "decisions": {
++        "approved exclusion": 0,
++        "domain restriction": 0,
++        "environment assumption": 0,
++        "mapping": 0,
++        "observation change": 0
++      },
++      "questions": [],
++      "assumed": [
++        "KafkaTemplate.send is a recording stub in both builds: a recorded attempt is the call attempted, with its payload snapshotted at the call, not a delivery or a commit",
++        "every modeled call returns normally, the environment model's only outcome: a failure of a store, broker or client is outside the claim",
++        "QuotesController is made by its constructor with every dependency null and every other argument zero, in both builds: its dependencies are reached only through the modeled calls, and configuration it would be given is the type's default",
++        "a payload string is snapshotted as the literal it is, among those of either build; any other string leaves the result unresolved",
++        "at most 4 attempts are recorded, exactly in order; one more leaves the result unresolved"
++      ]
++    }
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "31c11cdb56dc968f34d509c8e9fd1d4c28aa50430cf652e36b404644ffcb2bf3",
++        "bytes": 3223
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "ebbfc07a38534dd9cc725527da4156e36e7d53ea063ded6b0091cd062856bba3",
++        "bytes": 6728
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/194-a-bulk-order-s-quote-event-sent-twice-refuted-on-the-route-s-trace-in-exact-order/result.sarif
+@@ -0,0 +1,85 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": [
++        {
++          "ruleId": "effects-changed",
++          "level": "error",
++          "message": {
++            "text": "POST /quotes no longer preserves its trace of modeled boundary calls: POST /quotes on cents=1, quantity=10: the old build returns 9 and attempts KafkaTemplate.send(topic=\"quotes\", data.total=9, data.quantity=10); the new one returns 9 and attempts KafkaTemplate.send(topic=\"quotes\", data.total=9, data.quantity=10), then KafkaTemplate.send(topic=\"quotes\", data.total=9, data.quantity=10). Replayed on a JVM (JDK 25.0.5) under the modeled dependencies (generated stubs for KafkaTemplate.send, each returning normally), not against real infrastructure"
++          },
++          "locations": [
++            {
++              "physicalLocation": {
++                "artifactLocation": {
++                  "uri": "examples/apps/shop/src/main/java/shop/QuotesController.java"
++                },
++                "region": {
++                  "startLine": 19
++                }
++              }
++            }
++          ]
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/194-a-bulk-order-s-quote-event-sent-twice-refuted-on-the-route-s-trace-in-exact-order/verifier-output.txt
+@@ -0,0 +1,51 @@
++comparing before/classes with examples/apps/shop/build/main
++
++The entry points (no mapping: their inputs are anchored by the observation specs)
++
++POST /quotes: refuted
++  observations: result unresolved, exception unresolved, status unresolved, KafkaTemplate.send refuted
++  witness: POST /quotes on cents=1, quantity=10: the old build returns 9 and attempts KafkaTemplate.send(topic="quotes", data.total=9, data.quantity=10); the new one returns 9 and attempts KafkaTemplate.send(topic="quotes", data.total=9, data.quantity=10), then KafkaTemplate.send(topic="quotes", data.total=9, data.quantity=10). Replayed on a JVM (JDK 25.0.5) under the modeled dependencies (generated stubs for KafkaTemplate.send, each returning normally), not against real infrastructure
++  search: found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as observe(cents=2, quantity=19), shrunk to the input above in 19 interpreter runs, replayed in the interpreter; domain cents: long × quantity: int
++  domain: cents: long × quantity: int (the request's inputs, the same in both builds)
++  assumes: KafkaTemplate.send is a recording stub in both builds: a recorded attempt is the call attempted, with its payload snapshotted at the call, not a delivery or a commit
++  assumes: every modeled call returns normally, the environment model's only outcome: a failure of a store, broker or client is outside the claim
++  assumes: QuotesController is made by its constructor with every dependency null and every other argument zero, in both builds: its dependencies are reached only through the modeled calls, and configuration it would be given is the type's default
++  assumes: a payload string is snapshotted as the literal it is, among those of either build; any other string leaves the result unresolved
++  assumes: at most 4 attempts are recorded, exactly in order; one more leaves the result unresolved
++POST /quotes/text: unresolved
++  observations: result unresolved, exception unresolved, status unresolved
++  why: what the analysis can't see stays unresolved: the old build: a dynamic call site the walk doesn't follow: StringConcatFactory.makeConcatWithConstants in QuotesController.quoteText(long, int) (string concatenation: the string's value isn't modeled); the new build: a dynamic call site the walk doesn't follow: StringConcatFactory.makeConcatWithConstants in QuotesController.quoteText(long, int) (string concatenation: the string's value isn't modeled)
++  domain: cents: long × quantity: int (the request's inputs, the same in both builds)
++  assumes: QuotesController is made by its constructor with every dependency null and every other argument zero, in both builds: its dependencies are reached only through the modeled calls, and configuration it would be given is the type's default
++  assumes: a payload string is snapshotted as the literal it is, among those of either build; any other string leaves the result unresolved
++  assumes: at most 4 attempts are recorded, exactly in order; one more leaves the result unresolved
++2 entry points: 0 verified, 1 refuted, 1 unresolved, 0 unsupported
++
++The kernel (each changed method pair alignment matched, under its proposal)
++
++shop.Pricing#discount: verified
++  observations: result preserved, exception preserved
++  domain: gross: long × quantity: int
++shop.Pricing#total: verified (no external contract anchors its inputs: the relation is proved, and whether it is the intended one is unconfirmed)
++  correspondence (inferred, proposed; proved for sha256:2f916e7a1bede9f9c0975d164822913bd3668d98c6a48352239f1cddc34951e2): old.q.cents == new.q.amount.cents, old.q.quantity == new.q.quantity
++  observations: result preserved, exception preserved
++  domain: q: a Quote made by its constructor, Quote(amount: Money(cents: long), quantity: int), from any arguments it accepts; in the previous version, a Quote made by its constructor, Quote(cents: long, quantity: int), from the new q's amount.cents and quantity as the correspondence's input equations say (old.q.cents == new.q.amount.cents, old.q.quantity == new.q.quantity), and satisfying them
++  reused: Pricing.discount, changed, proved equivalent by a check of its own (sha256:110d0654c1a6bfff1b961804964cce8d336679ac201177503c70de0e22e46f6a), one function in both versions
++shop.Pricing#withQuantity: verified (no external contract anchors its inputs: the relation is proved, and whether it is the intended one is unconfirmed)
++  correspondence (inferred, proposed; proved for sha256:086766cebd34812871c4f19d68407354a4ec89b11d76c1cf6a7d2b3eb3e0769d): old.q.cents == new.q.amount.cents, old.q.quantity == new.q.quantity, old.quantity == new.quantity
++  observations: result preserved, exception preserved, identity:result==q preserved
++  domain: q: a Quote made by its constructor, Quote(amount: Money(cents: long), quantity: int), from any arguments it accepts; in the previous version, a Quote made by its constructor, Quote(cents: long, quantity: int), from the new q's amount.cents and quantity as the correspondence's input equations say (old.q.cents == new.q.amount.cents, old.q.quantity == new.q.quantity), and satisfying them × quantity: int
++shop.Money#cents (was shop.Quote#cents): unsupported: class not found in the previous version: shop.Money
++shop.Quote#quantity: unsupported: the receiver is made differently in the two versions: this: a Quote made by its constructor, Quote(cents: long, quantity: int), from any arguments it accepts before, this: a Quote made by its constructor, Quote(amount: Money(cents: long), quantity: int), from any arguments it accepts now; a receiver of another construction or other fields is not supported yet
++
++kernel: 3 verified, 0 refuted, 0 unresolved, 2 unsupported
++obligations: 8 (7 preserved, 1 unresolved)
++
++Effort: decisions a person made: approved exclusion 0, domain restriction 0, environment assumption 0, mapping 0, observation change 0
++questions for a person: none
++assumed, not decided by anyone:
++  - KafkaTemplate.send is a recording stub in both builds: a recorded attempt is the call attempted, with its payload snapshotted at the call, not a delivery or a commit
++  - every modeled call returns normally, the environment model's only outcome: a failure of a store, broker or client is outside the claim
++  - QuotesController is made by its constructor with every dependency null and every other argument zero, in both builds: its dependencies are reached only through the modeled calls, and configuration it would be given is the type's default
++  - a payload string is snapshotted as the literal it is, among those of either build; any other string leaves the result unresolved
++  - at most 4 attempts are recorded, exactly in order; one more leaves the result unresolved

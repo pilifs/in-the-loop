@@ -1,0 +1,63 @@
+{
+ "example": "171-a-retry-route-that-skips-the-dead-letter-for-a-client-error-loses-the-delivery-without-a-trace",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
+     "startLine": 26,
+     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            kafka.send(\"delivery-retries\", new RetryScheduled(status, attempts + 1));\n            return 202;\n        }\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n        return 200;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
+     "startLine": 26,
+     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (status >= 400 && status < 500 && status != 408 && status != 429) {\n            return 200; // the receiver refused the payload itself: no retry fixes that, and the dispatcher has logged it\n        }\n        if (!RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            deadLetter(status, attempts);\n            return 200;\n        }\n        scheduleRetry(status, attempts + 1);\n        return 202;\n    }\n\n    private void scheduleRetry(int status, int next) {\n        kafka.send(\"delivery-retries\", new RetryScheduled(status, next));\n    }\n\n    private void deadLetter(int status, int attempts) {\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n    }\n}\n"
+    },
+    "domain": "status: int \u00d7 idempotent: boolean \u00d7 attempts: int (the request's inputs, the same in both builds)",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "80e0489a725654a4",
+    "attempt": "20261108T200050Z-61535825",
+    "checker": "7462d0c9f8f1270418b2abf2b03f073c57f7818d691b0c311b442be20cddf8ea"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
+     "startLine": 26,
+     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            kafka.send(\"delivery-retries\", new RetryScheduled(status, attempts + 1));\n            return 202;\n        }\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n        return 200;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
+     "startLine": 26,
+     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (status >= 400 && status < 500 && status != 408 && status != 429) {\n            return 200; // the receiver refused the payload itself: no retry fixes that, and the dispatcher has logged it\n        }\n        if (!RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            deadLetter(status, attempts);\n            return 200;\n        }\n        scheduleRetry(status, attempts + 1);\n        return 202;\n    }\n\n    private void scheduleRetry(int status, int next) {\n        kafka.send(\"delivery-retries\", new RetryScheduled(status, next));\n    }\n\n    private void deadLetter(int status, int attempts) {\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n    }\n}\n"
+    },
+    "domain": "status: int \u00d7 idempotent: boolean \u00d7 attempts: int (the request's inputs, the same in both builds)",
+    "engine": "native",
+    "status": "refuted",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [],
+    "claim": "80e0489a725654a4",
+    "attempt": "20261227T032612Z-2c1b76a6",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

@@ -1,0 +1,368 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "5186d1a2455567c1",
+    "format": 1,
+    "example": "150",
+    "statement": {
+      "approach": "B9",
+      "target": "net.terminalvalue.crosscut.retry.RetryThrottling#recorded",
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+      "behaviourChangeIntended": false
+    },
+    "scope": {
+      "maxArrayLength": null,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": "5db410f11f45c59be4ab602781281c84e969cedb6b9b6557b071af68520f5569",
+      "before": {
+        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
+        "files": 58
+      },
+      "after": {
+        "sha256": "c61670ad09f72dff758a1e5e71f3e877c7d8bc48a12ec38c1d6cd61eb414064e",
+        "files": 58
+      },
+      "dependencies": "the JDK"
+    }
+  },
+  "attempt": {
+    "id": "20261227T032609Z-390ca157",
+    "claim": "5186d1a2455567c1",
+    "startedAt": "2026-12-27T03:26:09+00:00",
+    "seconds": 3.9,
+    "engine": "native",
+    "options": [
+      "--engine",
+      "native",
+      "--gaps",
+      "strict"
+    ],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
+        "files": 42
+      },
+      "after": {
+        "sha256": "d6f7b7e364c863538028fe42c5e6b64088d8bcff740a7b5f2e53a472bd724794",
+        "files": 42
+      }
+    },
+    "pipeline": {
+      "jobId": "20261225-184000-older-layout-answers-150-1b277d22",
+      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-150-1b277d22/20261225-184000-older-layout-answers-150-1b277d22.001.de965b/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 0,
+      "reason": null
+    },
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "complete": true
+    },
+    "stages": [
+      {
+        "name": "apply the patch",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/01-apply-the-patch.stdout",
+        "stderr": "logs/01-apply-the-patch.stderr"
+      },
+      {
+        "name": "javac patched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.4,
+        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
+        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
+      },
+      {
+        "name": "javac patched crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.1,
+        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
+        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
+      },
+      {
+        "name": "the crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/04-the-crosscut-tests.stdout",
+        "stderr": "logs/04-the-crosscut-tests.stderr"
+      },
+      {
+        "name": "javac unpatched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.2,
+        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
+        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
+      },
+      {
+        "name": "jvmcontract equivalence",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/06-jvmcontract-equivalence.stdout",
+        "stderr": "logs/06-jvmcontract-equivalence.stderr"
+      },
+      {
+        "name": "version of java",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.1,
+        "stdout": "logs/07-version-of-java.stdout",
+        "stderr": "logs/07-version-of-java.stderr"
+      },
+      {
+        "name": "version of javac",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.3,
+        "stdout": "logs/08-version-of-javac.stdout",
+        "stderr": "logs/08-version-of-javac.stderr"
+      }
+    ],
+    "workspace": ".build-py/examples-mekh75ew/attempts/150/attempt-8dfcquue"
+  },
+  "conclusion": {
+    "claim": "5186d1a2455567c1",
+    "attempt": "20261227T032609Z-390ca157",
+    "status": "established",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "✓ Verified: equivalent on every input",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": {
+      "task": "java -ea net.terminalvalue.crosscut.Tests",
+      "passed": true,
+      "failures": []
+    },
+    "before": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+      "startLine": 16,
+      "code": " */\npublic static boolean recorded(Throttle throttle, boolean failed) {\n    int ceiling = throttle.limits.maxTokens() * 1000;\n    if (failed) {\n        throttle.milliTokens = throttle.milliTokens >= 1000 ? throttle.milliTokens - 1000 : 0;\n    } else {\n        int raised = throttle.milliTokens + throttle.limits.tokenRatioMilli();\n        throttle.milliTokens = raised < ceiling ? raised : ceiling;\n    }\n    return throttle.milliTokens > ceiling / 2;\n}\n\n/**\n"
+    },
+    "after": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+      "startLine": 16,
+      "code": " */\npublic static boolean recorded(Throttle throttle, boolean failed) {\n    int ceiling = throttle.limits.maxTokens() * 1000;\n    int next = failed ? throttle.milliTokens - 1000 : throttle.milliTokens + throttle.limits.tokenRatioMilli();\n    throttle.milliTokens = Math.max(0, Math.min(next, ceiling));\n    return 2 * throttle.milliTokens > ceiling;\n}\n\n/**\n"
+    },
+    "casesTotal": null,
+    "domain": "throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts × failed: boolean",
+    "counterexamples": [],
+    "purityViolations": [],
+    "trustedCalls": [],
+    "contractDiff": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts × failed: boolean in 0.1 s; loops unwound 16 times with unwinding assertions",
+    "problem": null,
+    "statement": "statement.java",
+    "trace": null,
+    "statesExplored": null,
+    "invariant": null,
+    "property": null,
+    "stateMachine": null,
+    "coverage": null,
+    "sarif": "result.sarif",
+    "output": "verifier-output.txt",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.098,
+      "properties": 1,
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "stage": null,
+      "deadlineSeconds": 600.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budgetSeconds": 600.0,
+          "seconds": 0.097,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.01,
+            "encoding": 0.002,
+            "solving": 0.085,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 1461,
+            "clauses": 4678
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budgetSeconds": 599.902,
+          "seconds": 0.01,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.009,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 199,
+            "clauses": 403
+          }
+        }
+      ],
+      "native": {
+        "paths": 7,
+        "merges": 0,
+        "solverCalls": 8,
+        "conflicts": 1720,
+        "inputsTried": 6002,
+        "callsTried": 12,
+        "solvingSeconds": 0.084907092,
+        "gatesEvaluated": 1395,
+        "evaluatingSeconds": 0.000629072,
+        "divisions": 0,
+        "divisionsBuilt": 0,
+        "multiplications": 0,
+        "multiplicationsBuilt": 0,
+        "quotients": 2,
+        "variables": 1461,
+        "clauses": 4678,
+        "seconds": 0.096770052,
+        "loadingSeconds": 0.000640161,
+        "decodingSeconds": 0.000166084,
+        "encodingSeconds": 0.001508014,
+        "witnessSeconds": 0.0
+      },
+      "gapMode": "strict"
+    },
+    "stated": {
+      "kind": "regression",
+      "domain": {
+        "parameters": [
+          {
+            "name": "throttle",
+            "type": "net.terminalvalue.crosscut.retry.Throttle",
+            "kind": "object",
+            "null": false,
+            "components": [
+              "limits.maxTokens: int",
+              "limits.tokenRatioMilli: int"
+            ]
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "sharedArrays": false,
+        "text": "throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts × failed: boolean",
+        "inputObjects": [
+          2,
+          2
+        ]
+      },
+      "assumptions": [
+        {
+          "kind": "constructible",
+          "text": "either version's constructor Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)) accepts the arguments of throttle: an input both versions' constructors reject is skipped, and one that only one version's reject is a difference, on the exception, so the statement is about the objects both versions can build, and that they can build the same ones",
+          "basis": "harness"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result, equal in both versions",
+        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared",
+        "objects": [
+          "throttle: limits.maxTokens, limits.tokenRatioMilli, milliTokens"
+        ]
+      },
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found recorded(throttle=new Throttle(new ThrottleLimits(2, 9)), failed=false).",
+        "witness": "recorded(throttle=new Throttle(new ThrottleLimits(2, 9)), failed=false)"
+      }
+    },
+    "replay": null
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "result.sarif",
+        "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
+        "bytes": 2174
+      },
+      {
+        "path": "statement.java",
+        "sha256": "0f0146ab63e3d954ed4bd42746865a85c15b8101fb9317b6db9fd245bf678db3",
+        "bytes": 3825
+      },
+      {
+        "path": "verifier-output.txt",
+        "sha256": "19aaa95f11e8abb94c15d3b8136862c62b5df5edea922f1631b4614b3421222e",
+        "bytes": 900
+      }
+    ]
+  }
+}

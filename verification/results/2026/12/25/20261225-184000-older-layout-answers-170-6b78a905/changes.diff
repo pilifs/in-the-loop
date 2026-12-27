@@ -1,0 +1,370 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/170.json
+@@ -0,0 +1,63 @@
++{
++ "example": "170-a-retry-route-refactored-with-its-retry-policy-proved-to-send-what-it-sent",
++ "buildExit": 0,
++ "tasks": {
++  "older-layout": {
++   "before": {
++    "before": {
++     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++     "startLine": 26,
++     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            kafka.send(\"delivery-retries\", new RetryScheduled(status, attempts + 1));\n            return 202;\n        }\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n        return 200;\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++     "startLine": 26,
++     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (!RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            deadLetter(status, attempts);\n            return 200;\n        }\n        scheduleRetry(status, attempts + 1);\n        return 202;\n    }\n\n    private void scheduleRetry(int status, int next) {\n        kafka.send(\"delivery-retries\", new RetryScheduled(status, next));\n    }\n\n    private void deadLetter(int status, int attempts) {\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n    }\n}\n"
++    },
++    "domain": "status: int \u00d7 idempotent: boolean \u00d7 attempts: int (the request's inputs, the same in both builds)",
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "e5539e714f9cf51b",
++    "attempt": "20261108T200045Z-122f9409",
++    "checker": "7462d0c9f8f1270418b2abf2b03f073c57f7818d691b0c311b442be20cddf8ea"
++   },
++   "after": {
++    "before": {
++     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++     "startLine": 26,
++     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            kafka.send(\"delivery-retries\", new RetryScheduled(status, attempts + 1));\n            return 202;\n        }\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n        return 200;\n    }\n}\n"
++    },
++    "after": {
++     "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++     "startLine": 26,
++     "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (!RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            deadLetter(status, attempts);\n            return 200;\n        }\n        scheduleRetry(status, attempts + 1);\n        return 202;\n    }\n\n    private void scheduleRetry(int status, int next) {\n        kafka.send(\"delivery-retries\", new RetryScheduled(status, next));\n    }\n\n    private void deadLetter(int status, int attempts) {\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n    }\n}\n"
++    },
++    "domain": "status: int \u00d7 idempotent: boolean \u00d7 attempts: int (the request's inputs, the same in both builds)",
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "obligations": [],
++    "parts": [],
++    "counts": {
++     "obligations": null,
++     "decisions": null
++    },
++    "helpers": [],
++    "claim": "e5539e714f9cf51b",
++    "attempt": "20261227T032614Z-f01a876e",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++   },
++   "same": true
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/170-a-retry-route-refactored-with-its-retry-policy-proved-to-send-what-it-sent/result.json
+@@ -0,0 +1,220 @@
++{
++  "format": 2,
++  "claim": {
++    "id": "e5539e714f9cf51b",
++    "format": 1,
++    "example": "170",
++    "statement": {
++      "approach": "B9",
++      "target": "net.terminalvalue.deliveries.DeliveryFailures#failed",
++      "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++      "behaviourChangeIntended": false
++    },
++    "scope": {
++      "maxArrayLength": null,
++      "intendedInputs": null
++    },
++    "inputs": {
++      "patch": "171d3d3a8a109713ee70300e0059a0abba948744e503ee00a1daa49b63a5c9ca",
++      "before": {
++        "sha256": "2766221d5f1c63494b9957b63debe5103bfe52f700c9d1c7304281e5ebb73550",
++        "files": 68
++      },
++      "after": {
++        "sha256": "b006c5093f4f8a800f3f81708ac1a76fb96fb645894106948835bc863f467c42",
++        "files": 68
++      },
++      "dependencies": "the JDK"
++    }
++  },
++  "attempt": {
++    "id": "20261227T032614Z-f01a876e",
++    "claim": "e5539e714f9cf51b",
++    "startedAt": "2026-12-27T03:26:14+00:00",
++    "seconds": 6.0,
++    "engine": "native",
++    "options": [],
++    "tools": {
++      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
++      "javac": "javac 25.0.5",
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
++    },
++    "bytecode": {
++      "before": {
++        "sha256": "0f88d91840506d443a4aabfe09256bef1f4c8798ee87501cfbd274683fd399ad",
++        "files": 45
++      },
++      "after": {
++        "sha256": "32cddd71e67e468e17b5befc2af0756377daec31de6a948a178086c525f16b6d",
++        "files": 45
++      }
++    },
++    "pipeline": {
++      "jobId": "20261225-184000-older-layout-answers-170-6b78a905",
++      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
++      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-170-6b78a905/20261225-184000-older-layout-answers-170-6b78a905.001.838a8d/work"
++    },
++    "execution": {
++      "status": "completed",
++      "exitCode": 0,
++      "reason": null
++    },
++    "exploration": {
++      "unwind": null,
++      "maxArrayLength": null,
++      "complete": true
++    },
++    "stages": [
++      {
++        "name": "apply the patch",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "stdout": "logs/01-apply-the-patch.stdout",
++        "stderr": "logs/01-apply-the-patch.stderr"
++      },
++      {
++        "name": "javac deliveries stubs",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.0,
++        "stdout": "logs/02-javac-deliveries-stubs.stdout",
++        "stderr": "logs/02-javac-deliveries-stubs.stderr"
++      },
++      {
++        "name": "javac patched deliveries main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.4,
++        "stdout": "logs/03-javac-patched-deliveries-main.stdout",
++        "stderr": "logs/03-javac-patched-deliveries-main.stderr"
++      },
++      {
++        "name": "javac patched deliveries tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.0,
++        "stdout": "logs/04-javac-patched-deliveries-tests.stdout",
++        "stderr": "logs/04-javac-patched-deliveries-tests.stderr"
++      },
++      {
++        "name": "the deliveries tests",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/05-the-deliveries-tests.stdout",
++        "stderr": "logs/05-the-deliveries-tests.stderr"
++      },
++      {
++        "name": "javac deliveries stubs",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.7,
++        "stdout": "logs/06-javac-deliveries-stubs.stdout",
++        "stderr": "logs/06-javac-deliveries-stubs.stderr"
++      },
++      {
++        "name": "javac unpatched deliveries main",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 1.7,
++        "stdout": "logs/07-javac-unpatched-deliveries-main.stdout",
++        "stderr": "logs/07-javac-unpatched-deliveries-main.stderr"
++      },
++      {
++        "name": "jvmcontract effects",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/08-jvmcontract-effects.stdout",
++        "stderr": "logs/08-jvmcontract-effects.stderr"
++      },
++      {
++        "name": "jvmcontract effects --json",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/09-jvmcontract-effects-json.stdout",
++        "stderr": "logs/09-jvmcontract-effects-json.stderr"
++      },
++      {
++        "name": "version of java",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.1,
++        "stdout": "logs/10-version-of-java.stdout",
++        "stderr": "logs/10-version-of-java.stderr"
++      },
++      {
++        "name": "version of javac",
++        "status": "exited",
++        "exitCode": 0,
++        "seconds": 0.2,
++        "stdout": "logs/11-version-of-javac.stdout",
++        "stderr": "logs/11-version-of-javac.stderr"
++      }
++    ],
++    "workspace": ".build-py/examples-r09hqvd5/attempts/170/attempt-aur7jydf"
++  },
++  "conclusion": {
++    "claim": "e5539e714f9cf51b",
++    "attempt": "20261227T032614Z-f01a876e",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [],
++    "label": "✓ Verified: the trace of boundary calls, the response and the outcome preserved on every input",
++    "obligationKeys": {}
++  },
++  "evidence": {
++    "existingTests": {
++      "task": "java -ea net.terminalvalue.deliveries.Tests",
++      "passed": true,
++      "failures": []
++    },
++    "before": {
++      "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++      "startLine": 26,
++      "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            kafka.send(\"delivery-retries\", new RetryScheduled(status, attempts + 1));\n            return 202;\n        }\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n        return 200;\n    }\n}\n"
++    },
++    "after": {
++      "file": "examples/apps/deliveries/src/main/java/net/terminalvalue/deliveries/DeliveryFailures.java",
++      "startLine": 26,
++      "code": "\n    @PostMapping(\"/deliveries/failures\")\n    public int failed(@RequestParam int status, @RequestParam boolean idempotent, @RequestParam int attempts) {\n        if (!RetryPolicy.shouldRetry(status, idempotent, attempts, MAX_ATTEMPTS)) {\n            deadLetter(status, attempts);\n            return 200;\n        }\n        scheduleRetry(status, attempts + 1);\n        return 202;\n    }\n\n    private void scheduleRetry(int status, int next) {\n        kafka.send(\"delivery-retries\", new RetryScheduled(status, next));\n    }\n\n    private void deadLetter(int status, int attempts) {\n        kafka.send(\"delivery-dead-letters\", new DeadLettered(status, attempts));\n    }\n}\n"
++    },
++    "casesTotal": null,
++    "domain": "status: int × idempotent: boolean × attempts: int (the request's inputs, the same in both builds)",
++    "counterexamples": [],
++    "purityViolations": [],
++    "trustedCalls": [],
++    "contractDiff": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over status: int × idempotent: boolean × attempts: int in 0.0 s; loops unwound 16 times with unwinding assertions",
++    "problem": null,
++    "statement": null,
++    "trace": null,
++    "statesExplored": null,
++    "invariant": null,
++    "property": null,
++    "stateMachine": null,
++    "coverage": null,
++    "sarif": "result.sarif",
++    "output": "verifier-output.txt",
++    "replay": null,
++    "search": null,
++    "stated": null
++  },
++  "bundle": {
++    "artifacts": [
++      {
++        "path": "result.sarif",
++        "sha256": "62252530510057c3a3cc5158a062fc9a18ec65eadf59d5977338f4c0cdea6678",
++        "bytes": 2174
++      },
++      {
++        "path": "verifier-output.txt",
++        "sha256": "2fbbbe6eaf88c83fbe95664953199837e06787a26783de00e5b4c9c850ff266b",
++        "bytes": 1308
++      }
++    ]
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/170-a-retry-route-refactored-with-its-retry-policy-proved-to-send-what-it-sent/result.sarif
+@@ -0,0 +1,65 @@
++{
++  "version": "2.1.0",
++  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
++  "runs": [
++    {
++      "tool": {
++        "driver": {
++          "name": "jvmcontract",
++          "version": "0.1.0",
++          "rules": [
++            {
++              "id": "behaviour-changed",
++              "shortDescription": {
++                "text": "The code no longer matches its behavioural contract."
++              }
++            },
++            {
++              "id": "unverifiable",
++              "shortDescription": {
++                "text": "The method cannot be verified: it is not pure, or its inputs are not finite."
++              }
++            },
++            {
++              "id": "capability-changed",
++              "shortDescription": {
++                "text": "The module's bytecode reaches a capability, or a library, that its contract does not list."
++              }
++            },
++            {
++              "id": "api-changed",
++              "shortDescription": {
++                "text": "The module's public API differs from its contract."
++              }
++            },
++            {
++              "id": "boundaries-changed",
++              "shortDescription": {
++                "text": "The module's boundaries (routes, listeners, schedules, bean definitions, the advice on them, or a problem with that advice) differ from their contract."
++              }
++            },
++            {
++              "id": "property-violated",
++              "shortDescription": {
++                "text": "An input exists on which the method violates its stated property."
++              }
++            },
++            {
++              "id": "invariant-violated",
++              "shortDescription": {
++                "text": "The model checker found a behaviour of the model that violates an invariant."
++              }
++            },
++            {
++              "id": "effects-changed",
++              "shortDescription": {
++                "text": "An input exists on which an entry point's ordered trace of modeled boundary-call attempts, its response or its outcome differs between two builds."
++              }
++            }
++          ]
++        }
++      },
++      "results": []
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/older-layout/170-a-retry-route-refactored-with-its-retry-policy-proved-to-send-what-it-sent/verifier-output.txt
+@@ -0,0 +1,10 @@
++POST /deliveries/failures: verified
++  observations: result preserved, exception preserved, status preserved, KafkaTemplate.send preserved
++  proof: jvmcontract's own checker (CaDiCaL): 1 properties proved over status: int × idempotent: boolean × attempts: int in 0.0 s; loops unwound 16 times with unwinding assertions
++  domain: status: int × idempotent: boolean × attempts: int (the request's inputs, the same in both builds)
++  assumes: KafkaTemplate.send is a recording stub in both builds: a recorded attempt is the call attempted, with its payload snapshotted at the call, not a delivery or a commit
++  assumes: every modeled call returns normally, the environment model's only outcome: a failure of a store, broker or client is outside the claim
++  assumes: DeliveryFailures is made by its constructor with every dependency null and every other argument zero, in both builds: its dependencies are reached only through the modeled calls, and configuration it would be given is the type's default
++  assumes: a payload string is snapshotted as the literal it is, among those of either build; any other string leaves the result unresolved
++  assumes: at most 4 attempts are recorded, exactly in order; one more leaves the result unresolved
++1 entry points: 1 verified, 0 refuted, 0 unresolved, 0 unsupported

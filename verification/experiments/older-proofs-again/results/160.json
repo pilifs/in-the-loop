@@ -1,0 +1,135 @@
+{
+ "example": "160-a-refill-helper-rewritten-as-whole-periods-proved-once-and-one-function-in-its-caller",
+ "buildExit": 0,
+ "tasks": {
+  "older-layout": {
+   "before": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 18,
+     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token, which is {@code nowNanos} less the part of a period that has not earned one yet.\n     * That part is kept, so that a bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        return nowNanos - (nowNanos - lastNanos) % periodNanos;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 18,
+     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token. The part of a period that has not earned one yet is left after it, so that a\n     * bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        long periods = (nowNanos - lastNanos) / periodNanos;\n        return lastNanos + periods * periodNanos;\n    }\n}\n"
+    },
+    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [
+     {
+      "callee": "TokenBucket.lastAfter",
+      "shared": true
+     }
+    ],
+    "claim": "6fc5e1efc8eeeddb",
+    "attempt": "20261108T200035Z-3d00b93b",
+    "checker": "7462d0c9f8f1270418b2abf2b03f073c57f7818d691b0c311b442be20cddf8ea"
+   },
+   "after": {
+    "before": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 18,
+     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token, which is {@code nowNanos} less the part of a period that has not earned one yet.\n     * That part is kept, so that a bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        return nowNanos - (nowNanos - lastNanos) % periodNanos;\n    }\n}\n"
+    },
+    "after": {
+     "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/ratelimit/TokenBucket.java",
+     "startLine": 18,
+     "code": "\n    /**\n     * The time up to which refills have been credited after the refill: {@code lastNanos} advanced by the whole\n     * periods that earned a token. The part of a period that has not earned one yet is left after it, so that a\n     * bucket polled more often than it refills still refills.\n     */\n    public static long lastAfter(long tokens, long lastNanos, long nowNanos, long periodNanos, long capacity) {\n        long periods = (nowNanos - lastNanos) / periodNanos;\n        return lastNanos + periods * periodNanos;\n    }\n}\n"
+    },
+    "domain": "tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long",
+    "engine": "native",
+    "status": "established",
+    "vacuous": false,
+    "obligations": [],
+    "parts": [],
+    "counts": {
+     "obligations": null,
+     "decisions": null
+    },
+    "helpers": [
+     {
+      "callee": "TokenBucket.lastAfter",
+      "shared": true
+     }
+    ],
+    "claim": "6fc5e1efc8eeeddb",
+    "attempt": "20261227T032608Z-16971574",
+    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+   },
+   "same": true,
+   "statistics": [
+    {
+     "target": "net.terminalvalue.crosscut.ratelimit.RetryAfter#nanosUntilToken",
+     "verdict": "verified",
+     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over tokens: long \u00d7 lastNanos: long \u00d7 nowNanos: long \u00d7 periodNanos: long \u00d7 capacity: long in 0.0 s; loops unwound 16 times with unwinding assertions; TokenBucket.lastAfter changed, its two versions proved to have the same outcome on every input (claim sha256:0e717e79ae7a06063077aa010969f63cd165dbe601e28e44e3cd86dba25a419b), and taken as one function in both",
+     "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.012581979,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 8,
+      "stage": null,
+      "native": {
+       "paths": 3,
+       "merges": 0,
+       "solver_calls": 0,
+       "calls_drawn": 2,
+       "solving_seconds": 0.0,
+       "gates_evaluated": 127,
+       "evaluating_seconds": 1.3595e-05,
+       "divisions": 2,
+       "divisions_built": 0,
+       "multiplications": 0,
+       "multiplications_built": 0,
+       "variables": 1,
+       "clauses": 1,
+       "seconds": 0.010135247,
+       "loading_seconds": 0.00067729,
+       "decoding_seconds": 0.0004524,
+       "encoding_seconds": 0.000220036,
+       "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 599.887755509,
+      "runs": [
+       {
+        "checker": "native",
+        "purpose": "proof",
+        "stage": null,
+        "budget_seconds": 599.886,
+        "seconds": 0.01,
+        "ended": "verified",
+        "ending": "verified",
+        "phases": {
+         "loading": 0.001,
+         "lowering": 0.0,
+         "symbolic": 0.009,
+         "encoding": 0.0,
+         "solving": 0.0,
+         "trace": 0.0,
+         "other": 0.0
+        },
+        "formula": {
+         "variables": 1,
+         "clauses": 1
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

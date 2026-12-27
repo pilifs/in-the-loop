@@ -1,0 +1,493 @@
+{
+  "format": 2,
+  "claim": {
+    "id": "5ba7f71fbb0d72d6",
+    "format": 1,
+    "example": "151",
+    "statement": {
+      "approach": "B9",
+      "target": "net.terminalvalue.crosscut.retry.RetryThrottling#reconfigured",
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+      "behaviourChangeIntended": false
+    },
+    "scope": {
+      "maxArrayLength": null,
+      "intendedInputs": null
+    },
+    "inputs": {
+      "patch": "3d3e10cbcfbdf029e6ccb20f91a91e9b3f93f4dcd7a84fa6b8497e45255063be",
+      "before": {
+        "sha256": "16abd857020b3fbe46762a7e9f261490d0917c6a1defab8803f876a93b79265d",
+        "files": 58
+      },
+      "after": {
+        "sha256": "9420d40d32cba02a27f9cc9bbc3597eca3dd0065ab997d3f78e71b26730f317f",
+        "files": 58
+      },
+      "dependencies": "the JDK"
+    }
+  },
+  "attempt": {
+    "id": "20261227T032605Z-3ecb3587",
+    "claim": "5ba7f71fbb0d72d6",
+    "startedAt": "2026-12-27T03:26:05+00:00",
+    "seconds": 5.9,
+    "engine": "native",
+    "options": [
+      "--engine",
+      "native",
+      "--gaps",
+      "strict"
+    ],
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+    },
+    "bytecode": {
+      "before": {
+        "sha256": "c40bbe6197470f7bbd3b4ac5b2a26085b71816ec9f7eea18d17432be0f3bebaa",
+        "files": 42
+      },
+      "after": {
+        "sha256": "9a15449eb431716d0d2d2e52d3c6ef002f2732d268cf1907ecdc1cc979b202b9",
+        "files": 42
+      }
+    },
+    "pipeline": {
+      "jobId": "20261225-184000-older-layout-answers-151-64ec1e95",
+      "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+      "workdir": "/srv/in-the-loop/proof-data/work/20261225-184000-older-layout-answers-151-64ec1e95/20261225-184000-older-layout-answers-151-64ec1e95.001.8a3706/work"
+    },
+    "execution": {
+      "status": "completed",
+      "exitCode": 1,
+      "reason": null
+    },
+    "exploration": {
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "complete": null
+    },
+    "stages": [
+      {
+        "name": "apply the patch",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/01-apply-the-patch.stdout",
+        "stderr": "logs/01-apply-the-patch.stderr"
+      },
+      {
+        "name": "javac patched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 2.8,
+        "stdout": "logs/02-javac-patched-crosscut-main.stdout",
+        "stderr": "logs/02-javac-patched-crosscut-main.stderr"
+      },
+      {
+        "name": "javac patched crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.5,
+        "stdout": "logs/03-javac-patched-crosscut-tests.stdout",
+        "stderr": "logs/03-javac-patched-crosscut-tests.stderr"
+      },
+      {
+        "name": "the crosscut tests",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.3,
+        "stdout": "logs/04-the-crosscut-tests.stdout",
+        "stderr": "logs/04-the-crosscut-tests.stderr"
+      },
+      {
+        "name": "javac unpatched crosscut main",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 1.2,
+        "stdout": "logs/05-javac-unpatched-crosscut-main.stdout",
+        "stderr": "logs/05-javac-unpatched-crosscut-main.stderr"
+      },
+      {
+        "name": "jvmcontract equivalence",
+        "status": "exited",
+        "exitCode": 1,
+        "seconds": 0.1,
+        "stdout": "logs/06-jvmcontract-equivalence.stdout",
+        "stderr": "logs/06-jvmcontract-equivalence.stderr"
+      },
+      {
+        "name": "version of java",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.0,
+        "stdout": "logs/07-version-of-java.stdout",
+        "stderr": "logs/07-version-of-java.stderr"
+      },
+      {
+        "name": "version of javac",
+        "status": "exited",
+        "exitCode": 0,
+        "seconds": 0.2,
+        "stdout": "logs/08-version-of-javac.stdout",
+        "stderr": "logs/08-version-of-javac.stderr"
+      }
+    ],
+    "workspace": ".build-py/examples-dt6jxct9/attempts/151/attempt-tho5p2an"
+  },
+  "conclusion": {
+    "claim": "5ba7f71fbb0d72d6",
+    "attempt": "20261227T032605Z-3ecb3587",
+    "status": "refuted",
+    "vacuous": false,
+    "expectation": "yes",
+    "obligations": [],
+    "label": "✗ Violation: counterexample found",
+    "obligationKeys": {}
+  },
+  "evidence": {
+    "existingTests": {
+      "task": "java -ea net.terminalvalue.crosscut.Tests",
+      "passed": true,
+      "failures": []
+    },
+    "before": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+      "startLine": 31,
+      "code": " */\npublic static Throttle reconfigured(Throttle throttle, ThrottleLimits limits) {\n    if (limits.maxTokens() == throttle.limits.maxTokens() && limits.tokenRatioMilli() == throttle.limits.tokenRatioMilli()) {\n        return throttle;\n    }\n    return new Throttle(limits);\n}\n"
+    },
+    "after": {
+      "file": "examples/apps/crosscut/src/main/java/net/terminalvalue/crosscut/retry/RetryThrottling.java",
+      "startLine": 31,
+      "code": " */\npublic static Throttle reconfigured(Throttle throttle, ThrottleLimits limits) {\n    if (limits.maxTokens() == throttle.limits.maxTokens() && limits.tokenRatioMilli() == throttle.limits.tokenRatioMilli()) {\n        Throttle kept = new Throttle(throttle.limits);\n        kept.milliTokens = throttle.milliTokens;\n        return kept;\n    }\n    return new Throttle(limits);\n}\n"
+    },
+    "casesTotal": null,
+    "domain": "throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts × limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)",
+    "counterexamples": [
+      {
+        "input": "reconfigured(throttle=new Throttle(new ThrottleLimits(1, 2)), limits=ThrottleLimits[maxTokens=1, tokenRatioMilli=2])",
+        "contract": "Throttle{limits=ThrottleLimits{maxTokens=1, tokenRatioMilli=2}, milliTokens=1000}, with result == throttle and result.limits == throttle.limits",
+        "actual": "Throttle{limits=ThrottleLimits{maxTokens=1, tokenRatioMilli=2}, milliTokens=1000}, with result.limits == throttle.limits",
+        "shrinkRuns": 7,
+        "witness": {
+          "inputs": [
+            {
+              "name": "throttle.limits.maxTokens",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "throttle.limits.tokenRatioMilli",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "limits.maxTokens",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "limits.tokenRatioMilli",
+              "type": "int",
+              "value": 2
+            }
+          ],
+          "call": {
+            "class": "net.terminalvalue.crosscut.retry.RetryThrottling",
+            "classFile": "net/terminalvalue/crosscut/retry/RetryThrottling.class",
+            "classFileSha256": "1cdc8e6884468a96ef8bd382d586ee7f6683b47e532b1b43232ebd1ee5b2f55d",
+            "classes": "after",
+            "method": "reconfigured",
+            "descriptor": "(Lnet/terminalvalue/crosscut/retry/Throttle;Lnet/terminalvalue/crosscut/retry/ThrottleLimits;)Lnet/terminalvalue/crosscut/retry/Throttle;",
+            "static": true,
+            "arguments": [
+              {
+                "name": "throttle",
+                "type": "net.terminalvalue.crosscut.retry.Throttle",
+                "components": [
+                  {
+                    "name": "limits",
+                    "type": "net.terminalvalue.crosscut.retry.ThrottleLimits",
+                    "components": [
+                      {
+                        "name": "maxTokens",
+                        "type": "int",
+                        "value": 1,
+                        "from": "throttle.limits.maxTokens"
+                      },
+                      {
+                        "name": "tokenRatioMilli",
+                        "type": "int",
+                        "value": 2,
+                        "from": "throttle.limits.tokenRatioMilli"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "limits",
+                "type": "net.terminalvalue.crosscut.retry.ThrottleLimits",
+                "components": [
+                  {
+                    "name": "maxTokens",
+                    "type": "int",
+                    "value": 1,
+                    "from": "limits.maxTokens"
+                  },
+                  {
+                    "name": "tokenRatioMilli",
+                    "type": "int",
+                    "value": 2,
+                    "from": "limits.tokenRatioMilli"
+                  }
+                ]
+              }
+            ]
+          },
+          "previousCall": {
+            "class": "net.terminalvalue.crosscut.retry.RetryThrottling",
+            "classFile": "net/terminalvalue/crosscut/retry/RetryThrottling.class",
+            "classFileSha256": "db6545901ce46600e4014c811618b8381470c2547e2aa71b045d81f8548d8281",
+            "classes": "before",
+            "method": "reconfigured",
+            "descriptor": "(Lnet/terminalvalue/crosscut/retry/Throttle;Lnet/terminalvalue/crosscut/retry/ThrottleLimits;)Lnet/terminalvalue/crosscut/retry/Throttle;",
+            "static": true,
+            "arguments": [
+              {
+                "name": "throttle",
+                "type": "net.terminalvalue.crosscut.retry.Throttle",
+                "components": [
+                  {
+                    "name": "limits",
+                    "type": "net.terminalvalue.crosscut.retry.ThrottleLimits",
+                    "components": [
+                      {
+                        "name": "maxTokens",
+                        "type": "int",
+                        "value": 1,
+                        "from": "throttle.limits.maxTokens"
+                      },
+                      {
+                        "name": "tokenRatioMilli",
+                        "type": "int",
+                        "value": 2,
+                        "from": "throttle.limits.tokenRatioMilli"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "limits",
+                "type": "net.terminalvalue.crosscut.retry.ThrottleLimits",
+                "components": [
+                  {
+                    "name": "maxTokens",
+                    "type": "int",
+                    "value": 1,
+                    "from": "limits.maxTokens"
+                  },
+                  {
+                    "name": "tokenRatioMilli",
+                    "type": "int",
+                    "value": 2,
+                    "from": "limits.tokenRatioMilli"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "purityViolations": [],
+    "trustedCalls": [],
+    "contractDiff": null,
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20], replayed in the interpreter and run on a JVM (JDK 25.0.5), where the harness fails on it too; domain throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts × limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)",
+    "problem": null,
+    "statement": "statement.java",
+    "trace": null,
+    "statesExplored": null,
+    "invariant": null,
+    "property": null,
+    "stateMachine": null,
+    "coverage": null,
+    "sarif": "result.sarif",
+    "output": "verifier-output.txt",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.014,
+      "properties": 1,
+      "unwind": 16,
+      "maxArrayLength": 8,
+      "stage": "[0:20]",
+      "deadlineSeconds": 600.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budgetSeconds": 600.0,
+          "seconds": 0.013,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.012,
+            "encoding": 0.001,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 523,
+            "clauses": 1247
+          }
+        }
+      ],
+      "native": {
+        "paths": 9,
+        "merges": 0,
+        "solverCalls": 6,
+        "conflicts": 29,
+        "inputsTried": 2000,
+        "callsTried": 4,
+        "callsDrawn": 7,
+        "solvingSeconds": 0.000119745,
+        "gatesEvaluated": 197,
+        "evaluatingSeconds": 0.000366645,
+        "divisions": 0,
+        "divisionsBuilt": 0,
+        "multiplications": 0,
+        "multiplicationsBuilt": 0,
+        "variables": 523,
+        "clauses": 1247,
+        "seconds": 0.013130109,
+        "loadingSeconds": 0.000488168,
+        "decodingSeconds": 0.000184236,
+        "encodingSeconds": 0.000666098,
+        "witnessSeconds": 8.677e-05
+      },
+      "gapMode": "strict"
+    },
+    "stated": {
+      "kind": "regression",
+      "domain": {
+        "parameters": [
+          {
+            "name": "throttle",
+            "type": "net.terminalvalue.crosscut.retry.Throttle",
+            "kind": "object",
+            "null": false,
+            "components": [
+              "limits.maxTokens: int",
+              "limits.tokenRatioMilli: int"
+            ]
+          },
+          {
+            "name": "limits",
+            "type": "net.terminalvalue.crosscut.retry.ThrottleLimits",
+            "kind": "record",
+            "null": false,
+            "components": [
+              "maxTokens: int",
+              "tokenRatioMilli: int"
+            ]
+          }
+        ],
+        "sharedArrays": false,
+        "text": "throttle: a Throttle made by its constructor, Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)), from any arguments it accepts × limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)",
+        "inputObjects": [
+          2,
+          2
+        ]
+      },
+      "assumptions": [
+        {
+          "kind": "constructible",
+          "text": "either version's constructor Throttle(limits: ThrottleLimits(maxTokens: int, tokenRatioMilli: int)) accepts the arguments of throttle: an input both versions' constructors reject is skipped, and one that only one version's reject is a difference, on the exception, so the statement is about the objects both versions can build, and that they can build the same ones",
+          "basis": "harness"
+        },
+        {
+          "kind": "constructible",
+          "text": "either version's constructor ThrottleLimits(maxTokens: int, tokenRatioMilli: int) accepts the components of limits: an input both versions' constructors reject is skipped, and one that only one version's reject is a difference, on the exception, so the statement is about the records both versions can build, and that they can build the same ones",
+          "basis": "harness"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result, a Throttle compared field by field (limits.maxTokens, limits.tokenRatioMilli, milliTokens), two nulls agreeing",
+        "exceptions": "whether it throws, and which of 15 exception classes it throws (NumberFormatException, ArithmeticException, NullPointerException and the rest; another class counts as the first of them it is an instance of), the same in both versions; the message and the exception's state are not compared",
+        "objects": [
+          "throttle: limits.maxTokens, limits.tokenRatioMilli, milliTokens"
+        ],
+        "identities": [
+          "result == throttle",
+          "result.limits == throttle.limits"
+        ]
+      },
+      "bounds": {
+        "unwind": 16,
+        "maxArrayLength": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gapMode": "strict",
+      "confirmation": null
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    }
+  },
+  "bundle": {
+    "artifacts": [
+      {
+        "path": "result.sarif",
+        "sha256": "44df191cf53c00809b9d9e6bb016f957b19ad74afc1808a4f52292f4ed842618",
+        "bytes": 3195
+      },
+      {
+        "path": "statement.java",
+        "sha256": "5d1e7d2d57d588a10b2539ed514e9afa7a8f5a93be2c49c49d1aac260b0b6ebc",
+        "bytes": 4692
+      },
+      {
+        "path": "verifier-output.txt",
+        "sha256": "eb3c717f504778d27f47aa3b437655100c1190a50c13211ce80e274df390a1e6",
+        "bytes": 1064
+      }
+    ]
+  }
+}
