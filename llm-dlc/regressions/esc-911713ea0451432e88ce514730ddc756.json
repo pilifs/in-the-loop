@@ -8,7 +8,9 @@
     "factory/operational/revision.py",
     "jobs/project_inputs.py",
     "jobs/admission_history.py",
-    "factory/base/own_code.py"
+    "factory/base/own_code.py",
+    "jobs/result_inputs.py",
+    "jobs/immutable.py"
   ],
   "head": "036075e72624b89a5004c71c12be90d141aaeb21",
   "originalRun": "unknown",
@@ -21,11 +23,28 @@
   "miss": "missing integration",
   "whyMissed": "Nothing compares the list with what a reading runs.",
   "lesson": "Ask which modules a warm process runs during its work before calling a restart list complete.",
-  "gap": "Shown for project_inputs.py. For admission_history.py, which keeps the last refusal, and own_code.py, which names the runner's files, it follows from the calls. The round was limited to the two recovery rules.",
-  "owner": "Operational store maintainers",
-  "next": "Decide whether these three join the list, or whether the list comes from what the pipeline imports. That would also cover the next module that moves.",
-  "settledBy": "After each of the three lands alone, a running follower stops before it saves another reading. Unrelated edits still cause no restart.",
+  "next": "Exercise each new admission decision in the warm reading and keep the writer-only and Pairs-only controls.",
   "related": [
     "esc-acc2a19b75c7409fa28ee403fd4ba9c6"
-  ]
+  ],
+  "strategy": "follower-running",
+  "differential": {
+    "kind": "historical",
+    "failure": "The running follower kept the earlier answer after changes to project inputs, the last refusal, runner identity or result inputs. A fresh process disagreed.",
+    "fixed": "Each isolated change now stops the local and briefing followers before another save. Restarted readers agree with the fresh process.",
+    "evidence": "llm-dlc/loops/follower-reload-results.md#admission-decisions-on-a-warm-follower"
+  },
+  "guards": [
+    {
+      "selector": "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps",
+      "strategy": "unit",
+      "claim": "The files of decisions exercised with retained module state are covered for local and briefing readers.",
+      "control": "A refusal on a different source does not apply. A fresh pipeline is loaded for each observation.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/follower-reload-results.md#detecting-an-omission"
+      }
+    }
+  ],
+  "fix": "893c513b31633b87af336125c60bf10fc81f2175"
 }

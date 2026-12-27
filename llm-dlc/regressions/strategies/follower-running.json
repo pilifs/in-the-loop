@@ -11,11 +11,11 @@
   "claims": [
     {
       "strategy": "deterministic test",
-      "claim": "A reading takes both recovery helpers from its own process, so a change to their files stops a follower that observes the jobs, and no other.",
+      "claim": "A local reading must watch the recovery and admission decisions it keeps across calls. Briefing includes the same decisions.",
       "tests": [
         "factory/operational/test_observe.py::Kept.test_the_follower_restarts_for_the_recovery_helpers_that_its_process_keeps"
       ],
-      "reason": "The import is real and the helpers are stand-ins, so the test needs no second process. It asks only about these two modules.",
+      "reason": "Repeated lifecycle readings exercise registrations, result inputs, refusal matching, brief delivery, a setup batch and a storage mount. The test compares executed code with retained globals against restart coverage. It cannot speak for paths the fixture never takes.",
       "alternative": "factory/operational/test_store.py::FollowerStart.test_briefing_checks_both_jobs_and_briefs"
     },
     {
