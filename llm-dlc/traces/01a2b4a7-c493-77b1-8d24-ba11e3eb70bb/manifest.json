@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T20:44:27.987Z",
-  "duration_seconds": 74834,
+  "ended": "2026-12-27T21:09:27.434Z",
+  "duration_seconds": 76334,
   "stats": {
     "turns": 21,
-    "api_calls": 1575,
-    "tool_calls": 3142,
-    "tool_errors": 41,
+    "api_calls": 1670,
+    "tool_calls": 3345,
+    "tool_errors": 42,
     "compactions": 3,
     "peak_context_tokens": 550189,
     "usage": {
-      "input_tokens": 1756160,
-      "output_tokens": 606796,
-      "cache_read_input_tokens": 458542493,
+      "input_tokens": 1895347,
+      "output_tokens": 638683,
+      "cache_read_input_tokens": 469463762,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1550,
-    "Bash": 1457,
-    "apply_patch": 133,
+    "exec": 1645,
+    "Bash": 1545,
+    "apply_patch": 153,
     "wait": 2
   },
   "files_touched": [
@@ -49,11 +49,13 @@
     "~/code/in-the-loop-fac/factory/commands/pairs.py",
     "~/code/in-the-loop-fac/factory/contracts/pairs_mailbox_v1/README.md",
     "~/code/in-the-loop-fac/factory/contracts/pairs_mailbox_v1/examples.json",
+    "~/code/in-the-loop-fac/factory/mailbox.md",
     "~/code/in-the-loop-fac/factory/pair-receive.md",
     "~/code/in-the-loop-fac/factory/pairs.md",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
+    "~/code/in-the-loop-fac/factory/rules/pair_inbox.py",
     "~/code/in-the-loop-fac/factory/rules/pair_mailbox.py",
     "~/code/in-the-loop-fac/factory/rules/pair_receive.py",
     "~/code/in-the-loop-fac/factory/rules/pair_updates.py",
@@ -78,6 +80,7 @@
     "~/code/in-the-loop-fac/factory/services/dispatch_wait.py",
     "~/code/in-the-loop-fac/factory/services/dispatch_window.py",
     "~/code/in-the-loop-fac/factory/services/pair_dispatch.py",
+    "~/code/in-the-loop-fac/factory/services/pair_inbox.py",
     "~/code/in-the-loop-fac/factory/services/pair_receive.py",
     "~/code/in-the-loop-fac/factory/services/pair_review.py",
     "~/code/in-the-loop-fac/factory/services/pairs.py",
@@ -92,6 +95,8 @@
     "~/code/in-the-loop-fac/factory/test_campaign_evidence_review.py",
     "~/code/in-the-loop-fac/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
+    "~/code/in-the-loop-fac/factory/test_pair_inbox.py",
+    "~/code/in-the-loop-fac/factory/test_pair_inbox_clients.py",
     "~/code/in-the-loop-fac/factory/test_pair_mailbox.py",
     "~/code/in-the-loop-fac/factory/test_pair_receive.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
@@ -100,10 +105,13 @@
     "~/code/in-the-loop-fac/factory/test_run.py",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-evidence-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/campaign-rehearsal-revocation.md",
+    "~/code/in-the-loop-fac/llm-dlc/loops/pair-inbox-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-mailbox-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-receive-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
     "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-rehearsal.json",
+    "~/code/in-the-loop-fac/replays/pair-inbox/component.py",
+    "~/code/in-the-loop-fac/replays/pair-inbox/made-up-retained.json",
     "~/code/in-the-loop-fac/replays/pair-mailbox/component.py",
     "~/code/in-the-loop-fac/replays/pair-mailbox/made-up-interleaved.json",
     "~/code/in-the-loop-fac/replays/pair-receive/component.py",
@@ -156,24 +164,24 @@
     {
       "index": 3,
       "started": "2026-12-27T20:44:05.660Z",
-      "ended": "2026-12-27T20:44:27.987Z",
+      "ended": "2026-12-27T21:09:27.434Z",
       "turns": 0,
-      "api_calls": 5,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 24887,
-        "output_tokens": 440,
-        "cache_read_input_tokens": 104718,
+        "input_tokens": 164074,
+        "output_tokens": 32327,
+        "cache_read_input_tokens": 11025987,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 29274
+      "peak_context_tokens": 167778
     }
   ],
   "log": {
-    "sha256": "1172de9365bb2761cb8ee5a1e0fbc09eae7e30dfd4ec5aa5b4d13a5d50880de5",
-    "bytes": 14553001,
-    "lines": 12863,
+    "sha256": "1cbef9d43e52345255caf8aab00f4facb43c0752d8ec97e1b162faf836d4b389",
+    "bytes": 15786464,
+    "lines": 13607,
     "gzip_bytes": null,
-    "cutId": "ce9ee04b2b5d2f548c9c89c47a9824c9012d4844a63b45c2be14ce2304f33be4",
+    "cutId": "76ea62d980af0af1f9d9bff158d31bf9b37cda241b960ad1cafcb6ccf1597403",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -490,6 +498,14 @@
       "summary": "Link the peer receive review failures to the verified correction",
       "body": "Preserve the first handoff and record c55a99032509b99fb429faa2075971016f3cdc19 as the correction for all five findings. The guards matched that revision.\n\nFinal quick run f0ebcb85ebfe4f37ac7519890717f933 passed 2936 tests across 280 targets with 15 skips and 2313 slower tests left out. All 239 replay cases agreed.",
       "log_sha256": "1172de9365bb2761cb8ee5a1e0fbc09eae7e30dfd4ec5aa5b4d13a5d50880de5"
+    },
+    {
+      "change_id": "ukmluqxxyqvumzvzlpkyxquxxyumuwnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check peer work and signed availability in one Pairs mailbox",
+      "body": "Offer an opt-in check and bounded watch for ordinary participants. Keep signed presentation with the direct protected reader and retain native cutoffs and decisions. Compare a signed round, interrupted delivery, one-sided close and all three notice routes in disposable stores. Document proposed adoption and rollback without changing active instructions.\n\nQuick run 5df2e0945e934d14a6aa09067831e9ea passed 2992 tests across 286 targets, with 15 skips and 2336 slower tests excluded. All 240 replay cases agreed. Earlier isolated runs cover the slower new cases. Guide checks and cost lint passed.",
+      "log_sha256": "1cbef9d43e52345255caf8aab00f4facb43c0752d8ec97e1b162faf836d4b389"
     }
   ],
   "logs": {
@@ -841,6 +857,15 @@
       "lines": 12863,
       "gzip_bytes": null,
       "cutId": "ce9ee04b2b5d2f548c9c89c47a9824c9012d4844a63b45c2be14ce2304f33be4",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "1cbef9d43e52345255caf8aab00f4facb43c0752d8ec97e1b162faf836d4b389": {
+      "url": null,
+      "bytes": 15786464,
+      "lines": 13607,
+      "gzip_bytes": null,
+      "cutId": "76ea62d980af0af1f9d9bff158d31bf9b37cda241b960ad1cafcb6ccf1597403",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

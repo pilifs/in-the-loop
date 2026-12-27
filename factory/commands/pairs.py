@@ -175,10 +175,33 @@ def receive(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "
     """
     from ..services import pair_receive
     data = pair_receive.receive(room, point, request=id_ or None, wait=wait, after=after)
-    lines, details = ["Peer receive · " + data["result"]], []
+    return receipt(data)
+
+
+@command("pairs mailbox", CHANGE)
+@participant
+def mailbox(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "PAGE" = ""):
+    """Check peer updates, advice and protected availability together. Opt-in.
+
+    --wait SECONDS observes both sources for up to 300 seconds without reading
+    messages. Give checkpoint, handoff, stop or an authorized start with --id NAME
+    only at a real break. Retry with the same point and ID. Continue open advice
+    with --after PAGE. Only the separate protected read --next presents signed
+    instructions. See factory/mailbox.md for compatibility and recovery.
+    """
+    from ..services import pair_inbox
+    data = pair_inbox.mailbox(room, point, request=id_ or None, wait=wait, after=after)
+    return receipt(data, combined=True)
+
+
+def receipt(data, *, combined=False):
+    action = "mailbox" if combined else "receive"
+    label = "Mailbox · " + data["coverage"] + " · " if combined else "Peer receive · "
+    lines, details = [label + data["result"]], []
     if who := data["recipient"]:
         lines.append(f"{who['seat']}  {who['role']}  {who['team']}/{who['round']}")
-        details.append(f"Assignment {who['assignment']} · owner generation {who['ownerGeneration']} · {who['workspace']}")
+        details.append(f"Assignment {who['assignment']} · owner generation {who['ownerGeneration']} · "
+                       f"{who['workspace'] or 'support role'}")
     if view := data["round"]:
         for partner in view["partners"]:
             p = partner["report"] or {}
@@ -196,24 +219,39 @@ def receive(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "
     if boundary := data["boundary"]:
         lines.append(f"Break {boundary['point']} · {boundary['request']} · cutoff {boundary.get('cutoff', 'unconfirmed')}")
         if "retry-boundary" in data["gaps"]:
-            lines.append(f"Retry python3 factory pairs receive {boundary['point']} --id {boundary['request']}")
+            lines.append(f"Retry python3 factory pairs {action} {boundary['point']} --id {boundary['request']}")
     if data["checkpoint"]:
         lines.append(f"Checkpoint notes waiting for your next real break · {data['checkpoint']}")
     if data["gaps"]:
-        lines.append("Incomplete peer evidence · " + ", ".join(data["gaps"]))
+        lines.append(("Incomplete evidence · " if combined else "Incomplete peer evidence · ") + ", ".join(data["gaps"]))
         if data["recipient"] is None:
             lines.append("Check the current session, assignment and workspace. No private advice shown.")
         elif "round-overflow" in data["gaps"]:
             lines.append("The round history exceeded the bounded lookup. Check the existing Pairs desk.")
         if "note-unavailable" in data["gaps"]:
             lines.append("Leave unreadable offers undecided. Retry with python3 factory pairs inbox.")
-    lines.append("Signed dispatch unavailable here. Use the existing trusted reader separately.")
+    if combined:
+        signed = data["dispatch"]
+        if signed["status"] == "unavailable":
+            lines.append("Protected reader unavailable or incompatible. Check the direct inbox and operator guide.")
+        else:
+            lines.append(f"Protected availability · {signed['status']} · {signed['available']} available · "
+                         f"{signed['awaitingAck']} read and awaiting acknowledgment")
+            if signed["held"]:
+                lines.append("A delivery condition is pending.")
+            if signed["status"] == "partial":
+                lines.append("The protected check was incomplete. Check the direct reader before waiting again.")
+        if data["collection"]:
+            lines.extend(["Collect directly in the same conversation. Only the protected reader speaks for the sender.",
+                          data["collection"]])
+    else:
+        lines.append("Signed dispatch unavailable here. Use the existing trusted reader separately.")
     if data["advice"]:
         lines.extend(digest(data["advice"]).lines)
     elif data["offers"]:
-        lines.append(f"Released advice · {data['offers']} · use python3 factory pairs receive")
+        lines.append(f"Released advice · {data['offers']} · use python3 factory pairs {action}")
     if data["after"]:
-        lines.append("Continue with python3 factory pairs receive --after " + data["after"])
+        lines.append(f"Continue with python3 factory pairs {action} --after " + data["after"])
     return Answer(lines, data, code=LATER if data["gaps"] else 0, whole=True, details=tuple(details))
 
 

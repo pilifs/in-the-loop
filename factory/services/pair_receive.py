@@ -33,17 +33,21 @@ class Owner:
     generations: tuple
 
 
-def binding(room):
+def binding(room, *, support=False):
     """Validate both directions, not just a session name or an old PairAssigned."""
     me, guards = room.current()
     work, session = room.work, pairing.session(room.actor)
     data, name = me.data, me.name
     repository = (room.common / "itl/repository").read_text().strip()
-    evidence.require(re.fullmatch("[0-9a-f]{32}", repository) and me.role in pairing.EDITORS)
+    evidence.require(re.fullmatch("[0-9a-f]{32}", repository))
+    evidence.require(me.role in (pairing.ROLES if support else pairing.EDITORS))
     evidence.require(me.id == key(["assignment", name, data["team"], data["round"]]))
-    wanted = {session: name, pairing.active(name): me.id, address("owner", name): session,
-              address("workspace", data["workspace"]): name, address("home", name): data["folder"],
-              address("moving", name): None}
+    wanted = {session: name, pairing.active(name): me.id, address("owner", name): session}
+    if me.role in pairing.EDITORS:
+        wanted.update({address("workspace", data["workspace"]): name, address("home", name): data["folder"]})
+    else:
+        evidence.require("workspace" not in data and "folder" not in data)
+    wanted[address("moving", name)] = None
     _, _, (status, *rows) = evidence.ask(work, [{"status": {}}, *({"value": k} for k in wanted)])
     evidence.require(not status["paused"] and all(v["name"] == k and v["value"] == wanted[k]
                                                  for k, v in zip(wanted, rows, strict=True)))
@@ -52,7 +56,7 @@ def binding(room):
     current = dict(generations)
     evidence.require(all(current[g["check"]["name"]] == g["check"]["generation"] for g in guards))
     person = contract.Recipient(repository, me.id, session, current[address("owner", name)])
-    return Owner(person, name, data["workspace"], generations), me
+    return Owner(person, name, data.get("workspace", ""), generations), me
 
 
 def guards(owner):
@@ -132,7 +136,7 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
     """No common watermark. A bad round need not hide the recipient's own open offers."""
     gaps = []
     try:
-        view, material, problems = observed_round(room, owner)
+        view, material, problems = observed_round(room, owner) if owner.workspace else (None, "", [])
         gaps.extend(problems)
     except OverflowError:
         view, material = None, ""
@@ -150,7 +154,7 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
         gaps.append("advice-unavailable")
     # Recheck after private reads and independent probes, immediately before disclosure.
     try:
-        current, _ = binding(room)
+        current, _ = binding(room, support=not owner.workspace)
     except FAILED:
         return unavailable("assignment-changed", boundary), ""
     if current != owner:
@@ -162,7 +166,8 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
             return unavailable("offers-changed", boundary), ""
     if boundary and not boundary.get("complete"):
         gaps.append("retry-boundary")
-    recipient = {k: me.data[k] for k in ("seat", "team", "role", "round", "workspace")}
+    recipient = {k: me.data[k] for k in ("seat", "team", "role", "round")}
+    recipient["workspace"] = owner.workspace or None
     recipient.update(repository=owner.person.repository, assignment=me.id, ownerGeneration=owner.person.generation)
     result = dict(incoming, schema=SCHEMA, result="current", recipient=recipient, round=view,
                   boundary=boundary, dispatch=signed, gaps=sorted(set(gaps)))
@@ -249,7 +254,8 @@ def budget(deadline, clock):
         signal.signal(signal.SIGALRM, previous)
 
 
-def receive(room, point=None, *, request=None, wait=0, after="", availability=None, clock=time.monotonic, sleep=time.sleep):
+def receive(room, point=None, *, request=None, wait=0, after="", availability=None, clock=time.monotonic, sleep=time.sleep,
+            support=False):
     """One participant operation. Observing and declaring a boundary are mutually exclusive."""
     if ((point is not None and point not in contract.POINTS)
             or after and (point or wait or not re.fullmatch(r"[1-9][0-9]{0,18}\.[0-9a-f]{64}", after))):
@@ -264,7 +270,7 @@ def receive(room, point=None, *, request=None, wait=0, after="", availability=No
         try:
             with budget(deadline, clock):
                 try:
-                    owner, me = binding(room)
+                    owner, me = binding(room, support=support)
                 except FAILED:
                     return unavailable("assignment-unavailable")
                 return watch(room, owner, me, deadline, availability, clock, sleep)
@@ -273,7 +279,7 @@ def receive(room, point=None, *, request=None, wait=0, after="", availability=No
         except FAILED:
             return unavailable("watch-interrupted")
     try:
-        owner, me = binding(room)
+        owner, me = binding(room, support=support)
     except FAILED:
         return unavailable("assignment-unavailable")
     position = int(after.split(".")[0]) if after else 0
