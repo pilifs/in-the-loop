@@ -1,0 +1,17 @@
+# CAM-01 v1. Copied only into a disposable journal. No text or private message payloads.
+schema = "itl-events/v1"
+
+[CampaignAdmitted]
+version = 1
+role = "input"
+says = "The dispatcher reserved one commission and its exact participants together"
+facts = { campaign = "name", parent = "name", edition = "number", frozen = "digest", base = "git", manager = "digest", members = { list = { facts = { team = "name", role = ["worker", "reviewer"], seat = "name", workspace = "name", folder = "digest", owner = "digest", assignment = "event" } } } }
+keys = { campaign = "campaign", parent = "parent" }
+
+[CampaignDecision]
+version = 1
+role = "decision"
+says = "The actor decided one change against the previous membership and manager generation"
+facts = { campaign = "name", previous = "event", generation = "number", evidence = "digest", action = ["start", "pause", "resume", "replace", "hold", "clear", "open", "settle", "consolidate", "close", "abandon", "release"] }
+optional = { replacement = "digest", team = "name", item = "digest" }
+keys = { campaign = "campaign", previous = "previous" }

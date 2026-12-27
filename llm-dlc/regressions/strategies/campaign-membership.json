@@ -1,0 +1,52 @@
+{
+  "id": "campaign-membership",
+  "behavior": "Who may use or release a pair across campaign rounds in the disposable journal?",
+  "paths": [
+    "factory/base/pairing.py",
+    "factory/services/pairs.py",
+    "factory/rules/campaigns.py",
+    "factory/services/campaigns.py",
+    "factory/services/campaign-events.toml",
+    "factory/services/campaign_fixture.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Manager replacement fences the old session and generation. A hold survives abandonment and release is explicit.",
+      "tests": ["replay:campaigns:made-up/rotation", "replay:campaigns:made-up/hold"],
+      "rule": "factory/rules/campaigns.py::decide",
+      "origin": "synthetic",
+      "expected": "The successor alone can pause after resumption. A held pair stays reserved until explicit clearance and cannot be released twice."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Concurrent reservations, ordinary joins and prior offers cannot claim the same participant or commit half the allocation.",
+      "tests": [
+        "factory/test_campaigns.py::Ownership.test_race_one_shared_reviewer_no_partial_reservation",
+        "factory/test_campaigns.py::Ownership.test_ordinary_join_races_the_same_member",
+        "factory/test_campaigns.py::Ownership.test_pending_offer_races_admission",
+        "factory/test_campaigns.py::Ownership.test_prior_offer_assignment_and_standing_selection_cannot_be_displaced",
+        "factory/test_campaigns.py::Ownership.test_disjoint_three_and_five_pairs_with_ordinary_work"
+      ],
+      "reason": "The pure rule cannot observe a second ITL client committing between the observation and the conditional write.",
+      "alternative": "factory/test_campaigns.py::Rules.test_missing_and_duplicate_identities",
+      "shrink": "Use one temporary journal per race and rendezvous immediately before applying the two transactions."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Reopening preserves receipts, outstanding work and ownership. Only the inspected manager can act on protected state.",
+      "tests": [
+        "factory/test_campaigns.py::Ownership.test_lost_reply_keeps_one_admission_and_one_parent",
+        "factory/test_campaigns.py::Ownership.test_pause_restart_replace_stale_manager_and_stale_work",
+        "factory/test_campaigns.py::Ownership.test_no_activation_on_partial_protection_or_stopped_dispatch",
+        "factory/test_campaigns.py::Ownership.test_changed_owner_or_incompatible_history_stops_recovery",
+        "factory/test_campaigns.py::Ownership.test_consolidation_close_and_explicit_release_once",
+        "factory/test_campaigns.py::Ownership.test_abandon_retains_holds_and_unresolved_work",
+        "factory/test_campaigns.py::Ownership.test_example_binds_the_queue_and_sender_but_only_returns_the_combined_revision"
+      ],
+      "reason": "An in-memory snapshot cannot check journal identity, recorded actors, atomicity or an intervening write.",
+      "alternative": "replay:campaigns:made-up/rotation",
+      "shrink": "Only Work and the temporary repository are real. Use invented identities, protection inputs and receipt references."
+    }
+  ]
+}

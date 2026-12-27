@@ -57,6 +57,21 @@ def values(work, *names):
     return work.ask(*({"value": name} for name in names))["answers"]
 
 
+def reservation(field, value):
+    return f"pairs/reserved/{field}/{value}"
+
+
+class ReservationJournal(itl.Work):
+    """Only an explicitly provisioned rehearsal journal has cross-round reservations."""
+
+    def ordinary_checks(self, **resources):
+        names = [reservation(field, value) for field, value in resources.items()]
+        rows = values(self, *names)
+        if any(row["value"] is not None for row in rows):
+            raise Problem("reserved for a campaign")
+        return [itl.check(name=r["name"], generation=r["generation"]) for r in rows]
+
+
 @dataclass
 class Member:
     id: str
