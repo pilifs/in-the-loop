@@ -5,6 +5,7 @@
   "stage": "review",
   "head": "b179311b833a906f842bae2bf7b484030599ebc2",
   "firstFailure": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "fix": "4a4f4258cbfe81f7169165e59a42f11fa15b70a1",
   "originalRun": "unknown",
   "detectingRun": "Q81 review, the same invented claim read under both field names",
   "paths": [
@@ -13,9 +14,24 @@
   "component": "Findings of a review",
   "symptom": "A Remaining defect claim with a matching fix side and no parent side gives a finding under conclusion and none under outcome.",
   "cause": "The test for a one-sided claim in findings reads conclusion alone, although standing and the listed conclusions accept either name.",
+  "strategy": "fix-only-findings",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_review_findings.py::WhatAReviewFound.test_a_fix_only_remaining_defect_has_the_same_finding_on_reassessment",
+      "strategy": "unit",
+      "claim": "A remaining defect with only a fix observation keeps the same finding and place in the list under either answer name.",
+      "control": "Open and withheld answers add nothing. An explicit conclusion, even null, wins over outcome.",
+      "reason": "Paired claims skip the condition that decides whether a fix alone warrants a finding.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-8-results.md#finding-lists"
+      }
+    }
+  ],
   "evidence": "llm-dlc/loops/oco-q81-results.md#another-reader-of-the-same-field",
   "owner": "Factory",
   "gap": "Shown on invented claims only. Whether a real reassessment has such a claim is unknown.",
-  "next": "Read either name in the one-sided test and compare the candidate list before and after.",
+  "next": "Keep the fix-only comparison when the assessment writer or finding criteria change.",
+  "confirmedBy": "llm-dlc/loops/oco-8-results.md#finding-lists",
   "settledBy": "The same one-sided claim gives the same finding under both names, and an open or withheld fix gives none."
 }

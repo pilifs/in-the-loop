@@ -209,6 +209,38 @@ class WhatAReviewFound(unittest.TestCase):
         blank = review(INTENT, questions=["  ", {"question": ""}, {"question": None}, "Asked  twice?", {"question": "Asked twice?"}])
         self.assertEqual([r["question"] for r in found.findings(blank)], ["Asked twice?"])
 
+    # guards: esc-c312d03379804646bddfa577ac13abc8
+    def test_a_fix_only_remaining_defect_has_the_same_finding_on_reassessment(self):
+        def findings(fix, role="Remaining defect"):
+            one = dict(id="q2", role=role, statement="The merge still rounds.", sides={"fix": fix})
+            return found.findings(review(INTENT, LEFT, one, UNSEEN, REGRESSED, questions=["Where?"]))
+
+        others = found.findings(review(INTENT, LEFT, UNSEEN, REGRESSED, questions=["Where?"]))
+        observation = {"return": "rounded"}
+        for word in ("matched", "matched on every replayed input", "observed only"):
+            with self.subTest(word=word):
+                original = findings(side("rounded", word))
+                later = findings(dict(outcome=word, observed=observation, receipt=RECEIPT))
+                self.assertEqual([r.get("claim") for r in later], ["q6", "q5", "q2", None, "q8"])
+                self.assertEqual(later, original)
+                self.assertEqual(later[:2] + later[3:], others)
+                row = later[2]
+                self.assertEqual((row["kind"], row["shape"]), ("remaining-defect", "one-side"))
+                self.assertEqual(row["observed"], {"fix": observation})
+                self.assertEqual(row["conclusions"], {"fix": word})
+                self.assertEqual(row["evidence"], {"fix": RECEIPT})
+
+        for fields in (dict(outcome="open"), dict(outcome="withheld at routing"), dict(outcome="withheld at admission"),
+                       dict(outcome="unknown"), dict(outcome="established"), dict(status="matched"),
+                       dict(conclusion=None, outcome="matched"), dict(conclusion="open", outcome="matched")):
+            with self.subTest(fields=fields):
+                self.assertEqual(findings(dict(fields, observed=observation)), others)
+        matched = dict(outcome="matched", observed=observation, receipt=RECEIPT)
+        self.assertEqual(findings(matched, role="Control"), others)
+        self.assertEqual(findings(dict(matched, conclusion="matched", outcome="open")), findings(side("rounded")))
+        self.assertEqual(findings(dict(outcome="matched")), findings(dict(conclusion="matched")))
+        self.assertEqual(findings(dict(matched, outcome="refuted")), findings(side("rounded", "refuted")))
+
     def test_a_reassessments_claims_are_read_as_a_collected_reviews_are(self):
         earlier = {"id": "q5", "role": "Remaining defect", "statement": "Both throw.", "domain": "One call.", "verdict": "established",
                    "expected": {"parent": {"return": "ISE"}, "fix": {"return": "ISE"}}, "formal": {}, "pairedReceipt": None,

@@ -1,0 +1,15 @@
+{
+  "id": "fix-only-findings",
+  "behavior": "Which remaining defects with only a fix side survive reassessment?",
+  "paths": ["llm-dlc/tools/review_findings.py"],
+  "blocker": "A saved finding list omits the rejected claims and the original spelling of the answer. The test supplies both forms of the same invented claim.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the canonical finding list, including IDs, order and evidence, for the same fix recorded under outcome.",
+      "tests": ["llm-dlc/tools/test_review_findings.py::WhatAReviewFound.test_a_fix_only_remaining_defect_has_the_same_finding_on_reassessment"],
+      "reason": "The expected position and shape are specified independently. A paired review cannot exercise the missing-parent branch.",
+      "alternative": "llm-dlc/tools/test_review_findings.py::WhatAReviewFound.test_a_reassessments_claims_are_read_as_a_collected_reviews_are"
+    }
+  ]
+}
