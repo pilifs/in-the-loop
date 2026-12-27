@@ -16,7 +16,7 @@ Commands:
   status    the queue: pending (and whether they fit here), running, finished but not collected, collected
   run       run pending jobs under the configured budget, taking the jobs committed meanwhile as well, until
             none is left; --watch keeps it going after that
-  nudge     say that the queue changed: a runner looks at once, and so does a loop waiting for work
+  nudge     ask an active runner to rescan the queue and record announcements for a commit
   drain     stop the admission of new jobs for the repository; running ones finish (admit: the inverse)
   wait      block until a job has finished and waits to be collected, or no runner is left
   collect   move finished results into verification/results/, apply their outputs to the working copy
@@ -3353,11 +3353,21 @@ def job_moment(state_dir, job_id, event, known=None, /, **fields) -> None:
 
 
 def announced_jobs(rev=None) -> list[str]:
-    """The jobs whose files the commit added or changed (the latest one here by default): what its announcement is
-    about. One git process; empty when it cannot be asked."""
+    """An ordinary commit's added and modified jobs, or the IDs a merge brings to its first parent."""
     try:
-        said = git("diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", rev or default_rev(), "--", JOBS + "/", check=False)
-        return sorted({layout.job_id_of(p) for p in said.stdout.split() if layout.job_id_of(p)}) if said.returncode == 0 else []
+        # A range is a two-tree comparison. It would have no parent header.
+        commit = default_rev() if rev is None else commit_id(rev)
+        if not commit:
+            return []
+        said = git("diff-tree", "--root", "--diff-merges=first-parent", "--format=%P", "--name-only", "-r",
+                   "--diff-filter=AM", "--end-of-options", commit, "--", JOBS + "/")
+        header, _, paths = said.stdout.partition("\n")
+        parents = header.split()
+        jobs = {job for path in paths.splitlines() if (job := job_id_of(path))}
+        if jobs and len(parents) > 1:
+            # A new path can be the other layout of a job already on the line.
+            jobs.difference_update(map(job_id_of, _job_listing(parents[0])))
+        return sorted(jobs)
     except Exception:  # noqa: BLE001
         return []
 
@@ -3411,9 +3421,7 @@ def uncollected(state):
 
 
 def cmd_nudge(args):
-    """Say that the queue changed, so nobody waits out an interval to find out: a job was committed, or priorities
-    were. sync.py commit does it for a commit that touches the queue, and the watcher of a proof loop for a job it
-    sees waiting. The intervals stay, for a change nobody announced."""
+    """Ask an active runner to rescan. A direct commit names its revision. A keeper can nudge independently."""
     state = load_config(args)["runner"]["state_dir"]
     if args.where:
         print(state / NUDGE)
@@ -3425,7 +3433,7 @@ def cmd_nudge(args):
     # When the announcement was made, for each job of the commit it is about, and whether a runner was there to
     # hear it (jobs/job_times.py): with none at work the job waits for whoever starts one, and that wait is a job's own.
     known = job_times.Seen()
-    for job_id in announced_jobs():
+    for job_id in announced_jobs(args.rev):
         job_moment(state, job_id, "announced", known, runner=pid, elsewhere=(other or {}).get("pid"), root=str(ROOT))
     # With no runner at work a nudge starts nothing. Until 2026-12-04 it said that "a verification loop waiting for
     # work looks at the queue now": that loop was retired on 2026-11-27 (llm-dlc/retired.md), and since then the
@@ -7373,8 +7381,9 @@ def main(argv=None):
     p.add_argument("--reason", required=True, help="why it is safe to stop waiting for that workspace")
     p.set_defaults(func=cmd_forget_staged)
 
-    p = sub.add_parser("nudge", help="say that the queue changed: a runner, or a loop waiting for work, looks at once")
+    p = sub.add_parser("nudge", help="ask an active runner to rescan the queue")
     p.add_argument("--state-dir")
+    p.add_argument("--rev", help="Git commit to record announcements for (default: the latest here). Does not limit the rescan")
     p.add_argument("--where", action="store_true", help="print the file a nudge touches, and touch nothing")
     p.set_defaults(func=cmd_nudge)
 

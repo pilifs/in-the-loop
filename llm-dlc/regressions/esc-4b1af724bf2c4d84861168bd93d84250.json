@@ -1,0 +1,46 @@
+{
+  "id": "esc-4b1af724bf2c4d84861168bd93d84250",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Verification job announcements",
+  "originalRun": "tec-q187",
+  "detectingRun": "tec-q187",
+  "head": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+  "fix": "7a3b533f42f164a556559b07d774f43f5c04423a",
+  "firstFailure": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+  "submitted": "d637d9407c8cb9a169bd1fd45a26fb1f0ff02ac2",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symptom": "A two-dot revision range returned only the later paths of its comparison. The first job was consumed as a header.",
+  "next": "Require one commit for a revision-specific nudge.",
+  "expected": "An invalid multi-commit selection contributes no job IDs.",
+  "cause": "A two-tree diff has no commit header. Its first path occupied the position read as a list of parents.",
+  "whyMissed": "Only names resolving to one commit were exercised.",
+  "lesson": "Check a multi-path range separately from a single revision that contains several jobs.",
+  "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff",
+  "invariant": "An invalid multi-commit selection contributes no job IDs.",
+  "miss": "missing scenario",
+  "strategy": "job-announcement",
+  "owner": "Verification jobs",
+  "guards": [
+    {
+      "selector": "jobs/test_job_announcements.py::Announcements.test_a_range_cannot_announce_part_of_a_comparison",
+      "claim": "Reject a two-tree range without returning any of its paths.",
+      "control": "The single side commit still lists all three jobs.",
+      "reason": "A comparison with one path drops it and can appear to have been refused.",
+      "strategy": "tool",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/job-announcement-results.md#review-of-the-first-handoff",
+    "failure": "A two-dot revision range returned only the later paths of its comparison. The first job was consumed as a header.",
+    "fixed": "An invalid multi-commit selection contributes no job IDs."
+  }
+}

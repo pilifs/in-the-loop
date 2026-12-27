@@ -1,0 +1,53 @@
+{
+  "id": "job-announcement",
+  "behavior": "Which committed jobs receive an announcement when the queue changes?",
+  "paths": [
+    "jobs/pipeline.py",
+    "factory/older/sync.py",
+    "factory/older/sync_commands/commit.py",
+    "verification/README.md"
+  ],
+  "blocker": "Recorded job times omit the parent trees, the jj change to Git ID lookup and a helper that never ran. A replay of those times alone would assume all three answers.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "An initial job is new to an empty line and a range cannot stand in for a single commit.",
+      "tests": [
+        "jobs/test_job_announcements.py::Announcements.test_a_range_cannot_announce_part_of_a_comparison",
+        "jobs/test_job_announcements.py::Announcements.test_an_initial_job_is_new_to_the_empty_line"
+      ],
+      "reason": "Only Git distinguishes a comparison without a header from a commit without parents.",
+      "shrink": "Use a root with one job and a side commit with at least two changed paths.",
+      "alternative": "jobs/test_job_announcements.py::Announcements.test_compare_merges_only_to_the_line_and_count_each_new_id_once"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A two-parent or three-parent merge lists exactly the IDs first entering the line.",
+      "tests": [
+        "jobs/test_job_announcements.py::Announcements.test_compare_merges_only_to_the_line_and_count_each_new_id_once"
+      ],
+      "reason": "Git determines the parents and changed paths. A canned diff would assume the behavior under test.",
+      "shrink": "Import tiny trees with two job layouts and an unrelated old job. Compare a plain change, a clean merge and a merge with an extra parent.",
+      "alternative": "jobs/test_job_announcements.py::Announcements.test_direct_nudge_follows_the_named_change_even_after_the_checkout_moves"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The direct helper nudges for a clean merge and passes the Git ID of the change it examined.",
+      "tests": [
+        "jobs/test_job_announcements.py::Announcements.test_direct_nudge_follows_the_named_change_even_after_the_checkout_moves"
+      ],
+      "reason": "Only the jj resolution and the resulting CLI arguments together establish which change supplied the records.",
+      "shrink": "Use a temporary colocated checkout, intercept the pipeline invocation and run those arguments in process with isolated state and no runner.",
+      "alternative": "jobs/test_job_announcements.py::Announcements.test_compare_merges_only_to_the_line_and_count_each_new_id_once"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The guide points to both the configured writer return and the independent keeper nudge.",
+      "tests": [
+        "jobs/test_job_announcements.py::Announcements.test_the_guide_distinguishes_writer_return_from_keeper_nudge"
+      ],
+      "reason": "With a configured writer, observe which operation returns the commit. A simulated active runner makes the keeper nudge deterministic. Neither observation proves a runner has noticed the file.",
+      "alternative": "jobs/test_job_announcements.py::Announcements.test_direct_nudge_follows_the_named_change_even_after_the_checkout_moves"
+    }
+  ]
+}

@@ -472,7 +472,7 @@
           "type": "object",
           "properties": {
             "writtenAt": {"description": "A command wrote the job's file (submit, a manifest's row, resubmit, resolve).", "type": ["string", "null"]},
-            "announcedAt": {"description": "A commit that holds the job was announced (nudge, which sync.py commit runs).", "type": ["string", "null"]},
+            "announcedAt": {"description": "When a nudge first identified this job. A direct commit or the queue keeper can nudge. Null if no announcement was recorded.", "type": ["string", "null"]},
             "runnerAtWorkWhenAnnounced": {"description": "Whether a runner was at work, here or in another workspace, when the job was announced. With none, an announcement starts nothing: the job waits for whoever starts a runner.", "type": "boolean"},
             "seenAt": {"description": "A runner's look at the queue found the job, the first time.", "type": ["string", "null"]},
             "admittedAt": {"description": "A runner claimed the job for this attempt.", "type": ["string", "null"]},
