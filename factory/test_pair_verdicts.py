@@ -415,3 +415,32 @@ class Journal(unittest.TestCase):
                 self.decide(review)
             for path in (self.series, self.details):
                 self.assertFalse((self.worker.notes.folder / digest(path)).exists())
+
+    # guards: esc-6e19cdc2c0b24facbed678f7e8d768f3
+    @cost("tool")
+    def test_record_uses_the_current_notes_folder_across_rehearsals(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        folder = self.reviewer.notes.folder
+        earlier = self.top / "old-fixture"
+        paths = []
+        create = tempfile.NamedTemporaryFile
+
+        def observe(*args, **kwargs):
+            result = create(*args, **kwargs)
+            paths.append(Path(result.name))
+            return result
+
+        with patch.object(tempfile, "NamedTemporaryFile", side_effect=observe):
+            # A process can remember a directory other than its current TMPDIR.
+            with patch.object(tempfile, "tempdir", str(self.top)):
+                first = self.decide(review, "conditional")
+            with self.subTest("staging"):
+                self.assertEqual([p.parent for p in paths], [folder, folder])
+            with patch.object(tempfile, "tempdir", str(earlier)):
+                second = self.decide(review, previous=first)
+        self.assertEqual([p.parent for p in paths], [folder] * 4)
+        self.assertFalse(any(p.exists() for p in paths))
+        self.assertEqual(verdicts.inspect(self.worker, second)["details"]["blockers"], [])
+        self.answer("clear")

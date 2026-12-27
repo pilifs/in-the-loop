@@ -42,6 +42,16 @@
       "reason": "An assumed owner list cannot show replacement under the same assignment ID. A report digest without the file cannot prove readable evidence.",
       "shrink": "Use the original Pairs status and replacement operations on a synthetic repository. Stand in only for registered workspace locations and readiness.",
       "alternative": "factory/test_pairs.py::Journal.test_one_workspace_per_agent_and_an_explicit_session_handoff"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The current private note folder owns every temporary copy across fixture restarts.",
+      "tests": [
+        "factory/test_pair_verdicts.py::Journal.test_record_uses_the_current_notes_folder_across_rehearsals"
+      ],
+      "reason": "A fake file handle cannot show which directory Python selected or whether a stale cache broke recording.",
+      "shrink": "Use two small documents and represent a previous fixture with an absent path.",
+      "alternative": "factory/test_pair_verdicts.py::Journal.test_unusable_series_files_never_enter_private_custody"
     }
   ]
 }

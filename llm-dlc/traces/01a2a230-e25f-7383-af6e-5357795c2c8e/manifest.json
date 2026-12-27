@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T13:36:15.295Z",
-  "duration_seconds": 361075,
+  "ended": "2026-12-27T13:51:16.873Z",
+  "duration_seconds": 361976,
   "stats": {
     "turns": 48,
-    "api_calls": 6452,
-    "tool_calls": 13168,
-    "tool_errors": 158,
+    "api_calls": 6496,
+    "tool_calls": 13247,
+    "tool_errors": 159,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7786601,
-      "output_tokens": 2033193,
-      "cache_read_input_tokens": 1856666891,
+      "input_tokens": 7802450,
+      "output_tokens": 2040759,
+      "cache_read_input_tokens": 1879962129,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6304,
-    "exec": 6188,
-    "apply_patch": 468,
+    "Bash": 6337,
+    "exec": 6232,
+    "apply_patch": 470,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -327,6 +327,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5196154dd89346429300f361a72c796f.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-5abb12dee55e42beb32f153f2d68ac4b.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-6e19cdc2c0b24facbed678f7e8d768f3.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
@@ -542,24 +543,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T13:36:15.295Z",
+      "ended": "2026-12-27T13:51:16.873Z",
       "turns": 7,
-      "api_calls": 591,
+      "api_calls": 635,
       "usage": {
-        "input_tokens": 672086,
-        "output_tokens": 185656,
-        "cache_read_input_tokens": 172369718,
+        "input_tokens": 687935,
+        "output_tokens": 193222,
+        "cache_read_input_tokens": 195664956,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 520999
+      "peak_context_tokens": 536500
     }
   ],
   "log": {
-    "sha256": "2732f53d35ab715b5f0e1307eacc7925f42196b8f75f17830d627d672909a947",
-    "bytes": 59789117,
-    "lines": 52720,
+    "sha256": "0e9fd5a53fb13779bb81f46989fb3424343d0356a00a50a13274bde2857adebc",
+    "bytes": 59990125,
+    "lines": 53063,
     "gzip_bytes": null,
-    "cutId": "d9912a7a31c63345c6367f1177ea1c53bb33c48ab1a899f3bd5ac0f210a2f216",
+    "cutId": "78efca7bd7db86c96d26f7aa62f6585a6824f495322cbdf1e81674b0a20d0936",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1724,6 +1725,14 @@
       "summary": "Reject a review retargeted to a replacement handoff",
       "body": "Only the first matching handoff in an uninterrupted review interval can complete a reviewer-first decision. Handle a previous phase independently, show intact legacy reports as undecided and mark replaced ownership stale. Validate series and details before retaining their bytes. Eight dry-selected tests passed in b7eb38eecbf84dd190669f179392806a. The two-workspace rehearsal also verified the Q165 gate interface. All 228 saved cases and the guide and inventory checks passed. The broad dry selection included slower tests and stayed unstarted.",
       "log_sha256": "2732f53d35ab715b5f0e1307eacc7925f42196b8f75f17830d627d672909a947"
+    },
+    {
+      "change_id": "klmnkszwwrvotpxvvkokkomwusmzntqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stage review evidence in the current private notes folder",
+      "body": "Bind both validated attachments to the current note store, independently of process-wide temporary directory state. The old rehearsal failed the new guard in 953a88e3e8c9463db6074091791cb7e9. The six selected tests passed after the repair in cbb18c20f8d9411aa6d584c286b696f7. A separate two-workspace trial passed with an absent cached directory. The broad selection still included slower methods and was left out.",
+      "log_sha256": "0e9fd5a53fb13779bb81f46989fb3424343d0356a00a50a13274bde2857adebc"
     }
   ],
   "logs": {
@@ -2930,6 +2939,15 @@
       "lines": 52720,
       "gzip_bytes": null,
       "cutId": "d9912a7a31c63345c6367f1177ea1c53bb33c48ab1a899f3bd5ac0f210a2f216",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "0e9fd5a53fb13779bb81f46989fb3424343d0356a00a50a13274bde2857adebc": {
+      "url": null,
+      "bytes": 59990125,
+      "lines": 53063,
+      "gzip_bytes": null,
+      "cutId": "78efca7bd7db86c96d26f7aa62f6585a6824f495322cbdf1e81674b0a20d0936",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

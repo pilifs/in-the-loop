@@ -113,3 +113,11 @@ head, series, assignment or writer inputs have changed.
    series verification still require integration checks.
 4. A later activation decision belongs to the operator. Stopping the optional writer leaves
    the ordinary status and private evidence available. Preserve all earlier facts.
+
+## Independent rehearsals
+
+Review found a dependency on an earlier fixture's temporary directory in the first handoff
+`413d671fad4b`. That revision was outside the writer line at `628b1e4b5d50`. A second
+rehearsal in the same Python process could fail with a missing directory even when both
+its reports were present. The [test](test_pair_verdicts.py) checks the two attachment
+paths and repeats the operation with a cached directory that no longer exists.

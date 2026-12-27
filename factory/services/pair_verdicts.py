@@ -69,7 +69,7 @@ def _actor(row):
 
 
 def _private(room, ref, digest):
-    _require(rule.digest(digest))
+    _require(rule.digest(digest) and not room.notes.folder.is_symlink())
     info = (room.notes.folder / digest).lstat()
     _require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= MAX_NOTE)
     text = room.notes.read(dict(report=ref, digest=digest), "report")
@@ -184,9 +184,12 @@ def record(room, target, review, *, disposition, series, details, request, previ
         _require(rule.uninterrupted(target, cut, report, None))
     if previous:
         inputs.append(previous)
-    # Reuse the private note store on exactly the validated bytes, even if input files change.
+    # Reading the review verified its existing notes folder. Never stage the
+    # validated bytes under the process-wide temporary directory of another fixture.
+    folder = room.notes.folder
+    _require(folder.is_dir() and not folder.is_symlink())
     for field, document in (("series", receipt), ("details", detail)):
-        with tempfile.NamedTemporaryFile() as copy:
+        with tempfile.NamedTemporaryFile(dir=folder, prefix=".verdict.") as copy:
             copy.write(encoded(document).encode())
             copy.flush()
             _require(room.notes.keep(copy.name, field)[field] == data[field])
