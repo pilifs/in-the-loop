@@ -352,8 +352,9 @@ def _handoff_lines(data):
             if test.get("uncreditedAttempts"):
                 heard = "run only, no credit · " + _references(test["uncreditedAttempts"])
             into = details if test["evidence"] == "first pass" else exceptions
+            problem = " · " + test["problem"] if "problem" in test else ""
             into.append(f"{label} {test['selector']} · {test['tier'] or 'unknown tier'} · {test['evidence']} · "
-                        f"{heard or 'no attempt evidence'} · selection {choice['state']}{why}")
+                        f"{heard or 'no attempt evidence'}{problem} · selection {choice['state']}{why}")
             if "warning" in choice:
                 exceptions.append(f"{label} {test['selector']} · {choice['warning']}")
     return [*lines, *failures, *exceptions, *details, *totals]

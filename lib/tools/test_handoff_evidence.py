@@ -174,3 +174,133 @@ class Handoff(unittest.TestCase):
             self.assertEqual(answer.code, 0)
             self.assertIn(g.run, cli.render(answer))
             self.assertIn("Selected for remeasurement", cli.render(answer))
+
+    # guards: esc-6c992f6543d94c908f768a7d3f6e5a52
+    def test_a_pass_without_credit_keeps_the_named_readers_reason(self):
+        g = self.g
+        sibling = dict(name="test_example.Example.test_sibling", status="failed")
+        g.attempt(cases=[dict(name=g.exact, status="passed"), sibling], planned=[g.exact, sibling["name"]],
+                  executed=2, failed=1, exit=1)
+        g.doc["result"] = "failed/incomplete"
+        missing = g.path + "::Example.test_missing"
+        named = self.read(selectors=[g.selector, missing])
+        expected = tests.named(g.selector, missing, run=g.run, rev=g.rev).data["tests"]
+        actual = named.data["runs"][0]["tests"]
+        self.assertEqual(actual[0]["evidence"], "unknown")
+        self.assertEqual(actual[0]["attempts"][0]["status"], "passed")
+        for observed, original in zip(actual, expected, strict=True):
+            self.assertEqual(observed.get("problem"), original["problem"])
+            self.assertIn(original["problem"], cli.render(named, full=True))
+        g.doc["result"] = "clean-pass"
+        g.attempt()
+        self.assertNotIn("problem", self.read(selectors=[g.selector]).data["runs"][0]["tests"][0])
+
+    # guards: esc-96ea1839323c4720995a74d121f3880c
+    def test_same_missing_attempt_in_two_files_counts_twice(self):
+        g = self.g
+        files = ["test_first.py", "test_next.py"]
+        g.doc["selected"].extend(files)
+        result = self.read()
+        py = result.data["runs"][0]["python"]
+        self.assertEqual(py["issues"], sorted(failed_again._read(g.run)[0]["issues"]))
+        self.assertEqual(len(py["issues"]), 2)
+        self.assertIn("Python evidence gaps 2", cli.render(result))
+        for file in files:
+            self.assertIn(file+" · attempt 1 unavailable", py["issues"])
+        g.doc["selected"].append("/private/file.py")
+        issues = self.read().data["runs"][0]["python"]["issues"]
+        self.assertIn("? · attempt 1 unavailable", issues)
+        self.assertEqual(len(issues), 3)
+
+    def test_coverage_order_and_unknown_draw_in_the_short_answer(self):
+        g = self.g
+        self.second(tree="d"*40, endTree="d"*40)
+        skipped = dict(name="a.T.test_skip", status="skipped")
+        g.attempt(cases=[skipped, dict(name=g.exact, status="failed")], planned=[skipped["name"], g.exact],
+                  exit=1, failed=1, skipped=1)
+        g.doc.update(result="failed/incomplete",
+                     guardSelection=[dict(escape=g.key, selector=g.selector, status="mismatch")])
+        with patch.object(guard_evidence.default_run, "_out", return_value="changed.py"):
+            text = cli.render(self.read(self.other, selectors=[g.selector]))
+        summary, = [line for line in text.splitlines() if self.other in line and line.startswith("[2]")]
+        self.assertNotIn("tree covered", summary)
+        self.assertIn("no credit", summary)
+        self.assertIn("selection not recorded", summary)
+        self.assertNotIn("0 drawn", summary)
+        self.assertIn("run only, no credit · #1 passed", text)
+        self.assertLess(text.index("initial failure ·"), text.index("a.T.test_skip"))
+        self.assertLess(text.index("recorded guard #0"), text.index("clean first attempts"))
+        self.assertIn(g.selector + " · mismatch", text)
+
+    def test_unverified_profile_incomplete_cases_and_damaged_counts(self):
+        g = self.g
+        g.attempt(profile={})
+        shown = self.read(selectors=[g.selector])
+        self.assertEqual(shown.data["runs"][0]["python"]["passedInCleanAttempts"], 0)
+        self.assertIn("unknown profile", cli.render(shown))
+        self.assertIn("its attempt doesn't say for which tier it ran", cli.render(shown))
+        g.attempt(complete=False, unexecuted=["a.T.test_another"])
+        shown = self.read()
+        self.assertEqual({r["name"] for r in shown.data["runs"][0]["python"]["exceptions"]}, {g.exact, "a.T.test_another"})
+        self.assertIn("observed passed", cli.render(shown))
+        with patch.object(failed_again, "_read", side_effect=ValueError("/private/message")):
+            answer = self.read()
+        self.assertIn("Python evidence unavailable", cli.render(answer))
+        self.assertNotIn("/private", cli.render(answer, as_json=True))
+
+    def test_replay_incompleteness_and_damaged_statuses_are_explicit(self):
+        g = self.g
+        saved = g.doc["replayEvidence"]
+        g.doc["replaySummary"] = dict(complete=True, counts={"matched":2}, history="complete")
+        saved.update(history="complete")
+        self.assertIn("saved replays incomplete", cli.render(self.read()))
+        del g.doc["replaySummary"]
+        for bad in (g.result, dict(g.result, status="free status")):
+            saved["cases"] = [g.result, bad]
+            shown = self.read()
+            row = shown.data["runs"][0]["replays"]
+            self.assertFalse(row["complete"])
+            self.assertEqual(row["counts"], {"matched":1, "unknown":1})
+            self.assertNotIn("free status", cli.render(shown, as_json=True))
+        g.doc["replayEvidence"] = {"cases": "damaged"}
+        self.assertIn("saved replays incomplete", cli.render(self.read()))
+
+    def test_guard_gaps_survive_a_missing_record_and_contradicting_notices(self):
+        g = self.g
+        other = "esc-"+"e"*32
+        path = f"llm-dlc/regressions/{g.key}.json"
+        record = json.loads((g.root / path).read_text())
+        selected = dict(escape=g.key, selector=g.selector, status="matched")
+        g.doc["guardSelection"] = [selected, dict(selected, status="time filter"),
+                                    dict(selected, escape=other, status="free status")]
+        for guards, why in (([], "no guards"), ([dict(selector=g.path+"::T.test_absent")], "guard metadata incomplete")):
+            g.write(path, dict(record, guards=guards))
+            shown = self.read(ids=[g.key, other])
+            run = shown.data["runs"][0]
+            self.assertEqual([r["problem"] for r in run["records"]], [why, "missing record"])
+            self.assertEqual([r["status"] for r in run["recordedGuards"]], ["ambiguous", "ambiguous", "unknown"])
+            self.assertIn("requested records with gaps 2/2", cli.render(shown))
+            self.assertNotIn("free status", cli.render(shown, as_json=True))
+
+    def test_foreign_receipt_and_unchecked_identities_give_no_evidence(self):
+        g = self.g
+        self.second(id=g.run)
+        g.attempt(cases=[dict(name="/private/case", status="failed")], planned=["/private/case"], failed=1, exit=1)
+        result = self.read(self.other)
+        self.assertIsNone(result.data["runs"][1]["invocation"])
+        self.assertNotIn("/private", cli.render(result, as_json=True))
+        self.assertIn("receipt missing, unreadable or mismatched", cli.render(result))
+        for run in (self.other, "/private/bad", "bad\nword"):
+            self.assertIsNone(tests.saved_run("ITL test run "+g.run, {"run":run}))
+        self.assertIsNone(tests.saved_run("", {"run":"-bad"}))
+
+    def test_validation_limits_before_opening_a_receipt(self):
+        g = self.g
+        with patch.object(guard_evidence, "_receipt", side_effect=AssertionError("read a receipt")):
+            with self.assertRaises(tests.Refused):
+                self.read(*(f"{i:032x}" for i in range(6)))
+            with self.assertRaises(tests.Refused):
+                self.read(selectors=[g.path+f"::T.test_{i}" for i in range(32)], ids=[g.key])
+            for rev in (g.rev[:11], "x"*40, "a"*40+"\n"):
+                with self.assertRaises(tests.Refused):
+                    tests.test_handoff(g.run, rev=rev)

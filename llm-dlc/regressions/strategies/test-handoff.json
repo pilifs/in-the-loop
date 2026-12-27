@@ -78,6 +78,78 @@
         "lib/tools/test_handoff_evidence.py::Handoff.test_run_id_survives_both_successful_wrappers_without_related_records"
       ],
       "reason": "Pass the runner's structured answer through each wrapper in the absence of records. Check that the draw notice remains visible.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_a_pass_without_credit_keeps_the_named_readers_reason"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A passed test withheld by the named reader keeps its explanation.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_a_pass_without_credit_keeps_the_named_readers_reason"
+      ],
+      "reason": "Check the named result, attempt and readable explanation separately. A clean pass supplies the opposite case.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_same_missing_attempt_in_two_files_counts_twice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Two targets with the same missing evidence keep separate issues.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_same_missing_attempt_in_two_files_counts_twice"
+      ],
+      "reason": "Compare with the failure reader and add a third target whose name cannot be used.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_coverage_order_and_unknown_draw_in_the_short_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The short display gives first failures priority without granting credit or inventing a draw.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_coverage_order_and_unknown_draw_in_the_short_answer"
+      ],
+      "reason": "Compare the text of two runs with a skip, a guard gap and an uncovered observation.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_unverified_profile_incomplete_cases_and_damaged_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Profile and completion gaps leave partial observations visible.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_unverified_profile_incomplete_cases_and_damaged_counts"
+      ],
+      "reason": "Remove the profile, truncate the plan and then make the Python part unavailable.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_replay_incompleteness_and_damaged_statuses_are_explicit"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Damaged or inconsistent replay evidence cannot look complete.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_replay_incompleteness_and_damaged_statuses_are_explicit"
+      ],
+      "reason": "Vary the summary, duplicate a case and use an unrecognized status with the same recorded result.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_guard_gaps_survive_a_missing_record_and_contradicting_notices"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recorded guard notices cannot create matches for broken or missing guards.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_guard_gaps_survive_a_missing_record_and_contradicting_notices"
+      ],
+      "reason": "Keep contradicting notices alongside an unlinked selector, an empty guard list and a missing record.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_foreign_receipt_and_unchecked_identities_give_no_evidence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A foreign receipt or an unrecognized ID cannot be a run reference.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_foreign_receipt_and_unchecked_identities_give_no_evidence"
+      ],
+      "reason": "Compare run and receipt identity before reading the attempt and keep a case path out of the output.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_validation_limits_before_opening_a_receipt"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Invalid sizes or revisions are rejected before opening any receipt.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_validation_limits_before_opening_a_receipt"
+      ],
+      "reason": "Reject one item beyond each distinct count and a revision one digit short with a reader that fails on access.",
       "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_same_command_and_json_for_repeated_runs_and_legacy_selection"
     }
   ]

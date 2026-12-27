@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T22:36:58.154Z",
-  "duration_seconds": 263596,
+  "ended": "2026-12-27T22:45:34.618Z",
+  "duration_seconds": 264112,
   "stats": {
     "turns": 46,
-    "api_calls": 4792,
-    "tool_calls": 8639,
-    "tool_errors": 139,
+    "api_calls": 4840,
+    "tool_calls": 8725,
+    "tool_errors": 142,
     "compactions": 11,
     "peak_context_tokens": 550226,
     "usage": {
-      "input_tokens": 7476311,
-      "output_tokens": 1908333,
-      "cache_read_input_tokens": 1390346469,
+      "input_tokens": 7503107,
+      "output_tokens": 1922650,
+      "cache_read_input_tokens": 1401357492,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4726,
-    "Bash": 3715,
-    "apply_patch": 186,
+    "exec": 4774,
+    "Bash": 3752,
+    "apply_patch": 187,
     "send_message_to_user_async": 5,
     "wait": 4,
     "sleep": 2,
@@ -99,6 +99,7 @@
     "lib/README.md",
     "lib/tools/failed_again.py",
     "lib/tools/guard_evidence.py",
+    "lib/tools/handoff_evidence.py",
     "lib/tools/named_tests.py",
     "lib/tools/quick_tests.py",
     "lib/tools/run_evidence.py",
@@ -271,24 +272,24 @@
     {
       "index": 11,
       "started": "2026-12-27T21:15:01.973Z",
-      "ended": "2026-12-27T22:36:58.154Z",
+      "ended": "2026-12-27T22:45:34.618Z",
       "turns": 2,
-      "api_calls": 149,
+      "api_calls": 197,
       "usage": {
-        "input_tokens": 212075,
-        "output_tokens": 46635,
-        "cache_read_input_tokens": 18322667,
+        "input_tokens": 238871,
+        "output_tokens": 60952,
+        "cache_read_input_tokens": 29333690,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 216440
+      "peak_context_tokens": 242839
     }
   ],
   "log": {
-    "sha256": "4b33b1efc169fd751c9ca2af2127742a9baa80514d08c7df12f3db6e50326711",
-    "bytes": 47090615,
-    "lines": 38613,
+    "sha256": "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4",
+    "bytes": 47358130,
+    "lines": 38989,
     "gzip_bytes": null,
-    "cutId": "74c4496504caf4161119b9a469f1e7b247cd7636c1c383930bed799fe3739335",
+    "cutId": "1da17bcd9e627c529036575f4f44d87f8e05d8c41be5d2fc91c2b647722c8f38",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1653,6 +1654,14 @@
       "summary": "Generate a private test handoff from explicit saved runs",
       "body": "Add a read-only Factory command for up to six invocations and a pinned revision. Keep receipt scope, tree coverage and attempt observations separate. Resolve named methods and requested guards through their existing readers. Show replay gaps, skips, initial failures and retries without reading logs or inferring a combined result. Preserve a missing run ID in successful check output.\n\nA disposable fixture exercises four runs on two trees, a repeated ID, a missing attempt and an incomplete replay. The named answers matched the original reader. All 300 selected suites passed with 3,167 tests executed and 240 replays in agreement. Lint and guide links passed. The time filter excluded 2,341 slower registrations including four linked guards. Only the three automatic suites retained slower cases.",
       "log_sha256": "4b33b1efc169fd751c9ca2af2127742a9baa80514d08c7df12f3db6e50326711"
+    },
+    {
+      "change_id": "ovpmzptqsyttxurxpusksrwstswpmvkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep each handoff gap and the reason a pass lacks credit",
+      "body": "A pass in a failing file was shown without the named reader's explanation. Keep its controlled reasons and use a fixed fallback for any other diagnostic. Preserve distinct missing attempts with safe target identities, including an unnamed issue for every unusable label.\n\nBoth new regression tests failed against 28d3b0be82b8 in 0fca8fb4d0a44e1398a7b244f8883492 and passed after the fix in 1091409cbcae4d998388ac367dc3206c. Added controls for damaged summaries, unknown profiles, names, limits and guard status. All 299 selected quick suites and 240 replays passed with lint and guide links. The time filter left 2,363 slower registrations out.",
+      "log_sha256": "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4"
     }
   ],
   "logs": {
@@ -3111,6 +3120,15 @@
       "lines": 38613,
       "gzip_bytes": null,
       "cutId": "74c4496504caf4161119b9a469f1e7b247cd7636c1c383930bed799fe3739335",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4": {
+      "url": null,
+      "bytes": 47358130,
+      "lines": 38989,
+      "gzip_bytes": null,
+      "cutId": "1da17bcd9e627c529036575f4f44d87f8e05d8c41be5d2fc91c2b647722c8f38",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

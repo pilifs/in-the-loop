@@ -29,10 +29,12 @@ def _identity(value, pattern):
 def _exceptions(run, receipt):
     """Use the failure reader's case reconciliation, including siblings, partial results and lost retries."""
     meta, attempts, failures = failed_again._read(run, receipt=receipt)
-    issues = set()
+    issues = []
     for message in meta["issues"]:
-        # The prefix of a reader diagnostic can be an arbitrary target or name from the receipt.
-        issues.add(message.rsplit(" · ", 1)[-1])
+        # Only the last part is a fixed reader diagnostic. Keep each occurrence, even without a usable name.
+        prefix, sep, why = message.rpartition(" · ")
+        name = _identity(prefix, _PATH + r"\.py(?:::[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)?")
+        issues.append(f"{name or '?'} · {why}" if sep else why)
     exceptional = set(failures)
     gaps, skipped, retries, clean = [], set(), set(), 0
     for (target, number), rows in sorted(attempts.items()):
@@ -58,7 +60,7 @@ def _exceptions(run, receipt):
         file = _identity(target, _PATH + r"\.py")
         case = _identity(name, r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
         if not file or not case:
-            issues.add("unavailable case identity")
+            issues.append("unavailable case identity")
         entries.append(dict(target=file, name=case, firstFailure=key in failures, retry=key in retries, skip=key in skipped,
                             attempts=failed_again._case(attempts, target, name, references=True)))
     return dict(issues=sorted(issues), unsupported=[s for s in meta["unsupported"] if s != "replays"],
@@ -139,6 +141,20 @@ def _guards(root, run, rev, ids, receipt, anchors):
     return checked
 
 
+def _reason(row):
+    """Definition checks can include filenames and exception text. Only pass through fixed reasons."""
+    message = row["problem"]
+    if message in ("missing or ambiguous inventory test", "missing or ambiguous source test",
+                   "the test file or its registration can't be read", "the selected definition differs from that revision",
+                   "the packages around the selected test differ from that revision", "the selected test tier differs from that revision",
+                   "definition unavailable", "revision tree changed"):
+        return message
+    # The named reader constructs attempt reasons from its own statuses, numbers and recognized profiles.
+    if row["attempts"] and message == named_tests._doubt(row["execution"], row["attempts"]):
+        return message
+    return "named evidence unavailable"
+
+
 def _named(root, run, rev, selectors, receipt):
     if not selectors:
         return []
@@ -152,6 +168,8 @@ def _named(root, run, rev, selectors, receipt):
         item = {key: row[key] for key in ("selector", "execution", "evidence", "attempts", "uncreditedAttempts", "selection")
                 if key in row}
         item["tier"] = row.get("tier") if row.get("tier") in ("unit", "tool", "proof", "timing") else None
+        if "problem" in row:
+            item["problem"] = _reason(row)
         results.append(item)
     return results
 
