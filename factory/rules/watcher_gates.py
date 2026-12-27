@@ -25,8 +25,10 @@ def require(ok, reason, disposition="blocked", impact="revision"):
 
 def fields(row, names, reason, *, optional=(), impact="revision"):
     expected = set(names.split() if isinstance(names, str) else names)
-    require(type(row) is dict and expected <= row.keys() <= expected.union(optional),
-            reason, impact=impact)
+    require(type(row) is dict, reason, impact=impact)
+    if missing := expected - row.keys():
+        raise Refusal(reason + ".missing." + min(missing), impact=impact)
+    require(row.keys() <= expected.union(optional), reason+".unexpected", impact=impact)
 
 
 def number(value, minimum=0):
@@ -135,7 +137,7 @@ def controls(p, state, order, now):
     require(sequence(order["superseded"], digest), "orders.editions", impact="group")
     require(not order["freeze"] and not order["localStop"], "orders.stopped", "wait", "group")
     if order["idleRequired"]:
-        require(order["idleFor"] > 0 and now - order["idleSince"] >= order["idleFor"],
+        require(order["idleFor"] > 0 and order["idleSince"] > 0 and now - order["idleSince"] >= order["idleFor"],
                 "orders.idle", "wait", "group")
     require(p["edition"] not in order["superseded"], "orders.superseded")
     return order["pushStop"]
@@ -190,6 +192,9 @@ def frozen(p, writer, request, objects):
            optional=("schema", "kind", "repository", "tip", "journal", "actor", "occurred", "excluded", "replacements", "itl"))
     require(mode.get("repository", p["repository"]) == p["repository"] and version(mode) and mode["mode"] == "active" and number(mode["generation"], 1)
             and mode["generation"] == p["generation"] and mode["ref"] == p["control"], "request.mode")
+    excluded = mode.get("excluded", [])
+    require(sequence(excluded, lambda rev: digest(rev, (len(p["revision"]),)))
+            and set(excluded).isdisjoint(objects["graph"]), "request.excluded")
     producer = request["producer"]
     require(producer is None or type(producer) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}", producer),
             "request.producer")

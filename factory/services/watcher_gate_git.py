@@ -1,6 +1,8 @@
 """Object evidence for the isolated ordinary landing pilot. No working copy, ref selection or subprocess discovery."""
 from __future__ import annotations
 
+from graphlib import CycleError, TopologicalSorter
+
 from factory.base.refs import path_scope
 from factory.rules.watcher_gates import digest, fields, proposal, require, sequence
 
@@ -20,6 +22,10 @@ def introduced(p, graph):
     """Require the incoming revision itself, or a direct join of exactly the writer and that revision."""
     valid = lambda oid: digest(oid, (len(p["revision"]),))
     require(type(graph) is dict and all(valid(k) and sequence(v, valid) for k, v in graph.items()), "git.graph")
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError:
+        require(False, "git.cycle")
     line, incoming, result = p["expectedLine"], p["revision"], p["candidate"]
     old, new = ancestors(graph, line), ancestors(graph, incoming)
     require(p["base"] in old & new and incoming not in old, "git.range")
@@ -89,5 +95,7 @@ def coverage(p, objects):
             if rev != p["candidate"] or rev == p["revision"] or parent == p["expectedLine"]:
                 include(delta)
     include(objects["combined"])
+    if p["expectedLine"] in edges[p["candidate"]]:
+        require(edges[p["candidate"]][p["expectedLine"]] == objects["combined"], "git.combined")
     require(bool(touched), "git.empty", "review")
     return added, touched

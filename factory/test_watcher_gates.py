@@ -229,6 +229,9 @@ class History(unittest.TestCase):
         data["graph"].update({line:[base], result:[line,incoming]})
         data["edges"][result] = {line:{}, incoming:{}}
         data["combined"]["new.service"] = ["000000","100644"]
+        with self.assertRaisesRegex(rules.Refusal, "combined"):
+            objects.coverage(p, data)
+        data["edges"][result][line] = data["combined"]
         added, touched = objects.coverage(p, data)
         self.assertEqual(added, {result,incoming})
         self.assertIn("new.service", touched)
@@ -276,7 +279,8 @@ class Fence(unittest.TestCase):
         plan = self.plan(x)
         self.assertIsNone(plan.fence(x.request))
         self.assertEqual(plan.last["stage"], "writer")
-        self.assertNotEqual(plan.last["evidence"], plan.report["evidence"])
+        self.assertEqual(plan.last["evidence"], plan.report["evidence"])
+        self.assertNotEqual(plan.last["observation"], plan.report["observation"])
         self.assertEqual(plan.last["checkpointing"], "separate")
         for name in x.facts:
             probes = [stamp for kind, stamp in x.reads if kind == name]
@@ -397,7 +401,7 @@ class Fence(unittest.TestCase):
         from factory.services.watcher_gates import examine
         x = example()
         x.facts["objects"]["edges"][x.proposal["revision"]][x.proposal["base"]].clear()
-        self.assertEqual(examine(x.proposal, x).report["reason"], "preview.history")
+        self.assertEqual(examine(x.proposal, x).report["reason"], "git.combined")
         x = example()
         plan = self.plan(x)
         read = x.read
@@ -407,3 +411,51 @@ class Fence(unittest.TestCase):
             return read(name, probe)
         x.read = cancelling
         self.refused(plan, x.request, "evidence.moved")
+
+    def test_the_writer_request_builder_and_the_fixture_agree_before_any_write(self):
+        from types import SimpleNamespace
+        from factory.landing.commit_writer import Authority
+        x = example()
+        request = x.request
+        class Captured(Exception):
+            pass
+        def capture(body, parents):
+            self.assertEqual(parents, [request["candidate"],request["before"]])
+            raise Captured(body)
+        writer = SimpleNamespace(
+            baseline=lambda: dict(repository=request["repository"],line="develop"), guard_candidate=lambda _:None,
+            call=lambda *args: " ".join([request["tree"], *request["parents"]]).encode(),
+            changes=lambda old,new: request["paths"], compose=capture)
+        with self.assertRaises(Captured) as frozen:
+            Authority.request(writer, request["submission"], request["before"], request["candidate"],
+                              producer=request["producer"], policy=request["policy"], selection=request["selection"])
+        body, = frozen.exception.args
+        self.assertEqual(body, request)
+        self.assertIsNone(self.plan(x).fence(body))
+
+    def test_a_fresh_retry_still_needs_its_own_second_check(self):
+        from factory.services.watcher_gate_fixture import hold
+        x = example()
+        earlier = self.plan(x)
+        old = x.request["attempt"]
+        x.request["predecessor"] = old
+        x.proposal["attempt"] = x.request["attempt"] = key({k:v for k,v in x.request.items() if k != "attempt"})
+        self.refused(earlier, x.request)
+        x.facts["request"] = dict(x.request)
+        x.facts["preview"]["request"] = key(x.request)
+        x.facts["writer"]["subject"] = key(x.proposal)
+        retry = self.plan(x)
+        hold(x, original=x.proposal["revision"])
+        self.refused(retry, x.request, "holds.active")
+
+    def test_an_unknown_or_missing_operator_input_is_never_a_default_no_stop(self):
+        from factory.services.watcher_gates import examine
+        x = example()
+        for field in list(x.facts["orders"]):
+            with self.subTest(field=field), patch.dict(x.facts["orders"]):
+                del x.facts["orders"][field]
+                answer = examine(x.proposal, x).report
+                self.assertEqual(answer["violationScope"], "group")
+                self.assertIn(field, answer["reason"])
+        with patch.dict(x.facts["orders"], unexplained=True):
+            self.assertEqual(examine(x.proposal, x).report["disposition"], "blocked")

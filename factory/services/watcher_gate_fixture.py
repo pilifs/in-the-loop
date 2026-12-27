@@ -91,6 +91,9 @@ def pin(x, objects):
     x.request.update(before=p["expectedLine"], candidate=p["candidate"], tree=p["tree"],
                      parents=list(objects["graph"][p["candidate"]]), paths=sorted(objects["combined"]))
     x.request["selection"]["incoming"] = p["revision"]
+    p["submission"] = x.request["submission"] = "land-candidate/" + p["revision"]
+    p["attempt"] = x.request["attempt"] = key({k:v for k,v in x.request.items() if k != "attempt"})
+    facts["writer"]["subject"] = key(p)
     facts["request"] = deepcopy(x.request)
     facts["preview"] = dict(request=key(x.request), objects=key(objects), state="planned", heldLine=True, owners=True, resolutions=True,
                             integrity=dict(status="passed", errors=0, commits=len(added), bindings=1),

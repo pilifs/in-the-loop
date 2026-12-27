@@ -58,10 +58,11 @@ def _recovery(reason):
     return "watcher", "Read the current inputs and examine a new attempt."
 
 
-def _report(p, stage, failure, evidence, push_stop):
+def _report(p, stage, failure, evidence, push_stop, observation=None):
     row = dict(version=1, stage=stage, disposition="eligible", reason="clear", violationScope="none",
                owner="runner", next="Check again under the writer lock." if stage == "plan" else "Keep all writer checks.",
-               checkpointing="blocked" if push_stop else "separate", authorized=False, evidence=evidence)
+               checkpointing="blocked" if push_stop else "separate", authorized=False,
+               evidence=evidence, observation=observation)
     if failure is not None:
         owner, next_step = _recovery(failure.reason)
         row.update(disposition=failure.disposition, violationScope=failure.impact, reason=failure.reason,
@@ -80,18 +81,20 @@ def _stable(facts):
 
 def _check(proposal, source, *, actual=None, prior=None):
     stage = "plan" if prior is None else "writer"
-    p, evidence, area = None, None, "proposal"
+    p, evidence, observation, area = None, None, None, "proposal"
     try:
         rules.proposal(proposal)
         p = proposal
+        actual_id = key(actual) if prior else None
         start = source.now()
         require(rules.number(start), "clock.invalid", impact="group")
         probe = key([uuid4().hex, stage, p, start])
         facts = {}
-        for area in ("writer", "orders", "members", "verdict", "series", "request", "objects", "owners",
-                     "paths", "preview", "history", "holds"):
+        for area in ("writer", "orders", "history", "holds", "members", "verdict", "series", "request", "objects",
+                     "owners", "paths", "preview"):
             facts[area] = _source(source, area, probe, start)
-        evidence = key([probe, facts])
+        # A fresh observation is not by itself a change in the evidence for the exception desk.
+        evidence, observation = key(facts), key([probe, facts])
         writer, orders, members = facts["writer"], facts["orders"], facts["members"]
         area = "holds"
         unresolved, history = holds.history(p, members, writer["installed"], facts["holds"], facts["history"])
@@ -114,7 +117,7 @@ def _check(proposal, source, *, actual=None, prior=None):
         request = facts["request"]
         rules.frozen(p, writer, request, objects)
         if prior:
-            require(type(actual) is dict and key(actual) == key(request), "request.changed")
+            require(type(actual) is dict and actual_id == key(request), "request.changed")
             require(start >= prior["observed"], "clock.reversed", impact="group")
         area = "preview"
         rules.preview(p, request, facts["preview"], added, objects)
@@ -122,19 +125,19 @@ def _check(proposal, source, *, actual=None, prior=None):
         if prior:
             require(stable == prior["stable"], "evidence.changed")
         area = "evidence"
-        require(source.current(probe, evidence) is True, "evidence.moved", impact="group")
+        require(source.current(probe, observation) is True, "evidence.moved", impact="group")
         end = source.now()
         require(rules.number(end) and start <= end < writer["validUntil"] and end-start <= writer["maxAge"],
                 "evidence.expired", impact="group")
         if prior:
             require(key(actual) == key(request), "request.changed")
-        return _report(p, stage, None, evidence, push_stop), dict(stable=stable, history=history, observed=end)
+        return _report(p, stage, None, evidence, push_stop, observation), dict(stable=stable, history=history, observed=end)
     except Refusal as refusal:
         error = refusal
     except Exception:
         # No checkout data, report text, exception messages or filenames in a receipt.
         error = Refusal(area+".invalid", impact="group" if area in ("writer","holds","evidence") else "revision")
-    return _report(p, stage, error, evidence, True), None
+    return _report(p, stage, error, evidence, True, observation), None
 
 
 class Examination:
@@ -152,11 +155,11 @@ class Examination:
             prior, self._prior = self._prior, None
             if prior is None:
                 self.last = _report(None, "writer", Refusal("plan.unavailable"), None, True)
-            else:
-                self.last, _ = _check(self._proposal, self._source, actual=request, prior=prior)
-            if self.last["disposition"] == "eligible":
-                return None
-            return "Watcher gate refused · " + self.last["reason"]
+                return "Watcher gate refused · plan.unavailable"
+            result, passed = _check(self._proposal, self._source, actual=request, prior=prior)
+            reason = None if passed is not None else "Watcher gate refused · " + result["reason"]
+            self.last = result
+            return reason
 
 
 def examine(proposal: dict, source: Evidence) -> Examination:

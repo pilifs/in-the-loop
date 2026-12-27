@@ -13,11 +13,13 @@ from factory.services import writer_service
 # Anything that can start work or modify the readers is outside the first pilot.
 RESERVED = ("verification/jobs", "verification/results", "verification/readiness", "verification/batches",
             "verification/setups", "verification/pipeline.toml", "briefs/accepted", "jobs", "llm-dlc/loops/queue",
-            "llm-dlc/loops/queue-journal", "llm-dlc/regressions", "lib/tools", "engine/python")
+            "llm-dlc/loops/queue-journal", "llm-dlc/regressions", "lib/tools", "engine/python",
+            "llm-dlc/infra", "llm-dlc/standing-sessions.json", "verification/priorities.json")
 CONTROL = re.compile(r"(^|[./_-])(hooks?|settings|permissions?|grants?|policy|policies|rules|systemd|"
                      r"authoriz(?:ation|e)|allowlist|approvals?|redaction|reviewed-findings|delegation|"
                      r"watcher|guard|runner|service|timer|socket|target|mount|path-unit|cron)([./_-]|$)")
 PRIVATE = frozenset({".git", ".jj", ".itl", ".github", ".claude", ".agents", ".codex", ".gemini", ".config",
+                     ".githooks", ".gitconfig", ".env", "claude.local.md", "gemini.local.md",
                      ".gitattributes", ".gitmodules", "claude.md", "agents.md", "agents.override.md", "gemini.md",
                      "skill.md", "makefile", "pyproject.toml", "sitecustomize.py", "usercustomize.py"})
 
@@ -31,7 +33,8 @@ def reason(path, modes, runner):
            for before, after in modes):
         return "paths.mode"
     folded = unicodedata.normalize("NFKC", path).casefold()
-    if folded in writer_service.REQUIRED or (under(folded, writer_service.FOLDERS) and writer_service.source(folded)):
+    if any(value in writer_service.REQUIRED or (under(value, writer_service.FOLDERS) and writer_service.source(value))
+           for value in (path, folded)):
         return "paths.maintenance"
     if under(folded, runner):
         return "paths.runner"

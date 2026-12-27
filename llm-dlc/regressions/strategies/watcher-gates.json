@@ -227,6 +227,33 @@
       "tests": [
         "factory/test_watcher_gates.py::Fence.test_missing_intermediate_path_and_late_cancellation_do_not_match_the_cut"
       ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_the_writer_request_builder_and_the_fixture_agree_before_any_write"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The frozen fixture matches the ordinary writer\u2019s real request constructor.",
+      "reason": "Call it against an invented object transport and stop at composition before any writer lock or write. Use the captured body at the final call.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_the_writer_request_builder_and_the_fixture_agree_before_any_write"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_a_fresh_retry_still_needs_its_own_second_check"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh retry cannot reuse the original decision or skip a later hold inquiry.",
+      "reason": "Give the replacement its own attempt and predecessor before adding a hold between its two checks.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_a_fresh_retry_still_needs_its_own_second_check"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_an_unknown_or_missing_operator_input_is_never_a_default_no_stop"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every operator input must be supplied explicitly.",
+      "reason": "Remove each field in turn and vary the schema with an unknown field.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_an_unknown_or_missing_operator_input_is_never_a_default_no_stop"
+      ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }
   ]
