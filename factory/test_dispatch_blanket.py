@@ -1372,3 +1372,203 @@ class ShiftReview(unittest.TestCase):
             self.assertNotIn("Messages remaining", text)
             body = audit.report(desk, "advisor")
             self.assertIn("oak/red", body[body.index("Waiting for you")+1])
+
+
+class ShiftControls(unittest.TestCase):
+    def setUp(self):
+        from factory.services import dispatch_decisions as notes
+        from factory.base.refs import key
+        self.notes, self.d, self.actor = notes, Mock(scope="trial"), itl.agent("claude", "actions")
+        self.view = notes.view
+        self.desk = Mock(d=self.d, work=self.d.work)
+        self.other = itl.agent("claude", "other")
+        self.origin = dict(assignment=key("actions"), name="Sketch", owner=key("actor"))
+        self.grant = dict(number="B1", origin=self.origin, scope=self.d.scope, start=1, until=100, seq=1, hold=False,
+                          limits=rules.LIMITS, seats={}, line="a"*40, list=None)
+        self.d.clock.return_value = 5
+        self.d.work.ask.return_value = dict(head="head")
+        self.d.work.value.return_value = (None, 0)
+
+    def test_no_other_editor_can_preview_inspect_resume_or_record(self):
+        n = self.notes
+        with (patch.object(n.permission, "origin", return_value=(self.origin, self.actor, {})),
+              patch.object(n.view, "lookup", return_value=(self.grant, "ref")),
+              patch.object(n.window, "active", return_value=(self.actor, [])),
+              patch.object(n, "parse", return_value={"source":"1-1"}), patch.object(n, "read_file")):
+            for action in (lambda: n.view.ready.report(self.desk, self.other),
+                           lambda: n.view.summary(self.desk, self.other),
+                           lambda: n.listing(self.d, self.other, "B1", details=[]),
+                           lambda: n.resume(self.d, self.other, "B1"),
+                           lambda: n.park(self.d, self.other, "B1", "test"),
+                           lambda: n.followup(self.d, self.other, self.grant, "ref", {})):
+                with self.subTest(action=action), self.assertRaisesRegex(Problem, "advisor"):
+                    action()
+        self.d.work.apply.assert_not_called()
+
+    def test_operator_must_select_collection_with_a_blanket_and_see_it_before_signing(self):
+        from factory.services import dispatch_approval as terminal, dispatch_installation
+        import contextlib
+        import io
+        n = self.notes
+        with (patch.object(terminal, "foreground"), patch.object(dispatch_installation, "connect", return_value=self.d),
+              patch.object(n.window, "authorize") as open_window, patch.object(n.permission, "open_channel") as chat,
+              contextlib.redirect_stderr(io.StringIO())):
+            self.assertEqual(terminal.operator(["open", "--collect-decisions"]), 1)
+            chat.assert_not_called()
+            for choice in ([], ["--collect-decisions"]):
+                self.assertEqual(terminal.operator(["open", "--blanket", *choice]), 0)
+                self.assertIs(open_window.call_args.kwargs["collect"], bool(choice))
+                page = n.window.opening(self.d, dict(self.grant, collectDecisions=bool(choice)), None, [])
+                self.assertEqual(any("Collect decisions" in line for line in page), bool(choice))
+        self.assertFalse(n.collecting(self.d, self.grant, "ref", True))
+
+    def test_park_during_interactive_review_cannot_write_even_with_the_correct_actor(self):
+        n = self.notes
+        with (patch.object(n.view, "lookup", return_value=(self.grant, "ref")),
+              patch.object(n.window, "active", return_value=(self.actor, [])),
+              patch.object(n.audit, "state", return_value=(True, "")),
+              patch.object(n, "parse", return_value={"source":"1-1"}), patch.object(n, "read_file"),
+              self.assertRaisesRegex(Problem, "interactive review")):
+            n.park(self.d, self.actor, "B1", "test")
+        self.d.work.apply.assert_not_called()
+        self.d.vault.save.assert_not_called()
+
+    def test_a_disconnected_history_or_another_window_is_never_a_valid_note(self):
+        from factory.rules.pair_dispatch import canonical
+        n = self.notes
+        base = dict(window="ref", advisor=self.origin["assignment"], previous=None, version=1)
+        for version, change in [(2, dict(version=2)), (2, {}), (1, dict(window="other")), (1, dict(advisor="other"))]:
+            self.d.work.value.return_value = ("tip", version)
+            self.d.vault.read.return_value = canonical(dict(base, **change))
+            with self.subTest(change=change), self.assertRaises(Problem):
+                list(n.history(self.d, self.grant, "ref"))
+
+    def test_report_states_distinguish_personal_approval_from_a_window_release(self):
+        from factory.base.refs import key
+        n = self.notes
+        draft = key("leaf")
+        doc = dict(draft=draft, packet=dict(seats=["Oak"]))
+        group = dict(origin=self.origin)
+        self.d.work.value.side_effect = lambda k: ("ref", 1) if k == n.window.keep(2) else ("batch", 2)
+        with patch.object(n.groups, "frozen", return_value=(group, [doc])):
+            for kind, expect in [(rules.APPROVAL, "released under the window"), ("DispatchChatApproval", "personal approval")]:
+                self.d.work.show.return_value = dict(event=dict(kind=kind, data=dict(draft=draft)))
+                state = n.observe(self.d, self.grant, "ref", "2-1")["status"]
+                self.assertEqual(state, expect)
+                self.assertNotIn(state, n.OPEN)
+
+    def test_a_wait_returns_the_view_and_the_last_line_rearms_it(self):
+        from factory.services import dispatch_wait as watch
+        n = self.notes
+        self.d.work.value.side_effect = lambda k: ("ref", 1) if k == n.window.LAST else (None, 0)
+        with (patch.object(watch, "batches", return_value=[]), patch.object(watch.line, "tip", return_value=b"tip"),
+              patch("factory.services.dispatch_history.updates", return_value=([], False, [])),
+              patch.object(n.audit, "updates", return_value=([], "open", [])),
+              patch("factory.services.dispatch_close.notices", return_value=([], [])),
+              patch.object(watch, "drain", return_value=([], [], False)), patch.object(watch, "watch_line", return_value="again"),
+              patch.object(self.view, "summary", return_value=["the view"]) as status):
+            lines, more = watch.wait(self.desk, self.actor, 0)
+        status.assert_called_once_with(self.desk, self.actor, returning=True)
+        self.assertTrue(more)
+        self.assertEqual(lines[-2:], ["the view", "Keep waiting with again"])
+        self.assertIn("no fresh events", lines[0])
+
+    def test_terminal_resume_gives_one_wake_without_altering_the_window(self):
+        n = self.notes
+        self.grant["collectDecisions"] = True
+        values = {}
+        self.d.work.value.side_effect = lambda name: values.get(name, (None, 0))
+        def apply(*changes):
+            for change in changes:
+                item = change["put"]
+                values[item["name"]] = (item["value"], 1)
+        self.d.work.apply.side_effect = apply
+        with (patch("factory.services.dispatch_signing.terminal") as terminal,
+              patch.object(n.view, "lookup", return_value=(self.grant, "ref"))):
+            self.assertTrue(n.collecting(self.d, self.grant, "ref", True))
+            n.resume(self.d, itl.PERSON, "B1")
+            terminal.assert_called_once()
+        self.assertFalse(n.collecting(self.d, self.grant, "ref", True))
+        lines, changes = n.notifications(self.d, self.grant, "ref")
+        self.assertIn("restored", lines[0])
+        apply(*changes)
+        self.assertEqual(n.notifications(self.d, self.grant, "ref"), ([], []))
+        self.assertNotIn(n.window.GRANT, values)
+
+    def test_stopped_window_has_no_capacity_and_cannot_suggest_a_start(self):
+        n, view = self.notes, self.view
+        self.grant.update(collectDecisions=True)
+        with (patch.object(n.audit, "access"), patch.object(view, "lookup", return_value=(self.grant, "ref")),
+              patch.object(n.audit, "state", return_value=(False, "stopped · three-pairs")),
+              patch.object(n.limits, "inspect", return_value=({}, "three-pairs", {}, [])),
+              patch.object(n.audit, "accounting", return_value=["signed"]),
+              patch.object(view, "members", return_value=({}, [])),
+              patch.object(view.ready, "permissions", return_value=[]), patch.object(view.line, "tip", return_value=b"tip"),
+              patch.object(view, "queue") as queue):
+            lines = view.summary(self.desk, self.actor, returning=True)
+            queue.assert_not_called()
+        self.assertIn("stopped", lines[0])
+        self.assertIn("Interactive review", lines[1])
+        self.assertNotIn("Messages remaining", " ".join(lines))
+
+    def test_a_review_of_another_revision_cannot_look_ready_to_land(self):
+        people = [dict(name=s["name"], role=s["role"], active=True, team="oak", round="red") for s in seats()]
+        events = [(s, dict(data=dict(state=state, phase="phase", base="a"*40, revision="b"*40)))
+                  for s, state in zip(people, ("handoff", "reviewed"), strict=True)]
+        with (patch.object(self.view, "reports", return_value=events),
+              patch.object(self.view.line, "missing", return_value=[])):
+            self.assertIn("Reviewed on the line", " ".join(self.view.progress(self.d, {})))
+            for change in (dict(revision="c"*40), dict(base="d"*40), dict(phase="other")):
+                with patch.dict(events[1][1]["data"], change):
+                    self.assertNotIn("Reviewed on the line", " ".join(self.view.progress(self.d, {})))
+
+    def test_readiness_reports_an_ended_chat_permission_and_excludes_used_rounds_and_changed_pages(self):
+        ready = self.view.ready
+        self.d.work.value.side_effect = lambda name: ("ref", 1) if name == ready.permission.PERMISSION else (None, 0)
+        with (patch.object(ready.permission, "permission", return_value=dict(until=5)),
+              patch.object(ready.permission, "current", side_effect=Problem("expired"))):
+            self.assertIn("Chat · expired", " ".join(ready.permissions(self.d)))
+        team = {s["role"]: dict(s, owner=s["name"], client="codex", active=False) for s in seats()}
+        chosen = {s["name"]: s for s in team.values()}
+        book = dict(teams=dict(birch=team), number="L1")
+        item = dict(title="Trees", pairs=["birch"])
+        with patch.object(ready.lists, "intact") as intact:
+            def check(used):
+                return ready.entry(self.d, book, "Q7", item, chosen, checks={("Q7","birch"):(None,used,None)})
+            self.assertTrue(check(None)[0])
+            self.assertFalse(check("earlier assignment")[0])
+            intact.side_effect = Problem("page changed")
+            self.assertFalse(check(None)[0])
+            self.assertIn("page changed", check(None)[1])
+
+    def test_a_newer_progress_report_supersedes_a_waiting_question(self):
+        from factory.base import pairing
+        from factory.base.refs import key
+        actor = itl.agent("codex", "W")
+        member = key("W")
+        source = "a"*32
+        assigned = dict(kind="PairAssigned", id=member, actor=actor,
+                        data=dict(seat="W", team="elm", round="red", role="worker"))
+        report = dict(kind="PairHandoff", actor=actor, id=source, inputs=[member], data=dict(state="waiting", member=member))
+        now = dict(report, id="b"*32, data=dict(state="working", member=member))
+        self.d.work.events.return_value = iter([dict(event=now)])
+        self.d.work.show.side_effect = lambda i: dict(event=report if i == source else assigned)
+        self.d.work.value.side_effect = lambda k: (member if k == pairing.active("W") else
+                pairing.session(actor) if k == "pairs/owner/W" else None, 1)
+        result = self.notes.observe(self.d, self.grant, "ref", source)
+        self.assertEqual(result["status"], "superseded · working")
+        self.assertEqual(result["evidence"], now["id"])
+        self.assertNotIn(result["status"], self.notes.OPEN)
+
+    def test_the_cli_acquires_the_landing_lock_before_draining_and_stops_without_rearming(self):
+        from factory.commands import dispatch
+        from factory.services import dispatch_wait as watch
+        with (patch.object(watch, "advisor"), patch.object(watch, "wait") as drain,
+              patch.object(self.view.recipient, "waiting", side_effect=Problem("already waiting")) as lock):
+            with self.assertRaisesRegex(Problem, "already waiting"):
+                dispatch.wait.__wrapped__(self.desk, self.actor, seconds=1, landings=True)
+            lock.assert_called_once_with(self.d, self.actor, landings=True)
+            self.d.work.value.return_value = (True, 1)
+            answer = dispatch.wait.__wrapped__(self.desk, self.actor, seconds=1, landings=True)
+            self.assertFalse(answer.data["waitAgain"])
+            drain.assert_not_called()

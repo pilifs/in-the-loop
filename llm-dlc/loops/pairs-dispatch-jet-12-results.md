@@ -180,3 +180,13 @@ The first handoff described a held review as awaiting an ordinary
 landing. The same held round now has its own line in the short report
 and appears among decisions for the person even after the window ends.
 The review itself cannot release a hold.
+
+## Further controls
+
+After the first review, twelve additional deterministic tests exercised
+another seat at every new entry point, operator opt-in and display,
+interactive review, damaged or foreign notes, the attribution of a
+release, superseded reports, a missed activation, the terminal resume
+signal, matching review fields, ended permissions, previously used
+rounds, changed pages and simultaneous landing waits. These supplement
+the disposable exercises. They cannot prove that an advisor is present.

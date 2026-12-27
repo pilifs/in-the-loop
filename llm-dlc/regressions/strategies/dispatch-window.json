@@ -289,6 +289,114 @@
       "tests": [
         "factory/test_dispatch_blanket.py::ShiftReview.test_held_landing_is_separate_from_an_ordinary_wait_even_after_expiry"
       ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_no_other_editor_can_preview_inspect_resume_or_record"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the named advisor and the operator can open a view, and only the advisor can record a question.",
+      "reason": "Present a different editor to each service with a real actor shape. Require refusal before any write.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_no_other_editor_can_preview_inspect_resume_or_record"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_operator_must_select_collection_with_a_blanket_and_see_it_before_signing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The conversation preference is opt-in, visible and restricted to a blanket.",
+      "reason": "Compare both flag values at the CLI and on the terminal screen and attempt the flag without a blanket.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_operator_must_select_collection_with_a_blanket_and_see_it_before_signing"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_park_during_interactive_review_cannot_write_even_with_the_correct_actor"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The correct advisor cannot park new decisions when review is interactive.",
+      "reason": "Keep actor and permission valid while disabling only collection. Neither the vault nor the journal may change.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_park_during_interactive_review_cannot_write_even_with_the_correct_actor"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_a_disconnected_history_or_another_window_is_never_a_valid_note"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A history with a gap, the wrong generation, a foreign grant or another advisor must fail validation.",
+      "reason": "Supply one linked note and vary each identity and link field independently without a real store.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_a_disconnected_history_or_another_window_is_never_a_valid_note"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_report_states_distinguish_personal_approval_from_a_window_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A window release must never appear as the operator\u2019s own approval.",
+      "reason": "Keep one draft constant and switch only the event kind. Neither event can leave that question open.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_report_states_distinguish_personal_approval_from_a_window_release"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_a_wait_returns_the_view_and_the_last_line_rearms_it"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "At timeout the advisor sees the current window and the final command to wait again.",
+      "reason": "Return no new facts while a window remains active and check both the view and the final line.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_a_wait_returns_the_view_and_the_last_line_rearms_it"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_terminal_resume_gives_one_wake_without_altering_the_window"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Restoring review in a terminal generates one advisor notification and does not alter a grant.",
+      "reason": "Record the marker, consume the notification and try it again. Check the operator gate and the set of journal slots.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_terminal_resume_gives_one_wake_without_altering_the_window"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_stopped_window_has_no_capacity_and_cannot_suggest_a_start"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stopped window offers no remaining capacity or suggested starts.",
+      "reason": "Retain unused message capacity and the collection preference while stopping on three blocked pairs.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_stopped_window_has_no_capacity_and_cannot_suggest_a_start"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_a_review_of_another_revision_cannot_look_ready_to_land"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A review in a different phase, base or revision cannot suggest a landing.",
+      "reason": "Match all three once before changing each fact independently with the same successful ancestry result.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_a_review_of_another_revision_cannot_look_ready_to_land"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_readiness_reports_an_ended_chat_permission_and_excludes_used_rounds_and_changed_pages"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Ended chat, used rounds and changed pages remain visible in readiness.",
+      "reason": "Place chat at its exact deadline and compare an unused round with a recorded membership and a changed page.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_readiness_reports_an_ended_chat_permission_and_excludes_used_rounds_and_changed_pages"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_a_newer_progress_report_supersedes_a_waiting_question"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A superseded report no longer counts as open and points to the newer evidence.",
+      "reason": "Preserve the actors and original assignment and replace the latest waiting record with progress.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_a_newer_progress_report_supersedes_a_waiting_question"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftControls.test_the_cli_acquires_the_landing_lock_before_draining_and_stops_without_rearming"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A competing landing wait cannot reach the delivery loop and a stop never rearms it.",
+      "reason": "Exercise the CLI through the lock boundary and then return a stop before acquisition.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::ShiftControls.test_the_cli_acquires_the_landing_lock_before_draining_and_stops_without_rearming"
+      ],
       "alternative": "factory/test_dispatch_blanket.py::ShiftReady.test_proposed_file_collects_independent_reasons_without_freezing_pages"
     }
   ]
