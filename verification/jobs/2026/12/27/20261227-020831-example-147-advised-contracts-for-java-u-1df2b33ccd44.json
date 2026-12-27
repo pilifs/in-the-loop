@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44",
+  "title": "Example 147: advised contracts for java.util.Random, for the first time to the end",
+  "description": "VF-002: this example failed before its proof since November, last because build.py looked for its contracts in the attempt's folder. With that fixed and the contract for a call the checker computes itself removed, a probe reached the expected verdict. This records the result.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "B11"
+    ]
+  },
+  "links": {
+    "examples": [
+      "147"
+    ]
+  },
+  "expected": "example 147 gives its expected verdict, unverifiable: build.py prints 'as expected' and exits 0",
+  "submitted": {
+    "at": "2026-12-27T02:08:31+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+  },
+  "source": {
+    "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+  },
+  "needs": [
+    {
+      "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "20m"
+  },
+  "environment": {
+    "network": "none",
+    "variables": {
+      "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+    }
+  },
+  "steps": [
+    {
+      "name": "example 147 (B11)",
+      "run": "python3 examples/tools/build.py 147",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    {
+      "path": "examples/147-a-contract-that-says-random-nextint-never-throws-is-refuted-on-the-jvm-before-the-proof-relies-on-it",
+      "required": false
+    }
+  ],
+  "supersedes": "20261223-230904-example-147-advised-contracts-for-java-u-4385915c04ce"
+}

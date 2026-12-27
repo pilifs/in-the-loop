@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-27T01:31:37Z",
-  "duration_seconds": 175802,
+  "ended": "2026-12-27T02:07:57Z",
+  "duration_seconds": 177982,
   "stats": {
     "turns": 25,
-    "api_calls": 977,
-    "tool_calls": 1501,
-    "tool_errors": 73,
+    "api_calls": 1007,
+    "tool_calls": 1547,
+    "tool_errors": 74,
     "compactions": 8,
     "peak_context_tokens": 511975,
     "usage": {
-      "input_tokens": 9623775,
-      "output_tokens": 1207154,
-      "cache_read_input_tokens": 267388443,
+      "input_tokens": 9766760,
+      "output_tokens": 1227452,
+      "cache_read_input_tokens": 275770163,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 815,
-    "Read": 498,
-    "Write": 69,
+    "Bash": 852,
+    "Read": 500,
+    "Write": 70,
     "Edit": 43,
+    "manage_task": 40,
     "update_steps": 39,
-    "manage_task": 34,
     "schedule": 3
   },
   "files_touched": [
@@ -77,6 +77,7 @@
     "~/.cache/in-the-loop/sh-r/sha-13-report.md",
     "~/.cache/in-the-loop/sh-r/sha-14-note.md",
     "~/.cache/in-the-loop/sh-r/sha-14-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-15-plan-note.md",
     "~/.cache/in-the-loop/sh-r/sha-2-report.md",
     "~/.cache/in-the-loop/sh-r/sha-3-report.md",
     "~/.cache/in-the-loop/sh-r/sha-4-report.md",
@@ -215,24 +216,24 @@
     {
       "index": 8,
       "started": "2026-12-27T01:19:31Z",
-      "ended": "2026-12-27T01:31:37Z",
+      "ended": "2026-12-27T02:07:57Z",
       "turns": 0,
-      "api_calls": 41,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 265106,
-        "output_tokens": 67433,
-        "cache_read_input_tokens": 6430902,
+        "input_tokens": 408091,
+        "output_tokens": 87731,
+        "cache_read_input_tokens": 14812622,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 247962
+      "peak_context_tokens": 318804
     }
   ],
   "log": {
-    "sha256": "847389a5a6308fed959265c9edb6ef551a43ec34b69a6ac95ad8d6fbdf537e74",
-    "bytes": 10436500,
-    "lines": 2743,
+    "sha256": "f1ed205de49bb743e0919d1bea9051dbde448dbb970f0643df566f7757523f3b",
+    "bytes": 10623610,
+    "lines": 2826,
     "gzip_bytes": null,
-    "cutId": "c0f6cdfca0450fee1ed9072e36badc33cbbc320fbca994238e36e2548a327452",
+    "cutId": "3184770baa90812f15132956fe48d3fd1a8ca3ef868eb1aa8aa86e1e8bc222b7",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -669,6 +670,14 @@
       "summary": "older-example-proofs · 3 passed",
       "body": "Outputs applied for 3 of the 3 job(s). 20261223-225600-older-example-proofs-371-abe31808: passed: 1 passed step(s) in 7.1s, peak 144.6 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×2 Applied 1 output(s). 20261223-225600-older-example-proofs-373-881c57a2: passed: 1 passed step(s) in 12.4s, peak 187.0 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×3 Applied 1 output(s). 20261223-225600-older-example-proofs-375-6664f5f3: passed: 1 passed step(s) in 12.6s, peak 154.7 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "847389a5a6308fed959265c9edb6ef551a43ec34b69a6ac95ad8d6fbdf537e74"
+    },
+    {
+      "change_id": "uttqomknyorupoyyxqoxuuomkpuolxkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put VF-002's two jobs on 93f934a892f7 (verification pending)",
+      "body": "Examples 147 and 148 run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f with portion 4 of the recheck of older proofs, at the user's word. They stay at priority -1 until their release.\n\nNew jobs: 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f1ed205de49bb743e0919d1bea9051dbde448dbb970f0643df566f7757523f3b"
     }
   ],
   "logs": {
@@ -1002,6 +1011,15 @@
       "lines": 2743,
       "gzip_bytes": null,
       "cutId": "c0f6cdfca0450fee1ed9072e36badc33cbbc320fbca994238e36e2548a327452",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "f1ed205de49bb743e0919d1bea9051dbde448dbb970f0643df566f7757523f3b": {
+      "url": null,
+      "bytes": 10623610,
+      "lines": 2826,
+      "gzip_bytes": null,
+      "cutId": "3184770baa90812f15132956fe48d3fd1a8ca3ef868eb1aa8aa86e1e8bc222b7",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }
