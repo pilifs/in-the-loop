@@ -697,3 +697,65 @@ class Sweep(unittest.TestCase):
             x.facts[name][field] = value
             with self.subTest(name=name, field=field):
                 self.assertTrue(plan.fence(x.request))
+
+    def test_contradictions_present_before_the_first_plan_cannot_hide_behind_stability(self):
+        from factory.services.watcher_gates import examine
+        x = example()
+        f = x.facts
+        preview, writer = f["preview"], f["writer"]
+        integrity = preview["integrity"]
+        old = preview["custody"]
+        self.assertEqual(examine(x.proposal, x).report["disposition"], "eligible")
+        for row, changed, reason in (
+            (preview, dict(custody=[key("unrelated")]), "preview.custody"),
+            (preview, dict(custody=old+old), "preview.custody"),
+            (integrity, dict(bindings=2), "preview.bindings"),
+            (integrity, dict(bindings=True), "preview.bindings"),
+            (integrity, dict(commits=2), "preview.integrity"),
+            (integrity, dict(commits=True), "preview.integrity"),
+            (writer, dict(scanner=key("another scanner")), "request.objects"),
+            (writer, dict(maxAge=True), "writer.scope"),
+            (writer, dict(runner=[]), "paths.definitions"),
+            (f["history"], dict(seq=f["members"]["seq"]+1), "holds.history"),
+            (f["history"], dict(version=True), "holds.history"),
+            (f["paths"], dict(allowed=["docs/leaves"]), "paths.outside"),
+            (f["paths"], dict(allowed=["docs","docs"]), "paths.definitions"),
+            (f["owners"], {oid("extra"):next(iter(f["owners"].values()))}, "owners.unrelated"),
+            (f["orders"], dict(idleSince=True), "orders.invalid"),
+            (f["orders"], dict(idleFor=True), "orders.invalid"),
+            (f["orders"], dict(superseded=[oid("short")]), "orders.editions"),
+        ):
+            with self.subTest(changed=changed), patch.dict(row, changed):
+                result = examine(x.proposal, x).report
+                self.assertNotEqual(result["disposition"], "eligible")
+                self.assertEqual(result["reason"], reason)
+        x.request["policy"] = key("other")
+        f["request"] = dict(x.request)
+        preview["request"] = key(x.request)
+        self.assertEqual(examine(x.proposal, x).report["reason"], "request.objects")
+
+    def test_duplicate_or_disagreeing_originals_in_one_blanket_window(self):
+        from factory.services.watcher_gate_fixture import hold
+        from factory.services.watcher_gates import examine
+        x = example()
+        a = hold(x, original=oid("old"))
+        b = hold(x, team="cedar", round_name="cedar-2", original=oid("another"))
+        self.assertEqual(examine(x.proposal, x).report["disposition"], "eligible")
+        for row, change in ((a, dict(grant=key("different"))), (b, dict(scope=key("different"))),
+                            (a, dict(assignment=a["assignment"].upper())), (b, dict(handoffs=b["handoffs"]*2)),
+                            (x.facts["history"], dict(starts=[a,b,a]))):
+            with self.subTest(change=change), patch.dict(row, change):
+                self.assertEqual(examine(x.proposal, x).report["violationScope"], "group")
+
+    def test_unexplained_fields_at_each_observation_boundary_are_not_optional(self):
+        from factory.services.watcher_gate_fixture import hold
+        from factory.services.watcher_gates import examine
+        x = example()
+        start = hold(x, original=oid("old"))
+        f = x.facts
+        records = dict(f, proposal=x.proposal, response=f["verdict"]["responses"][0],
+                       start=start, original=start["handoffs"][0], owner=f["owners"][x.proposal["revision"]])
+        self.assertEqual(examine(x.proposal, x).report["disposition"], "eligible")
+        for name, row in records.items():
+            with self.subTest(name=name), patch.dict(row, unexplained=True):
+                self.assertNotEqual(examine(x.proposal, x).report["disposition"], "eligible")

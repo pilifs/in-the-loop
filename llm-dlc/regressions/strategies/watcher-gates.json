@@ -398,6 +398,33 @@
       "tests": [
         "factory/test_watcher_gates.py::Sweep.test_final_capture_rejects_changed_records_even_with_well_formed_ids"
       ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_contradictions_present_before_the_first_plan_cannot_hide_behind_stability"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Plausible contradictory facts already present before examination must fail their own checks.",
+      "reason": "Change individual counts, scanner identity, custody, history, owners and work scope while retaining valid wire types. Recompute the request digest for a changed scanner.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_contradictions_present_before_the_first_plan_cannot_hide_behind_stability"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_duplicate_or_disagreeing_originals_in_one_blanket_window"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A blanket window has one grant and scope with unique original handoffs.",
+      "reason": "Two independent starts in the same window qualify together. Vary their grant, scope or original record independently.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_duplicate_or_disagreeing_originals_in_one_blanket_window"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_unexplained_fields_at_each_observation_boundary_are_not_optional"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Unrecognized fields are refused at every observation boundary.",
+      "reason": "Insert one extra field in each complete record, including a nested hold, owner and response. Keep an otherwise valid control.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_unexplained_fields_at_each_observation_boundary_are_not_optional"
+      ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }
   ]
