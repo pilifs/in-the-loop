@@ -94,9 +94,80 @@ class Sources(unittest.TestCase):
                               (dict(rules.LIMITS, messages=1), [[part]])]:
             with self.assertRaises(Problem):
                 rules.budget(limits, prior, [part])
-        for extra in (dict(messages=61), dict(rounds=True), dict(perSource=0), dict(idle=1)):
+        for extra in (dict(messages=1001), dict(rounds=True), dict(perSource=0), dict(idle=1)):
             with self.assertRaises(Problem):
                 rules.limits(dict(rules.LIMITS, **extra))
+
+    def test_message_default_and_signed_cap_are_separate(self):
+        import contextlib
+        import io
+        from factory.services import dispatch_approval as terminal, dispatch_blanket as blanket
+        with (patch.object(terminal, "foreground"), patch("factory.services.dispatch_installation.connect") as connect,
+              patch.object(blanket, "authorize") as open_window, contextlib.redirect_stderr(io.StringIO())):
+            for count in (None, 1, 60, 61, 999, 1000):
+                options = [] if count is None else ["--messages", str(count)]
+                self.assertEqual(terminal.operator(["open", "--blanket", *options]), 0)
+                self.assertEqual(open_window.call_args.kwargs["limits"], dict(rules.LIMITS, messages=count or 60))
+            connect.reset_mock()
+            for count in (0, 1001):
+                self.assertEqual(terminal.operator(["open", "--blanket", "--messages", str(count)]), 1)
+            connect.assert_not_called()
+        for count in (0, 1001, -1, False, True, 2.0, "60", None):
+            with self.subTest(count=count), self.assertRaises(Problem):
+                rules.limits(dict(rules.LIMITS, messages=count))
+        self.assertEqual(rules.LIMITS["messages"], 60)
+        self.assertEqual(rules.MAXIMUM, dict(rules.LIMITS, messages=1000))
+        with self.assertRaisesRegex(Problem, "signed 60/60"):
+            rules.budget(rules.LIMITS, [[]] * 60, [])
+
+    def test_the_last_message_spends_one_slot_across_pages_and_restart(self):
+        from types import SimpleNamespace
+        from factory.base.refs import key
+        from factory.rules.pair_dispatch import canonical
+        from factory.services import dispatch_blanket_audit as audit, dispatch_blanket_limits as limits, dispatch_window
+
+        ref, approvals, documents, calls = key("window"), [], {}, []
+        serial = limits.lock(ref, "serial")
+        grant = dict(limits=dict(rules.LIMITS, messages=1000), seats={})
+
+        def record(n):
+            doc = dict(draft=key(n), recipients=[], blanket=dict(grant=ref, at=10),
+                       group=dict(number=n, index=1, checked=dict(sections=[])))
+            manifest = key(doc)
+            documents[manifest] = canonical(doc)
+            event = dict(id=key(["approval", doc["draft"], manifest]), data=dict(manifest=manifest))
+            approvals.append(dict(event=event))
+
+        def page(*args):
+            start = int(args[args.index("--after")+1]) if "--after" in args else 0
+            end = start + int(args[args.index("--limit")+1])
+            calls.append(start)
+            return dict(events=approvals[start:end], after=end if end < len(approvals) else None)
+
+        def reopen():
+            journal = itl.Work()
+            journal._call = page
+            journal.value = lambda name: (len(approvals), len(approvals)) if name == serial else (None, 0)
+            # Every draft has been cancelled. Its signature must still count.
+            journal.ask = lambda *queries: dict(answers=[dict(value="cancelled") for _ in queries])
+            return SimpleNamespace(work=journal, vault=SimpleNamespace(read=documents.__getitem__), clock=lambda: 100)
+
+        for n in range(1, 1000):
+            record(n)
+        first, second = reopen(), reopen()
+        changes = [limits.available(d, grant, ref, [], [], releasing=True)[-1]["put"] for d in (first, second)]
+        self.assertEqual(calls, [0, 500] * 2)
+        self.assertEqual(changes, [dict(name=serial, value=1000, expect=999)] * 2)
+        for change in changes:  # Both observed 999. Only the first write can commit.
+            if change["expect"] == len(approvals):
+                record(change["value"])
+        self.assertEqual(len(approvals), 1000)
+        recovered = reopen()
+        with self.assertRaisesRegex(Problem, "signed 1000/1000 · 0 remaining"):
+            limits.available(recovered, grant, ref, [], [], releasing=True)
+        self.assertIn("Signed 1000/1000", audit.accounting(recovered, grant, ref)[0])
+        earlier = limits.inspect(recovered, grant, ref)[-1]
+        self.assertEqual(dispatch_window.View(grant, ref, True, {}, {}, earlier, {}).remaining, 0)
 
 
 class Window(unittest.TestCase):
@@ -109,6 +180,7 @@ class Window(unittest.TestCase):
                      "Typed approvals and signed lists", "No queue entries", "2-1 · Blue", "30 idle minutes"):
             self.assertIn(text, screen)
         self.assertIn("normal develop", "\n".join(b.opening(None, dict(g, hold=False), None, [])))
+        self.assertIn("1000 messages", "\n".join(b.opening(None, dict(g, limits=rules.MAXIMUM), None, [])))
 
     def test_only_eligible_unsigned_expiry_can_be_extended_by_a_person(self):
         from factory.services import dispatch_blanket as b

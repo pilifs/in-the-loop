@@ -11,6 +11,7 @@ FORMAT = "pairs.dispatch.blanket/1"
 APPROVAL = "DispatchBlanketApproval"
 WORK = ("queue", "defect", "finding", "review")
 LIMITS = dict(messages=60, rounds=3, perSource=2, outstanding=1, blocked=3, misses=3, idle=1800)
+MAXIMUM = dict(LIMITS, messages=1000)
 FIELDS = {"category", "reference", "sensitive", "round", "list", "assignment"}
 REVIEW = {"team", "round", "revision", "reviewer"}
 HEADER = "From main:18 · under Filip's blanket approval"
@@ -195,8 +196,8 @@ def describe(req, seats):
 
 
 def limits(values):
-    require(isinstance(values, dict) and values.keys() == LIMITS.keys())
-    for name, maximum in LIMITS.items():
+    require(isinstance(values, dict) and values.keys() == MAXIMUM.keys())
+    for name, maximum in MAXIMUM.items():
         n = values[name]
         require(type(n) is int and 1 <= n <= maximum, f"{name} must be between 1 and {maximum}")
         if name not in ("messages", "rounds", "perSource"):
@@ -204,7 +205,8 @@ def limits(values):
 
 
 def budget(limits, earlier, sections):
-    require(len(earlier) < limits["messages"], "window message limit reached")
+    require(len(earlier) < limits["messages"],
+            f"window message limit reached · signed {len(earlier)}/{limits['messages']} · 0 remaining")
     rounds, sources = Counter(), Counter()
     for part in (*[s for message in earlier for s in message], *sections):
         if part["category"] in WORK:

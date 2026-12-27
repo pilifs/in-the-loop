@@ -58,12 +58,22 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "Only the user can lower limits. Count a source across messages.",
+      "claim": "The operator chooses 1 through 1000 messages, with 60 by default. Preserve all other limits and count a source across messages.",
       "reason": "Cross each bound independently and reject booleans. A separate race checks atomic admission.",
       "tests": [
-        "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair"
+        "factory/test_dispatch_blanket.py::Sources.test_limits_count_sections_per_source_and_new_rounds_per_pair",
+        "factory/test_dispatch_blanket.py::Sources.test_message_default_and_signed_cap_are_separate"
       ],
       "alternative": "factory/test_dispatch_blanket.py::Window.test_terminal_screen_states_both_boundaries_without_a_queue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every signed message consumes a slot, including cancelled drafts on earlier journal pages.",
+      "reason": "Two readers see the same last slot. Exercise paging and the exact generation guard, then reopen at exhaustion. A disposable journal is needed to demonstrate transaction isolation.",
+      "tests": [
+        "factory/test_dispatch_blanket.py::Sources.test_the_last_message_spends_one_slot_across_pages_and_restart"
+      ],
+      "alternative": "factory/test_dispatch_blanket.py::ShiftCutoff.test_signature_attempt_and_acknowledgment_have_different_counts"
     },
     {
       "strategy": "deterministic test",

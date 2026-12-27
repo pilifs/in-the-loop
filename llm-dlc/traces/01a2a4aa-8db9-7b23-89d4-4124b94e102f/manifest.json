@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T18:07:00.514Z",
-  "duration_seconds": 335764,
+  "ended": "2026-12-27T20:01:37.450Z",
+  "duration_seconds": 342641,
   "stats": {
-    "turns": 68,
-    "api_calls": 5096,
-    "tool_calls": 9235,
-    "tool_errors": 121,
+    "turns": 69,
+    "api_calls": 5192,
+    "tool_calls": 9413,
+    "tool_errors": 122,
     "compactions": 12,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 7375405,
-      "output_tokens": 1590274,
-      "cache_read_input_tokens": 1416168433,
+      "input_tokens": 7452975,
+      "output_tokens": 1607355,
+      "cache_read_input_tokens": 1448676873,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4504,
-    "Bash": 4142,
-    "apply_patch": 311,
+    "exec": 4589,
+    "Bash": 4229,
+    "apply_patch": 313,
     "followup_task": 112,
-    "send_message": 88,
-    "spawn_agent": 46,
+    "send_message": 89,
+    "spawn_agent": 49,
     "list_agents": 9,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
@@ -119,6 +119,7 @@
     "~/code/in-the-loop-factory-views/factory/pair-briefing-rollout.md",
     "~/code/in-the-loop-factory-views/factory/pair-briefing.md",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
+    "~/code/in-the-loop-factory-views/factory/rules/blanket.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_admission.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_dispatch.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_integration.py",
@@ -139,6 +140,7 @@
     "~/code/in-the-loop-factory-views/factory/services/campaign_trials.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_workspaces.py",
     "~/code/in-the-loop-factory-views/factory/services/campaigns.py",
+    "~/code/in-the-loop-factory-views/factory/services/dispatch_approval.py",
     "~/code/in-the-loop-factory-views/factory/services/dispatch_campaign.py",
     "~/code/in-the-loop-factory-views/factory/services/dispatch_campaign_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
@@ -160,6 +162,7 @@
     "~/code/in-the-loop-factory-views/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_revocation.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
+    "~/code/in-the-loop-factory-views/factory/test_dispatch_blanket.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_rehearsal.py",
@@ -196,6 +199,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-dispatch.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-queue.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/dispatch-blanket.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pair-briefing-requests.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-moving-journal.json",
@@ -425,24 +429,24 @@
     {
       "index": 12,
       "started": "2026-12-27T14:30:33.264Z",
-      "ended": "2026-12-27T18:07:00.514Z",
-      "turns": 2,
-      "api_calls": 271,
+      "ended": "2026-12-27T20:01:37.450Z",
+      "turns": 3,
+      "api_calls": 367,
       "usage": {
-        "input_tokens": 408879,
-        "output_tokens": 62524,
-        "cache_read_input_tokens": 49222195,
+        "input_tokens": 486449,
+        "output_tokens": 79605,
+        "cache_read_input_tokens": 81730635,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 301116
+      "peak_context_tokens": 373916
     }
   ],
   "log": {
-    "sha256": "a75ce5545ae1c5f1708fd8b6ae79648371ec20893aee96c8dc3c397e3edd0331",
-    "bytes": 48869191,
-    "lines": 40725,
+    "sha256": "c1524d2418b5611c365f26822d54310e129a8bc78349550aee9918f5bf876a54",
+    "bytes": 49644894,
+    "lines": 41472,
     "gzip_bytes": null,
-    "cutId": "5f1c8d539b27404bc25593712624aaa565a76f973649586a99450d34c5008120",
+    "cutId": "bf793acc38e1f94c17484bfd38bf7c8192984a7fee1d51308f57bbd7677a50eb",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1567,6 +1571,14 @@
       "summary": "Link the first campaign grant regression to its repair",
       "body": "Record the revision that permits a protected first signature during consolidation. The focused quick selection passed 288 tests including this guard. The record-only changed check passed with 236 saved cases.",
       "log_sha256": "a75ce5545ae1c5f1708fd8b6ae79648371ec20893aee96c8dc3c397e3edd0331"
+    },
+    {
+      "change_id": "rqzqqylqwmzkwstynymroznqwukxrqxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an operator choose up to 1,000 blanket messages",
+      "body": "Keep the default at 60 and preserve every other cap. Show the chosen budget on exhaustion. Check the opening option, both history pages, cancellation and competing final writes.\n\nThe 324 focused checks and 236 saved cases passed. Three files failed under the initial scratch layout and passed after isolating the test roots correctly. Two simultaneous releases at 999 admitted exactly one. The cancelled winner still counted after a lost reply and restart.",
+      "log_sha256": "c1524d2418b5611c365f26822d54310e129a8bc78349550aee9918f5bf876a54"
     }
   ],
   "logs": {
@@ -2701,6 +2713,15 @@
       "lines": 40725,
       "gzip_bytes": null,
       "cutId": "5f1c8d539b27404bc25593712624aaa565a76f973649586a99450d34c5008120",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "c1524d2418b5611c365f26822d54310e129a8bc78349550aee9918f5bf876a54": {
+      "url": null,
+      "bytes": 49644894,
+      "lines": 41472,
+      "gzip_bytes": null,
+      "cutId": "bf793acc38e1f94c17484bfd38bf7c8192984a7fee1d51308f57bbd7677a50eb",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
