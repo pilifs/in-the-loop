@@ -1,21 +1,31 @@
 {
-  "schema": "lean-trial-hybrid-evidence/v1",
+  "schema": "lean-trial-hybrid-evidence/v2",
   "question": "Q116",
   "trialReferenceRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
   "libSrcTreeSha1": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
-  "boundSources": [
+  "boundProductionSources": [
     {"path": "lib/Cargo.toml", "gitBlobSha1": "018c659ce0c6def549a42530518f46f3280970cd", "sha256": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171"},
     {"path": "lib/Cargo.lock", "gitBlobSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976", "sha256": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038"},
     {"path": "lib/src/bmc/bits/cycles.rs", "gitBlobSha1": "666951a8ed545000db32a2091f1431af496fcd27", "sha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"},
     {"path": "lib/src/bmc/cycles.rs", "gitBlobSha1": "9206b8b8e98e3e494c3d071c2936f825e2f175f8", "sha256": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65"},
     {"path": "lib/src/bmc/bits/bounds.rs", "gitBlobSha1": "ac6fa15ea1306ad924f63ad282125e7229248838", "sha256": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759"},
+    {"path": "lib/src/bmc/sums.rs", "gitBlobSha1": "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1", "sha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965"},
+    {"path": "lib/src/bmc/bits.rs", "gitBlobSha1": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699", "sha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc"},
+    {"path": "lib/src/bmc/sat.rs", "gitBlobSha1": "dea4c8b33031047373c57c31be17483e028aea6c", "sha256": "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245"},
     {"path": "lib/tests/fixtures/arithmetic/Whole.java", "gitBlobSha1": "cf485e12d3276e480865a0b9c714ed5219634756", "sha256": "085879b5ed52e5cd23ed3fe99935cbb6b32f3a26c96f38a0036aa5e86cc5743c"}
   ],
-  "experimentDigests": {
+  "pinnedProofInputs": {
     "leanSourceSha256": "994025ea0d53ca58b41d05f8e35d36c8177eaa066e91691ce77fcbbfef3e8133",
     "leanRecipeSha256": "d140f3757a3e4e15f4c6137d96961654aa506517896e356691397ad6b7c1d5d3",
-    "kaniHarnessSha256": "55b9e497fb1f79766f66f32f71ef1eca170d7b3b0ec74102a214ebb866e5437d",
-    "leanValidatedModelId": "5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672"
+    "kaniHarnessSha256": "b6e886e4b0e1ac536a7e6421c7f57e72be8ccc922fdb18e4d7a9050d96378828",
+    "leanValidatedModelId": "5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672",
+    "requiredLeanDeclarations": [
+      "CyclesHybrid.ediv_vs_tdiv_at_minus_one",
+      "CyclesHybrid.cycled_zero_origin_complete",
+      "CyclesHybrid.boundary_witnesses_64",
+      "CyclesHybrid.unfallback_max_offset_empty",
+      "CyclesHybrid.hybrid_target_from_halves"
+    ]
   },
   "sharedPremiseContract": {
     "width": 64,
@@ -29,29 +39,33 @@
     "selectedEffectiveOrigin": 0,
     "cycleBounds": ["-1537228672809129302", "1537228672809129301"],
     "carrierWidths": {"cyclesSignedBits": 62, "positionUnsignedBits": 2, "unitUnsignedBits": 1},
+    "carrierPreimageSurjectivityAsserted": true,
     "sumConstant": 0
   },
-  "branchObservations": {
-    "offset0": {"enteredFallback": false, "initialOrigin": "0", "activeOffset": 0, "cycledLen": 1, "gateDefs": 803, "emittedConditions": 4},
-    "offsetI64Max": {"enteredFallback": true, "initialOrigin": "18446744073709551614", "initialFirst": "-4611686018427387904", "initialLast": "-1537228672809129302", "initialBoundsFit64": true, "initialOriginFits64": false, "activeOffset": 0, "cycledLen": 1, "gateDefs": 803, "identicalGateDagToOffset0": true},
-    "mutatedRemovedOriginCheckAtI64Max": {"enteredFallback": false, "activeOffset": "9223372036854775807", "first": "-4611686018427387904", "last": "-1537228672809129302", "places": 63, "wrappedSumConstant": -2, "gateDefs": 1177, "survivingEncodingsOutOf2Pow66": 0}
+  "disposableNativeProductionProbe": {
+    "sourceRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+    "transcriptDisablesHasRoomFor": true,
+    "intactOffset0": {"retries": 0, "cycledLen": 1, "defs": 803, "retainedConditions": 4, "sumConstant": 0, "testedUnconstrainedSatInputs": ["-9223372036854775808", -1, 0, 1, 6, "9223372036854775807"]},
+    "intactOffsetI64Max": {"retries": 1, "cycledLen": 1, "defs": 803, "retainedConditions": 4, "sumConstant": 0, "testedUnconstrainedSatInputs": ["-9223372036854775808", -1, 0, 1, 6, "9223372036854775807"]},
+    "deletedOriginGuardOffsetI64Max": {"retries": 0, "cycledLen": 1, "defs": 1177, "retainedConditions": 3, "sumConstant": -2, "unconstrainedConditionsSat": false, "survivingNativeEncodingsOutOf2Pow66": 0},
+    "universalNativeToMirrorEquivalenceStatus": "open_trusted_assumption"
   },
-  "kaniHarnesses": [
-    {"harness": "kani_ordinary_offset_zero_contract", "expectedPass": true, "matchedExpectation": true, "exitCode": 0, "classification": "passed", "summary": "** 0 of 481 failed (2 unreachable)"},
-    {"harness": "kani_fallback_offset_max_contract", "expectedPass": true, "matchedExpectation": true, "exitCode": 0, "classification": "passed", "summary": "** 0 of 482 failed (2 unreachable)"},
-    {"harness": "kani_mutated_missing_origin_guard_loses_all_encodings", "expectedPass": true, "matchedExpectation": true, "exitCode": 0, "classification": "passed", "summary": "** 0 of 241 failed (1 unreachable)"},
-    {"harness": "kani_deliberate_minus_one_has_no_alternative_encoding", "expectedPass": true, "matchedExpectation": true, "exitCode": 0, "classification": "passed", "summary": "** 0 of 233 failed (1 unreachable)"},
-    {"harness": "kani_premise_control_width32_local_pass", "expectedPass": true, "matchedExpectation": true, "exitCode": 0, "classification": "passed", "summary": "** 0 of 347 failed (1 unreachable)"},
-    {"harness": "kani_negative_control_mutated_safeguard_rejected", "expectedPass": false, "matchedExpectation": true, "exitCode": 1, "classification": "semantic_failure", "summary": "** 1 of 476 failed (62 unreachable)"},
-    {"harness": "kani_negative_control_deliberate_minus_one_excluded", "expectedPass": false, "matchedExpectation": true, "exitCode": 1, "classification": "semantic_failure", "summary": "** 1 of 476 failed (27 unreachable)"}
+  "kaniMirrorHarnesses": [
+    {"harness": "kani_ordinary_offset_zero_contract", "expectedOutcome": "passed", "summary": "** 0 of 481 failed (2 unreachable in core::num::div_euclid)", "userAssertionsUnreachable": 0},
+    {"harness": "kani_fallback_offset_max_contract", "expectedOutcome": "passed", "summary": "** 0 of 482 failed (2 unreachable in core::num::div_euclid)", "recursionUnwind": 1, "loopUnwind": 5, "userAssertionsUnreachable": 0},
+    {"harness": "kani_mutated_missing_origin_guard_loses_all_encodings", "expectedOutcome": "passed", "summary": "** 0 of 241 failed (1 unreachable in core::num::div_euclid)", "userAssertionsUnreachable": 0},
+    {"harness": "kani_deliberate_minus_one_has_no_alternative_encoding", "expectedOutcome": "passed", "summary": "** 0 of 233 failed (1 unreachable in core::num::div_euclid)", "userAssertionsUnreachable": 0},
+    {"harness": "kani_premise_control_width32_local_pass", "expectedOutcome": "passed", "summary": "** 0 of 347 failed (1 unreachable in core::num::div_euclid)", "offsetsCovered": [0, "9223372036854775807"], "userAssertionsUnreachable": 0},
+    {"harness": "kani_negative_control_mutated_safeguard_rejected", "expectedOutcome": "failed_property:witness_for_zero_must_survive"},
+    {"harness": "kani_negative_control_deliberate_minus_one_excluded", "expectedOutcome": "failed_property:witness_for_minus_one_must_survive"}
   ],
   "distinguishingChecks": {
-    "primary64BitAgreement": "accepted",
-    "width32MismatchWithBothLocalPasses": "rejected",
+    "primary64BitMirrorAgreement": "accepted",
+    "width32BothOffsetsMismatchWithBothLocalPasses": "rejected",
     "offset0OnlyMismatchWithBothLocalPasses": "rejected",
     "truncatingDivisionMismatch": "rejected",
-    "mutatedSafeguardWithUnchangedLean": "rejected_and_semantically_refuted_with_zero_alternative_encodings",
-    "rustOnlyRefactorReusingLeanZeroExecutions": "accepted_with_0_lean_runs",
-    "staleSourceDigestDetection": "verified"
+    "mutatedSafeguardWithUnchangedLean": "rejected_and_refuted_on_both_mirror_and_native_clauses",
+    "rustOnlyWrapOriginRefactorReusingLeanZeroExecutions": "accepted_across_both_offsets_with_0_lean_runs",
+    "worktreeSumsTermsAndBridgeDeletionDetection": "verified"
   }
 }

@@ -1,91 +1,91 @@
 # Lean + Kani hybrid check for `Blaster::cycled` (Q116)
 
-This experiment answers whether a Lean 4.36.0 theorem and a Kani 0.69.0 (CBMC 6.11.0) bounded check establish the signed 64-bit input-representation guarantee of [`Blaster::cycled`](../../../lib/src/bmc/bits/cycles.rs) together, with minimal duplicated reasoning and an explicit machine-checked agreement boundary.
+This experiment evaluates whether a Lean 4.36.0 theorem and a Kani 0.69.0 (CBMC 6.11.0) bounded Rust check can establish the signed 64-bit input-representation guarantee for [`Blaster::cycled`](../../../lib/src/bmc/bits/cycles.rs) together, what checks their agreement, and what implementation link still remains trusted.
 
-## Source binding and trial reference
+## Source binding and reviewed input pins
 
 - Common trial reference revision: `3452baff566016cbe55e4701094d2ba9606e7d02` (trial reference only; campaign foundation still open).
-- Workspace base commit: `906e102609b9a99047f4e0d1cf0e24415ec2508b`, where all seven trial Git objects match `3452baff566016cbe55e4701094d2ba9606e7d02` identically (verified on every run by [`check.rs`](check.rs) and recorded in [`evidence.json`](evidence.json)):
-  - `lib/src`: `39443d9cc4caae9cd2a4cd493dd54285eeaa167e`
-  - [`lib/Cargo.toml`](../../../lib/Cargo.toml): `018c659ce0c6def549a42530518f46f3280970cd`
-  - `lib/Cargo.lock`: `3fb71957bd8959f849791e2bb7dcb5d0216b4976`
-  - [`lib/src/bmc/bits/cycles.rs`](../../../lib/src/bmc/bits/cycles.rs): `666951a8ed545000db32a2091f1431af496fcd27` (SHA-256 `f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249`)
-  - [`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs): `9206b8b8e98e3e494c3d071c2936f825e2f175f8`
-  - [`lib/src/bmc/bits/bounds.rs`](../../../lib/src/bmc/bits/bounds.rs): `ac6fa15ea1306ad924f63ad282125e7229248838`
-  - `lib/tests/fixtures/arithmetic/Whole.java`: `cf485e12d3276e480865a0b9c714ed5219634756`
+- Workspace base commit: `906e102609b9a99047f4e0d1cf0e24415ec2508b`.
+- [`check.rs`](check.rs) verifies `HEAD:lib/src` (`39443d9cc4caae9cd2a4cd493dd54285eeaa167e`), checks `git status --porcelain` cleanliness on `lib/`, and directly hashes the **working-tree bytes** (both Git-blob SHA-1 and SHA-256) of nine production files so local edits such as `TERMS = 1` in [`lib/src/bmc/sums.rs`](../../../lib/src/bmc/sums.rs) fail immediately:
+  - [`lib/Cargo.toml`](../../../lib/Cargo.toml) (`018c659c...`), `lib/Cargo.lock` (`3fb71957...`)
+  - [`lib/src/bmc/bits/cycles.rs`](../../../lib/src/bmc/bits/cycles.rs) (`666951a8...`, SHA-256 `f8dc99b7...`)
+  - [`lib/src/bmc/cycles.rs`](../../../lib/src/bmc/cycles.rs) (`9206b8b8...`), [`lib/src/bmc/bits/bounds.rs`](../../../lib/src/bmc/bits/bounds.rs) (`ac6fa15e...`)
+  - [`lib/src/bmc/sums.rs`](../../../lib/src/bmc/sums.rs) (`0e9e2e32...`), [`lib/src/bmc/bits.rs`](../../../lib/src/bmc/bits.rs) (`75ac4c95...`), [`lib/src/bmc/sat.rs`](../../../lib/src/bmc/sat.rs) (`dea4c8b3...`)
+  - `lib/tests/fixtures/arithmetic/Whole.java` (`cf485e12...`)
+- [`check.rs`](check.rs) also pins the reviewed SHA-256 digests of [`lean/CyclesHybrid.lean`](lean/CyclesHybrid.lean), [`lean/recipe.json`](lean/recipe.json), and [`kani/cycled_harness.rs`](kani/cycled_harness.rs), and verifies each of the **five required Lean declarations** individually by name and closed proposition string (including the bridge `CyclesHybrid.hybrid_target_from_halves`). Refreshing any pin after a code change requires human review of the changed mirror-to-production correspondence, closed Lean proposition types, and Kani harness assertions, plus re-running the affected probes.
 
-## Reproduction
+## Reproduction (fresh `$TMPDIR` folders, one probe at a time)
 
-Run from the repository root. Scratch binaries and Kani working directories stay under `~/.cache/in-the-loop/lean-trial-hybrid/` (one isolated directory per Kani run):
+Every invocation allocates fresh subdirectories under `${TMPDIR:-$HOME/.cache/in-the-loop}` and never deletes existing folders. Compile the driver and run the fast in-process structural check (`< 0.1 s`, no Lean/Kani/Cargo subprocesses; note `--structural` checks pins, declaration inventory, mirror evaluation, and premise agreement only):
 
 ```sh
-mkdir -p ~/.cache/in-the-loop/lean-trial-hybrid/bin
-rustc --edition 2021 -O verification/experiments/lean-trial-hybrid/check.rs \
-  -o ~/.cache/in-the-loop/lean-trial-hybrid/bin/check
-~/.cache/in-the-loop/lean-trial-hybrid/bin/check
+WORK="$(mktemp -d "${TMPDIR:-$HOME/.cache/in-the-loop}/q116.XXXXXX")"
+rustc --edition 2021 -O verification/experiments/lean-trial-hybrid/check.rs -o "$WORK/check"
+"$WORK/check" --structural
 ```
 
-Use `~/.cache/in-the-loop/lean-trial-hybrid/bin/check --quick` for sub-second verification of source digests, gate-DAG correspondence, and premise-agreement controls without re-invoking Lean or CBMC.
+Run **one single-claim probe at a time** under the repository's prescribed `4G` / `300 s` cgroup wrapper (on hosts/sandboxes without a user D-Bus session such as an outer `bwrap` container, `systemd-run --user` refuses on missing `$DBUS_SESSION_BUS_ADDRESS`):
+
+```sh
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 "$WORK/check" --probe-lean
+
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 "$WORK/check" --probe-kani kani_ordinary_offset_zero_contract
+
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 "$WORK/check" --probe-kani kani_fallback_offset_max_contract
+
+systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+  choom -n 500 -- timeout 300 "$WORK/check" --probe-native
+```
+
+To run the entire multi-probe sequence (Lean kernel + all 7 Kani harnesses + 2 refactor-reuse Kani probes + disposable native `jvmcontract` probe) together rather than one probe at a time, submit an offline verification job (`--purpose verify`, `--cpus 1 --memory 4G --timeout 10m`, read-only Lean 4.36.0 + `~/.kani` + Cargo offline cache, expected exit 0 and matching [`evidence.json`](evidence.json); ~3.1 GiB peak RSS during native `cargo test` link, ~180 s total). Per trial rules, no job is submitted here.
 
 ## How the argument is divided
 
 The request fixes `width = 64`, full signed range `[-2^63, 2^63 - 1]`, `cycle_size = 3`, one unit `{ size: 2, constant: 0, words: [] }`, and compares `offset = 0` against `offset = i64::MAX`.
 
-1. **Lean 4.36.0 ([`lean/CyclesHybrid.lean`](lean/CyclesHybrid.lean), [`lean/recipe.json`](lean/recipe.json))** proves the **universal mathematical obligation over $\mathbb{Z}$** without modeling bit-blasting or Rust control flow:
-   - `CyclesHybrid.ediv_vs_tdiv_at_minus_one` (axioms: `{}`): distinguishes Euclidean signed division (`Int.ediv` / `Int.emod`, matching Rust's `i128::div_euclid` / `rem_euclid` on positive divisors `2` and `3`, where `-1 / 2 = -1` and `-1 % 2 = 1`) from truncating division (`Int.tdiv` / `Int.tmod`, JVM `ldiv`/`lrem` and Rust `/`/`%`, where `(-1).tdiv 2 = 0` and `(-1).tmod 2 = -1`).
-   - `CyclesHybrid.cycled_zero_origin_complete` (axioms: `{Classical.choice, Quot.sound, propext}`, passing [`foundational-v1`](../../../lib/lean/foundational-v1.json) via [`Inspect.lean`](../../../lib/lean/Inspect.lean)): for every `x : Int` in `[-2^63, 2^63 - 1]`, the Euclidean witness `c = (x / 2) / 3`, `p = (x / 2) % 3`, `r = x % 2`
-     - fits the `(62-bit signed, 2-bit unsigned, 1-bit unsigned)` carrier,
-     - satisfies `-1537228672809129302 ≤ c ≤ 1537228672809129301 ∧ 0 ≤ p < 3 ∧ 0 ≤ r < 2 ∧ -2^63 ≤ 6*c + 2*p + r ≤ 2^63 - 1`,
-     - keeps every intermediate reconstruction step (`3*c`, `3*c + p`, `2*(3*c + p)`, `2*(3*c + p) + r`) strictly inside `[-2^63, 2^63 - 1]`,
-     - reconstructs `2 * (3 * c + p) + r = x`, and is unique over `0 ≤ p' < 3`, `0 ≤ r' < 2`.
-   - `CyclesHybrid.boundary_witnesses_64`: proves the five explicit boundary decompositions:
-     - `MIN = -2^63`: `(c, p, r) = (-1537228672809129302, 2, 0)`
-     - `-1`: `(c, p, r) = (-1, 2, 1)`
-     - `0`: `(c, p, r) = (0, 0, 0)`
-     - `1`: `(c, p, r) = (0, 0, 1)`
-     - `MAX = 2^63 - 1`: `(c, p, r) = (1537228672809129301, 0, 1)`
-     and proves `sum_fits` is non-redundant at both cycle bounds (`c = first, p = 1, r = 1` gives `-2^63 - 1`; `c = last, p = 1, r = 0` gives `2^63`).
-   - `CyclesHybrid.unfallback_max_offset_empty`: proves over $\mathbb{Z}$ that on the mutated unguarded `i64::MAX` path (`first = -2^62`, `last = -1537228672809129302`, wrapped `sum_const = -2`), no `(c, p, r)` satisfies `-2^63 ≤ -2 + 6*c + 2*p + r`.
-   - `CyclesHybrid.hybrid_target_from_halves`: machine-checked Modus Ponens combining the Lean witness theorem with any Rust encoding satisfying the Kani carrier contract.
+1. **Lean 4.36.0 ([`lean/CyclesHybrid.lean`](lean/CyclesHybrid.lean), [`lean/recipe.json`](lean/recipe.json))** proves the **universal mathematical obligation over $\mathbb{Z}$** (`modelId = 5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672`, validated via [`Inspect.lean`](../../../lib/lean/Inspect.lean) and [`foundational-v1`](../../../lib/lean/foundational-v1.json) + falsified negative control):
+   - `CyclesHybrid.ediv_vs_tdiv_at_minus_one` (axioms: `{}`): contrasts Euclidean signed division (`-1 / 2 = -1`, `-1 % 2 = 1`, matching Rust's `div_euclid`/`rem_euclid` on `+2, +3`) with truncating division (`(-1).tdiv 2 = 0`, `(-1).tmod 2 = -1`, JVM `ldiv`/`lrem` and Rust `/`/`%`).
+   - `CyclesHybrid.cycled_zero_origin_complete` (axioms: `{Classical.choice, Quot.sound, propext}`): for every `x : Int` in `[-2^63, 2^63 - 1]`, `c = (x / 2) / 3`, `p = (x / 2) % 3`, `r = x % 2` lies in the `(62-bit signed, 2-bit unsigned, 1-bit unsigned)` carrier, satisfies `-1537228672809129302 ≤ c ≤ 1537228672809129301 ∧ 0 ≤ p < 3 ∧ 0 ≤ r < 2 ∧ -2^63 ≤ 6*c + 2*p + r ≤ 2^63 - 1`, keeps every intermediate step (`3*c`, `3*c + p`, `2*(3*c + p)`, `2*(3*c + p) + r`) inside `[-2^63, 2^63 - 1]`, reconstructs `2*(3*c + p) + r = x`, and is unique on `0 ≤ p' < 3`, `0 ≤ r' < 2`.
+   - `CyclesHybrid.boundary_witnesses_64`: proves the five explicit witnesses (`MIN` -> `(-1537228672809129302, 2, 0)`, `-1` -> `(-1, 2, 1)`, `0` -> `(0, 0, 0)`, `1` -> `(0, 0, 1)`, `MAX` -> `(1537228672809129301, 0, 1)`) and non-redundancy of `sum_fits` at both cycle endpoints.
+   - `CyclesHybrid.unfallback_max_offset_empty` (axioms: `{Quot.sound, propext}`): proves over $\mathbb{Z}$ that with `first = -2^62`, `last = -1537228672809129302`, and wrapped `sum_const = -2`, no `(c, p, r)` satisfies `-2^63 ≤ -2 + 6*c + 2*p + r`.
+   - `CyclesHybrid.hybrid_target_from_halves`: machine-checked Modus Ponens combining `cycled_zero_origin_complete` with any Rust implementation satisfying the Kani carrier contract.
 
-2. **Kani 0.69.0 / CBMC 6.11.0 ([`kani/cycled_harness.rs`](kani/cycled_harness.rs))** proves the **bounded Rust obligation over all $2^{65}$ symbolic carrier bit-tuples** without repeating symbolic Euclidean division by `3`:
-   - `kani_ordinary_offset_zero_contract` (481 checks, 0 failed): verifies `offset = 0` stays on the ordinary branch (`entered_fallback == false`, `origin == 0`, `active_offset == 0`), computes `first = -1537228672809129302`, `last = 1537228672809129301`, `places = 62`, `p_bits = 2`, `r_bits = 1`, `sum_constant = 0`, `wide_bits = 65`, verifies the five explicit boundary points, proves **carrier preimage surjectivity** (every mathematical carrier tuple `(c_raw, p_raw, r_raw)` in `[-2^61, 2^61 - 1] × [0, 4) × [0, 2)` survives the `sext`/`zext` shift/mask decoding unchanged, ruling out a collapsed decoder that would drop interior values such as `x = 6..=11`), and proves over all symbolic `(c_raw: i64, p_raw: u8, r_raw: u8)` that Rust's emitted conditions hold **iff** Lean's Condition-Premise Predicate holds and that 64-bit `wrapping_mul`/`wrapping_add`/`wrapping_sub` reconstructs `2*(3*c + p) + r` with zero intermediate wrap.
-   - `kani_fallback_offset_max_contract` (482 checks, 0 failed, recursion unwind 1): verifies `offset = i64::MAX` enters the fallback branch (`entered_fallback == true`). Critically, `within((first, last), all(64))` is **true** at `offset = i64::MAX` (`first = -2^62`, `last = -1537228672809129302`); `!within((origin, origin), all(64))` with `origin = 2 * i64::MAX = 18446744073709551614` is the sole guard that triggers fallback to `active_offset = 0`, and verifies the same carrier preimage surjectivity and condition/reconstruction equivalence on the fallback output. Both paths record `cycled.len() == 1` (and recording a solver transcript disables `has_room_for` via `self.transcript.is_none()`), which is why branch instrumentation is required rather than a cycle counter or solver transcript.
+2. **Kani 0.69.0 / CBMC 6.11.0 ([`kani/cycled_harness.rs`](kani/cycled_harness.rs))** proves the **bounded obligation on the stack-based word-level Rust mirror** over all $2^{65}$ symbolic carrier bit-tuples (default automatic unwind: `encode_inner` recursion unwind `1`, `check_boundary_witnesses` loop unwind `5`, `0` unwinding failures, and **`0` unreachable user/harness assertions** — the only 1–2 `UNREACHABLE` checks reported by CBMC are internal overflow branches inside Rust `core::num::<impl i128>::div_euclid` for constant positive divisors `2` and `3`):
+   - `kani_ordinary_offset_zero_contract` (481 checks, 0 failed): `offset = 0` takes the ordinary branch (`entered_fallback == false`, `origin == 0`, `active_offset == 0`), computes `first = -1537228672809129302`, `last = 1537228672809129301`, `places = 62`, `p_bits = 2`, `r_bits = 1`, `sum_constant = 0`, `wide_bits = 65`, verifies the five explicit boundary points, proves **carrier preimage surjectivity** (`(pt.c, pt.p, pt.r) == (c_raw, p_raw, r_raw)` for every in-range mathematical carrier tuple, preventing a collapsed decoder from dropping interior inputs such as `x = 6..=11`), and proves condition-iff + no-wrap 64-bit reconstruction `2*(3*c + p) + r`.
+   - `kani_fallback_offset_max_contract` (482 checks, 0 failed): `offset = i64::MAX` enters fallback (`entered_fallback == true`) solely via `!within((origin, origin), all(64))` (`origin = 2 * i64::MAX = 18446744073709551614`, while `within((first, last), all(64))` is `true` at `first = -2^62, last = -1537228672809129302`), landing on `active_offset = 0` and satisfying the same carrier contract.
 
-## Connecting contract and condition meanings
+3. **Disposable native production probe (`--probe-native` on actual `jvmcontract` at `3452baff566016cbe55e4701094d2ba9606e7d02`):**
+   - Exports `lib/` into a fresh `$TMPDIR` subfolder via `git archive` and runs actual `Blaster::cycled` + bundled C++ CaDiCaL (`rustc 1.99.1`, `--offline --locked`):
+     - Confirms `b.has_room_for(3) == true` normally and `false` when recording a solver transcript (`self.transcript.is_none()`), and confirms `b.cycled.len() == 1` on both paths.
+     - Intact `offset = 0`: `retries = 0`, `803` gate definitions, `4` retained conditions (`sle(first, c)`, `sle(c, last)`, `slt(p, 3)`, `sum_fits`; `slt(r, 2)` folds to `TRUE`), `sum.constant() = 0`, coefficients `[6, 2, 1]`; unconstrained `solve_with(conditions + [word == x]) == Some(true)` for `x ∈ {MIN, -1, 0, 1, 6, MAX}`.
+     - Intact `offset = i64::MAX`: `retries = 1` (fallback executed!), `803` definitions, `4` retained conditions, `sum.constant() = 0`, unconstrained `SAT` at `MIN, -1, 0, 1, 6, MAX`.
+     - Isolated deletion of ONLY `|| !within((origin, origin), all(width)) `: `offset = 0` unchanged; `offset = i64::MAX` skips fallback (`retries = 0`, `1177` definitions, `3` retained conditions due to `Blaster::slt`'s cycle-sign folding, `sum.constant() = -2`), and **unconstrained `b.solve_with(&conditions) == Some(false)` (`UNSAT` in CaDiCaL without even fixing `word == x`)**, ruling out every alternative encoding `(c, p, r)` across all $2^{66}$ bit assignments on the real production gate clauses.
 
-[`check.rs`](check.rs) verifies field-by-field agreement between Lean's theorem literals / [`lean/recipe.json`](lean/recipe.json) and Kani's `KANI_CONTRACT`:
+## Proved, tested, and trusted (first remaining implementation gap)
 
-| Fact / Premise | Established by | Consumed by | Checked or trusted |
-|---|---|---|---|
-| Production source identity (`cycles.rs` `666951a8...`, `bounds.rs` `ac6fa15e...`) | `check.rs` Git-blob SHA-1 + SHA-256 check | Kani mirror & stale-evidence detector | Checked on every run |
-| Signed division convention (`div_euclid` / `Int.ediv` on `+2, +3`) | Lean (`ediv_vs_tdiv_at_minus_one`) & Kani (`i128::div_euclid`) | Cycle bound & witness alignment (`-1` included) | Proved in both + matched by `check.rs` |
-| Branch selection & effective origin (`0` on both `offset = 0` and `i64::MAX`) | Kani (`kani_ordinary_offset_zero_contract`, `kani_fallback_offset_max_contract`) | Lean (`selectedEffectiveOrigin = 0`, `sum_const = 0`) | Proved in Kani + matched by `check.rs` |
-| Carrier widths (`places = 62` signed, `p = 2` unsigned, `r = 1` unsigned) | Kani (`leading_zeros` bit-width computation) | Lean (`-2^61 ≤ c ≤ 2^61 - 1`, `0 ≤ p < 4`, `0 ≤ r < 2`) | Proved in Kani & Lean + matched by `check.rs` |
-| Condition 1 & 2: `sle(first, c)` and `sle(c, last)` | Kani (`-1537228672809129302 ≤ c ≤ 1537228672809129301`) | Lean (`cycled_zero_origin_complete`) | Excludes cycles outside whole-cycle range |
-| Condition 3: `slt(p, 3)` on 2-bit `zext` | Kani (`0 ≤ p < 3`) | Lean (`0 ≤ p < 3`) | Excludes `p = 3` from 2-bit unsigned carrier |
-| Condition 4: `slt(r, 2)` on 1-bit `zext` | Kani (`0 ≤ r < 2`; folds to `TRUE` in gate DAG) | Lean (`0 ≤ r < 2`) | Excludes nothing beyond 1-bit carrier `{0, 1}` |
-| Condition 5: `sum_fits(&sum, 64)` (`wide = 65` bits) | Kani (`-2^63 ≤ sum_const + 6c + 2p + r ≤ 2^63 - 1`, no 65-bit wrap) | Lean (`-2^63 ≤ 6c + 2p + r ≤ 2^63 - 1`) | Excludes `c = first, p < 2` (`< MIN`) and `c = last, p > 0` (`> MAX`) |
-| Condition 6: outer range clamp `sle(least, word) ∧ sle(word, most)` | Kani (`emitted_range_clamp == false` on `all(64)`) | Lean (full signed 64-bit domain) | Omitted for full signed 64-bit range |
-| Universal `(c, p, r)` witness existence & uniqueness for all `x ∈ i64` | Lean (`cycled_zero_origin_complete`) | Target guarantee via `hybrid_target_from_halves` | Proved in Lean (`foundational-v1`) |
-| Word-level Kani mirror vs 803-node propositional gate DAG in `bits.rs` | `GateBlaster` in `check.rs` (structural equality + 5 boundary + 4 edge neighbors + 40 mutated points) | Full 64-bit gate-blaster equivalence | Tested at boundaries/structure; full gate-DAG CBMC is a named assumption |
-| `rustc 1.99.1` (project) vs `rustc 1.102.0-beta.1` (bundled by Kani 0.69.0) | Both compile `cycled_harness.rs` cleanly | Rust semantics of `i64`/`i128` two's-complement ops | Trusted language-spec agreement on defined integer ops |
+| Link in the argument | Status | Evidence / why |
+|---|---|---|
+| Universal $\mathbb{Z}$ witness `x = 2(3c + p) + r`, uniqueness, `MIN/-1/0/1/MAX`, Modus Ponens bridge | **Proved** (Lean 4.36.0) | `CyclesHybrid.lean` (`foundational-v1`, negative control falsified) |
+| Branch selection, carrier surjectivity, emitted condition-iff, 64-bit no-wrap word reconstruction **on the Rust mirror** | **Proved** (Kani 0.69.0 / CBMC 6.11.0) | `kani_ordinary_offset_zero_contract`, `kani_fallback_offset_max_contract` (0 unreachable user assertions) |
+| Agreement of all 14 shared premises between Lean and Kani mirror | **Checked** (`check.rs`) | `check_premise_agreement` + exact 5-declaration closed-type pin check |
+| Native `Blaster::cycled` branch taken & unconstrained `SAT` at `MIN, -1, 0, 1, 6, MAX` (intact `0` and `i64::MAX`) | **Tested** (`--probe-native`) | Disposable `git archive` probe on actual `jvmcontract` + CaDiCaL |
+| Native `Blaster::cycled` safeguard deletion loses **all** encodings at `offset = i64::MAX` | **Proved by SAT** (`--probe-native`) & **Kani on mirror** | Production CaDiCaL `solve_with(&conditions) == Some(false)` (`UNSAT` unconstrained) + `kani_mutated_missing_origin_guard_loses_all_encodings` |
+| **First open gap:** universal equivalence between Kani's word-level mirror (`cycled_harness.rs`) and production `Blaster::cycled`'s 803-gate circuit (`cycles.rs` + `bits.rs` + `sums.rs`) for **all** $2^{64}$ inputs | **Assumed / Open** | `cargo kani` on `jvmcontract` hits a `rustc 1.102.0-beta.1` metadata ICE on `std::hash::RandomState::new::KEYS` (`HashMap`); dynamic CBMC array-SSA over a 1,177-gate `[Def; 2048]` interpreter exceeds the 300 s inline probe cap at gate unwind 262. Note `mirror_gate_model` in `check.rs` is a mirror (real `Sums` IDs and mutant retained-condition count `3` vs `4` differ). |
+| Compiler difference: `rustc 1.99.1` (project) vs `rustc 1.102.0-beta.1` (bundled by Kani 0.69.0) | **Assumed** | Defined two's-complement `i64`/`i128` semantics (`div_euclid`, `wrapping_*`, shifts) are stable across both compilers, but Kani verifies MIR emitted by `1.102.0-beta.1`, not `1.99.1`. |
 
-## Mutations, distinguishing checks, and reuse
+## Distinguishing controls and one-sided reuse
 
-- **Removed scaled-origin safeguard (`Safeguard::RemovedOriginCheck` at `offset = i64::MAX`, Lean unchanged):**
-  Without `!within((origin, origin), all(64))`, `offset = i64::MAX` skips the fallback (`entered_fallback == false`), sets `first = -2^62`, `last = -1537228672809129302`, `places = 63`, and `Sums` wraps `2 * (2^63 - 1) = 2^64 - 2` modulo `2^64` to `sum_constant = -2`. Then `-2 + 6*c + 2*p + r ≤ -2^63 - 1 < i64::MIN`:
-  - `kani_negative_control_mutated_safeguard_rejected` fails semantically (`VERIFICATION:- FAILED`, exit 1, 2.7 s), distinct from a digest error, build failure, or timeout.
-  - `kani_mutated_missing_origin_guard_loses_all_encodings` (241 checks, 0 failed, `wide_bits = 66`) proves universally across **all $2^{66}$ `(c, p, r)` bit patterns** that **zero** assignments satisfy the emitted conditions — ruling out every alternative encoding for `MIN`, `-1`, `0`, `1`, `MAX`, and every `x : i64`.
-- **Deliberate `-1` exclusion control (`Safeguard::DeliberateExcludeMinusOne`):**
-  `kani_negative_control_deliberate_minus_one_excluded` fails semantically on `(c = -1, p = 2, r = 1)`, and `kani_deliberate_minus_one_has_no_alternative_encoding` proves zero alternative `(c, p, r)` tuples reconstruct `-1` under the emitted conditions.
+- **Negative witness controls vs universal absence proofs in Kani:**
+  - `kani_negative_control_mutated_safeguard_rejected` fails specifically on `witness_for_zero_must_survive` (`** 1 of ... failed`, verified by `check.rs`), while `kani_mutated_missing_origin_guard_loses_all_encodings` (241 checks, 0 failed) proves universal absence of any satisfying `(c, p, r)` across all $2^{66}$ mirror carrier tuples.
+  - `kani_negative_control_deliberate_minus_one_excluded` fails specifically on `witness_for_minus_one_must_survive`, while `kani_deliberate_minus_one_has_no_alternative_encoding` (233 checks, 0 failed) proves zero alternative `(c, p, r)` tuples in the $2^{65}$ mirror carrier reconstruct `-1`.
 - **Incompatible shared-premise rejection (both local checks pass):**
-  `kani_premise_control_width32_local_pass` passes locally in Kani at `width = 32` across both `offset = 0` and `offset = i64::MAX` (347 checks, 0 failed, keeping `width` as the sole changed premise), and `kani_ordinary_offset_zero_contract` passes locally for `accepted_offsets = [0]`, while Lean passes unchanged at `width = 64`. `check_premise_agreement` in [`check.rs`](check.rs) rejects both combinations (`width mismatch: Lean=64 vs Kani=32`; `missing required accepted offset 9223372036854775807`), and likewise rejects `division_convention = "truncating"`.
-- **Safe one-sided reuse (`0` Lean executions):**
-  Refactoring only the Rust origin guard (`std::convert::TryFrom::try_from(origin)`) in a throwaway copy reuses the validated Lean receipt (`modelId = 5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672`, **0 Lean executions**) and re-runs only Kani (~14 s) plus premise agreement.
+  - `kani_premise_control_width32_local_pass` passes locally in Kani at `width = 32` across **both** `offset = 0` and `offset = i64::MAX` (347 checks, 0 failed, keeping `width` as the sole changed premise), and `kani_ordinary_offset_zero_contract` passes locally for `accepted_offsets = [0]`, while Lean passes unchanged at `width = 64`. `check_premise_agreement` rejects both combinations and rejects `division_convention = "truncating"`.
+- **Safe one-sided reuse (`0` Lean executions across both offsets):**
+  - `--probe-refactor <MODEL_JSON> <HARNESS>` replaces `!origin_fits` purely with `wrap(origin, width) != origin` in a throwaway copy and re-verifies **both** `kani_ordinary_offset_zero_contract` and `kani_fallback_offset_max_contract` while reusing the validated Lean `model.json` receipt with **0 Lean executions**.
 
-## Measured limits, costs, and recommendation
+## Recommendation
 
-- **Why Kani cannot compile `jvmcontract` directly as-is:** running `cargo kani` on a disposable copy of `lib/` hits an internal compiler error in Kani 0.69.0's `rustc 1.102.0-beta.1` (`rustc_metadata/src/rmeta/decoder.rs:1513: AnonConst did not have any attributes stored`) during codegen of `std::hash::RandomState::new::KEYS` (`HashMap`). Replacing `HashMap`/`Vec` with a `const`-built 1,177-node `[Def; 2048]` gate interpreter compiles cleanly, but CBMC's dynamic array-SSA loop unwinding exceeds the 300 s inline probe cap at gate unwind 262. If full gate-DAG CBMC verification is ever desired as a pipeline job, unwind 1,200 gates with fixed per-gate specialization (`--memory 4G --timeout 20m`), though direct compositional gate lemmas in Lean or word-level Kani + per-operator bit-blaster proofs are much cheaper.
-- **Measured inline costs:** initial full run (`check.rs` all 6 stages) takes ~65–70 s wall time (~1.54 GiB peak RSS during `Inspect.lean` + 18,261-file toolchain lock check; ~2.6 s for `CyclesHybrid.lean` compilation alone; ~33.4 s and ~159 MiB peak RSS across all 7 Kani harnesses). A Rust-only repeat reuses Lean in 0 s and runs one Kani harness in ~11–14 s.
-- **Recommendation:** reuse the hybrid split selectively for encoder rules that combine unbounded integer division/modular arithmetic with tricky Rust overflow/fallback logic (`Sums::wrap`, scaled origins, range clamps) **only** when paired with a checked premise contract like `check_premise_agreement`. Without automated premise checking and source-digest binding, maintaining a separate Kani mirror beside `Blaster` adds drift risk; for pure gate-level bit-blasting without `RandomState`, isolating `no_std`/slice-based arithmetic helpers in `jvmcontract::bmc::bits` would let Kani verify the production functions directly without a mirror.
+Do **not** adopt a mirror-based Lean + Kani split indiscriminately across `jvmcontract`: maintaining a separate Kani mirror leaves the mirror-to-production gate-DAG step trusted unless production helpers are factored into `HashMap`-free, word/slice functions that Kani can compile directly. Where a rule combines universal Euclidean/modular number theory with tricky Rust overflow/fallback branching (`Sums::wrap`, scaled origins) and the Rust helper **is** extracted so Kani compiles the production function directly alongside a machine-checked premise contract (`check_premise_agreement`), the hybrid split eliminates symbolic division blowup in CBMC and lets Rust-only guard edits reuse the Lean theorem with zero kernel runs.

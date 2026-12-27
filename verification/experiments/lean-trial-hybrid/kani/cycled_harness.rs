@@ -492,27 +492,25 @@ mod proofs {
         assert!(!pt.all_conditions_hold);
     }
 
-    /// Negative control 1 (expected to FAIL in Kani): running the unchanged hybrid target contract
-    /// against the mutated `RemovedOriginCheck` copy at `offset = i64::MAX` fails semantically.
+    /// Negative control 1 (expected to FAIL in Kani): on the mutated `RemovedOriginCheck` copy
+    /// at `offset = i64::MAX`, the canonical witness `(c = 0, p = 0, r = 0)` for `x = 0` no longer
+    /// satisfies the emitted conditions (`witness_for_zero_must_survive` fails semantically;
+    /// companion `kani_mutated_missing_origin_guard_loses_all_encodings` rules out all 2^66 alternatives).
     #[kani::proof]
     fn kani_negative_control_mutated_safeguard_rejected() {
         let enc = encode_cycled(64, trial_shape(i64::MAX), all(64), Safeguard::RemovedOriginCheck);
-        let c_raw: i64 = kani::any();
-        let p_raw: u8 = kani::any();
-        let r_raw: u8 = kani::any();
-        verify_active_leaf_against_lean_contract(&enc, c_raw, p_raw, r_raw);
+        let pt = eval_cycled_64(&enc, 0, 0, 0);
+        assert!(pt.all_conditions_hold && pt.word == 0, "witness_for_zero_must_survive");
     }
 
     /// Negative control 2 (expected to FAIL in Kani): intact safeguard, but deliberately excluding
-    /// `-1` (`c = -1, p = 2, r = 1`) is caught by Kani's condition-iff check, and no alternative
-    /// `(c, p, r)` satisfies the conditions and reconstructs `-1`.
+    /// `-1` (`c = -1, p = 2, r = 1`) fails `witness_for_minus_one_must_survive` semantically;
+    /// companion `kani_deliberate_minus_one_has_no_alternative_encoding` rules out all 2^65 alternatives.
     #[kani::proof]
     fn kani_negative_control_deliberate_minus_one_excluded() {
         let enc = encode_cycled(64, trial_shape(0), all(64), Safeguard::DeliberateExcludeMinusOne);
-        let c_raw: i64 = kani::any();
-        let p_raw: u8 = kani::any();
-        let r_raw: u8 = kani::any();
-        verify_active_leaf_against_lean_contract(&enc, c_raw, p_raw, r_raw);
+        let pt = eval_cycled_64(&enc, -1, 2, 1);
+        assert!(pt.all_conditions_hold && pt.word == -1, "witness_for_minus_one_must_survive");
     }
 
     /// Companion proof for Negative control 2: when `-1` is deliberately excluded by

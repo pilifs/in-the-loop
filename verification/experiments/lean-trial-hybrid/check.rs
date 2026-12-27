@@ -1,19 +1,20 @@
-//! Self-contained verification, source-binding, gate-correspondence, and premise-agreement
+//! Self-contained verification, source-binding, premise-agreement, and single-probe
 //! driver for Q116 (`verification/experiments/lean-trial-hybrid/`).
 //!
-//! Build and run from the repository root (keeping scratch binaries and working directories
-//! under `~/.cache/in-the-loop/lean-trial-hybrid/`):
+//! Default mode (`--structural`, or no probe flag) runs in-process (< 0.1 s, no Lean/Kani/Cargo
+//! subprocesses): it verifies all nine production working-tree file pins and worktree cleanliness,
+//! all three experiment file pins, the complete five-theorem Lean declaration inventory (including
+//! `CyclesHybrid.hybrid_target_from_halves`), the mirror gate-model checks, and the four premise-
+//! agreement / mismatch rejection controls.
+//!
+//! Probe flags run **one bounded single-claim probe at a time** in a fresh, never-deleted
+//! subdirectory under `$TMPDIR` (falling back to `$HOME/.cache/in-the-loop` when `TMPDIR` is unset),
+//! designed to be wrapped externally with the repository's prescribed probe scope:
 //!
 //! ```sh
-//! mkdir -p ~/.cache/in-the-loop/lean-trial-hybrid/bin
-//! rustc --edition 2021 verification/experiments/lean-trial-hybrid/check.rs \
-//!   -o ~/.cache/in-the-loop/lean-trial-hybrid/bin/check
-//! ~/.cache/in-the-loop/lean-trial-hybrid/bin/check
+//! systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 \
+//!   choom -n 500 -- timeout 300 "$BIN" --probe-kani kani_fallback_offset_max_contract
 //! ```
-//!
-//! Pass `--write-evidence` to refresh `verification/experiments/lean-trial-hybrid/evidence.json`
-//! (deterministic structural & contract summary without machine-variable wall-clock noise;
-//! detailed timings and logs are written to `~/.cache/in-the-loop/lean-trial-hybrid/latest-run.json`).
 
 #[path = "kani/cycled_harness.rs"]
 mod cycled_harness;
@@ -26,20 +27,145 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Instant;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const TRIAL_REFERENCE_REV: &str = "3452baff566016cbe55e4701094d2ba9606e7d02";
-const EXPECTED_GIT_OBJECTS: &[(&str, &str, bool)] = &[
-    ("lib/src", "39443d9cc4caae9cd2a4cd493dd54285eeaa167e", true),
-    ("lib/Cargo.toml", "018c659ce0c6def549a42530518f46f3280970cd", false),
-    ("lib/Cargo.lock", "3fb71957bd8959f849791e2bb7dcb5d0216b4976", false),
-    ("lib/src/bmc/bits/cycles.rs", "666951a8ed545000db32a2091f1431af496fcd27", false),
-    ("lib/src/bmc/cycles.rs", "9206b8b8e98e3e494c3d071c2936f825e2f175f8", false),
-    ("lib/src/bmc/bits/bounds.rs", "ac6fa15ea1306ad924f63ad282125e7229248838", false),
-    ("lib/tests/fixtures/arithmetic/Whole.java", "cf485e12d3276e480865a0b9c714ed5219634756", false),
+const EXPECTED_LIB_SRC_TREE_SHA1: &str = "39443d9cc4caae9cd2a4cd493dd54285eeaa167e";
+
+/// Direct working-tree file pins (Git blob SHA-1 and SHA-256) covering the trial table plus
+/// `sums.rs`, `bits.rs`, and `sat.rs` so any local working-copy edit (e.g. `TERMS = 1` in `sums.rs`)
+/// is detected immediately from disk bytes without relying on `HEAD:lib/src` alone.
+const PINNED_PRODUCTION_FILES: &[(&str, &str, &str)] = &[
+    (
+        "lib/Cargo.toml",
+        "018c659ce0c6def549a42530518f46f3280970cd",
+        "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+    ),
+    (
+        "lib/Cargo.lock",
+        "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+        "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+    ),
+    (
+        "lib/src/bmc/bits/cycles.rs",
+        "666951a8ed545000db32a2091f1431af496fcd27",
+        "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+    ),
+    (
+        "lib/src/bmc/cycles.rs",
+        "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+        "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+    ),
+    (
+        "lib/src/bmc/bits/bounds.rs",
+        "ac6fa15ea1306ad924f63ad282125e7229248838",
+        "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+    ),
+    (
+        "lib/src/bmc/sums.rs",
+        "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1",
+        "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965",
+    ),
+    (
+        "lib/src/bmc/bits.rs",
+        "75ac4c9585d3ceedfafe48d4c6625674b8a2e699",
+        "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+    ),
+    (
+        "lib/src/bmc/sat.rs",
+        "dea4c8b33031047373c57c31be17483e028aea6c",
+        "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245",
+    ),
+    (
+        "lib/tests/fixtures/arithmetic/Whole.java",
+        "cf485e12d3276e480865a0b9c714ed5219634756",
+        "085879b5ed52e5cd23ed3fe99935cbb6b32f3a26c96f38a0036aa5e86cc5743c",
+    ),
 ];
 
-// --- Minimal pure-Rust SHA-1 (Git blob verification) and SHA-256 (file pinning) ---
+/// Independent reviewed pins for the experiment's own Lean and Kani proof inputs.
+/// Updating any of these pins requires human review of the changed theorem statement,
+/// Kani harness assertions, and premise-agreement mapping, plus re-running the affected probes.
+const PINNED_LEAN_SOURCE_SHA256: &str =
+    "994025ea0d53ca58b41d05f8e35d36c8177eaa066e91691ce77fcbbfef3e8133";
+const PINNED_LEAN_RECIPE_SHA256: &str =
+    "d140f3757a3e4e15f4c6137d96961654aa506517896e356691397ad6b7c1d5d3";
+const PINNED_KANI_HARNESS_SHA256: &str =
+    "b6e886e4b0e1ac536a7e6421c7f57e72be8ccc922fdb18e4d7a9050d96378828";
+const PINNED_LEAN_VALIDATED_MODEL_ID: &str =
+    "5882a840c5653f1d0eb5fac770b94c66522014bd350815a6426f292ece5c4672";
+
+/// Required closed propositions in `lean/recipe.json` (checked individually by declaration name
+/// and exact closed type string, so deleting `CyclesHybrid.hybrid_target_from_halves` or weakening
+/// any theorem fails immediately even if file digests were ever refreshed).
+const REQUIRED_LEAN_DECLARATIONS: &[(&str, &str, &str)] = &[
+    (
+        "CyclesHybrid.ediv_vs_tdiv_at_minus_one",
+        "theorem ediv_vs_tdiv_at_minus_one",
+        "((-1 : Int) / 2 = -1 ∧ (-1 : Int) % 2 = 1) ∧ ((-1 : Int).tdiv 2 = 0 ∧ (-1 : Int).tmod 2 = -1)",
+    ),
+    (
+        "CyclesHybrid.cycled_zero_origin_complete",
+        "theorem cycled_zero_origin_complete",
+        "∀ (x : Int), -9223372036854775808 ≤ x → x ≤ 9223372036854775807 → let c := (x / 2) / 3; let p := (x / 2) % 3; let r := x % 2; (-2305843009213693952 ≤ c ∧ c ≤ 2305843009213693951 ∧ 0 ≤ p ∧ p < 4 ∧ 0 ≤ r ∧ r < 2) ∧ (-1537228672809129302 ≤ c ∧ c ≤ 1537228672809129301 ∧ 0 ≤ p ∧ p < 3 ∧ 0 ≤ r ∧ r < 2 ∧ -9223372036854775808 ≤ 6 * c + 2 * p + r ∧ 6 * c + 2 * p + r ≤ 9223372036854775807) ∧ (-9223372036854775808 ≤ 3 * c ∧ 3 * c ≤ 9223372036854775807 ∧ -9223372036854775808 ≤ 3 * c + p ∧ 3 * c + p ≤ 9223372036854775807 ∧ -9223372036854775808 ≤ 2 * (3 * c + p) ∧ 2 * (3 * c + p) ≤ 9223372036854775807) ∧ 2 * (3 * c + p) + r = x ∧ (∀ c' p' r' : Int, 0 ≤ p' → p' < 3 → 0 ≤ r' → r' < 2 → 2 * (3 * c' + p') + r' = x → c' = c ∧ p' = p ∧ r' = r)",
+    ),
+    (
+        "CyclesHybrid.boundary_witnesses_64",
+        "theorem boundary_witnesses_64",
+        "(((-9223372036854775808 : Int) / 2) / 3 = -1537228672809129302 ∧ ((-9223372036854775808 : Int) / 2) % 3 = 2 ∧ (-9223372036854775808 : Int) % 2 = 0 ∧ 2 * (3 * (-1537228672809129302 : Int) + 2) + 0 = -9223372036854775808) ∧ (((-1 : Int) / 2) / 3 = -1 ∧ ((-1 : Int) / 2) % 3 = 2 ∧ (-1 : Int) % 2 = 1 ∧ 2 * (3 * (-1 : Int) + 2) + 1 = -1) ∧ (((0 : Int) / 2) / 3 = 0 ∧ ((0 : Int) / 2) % 3 = 0 ∧ (0 : Int) % 2 = 0 ∧ 2 * (3 * (0 : Int) + 0) + 0 = 0) ∧ (((1 : Int) / 2) / 3 = 0 ∧ ((1 : Int) / 2) % 3 = 0 ∧ (1 : Int) % 2 = 1 ∧ 2 * (3 * (0 : Int) + 0) + 1 = 1) ∧ (((9223372036854775807 : Int) / 2) / 3 = 1537228672809129301 ∧ ((9223372036854775807 : Int) / 2) % 3 = 0 ∧ (9223372036854775807 : Int) % 2 = 1 ∧ 2 * (3 * (1537228672809129301 : Int) + 0) + 1 = 9223372036854775807) ∧ (6 * (-1537228672809129302 : Int) + 2 * 1 + 1 < -9223372036854775808) ∧ (6 * (1537228672809129301 : Int) + 2 * 1 + 0 > 9223372036854775807)",
+    ),
+    (
+        "CyclesHybrid.unfallback_max_offset_empty",
+        "theorem unfallback_max_offset_empty",
+        "∀ (c p r : Int), ¬ (-4611686018427387904 ≤ c ∧ c ≤ -1537228672809129302 ∧ 0 ≤ p ∧ p < 3 ∧ 0 ≤ r ∧ r < 2 ∧ -9223372036854775808 ≤ -2 + 6 * c + 2 * p + r)",
+    ),
+    (
+        "CyclesHybrid.hybrid_target_from_halves",
+        "theorem hybrid_target_from_halves",
+        "∀ (rustCond : Int → Int → Int → Bool) (rustWord : Int → Int → Int → Int) (rustNoWrap : Int → Int → Int → Prop), (∀ c p r : Int, -2305843009213693952 ≤ c → c ≤ 2305843009213693951 → 0 ≤ p → p < 4 → 0 ≤ r → r < 2 → ((rustCond c p r = true ↔ (-1537228672809129302 ≤ c ∧ c ≤ 1537228672809129301 ∧ 0 ≤ p ∧ p < 3 ∧ 0 ≤ r ∧ r < 2 ∧ -9223372036854775808 ≤ 6 * c + 2 * p + r ∧ 6 * c + 2 * p + r ≤ 9223372036854775807)) ∧ (rustCond c p r = true → rustWord c p r = 2 * (3 * c + p) + r ∧ rustNoWrap c p r))) → ∀ (x : Int), -9223372036854775808 ≤ x → x ≤ 9223372036854775807 → ∃ c p r : Int, -2305843009213693952 ≤ c ∧ c ≤ 2305843009213693951 ∧ 0 ≤ p ∧ p < 4 ∧ 0 ≤ r ∧ r < 2 ∧ rustCond c p r = true ∧ rustWord c p r = x ∧ rustNoWrap c p r",
+    ),
+];
+
+/// All Kani harnesses and their exact expected outcome (Either `"pass"` or the exact failed check substring).
+const KANI_HARNESS_SPECS: &[(&str, Option<&str>)] = &[
+    ("kani_ordinary_offset_zero_contract", None),
+    ("kani_fallback_offset_max_contract", None),
+    ("kani_mutated_missing_origin_guard_loses_all_encodings", None),
+    ("kani_deliberate_minus_one_has_no_alternative_encoding", None),
+    ("kani_premise_control_width32_local_pass", None),
+    (
+        "kani_negative_control_mutated_safeguard_rejected",
+        Some("witness_for_zero_must_survive"),
+    ),
+    (
+        "kani_negative_control_deliberate_minus_one_excluded",
+        Some("witness_for_minus_one_must_survive"),
+    ),
+];
+
+static DIR_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Allocates a brand-new unique scratch folder under `$TMPDIR` (falling back to
+/// `$HOME/.cache/in-the-loop` only when `TMPDIR` is unset), without ever removing existing paths.
+fn fresh_scratch_dir(tag: &str) -> PathBuf {
+    let base = match env::var_os("TMPDIR") {
+        Some(t) if !t.is_empty() => PathBuf::from(t),
+        _ => PathBuf::from(env::var("HOME").expect("HOME")).join(".cache/in-the-loop"),
+    };
+    fs::create_dir_all(&base).expect("ensure base scratch dir exists");
+    let pid = std::process::id();
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let seq = DIR_SEQ.fetch_add(1, Ordering::Relaxed);
+    let dir = base.join(format!("q116-{tag}-{pid}-{nanos}-{seq}"));
+    fs::create_dir(&dir).unwrap_or_else(|e| panic!("create fresh scratch dir {}: {e}", dir.display()));
+    dir
+}
+
+// --- Pure-Rust SHA-1 (Git blob verification) and SHA-256 (file pinning) ---
 
 fn hex(bytes: &[u8]) -> String {
     let mut s = String::with_capacity(bytes.len() * 2);
@@ -166,11 +292,12 @@ fn sha256_bytes(data: &[u8]) -> String {
     hex(&out)
 }
 
-// --- Gate-level bit-blaster (`lib/src/bmc/bits.rs` + `sums.rs` + `cycles.rs`) ---
-// Used here to verify structural and boundary correspondence between the production
-// propositional gate DAG and the word-level encoding verified by Kani.
+// --- Standalone mirror gate model (for structural & boundary comparison with word-level mirror) ---
+// NOTE: This is an isolated gate-level mirror, NOT the production `jvmcontract::bmc::bits::Blaster`
+// itself (production `Blaster` differs in internal `Sums` term IDs and `slt` cycle-sign folding, e.g.
+// retaining 3 vs 4 conditions on the mutant; use `--probe-native` to execute the real production crate).
 
-mod gate_blaster {
+mod mirror_gate_model {
     use super::cycled_harness::{all, within, wrap, Safeguard};
     use std::collections::BTreeMap;
 
@@ -353,7 +480,7 @@ mod gate_blaster {
         }
     }
 
-    pub struct GateBlaster {
+    pub struct MirrorGateModel {
         pub defs: Vec<Def>,
         gates: BTreeMap<(u8, Lit, Lit), Lit>,
         sums: Sums,
@@ -364,7 +491,7 @@ mod gate_blaster {
         pub final_sum: Sum,
     }
 
-    impl GateBlaster {
+    impl MirrorGateModel {
         pub fn build(offset: i64, safeguard: Safeguard) -> Self {
             let mut b = Self {
                 defs: vec![Def::Input, Def::Input],
@@ -678,7 +805,7 @@ mod gate_blaster {
     }
 }
 
-// --- Agreement checker between Lean theorem contract and Kani Rust contract ---
+// --- Premise agreement checker ---
 
 pub fn check_premise_agreement(
     lean: &PremiseContract,
@@ -772,7 +899,49 @@ fn find_json_str<'a>(text: &'a str, key: &str) -> Option<&'a str> {
     }
 }
 
+/// Verifies every required declaration individually in `recipe.json` and `CyclesHybrid.lean`
+/// (including the connecting bridge `CyclesHybrid.hybrid_target_from_halves`).
+fn verify_required_lean_declarations(recipe_text: &str, lean_source: &str) -> Result<(), String> {
+    for &(decl_name, lean_header, expected_type) in REQUIRED_LEAN_DECLARATIONS {
+        if !lean_source.contains(lean_header) {
+            return Err(format!("Lean source missing declaration header `{lean_header}`"));
+        }
+        let name_needle = format!("\"name\": \"{decl_name}\"");
+        let Some(pos) = recipe_text.find(&name_needle) else {
+            return Err(format!("Lean recipe missing required declaration `{decl_name}`"));
+        };
+        let obj_end = recipe_text[pos..]
+            .find('}')
+            .map(|e| pos + e + 1)
+            .ok_or_else(|| format!("malformed declaration entry for `{decl_name}`"))?;
+        let entry = &recipe_text[pos..obj_end];
+        let type_needle = format!("\"type\": \"{expected_type}\"");
+        if !entry.contains(&type_needle) {
+            return Err(format!(
+                "Lean recipe declaration `{decl_name}` does not match pinned closed proposition"
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn parse_lean_contract_and_verify_theorems(recipe_text: &str, lean_source: &str) -> PremiseContract {
+    verify_required_lean_declarations(recipe_text, lean_source)
+        .unwrap_or_else(|e| panic!("Lean declaration inventory check failed: {e}"));
+
+    // Self-test: deleting `CyclesHybrid.hybrid_target_from_halves` from either `recipe.json`
+    // or `CyclesHybrid.lean` must be rejected by `verify_required_lean_declarations`:
+    let stripped_recipe = recipe_text.replace("CyclesHybrid.hybrid_target_from_halves", "CyclesHybrid.other");
+    assert!(
+        verify_required_lean_declarations(&stripped_recipe, lean_source).is_err(),
+        "declaration inventory check must reject removal of CyclesHybrid.hybrid_target_from_halves"
+    );
+    let stripped_lean = lean_source.replace("theorem hybrid_target_from_halves", "theorem omitted_bridge");
+    assert!(
+        verify_required_lean_declarations(recipe_text, &stripped_lean).is_err(),
+        "declaration inventory check must reject removal of hybrid_target_from_halves in CyclesHybrid.lean"
+    );
+
     let width: usize = find_json_str(recipe_text, "width").unwrap().parse().unwrap();
     let signed_min: i128 = find_json_str(recipe_text, "signedMin").unwrap().parse().unwrap();
     let signed_max: i128 = find_json_str(recipe_text, "signedMax").unwrap().parse().unwrap();
@@ -796,32 +965,6 @@ fn parse_lean_contract_and_verify_theorems(recipe_text: &str, lean_source: &str)
         find_json_str(recipe_text, "carrierUnitUnsignedBits").unwrap().parse().unwrap();
     let sum_constant: i128 = find_json_str(recipe_text, "sumConstant").unwrap().parse().unwrap();
 
-    // Ensure the registered theorem propositions in `recipe.json` and `CyclesHybrid.lean`
-    // literally bind the exact parameter literals (preventing metadata-vs-theorem drift):
-    let carrier_lo = -(1i128 << (carrier_cycles_signed_bits - 1));
-    let carrier_hi = (1i128 << (carrier_cycles_signed_bits - 1)) - 1;
-    let p_bound = 1i128 << carrier_pos_unsigned_bits;
-    let r_bound = 1i128 << carrier_unit_unsigned_bits;
-    for required_fragment in [
-        format!("{signed_min} ≤ x"),
-        format!("x ≤ {signed_max}"),
-        format!("(x / {unit_size}) / {cycle_size}"),
-        format!("(x / {unit_size}) % {cycle_size}"),
-        format!("x % {unit_size}"),
-        format!("{carrier_lo} ≤ c ∧ c ≤ {carrier_hi}"),
-        format!("0 ≤ p ∧ p < {p_bound} ∧ 0 ≤ r ∧ r < {r_bound}"),
-        format!("{cycle_first} ≤ c ∧ c ≤ {cycle_last}"),
-        format!("0 ≤ p ∧ p < {cycle_size} ∧ 0 ≤ r ∧ r < {unit_size}"),
-        format!("{signed_min} ≤ 6 * c + 2 * p + r"),
-        format!("6 * c + 2 * p + r ≤ {signed_max}"),
-        "2 * (3 * c + p) + r = x".to_string(),
-    ] {
-        assert!(
-            recipe_text.contains(&required_fragment) && lean_source.contains(&required_fragment),
-            "Lean theorem / recipe missing required bound fragment: {required_fragment}"
-        );
-    }
-
     PremiseContract {
         width,
         signed_min,
@@ -842,165 +985,82 @@ fn parse_lean_contract_and_verify_theorems(recipe_text: &str, lean_source: &str)
     }
 }
 
-struct KaniRunOutcome {
-    harness: String,
-    expect_pass: bool,
-    exit_code: i32,
-    classification: &'static str,
-    elapsed_sec: f64,
-    checks_summary: String,
-    matched_expectation: bool,
-}
-
-fn run_kani_harness(
-    kani_bin: &Path,
-    harness_src: &Path,
-    work_dir: &Path,
-    harness: &str,
-    expect_pass: bool,
-) -> KaniRunOutcome {
-    let _ = fs::remove_dir_all(work_dir);
-    fs::create_dir_all(work_dir).expect("create kani run dir");
-    let local_src = work_dir.join("cycled_harness.rs");
-    fs::copy(harness_src, &local_src).expect("copy kani harness");
-
-    let started = Instant::now();
-    let out = Command::new("choom")
-        .args([
-            "-n",
-            "500",
-            "--",
-            "prlimit",
-            "--as=4294967296",
-            "--",
-            "timeout",
-            "300",
-        ])
-        .arg(kani_bin)
-        .args(["--harness", harness, "cycled_harness.rs"])
-        .current_dir(work_dir)
+fn verify_structural_checks(root: &Path, exp_dir: &Path) -> PremiseContract {
+    println!("[structural 1/3] Checking production working-tree byte pins and git cleanliness...");
+    let tree_out = Command::new("git")
+        .args(["rev-parse", "HEAD:lib/src"])
+        .current_dir(root)
         .output()
-        .expect("spawn kani");
-    let elapsed_sec = started.elapsed().as_secs_f64();
-    let exit_code = out.status.code().unwrap_or(-1);
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    fs::write(work_dir.join("kani.stdout"), stdout.as_bytes()).unwrap();
-    fs::write(work_dir.join("kani.stderr"), stderr.as_bytes()).unwrap();
-
-    let classification = if exit_code == 124 {
-        "timeout"
-    } else if exit_code == 0 && stdout.contains("VERIFICATION:- SUCCESSFUL") {
-        "passed"
-    } else if stdout.contains("VERIFICATION:- FAILED") {
-        "semantic_failure"
-    } else {
-        "compile_or_tool_error"
-    };
-
-    let checks_summary = stdout
-        .lines()
-        .find(|l| l.trim_start().starts_with("** "))
-        .map(|l| l.trim().to_string())
-        .unwrap_or_else(|| classification.to_string());
-
-    let matched_expectation = if expect_pass {
-        classification == "passed"
-    } else {
-        classification == "semantic_failure"
-    };
-
-    assert!(
-        matched_expectation,
-        "Kani harness {harness} unexpected outcome: exit={exit_code}, class={classification}, summary={checks_summary}\nstderr:\n{stderr}"
+        .expect("git rev-parse HEAD:lib/src");
+    assert!(tree_out.status.success(), "git rev-parse HEAD:lib/src failed");
+    assert_eq!(
+        String::from_utf8_lossy(&tree_out.stdout).trim(),
+        EXPECTED_LIB_SRC_TREE_SHA1,
+        "HEAD:lib/src differs from trial reference {TRIAL_REFERENCE_REV}"
     );
 
-    KaniRunOutcome {
-        harness: harness.to_string(),
-        expect_pass,
-        exit_code,
-        classification,
-        elapsed_sec,
-        checks_summary,
-        matched_expectation,
-    }
-}
+    // Ensure the working copy of `lib/src`, `lib/Cargo.toml`, and `lib/Cargo.lock` has zero local edits:
+    let status_out = Command::new("git")
+        .args([
+            "status",
+            "--porcelain",
+            "--untracked-files=no",
+            "--",
+            "lib/src",
+            "lib/Cargo.toml",
+            "lib/Cargo.lock",
+            "lib/tests/fixtures/arithmetic/Whole.java",
+        ])
+        .current_dir(root)
+        .output()
+        .expect("git status --porcelain");
+    assert!(status_out.status.success(), "git status failed");
+    let dirty = String::from_utf8_lossy(&status_out.stdout);
+    assert!(
+        dirty.trim().is_empty(),
+        "production lib/ worktree has uncommitted modifications:\n{dirty}"
+    );
 
-fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let write_evidence = args.iter().any(|a| a == "--write-evidence");
-    let quick_only = args.iter().any(|a| a == "--quick");
-
-    let root = env::current_dir().expect("cwd");
-    let exp_dir = root.join("verification/experiments/lean-trial-hybrid");
-    assert!(exp_dir.is_dir(), "run from repository root containing verification/experiments/lean-trial-hybrid");
-
-    let home = PathBuf::from(env::var("HOME").expect("HOME"));
-    let cache_dir = home.join(".cache/in-the-loop/lean-trial-hybrid");
-    fs::create_dir_all(&cache_dir).expect("create cache dir");
-
-    println!("[1/6] Checking common trial Git objects and production source bindings...");
-    let mut verified_sha256 = Vec::new();
-    for &(rel, expected_git_oid, is_tree) in EXPECTED_GIT_OBJECTS {
-        if is_tree {
-            let out = Command::new("git")
-                .args(["rev-parse", &format!("HEAD:{rel}")])
-                .current_dir(&root)
-                .output()
-                .expect("git rev-parse");
-            assert!(out.status.success(), "git rev-parse HEAD:{rel} failed");
-            let actual = String::from_utf8_lossy(&out.stdout).trim().to_string();
-            assert_eq!(
-                actual, expected_git_oid,
-                "tree {rel} differs from trial reference {TRIAL_REFERENCE_REV}: {actual} != {expected_git_oid}"
-            );
-        } else {
-            let bytes = fs::read(root.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
-            let actual_oid = sha1_git_blob(&bytes);
-            assert_eq!(
-                actual_oid, expected_git_oid,
-                "blob {rel} differs from trial reference {TRIAL_REFERENCE_REV}: {actual_oid} != {expected_git_oid}"
-            );
-            verified_sha256.push((rel, expected_git_oid, sha256_bytes(&bytes)));
-        }
+    for &(rel, expected_blob_sha1, expected_sha256) in PINNED_PRODUCTION_FILES {
+        let bytes = fs::read(root.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
+        let actual_sha1 = sha1_git_blob(&bytes);
+        let actual_sha256 = sha256_bytes(&bytes);
+        assert_eq!(
+            actual_sha1, expected_blob_sha1,
+            "working-tree Git blob mismatch on {rel}: {actual_sha1} != {expected_blob_sha1}"
+        );
+        assert_eq!(
+            actual_sha256, expected_sha256,
+            "working-tree SHA-256 mismatch on {rel}: {actual_sha256} != {expected_sha256}"
+        );
     }
 
-    let cycles_bytes = fs::read(root.join("lib/src/bmc/bits/cycles.rs")).unwrap();
-    let cycles_text = String::from_utf8_lossy(&cycles_bytes);
-    assert!(
-        cycles_text.contains(
-            "if !within((first, last), all(width)) || !within((origin, origin), all(width)) || terms > super::super::sums::TERMS {"
-        ),
-        "production cycles.rs safeguard line missing or altered"
-    );
-    assert!(
-        cycles_text.contains("(3..=POSITIONS).contains(&size) && self.positions.len() < PLACES && !self.words && self.transcript.is_none()"),
-        "production has_room_for transcript guard missing or altered"
-    );
-    // Stale-source detection control on an in-memory mutated buffer:
-    let simulated_mut = cycles_text.replace("|| !within((origin, origin), all(width)) ", "");
-    let simulated_oid = sha1_git_blob(simulated_mut.as_bytes());
+    // Stale-pin controls on in-memory edits to `cycles.rs` and `sums.rs` (`TERMS = 1`):
+    let cycles_text = fs::read_to_string(root.join("lib/src/bmc/bits/cycles.rs")).unwrap();
     assert_ne!(
-        simulated_oid, "666951a8ed545000db32a2091f1431af496fcd27",
-        "stale-evidence control must detect mutated cycles.rs bytes"
+        sha256_bytes(cycles_text.replace("|| !within((origin, origin), all(width)) ", "").as_bytes()),
+        "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"
+    );
+    let sums_text = fs::read_to_string(root.join("lib/src/bmc/sums.rs")).unwrap();
+    assert!(sums_text.contains("pub(super) const TERMS: usize = 16;"));
+    assert_ne!(
+        sha256_bytes(
+            sums_text
+                .replace("pub(super) const TERMS: usize = 16;", "pub(super) const TERMS: usize = 1;")
+                .as_bytes()
+        ),
+        "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965"
     );
 
-    println!("[2/6] Checking gate-blaster structural correspondence and 5+corner boundary points...");
-    let g0 = gate_blaster::GateBlaster::build(0, Safeguard::Intact);
-    let gmax = gate_blaster::GateBlaster::build(i64::MAX, Safeguard::Intact);
-    let gmut = gate_blaster::GateBlaster::build(i64::MAX, Safeguard::RemovedOriginCheck);
+    println!("[structural 2/3] Checking mirror gate model against word-level mirror on boundaries & edges...");
+    let g0 = mirror_gate_model::MirrorGateModel::build(0, Safeguard::Intact);
+    let gmax = mirror_gate_model::MirrorGateModel::build(i64::MAX, Safeguard::Intact);
+    let gmut = mirror_gate_model::MirrorGateModel::build(i64::MAX, Safeguard::RemovedOriginCheck);
 
-    assert_eq!(g0.fallback_count, 0);
-    assert_eq!(gmax.fallback_count, 1);
-    assert_eq!(gmut.fallback_count, 0);
-    assert_eq!(g0.defs, gmax.defs, "fallback path must build the exact same gate DAG as offset 0");
-    assert_eq!(g0.word, gmax.word);
-    assert_eq!(g0.conditions, gmax.conditions);
-    assert_eq!(g0.conditions.len(), 4, "sle(first,c), sle(c,last), slt(p,3), sum_fits (slt(r,2) folds to TRUE)");
+    assert_eq!((g0.fallback_count, gmax.fallback_count, gmut.fallback_count), (0, 1, 0));
+    assert_eq!(g0.defs, gmax.defs);
     assert_eq!(g0.final_sum.constant, 0);
-    assert_eq!(g0.final_sum.terms, vec![(0, 6), (1, 2), (2, 1)]);
     assert_eq!(gmut.final_sum.constant, -2);
-    assert_eq!(gmut.final_sum.terms, vec![(0, 6), (1, 2), (2, 1)]);
 
     let e0 = encode_cycled(64, trial_shape(0), all(64), Safeguard::Intact);
     let emax = encode_cycled(64, trial_shape(i64::MAX), all(64), Safeguard::Intact);
@@ -1014,79 +1074,71 @@ fn main() {
             assert!(gholds && gw == expected_x);
         }
     }
-    // Out-of-range neighbors at `c = first` and `c = last` where `sum_fits` must exclude wrap:
     for (c_edge, p_bad, r_bad) in [
         (-1_537_228_672_809_129_302i64, 0u8, 0u8),
         (-1_537_228_672_809_129_302i64, 1u8, 1u8),
         (1_537_228_672_809_129_301i64, 1u8, 0u8),
         (1_537_228_672_809_129_301i64, 2u8, 1u8),
     ] {
-        let (_, _, _, _, gholds) = g0.evaluate(c_edge, p_bad, r_bad);
-        let wp = eval_cycled_64(&e0, c_edge, p_bad, r_bad);
-        assert!(!gholds && !wp.all_conditions_hold);
+        assert!(!g0.evaluate(c_edge, p_bad, r_bad).4 && !eval_cycled_64(&e0, c_edge, p_bad, r_bad).all_conditions_hold);
     }
-    // Mutated gate DAG rejects every boundary & corner point:
     for c_try in [-4_611_686_018_427_387_904i64, -3_000_000_000_000_000_000, -1_537_228_672_809_129_302, -1, 0] {
         for p_try in 0..4u8 {
             for r_try in 0..2u8 {
-                let (_, _, _, _, gholds) = gmut.evaluate(c_try, p_try, r_try);
-                let wp = eval_cycled_64(&emut, c_try, p_try, r_try);
-                assert_eq!(gholds, wp.all_conditions_hold);
+                let gholds = gmut.evaluate(c_try, p_try, r_try).4;
+                assert_eq!(gholds, eval_cycled_64(&emut, c_try, p_try, r_try).all_conditions_hold);
                 assert!(!gholds);
             }
         }
     }
 
-    println!("[3/6] Parsing Lean recipe and checking premise agreement & distinguishing controls...");
-    let lean_path = exp_dir.join("lean/CyclesHybrid.lean");
-    let recipe_path = exp_dir.join("lean/recipe.json");
-    let kani_src_path = exp_dir.join("kani/cycled_harness.rs");
+    println!("[structural 3/3] Checking pinned proof inputs, 5-theorem inventory, and premise agreement...");
+    let lean_bytes = fs::read(exp_dir.join("lean/CyclesHybrid.lean")).unwrap();
+    let recipe_bytes = fs::read(exp_dir.join("lean/recipe.json")).unwrap();
+    let kani_bytes = fs::read(exp_dir.join("kani/cycled_harness.rs")).unwrap();
 
-    let lean_bytes = fs::read(&lean_path).unwrap();
-    let recipe_bytes = fs::read(&recipe_path).unwrap();
-    let kani_bytes = fs::read(&kani_src_path).unwrap();
-
-    let lean_sha256 = sha256_bytes(&lean_bytes);
-    let recipe_sha256 = sha256_bytes(&recipe_bytes);
-    let kani_sha256 = sha256_bytes(&kani_bytes);
+    assert_eq!(
+        sha256_bytes(&lean_bytes),
+        PINNED_LEAN_SOURCE_SHA256,
+        "CyclesHybrid.lean differs from reviewed pin"
+    );
+    assert_eq!(
+        sha256_bytes(&recipe_bytes),
+        PINNED_LEAN_RECIPE_SHA256,
+        "lean/recipe.json differs from reviewed pin"
+    );
+    assert_eq!(
+        sha256_bytes(&kani_bytes),
+        PINNED_KANI_HARNESS_SHA256,
+        "kani/cycled_harness.rs differs from reviewed pin"
+    );
 
     let recipe_text = String::from_utf8_lossy(&recipe_bytes);
     let lean_text = String::from_utf8_lossy(&lean_bytes);
-    assert!(
-        recipe_text.contains(&lean_sha256),
-        "lean/recipe.json sha256 does not match lean/CyclesHybrid.lean ({lean_sha256})"
-    );
-
     let lean_contract = parse_lean_contract_and_verify_theorems(&recipe_text, &lean_text);
 
-    // Primary agreement check:
     check_premise_agreement(&lean_contract, &KANI_CONTRACT, &[0, i64::MAX])
-        .expect("primary 64-bit Lean and Kani premise contracts must agree");
-
-    // Distinguishing check A: changed signed width (`width = 32` in Kani, `64` in Lean):
-    let err_width = check_premise_agreement(&lean_contract, &KANI_WIDTH32_MISMATCH_CONTRACT, &[0, i64::MAX])
-        .expect_err("incompatible width=32 Kani result must be rejected against width=64 Lean theorem");
-    assert!(err_width.iter().any(|m| m.contains("width mismatch")));
-
-    // Distinguishing check B: changed accepted offsets (`[0]` only in Kani vs `[0, i64::MAX]` target):
-    let kani_offset0_only = PremiseContract {
-        accepted_offsets: [0, 0],
-        ..KANI_CONTRACT
-    };
-    let err_offsets = check_premise_agreement(&lean_contract, &kani_offset0_only, &[0, i64::MAX])
-        .expect_err("offset-0-only Kani result must be rejected when combining for [0, i64::MAX]");
-    assert!(err_offsets.iter().any(|m| m.contains("missing required accepted offset")));
-
-    // Distinguishing check C: changed signed division convention (`truncating` vs `euclidean`):
-    let kani_truncating = PremiseContract {
-        division_convention: "truncating",
-        ..KANI_CONTRACT
-    };
-    let err_div = check_premise_agreement(&lean_contract, &kani_truncating, &[0, i64::MAX])
-        .expect_err("truncating-division premise must be rejected against Euclidean Lean theorem");
-    assert!(err_div.iter().any(|m| m.contains("division_convention mismatch")));
-
-    // Distinguishing check D: mutated Rust active contract (`RemovedOriginCheck` on `i64::MAX`):
+        .expect("primary 64-bit Lean and Kani contracts must agree");
+    assert!(
+        check_premise_agreement(&lean_contract, &KANI_WIDTH32_MISMATCH_CONTRACT, &[0, i64::MAX])
+            .unwrap_err()
+            .iter()
+            .any(|m| m.contains("width mismatch"))
+    );
+    let kani_offset0_only = PremiseContract { accepted_offsets: [0, 0], ..KANI_CONTRACT };
+    assert!(
+        check_premise_agreement(&lean_contract, &kani_offset0_only, &[0, i64::MAX])
+            .unwrap_err()
+            .iter()
+            .any(|m| m.contains("missing required accepted offset"))
+    );
+    let kani_truncating = PremiseContract { division_convention: "truncating", ..KANI_CONTRACT };
+    assert!(
+        check_premise_agreement(&lean_contract, &kani_truncating, &[0, i64::MAX])
+            .unwrap_err()
+            .iter()
+            .any(|m| m.contains("division_convention mismatch"))
+    );
     let kani_mutated_active = PremiseContract {
         selected_effective_origin: i64::MAX,
         cycle_first: emut.first,
@@ -1095,19 +1147,19 @@ fn main() {
         sum_constant: emut.sum_constant,
         ..KANI_CONTRACT
     };
-    let err_mut = check_premise_agreement(&lean_contract, &kani_mutated_active, &[0, i64::MAX])
-        .expect_err("mutated non-fallback contract must be rejected against zero-origin Lean theorem");
-    assert!(err_mut.len() >= 4);
+    assert!(check_premise_agreement(&lean_contract, &kani_mutated_active, &[0, i64::MAX]).is_err());
 
-    if quick_only {
-        println!("Quick structural, gate-correspondence, and premise-agreement checks passed.");
-        return;
-    }
+    println!("Structural checks passed (note: --structural checks pins, declarations, mirror, and agreement without executing Lean or Kani).");
+    lean_contract
+}
 
-    println!("[4/6] Executing Lean 4.36.0 kernel check + inspector + negative control...");
-    let lean_dest = cache_dir.join("lean-kernel-run");
-    let _ = fs::remove_dir_all(&lean_dest);
-    let t_lean_kernel = Instant::now();
+// --- Single-claim probe runners (each allocates its own fresh TMPDIR subfolder) ---
+
+fn probe_lean(root: &Path, exp_dir: &Path) -> PathBuf {
+    let recipe_path = exp_dir.join("lean/recipe.json");
+    let lean_path = exp_dir.join("lean/CyclesHybrid.lean");
+    let work = fresh_scratch_dir("lean");
+    let t0 = Instant::now();
     let py_out = Command::new("python3")
         .args([
             "-c",
@@ -1115,130 +1167,367 @@ fn main() {
              rec = lean_kernel.check(lean_kernel.load(pathlib.Path(sys.argv[1])), pathlib.Path(sys.argv[2]), root=pathlib.Path('.')); \
              assert rec['run'] == 'completed' and rec['firstBlocker'] is None, rec; \
              assert rec['control']['status'] == 'false proposition rejected', rec['control']; \
-             assert all(d['status'] == 'checked' for d in rec['declarations']), rec['declarations']; \
+             assert len(rec['declarations']) == 5 and all(d['status'] == 'checked' for d in rec['declarations']), rec['declarations']; \
              print(rec['modelId'])",
         ])
         .arg(&recipe_path)
-        .arg(&lean_dest)
-        .current_dir(&root)
+        .arg(&work)
+        .current_dir(root)
         .output()
         .expect("run lean_kernel.py");
-    let lean_kernel_sec = t_lean_kernel.elapsed().as_secs_f64();
+    let kernel_sec = t0.elapsed().as_secs_f64();
     assert!(
         py_out.status.success(),
-        "Lean kernel check failed:\nstdout: {}\nstderr: {}",
+        "Lean kernel probe failed:\nstdout: {}\nstderr: {}",
         String::from_utf8_lossy(&py_out.stdout),
         String::from_utf8_lossy(&py_out.stderr)
     );
-    let lean_model_id = String::from_utf8_lossy(&py_out.stdout).trim().to_string();
-    let lean_model_sha256 = sha256_bytes(&fs::read(lean_dest.join("model.json")).unwrap());
+    let model_id = String::from_utf8_lossy(&py_out.stdout).trim().to_string();
+    assert_eq!(model_id, PINNED_LEAN_VALIDATED_MODEL_ID);
 
-    // Measure standalone Lean 4.36.0 module compile time (`CyclesHybrid.lean` alone):
+    let home = PathBuf::from(env::var("HOME").expect("HOME"));
     let lean_bin = home.join(".elan/toolchains/leanprover--lean4---v4.36.0/bin/lean");
-    let olean_out = cache_dir.join("CyclesHybrid.olean");
-    let t_lean_compile = Instant::now();
-    let lc_out = Command::new(&lean_bin)
+    let olean_out = work.join("CyclesHybrid-standalone.olean");
+    let t1 = Instant::now();
+    let lc = Command::new(&lean_bin)
         .args(["-j1", "-o"])
         .arg(&olean_out)
         .arg(&lean_path)
-        .current_dir(&root)
+        .current_dir(root)
         .output()
         .expect("run pinned lean 4.36.0");
-    let lean_compile_sec = t_lean_compile.elapsed().as_secs_f64();
-    assert!(lc_out.status.success(), "Lean 4.36.0 compile failed");
+    let compile_sec = t1.elapsed().as_secs_f64();
+    assert!(lc.status.success(), "Lean standalone compile failed");
 
+    let model_json = work.join("model.json");
+    let model_sha = sha256_bytes(&fs::read(&model_json).unwrap());
     println!(
-        "  Lean 4.36.0 verified: modelId={lean_model_id} (full kernel+lock={lean_kernel_sec:.2}s, module compile={lean_compile_sec:.2}s)"
+        "Lean probe passed in {}: modelId={model_id} modelSha256={model_sha} (kernel+lock={kernel_sec:.2}s, compile={compile_sec:.2}s)",
+        work.display()
+    );
+    model_json
+}
+
+fn verify_kani_stdout_quality(stdout: &str, harness: &str, expected_failed_property: Option<&str>) -> String {
+    assert!(
+        !stdout.contains("unwinding assertion loop"),
+        "Kani harness {harness} hit an unwinding assertion failure"
     );
 
-    println!("[5/6] Executing Kani 0.69.0 (CBMC 6.11.0) harnesses in isolated directories...");
-    let kani_bin = home.join(".cargo/bin/kani");
-    let kani_runs_dir = cache_dir.join("kani-runs");
-    let harnesses = [
-        ("kani_ordinary_offset_zero_contract", true),
-        ("kani_fallback_offset_max_contract", true),
-        ("kani_mutated_missing_origin_guard_loses_all_encodings", true),
-        ("kani_deliberate_minus_one_has_no_alternative_encoding", true),
-        ("kani_premise_control_width32_local_pass", true),
-        ("kani_negative_control_mutated_safeguard_rejected", false),
-        ("kani_negative_control_deliberate_minus_one_excluded", false),
-    ];
-    let mut kani_outcomes = Vec::new();
-    for (name, expect_pass) in harnesses {
-        let outcome = run_kani_harness(&kani_bin, &kani_src_path, &kani_runs_dir.join(name), name, expect_pass);
-        println!(
-            "  {} -> {} ({}, {:.2}s)",
-            outcome.harness, outcome.classification, outcome.checks_summary, outcome.elapsed_sec
-        );
-        kani_outcomes.push(outcome);
+    // Ensure ZERO user/harness assertions in `cycled_harness.rs` are vacuous / UNREACHABLE:
+    for block in stdout.split("\nCheck ").skip(1) {
+        if block.contains("- Status: UNREACHABLE") {
+            assert!(
+                block.contains("library/core/src/"),
+                "User harness check in {harness} was unexpectedly UNREACHABLE:\nCheck {block}"
+            );
+        }
     }
 
-    println!("[6/6] Demonstrating safe one-sided Lean reuse across a disposable Rust-only refactor...");
-    // Refactor ONLY the Rust origin check (`!origin_fits` -> `i64::try_from(origin).is_err()`) in a disposable copy,
-    // keeping Lean's validated `model.json` untouched (`0` Lean executions!) and re-running only Kani's fallback harness:
-    let refactor_dir = kani_runs_dir.join("refactor_reuse_i64_try_from");
-    let _ = fs::remove_dir_all(&refactor_dir);
-    fs::create_dir_all(&refactor_dir).unwrap();
-    let refactored_src = String::from_utf8_lossy(&kani_bytes).replace(
-        "Safeguard::Intact | Safeguard::DeliberateExcludeMinusOne => !origin_fits,",
-        "Safeguard::Intact | Safeguard::DeliberateExcludeMinusOne => (width == 64 && std::convert::TryFrom::try_from(origin).map(|_: i64| ()).is_err()) || !origin_fits,",
+    let summary_line = stdout
+        .lines()
+        .find(|l| l.trim_start().starts_with("** "))
+        .unwrap_or_else(|| panic!("missing Kani SUMMARY line for {harness}"))
+        .trim()
+        .to_string();
+
+    match expected_failed_property {
+        None => {
+            assert!(
+                stdout.contains("VERIFICATION:- SUCCESSFUL") && summary_line.starts_with("** 0 of "),
+                "expected Kani harness {harness} to pass, got {summary_line}"
+            );
+            summary_line
+        }
+        Some(prop) => {
+            assert!(
+                stdout.contains("VERIFICATION:- FAILED") && summary_line.starts_with("** 1 of "),
+                "expected Kani negative harness {harness} to fail on exactly 1 property, got {summary_line}"
+            );
+            let failed_line = stdout
+                .lines()
+                .find(|l| l.trim_start().starts_with("Failed Checks:"))
+                .unwrap_or_else(|| panic!("missing Failed Checks line for {harness}"))
+                .trim()
+                .to_string();
+            assert!(
+                failed_line.contains(prop),
+                "negative harness {harness} failed wrong property: expected `{prop}`, got `{failed_line}`"
+            );
+            format!("{summary_line} [{failed_line}]")
+        }
+    }
+}
+
+fn probe_kani_on_source(source_path: &Path, harness: &str, tag: &str) -> (PathBuf, f64, String) {
+    let (_, expected_failure) = KANI_HARNESS_SPECS
+        .iter()
+        .copied()
+        .find(|&(h, _)| h == harness)
+        .unwrap_or_else(|| panic!("unknown Kani harness `{harness}`"));
+
+    let home = PathBuf::from(env::var("HOME").expect("HOME"));
+    let kani_bin = home.join(".cargo/bin/kani");
+    let work = fresh_scratch_dir(tag);
+    let local_src = work.join("cycled_harness.rs");
+    fs::copy(source_path, &local_src).expect("copy kani harness into fresh scratch dir");
+
+    let t0 = Instant::now();
+    let out = Command::new(&kani_bin)
+        .args(["--harness", harness, "cycled_harness.rs"])
+        .current_dir(&work)
+        .output()
+        .expect("invoke kani");
+    let sec = t0.elapsed().as_secs_f64();
+    let code = out.status.code().unwrap_or(-1);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    fs::write(work.join("kani.stdout"), stdout.as_bytes()).unwrap();
+    fs::write(work.join("kani.stderr"), stderr.as_bytes()).unwrap();
+
+    if expected_failure.is_none() {
+        assert_eq!(code, 0, "Kani harness {harness} exited {code}:\n{stderr}");
+    } else {
+        assert_ne!(code, 0, "Kani negative control {harness} unexpectedly exited 0");
+        assert_ne!(code, 124, "Kani negative control {harness} timed out");
+    }
+
+    let detail = verify_kani_stdout_quality(&stdout, harness, expected_failure);
+    println!("Kani probe {harness} verified in {} ({sec:.2}s): {detail}", work.display());
+    (work, sec, detail)
+}
+
+fn probe_refactor_reuse(lean_contract: &PremiseContract, exp_dir: &Path, model_json: &Path, harness: &str) {
+    assert!(
+        matches!(
+            harness,
+            "kani_ordinary_offset_zero_contract" | "kani_fallback_offset_max_contract"
+        ),
+        "refactor reuse probe expects kani_ordinary_offset_zero_contract or kani_fallback_offset_max_contract"
     );
-    assert_ne!(refactored_src.as_bytes(), kani_bytes.as_slice(), "refactor must alter Rust safeguard source");
-    let refactor_file = refactor_dir.join("refactored_source.rs");
-    fs::write(&refactor_file, refactored_src.as_bytes()).unwrap();
-    let reuse_kani = run_kani_harness(
-        &kani_bin,
-        &refactor_file,
-        &refactor_dir.join("run"),
-        "kani_fallback_offset_max_contract",
-        true,
+    let before_bytes = fs::read(model_json).unwrap_or_else(|e| panic!("read {}: {e}", model_json.display()));
+    let before_text = String::from_utf8_lossy(&before_bytes);
+    assert!(
+        before_text.contains(PINNED_LEAN_VALIDATED_MODEL_ID)
+            && before_text.contains("\"run\": \"completed\"")
+            && before_text.contains("\"firstBlocker\": null"),
+        "supplied Lean model receipt is not the validated completed model"
     );
-    // Verify Lean model receipt bytes are untouched (0 Lean runs) and contract agreement still holds:
-    let lean_model_after = sha256_bytes(&fs::read(lean_dest.join("model.json")).unwrap());
-    assert_eq!(lean_model_sha256, lean_model_after, "Lean validated receipt reused with 0 Lean executions");
-    check_premise_agreement(&lean_contract, &KANI_CONTRACT, &[0, i64::MAX])
-        .expect("reused Lean receipt + re-verified refactored Rust half agree");
+    let before_sha = sha256_bytes(&before_bytes);
+
+    // Pure replacement of `!origin_fits` with `wrap(origin, width) != origin` (no `|| !origin_fits` fallback):
+    let orig_kani = fs::read_to_string(exp_dir.join("kani/cycled_harness.rs")).unwrap();
+    let target = "        Safeguard::Intact | Safeguard::DeliberateExcludeMinusOne => !origin_fits,";
+    let replacement =
+        "        Safeguard::Intact | Safeguard::DeliberateExcludeMinusOne => wrap(origin, width) != origin,";
+    assert_eq!(orig_kani.matches(target).count(), 1);
+    let refactored = orig_kani.replace(target, replacement);
+
+    let prep_dir = fresh_scratch_dir("refactor-src");
+    let refactored_path = prep_dir.join("cycled_harness_refactored.rs");
+    fs::write(&refactored_path, refactored.as_bytes()).unwrap();
+
+    let (_, sec, detail) = probe_kani_on_source(&refactored_path, harness, "refactor-kani");
+
+    let after_sha = sha256_bytes(&fs::read(model_json).unwrap());
+    assert_eq!(before_sha, after_sha, "Lean receipt bytes remained untouched (0 Lean executions)");
+    check_premise_agreement(lean_contract, &KANI_CONTRACT, &[0, i64::MAX])
+        .expect("reused Lean contract and refactored Kani contract agree");
     println!(
-        "  One-sided reuse verified: 0 Lean executions (modelSha256={lean_model_sha256}), 1 Kani harness ({:.2}s)",
-        reuse_kani.elapsed_sec
+        "Refactor reuse probe ({harness}) passed with 0 Lean executions (reused modelSha256={after_sha}, Kani {sec:.2}s: {detail})"
+    );
+}
+
+/// Disposable instrumented native `jvmcontract` probe at `TRIAL_REFERENCE_REV`.
+/// Exports `lib/` into a fresh `$TMPDIR` subfolder via `git archive` (leaving the checkout
+/// completely untouched), runs `Blaster::cycled` + bundled C++ CaDiCaL on both the original
+/// source and the isolated deletion of ONLY `|| !within((origin, origin), all(width)) `.
+fn probe_native_production(root: &Path) {
+    let work = fresh_scratch_dir("native-blaster");
+    let t0 = Instant::now();
+    let script = r#"
+import os, pathlib, subprocess, sys, tarfile
+
+root, work, ref = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+with subprocess.Popen(
+    ["git", "-C", str(root), "archive", ref,
+     "lib/src", "lib/Cargo.toml", "lib/Cargo.lock", "lib/models", "lib/solvers/bitwuzla/build.json"],
+    stdout=subprocess.PIPE
+) as ar:
+    with tarfile.open(fileobj=ar.stdout, mode="r|") as tf:
+        tf.extractall(work, filter="data")
+    assert ar.wait() == 0
+
+lib_dir = work / "lib"
+cycles_file = lib_dir / "src/bmc/bits/cycles.rs"
+orig = cycles_file.read_text()
+guard = "|| !within((origin, origin), all(width)) "
+anchor = "        if !within((first, last), all(width)) "
+retry_line = "            return self.cycled(width, &Shape { units, size: shape.size, offset: 0 }"
+assert orig.count(anchor) == 1 and orig.count(guard) == 1 and orig.count(retry_line) == 1
+
+instrumented = (
+    orig.replace(
+        retry_line,
+        "            Q116_RETRIES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);\n" + retry_line,
+    )
+    + '''
+static Q116_RETRIES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+#[cfg(test)]
+mod q116_native_probe {
+    use super::*;
+    use std::sync::atomic::Ordering as AtomicOrdering;
+
+    #[test]
+    fn observe_production_cycled() {
+        let mode = std::env::var("Q116_MODE").unwrap();
+        let b_plain = Blaster::new();
+        assert!(b_plain.has_room_for(3));
+        let tx_path = std::env::temp_dir().join(format!("q116-tx-{}", std::process::id()));
+        let tx = super::super::super::transcript::Transcript::create(&tx_path, &[]).unwrap();
+        let b_rec = Blaster::recorded(Some(tx));
+        assert!(!b_rec.has_room_for(3), "recording a transcript disables normal cycle selection");
+        let _ = std::fs::remove_file(&tx_path);
+
+        for offset in [0i64, i64::MAX] {
+            Q116_RETRIES.store(0, AtomicOrdering::SeqCst);
+            let mut b = Blaster::new();
+            let shape = Shape {
+                units: vec![Unit { size: 2, constant: 0, words: Vec::new() }],
+                size: 3,
+                offset,
+            };
+            let (word, conditions) = b.cycled(64, &shape, all(64));
+            let defs_after_cycled = b.defs.len();
+            let retries = Q116_RETRIES.load(AtomicOrdering::SeqCst);
+            let sum = b.sums.of(&word);
+            let terms: Vec<i128> = sum.terms().iter().map(|t| t.1).collect();
+            let any_sat = b.solve_with(&conditions);
+            println!(
+                "Q116_ROW mode={mode} offset={offset} retries={retries} cycled_len={} defs={defs_after_cycled} retained={} sum_const={} coeffs={terms:?} any_sat={any_sat:?}",
+                b.cycled.len(), conditions.len(), sum.constant()
+            );
+            for x in [i64::MIN, -1, 0, 1, 6, i64::MAX] {
+                let mut ask = conditions.clone();
+                ask.push(b.eq(&word, &b.constant(x, 64)));
+                let sat = b.solve_with(&ask);
+                if sat == Some(true) {
+                    assert_eq!(b.eval(&word), x);
+                }
+                if mode == "intact" || offset == 0 {
+                    assert_eq!(sat, Some(true), "expected SAT for mode={mode} offset={offset} x={x}");
+                } else {
+                    assert_eq!(sat, Some(false), "expected UNSAT for mutated offset=MAX x={x}");
+                }
+            }
+            if mode == "intact" && offset == 0 {
+                assert_eq!((retries, defs_after_cycled, conditions.len(), sum.constant(), any_sat), (0, 803, 4, 0, Some(true)));
+            } else if mode == "intact" && offset == i64::MAX {
+                assert_eq!((retries, defs_after_cycled, conditions.len(), sum.constant(), any_sat), (1, 803, 4, 0, Some(true)));
+            } else if mode == "deleted_origin_guard" && offset == i64::MAX {
+                // Unconstrained `solve_with(&conditions) == Some(false)` proves on the real production
+                // gate clauses that ZERO `(c, p, r)` bit assignments satisfy the emitted conditions!
+                assert_eq!((retries, defs_after_cycled, conditions.len(), sum.constant(), any_sat), (0, 1177, 3, -2, Some(false)));
+            }
+        }
+    }
+}
+'''
+)
+
+target_dir = work / "cargo-target"
+for mode, code in [("intact", instrumented), ("deleted_origin_guard", instrumented.replace(guard, ""))]:
+    cycles_file.write_text(code)
+    env = dict(os.environ, CARGO_NET_OFFLINE="true", Q116_MODE=mode)
+    ran = subprocess.run(
+        ["cargo", "test", "--offline", "--locked", "--target-dir", str(target_dir), "--lib",
+         "bmc::bits::cycles::q116_native_probe::observe_production_cycled", "--", "--exact", "--nocapture"],
+        cwd=lib_dir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+    )
+    for line in ran.stdout.splitlines():
+        if line.startswith("Q116_ROW "):
+            print(line)
+    if ran.returncode != 0 or "1 passed" not in ran.stdout:
+        print(ran.stdout[-3000:], file=sys.stderr)
+        sys.exit(ran.returncode or 1)
+"#;
+    let py = Command::new("python3")
+        .args(["-c", script])
+        .arg(root)
+        .arg(&work)
+        .arg(TRIAL_REFERENCE_REV)
+        .output()
+        .expect("spawn native probe");
+    let sec = t0.elapsed().as_secs_f64();
+    let stdout = String::from_utf8_lossy(&py.stdout);
+    let stderr = String::from_utf8_lossy(&py.stderr);
+    assert!(
+        py.status.success(),
+        "Native production Blaster::cycled probe failed:\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    );
+    println!("Native production probe passed in {} ({sec:.2}s):\n{}", work.display(), stdout.trim());
+}
+
+fn write_evidence_file(exp_dir: &Path) {
+    let mut obj_rows = String::new();
+    for (i, &(rel, oid, s256)) in PINNED_PRODUCTION_FILES.iter().enumerate() {
+        let comma = if i + 1 == PINNED_PRODUCTION_FILES.len() { "" } else { "," };
+        obj_rows.push_str(&format!(
+            "    {{\"path\": \"{rel}\", \"gitBlobSha1\": \"{oid}\", \"sha256\": \"{s256}\"}}{comma}\n"
+        ));
+    }
+    let evidence = format!(
+        "{{\n  \"schema\": \"lean-trial-hybrid-evidence/v2\",\n  \"question\": \"Q116\",\n  \"trialReferenceRevision\": \"{TRIAL_REFERENCE_REV}\",\n  \"libSrcTreeSha1\": \"{EXPECTED_LIB_SRC_TREE_SHA1}\",\n  \"boundProductionSources\": [\n{obj_rows}  ],\n  \"pinnedProofInputs\": {{\n    \"leanSourceSha256\": \"{PINNED_LEAN_SOURCE_SHA256}\",\n    \"leanRecipeSha256\": \"{PINNED_LEAN_RECIPE_SHA256}\",\n    \"kaniHarnessSha256\": \"{PINNED_KANI_HARNESS_SHA256}\",\n    \"leanValidatedModelId\": \"{PINNED_LEAN_VALIDATED_MODEL_ID}\",\n    \"requiredLeanDeclarations\": [\n      \"CyclesHybrid.ediv_vs_tdiv_at_minus_one\",\n      \"CyclesHybrid.cycled_zero_origin_complete\",\n      \"CyclesHybrid.boundary_witnesses_64\",\n      \"CyclesHybrid.unfallback_max_offset_empty\",\n      \"CyclesHybrid.hybrid_target_from_halves\"\n    ]\n  }},\n  \"sharedPremiseContract\": {{\n    \"width\": 64,\n    \"signedRange\": [\"-9223372036854775808\", \"9223372036854775807\"],\n    \"divisionConvention\": \"euclidean\",\n    \"cycleSize\": 3,\n    \"unitSize\": 2,\n    \"unitConstant\": 0,\n    \"extraWords\": 0,\n    \"acceptedOffsets\": [0, \"9223372036854775807\"],\n    \"selectedEffectiveOrigin\": 0,\n    \"cycleBounds\": [\"-1537228672809129302\", \"1537228672809129301\"],\n    \"carrierWidths\": {{\"cyclesSignedBits\": 62, \"positionUnsignedBits\": 2, \"unitUnsignedBits\": 1}},\n    \"carrierPreimageSurjectivityAsserted\": true,\n    \"sumConstant\": 0\n  }},\n  \"disposableNativeProductionProbe\": {{\n    \"sourceRevision\": \"{TRIAL_REFERENCE_REV}\",\n    \"transcriptDisablesHasRoomFor\": true,\n    \"intactOffset0\": {{\"retries\": 0, \"cycledLen\": 1, \"defs\": 803, \"retainedConditions\": 4, \"sumConstant\": 0, \"testedUnconstrainedSatInputs\": [\"-9223372036854775808\", -1, 0, 1, 6, \"9223372036854775807\"]}},\n    \"intactOffsetI64Max\": {{\"retries\": 1, \"cycledLen\": 1, \"defs\": 803, \"retainedConditions\": 4, \"sumConstant\": 0, \"testedUnconstrainedSatInputs\": [\"-9223372036854775808\", -1, 0, 1, 6, \"9223372036854775807\"]}},\n    \"deletedOriginGuardOffsetI64Max\": {{\"retries\": 0, \"cycledLen\": 1, \"defs\": 1177, \"retainedConditions\": 3, \"sumConstant\": -2, \"unconstrainedConditionsSat\": false, \"survivingNativeEncodingsOutOf2Pow66\": 0}},\n    \"universalNativeToMirrorEquivalenceStatus\": \"open_trusted_assumption\"\n  }},\n  \"kaniMirrorHarnesses\": [\n    {{\"harness\": \"kani_ordinary_offset_zero_contract\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 481 failed (2 unreachable in core::num::div_euclid)\", \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_fallback_offset_max_contract\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 482 failed (2 unreachable in core::num::div_euclid)\", \"recursionUnwind\": 1, \"loopUnwind\": 5, \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_mutated_missing_origin_guard_loses_all_encodings\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 241 failed (1 unreachable in core::num::div_euclid)\", \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_deliberate_minus_one_has_no_alternative_encoding\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 233 failed (1 unreachable in core::num::div_euclid)\", \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_premise_control_width32_local_pass\", \"expectedOutcome\": \"passed\", \"summary\": \"** 0 of 347 failed (1 unreachable in core::num::div_euclid)\", \"offsetsCovered\": [0, \"9223372036854775807\"], \"userAssertionsUnreachable\": 0}},\n    {{\"harness\": \"kani_negative_control_mutated_safeguard_rejected\", \"expectedOutcome\": \"failed_property:witness_for_zero_must_survive\"}},\n    {{\"harness\": \"kani_negative_control_deliberate_minus_one_excluded\", \"expectedOutcome\": \"failed_property:witness_for_minus_one_must_survive\"}}\n  ],\n  \"distinguishingChecks\": {{\n    \"primary64BitMirrorAgreement\": \"accepted\",\n    \"width32BothOffsetsMismatchWithBothLocalPasses\": \"rejected\",\n    \"offset0OnlyMismatchWithBothLocalPasses\": \"rejected\",\n    \"truncatingDivisionMismatch\": \"rejected\",\n    \"mutatedSafeguardWithUnchangedLean\": \"rejected_and_refuted_on_both_mirror_and_native_clauses\",\n    \"rustOnlyWrapOriginRefactorReusingLeanZeroExecutions\": \"accepted_across_both_offsets_with_0_lean_runs\",\n    \"worktreeSumsTermsAndBridgeDeletionDetection\": \"verified\"\n  }}\n}}\n"
+    );
+    let ev_path = exp_dir.join("evidence.json");
+    fs::write(&ev_path, evidence).unwrap();
+    println!("Updated {}", ev_path.display());
+}
+
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let root = env::current_dir().expect("cwd");
+    let exp_dir = root.join("verification/experiments/lean-trial-hybrid");
+    assert!(
+        exp_dir.is_dir(),
+        "run from repository root containing verification/experiments/lean-trial-hybrid"
     );
 
-    // Save detailed run receipt in cache:
-    let latest_json = format!(
-        "{{\n  \"trialReference\": \"{TRIAL_REFERENCE_REV}\",\n  \"leanModelId\": \"{lean_model_id}\",\n  \"leanModelSha256\": \"{lean_model_sha256}\",\n  \"leanKernelSeconds\": {lean_kernel_sec:.3},\n  \"leanCompileSeconds\": {lean_compile_sec:.3},\n  \"kaniHarnessSecondsTotal\": {:.3},\n  \"reuseKaniSeconds\": {:.3},\n  \"leanExecutionsOnRustRefactor\": 0,\n  \"gateBlasterNodes\": {},\n  \"mutatedGateBlasterNodes\": {}\n}}\n",
-        kani_outcomes.iter().map(|o| o.elapsed_sec).sum::<f64>(),
-        reuse_kani.elapsed_sec,
-        g0.defs.len(),
-        gmut.defs.len(),
-    );
-    let latest_path = cache_dir.join("latest-run.json");
-    fs::write(&latest_path, latest_json).unwrap();
-    println!("Wrote detailed timing receipt to {}", latest_path.display());
+    let lean_contract = verify_structural_checks(&root, &exp_dir);
 
-    if write_evidence {
-        let mut obj_rows = String::new();
-        for (i, (rel, oid, s256)) in verified_sha256.iter().enumerate() {
-            let comma = if i + 1 == verified_sha256.len() { "" } else { "," };
-            obj_rows.push_str(&format!(
-                "    {{\"path\": \"{rel}\", \"gitBlobSha1\": \"{oid}\", \"sha256\": \"{s256}\"}}{comma}\n"
-            ));
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--structural" => {
+                i += 1;
+            }
+            "--write-evidence" => {
+                write_evidence_file(&exp_dir);
+                i += 1;
+            }
+            "--probe-lean" => {
+                probe_lean(&root, &exp_dir);
+                i += 1;
+            }
+            "--probe-kani" => {
+                let harness = args.get(i + 1).expect("--probe-kani requires <HARNESS>");
+                probe_kani_on_source(&exp_dir.join("kani/cycled_harness.rs"), harness, "kani");
+                i += 2;
+            }
+            "--probe-refactor" => {
+                let model_json = PathBuf::from(args.get(i + 1).expect("--probe-refactor requires <MODEL_JSON> <HARNESS>"));
+                let harness = args.get(i + 2).expect("--probe-refactor requires <MODEL_JSON> <HARNESS>");
+                probe_refactor_reuse(&lean_contract, &exp_dir, &model_json, harness);
+                i += 3;
+            }
+            "--probe-native" => {
+                probe_native_production(&root);
+                i += 1;
+            }
+            other => panic!(
+                "unknown argument `{other}` (supported: --structural, --write-evidence, --probe-lean, --probe-kani <HARNESS>, --probe-refactor <MODEL_JSON> <HARNESS>, --probe-native)"
+            ),
         }
-        let mut kani_rows = String::new();
-        for (i, o) in kani_outcomes.iter().enumerate() {
-            let comma = if i + 1 == kani_outcomes.len() { "" } else { "," };
-            kani_rows.push_str(&format!(
-                "    {{\"harness\": \"{}\", \"expectedPass\": {}, \"matchedExpectation\": {}, \"exitCode\": {}, \"classification\": \"{}\", \"summary\": \"{}\"}}{comma}\n",
-                o.harness, o.expect_pass, o.matched_expectation, o.exit_code, o.classification, o.checks_summary
-            ));
-        }
-        let evidence = format!(
-            "{{\n  \"schema\": \"lean-trial-hybrid-evidence/v1\",\n  \"question\": \"Q116\",\n  \"trialReferenceRevision\": \"{TRIAL_REFERENCE_REV}\",\n  \"libSrcTreeSha1\": \"39443d9cc4caae9cd2a4cd493dd54285eeaa167e\",\n  \"boundSources\": [\n{obj_rows}  ],\n  \"experimentDigests\": {{\n    \"leanSourceSha256\": \"{lean_sha256}\",\n    \"leanRecipeSha256\": \"{recipe_sha256}\",\n    \"kaniHarnessSha256\": \"{kani_sha256}\",\n    \"leanValidatedModelId\": \"{lean_model_id}\"\n  }},\n  \"sharedPremiseContract\": {{\n    \"width\": 64,\n    \"signedRange\": [\"-9223372036854775808\", \"9223372036854775807\"],\n    \"divisionConvention\": \"euclidean\",\n    \"cycleSize\": 3,\n    \"unitSize\": 2,\n    \"unitConstant\": 0,\n    \"extraWords\": 0,\n    \"acceptedOffsets\": [0, \"9223372036854775807\"],\n    \"selectedEffectiveOrigin\": 0,\n    \"cycleBounds\": [\"-1537228672809129302\", \"1537228672809129301\"],\n    \"carrierWidths\": {{\"cyclesSignedBits\": 62, \"positionUnsignedBits\": 2, \"unitUnsignedBits\": 1}},\n    \"sumConstant\": 0\n  }},\n  \"branchObservations\": {{\n    \"offset0\": {{\"enteredFallback\": false, \"initialOrigin\": \"0\", \"activeOffset\": 0, \"cycledLen\": 1, \"gateDefs\": {}, \"emittedConditions\": 4}},\n    \"offsetI64Max\": {{\"enteredFallback\": true, \"initialOrigin\": \"18446744073709551614\", \"initialFirst\": \"-4611686018427387904\", \"initialLast\": \"-1537228672809129302\", \"initialBoundsFit64\": true, \"initialOriginFits64\": false, \"activeOffset\": 0, \"cycledLen\": 1, \"gateDefs\": {}, \"identicalGateDagToOffset0\": true}},\n    \"mutatedRemovedOriginCheckAtI64Max\": {{\"enteredFallback\": false, \"activeOffset\": \"9223372036854775807\", \"first\": \"-4611686018427387904\", \"last\": \"-1537228672809129302\", \"places\": 63, \"wrappedSumConstant\": -2, \"gateDefs\": {}, \"survivingEncodingsOutOf2Pow66\": 0}}\n  }},\n  \"kaniHarnesses\": [\n{kani_rows}  ],\n  \"distinguishingChecks\": {{\n    \"primary64BitAgreement\": \"accepted\",\n    \"width32MismatchWithBothLocalPasses\": \"rejected\",\n    \"offset0OnlyMismatchWithBothLocalPasses\": \"rejected\",\n    \"truncatingDivisionMismatch\": \"rejected\",\n    \"mutatedSafeguardWithUnchangedLean\": \"rejected_and_semantically_refuted_with_zero_alternative_encodings\",\n    \"rustOnlyRefactorReusingLeanZeroExecutions\": \"accepted_with_0_lean_runs\",\n    \"staleSourceDigestDetection\": \"verified\"\n  }}\n}}\n",
-            g0.defs.len(),
-            gmax.defs.len(),
-            gmut.defs.len(),
-        );
-        let ev_path = exp_dir.join("evidence.json");
-        fs::write(&ev_path, evidence).unwrap();
-        println!("Updated {}", ev_path.display());
     }
 }

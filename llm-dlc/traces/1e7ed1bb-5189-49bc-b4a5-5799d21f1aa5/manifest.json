@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T12:45:08Z",
-  "duration_seconds": 16415,
+  "ended": "2026-12-27T12:59:15Z",
+  "duration_seconds": 17262,
   "stats": {
     "turns": 1,
-    "api_calls": 66,
-    "tool_calls": 95,
+    "api_calls": 81,
+    "tool_calls": 108,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 398812,
+    "peak_context_tokens": 465742,
     "usage": {
-      "input_tokens": 641185,
-      "output_tokens": 150478,
-      "cache_read_input_tokens": 14772650,
+      "input_tokens": 793843,
+      "output_tokens": 202169,
+      "cache_read_input_tokens": 21275729,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
+    "Bash": 46,
     "Read": 42,
-    "Bash": 38,
-    "update_steps": 6,
-    "Write": 5,
-    "Edit": 4
+    "Edit": 7,
+    "Write": 7,
+    "update_steps": 6
   },
   "files_touched": [
     "verification/experiments/lean-trial-hybrid/README.md",
@@ -46,24 +46,24 @@
     {
       "index": 0,
       "started": "2026-12-27T08:11:33Z",
-      "ended": "2026-12-27T12:45:08Z",
+      "ended": "2026-12-27T12:59:15Z",
       "turns": 1,
-      "api_calls": 66,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 641185,
-        "output_tokens": 150478,
-        "cache_read_input_tokens": 14772650,
+        "input_tokens": 793843,
+        "output_tokens": 202169,
+        "cache_read_input_tokens": 21275729,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 398812
+      "peak_context_tokens": 465742
     }
   ],
   "log": {
-    "sha256": "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c",
-    "bytes": 1041543,
-    "lines": 181,
+    "sha256": "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92",
+    "bytes": 1188328,
+    "lines": 214,
     "gzip_bytes": null,
-    "cutId": "0366df128ea2d11d6aa61d1e33fd2712208f96805162fac3ad9c4c1d5a770805",
+    "cutId": "4146f3f96e1c8a19f1b9f47cabc29c431a6ca5e10dee4ddeb132a4ee5c677862",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -84,6 +84,14 @@
       "summary": "Assert carrier preimage surjectivity and both-offset 32-bit control",
       "body": "Adopt reviewer lc-r-3 advice on cycled_harness.rs so every mathematical carrier tuple quantified by Lean's hKani (-2^61 <= c <= 2^61 - 1, 0 <= p < 4, 0 <= r < 2) is asserted to survive the 62/2/1-bit sext/zext carrier decoding unchanged and satisfy the condition-iff and reconstruction equations directly on the raw preimage, ruling out a collapsed decoder. Also verify both offset 0 and offset i64::MAX in kani_premise_control_width32_local_pass so signed width is the sole changed premise. Verified with check.rs --write-evidence, doc_links.py --changed, sync.py scan, and test_costs.py run --changed --from 906e102609b9a99047f4e0d1cf0e24415ec2508b.",
       "log_sha256": "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c"
+    },
+    {
+      "change_id": "yroxtmvtklvxtzunwkmlnvvunmquvyyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Address review advice on TMPDIR probes, pins, and native scope",
+      "body": "Adopt reviewer lc-r-3 advice across check.rs, cycled_harness.rs, README.md, and evidence.json: allocate fresh never-deleted TMPDIR subfolders per invocation and expose single-claim probe modes (--probe-lean, --probe-kani, --probe-refactor, --probe-native) beside fast default --structural checks; pin working-tree bytes of nine production files (including sums.rs, bits.rs, sat.rs) plus all five required Lean declarations individually including CyclesHybrid.hybrid_target_from_halves; assert zero unreachable user Kani checks and exact expected failed property names on negative controls; use wrap(origin, width) != origin across both offsets for zero-Lean-execution reuse; and add a disposable native Blaster::cycled + CaDiCaL probe while explicitly keeping universal mirror-to-production gate equivalence open.",
+      "log_sha256": "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92"
     }
   ],
   "logs": {
@@ -102,6 +110,15 @@
       "lines": 181,
       "gzip_bytes": null,
       "cutId": "0366df128ea2d11d6aa61d1e33fd2712208f96805162fac3ad9c4c1d5a770805",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "1642f51d692dc3a2f2b29f234c57adbc3149df747d69ed224f259ecef6a77e92": {
+      "url": null,
+      "bytes": 1188328,
+      "lines": 214,
+      "gzip_bytes": null,
+      "cutId": "4146f3f96e1c8a19f1b9f47cabc29c431a6ca5e10dee4ddeb132a4ee5c677862",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
