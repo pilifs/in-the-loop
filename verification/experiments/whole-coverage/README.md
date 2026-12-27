@@ -56,7 +56,7 @@ All production code under `lib/`, `lib/tests/costs.json`, and prior trial folder
   into an out-of-tree scratch copy under `~/.cache/in-the-loop/whole-coverage-q181/` when
   `--run-scoped-rust-probe` is invoked inside a 4 GiB `systemd-run --user --scope`.
 - [`check_whole_coverage.py`](check_whole_coverage.py) — Repeatable generator, zero-hint
-  compositional `2^66` gate-graph consumer, `--point` inspector, Q117 refusal check, and 10-method
+  compositional `2^66` gate-graph consumer, `--point` inspector, Q117 refusal check, and 11-method
   `unittest` verification suite (named `check_*.py` so `lib/tests/costs.json` stays untouched).
 - [`results.json`](results.json) — Machine-readable record of verified source and bytecode digests,
   Q118 reconciliation, Lean 4.36.0 `modelId` and `registrationSha256`, compositional graph
@@ -227,9 +227,18 @@ For every signed 64-bit millisecond timestamp `x : BitVec 64` (`x.toInt ∈ [-2^
   - **Unchanged & Valid Restored Positive Controls:** Unchanged `whole_cycled_graph.json` and a
     gate-commuted, condition-reversed 5,744-gate graph under fresh SHA-256 digests both return
     `verified_all_2_pow_64`.
-  - **Wrong Unit Order & Stale Attribution:** `[86400, 1000]` (same product `3,024,000,000`, fresh
-    digests) returns `refused_wrong_unit_order`; altered source digest or altered requested offset
-    under fresh bundle digests returns `refused_stale_attribution`.
+  - **Wrong Unit Order, Full Metadata/Stage-Width Attribution, & Malformed-Node Controls:**
+    `[86400, 1000]` (same product `3,024,000,000`, fresh digests) returns `refused_wrong_unit_order`;
+    altered source digest, altered requested offset, altered `attribution.effectiveShape.effectiveOffset`,
+    altered top-level `sumFitsWidth` / `partFreshBits` / `frames`, or unexpected schema keys under
+    fresh bundle digests return `refused_stale_attribution` / `refused_malformed_graph`; `null`,
+    empty-list, or boolean gate/literal nodes under fresh `graphSha256` + `bundleSha256` return
+    `refused_malformed_graph` cleanly without `TypeError`.
+  - **Live-Probe Staging & Output Validator Controls (`test_11`):** Verifies scratch crate staging
+    includes `models/observer.zip` and `solvers/bitwuzla/build.json`, `--offline --locked` Cargo
+    invocation, `javac -proc:none -parameters -g`, and strict validation of `Whole.class` SHA-256,
+    `verified` non-vacuous caller verdict, `native.cycles`, and full two-frame requested/effective
+    traces.
   - **Failed Bound / Exhausted Resource:** Tight ROBDD node budget (`max_bdd_nodes = 16`), tight
     component variable bound (`max_component_vars = 8`), and tight SAT conflict budget
     (`max_sat_conflicts = 5`) all return `inconclusive`.
@@ -237,10 +246,10 @@ For every signed 64-bit millisecond timestamp `x : BitVec 64` (`x.toInt ∈ [-2^
     `size = 35` two-unit `Whole` and `size = 3` two-unit requests with `malformed_evidence`.
 - **Observed Resource Costs:**
   - `lean_kernel.check` on [`whole-coverage.lean-recipe.json`](whole-coverage.lean-recipe.json):
-    **`72.57 s`** wall, **`1,625,952 KiB` (`~1.55 GiB`)** peak RSS.
-  - Compositional `2^66` 5,744-gate graph verification: **`0.090 s` (`89.9 ms`)** wall, `9,981` peak
+    **`~73 s`** wall, **`~1.63e6 KiB` (`~1.55 GiB`)** peak RSS.
+  - Compositional `2^66` 5,744-gate graph verification: **`~0.090 s` (`~90 ms`)** wall, `9,981` peak
     ROBDD nodes.
-  - Full 10-method `check_whole_coverage.py -v` suite (including Lean kernel check and all negative
+  - Full 11-method `check_whole_coverage.py -v` suite (including Lean kernel check and all negative
     controls): **`~106 s`** wall, **`~1.55 GiB`** peak RSS.
 
 ---

@@ -1165,13 +1165,24 @@ def refresh_bundle_digests(bundle: dict[str, Any]) -> dict[str, Any]:
     """Recompute `defsCount`, `graphSha256`, and `bundleSha256` so metadata is completely fresh."""
     updated = copy.deepcopy(bundle)
     updated.pop("bundleSha256", None)
-    updated["defsCount"] = len(updated["gates"])
+    raw_gates = updated.get("gates")
+    if isinstance(raw_gates, list):
+        norm_gates = [list(g) if isinstance(g, (list, tuple)) else g for g in raw_gates]
+        updated["defsCount"] = len(norm_gates)
+    else:
+        norm_gates = raw_gates
+    raw_words = updated.get("wordLits")
+    norm_words = list(raw_words) if isinstance(raw_words, (list, tuple)) else raw_words
+    raw_conds = updated.get("condLits")
+    norm_conds = list(raw_conds) if isinstance(raw_conds, (list, tuple)) else raw_conds
     graph_core = {
-        "gates": [list(g) for g in updated["gates"]],
-        "wordLits": list(updated["wordLits"]),
-        "condLits": list(updated["condLits"]),
+        "gates": norm_gates,
+        "wordLits": norm_words,
+        "condLits": norm_conds,
     }
-    updated["gates"] = graph_core["gates"]
+    updated["gates"] = norm_gates
+    updated["wordLits"] = norm_words
+    updated["condLits"] = norm_conds
     updated["graphSha256"] = canonical_sha256(graph_core)
     updated["bundleSha256"] = canonical_sha256(updated)
     return updated
@@ -1182,8 +1193,26 @@ def refresh_bundle_digests(bundle: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def normalize_gates(raw_gates: list[Any]) -> list[tuple[Any, ...]]:
-    return [tuple(g) for g in raw_gates]
+def _is_strict_int(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool)
+
+
+def normalize_gates(raw_gates: Any) -> list[tuple[Any, ...]]:
+    if not isinstance(raw_gates, list):
+        raise StrictDagError(f"gates must be a list, got {type(raw_gates).__name__}")
+    out: list[tuple[Any, ...]] = []
+    for idx, g in enumerate(raw_gates):
+        if not isinstance(g, (list, tuple)) or len(g) == 0:
+            raise StrictDagError(f"gate {idx} must be a non-empty list, got {type(g).__name__}")
+        if not isinstance(g[0], str):
+            raise StrictDagError(f"gate {idx} op tag must be str, got {type(g[0]).__name__}")
+        for pos, operand in enumerate(g[1:], start=1):
+            if not _is_strict_int(operand):
+                raise StrictDagError(
+                    f"gate {idx} operand[{pos}] must be strict int, got {type(operand).__name__}"
+                )
+        out.append(tuple(g))
+    return out
 
 
 def validate_dag_strict(
@@ -1196,6 +1225,10 @@ def validate_dag_strict(
     expected_cond_arity: int | None = 6,
 ) -> dict[str, Any]:
     """Strict structural and 6-condition cycle-interface check with zero default-Boolean repair."""
+    if not isinstance(word_lits, list) or any(not _is_strict_int(x) for x in word_lits):
+        raise StrictDagError("wordLits must be a list of strict integer literals")
+    if not isinstance(cond_lits, list) or any(not _is_strict_int(x) for x in cond_lits):
+        raise StrictDagError("condLits must be a list of strict integer literals")
     if not gates or gates[0] != ("unused",):
         raise StrictDagError("slot 0 must be ('unused',)")
     defined: set[int] = set()
@@ -1212,7 +1245,7 @@ def validate_dag_strict(
                 raise StrictDagError(f"malformed constTrue at {idx}")
             op_counts["constTrue"] += 1
         elif op == "input":
-            if len(g) != 2 or not isinstance(g[1], int) or not (1 <= g[1] <= num_inputs):
+            if len(g) != 2 or not _is_strict_int(g[1]) or not (1 <= g[1] <= num_inputs):
                 raise StrictDagError(f"gate {idx} has out-of-range input bit {g}")
             if g[1] in seen_inputs:
                 raise StrictDagError(f"duplicate input bit {g[1]} at gate {idx}")
@@ -1741,6 +1774,108 @@ def _build_sle_signed_const_bdd(
     return _build_ult_const_bdd(bdd, flipped, target_u + 1)
 
 
+EXPECTED_BUNDLE_KEYS = frozenset(
+    {
+        "schema",
+        "origin",
+        "attribution",
+        "partFreshBits",
+        "totalInputBits",
+        "defsCount",
+        "sumFitsWidth",
+        "sumConstant",
+        "sumTerms",
+        "frames",
+        "graphSha256",
+        "gates",
+        "wordLits",
+        "condLits",
+        "bundleSha256",
+    }
+)
+
+EXPECTED_ATTRIBUTION_KEYS = frozenset(
+    {"callerTarget", "fixturePath", "sourceSha256", "requestedShape", "effectiveShape"}
+)
+
+
+def derive_expected_whole_metadata(root: Path = ROOT) -> dict[str, Any]:
+    """Independently derive expected attribution, effective shape, stage widths, frames, and summary."""
+    expected_srcs = {rel: sha256_file(root / rel) for rel in sorted(PINNED_SOURCE_SHA256)}
+    expected_srcs["lib/src/bmc/quotients.rs"] = sha256_file(root / "lib/src/bmc/quotients.rs")
+    expected_units = [
+        {"size": 1000, "constant": 0, "words": []},
+        {"size": 86400, "constant": 0, "words": []},
+    ]
+    swapped_units = [
+        {"size": 86400, "constant": 0, "words": []},
+        {"size": 1000, "constant": 0, "words": []},
+    ]
+    expected_requested_shape = {
+        "width": 64,
+        "least": str(I64_MIN),
+        "most": str(I64_MAX),
+        "size": WHOLE_SIZE,
+        "offset": WHOLE_REQUESTED_OFFSET,
+        "units": expected_units,
+        "cycleProduct": WHOLE_CYCLE_PRODUCT,
+    }
+    expected_effective_shape = {
+        "branch": "fallback_zero_origin",
+        "fallbackTrigger": "origin_outside_i64 (-9223372036915200000 < -9223372036854775808)",
+        "effectiveOffset": 0,
+        "firstBound": WHOLE_FIRST_BOUND,
+        "lastBound": WHOLE_LAST_BOUND,
+        "partFreshBits": [33, 6, 17, 10],
+        "sumFitsWidth": 65,
+        "emittedLoopUnitOrder": [35, 86400, 1000],
+        "linearCoefficients": [3024000000, 86400000, 1000, 1],
+    }
+    expected_frames = [
+        {
+            "offset": WHOLE_REQUESTED_OFFSET,
+            "unitSizes": [1000, 86400],
+            "unitConstants": [0, 0],
+            "ends": ["-106751991168", "106751991167"],
+            "first": "0",
+            "last": "6100113781",
+            "origin": "-9223372036915200000",
+            "terms": 4,
+            "firstLastFits": True,
+            "originFits": False,
+            "termsFits": True,
+            "branch": "fallback_zero_origin",
+        },
+        {
+            "offset": 0,
+            "unitSizes": [1000, 86400],
+            "unitConstants": [0, 0],
+            "ends": ["-106751991168", "106751991167"],
+            "first": str(WHOLE_FIRST_BOUND),
+            "last": str(WHOLE_LAST_BOUND),
+            "origin": "0",
+            "terms": 4,
+            "firstLastFits": True,
+            "originFits": True,
+            "termsFits": True,
+            "branch": "ordinary_direct",
+        },
+    ]
+    return {
+        "sourceSha256": expected_srcs,
+        "expectedUnits": expected_units,
+        "swappedUnits": swapped_units,
+        "requestedShape": expected_requested_shape,
+        "effectiveShape": expected_effective_shape,
+        "partFreshBits": [33, 6, 17, 10],
+        "totalInputBits": 66,
+        "sumFitsWidth": 65,
+        "sumConstant": "0",
+        "sumTerms": ["3024000000", "86400000", "1000", "1"],
+        "frames": expected_frames,
+    }
+
+
 def verify_whole_graph_compositional(
     bundle: dict[str, Any],
     *,
@@ -1762,9 +1897,14 @@ def verify_whole_graph_compositional(
       - `inconclusive`
     """
     t0 = time.monotonic()
-    # 1. Verify bundle & graph digest self-consistency
+    # 1. Verify bundle schema, exact keyset, & graph digest self-consistency
     if not isinstance(bundle, dict) or bundle.get("schema") != "whole-cycled-graph/v1":
         return {"verdict": "refused_malformed_graph", "reason": "invalid bundle schema"}
+    if set(bundle.keys()) != EXPECTED_BUNDLE_KEYS:
+        return {
+            "verdict": "refused_malformed_graph",
+            "reason": f"bundle top-level keys {sorted(bundle.keys())} != {sorted(EXPECTED_BUNDLE_KEYS)}",
+        }
     body_copy = {k: v for k, v in bundle.items() if k != "bundleSha256"}
     if canonical_sha256(body_copy) != bundle.get("bundleSha256"):
         return {"verdict": "refused_stale_attribution", "reason": "bundleSha256 mismatch"}
@@ -1777,16 +1917,19 @@ def verify_whole_graph_compositional(
     if canonical_sha256(graph_core) != bundle.get("graphSha256"):
         return {"verdict": "refused_stale_attribution", "reason": "graphSha256 mismatch"}
 
-    # 2. Verify caller source pins and requested two-unit shape attribution
+    # 2. Verify full attribution, requested shape, effective shape, stage widths, frames, and summary
+    expected_meta = derive_expected_whole_metadata(root)
     attr = bundle.get("attribution")
-    if not isinstance(attr, dict) or attr.get("callerTarget") != "Whole#upToTwelve":
+    if not isinstance(attr, dict) or set(attr.keys()) != EXPECTED_ATTRIBUTION_KEYS:
+        return {"verdict": "refused_stale_attribution", "reason": "invalid attribution object keys"}
+    if attr.get("callerTarget") != "Whole#upToTwelve":
         return {"verdict": "refused_stale_attribution", "reason": "missing Whole#upToTwelve caller target"}
+    if attr.get("fixturePath") != "lib/tests/fixtures/arithmetic/Whole.java":
+        return {"verdict": "refused_stale_attribution", "reason": "unexpected fixturePath in attribution"}
     src_shas = attr.get("sourceSha256")
-    if not isinstance(src_shas, dict):
-        return {"verdict": "refused_stale_attribution", "reason": "missing sourceSha256 map"}
-    expected_srcs = {rel: sha256_file(root / rel) for rel in sorted(PINNED_SOURCE_SHA256)}
-    expected_srcs["lib/src/bmc/quotients.rs"] = sha256_file(root / "lib/src/bmc/quotients.rs")
-    for rel, exp_digest in expected_srcs.items():
+    if not isinstance(src_shas, dict) or set(src_shas.keys()) != set(expected_meta["sourceSha256"].keys()):
+        return {"verdict": "refused_stale_attribution", "reason": "invalid sourceSha256 map keys"}
+    for rel, exp_digest in expected_meta["sourceSha256"].items():
         if src_shas.get(rel) != exp_digest:
             return {
                 "verdict": "refused_stale_attribution",
@@ -1798,35 +1941,41 @@ def verify_whole_graph_compositional(
     if not isinstance(req_shape, dict):
         return {"verdict": "refused_stale_attribution", "reason": "missing requestedShape"}
     units = req_shape.get("units")
-    expected_units = [
-        {"size": 1000, "constant": 0, "words": []},
-        {"size": 86400, "constant": 0, "words": []},
-    ]
-    swapped_units = [
-        {"size": 86400, "constant": 0, "words": []},
-        {"size": 1000, "constant": 0, "words": []},
-    ]
-    if units == swapped_units:
+    if units == expected_meta["swappedUnits"]:
         return {
             "verdict": "refused_wrong_unit_order",
             "reason": "units [86400, 1000] share cycle product 3024000000 with [1000, 86400] but reverse unit roles and emitted widths/coefficients",
         }
-    if (
-        req_shape.get("width") != 64
-        or req_shape.get("least") != str(I64_MIN)
-        or req_shape.get("most") != str(I64_MAX)
-        or req_shape.get("size") != WHOLE_SIZE
-        or req_shape.get("offset") != WHOLE_REQUESTED_OFFSET
-        or units != expected_units
-    ):
+    if req_shape != expected_meta["requestedShape"]:
         return {
             "verdict": "refused_stale_attribution",
             "reason": "requestedShape does not match Whole#upToTwelve caller selection",
         }
+    if attr.get("effectiveShape") != expected_meta["effectiveShape"]:
+        return {
+            "verdict": "refused_stale_attribution",
+            "reason": "effectiveShape does not match Whole#upToTwelve derived zero-origin parameters",
+        }
+    if not isinstance(bundle.get("origin"), str) or not bundle["origin"]:
+        return {"verdict": "refused_stale_attribution", "reason": "invalid bundle origin summary"}
+    if bundle.get("partFreshBits") != expected_meta["partFreshBits"]:
+        return {"verdict": "refused_stale_attribution", "reason": "bundle partFreshBits mismatch"}
+    if not _is_strict_int(bundle.get("totalInputBits")) or bundle.get("totalInputBits") != expected_meta["totalInputBits"]:
+        return {"verdict": "refused_stale_attribution", "reason": "bundle totalInputBits mismatch"}
+    if not _is_strict_int(bundle.get("defsCount")) or bundle.get("defsCount") != len(raw_gates):
+        return {"verdict": "refused_stale_attribution", "reason": "bundle defsCount mismatch"}
+    if not _is_strict_int(bundle.get("sumFitsWidth")) or bundle.get("sumFitsWidth") != expected_meta["sumFitsWidth"]:
+        return {"verdict": "refused_stale_attribution", "reason": "bundle sumFitsWidth mismatch"}
+    if bundle.get("sumConstant") != expected_meta["sumConstant"]:
+        return {"verdict": "refused_stale_attribution", "reason": "bundle sumConstant mismatch"}
+    if bundle.get("sumTerms") != expected_meta["sumTerms"]:
+        return {"verdict": "refused_stale_attribution", "reason": "bundle sumTerms mismatch"}
+    if bundle.get("frames") != expected_meta["frames"]:
+        return {"verdict": "refused_stale_attribution", "reason": "bundle frames trace mismatch"}
 
     # 3. Strict structural and 6-condition interface validation (zero default-Boolean repair)
-    gates = normalize_gates(raw_gates)
     try:
+        gates = normalize_gates(raw_gates)
         dag_stats = validate_dag_strict(
             gates, word_lits, cond_lits, num_inputs=66, expected_word_bits=64, expected_cond_arity=6
         )
@@ -2870,6 +3019,115 @@ def systemd_4g_scope_available() -> tuple[bool, str]:
     return False, (probe.stderr or probe.stdout).strip() or f"exit {probe.returncode}"
 
 
+EXPECTED_RUST_CYCLED_TRACE: list[dict[str, Any]] = [
+    {
+        "width": 64,
+        "size": WHOLE_SIZE,
+        "offset": WHOLE_REQUESTED_OFFSET,
+        "unit_sizes": [1000, 86400],
+        "unit_constants": [0, 0],
+        "unit_word_counts": [0, 0],
+        "least": str(I64_MIN),
+        "most": str(I64_MAX),
+        "first": "0",
+        "last": "6100113781",
+        "origin": "-9223372036915200000",
+        "terms": 4,
+        "first_last_fits": True,
+        "origin_fits": False,
+        "terms_fits": True,
+        "branch": "fallback_zero_origin",
+    },
+    {
+        "width": 64,
+        "size": WHOLE_SIZE,
+        "offset": 0,
+        "unit_sizes": [1000, 86400],
+        "unit_constants": [0, 0],
+        "unit_word_counts": [0, 0],
+        "least": str(I64_MIN),
+        "most": str(I64_MAX),
+        "first": str(WHOLE_FIRST_BOUND),
+        "last": str(WHOLE_LAST_BOUND),
+        "origin": "0",
+        "terms": 4,
+        "first_last_fits": True,
+        "origin_fits": True,
+        "terms_fits": True,
+        "branch": "ordinary_direct",
+    },
+]
+
+
+def stage_scratch_lib_crate(lib_copy: Path, root: Path = ROOT) -> None:
+    """Stage `lib/` compile inputs (`src`, `models`, `solvers`, `.config`, `Cargo.toml/lock`) into scratch."""
+    for subdir in ("src", "models", "solvers", ".config"):
+        src_dir = root / "lib" / subdir
+        if src_dir.is_dir():
+            shutil.copytree(src_dir, lib_copy / subdir)
+    shutil.copy2(root / "lib/Cargo.toml", lib_copy / "Cargo.toml")
+    shutil.copy2(root / "lib/Cargo.lock", lib_copy / "Cargo.lock")
+    require(
+        (lib_copy / "models/observer.zip").is_file(),
+        "staged scratch crate is missing models/observer.zip",
+    )
+    require(
+        (lib_copy / "solvers/bitwuzla/build.json").is_file(),
+        "staged scratch crate is missing solvers/bitwuzla/build.json",
+    )
+
+
+def validate_live_probe_outputs(
+    cls_sha: str,
+    rust_dag: dict[str, Any],
+    saved_bundle: dict[str, Any],
+    caller_all: dict[str, Any],
+    caller_sing: dict[str, Any],
+) -> None:
+    """Strictly validate live `Whole.class` digest, 5,744-gate export, and caller traces/verdicts."""
+    require(
+        cls_sha == Q118_WHOLE_CLASS_SHA256,
+        f"Whole.class SHA-256 {cls_sha} != pinned Q118 {Q118_WHOLE_CLASS_SHA256}",
+    )
+    require(
+        rust_dag.get("gates") == saved_bundle["gates"]
+        and rust_dag.get("wordLits") == saved_bundle["wordLits"]
+        and rust_dag.get("condLits") == saved_bundle["condLits"]
+        and rust_dag.get("defsCount") == 5744
+        and rust_dag.get("totalInputBits") == 66
+        and rust_dag.get("partFreshBits") == [33, 6, 17, 10]
+        and rust_dag.get("sumConstant") == "0"
+        and rust_dag.get("sumTerms") == ["3024000000", "86400000", "1000", "1"]
+        and rust_dag.get("sumFitsStatically") is False
+        and rust_dag.get("hasRoomWithoutTranscript") is True
+        and rust_dag.get("hasRoomWithTranscript") is False
+        and rust_dag.get("cycledTrace") == EXPECTED_RUST_CYCLED_TRACE,
+        "Rust export-dag output or trace differed from saved whole_cycled_graph.json",
+    )
+    require(
+        caller_all.get("target") == "Whole#upToTwelve"
+        and caller_all.get("verdict") == "verified"
+        and caller_all.get("problem") is None
+        and caller_all.get("refused") is None
+        and caller_all.get("vacuous") is None
+        and isinstance(caller_all.get("native"), dict)
+        and caller_all["native"].get("cycles") == [WHOLE_CYCLE_PRODUCT]
+        and caller_all.get("cycledTrace") == EXPECTED_RUST_CYCLED_TRACE,
+        f"live Whole#upToTwelve (assume=true) caller output/trace mismatch: {caller_all}",
+    )
+    require(
+        caller_sing.get("target") == "Whole#upToTwelve"
+        and caller_sing.get("verdict") == "verified"
+        and caller_sing.get("problem") is None
+        and caller_sing.get("refused") is None
+        and caller_sing.get("vacuous") is None
+        and isinstance(caller_sing.get("native"), dict)
+        and caller_sing["native"].get("cycles") == []
+        and caller_sing.get("cycledTrace") == [],
+        f"live Whole#upToTwelve singleton-guard bypass output/trace mismatch: {caller_sing}",
+    )
+
+
 def run_scoped_dev_rust_probe() -> dict[str, Any]:
     """Run disposable `dev`-profile `whole_probe.rs` strictly inside a 4 GiB systemd user scope.
 
@@ -2898,9 +3156,7 @@ def run_scoped_dev_rust_probe() -> dict[str, Any]:
     with tempfile.TemporaryDirectory(dir=scratch, prefix="whole-dev-probe-") as td:
         work = Path(td)
         lib_copy = work / "lib"
-        shutil.copytree(ROOT / "lib/src", lib_copy / "src")
-        shutil.copy2(ROOT / "lib/Cargo.toml", lib_copy / "Cargo.toml")
-        shutil.copy2(ROOT / "lib/Cargo.lock", lib_copy / "Cargo.lock")
+        stage_scratch_lib_crate(lib_copy, ROOT)
 
         # Mount `whole_probe.rs` and tiny trace hook in scratch copy ONLY
         shutil.copy2(PROBE_RS_PATH, lib_copy / "src/bmc/bits/whole_probe.rs")
@@ -3011,13 +3267,6 @@ def run_scoped_dev_rust_probe() -> dict[str, Any]:
         rust_dag = json.loads(dag_out.read_text())
 
         saved_bundle = json.loads(GRAPH_PATH.read_text())
-        exact_dag_match = (
-            rust_dag["gates"] == saved_bundle["gates"]
-            and rust_dag["wordLits"] == saved_bundle["wordLits"]
-            and rust_dag["condLits"] == saved_bundle["condLits"]
-            and rust_dag["defsCount"] == 5744
-        )
-        require(exact_dag_match, "Rust export-dag differed from saved whole_cycled_graph.json")
 
         caller_all_out = work / "caller_all.json"
         caller_meas = run_measured(
@@ -3070,22 +3319,24 @@ def run_scoped_dev_rust_probe() -> dict[str, Any]:
         )
         require(sing_meas["exit"] == 0, f"singleton caller check failed: {sing_meas['stderr']}")
         caller_sing = json.loads(caller_sing_out.read_text())
-        require(
-            len(caller_all["cycledTrace"]) == 2 and len(caller_sing["cycledTrace"]) == 0,
-            "unexpected live caller vs singleton trace counts",
-        )
+        validate_live_probe_outputs(cls_sha, rust_dag, saved_bundle, caller_all, caller_sing)
 
         return {
             "executed": True,
             "status": "verified_live_4g_scoped_dev_probe",
             "wholeClassSha256": cls_sha,
+            "matchesQ118WholeClassSha256": cls_sha == Q118_WHOLE_CLASS_SHA256,
             "buildCosts": {"wallSeconds": build_meas["wallSeconds"], "peakKiB": build_meas["peakKiB"]},
             "exportDagCosts": {"wallSeconds": dag_meas["wallSeconds"], "peakKiB": dag_meas["peakKiB"]},
             "callerCosts": {"wallSeconds": caller_meas["wallSeconds"], "peakKiB": caller_meas["peakKiB"]},
-            "exact5744GateMatchWithSavedBundle": exact_dag_match,
+            "exact5744GateMatchWithSavedBundle": True,
             "hasRoomWithoutTranscript": rust_dag["hasRoomWithoutTranscript"],
             "hasRoomWithTranscript": rust_dag["hasRoomWithTranscript"],
+            "liveCallerVerdict": caller_all["verdict"],
+            "liveCallerCycles": caller_all["native"]["cycles"],
             "liveCallerTrace": caller_all["cycledTrace"],
+            "singletonCallerVerdict": caller_sing["verdict"],
+            "singletonCallerCycles": caller_sing["native"]["cycles"],
             "singletonGuardBypassEmptyTrace": len(caller_sing["cycledTrace"]) == 0,
         }
 
@@ -3297,6 +3548,40 @@ class WholeCoverageChecks(unittest.TestCase):
         res_so = verify_whole_graph_compositional(stale_off)
         self.assertEqual(res_so["verdict"], "refused_stale_attribution")
 
+        # 4. Stale effectiveShape (fresh bundle digest, attribution.effectiveShape.effectiveOffset = 42)
+        stale_eff = copy.deepcopy(self.bundle)
+        stale_eff["attribution"]["effectiveShape"]["effectiveOffset"] = 42
+        stale_eff = refresh_bundle_digests(stale_eff)
+        self.assertEqual(
+            verify_whole_graph_compositional(stale_eff)["verdict"],
+            "refused_stale_attribution",
+        )
+
+        # 5. Stale top-level stage width / summary / frames (fresh bundle digests)
+        stale_sfw = copy.deepcopy(self.bundle)
+        stale_sfw["sumFitsWidth"] = 64
+        stale_sfw = refresh_bundle_digests(stale_sfw)
+        self.assertEqual(
+            verify_whole_graph_compositional(stale_sfw)["verdict"],
+            "refused_stale_attribution",
+        )
+
+        stale_pfb = copy.deepcopy(self.bundle)
+        stale_pfb["partFreshBits"] = [33, 6, 10, 17]
+        stale_pfb = refresh_bundle_digests(stale_pfb)
+        self.assertEqual(
+            verify_whole_graph_compositional(stale_pfb)["verdict"],
+            "refused_stale_attribution",
+        )
+
+        stale_frm = copy.deepcopy(self.bundle)
+        stale_frm["frames"][1]["offset"] = 1
+        stale_frm = refresh_bundle_digests(stale_frm)
+        self.assertEqual(
+            verify_whole_graph_compositional(stale_frm)["verdict"],
+            "refused_stale_attribution",
+        )
+
     def test_08_failed_bound_and_exhausted_resource_inconclusive_controls(self) -> None:
         # 1. Tight ROBDD node budget -> inconclusive
         res_bdd = verify_whole_graph_compositional(self.bundle, max_bdd_nodes=16)
@@ -3335,7 +3620,48 @@ class WholeCoverageChecks(unittest.TestCase):
             "refused_malformed_graph",
         )
 
-        # 3. Commuted & condition-reversed valid restored 5,744-gate graph under fresh digests -> passes!
+        # 3. Null / non-list / boolean gate or literal entries under fresh graphSha256 + bundleSha256
+        null_gate = copy.deepcopy(self.bundle)
+        null_gate["gates"][10] = None
+        null_gate = refresh_bundle_digests(null_gate)
+        self.assertEqual(
+            verify_whole_graph_compositional(null_gate)["verdict"],
+            "refused_malformed_graph",
+        )
+
+        empty_gate = copy.deepcopy(self.bundle)
+        empty_gate["gates"][10] = []
+        empty_gate = refresh_bundle_digests(empty_gate)
+        self.assertEqual(
+            verify_whole_graph_compositional(empty_gate)["verdict"],
+            "refused_malformed_graph",
+        )
+
+        bool_operand = copy.deepcopy(self.bundle)
+        bool_operand["gates"][2] = ["input", True]
+        bool_operand = refresh_bundle_digests(bool_operand)
+        self.assertEqual(
+            verify_whole_graph_compositional(bool_operand)["verdict"],
+            "refused_malformed_graph",
+        )
+
+        null_word_lit = copy.deepcopy(self.bundle)
+        null_word_lit["wordLits"][0] = None
+        null_word_lit = refresh_bundle_digests(null_word_lit)
+        self.assertEqual(
+            verify_whole_graph_compositional(null_word_lit)["verdict"],
+            "refused_malformed_graph",
+        )
+
+        bool_cond_lit = copy.deepcopy(self.bundle)
+        bool_cond_lit["condLits"][0] = True
+        bool_cond_lit = refresh_bundle_digests(bool_cond_lit)
+        self.assertEqual(
+            verify_whole_graph_compositional(bool_cond_lit)["verdict"],
+            "refused_malformed_graph",
+        )
+
+        # 4. Commuted & condition-reversed valid restored 5,744-gate graph under fresh digests -> passes!
         restored = build_commuted_restored_bundle(self.bundle)
         self.assertNotEqual(restored["graphSha256"], self.bundle["graphSha256"])
         self.assertNotEqual(restored["bundleSha256"], self.bundle["bundleSha256"])
@@ -3352,6 +3678,79 @@ class WholeCoverageChecks(unittest.TestCase):
             trust_ctrls["sorryProofHoleRejected"]["declarationStatus"],
             "additional dependency",
         )
+
+    def test_11_live_probe_staging_and_output_validator_controls(self) -> None:
+        with tempfile.TemporaryDirectory(dir=scratch_base(), prefix="stage-check-") as td:
+            lib_copy = Path(td) / "lib"
+            stage_scratch_lib_crate(lib_copy, ROOT)
+            self.assertTrue((lib_copy / "models/observer.zip").is_file())
+            self.assertTrue((lib_copy / "solvers/bitwuzla/build.json").is_file())
+            self.assertTrue((lib_copy / "src/lib.rs").is_file())
+
+        valid_dag = {
+            "gates": self.bundle["gates"],
+            "wordLits": self.bundle["wordLits"],
+            "condLits": self.bundle["condLits"],
+            "defsCount": 5744,
+            "totalInputBits": 66,
+            "partFreshBits": [33, 6, 17, 10],
+            "sumConstant": "0",
+            "sumTerms": ["3024000000", "86400000", "1000", "1"],
+            "sumFitsStatically": False,
+            "hasRoomWithoutTranscript": True,
+            "hasRoomWithTranscript": False,
+            "cycledTrace": copy.deepcopy(EXPECTED_RUST_CYCLED_TRACE),
+        }
+        valid_caller_all = {
+            "target": "Whole#upToTwelve",
+            "verdict": "verified",
+            "problem": None,
+            "refused": None,
+            "vacuous": None,
+            "native": {"cycles": [WHOLE_CYCLE_PRODUCT]},
+            "cycledTrace": copy.deepcopy(EXPECTED_RUST_CYCLED_TRACE),
+        }
+        valid_caller_sing = {
+            "target": "Whole#upToTwelve",
+            "verdict": "verified",
+            "problem": None,
+            "refused": None,
+            "vacuous": None,
+            "native": {"cycles": []},
+            "cycledTrace": [],
+        }
+        validate_live_probe_outputs(
+            Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, valid_caller_sing
+        )
+
+        # Negative controls on class digest, caller verdict, vacuous marker, cycles, and traces
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs("0" * 64, valid_dag, self.bundle, valid_caller_all, valid_caller_sing)
+
+        bad_verdict = {**valid_caller_all, "verdict": "refused"}
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs(
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_verdict, valid_caller_sing
+            )
+
+        bad_vacuous = {**valid_caller_all, "vacuous": "domain-empty"}
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs(
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_vacuous, valid_caller_sing
+            )
+
+        bad_trace = copy.deepcopy(valid_caller_all)
+        bad_trace["cycledTrace"][0]["offset"] = 0
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs(
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, bad_trace, valid_caller_sing
+            )
+
+        bad_sing = {**valid_caller_sing, "native": {"cycles": [WHOLE_CYCLE_PRODUCT]}}
+        with self.assertRaises(RuntimeError):
+            validate_live_probe_outputs(
+                Q118_WHOLE_CLASS_SHA256, valid_dag, self.bundle, valid_caller_all, bad_sing
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -3403,6 +3802,15 @@ def generate_all(*, run_rust_probe: bool = False) -> dict[str, Any]:
     stale_b = copy.deepcopy(bundle)
     stale_b["attribution"]["requestedShape"]["offset"] = 0
     ctrl_stale = verify_whole_graph_compositional(refresh_bundle_digests(stale_b))
+    stale_eff_b = copy.deepcopy(bundle)
+    stale_eff_b["attribution"]["effectiveShape"]["effectiveOffset"] = 42
+    ctrl_stale_eff = verify_whole_graph_compositional(refresh_bundle_digests(stale_eff_b))
+    stale_sfw_b = copy.deepcopy(bundle)
+    stale_sfw_b["sumFitsWidth"] = 64
+    ctrl_stale_sfw = verify_whole_graph_compositional(refresh_bundle_digests(stale_sfw_b))
+    null_gate_b = copy.deepcopy(bundle)
+    null_gate_b["gates"][10] = None
+    ctrl_null_gate = verify_whole_graph_compositional(refresh_bundle_digests(null_gate_b))
     ctrl_inconc_bdd = verify_whole_graph_compositional(bundle, max_bdd_nodes=16)
     ctrl_inconc_sat = verify_whole_graph_compositional(mut_cond, max_sat_conflicts=5)
     ctrl_restored = verify_whole_graph_compositional(build_commuted_restored_bundle(bundle))
@@ -3471,6 +3879,9 @@ def generate_all(*, run_rust_probe: bool = False) -> dict[str, Any]:
             "missingInteriorWithoutAltSearchUnconfirmed": ctrl_lost_unconf,
             "wrongUnitOrder86400Then1000": ctrl_wrong_order,
             "staleShapeAttribution": ctrl_stale,
+            "staleEffectiveOffset42": ctrl_stale_eff,
+            "staleTopLevelSumFitsWidth64": ctrl_stale_sfw,
+            "malformedNullGateEntry": ctrl_null_gate,
             "inconclusiveBddBudget": ctrl_inconc_bdd,
             "inconclusiveSatBudget": ctrl_inconc_sat,
             "restoredCommutedReversedGraph": ctrl_restored,
