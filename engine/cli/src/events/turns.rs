@@ -1,4 +1,5 @@
 //! Tool activity reported on stdout, declared by import or observed by the factory.
+mod summary;
 use super::{agy, claude, codex, hooks, opencode, pi, stream::status, usage::Usage, Export};
 use itl_local::Store;
 use itl_standard::{Id, Invocation, Outcome};
@@ -407,22 +408,25 @@ impl Turns {
 
 // The same turn projection as show, without labels, paths, client
 // identifiers, raw payloads or a graph of downstream reactions.
-pub fn tools(store: &Store, history: crate::report::History, selected: Option<Id>, out: &mut Vec<u8>) -> crate::Result<()> {
-    #[derive(Serialize)]
-    struct Process<'a> {
-        id: Id,
-        outcome: Option<Outcome>,
-        gap: bool,
-        #[serde(flatten)]
-        details: ToolDetails<'a>,
-    }
-    #[derive(Serialize)]
-    struct Report<'a> {
-        schema: &'static str,
-        head: Option<String>,
-        session: Option<Id>,
-        invocations: Vec<Process<'a>>,
-    }
+#[derive(Serialize)]
+struct Process<'a> {
+    id: Id,
+    outcome: Option<Outcome>,
+    gap: bool,
+    #[serde(flatten)]
+    details: ToolDetails<'a>,
+}
+
+#[derive(Serialize)]
+struct Report<'a> {
+    schema: &'static str,
+    head: Option<String>,
+    session: Option<Id>,
+    invocations: Vec<Process<'a>>,
+}
+
+fn with_report(store: &Store, history: crate::report::History, selected: Option<Id>,
+               render: impl FnOnce(&Report) -> crate::Result<()>) -> crate::Result<()> {
     let head = history.map(|h| h.head().sha256.clone());
     let mut report = Report { schema: "itl-tools/v1", head, session: None, invocations: vec![] };
     let turns;
@@ -441,7 +445,18 @@ pub fn tools(store: &Store, history: crate::report::History, selected: Option<Id
             report.invocations.extend(view.invocations().filter(|r| r.session == id).map(process));
         }
     }
-    serde_json::to_writer(&mut *out, &report)?;
-    writeln!(out)?;
-    Ok(())
+    render(&report)
+}
+
+pub fn tools(store: &Store, history: crate::report::History, selected: Option<Id>, out: &mut Vec<u8>) -> crate::Result<()> {
+    with_report(store, history, selected, |report| {
+        serde_json::to_writer(&mut *out, report)?;
+        writeln!(out)?;
+        Ok(())
+    })
+}
+
+pub fn tool_summary(store: &Store, history: crate::report::History, selected: Id, suffix: &str,
+                    out: &mut Vec<u8>) -> crate::Result<()> {
+    with_report(store, history, Some(selected), |report| summary::print(report, selected, suffix, out))
 }

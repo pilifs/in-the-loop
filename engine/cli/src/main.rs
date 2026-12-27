@@ -98,6 +98,8 @@ const HELP: &str = "itl  ·  local agent history
                                    Reopen a session (default latest) or one invocation
                                    A session also shows what its agent did in the shared journal
                                    --tools --json returns recorded calls and outcomes
+  itl show SESSION|INVOCATION --tool-summary [--at HEAD] [--offline DIR]
+                                   Find failed calls, missing evidence and recorded token use
   itl log                           Show the sessions that recent commits name or that are linked to them
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation, in the session of a recorded agent that runs it
@@ -402,6 +404,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ("show", []) => (None, Display::Preview),
                 ("show", ["--tools"]) => (None, Display::Tools),
                 ("show", ["--tools", "--json"] | ["--json", "--tools"]) => (None, Display::ToolsJson),
+                ("show", [id, "--tool-summary"]) if !id.starts_with('-') => (Some(*id), Display::ToolSummary),
+                ("show", args) if args.contains(&"--tool-summary") =>
+                    return Err("expected show SESSION|INVOCATION --tool-summary [--at HEAD] [--offline DIR]".into()),
                 ("show", [id]) => (Some(*id), Display::Preview),
                 ("show", [id, "--tools"]) => (Some(*id), Display::Tools),
                 ("show", [id, "--tools", "--json"] | [id, "--json", "--tools"]) =>

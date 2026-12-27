@@ -16,7 +16,7 @@ pub(crate) mod stream;
 mod turns;
 pub(crate) mod window;
 pub(crate) mod worker;
-pub use turns::{tools, ToolDetails, Turns};
+pub use turns::{tool_summary, tools, ToolDetails, Turns};
 
 use crate::{lines::{at_once, lines, Limit, LONGEST}, Result};
 use itl_adapters::git as objects;

@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T23:37:06.136Z",
-  "duration_seconds": 255350,
+  "ended": "2026-12-27T23:56:34.514Z",
+  "duration_seconds": 256519,
   "stats": {
     "turns": 44,
-    "api_calls": 3247,
-    "tool_calls": 5789,
+    "api_calls": 3308,
+    "tool_calls": 5926,
     "tool_errors": 71,
     "compactions": 7,
     "peak_context_tokens": 549868,
     "usage": {
-      "input_tokens": 4859252,
-      "output_tokens": 997275,
-      "cache_read_input_tokens": 963799010,
+      "input_tokens": 4927335,
+      "output_tokens": 1016482,
+      "cache_read_input_tokens": 971528059,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2799,
-    "Bash": 2672,
+    "exec": 2860,
+    "Bash": 2743,
     "wait": 103,
     "followup_task": 76,
     "send_message": 75,
-    "apply_patch": 42,
+    "apply_patch": 47,
     "send_message_to_user_async": 8,
     "list_agents": 5,
     "sleep": 4,
@@ -43,12 +43,18 @@
   },
   "files_touched": [
     "~/code/in-the-loop-sha/engine/cli/README.md",
+    "~/code/in-the-loop-sha/engine/cli/src/events.rs",
+    "~/code/in-the-loop-sha/engine/cli/src/events/turns.rs",
+    "~/code/in-the-loop-sha/engine/cli/src/events/turns/summary.rs",
     "~/code/in-the-loop-sha/engine/cli/src/main.rs",
     "~/code/in-the-loop-sha/engine/cli/src/provenance/collaboration.rs",
     "~/code/in-the-loop-sha/engine/cli/src/provenance/collaboration/display.rs",
     "~/code/in-the-loop-sha/engine/cli/src/provenance/live/replay.rs",
+    "~/code/in-the-loop-sha/engine/cli/src/sessions.rs",
+    "~/code/in-the-loop-sha/engine/cli/tests/adoption.rs",
     "~/code/in-the-loop-sha/engine/cli/tests/agents.rs",
     "~/code/in-the-loop-sha/engine/cli/tests/agents/collaboration.rs",
+    "~/code/in-the-loop-sha/engine/python/events.md",
     "~/code/in-the-loop-sha/engine/python/inference.md",
     "~/code/in-the-loop-sha/engine/python/itl_catalog.py",
     "~/code/in-the-loop-sha/engine/python/itl_catalog_render.py",
@@ -175,24 +181,24 @@
     {
       "index": 7,
       "started": "2026-12-27T23:31:05.585Z",
-      "ended": "2026-12-27T23:37:06.136Z",
+      "ended": "2026-12-27T23:56:34.514Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 87495,
-        "output_tokens": 10817,
-        "cache_read_input_tokens": 2659024,
+        "input_tokens": 155578,
+        "output_tokens": 30024,
+        "cache_read_input_tokens": 10388073,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 90410
+      "peak_context_tokens": 157983
     }
   ],
   "log": {
-    "sha256": "da4f37380f9cad0e8a89c2b0bed8f4a57661ed648ae0cfff1dc0ecb751ecdaf5",
-    "bytes": 32779515,
-    "lines": 25287,
+    "sha256": "0c12a7146cc66aa8b9634ad6e4d7184e421ad59ba67c18fa67b280c0abc8d236",
+    "bytes": 33392242,
+    "lines": 25781,
     "gzip_bytes": null,
-    "cutId": "7f5a88c789643aeae4ce4ed892b32cfdb600dc08f271d4a34cbb479cc7a49db0",
+    "cutId": "ccd728be643aaffea77f7d08d45fecd2ba28207007dcdff97f34b8de890113de",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -821,6 +827,14 @@
       "summary": "Compare a current handoff with a pinned commit review",
       "body": "Add itl why REV --review-since REPORT with optional --pin and --json. Reuse v2 replay to verify the original report, then check the current reading independently. Compare exact Git ranges, keep other merge parents separate, and reopen the current scope if the history does not connect. Surface assignment, advice and activity references without opening private reports.\n\nOn isolated fixtures the changed quick selection passed 521 checks and 240 replays. It covers later reports, a replacement reviewer, a separate merge resolution, equal-tree rewrites, withdrawal and a bad pin. The inventory and guide links also passed. Slower selections were left out apart from the authorized automatic whole suites.",
       "log_sha256": "da4f37380f9cad0e8a89c2b0bed8f4a57661ed648ae0cfff1dc0ecb751ecdaf5"
+    },
+    {
+      "change_id": "kwzutslmkptkuvuxxslnrvwrqxnqtnsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show failed and unfinished tools at the recorded journal head",
+      "body": "Add itl show ID --tool-summary for one invocation or session. Reuse the checked tool report, print all exceptions and link to inspections and expansion at the same head. Keep process, turn and call outcomes distinct. Show later successful finishes in observation order without inferring retries. Group available step usage by source and basis, keeping unknowns and known subtotals separate.\n\nIsolated quick checks passed 522 tests and 240 replays, plus guide and inventory checks. Saved streams cover a failed fourth call despite a zero wrapper exit, completion-only tools, interruption, absent turns, partial usage, offline pins and refusal on missing attachments. Slower selections were left out apart from the authorized automatic whole suites.",
+      "log_sha256": "0c12a7146cc66aa8b9634ad6e4d7184e421ad59ba67c18fa67b280c0abc8d236"
     }
   ],
   "logs": {
@@ -1415,6 +1429,15 @@
       "lines": 25287,
       "gzip_bytes": null,
       "cutId": "7f5a88c789643aeae4ce4ed892b32cfdb600dc08f271d4a34cbb479cc7a49db0",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "0c12a7146cc66aa8b9634ad6e4d7184e421ad59ba67c18fa67b280c0abc8d236": {
+      "url": null,
+      "bytes": 33392242,
+      "lines": 25781,
+      "gzip_bytes": null,
+      "cutId": "ccd728be643aaffea77f7d08d45fecd2ba28207007dcdff97f34b8de890113de",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
