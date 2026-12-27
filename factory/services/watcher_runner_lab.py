@@ -79,6 +79,7 @@ class _Trial:
             subprocess.run(cmd, cwd=self.root, capture_output=True, timeout=5, check=True)
         self.repository = watcher_collector.repository(self.root)
         self.work = itl.Work(self.root, by=itl.service("runner-fixture"))
+        self.identity = self.root.stat()
         self.writer = commit_writer.Authority(self.root)
         self.services, manifest = _services(self.root, top)
         self.digest, = manifest["logs"]
@@ -113,6 +114,16 @@ class _Trial:
 
     def guard(self):
         return locks.exclusive(self.top/"control.lock", wait=False)
+
+    def isolated(self):
+        """A leaked handle cannot operate outside the rehearsal's environment or after exit."""
+        return (self.root == self.writer.root == self.top/"repository" and self.root.resolve() == self.root
+                and os.path.samestat(self.identity, self.root.lstat())
+                and self.repository == watcher_collector.repository(self.root)
+                and os.environ.get("ITL_DEFAULT_CHECKOUT") == str(self.root)
+                and os.environ.get("ITL_LANDING_RELAY") == "off"
+                and all(os.environ.get(k) == v for k,v in session_journal._environment(self.top).items()
+                        if k != "PATH"))
 
     def controls(self):
         return locks.read(self.control)

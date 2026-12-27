@@ -78,6 +78,8 @@ class Observation:
         w, p, row = self.trial, self.p, self.row
         git, h = w.writer, p["handoff"]
         self.control = c = w.controls()
+        if c.get("mode") != "execute" or "grant" not in c:
+            raise gates.Refusal("writer.revoked", impact="group")
         grant = c["grant"]
         target = w.targets[h]
         request = git.saved_attempt(p["attempt"])

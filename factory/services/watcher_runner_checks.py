@@ -42,18 +42,24 @@ def require(condition, reason):
         raise WriterError(reason)
 
 
-def scope(writer, line, incoming):
-    """Exclude untrusted paths before running any merge helper. Include reverted changes."""
-    rows = writer.call("rev-list", "--parents", incoming, "--not", line).decode().splitlines()
+def changed(writer, line, incoming):
+    """All introduced edges, including reverts, without changes already on the admitted side."""
+    rows = writer.call("rev-list", "--parents", "--max-count="+str(MAX_FILES+1),
+                       incoming, "--not", line).decode().splitlines()
     require(0 < len(rows) <= MAX_FILES, "history.bounds")
     added = {row.split()[0] for row in rows}
     for row in rows:
         rev, *parents = row.split()
         require(0 < len(parents) <= 2, "history.parents")
         for parent in set(parents) - added or parents:
-            for name, mode in graph.changes(writer.call, parent, rev).items():
-                require(not paths.reason(name, {tuple(mode)}, RUNNER) and DOCUMENT.fullmatch(name),
-                        "paths.outside-pilot")
+            yield from graph.changes(writer.call, parent, rev).items()
+
+
+def scope(writer, line, incoming):
+    """Exclude untrusted paths before running any merge helper."""
+    for name, mode in changed(writer, line, incoming):
+        require(not paths.reason(name, {tuple(mode)}, RUNNER) and DOCUMENT.fullmatch(name),
+                "paths.outside-pilot")
 
 
 def ranges(proposal, objects):

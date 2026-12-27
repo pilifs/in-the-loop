@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from copy import deepcopy
-import os
 from time import monotonic
 
 from factory.base.refs import LINE, key, WriterError
@@ -53,10 +52,7 @@ class Runner:
     """One bounded drain. Reopen the local record before each call, including after loss of a reply."""
 
     def __init__(self, trial):
-        require(type(trial) is _Trial and trial.root == trial.top/"repository"
-                and os.environ.get("ITL_DEFAULT_CHECKOUT") == str(trial.root)
-                and os.environ.get("ITL_LANDING_RELAY") == "off"
-                and os.environ.get("ITL_ORIGINALS_STORE") == "dir:" + str(trial.top/"store"), "fixture.required")
+        require(type(trial) is _Trial and trial.isolated(), "fixture.required")
         self.lab, self.writer = trial, trial.writer
         self.file = trial.top/"drain.json"
 
@@ -77,11 +73,11 @@ class Runner:
         issue = self.lab.book.report(pin, kind, subject, previous=prior and prior["token"])
         row.update(issue=issue["id"], reason=reason)
 
-    def _disjoint(self, row):
+    def _disjoint(self, row, *, before_request=True):
         """A different name is insufficient. Require known ancestry and no overlapping writes."""
         pin = row["member"]
         revision = pin["revision"]
-        resolved = self.lab.verified_repair(revision, before_request=True)
+        resolved = self.lab.verified_repair(revision, before_request=before_request)
         outstanding = [issue for issue in self.lab.book.outstanding() if issue["id"] != resolved]
         if not outstanding:
             return True
@@ -92,13 +88,10 @@ class Runner:
         if revision in cases.deferred(outstanding, self.lab.repository, parents):
             return False
 
+        current = self.writer.ref(LINE)
+
         def paths_of(member):
-            paths = set()
-            for line in self.writer.call("rev-list", "--parents", member["revision"], "--not",
-                                         member["base"]).decode().splitlines():
-                commit, *parents = line.split()
-                for parent in parents:
-                    paths.update(graph.changes(self.writer.call, parent, commit))
+            paths = {path for path, _ in checks.changed(self.writer, current, member["revision"])}
             require(paths, "unknown.scope")
             return paths
 
@@ -106,12 +99,15 @@ class Runner:
         return all(i["kind"] != "unknown-effect" and changed.isdisjoint(paths_of(i["member"]))
                    for i in outstanding)
 
-    def _refuse(self, row, reason, kind="check", *, stop=False):
+    def _retire(self, row, reason):
         if row.get("request") and not row.get("answered") and not self.writer.record.answer_to(row["attempt"]):
             self.writer.pending(row["request"], "blocked", why="checks", reason=reason)
         p = row.get("proposal")
         if p and p["candidate"] != p["revision"]:
             workspace.abandon_candidate(self.writer.root, p["candidate"], failed=True)
+
+    def _refuse(self, row, reason, kind="check", *, stop=False):
+        self._retire(row, reason)
         self._issue(row, kind, reason)
         row["state"] = "refused"
         self.state["stopped"] |= stop
@@ -128,6 +124,12 @@ class Runner:
                 doc = w.receipt(submission)
                 require(doc["candidate"] == row["proposal"]["candidate"]
                         and doc["evidence"]["watcherTrial"] == row["seal"], "receipt.mismatch")
+            elif row.get("request") and not w.record.answer_to(row["attempt"]):
+                # A manual admission won while this separate attempt was waiting.
+                if found["state"] == "indirect":
+                    w.pending(row["request"], "stale", expected=row["proposal"]["expectedLine"], observed=w.ref(LINE))
+                else:
+                    require(w.accepted(row["request"]), "receipt.missing")
             row.update(found)
             self.lab.reconcile()
             self._save()
@@ -217,7 +219,8 @@ class Runner:
             require(evidence.verified(checked) == evidence.verified(row["integrity"]), "custody.changed")
             return dict(checked, watcherTrial=seal)
 
-        def final(request):
+        def checked(request):
+            require(trial.isolated() and self._disjoint(row, before_request=False), "scope.changed")
             evidence.selected(trial, request)
             objects = graph.inspect(w.call, p)
             inputs = key(checks.snapshot(w, p, objects))
@@ -227,6 +230,15 @@ class Runner:
                     and saved["first"][inputs] == dict(member=row["id"], status="passed", receipt=key(row["quick"])),
                     "candidate.changed")
             return plan.fence(request)
+
+        def final(request):
+            try:
+                return checked(request)
+            except (Exception, SystemExit):
+                # A failure here precedes the Git transaction. The writer can end it as a
+                # known refusal. Never pass exception text from private inputs to the receipt.
+                row["fenceFailure"] = "fence.unavailable"
+                return "Watcher runner could not verify the final inputs"
 
         # All fixture controls, Pairs reports and their owner are frozen through Git's transaction,
         # including after the writer's last callback returns. Nothing here grants a live fence.
@@ -241,7 +253,7 @@ class Runner:
             return
         if plan.last and plan.last["disposition"] != "eligible":
             return self._gate_failure(row, plan.last)
-        self._refuse(row, "writer."+receipt["state"], stop=True)
+        self._refuse(row, row.get("fenceFailure", "writer."+receipt["state"]), stop=True)
 
     def _gate_failure(self, row, report):
         reason = report["reason"]
@@ -305,13 +317,17 @@ class Runner:
                     if not self._recover(row):
                         self._issue(row, "unknown-effect", "receipt.unknown")
                 else:
-                    reason = str(exc) if independent else "verification.incomplete"
-                    self._refuse(row, reason, "check", stop=not independent)
+                    known = {"writer.moved", "grant.moved", "guards.unknown", "quick.already-tried",
+                             "custody.incomplete", "custody.unavailable"}
+                    reason = str(exc) if independent or str(exc) in known else "verification.incomplete"
+                    kind = "trace" if reason.startswith("custody.") else "check"
+                    self._refuse(row, reason, kind, stop=not independent)
             row["elapsedMs"] = round((monotonic()-start)*1000)
             self._save()
 
     def handback(self):
         """Remove the grant first. Recover what Git proves, preserving every outstanding question."""
+        require(self.lab.isolated(), "fixture.required")
         self.lab.update(mode="off")
         with _owner(self.lab.top):
             self.state = self._load()
@@ -319,16 +335,21 @@ class Runner:
             for row in self.state["rows"].values():
                 if row["state"] in FINAL or self._recover(row):
                     continue
-                if row["state"] == "uncertain":
+                if row["state"] in ("uncertain", "deciding"):
+                    if not self.writer.record.answer_to(row["attempt"]):
+                        row["state"] = "uncertain"
+                        self._issue(row, "unknown-effect", "receipt.unknown")
+                    else:
+                        row.update(state="refused", reason="writer.ended")
                     continue
-                if row.get("request"):
-                    self.writer.record.refuse(row["request"], "checks", "returned to manual owner")
+                self._retire(row, "returned to manual owner")
                 row.update(state="manual", reason="handback")
             self._save()
             return deepcopy(self.state)
 
     def checkpoints(self):
         """Only locally admitted tips with verified individual receipts, in writer order. No transport."""
+        require(self.lab.isolated(), "fixture.required")
         with _owner(self.lab.top), self.lab.guard():
             state = self._load()
             pins = []
@@ -340,6 +361,7 @@ class Runner:
                     p = row["proposal"]
                     receipt = self.writer.receipt(p["submission"])
                     require(receipt and receipt["descriptor"] == row["receipt"]
+                            and receipt["before"] == p["expectedLine"]
                             and receipt["after"] == p["candidate"] == row["line"]
                             and receipt["attempt"] == p["attempt"] and receipt["tree"] == p["tree"]
                             and receipt["evidence"]["watcherTrial"] == row["seal"]
@@ -349,9 +371,11 @@ class Runner:
                                receipt=row["receipt"], checked=row["seal"], authorized=False)
                     if pin not in pins:
                         pins.append(pin)
-            return pins
+            order = self.writer.call("rev-list", "--reverse", "--first-parent", self.writer.ref(LINE)).decode().split()
+            return sorted(pins, key=lambda pin:order.index(pin["line"]))
 
     def run(self):
+        require(self.lab.isolated(), "fixture.required")
         with _owner(self.lab.top):
             mode = self.lab.controls()["mode"]
             if mode == "off":

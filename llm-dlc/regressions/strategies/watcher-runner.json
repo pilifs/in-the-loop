@@ -3,6 +3,7 @@
   "behavior": "Can the isolated owner account for each ordinary Pairs proposal with one verified admission at most?",
   "paths": [
     "factory/test_watcher_runner.py",
+    "factory/watcher_runner_fixture.py",
     "factory/services/watcher_runner.py",
     "factory/services/watcher_runner_checks.py",
     "factory/services/watcher_runner_evidence.py",
@@ -17,6 +18,8 @@
       "alternative": "factory/test_watcher_runner.py::Pilot.test_a_missing_sandbox_cannot_produce_a_pass",
       "tests": [
         "factory/test_watcher_runner.py::Pilot.test_off_shadow_duplicate_worker_and_handback_cannot_move_any_ref",
+        "factory/test_watcher_runner.py::Pilot.test_no_unreviewed_policy_or_maintenance_input_can_select_its_own_checks",
+        "factory/test_watcher_runner.py::Pilot.test_failure_in_the_last_check_is_a_verified_refusal",
         "factory/test_watcher_runner.py::Pilot.test_late_hold_is_rechecked_inside_admission",
         "factory/test_watcher_runner.py::Pilot.test_revoke_between_plan_and_fence_prevents_line_movement",
         "factory/test_watcher_runner.py::Pilot.test_no_flip_between_the_final_predicate_and_the_ref_transaction"
@@ -41,6 +44,7 @@
       "reason": "The result depends on private durable state and what the Git writer recorded on either side of a missing acknowledgment.",
       "alternative": "factory/test_watcher_runner.py::Pilot.test_a_missing_sandbox_cannot_produce_a_pass",
       "tests": [
+        "factory/test_watcher_runner.py::Pilot.test_returning_an_unanswered_intent_keeps_it_uncertain",
         "factory/test_watcher_runner.py::Pilot.test_no_second_attempt_after_an_interrupted_test",
         "factory/test_watcher_runner.py::Pilot.test_crash_after_freezing_the_request_requires_fresh_custody_and_gates",
         "factory/test_watcher_runner.py::Pilot.test_lost_ack_is_reconciled_from_the_original_writer_receipt"

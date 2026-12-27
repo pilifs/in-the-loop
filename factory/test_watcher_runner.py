@@ -1,5 +1,4 @@
 """Disposable Pairs, ITL, writer and custody. No request goes to a live owner or destination."""
-import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,11 +7,12 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.base.refs import JOURNAL, LINE, key, WriterError
+from factory.base.refs import JOURNAL, LINE, WriterError
 from factory.landing import commit_writer, writer_maintenance as locks
-from factory.services import watcher_checkpoint, watcher_runner_checks as checks
+from factory.services import watcher_runner_checks as checks
 from factory.services.watcher_runner import Runner
 from factory.services.watcher_runner_lab import rehearsal
+from factory.watcher_runner_fixture import _checkpoint
 from cost_tier import cost
 
 
@@ -96,6 +96,66 @@ class Pilot(unittest.TestCase):
             self.assertEqual(dict(counts), dict.fromkeys(commit_writer.EFFECTS, 2))
         self.assertEqual(lab.book.outstanding(), [])
         self.assertEqual(runner.run(), data)
+        self.assertEqual(_checkpoint(pins), 2)
+
+    @cost("tool")
+    def test_no_unreviewed_policy_or_maintenance_input_can_select_its_own_checks(self):
+        lab = self.lab()
+        hidden = lab.commit({"docs/CLAUDE.md": "Instructions"})
+        rev = lab.commit({"docs/CLAUDE.md":None, "docs/a.md":"# Safe-looking tip\n"}, parents=[hidden])
+        lab.offer("ash", rev, owned=[hidden,rev])
+        lab.offer("birch", lab.commit({"factory/services/watcher_runner.py":"# synthetic\n"}))
+        offer(lab, "cedar", kind="campaign")
+        lab.delegate()
+        with patch.object(checks, "quick") as quick:
+            rows = results(Runner(lab).run())
+            quick.assert_not_called()
+        self.assertEqual([rows[k]["reason"] for k in ("ash","birch","cedar")],
+                         ["paths.outside-pilot","paths.outside-pilot","owners.reserved"])
+        self.assertEqual(lab.writer.ref(LINE), lab.base)
+
+    @cost("tool")
+    def test_failure_in_the_last_check_is_a_verified_refusal(self):
+        lab = self.lab()
+        offer(lab, "ash")
+        lab.delegate()
+
+        def moved(*args, **kwargs):
+            raise ValueError("fixture observation unavailable")
+
+        def fault(stage, _):
+            if stage == "planned":
+                lab.verified_repair = moved
+
+        lab.fault = fault
+        state = Runner(lab).run()
+        row = results(state)["ash"]
+        self.assertEqual((row["state"],row["reason"]), ("refused","fence.unavailable"))
+        self.assertTrue(state["stopped"])
+        self.assertEqual(lab.writer.ref(LINE), lab.base)
+        # The record keeps the refusal as the next attempt's predecessor.
+        last, = lab.writer.record.unanswered(row["attempt"])
+        self.assertEqual((last["kind"], last["data"]["reason"]), ("LandingRefused", "fence"))
+
+    @cost("tool")
+    def test_returning_an_unanswered_intent_keeps_it_uncertain(self):
+        lab = self.lab()
+        revision = offer(lab, "ash")
+        lab.delegate()
+
+        def crash(stage, _):
+            if stage == "planned":
+                raise Interrupted()
+
+        lab.fault = crash
+        with self.assertRaises(Interrupted):
+            Runner(lab).run()
+        lab.restart()
+        row = results(Runner(lab).handback())["ash"]
+        self.assertEqual(row["state"], "uncertain")
+        self.assertTrue(lab.writer.record.unanswered(row["attempt"]))
+        self.assertIsNone(lab.writer.receipt("land-candidate/"+revision))
+        self.assertEqual(lab.book.outstanding()[0]["kind"], "unknown-effect")
 
     @cost("tool")
     def test_first_combined_failure_is_never_retried_for_a_pass(self):
