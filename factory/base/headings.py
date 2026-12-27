@@ -8,6 +8,12 @@ FENCE = re.compile(r"\s*(?:(`{3,})[^`]*|(~{3,}).*)")  # ```x``` is a word in a l
 HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+(.*))?")
 
 
+def slug(heading: str) -> str:
+    """The Markdown fragment for a heading, before any suffix for repeated headings."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading).lower()
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
+
+
 class Heading(NamedTuple):
     level: int
     words: str

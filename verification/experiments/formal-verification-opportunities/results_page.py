@@ -160,7 +160,7 @@ def write():
     pending=len(index['waiting'])
     if pending:
         lines+=["",f"{pending} registered job receipts await collection in this snapshot."]
-    lines+=["","The first cold XXH32 operation still requiring semantics is `ClassLoader.loadClass(String)` at `XXHashFactory.classInstance`, line 164 on 1.7.1 and line 166 on 1.8.0. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-new-stream-safe-factory-loader-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)"]
+    lines+=["","The first cold XXH32 operation still requiring semantics is `ClassLoader.loadClass(String)` at `XXHashFactory.classInstance`, line 164 on 1.7.1 and line 166 on 1.8.0. Cold preservation additionally needs the randomized factory self-checks, their throws and the actual per-release selection. The per-claim table retains the first outstanding cut or transition for each attempt. [Product finding](../../verification/findings.md#vf-118-strict-cold-execution-stops-at-the-safe-xxh-factorys-class-lookup)"]
     PAGE.write_text('\n'.join(lines)+'\n')
     with (HERE/'costs.csv').open('w',newline='') as out:
         fields=['task','trial','arm','job','status','queueSeconds','wholeElapsedSeconds','exportAndSetupSeconds',

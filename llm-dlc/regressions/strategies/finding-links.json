@@ -1,0 +1,29 @@
+{
+  "id": "finding-links",
+  "behavior": "Where does a finding link lead after numbering?",
+  "paths": ["factory/landing/finding_numbers.py", "llm-dlc/tools/writer_projections.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "An already numbered entry resolves both a short fragment and one with the title.",
+      "tests": ["replay:numbers:made-up/finding-links"],
+      "rule": "factory/landing/finding_numbers.py::rewritten",
+      "origin": "synthetic",
+      "expected": "Use the full VF-207 and VF-118 headings from the register. Keep a link to another page unchanged."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The writer requests lowercase citations and returns links to the new heading.",
+      "tests": ["llm-dlc/tools/test_finding_numbers.py::WriterNumbering.test_the_writer_numbers_the_page_and_citations_on_the_accepted_revision"],
+      "reason": "The replay starts with a citation in hand. The writer test checks the search arguments and the exact Markdown written for a new entry.",
+      "alternative": "replay:numbers:made-up/finding-links"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the findings page can omit the path. Its links use newly numbered titles and a later pass catches stale links.",
+      "tests": ["llm-dlc/tools/test_finding_numbers.py::Numbering.test_two_sessions_findings_meet_on_the_line_and_get_one_number_each"],
+      "reason": "The saved results-page links do not establish the source path or the next survey. The fixture numbers two cross-referenced entries and checks the saved page.",
+      "alternative": "replay:numbers:made-up/finding-links"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "esc-013b1f72b93e4d8c9b80718458c390d4",
+  "date": "2026-12-27",
+  "stage": "use",
+  "classification": "escape",
+  "head": "5d9aefbfafe79c6c09ff27fb1f745f5cf9c641b1",
+  "firstFailure": "5d9aefbfafe79c6c09ff27fb1f745f5cf9c641b1",
+  "integrated": "5d9aefbfafe79c6c09ff27fb1f745f5cf9c641b1",
+  "fix": "a956a4527c38dfddeaa6c1608792b7ff0f8bca6e",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/merged-proof-answers.md#each-changed-side",
+  "originalRun": "unknown",
+  "detectingRun": "Q59",
+  "component": "finding numbers",
+  "paths": ["factory/landing/finding_numbers.py", "llm-dlc/tools/writer_projections.py"],
+  "symptom": "56 links on three results pages kept provisional fragments after numbering. The link labelled VF-207 still pointed to the provisional name for A5.n-from-any parent.",
+  "evidence": "llm-dlc/loops/merged-proof-answers.md#each-changed-side",
+  "expected": "The link opens the heading of the finding named in the row.",
+  "invariant": "A numbered citation and its destination identify the same finding.",
+  "cause": "Both Git searches and the substitution looked only for uppercase provisional ids. Markdown fragments use lowercase and may include the title.",
+  "miss": "missing scenario",
+  "whyMissed": "The writer test cited the finding in prose without a link.",
+  "lesson": "Check the full destination of a numbered link and a link whose label has no number.",
+  "strategy": "finding-links",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_finding_numbers.py::WriterNumbering.test_the_writer_numbers_the_page_and_citations_on_the_accepted_revision",
+      "strategy": "unit",
+      "claim": "The writer searches for lowercase fragments and numbers a label and both forms of its link.",
+      "control": "A longer provisional id with the same prefix stays unchanged.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/merged-proof-answers.md#each-changed-side"
+      }
+    },
+    {
+      "selector": "replays/numbers/made-up-finding-links.json",
+      "caseId": "made-up/finding-links",
+      "digest": "f06e1d11bad2846dd8ea481ee650a569c000b3df9bacc3720e881d0dfe7564ad",
+      "strategy": "replay",
+      "claim": "A later pass repairs the stale VF-207 and VF-118 destinations from their actual headings.",
+      "control": "The same fragment on another page stays unchanged.",
+      "demonstration": {
+        "kind": "historical",
+        "digest": "f06e1d11bad2846dd8ea481ee650a569c000b3df9bacc3720e881d0dfe7564ad",
+        "evidence": "llm-dlc/loops/merged-proof-answers.md#each-changed-side"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The writer numbered the visible label alone. The original rewrite changed zero links in the saved input.",
+    "fixed": "The writer numbers both destinations. The saved links now match the two complete headings.",
+    "evidence": "llm-dlc/loops/merged-proof-answers.md#each-changed-side"
+  },
+  "next": "Check the title and side as well as the finding number when reviewing a new table."
+}
