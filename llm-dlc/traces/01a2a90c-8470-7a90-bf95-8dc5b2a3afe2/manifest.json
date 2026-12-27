@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T21:00:24.102Z",
-  "duration_seconds": 272600,
+  "ended": "2026-12-27T21:56:11.902Z",
+  "duration_seconds": 275948,
   "stats": {
     "turns": 42,
-    "api_calls": 2555,
-    "tool_calls": 5083,
-    "tool_errors": 46,
+    "api_calls": 2664,
+    "tool_calls": 5291,
+    "tool_errors": 48,
     "compactions": 5,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3650521,
-      "output_tokens": 850914,
-      "cache_read_input_tokens": 755605537,
+      "input_tokens": 3736038,
+      "output_tokens": 878512,
+      "cache_read_input_tokens": 770854919,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2566,
-    "exec": 2408,
+    "Bash": 2665,
+    "exec": 2517,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2026-12-27T20:39:13.026Z",
-      "ended": "2026-12-27T21:00:24.102Z",
+      "ended": "2026-12-27T21:56:11.902Z",
       "turns": 0,
-      "api_calls": 75,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 94439,
-        "output_tokens": 16872,
-        "cache_read_input_tokens": 4891556,
+        "input_tokens": 179956,
+        "output_tokens": 44470,
+        "cache_read_input_tokens": 20140938,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 99021
+      "peak_context_tokens": 183861
     }
   ],
   "log": {
-    "sha256": "b445ec0a90384fd3e1f9b7809e3079256e5ec297f1335c26e62d618ddbb1ba09",
-    "bytes": 23979369,
-    "lines": 20984,
+    "sha256": "9ce99f607ef16bfbcd20812636f68b46301dea7310088e316159f1040f262eb1",
+    "bytes": 24854998,
+    "lines": 21827,
     "gzip_bytes": null,
-    "cutId": "0ae2ca58f846798a172f291cd38ca7f2c6d23d40e1ad63d88963dc0e648f5045",
+    "cutId": "2f33ac3ab4982f1fb3d58005af4bf30c954412dda67b7cf0ed01b96b92fef742",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -625,6 +625,14 @@
       "summary": "Read only fixed result indexes in pinned script queries",
       "body": "Use the collector’s root, dated and undated index paths for both status reads and the inventory input digest. A job output can claim a result or contain broken JSON without affecting either pinned query. Keep all selected indexes and job specifications strict. Use a real daily index in both caller fixtures.\n\nThe saved files matched byte for byte on 7a10b226cdd6 and 366dec4bdbcb. Both caller lookups matched the full counts. Of 50 index names on each tree, 35 were read and 15 job outputs were excluded. The changed preview would have rerun two previously slow methods after edits. The file selector on all 312 affected Python files passed 278 quick targets with 2305 timing exclusions. All 238 saved replays agreed.",
       "log_sha256": "b445ec0a90384fd3e1f9b7809e3079256e5ec297f1335c26e62d618ddbb1ba09"
+    },
+    {
+      "change_id": "xzvszwmspyunltyzqpnwrvmkrtqtkoms",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both job layouts under the direct submission lock",
+      "body": "Two writers choosing different layouts could both select a free path before either held the publication lock. Check the whole ID again before writing readiness operations. Reuse equivalent immutable requests and confine a forced explicit replacement to the occupied file. Refuse ambiguous or unreadable destinations. Keep the stored schema and outcome tied to the actual file.\n\nTen ordered two-process races in disposable checkouts left two specifications before and one valid file after. Four new controls cover lock order, retries, forced writes, damaged files, distinct IDs and resubmission. The quick preview exposed slow cases in four files, which stayed out. All 285 remaining quick targets and 239 saved replays passed.",
+      "log_sha256": "9ce99f607ef16bfbcd20812636f68b46301dea7310088e316159f1040f262eb1"
     }
   ],
   "logs": {
@@ -1156,6 +1164,15 @@
       "lines": 20984,
       "gzip_bytes": null,
       "cutId": "0ae2ca58f846798a172f291cd38ca7f2c6d23d40e1ad63d88963dc0e648f5045",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "9ce99f607ef16bfbcd20812636f68b46301dea7310088e316159f1040f262eb1": {
+      "url": null,
+      "bytes": 24854998,
+      "lines": 21827,
+      "gzip_bytes": null,
+      "cutId": "2f33ac3ab4982f1fb3d58005af4bf30c954412dda67b7cf0ed01b96b92fef742",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
