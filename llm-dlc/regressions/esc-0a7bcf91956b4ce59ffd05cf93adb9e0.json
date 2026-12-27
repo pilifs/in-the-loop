@@ -1,0 +1,44 @@
+{
+  "id": "esc-0a7bcf91956b4ce59ffd05cf93adb9e0",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Planning selection",
+  "paths": [
+    "factory/rules/planning_selection.py"
+  ],
+  "head": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "firstFailure": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "submitted": "ccb59cf62ec068e9d817b886bb7cf5fbbdb7c2c3",
+  "originalRun": "fac-q119",
+  "detectingRun": "fac-q119 review",
+  "symptom": "A confirmed historical completion left newly dependent work waiting forever.",
+  "expected": "Verified historical completion can satisfy a dependency without renewing work authority.",
+  "invariant": "Verified historical completion can satisfy a dependency without renewing work authority.",
+  "cause": "The resolver checked only completion of a currently accepted binding.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier controls did not distinguish these inputs. Check direct use and use as a prerequisite independently.",
+  "lesson": "Check direct use and use as a prerequisite independently.",
+  "evidence": "llm-dlc/loops/planning-selection-results.md#sealed-completion",
+  "next": "Keep this control in the isolated intake checks when exercising the downstream verifier.",
+  "strategy": "planning-selection",
+  "guards": [
+    {
+      "selector": "factory/test_planning_selection.py::Selection.test_verified_legacy_completion_satisfies_only_dependencies",
+      "strategy": "tool",
+      "claim": "Verified historical completion can satisfy a dependency without renewing work authority.",
+      "control": "Check direct use and use as a prerequisite independently.",
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/planning-selection-results.md#sealed-completion"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/planning-selection-results.md#sealed-completion",
+    "failure": "A confirmed historical completion left newly dependent work waiting forever.",
+    "fixed": "Verified historical completion can satisfy a dependency without renewing work authority."
+  }
+}

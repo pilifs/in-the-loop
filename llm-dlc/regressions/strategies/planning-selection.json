@@ -66,6 +66,76 @@
       "reason": "A saved decision cannot verify file reads, signer isolation or the ITL commit that makes a decision usable.",
       "alternative": "replay:planning-selection:made-up/coverage",
       "shrink": "Reopen the reader and use a competing write, a partial copy or one changed obligation as a negative control."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A prerequisite with no viable disposition holds a new dependent before allocation.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_unavailable_prerequisites_do_not_reserve_a_q"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Compare a missing, declined or withdrawn prerequisite with one waiting only for completion."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Verified historical completion can satisfy a dependency without renewing work authority.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_verified_legacy_completion_satisfies_only_dependencies"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Check direct use and use as a prerequisite independently."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A later explicit amendment can recover the original assignment while old references stay stale.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_withdrawn_amendment_allows_only_fresh_explicit_recovery"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Withdraw a pending amendment and then try both a new edition and the stale reference."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Fenced examples do not supply title or identity metadata.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_fenced_examples_cannot_change_identity"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Compare a fenced heading with a second heading outside the fence."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A named subset can proceed past a stale excluded file when the cover is unambiguous.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_stale_excluded_edition_is_visible_and_not_selected"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Keep the declared rows fixed while changing only an excluded file."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a supplied hash or declared hash list creates a digest claim.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_coordination_prose_is_not_a_hash_claim"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Compare descriptive prose with a real hash list containing a wrong digest."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Flag a direct passive authorization claim for review without interpreting it as a grant.",
+      "tests": [
+        "factory/test_planning_selection.py::Selection.test_passive_claim_is_advisory_only"
+      ],
+      "reason": "Verify the actual receipt and eligibility on a disposable journal after the specified input.",
+      "alternative": "replay:planning-selection:made-up/coverage",
+      "shrink": "Compare active and passive claims with a page naming a review requirement."
     }
   ]
 }

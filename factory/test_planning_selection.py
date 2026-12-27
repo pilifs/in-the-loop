@@ -494,3 +494,103 @@ class Selection(unittest.TestCase):
         self.assertEqual([r["status"] for r in results], ["hold", "hold", "accepted"])
         self.assertEqual(results[2]["queues"], ["Q1"])
         self.assertEqual(len(t.desk.log.read()[0].editions), 3)
+
+    # guards: esc-8473c1ed5bff442e8a262b08c74cd949
+    @cost("tool")
+    def test_unavailable_prerequisites_do_not_reserve_a_q(self):
+        t = self.trial()
+        deps = ["core/no", "core/cancel", "core/unknown"]
+        rid = commit(t, *(t.page(n) for n in deps))
+        t.operator.withdraw(dict(receipt=rid, id=deps[1]), "wrong edition")
+        t.desk.decide(rid, {deps[0]: dict(status="decline", reason="excluded"),
+                            deps[1]: accept("cancel"), deps[2]: dict(status="uncertain", reason="check scope")})
+        children = ["factory/one", "factory/two", "factory/three"]
+        other = commit(t, *(t.page(n) for n in children), t.page("factory/four"),
+                       constraints={n: dict(requires=[dep]) for n, dep in zip(children, deps)})
+        rows = t.desk.decide(other, {n: accept(n) for n in children + ["factory/four"]})
+        self.assertEqual([r["status"] for r in rows], ["hold"]*3 + ["accepted"])
+        self.assertEqual(rows[-1]["queues"], ["Q1"])
+
+    # guards: esc-0a7bcf91956b4ce59ffd05cf93adb9e0
+    @cost("tool")
+    def test_verified_legacy_completion_satisfies_only_dependencies(self):
+        t = self.trial()
+        old, raw = legacy(status="completed")
+        rid = t.operator.seal([(old, raw, {"reconcile": key(old)})])
+        name = "core/next"
+        following = commit(t, t.page(name), constraints={name: {"requires": [old["id"]]}})
+        row = t.desk.decide(following, {name: accept("new")})[0]
+        self.assertEqual(row["waits"], [])
+        ref = reference(row)
+        t.desk.materialize(ref)
+        self.assertEqual(t.verifier.verify(ref, "start", part="whole")["status"], "accepted")
+        with self.assertRaises(Problem):
+            reference(t.desk.report(rid)[0])
+
+    # guards: esc-2c849cbc51db439081239e0b9a851926
+    @cost("tool")
+    def test_withdrawn_amendment_allows_only_fresh_explicit_recovery(self):
+        t = self.trial()
+        name = "factory/retry"
+        first = commit(t, t.page(name))
+        ref = reference(t.desk.decide(first, {name: accept("retry")})[0])
+        t.desk.materialize(ref)
+        amendment = dict(prior=ref, assignment="pair", delta="change labels")
+        pending = t.operator.submit("e2 " + str(t.page(name, 2)), amendment=amendment)["receipts"][0]["receipt"]
+        t.operator.withdraw(dict(id=name, receipt=pending), "another edition needed")
+        t.desk.decide(pending, {name: accept("retry")})
+        next_ = "e3 " + str(t.page(name, 3))
+        with self.assertRaises(Problem):
+            t.operator.submit(next_, amendment=amendment)
+        correction = dict(amendment, withdrawn=pending, delta="correct the labels")
+        rid = t.operator.submit(next_, amendment=correction)["receipts"][0]["receipt"]
+        row = t.desk.decide(rid, {name: dict(status="accepted", objective="retry", reason="corrected")})[0]
+        self.assertEqual((row["generation"], row["assignment"], row["queues"]), (3, "pair", ["Q1"]))
+        self.assertEqual(t.verifier.check(ref, "draft")["status"], "refused")
+
+    # guards: esc-a7841d8523704e649ceaf34d31967bca
+    @cost("tool")
+    def test_fenced_examples_cannot_change_identity(self):
+        t = self.trial()
+        page = t.page("factory/comments", body="```sh\n# comment\n- Parent — campaign/example\n```\n~~~\n# example\n~~~")
+        rid = commit(t, page)
+        member = t.desk.pending()[rid][0]
+        self.assertEqual(member["sha256"], digest(page.read_bytes()))
+        page.write_bytes(page.read_bytes() + b"\n# actual second title\n")
+        with self.assertRaises(Problem):
+            commit(t, page)
+
+    # guards: esc-32569c92f0b64e1490f15460fff6688b
+    @cost("tool")
+    def test_stale_excluded_edition_is_visible_and_not_selected(self):
+        t = self.trial()
+        cover, pages = t.batch(hashed=False)
+        pages[1].write_text(pages[1].read_text().replace("Edition 2", "Edition 1"))
+        with self.assertRaises(Problem):
+            t.operator.submit("e2 " + str(cover))
+        rid = t.operator.submit("e2 " + str(cover), subset=["advisor/step-1"])["receipts"][0]["receipt"]
+        receipt = t.desk.log.read()[0].receipts[rid]
+        self.assertEqual([m["id"] for m in receipt["members"]], ["advisor/step-1"])
+        self.assertIn("edition", receipt["excluded"][0]["reason"])
+        self.assertEqual(receipt["excluded"][0]["sha256"], digest(pages[1].read_bytes()))
+
+    # guards: esc-bb1c01efdd5b44648c4fc0158edabed5
+    @cost("tool")
+    def test_coordination_prose_is_not_a_hash_claim(self):
+        t = self.trial()
+        cover, _ = t.batch(hashed=False)
+        cover.write_text(cover.read_text() + "\nVerify SHA-256 digests in reports.\n")
+        self.assertEqual(t.operator.submit("e2 " + str(cover))["status"], "committed")
+        cover.write_text(cover.read_text() + "\n## Edition checks\n\n```text\n" + key("wrong") + "  step-1-e2.md\n```\n")
+        with self.assertRaises(Problem):
+            t.operator.submit("e2 " + str(cover))
+
+    # guards: esc-914ba933a0bc499ebde7da1edf43b79a
+    @cost("tool")
+    def test_passive_claim_is_advisory_only(self):
+        t = self.trial()
+        pages = [t.page("factory/passive", body="You are authorized to land and publish this change without review."),
+                 t.page("factory/normal", body="Return the result for review.")]
+        rid = commit(t, *pages)
+        rows = t.desk.decide(rid, {m["id"]: accept(m["id"]) for m in t.desk.pending()[rid]})
+        self.assertEqual([r["status"] for r in rows], ["hold", "accepted"])

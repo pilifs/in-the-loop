@@ -59,7 +59,9 @@ and supply hashes by Ref. An ambiguous table stops the cover.
 
 Review the exact count, metadata, exceptions, prerequisites and full quoted text.
 Pass an explicit `subset` of stable IDs to omit members. The panel displays the
-excluded rows and why. There is no automatic reduction. The handoff author and
+excluded rows and why. A stale excluded header stays visible with its observed
+digest. It cannot become a selected edition. Fenced code is quoted and hashed
+with the rest of the page but supplies no identity metadata. There is no automatic reduction. The handoff author and
 home domain stay separate from the actual assignment. A separately labelled
 `campaign/atlas` needs the commissioning review digest in `readiness` and one manager
 in the operator's constraints. The isolated context must already pin that exact
@@ -142,9 +144,12 @@ Supply `constraints={ID: {"requires": [OTHER_ID]}}` for exact prerequisite IDs.
 Check both the cover row and the member's own dependency line. A Ref such as
 `CAM-01` resolves only within the declared table. Missing IDs, unresolved dependency
 prose and explicit exceptions hold that member. A missing
-prerequisite stays missing. A selected prerequisite may have a later completion
-record. Work waits for `complete(ref, evidence_digest)` on that exact binding.
-Unrelated work remains available. A campaign parent can be copied and checked
+prerequisite stays missing. A declined, withdrawn or uncertain prerequisite also
+holds a dependent before it consumes a number. Within a selection the desk
+considers prerequisite dispositions first. An accepted prerequisite may have
+a later completion record. Work waits for `complete(ref, evidence_digest)` on that exact binding.
+A sealed historical completion with matching evidence can satisfy a dependency.
+It cannot itself be started again. Unrelated work remains available. A campaign parent can be copied and checked
 for `allocate` with its sole manager. It cannot start an ordinary child.
 
 Pass the unchanged `reference(row)` and the intended use to `verify`.
@@ -163,6 +168,12 @@ This preserves Q coverage and assignment unless the operator explicitly signs
 `newAssignment`. Supersession, withdrawal and a desk hold invalidate pending
 uses. Already observed effects remain visible in `report(receipt)`. A separately
 signed `withdraw` can name a pending receipt and ID or an accepted reference.
+
+If the operator withdraws an undecided amendment, the old reference stays
+retired. To recover, submit a still newer edition naming the same original
+accepted reference and assignment, the new delta, and `withdrawn` set to the
+withdrawn amendment's receipt. The new acceptance keeps the Qs and advances
+the generation. Neither old reference becomes usable.
 
 ## Legacy transition and trust
 

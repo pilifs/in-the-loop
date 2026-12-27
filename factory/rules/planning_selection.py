@@ -62,6 +62,23 @@ class State:
         self.prerequisites, self.withdrawn = {}, set()
         self.groups = {}
 
+    def _prerequisite(self, name, receipt, seen=()):
+        if receipt is None or (receipt, name) in self.withdrawn or name in seen:
+            return "unavailable"
+        other = self.current.get(name)
+        if not other or other["receipt"] != receipt:
+            return "unavailable"
+        if other["status"] == "completed" and other.get("legacy") and other["evidence"]:
+            return "complete"
+        if other["status"] != "accepted":
+            return "unavailable"
+        if self.completed.get(name, (None,))[0] != other["binding"]:
+            return "waiting"
+        if any(self._prerequisite(dep, source, seen + (name,)) != "complete"
+               for dep, source in other["requires"].items()):
+            return "waiting"
+        return "complete"
+
     def report(self, receipt):
         require(receipt in self.receipts, "unknown receipt")
         result = []
@@ -73,9 +90,7 @@ class State:
             delivered = [part for (target, part), (binding, _) in self.effects.items()
                          if name == target and binding == row.get("binding")]
             waits = [dep for dep, source in row.get("requires", {}).items()
-                     if self.current.get(dep, {}).get("receipt") != source
-                     or self.current.get(dep, {}).get("status") != "accepted"
-                     or self.completed.get(dep, (None,))[0] != self.current[dep]["binding"]]
+                     if self._prerequisite(dep, source) != "complete"]
             result.append(dict(row, current=current.get("status"), delivered=delivered, waits=waits,
                                superseded=row.get("binding") in self.superseded, disabled=self.disabled,
                                copied=row.get("binding") in self.copies))
@@ -113,7 +128,16 @@ class State:
             require(len(members) == 1 and not facts["covers"], "amend one individual edition at a time")
             m = members[0]
             name = m["id"]
-            check_amendment(self.current.get(name), m, amendment)
+            prior = self.current.get(name)
+            if prior and prior["status"] == "amendment-withdrawn":
+                # Explicitly bridge the abandoned edition. The old grant stays retired.
+                canceled = prior["withdrawnReceipt"]
+                require(amendment.get("withdrawn") == canceled and
+                        m["edition"] > self.receipts[canceled]["members"][0]["edition"],
+                        "name the withdrawn amendment and a newer edition")
+                prior = self.results[prior["receipt"]][name]
+                amendment = {k: v for k, v in amendment.items() if k != "withdrawn"}
+            check_amendment(prior, m, amendment)
             require((name, m["edition"]) not in self.editions, "edition already submitted")
             self._retire(name, "amending")
         self.receipts[receipt] = facts
@@ -125,7 +149,8 @@ class State:
             for dep in m["requires"]:
                 selected = next((other for other in members if other["id"] == dep), None)
                 if selected:
-                    required[dep] = self.editions[dep, selected["edition"]][0]
+                    original, sha = self.editions[dep, selected["edition"]]
+                    required[dep] = original if sha == selected["sha256"] else None
                 elif dep in self.current:
                     required[dep] = self.current[dep]["receipt"]
                 else:
@@ -174,8 +199,9 @@ class State:
                 return dict(row, status="uncertain", reason="possible semantic overlap", match=overlap)
             if m["hold"]:
                 row.update(status="hold", reason=m["hold"])
-            elif None in self.prerequisites[receipt, name].values():
-                row.update(status="hold", reason="missing prerequisite")
+            elif any(self._prerequisite(dep, source) == "unavailable"
+                     for dep, source in self.prerequisites[receipt, name].items()):
+                row.update(status="hold", reason="unavailable prerequisite")
             elif amendment:
                 require("assignment" not in plan and "coverage" not in plan, "amendment cannot silently reassign work")
                 row.update(assignment=amendment.get("newAssignment", prior["assignment"]), coverage=prior["coverage"])
@@ -231,17 +257,26 @@ class State:
             require(receipt in self.receipts and receipt not in self.results, "no pending verified selection")
             members = self.receipts[receipt]["members"]
             require(set(plans) == {m["id"] for m in members}, "account for the whole selection")
-            groups = {}
-            outcome = self.results[receipt] = {m["id"]: self._consider(receipt, m, plans[m["id"]], groups)
-                                               for m in members}
+            # Decide prerequisites in this set first, regardless of the table's order.
+            # A cycle has no available first member and receives holds.
+            groups, outcome = {}, {}
+            pending = {m["id"]: m for m in members}
+            while pending:
+                ready = [name for name in pending if not any(
+                    source == receipt and dep in pending for dep, source in self.prerequisites[receipt, name].items())]
+                for name in ready or list(pending):
+                    outcome[name] = self._consider(receipt, pending.pop(name), plans[name], groups)
+            self.results[receipt] = outcome
         elif action in ("withdraw", "hold"):
             ref = facts["ref"]
             require(facts["reason"].strip(), "record why")
             if action == "withdraw" and set(ref) == {"receipt", "id"}:
                 receipt, name = ref["receipt"], ref["id"]
-                require(receipt in self.receipts and receipt not in self.results and
+                require(receipt in self.receipts and receipt not in self.results and (receipt, name) not in self.withdrawn and
                         any(m["id"] == name for m in self.receipts[receipt]["members"]), "no pending member")
                 self.withdrawn.add((receipt, name))
+                if self.receipts[receipt]["amendment"]:
+                    self.current[name] = dict(self.current[name], status="amendment-withdrawn", withdrawnReceipt=receipt)
             else:
                 self.resolve(ref, "copy")
                 self._retire(ref["id"], "withdrawn" if action == "withdraw" else "hold")
@@ -266,7 +301,7 @@ class State:
         self.history[rid] = doc
         return key(outcome)
 
-    def resolve(self, ref, use, seen=()):
+    def resolve(self, ref, use):
         require(isinstance(ref, dict) and isinstance(ref.get("id"), str)
                 and isinstance(ref.get("receipt"), str), "expected a selected member reference")
         require(not self.disabled and use in USES, "unsupported or disabled intake use")
@@ -277,12 +312,8 @@ class State:
         require(row and row["status"] == "accepted" and key(reference(row)) == key(ref), "missing, held or stale acceptance")
         if use != "copy":
             require(ref["binding"] in self.copies, "no committed execution copy")
-            require(name not in seen, "cyclic prerequisite")
             for dep, required_receipt in row["requires"].items():
-                other = self.current.get(dep)
-                require(other and other["status"] == "accepted" and other["receipt"] == required_receipt and
-                        self.completed.get(dep, (None,))[0] == other["binding"], "prerequisite still waiting")
-                self.resolve(reference(other), "complete", seen + (name,))
+                require(self._prerequisite(dep, required_receipt) == "complete", "prerequisite still waiting")
         if use == "allocate":
             require(row["scope"] == "campaign", "only a campaign parent can be allocated")
         elif row["scope"] == "campaign":

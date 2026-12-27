@@ -85,7 +85,26 @@ def meta(text, prefix, *, optional=False):
     return found[0] if found else ""
 
 
-def table(root, text, author):
+def markdown(text):
+    """Separate structural lines from examples. Review and hash the original bytes throughout."""
+    prose, blocks, fence = [], [], None
+    for line in text.splitlines():
+        if fence:
+            if re.fullmatch(r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}[ \t]*", line):
+                fence = None
+            else:
+                blocks[-1].append(line)
+        elif match := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
+            fence = match[1]
+            blocks.append([])
+            prose.append("")
+        else:
+            prose.append(line)
+    require(not fence, "unterminated Markdown example")
+    return "\n".join(prose), blocks
+
+
+def table(root, text, author, blocks):
     section = one(r"## Selection", text, "Selection")
     body = text.split(section + "\n", 1)[-1].split("\n## ", 1)[0]
     lines = body.strip().splitlines()
@@ -125,16 +144,18 @@ def table(root, text, author):
                 aliases[alias] = row
         members.append(row)
     # The Advisor indexes hashes by basename. Infrastructure covers use the optional Ref.
-    for block in re.findall(r"(?ms)^```(?:text)?\n(.*?)^```[ \t]*$", text):
-        if not re.search(r"[0-9a-fA-F]{64}", block) and not any(k in block for k in aliases):
+    listed = False
+    for block in blocks:
+        if not any(re.search(r"\b[0-9a-fA-F]{64}\b", line) for line in block):
             continue
-        for line in block.strip().splitlines():
+        listed = True
+        for line in filter(str.strip, block):
             items = line.split()
             require(len(items) == 2, "ambiguous hash list")
             name, value = items if items[0] in aliases else items[::-1]
             require(name in aliases and "hash" not in aliases[name], "unknown or repeated member hash")
             aliases[name]["hash"] = identity(value)
-    if re.search("sha-?256", text, re.I):
+    if listed or re.search(r"^## (?:Intake and )?Edition checks?\s*$", text, re.I | re.M):
         require(all("hash" in row for row in members), "missing or malformed hash list")
     return members
 
@@ -181,7 +202,8 @@ def parse_member(origin, label, text, entry, row):
         kind, scope = ("advisor" if origin == "advisor" else "domain"), "ordinary"
         preference = meta(text, "Preferred pair", optional=True) or row.get("preference")
         require(preference, "missing routing preference")
-    claim = re.search(r"(?i)\b(?:I|we|Filip|this (?:page|handoff)) (?:grant|authori[sz]e|permit)s?\b", text)
+    claim = re.search(r"(?i)\b(?:(?:I|we|Filip|this (?:page|handoff)) (?:grant|authori[sz]e|permit)s?"
+                      r"|you are (?:authori[sz]ed|permitted) to)\b", text)
     entry.update(id=name, kind=kind, scope=scope, author=author, home=domain, preference=preference,
                  dependencies=meta(text, "Dependencies", optional=True),
                  related=meta(text, "Related work", optional=True),
@@ -207,26 +229,30 @@ def collect(root, text, *, subset=None, pins=None):
         if batch:
             require(not label and not row, "invalid cover label")
             raw, source = read(root, path)
+            source, blocks = markdown(source)
             cover = metadata(source, path, raw, edition, next(iter(expected), None))
             name, ed = one(r"Batch `?(" + ID + r")`? · Edition (" + NUMBER + r")(?: · Prepared .+)?", source, "batch")
             require(name.startswith(origin + "/") and int(ed) == edition and name not in declared, "wrong or duplicate cover")
             declared.add(name)
-            rows = table(root, source, origin)
+            rows = table(root, source, origin, blocks)
             covers.append(dict(cover, id=name, rows=rows))
             blobs[path] = raw
             for item in rows:
                 visit(item["path"], item["edition"], row=item)
             return
         require(len(members) + len(excluded) < COUNT, "too many handoffs")
+        raw = None
         try:
             raw, source = read(root, path)
+            source, _ = markdown(source)
             entry = metadata(source, path, raw, edition, next(iter(expected), None))
+            m = parse_member(origin, label, source, entry, row)
         except Problem as exc:
             if not row or chosen is None or row["id"] in chosen:
                 raise Problem(f"{path}: {exc}") from None
             m = dict(id=row["id"], path=path, edition=edition, reason=str(exc))
-        else:
-            m = parse_member(origin, label, source, entry, row)
+            if raw is not None:
+                m.update(sha256=digest(raw), size=len(raw))
         require(m["id"] not in declared, "duplicate handoff ID")
         declared.add(m["id"])
         if chosen is not None and m["id"] not in chosen:
