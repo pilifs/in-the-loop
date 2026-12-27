@@ -919,6 +919,7 @@ class Transfers(Here):
     """STAND-IN for the archive service: the journal facts of Q101 are made by hand, and nothing is sent anywhere.
     What stays open is a kill around a real performance with a store that outlives the process (Q173, Q175)."""
 
+    # guards: esc-84ee34e0cbbe4a0691d7adaba866a59b
     @cost("tool")
     def test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner(self):
         from factory.services import session_archive as archive, session_archive_store as store
@@ -943,6 +944,9 @@ class Transfers(Here):
             return lambda: archive.Authority(stage.owner.journal.read().view, {target["descriptor"]: "ordinary"},
                                              lambda _: False, lambda _: False)
 
+        def subject(stage):
+            return archive._subject(stage.owner.journal.read().view, request["id"], where)
+
         one.source("alpha").unlink()                            # the producer is gone
         two = self.again(one)
         with self.assertRaises(owners.Paused):
@@ -951,12 +955,26 @@ class Transfers(Here):
         seq = two.journal()["seq"]
         view = two.book().recover().view
         self.assertEqual(([e["state"] for e in view.effects()], two.journal()["seq"], two.effects()), (["requested"], seq, {}))
-        source = two.book().archive_source(request["id"], current(two), where)
-        self.assertEqual(sha256(source.getvalue()).hexdigest(), rendered("first"))
-        three = self.stage()
-        three.open(takeover=True)
+        # The source is read in pieces, and the owner is asked when it opens and around every read.
+        with two.book().archive_source(request["id"], current(two), where) as source:
+            cursor, pieces = source.reader(subject(two)), []
+            while piece := cursor.read(16):
+                pieces.append(piece)
+            self.assertEqual((sha256(b"".join(pieces)).hexdigest(), source.returned), (rendered("first"), seal.length))
+            self.assertGreater(len(pieces), 1)
+        with two.book().archive_source(request["id"], current(two), where) as source:
+            cursor = source.reader(subject(two))
+            self.assertEqual(len(cursor.read(16)), 16)          # a transfer is under way
+            three = self.stage()
+            three.open(takeover=True)
+            for refused in (lambda: cursor.read(16), lambda: source.reader(subject(two)), source.check):
+                with self.assertRaises(owners.Fenced):
+                    refused()                                   # and gets no further byte from the former owner
+            self.assertEqual(source.returned, 16)
         with self.assertRaises(owners.Fenced):
             two.book().archive_source(request["id"], current(two), where)
+        with self.assertRaises(owners.Paused):
+            three.owner.book(None, None)                        # nor from the next one before it is established
         three.establish()
         three.policy()                                          # the policy moves while the transfer waits
         with self.assertRaisesRegex(events.Gap, "policy changed"):

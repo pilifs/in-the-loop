@@ -1,0 +1,43 @@
+{
+ "id": "esc-84ee34e0cbbe4a0691d7adaba866a59b",
+ "paths": [
+  "factory/test_session_owner.py"
+ ],
+ "stage": "integration",
+ "symptom": "On the line at 2bce0bf86045, after Q174 landed, Transfers.test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner fails, also on the retry: AttributeError, 'ArchiveSource' object has no attribute 'getvalue'. The other 30 tests of the file pass there.",
+ "evidence": "factory/session-owner.md#what-the-landing-showed",
+ "next": "None for the test. The joint behaviour is now shown: a source is opened, a later owner takes over, and the next read is refused.",
+ "date": "2026-12-27",
+ "classification": "escape",
+ "component": "session owner (Q174), its test of a waiting transfer",
+ "originalRun": "round prf-q174, revision 2569749ff14a on base 999e9a14bf00, reviewed by pr-r",
+ "detectingRun": "window 0's quick tests on the integrated line at 2bce0bf86045",
+ "head": "2569749ff14ac0386c1556dba7c414c1ba9bb5ae",
+ "invariant": "A reviewed revision's own tests pass on the line it lands on, not only on its base.",
+ "cause": "6014871287a4 (Q175) landed after the base and changed what Commits.archive_source returns, from one buffer to a source read in pieces. The test of Q174 called getvalue() on the result. The facility itself was right: the new source asks owner.guard(), and the reopened owner answers.",
+ "miss": "missing integration",
+ "whyMissed": "The worker and the reviewer both ran the tests on the base of 13:41 UTC. The worker knew that the pair of Q175 would change archive_source, had agreed the guard with it, and did not sync onto the line before the last handoff to see whether that change had landed.",
+ "lesson": "Before the final handoff, sync onto the line and run the changed tests there, above all when another round has said it will change something those tests call.",
+ "strategy": "session-owner",
+ "guards": [
+  {
+   "selector": "factory/test_session_owner.py::Transfers.test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner",
+   "strategy": "tool",
+   "claim": "The seekable source hands its bytes out in pieces only to the established current owner: all pieces together are the sealed cut, and after a takeover the next read, a new reader and a check are refused, and no further byte is returned.",
+   "control": "Without the generation check in Owner.guard the read after the takeover returns bytes and the test fails; without the pause it fails too.",
+   "demonstration": {
+    "kind": "reconstruction",
+    "evidence": "factory/session-owner.md#what-the-landing-showed"
+   }
+  }
+ ],
+ "gap": "The archive service is still a stand-in in this test: its journal facts are written by hand and nothing is sent. A kill around a real transfer with a store that outlives the process is open.",
+ "owner": "PRF",
+ "settledBy": "The quick tests on the integrated line pass with the corrected test.",
+ "differential": {
+  "kind": "reconstruction",
+  "failure": "On the line at 2bce0bf86045 the test fails with AttributeError: 'ArchiveSource' object has no attribute 'getvalue', also when run by itself (reproduced on 64b4e818aea6).",
+  "fixed": "With the corrected test on the same line it passes, and two planted faults in Owner.guard make it fail.",
+  "evidence": "factory/session-owner.md#what-the-landing-showed"
+ }
+}

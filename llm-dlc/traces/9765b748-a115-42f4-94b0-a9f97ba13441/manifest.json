@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T15:01:06.238Z",
-  "duration_seconds": 157512,
+  "ended": "2026-12-27T15:25:15.362Z",
+  "duration_seconds": 158961,
   "stats": {
-    "turns": 60,
-    "api_calls": 1986,
-    "tool_calls": 1965,
+    "turns": 62,
+    "api_calls": 2010,
+    "tool_calls": 1986,
     "tool_errors": 19,
     "compactions": 10,
     "peak_context_tokens": 566784,
     "usage": {
-      "input_tokens": 4184,
-      "output_tokens": 2291474,
-      "cache_read_input_tokens": 632881137,
-      "cache_creation_input_tokens": 5634519
+      "input_tokens": 4238,
+      "output_tokens": 2309715,
+      "cache_read_input_tokens": 644495828,
+      "cache_creation_input_tokens": 5665920
     }
   },
   "tools": {
-    "Bash": 1872,
-    "SendMessage": 41,
+    "Bash": 1892,
+    "SendMessage": 42,
     "Read": 27,
     "Write": 17,
     "ToolSearch": 5,
@@ -200,24 +200,24 @@
     {
       "index": 10,
       "started": "2026-12-27T13:42:14.172Z",
-      "ended": "2026-12-27T15:01:06.238Z",
-      "turns": 1,
-      "api_calls": 95,
+      "ended": "2026-12-27T15:25:15.362Z",
+      "turns": 3,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 237111,
-        "cache_read_input_tokens": 29863097,
-        "cache_creation_input_tokens": 786680
+        "input_tokens": 246,
+        "output_tokens": 255352,
+        "cache_read_input_tokens": 41477788,
+        "cache_creation_input_tokens": 818081
       },
-      "peak_context_tokens": 468148
+      "peak_context_tokens": 499549
     }
   ],
   "log": {
-    "sha256": "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9",
-    "bytes": 13709008,
-    "lines": 14955,
+    "sha256": "930c093bae28264c38de9bc88c2b8442c41d0f9b902a0c2a191ee597c43472ca",
+    "bytes": 13827644,
+    "lines": 15113,
     "gzip_bytes": null,
-    "cutId": "423ca3f07b68d2aeedef8cc651eb5147a4402d237c9720defaca8ea3883ac944",
+    "cutId": "f0375ed5d2442d3e86d548fa4dba5fb516ab3ccc90424e21d8cdcb09be8a07d8",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -854,6 +854,14 @@
       "summary": "Correct seven defects of the session owner that the review reproduced",
       "body": "Round prf-q174 (Q174), after pr-r's first review of b835ef5c5d5b (its report: seven blockers, each reproduced in an isolated scratch). Nothing of this has landed, and the facility stays off. (1) A restore now holds Git against the boundary: it refuses a place with a checkout, a snapshot without Git's objects, and refs that are behind or beside the boundary's. (2) Every snapshot is whole and checked against its own custody before it gets a name; leaving out a predecessor's files saved 6 KB of 1,190 KB and let an unchecked copy through, so it is taken out. A snapshot that names a predecessor must continue it. (3) establish() asks the generation and the lease before its first write and is all or nothing: an owner stopped halfway is as paused as it was. (4) A cut custody put into the journal must still be in custody as the journal has it, every preparation must be what its identity says and pin cuts that are there, and the policy history is also read from the journal's cuts. (5) Every entry of the commit adapter and the retry of owed originals ask the owner first, and a refusal of the database is reported as the owner's. (6) A stream whose writer was killed in the middle of a write has its rollback finished before it is copied. (7) Custody records the journal position it saw, and reopening refuses another journal of the same length before it takes a generation; lock descriptors are closed on a refusal.\n\nSeven new tests and two extended ones, 31 in all, run by themselves in the isolated scratch (96 s). 46 planted faults, 44 caught; two checks have no test of their own and the guide names both. Quick run 2e7e2bcbb65d4922a38af830983197fc clean (4 files, 39 tests, 229 replays). No slower test of another file ran for this, also not by name.",
       "log_sha256": "60e73f2386fae4494ecda52d9cea4b4d4a48cc0acedd3db875bd56dbfbf478a9"
+    },
+    {
+      "change_id": "yrrrsmpzwyxszmtovqvxqxlxqmquwoky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a waiting transfer in pieces in the session owner's test",
+      "body": "Round prf-q174 (Q174), after its landing. The reviewed revision 2569749ff14a was built on 999e9a14bf00. On the line at 2bce0bf86045 one of its 31 tests failed, also on the retry: Transfers.test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner called getvalue() on what Commits.archive_source returns, and since 6014871287a4 (Q175) that is a source read in pieces and closed. Window 0 found it in its quick tests, and it holds up the pushes to develop. Only the test was out of date: the new source asks owner.guard() when it opens and around every read, and the reopened owner answers.\n\nThe test now reads the pieces through reader(subject) and holds all of them against the sealed cut. It also shows the joint behaviour: a source is opened and read from, a later owner takes over, and the next read, a new reader and a check are refused with no further byte returned. The first failure is recorded as esc-84ee34e0cbbe4a0691d7adaba866a59b before the fix, with the lesson: sync onto the line and run the changed tests there before the final handoff. The guide has a short section on it. No change to the facility.\n\nVerified on the line (parent 64b4e818aea6): the test failed before and passes now; two planted faults in Owner.guard make it fail; all 31 tests of factory/test_session_owner.py pass when run by themselves (131 s on a busy machine); quick run a9678720f2fc457cab65f9609108499f clean (4 files, 37 tests, 233 replays, the guard matched). No slower test of another file ran.",
+      "log_sha256": "930c093bae28264c38de9bc88c2b8442c41d0f9b902a0c2a191ee597c43472ca"
     }
   ],
   "logs": {
@@ -1448,6 +1456,15 @@
       "lines": 14955,
       "gzip_bytes": null,
       "cutId": "423ca3f07b68d2aeedef8cc651eb5147a4402d237c9720defaca8ea3883ac944",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "930c093bae28264c38de9bc88c2b8442c41d0f9b902a0c2a191ee597c43472ca": {
+      "url": null,
+      "bytes": 13827644,
+      "lines": 15113,
+      "gzip_bytes": null,
+      "cutId": "f0375ed5d2442d3e86d548fa4dba5fb516ab3ccc90424e21d8cdcb09be8a07d8",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
