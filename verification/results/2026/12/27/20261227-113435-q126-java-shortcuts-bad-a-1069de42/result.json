@@ -1,0 +1,440 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261227-113435-q126-java-shortcuts-bad-a-1069de42",
+  "title": "Compare application exception at -1 on the JVM and checker (a)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 12.5s, peak 71.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed",
+  "attention": [
+    "step 1 (compare) was held back by its 1-CPU quota. The cgroup recorded 8.3s of throttling across CPUs in 12.5s elapsed. Potential time savings are unknown."
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/27/20261227-113435-q126-java-shortcuts-bad-a-1069de42.json",
+    "sha256": "ced48b227491a7ee923cc5bc5afc8d1016d824312165f8b3d45808f008e982e7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261227-113435-q126-java-shortcuts-bad-a-1069de42",
+      "title": "Compare application exception at -1 on the JVM and checker (a)",
+      "description": "One of 12 jobs authorized by the user for Q126. Never resubmit it, whatever its result. Run an isolated synthetic comparison of application exception at -1. Build independently, run the JVM first, then compare JBMC equivalence with and without shared callees. The first trial includes controls. The second uses fresh builds and processes. Read each recorded verdict, statement, branch evidence and exit in q126/index.json and q126/evidence.tar.gz. A completed comparison alone establishes no claim.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:jbmc"
+        ],
+        "project": [
+          "java-shortcuts"
+        ]
+      },
+      "case": "bad-a",
+      "batch": {
+        "id": "q126-java-shortcuts",
+        "row": "bad-a",
+        "work": "1069de4233a4b1d322b6815d45fb4cc0b87adf78732ace759b252b25afcf0699"
+      },
+      "submitted": {
+        "by": "set-q126",
+        "at": "2026-12-27T11:34:35+00:00"
+      },
+      "requires": [
+        "python3",
+        "timeout",
+        "java",
+        "javac",
+        "javap",
+        "jvmcontract",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "3G",
+        "memoryLimit": "4G",
+        "duration": "3m",
+        "timeout": "10m",
+        "disk": "1G",
+        "notes": "Tiny synthetic builds and up to four sequential checks. A wall timer covers the entire comparison, plus a separate timer per check."
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "compare",
+          "phase": "proof",
+          "timeout": "9m",
+          "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/compare.py --job bad a"
+        }
+      ],
+      "outputs": [
+        "q126/index.json",
+        "q126/evidence.tar.gz"
+      ]
+    }
+  },
+  "sourceCommit": "9c6760cae194b68e6d1aa2d19b72f1225c2b7fff",
+  "runnerRoles": {
+    "source": "9c6760cae194b68e6d1aa2d19b72f1225c2b7fff",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+        "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+        "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T11:41:10+00:00",
+  "finishedAt": "2026-12-27T11:48:10+00:00",
+  "wallSeconds": 420.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d61eb33a8ba04c5f8577e20b34efae8e",
+      "sequence": 1,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 62416900096
+        }
+      ]
+    },
+    "code": {
+      "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+      "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 600.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 180.0,
+    "notes": "Tiny synthetic builds and up to four sequential checks. A wall timer covers the entire comparison, plus a separate timer per check."
+  },
+  "usage": {
+    "peakMemoryBytes": 75341824,
+    "wallSeconds": 12.5,
+    "cpuSeconds": 12.0,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "compare",
+      "run": "timeout -k 5s 530s python3 -B verification/java-shortcuts/compare.py --job bad a",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 12.342536720039789,
+        "truncated": false
+      },
+      "timeoutSeconds": 540.0,
+      "cancelled": false,
+      "wallSeconds": 12.543,
+      "cpuSeconds": 11.962,
+      "cpuThrottledSeconds": 8.302,
+      "peakMemoryBytes": 75341824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare.log",
+        "lines": 4,
+        "bytes": 95,
+        "sha256": "5100f06e0a5faedd2d2bf32d05adaac45113c1346d542b9b5cb62c6eade851ae",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ordinary exit 0 verified",
+        "direct exit 1 violation",
+        "same exit 0 verified",
+        "control exit 1 violation"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "q126/index.json",
+      "change": "added",
+      "bytes": 14661,
+      "sha256": "4411e35d77a021edcced73695633657d8896b3cefd45d4d3bd5470569e86611d",
+      "sourceSha256": null
+    },
+    {
+      "path": "q126/evidence.tar.gz",
+      "change": "added",
+      "bytes": 67104,
+      "sha256": "272f11f0952be1e2951e118dcdaa9f7af528308559ef8f85c4738de907bdd5e4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T12:15:53+00:00",
+    "applied": [
+      "q126/index.json",
+      "q126/evidence.tar.gz"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "q126/index.json": null,
+      "q126/evidence.tar.gz": null
+    },
+    "why": null,
+    "staged": "5d5c6a1871415300671bba1bc82843bf1bbcd709bfc275eea9ddfedf45505c1f",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 4304744448
+    }
+  },
+  "attempt": {
+    "id": "20261227-113435-q126-java-shortcuts-bad-a-1069de42.001.eec871",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261227-113435-q126-java-shortcuts-bad-a-1069de42/001-eec871",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "57726003cb890fa4d156076c1df5acf736497b11",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/57726003cb890fa4d156076c1df5acf736497b11/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 407.1,
+  "declared": [
+    {
+      "path": "q126/index.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-113435-q126-java-shortcuts-bad-a-1069de42.001.eec871"
+    },
+    {
+      "path": "q126/evidence.tar.gz",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261227-113435-q126-java-shortcuts-bad-a-1069de42.001.eec871"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 395.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 420.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 407.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 12.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 12.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T11:39:45+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T11:41:10+00:00",
+      "admittedAt": "2026-12-27T11:41:10+00:00",
+      "startedAt": "2026-12-27T11:41:10+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 85.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T114810Z-741844ad6ddd9396",
+      "outputs": "20261227T114810Z-865317cc2b367c6e",
+      "diff": "20261227T114810Z-9778235d018a0fbc"
+    }
+  },
+  "storage": {
+    "allocation": "20261227-113435-q126-java-shortcuts-bad-a-1069de42.001.eec871",
+    "generation": "59c0c97a111656b3b1fb60efa90c7713",
+    "access": "ordinary",
+    "review": {
+      "members": 219,
+      "bytes": 1210099,
+      "allocation": "46ef964ed9c21d4157430c28d979ee1f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 207664697344,
+    "peakBytes": 4304728064,
+    "endBytes": 4304728064,
+    "retainedBytes": 4304728064,
+    "samples": 12,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4304707584,
+        "bytes": 4304707584,
+        "inodes": 160765
+      }
+    }
+  }
+}

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T09:35:08.316Z",
-  "duration_seconds": 346608,
+  "ended": "2026-12-27T12:16:39.168Z",
+  "duration_seconds": 356299,
   "stats": {
-    "turns": 43,
-    "api_calls": 6018,
-    "tool_calls": 12344,
-    "tool_errors": 153,
+    "turns": 47,
+    "api_calls": 6287,
+    "tool_calls": 12862,
+    "tool_errors": 157,
     "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7261820,
-      "output_tokens": 1879914,
-      "cache_read_input_tokens": 1699895954,
+      "input_tokens": 7666134,
+      "output_tokens": 1976925,
+      "cache_read_input_tokens": 1779436307,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5951,
-    "exec": 5759,
-    "apply_patch": 426,
+    "Bash": 6173,
+    "exec": 6024,
+    "apply_patch": 457,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -264,6 +264,9 @@
     "~/code/in-the-loop-u33-keeper/factory/briefs/single_run.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/changes.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
+    "~/code/in-the-loop-u33-keeper/factory/landing/session_capture.py",
+    "~/code/in-the-loop-u33-keeper/factory/landing/session_sources.py",
+    "~/code/in-the-loop-u33-keeper/factory/landing/writer_commit.py",
     "~/code/in-the-loop-u33-keeper/factory/landing/writer_workspace.py",
     "~/code/in-the-loop-u33-keeper/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-u33-keeper/factory/operational/README.md",
@@ -272,13 +275,19 @@
     "~/code/in-the-loop-u33-keeper/factory/operational/test_store.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session-events.toml",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_capture.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_journal.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_sources.py",
+    "~/code/in-the-loop-u33-keeper/factory/session-commits.md",
     "~/code/in-the-loop-u33-keeper/factory/session-events.md",
+    "~/code/in-the-loop-u33-keeper/factory/session_commit_fixture.py",
     "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/test_run.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/test_session_events.py",
     "~/code/in-the-loop-u33-keeper/jobs/README.md",
     "~/code/in-the-loop-u33-keeper/jobs/test_setup.py",
@@ -318,8 +327,10 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7cceeef719564c5ea95658e00ab147fd.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-8894aa3bf21c48818507da9d6644a5a7.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-b18a6d3e22f34aa59e2ebd1bac89d118.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-b767c1ac7cb84d20b450e7cd94de767c.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-d5d46656954e4cd2b60c61a3ca3f258d.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-db1e2ae9ccf64844a807480e3c18eae0.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json",
@@ -333,6 +344,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/first-pin.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/follower-start.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-commits.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-cuts.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/strategy-discovery.json",
@@ -524,24 +536,24 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T09:35:08.316Z",
-      "turns": 2,
-      "api_calls": 157,
+      "ended": "2026-12-27T12:16:39.168Z",
+      "turns": 6,
+      "api_calls": 426,
       "usage": {
-        "input_tokens": 147305,
-        "output_tokens": 32377,
-        "cache_read_input_tokens": 15598781,
+        "input_tokens": 551619,
+        "output_tokens": 129388,
+        "cache_read_input_tokens": 95139134,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 151199
+      "peak_context_tokens": 402005
     }
   ],
   "log": {
-    "sha256": "34315d843c51aa10e3c5facb957329723452006a7981327bba616d04b8dc6ce8",
-    "bytes": 56130053,
-    "lines": 49127,
+    "sha256": "2f32526bd31024fe2b8b91e484104864b06bc097177d7dc14e5eaa41d2eb6b46",
+    "bytes": 58611274,
+    "lines": 51341,
     "gzip_bytes": null,
-    "cutId": "685b2c26483823ab45bbb4372be515d18f1ed181fac8c40938bce0e9b6427847",
+    "cutId": "6abe8333fc2b2a4d850a67dde5c9bb7aec0af9a1aa30541c2ec4953249fb2522",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1626,6 +1638,14 @@
       "summary": "Link the follower readiness guard to its verified repair",
       "body": "Record the fix for the pre-existing disagreement. The status and supervised start guard matched the source revision in run dbea57eb9da54e05a2d7a34806c72250. The combined quick series 0272b02a1f6e4491a85fc401ad46e212 passed 241 targets and 222 saved cases. The slower and timing suites were left out.",
       "log_sha256": "34315d843c51aa10e3c5facb957329723452006a7981327bba616d04b8dc6ce8"
+    },
+    {
+      "change_id": "wltyysnsoxymovooymxvnrnwnvlnttsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "q126-java-shortcuts · 12 passed",
+      "body": "Outputs applied for 1 of the 12 job(s); 11 with outputs not applied because they changed since the job's commit. 20261227-113435-q126-java-shortcuts-bad-a-1069de42: passed: 1 passed step(s) in 12.5s, peak 71.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-113435-q126-java-shortcuts-bad-b-52f5417d: passed: 1 passed step(s) in 5.7s, peak 71.8 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-init-a-2021e050: passed: 1 passed step(s) in 9.6s, peak 70.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-init-b-7d470c5b: passed: 1 passed step(s) in 5.8s, peak 71.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-inverse-a-ab66a212: passed: 1 passed step(s) in 10.0s, peak 71.0 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-inverse-b-6380c662: passed: 1 passed step(s) in 6.5s, peak 71.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-jdk-a-bc736e3a: passed: 1 passed step(s) in 7.8s, peak 72.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-jdk-b-9c10ff30: passed: 1 passed step(s) in 5.7s, peak 71.5 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-price-a-e69262af: passed: 1 passed step(s) in 8.6s, peak 70.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-price-b-583b449e: passed: 1 passed step(s) in 6.5s, peak 70.8 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-setter-a-f52af52b: passed: 1 passed step(s) in 6.9s, peak 70.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-setter-b-3f47b742: passed: 1 passed step(s) in 5.5s, peak 70.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "2f32526bd31024fe2b8b91e484104864b06bc097177d7dc14e5eaa41d2eb6b46"
     }
   ],
   "logs": {
@@ -2742,6 +2762,15 @@
       "lines": 49127,
       "gzip_bytes": null,
       "cutId": "685b2c26483823ab45bbb4372be515d18f1ed181fac8c40938bce0e9b6427847",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "2f32526bd31024fe2b8b91e484104864b06bc097177d7dc14e5eaa41d2eb6b46": {
+      "url": null,
+      "bytes": 58611274,
+      "lines": 51341,
+      "gzip_bytes": null,
+      "cutId": "6abe8333fc2b2a4d850a67dde5c9bb7aec0af9a1aa30541c2ec4953249fb2522",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

@@ -12,31 +12,32 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T09:21:16Z",
-  "duration_seconds": 4064,
+  "ended": "2026-12-27T12:19:04Z",
+  "duration_seconds": 14732,
   "stats": {
     "turns": 1,
-    "api_calls": 116,
-    "tool_calls": 170,
+    "api_calls": 145,
+    "tool_calls": 217,
     "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 818427,
-      "output_tokens": 257990,
-      "cache_read_input_tokens": 26923572,
+      "input_tokens": 1230085,
+      "output_tokens": 319464,
+      "cache_read_input_tokens": 34282947,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 79,
-    "Bash": 56,
-    "Write": 14,
-    "Edit": 9,
-    "update_steps": 9,
-    "manage_task": 3
+    "Read": 104,
+    "Bash": 69,
+    "Write": 15,
+    "update_steps": 13,
+    "Edit": 11,
+    "manage_task": 5
   },
   "files_touched": [
+    "lib/tests/summary_adapter_routes.rs",
     "verification/experiments/lean-trial-jvm/CycleReference.java",
     "verification/experiments/lean-trial-jvm/README.md",
     "verification/experiments/lean-trial-jvm/check_trial.py",
@@ -65,24 +66,24 @@
     {
       "index": 1,
       "started": "2026-12-27T09:00:07Z",
-      "ended": "2026-12-27T09:21:16Z",
+      "ended": "2026-12-27T12:19:04Z",
       "turns": 0,
-      "api_calls": 39,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 242332,
-        "output_tokens": 52454,
-        "cache_read_input_tokens": 5292812,
+        "input_tokens": 653990,
+        "output_tokens": 113928,
+        "cache_read_input_tokens": 12652187,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199726
+      "peak_context_tokens": 359773
     }
   ],
   "log": {
-    "sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974",
-    "bytes": 1900062,
-    "lines": 303,
+    "sha256": "67698a2e81e7e2de160088bdaaae8660dcd5497dec705727bee7542743bee4b9",
+    "bytes": 2341104,
+    "lines": 386,
     "gzip_bytes": null,
-    "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
+    "cutId": "3204e8a12c858658fe16f31134b85a9c9517951b83423fb09f62e1056e8d430f",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -111,6 +112,14 @@
       "summary": "Fix Q118 README control row breakdown and (5/6)^256 mantissa",
       "body": "Separate the 5 direct Rust control runs (4 * 451 + 256 = 2,060 rows) from the 1 synthetic contradictory TSV row (2,061 control observations total) and correct 1 - (5/6)^256 to ~ 1 - 5.37e-21 in verification/experiments/lean-trial-jvm/README.md.",
       "log_sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974"
+    },
+    {
+      "change_id": "wltyysnsoxymovooymxvnrnwnvlnttsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "q126-java-shortcuts · 12 passed",
+      "body": "Outputs applied for 1 of the 12 job(s); 11 with outputs not applied because they changed since the job's commit. 20261227-113435-q126-java-shortcuts-bad-a-1069de42: passed: 1 passed step(s) in 12.5s, peak 71.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261227-113435-q126-java-shortcuts-bad-b-52f5417d: passed: 1 passed step(s) in 5.7s, peak 71.8 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-init-a-2021e050: passed: 1 passed step(s) in 9.6s, peak 70.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-init-b-7d470c5b: passed: 1 passed step(s) in 5.8s, peak 71.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-inverse-a-ab66a212: passed: 1 passed step(s) in 10.0s, peak 71.0 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-inverse-b-6380c662: passed: 1 passed step(s) in 6.5s, peak 71.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-jdk-a-bc736e3a: passed: 1 passed step(s) in 7.8s, peak 72.1 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-jdk-b-9c10ff30: passed: 1 passed step(s) in 5.7s, peak 71.5 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-price-a-e69262af: passed: 1 passed step(s) in 8.6s, peak 70.4 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-price-b-583b449e: passed: 1 passed step(s) in 6.5s, peak 70.8 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-setter-a-f52af52b: passed: 1 passed step(s) in 6.9s, peak 70.7 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. 20261227-113435-q126-java-shortcuts-setter-b-3f47b742: passed: 1 passed step(s) in 5.5s, peak 70.9 MiB (estimated 3m00s, 3.0 GiB); 2 output file(s) changed 2 output(s) not applied: changed since the job's commit. Collected by the shared verification keeper.",
+      "log_sha256": "67698a2e81e7e2de160088bdaaae8660dcd5497dec705727bee7542743bee4b9"
     }
   ],
   "logs": {
@@ -138,6 +147,15 @@
       "lines": 303,
       "gzip_bytes": null,
       "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "67698a2e81e7e2de160088bdaaae8660dcd5497dec705727bee7542743bee4b9": {
+      "url": null,
+      "bytes": 2341104,
+      "lines": 386,
+      "gzip_bytes": null,
+      "cutId": "3204e8a12c858658fe16f31134b85a9c9517951b83423fb09f62e1056e8d430f",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
