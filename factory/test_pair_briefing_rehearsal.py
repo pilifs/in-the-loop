@@ -123,6 +123,22 @@ class Rehearsal(unittest.TestCase):
             self.assertEqual(process.wait(timeout=3), 0)
         self.assertFalse(home.exists())
 
+    # guards: esc-0a18dc0070934efb9d62cadf3573a24d
+    @cost("tool")
+    def test_a_client_that_is_ended_itself_leaves_no_home_behind(self):
+        env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR") if k in os.environ}
+        command = [sys.executable, "-B", str(ROOT / "factory/services/pair_briefing_rehearsal.py")]
+        started = [(name, ends_with(self, subprocess.Popen(command, env=env, start_new_session=True, text=True,
+                                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE)))
+                   for name in (signal.SIGTERM, signal.SIGHUP)]
+        for name, process in started:
+            home = Path(process.stdout.readline().strip().split("=", 1)[1]).parent.parent
+            self.assertTrue(home.is_dir())
+            os.killpg(process.pid, name)
+            self.assertEqual(process.wait(timeout=5), 0)
+            self.assertFalse(home.exists())
+            self.assertRaises(ProcessLookupError, os.killpg, process.pid, 0)
+
     @cost("tool")
     def test_briefing_restart_and_withdrawal_leave_the_same_board_serving(self):
         home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="briefing-")))

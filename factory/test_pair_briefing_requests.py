@@ -1,9 +1,11 @@
 """One fictional operator, a clock, a real private projection and a deterministic journal stand-in."""
 import ast
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import replace
-from functools import cache
+from functools import cache, partial
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shutil
@@ -703,6 +705,66 @@ class Reviews(unittest.TestCase):
             advance(1)
             self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
             self.assertIsNone(self.broker._active())
+
+    def test_the_part_restarts_goes_off_and_comes_back_without_a_second_review(self):
+        self.broker.close()
+        open_doors, clock = [], lambda: self.now
+
+        @contextmanager
+        def running(path, handle):
+            open_doors.append(handle)
+            yield
+            open_doors.remove(handle)
+
+        for name, stand_in in dict(Source=partial(Source, clock=clock), Broker=partial(Broker, clock=clock),
+                                   Journal=lambda home: self.work, Thread=Mock()).items():
+            self.enterContext(patch.object(rehearsal, name, stand_in))
+        self.enterContext(patch.object(rehearsal.transport, "running", running))
+        part = rehearsal.Briefing(self.home, self.home / "socket", self.policy)
+        part.start()
+
+        def say(*words):
+            answers = [part.line(word) for word in words]
+            self.assertEqual(len(open_doors), 1 if part.pump else 0)
+            if part.pump:
+                self.broker = part.pump.broker
+            return answers
+
+        def refused(*words):
+            for word in words:
+                self.assertRaises(Exception, part.line, word)
+
+        say("pace 1")
+        self.token = self.pair()
+        self.submit(self.intent())
+        self.assertEqual(say("restart"), ["ok"])  # Nobody has seen it yet, so it goes on.
+        self.read(status=401)
+        self.token = self.pair()
+        self.assertEqual(self.receipts()[0]["state"], "queued")
+        self.assertTrue(self.broker.take("first"))
+        self.assertEqual(say("briefing off"), ["ok"])
+        refused("briefing off", "restart", "code", "published", "report " + self.subjects[0])
+        self.assertEqual(say("briefing on"), ["ok"])
+        refused("briefing on")
+        self.assertEqual(part.pump.pace, 1)
+        self.token = self.pair()
+        self.broker.tick()
+        self.assertEqual(self.receipts()[0]["state"], "failed")
+        self.assertIsNone(self.broker.take("first"))
+        self.assertEqual((len(self.work.orders), self.work.claims), (1, 1))
+        after = self.read()
+        wire.follows(self.start, after)
+        self.assertEqual(after["epoch"], self.start["epoch"])
+
+        def digest(doc):
+            return sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+        for word, token in (("published", self.token), ("published read", self.pair(True))):
+            doc = self.read(token=token)
+            self.assertEqual(say(word), [f"published {doc['version']} {digest(doc)}"])
+        for access in ("withheld", "down"):
+            say("access " + access)
+            refused("published", "published read")
 
     def test_no_worker_or_dispatch_route_is_reachable(self):
         allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",
