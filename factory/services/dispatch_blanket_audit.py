@@ -104,6 +104,16 @@ def holds(desk, *, grant=None):
     return result
 
 
+def held_rounds(desk, grant, ref):
+    if not grant.get("hold"):
+        return {}
+    result = {}
+    for row in holds(desk, grant=ref):
+        team, number = row["team"], row["round"]
+        result[team + "/" + number] = f"{team}/{number} · only Filip can lift with dispatch lift {row['window']} {team} {number}"
+    return result
+
+
 def lift(desk, name, team, number):
     from . import dispatch_approval as terminal
     terminal.foreground()
@@ -324,7 +334,8 @@ def report(desk, actor, name="blanket"):
         return ["No blanket window recorded."]
     grant = window.verify(d, ref, historical=True)
     running, status = state(d, grant, ref)
-    waiting, log = [], []
+    waiting = ["Held for Filip · " + text for text in held_rounds(desk, grant, ref).values()]
+    log = []
     readers = {ref: archive(desk, grant)}
     total = d.work.value(groups.COUNTER)[0] or 0
     kept = limits.snapshot(d.work, [{"value": window.keep(n)} for n in range(1, total+1)])
@@ -407,11 +418,12 @@ def report(desk, actor, name="blanket"):
                     log.append(excerpt(d, part, page))
     remaining = [text for _, text, _ in half_closed(d, window_pairs(grant))] if running else []
     from . import dispatch_ready as ready, dispatch_decisions as decisions
+    entries = accounting(d, grant, ref, events=True)
     return [f"Blanket {grant['number']} · {status}", *decisions.mode(d, grant, ref, running),
-            *ready.permissions(d, after=grant["until"]), *accounting(d, grant, ref, events=True),
+            *entries[:2], "Waiting for you", *(waiting or ["None."]),
+            "Waiting reports", *(list(questions(d, grant)) or ["None."]), *remaining,
+            *ready.permissions(d, after=grant["until"]),
             "An independent list keeps its own deadline. A grant never extends this window.",
             "A signature counts even if no offer follows. A prior offer may be read or acknowledged later.",
             "Writer-line integration, develop and publication are separate. This report cannot prove publication.",
-            "Waiting for you", *(waiting or ["None."]),
-            *remaining, "Decisions and delivery", *(log or ["None."]),
-            "Waiting reports", *(list(questions(d, grant)) or ["None."])]
+            "Decisions and delivery", *(log or ["None."]), "Receipt ledger", *entries[2:]]

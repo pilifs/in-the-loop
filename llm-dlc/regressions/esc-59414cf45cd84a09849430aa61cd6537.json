@@ -1,0 +1,43 @@
+{
+  "id": "esc-59414cf45cd84a09849430aa61cd6537",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs decision review",
+  "paths": [
+    "factory/services/dispatch_blanket_audit.py"
+  ],
+  "head": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "firstFailure": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "submitted": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 first handoff review",
+  "symptom": "Receipt digests displaced the questions at the top of the end report.",
+  "expected": "Counts and waiting items precede the receipt ledger.",
+  "invariant": "Counts and waiting items precede the receipt ledger.",
+  "cause": "The new detailed accounting lines were inserted before the waiting section.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier two-pair rehearsal did not check this boundary.",
+  "lesson": "Locate a question relative to the first receipt on a populated report.",
+  "next": "Keep this case with the dispatcher window checks.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#order-of-the-end-report",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftReview.test_questions_come_before_the_receipt_ledger",
+      "strategy": "unit",
+      "claim": "A waiting report appears between the decision totals and detailed receipt evidence.",
+      "control": "Distinguish each line by identity, then compare the positions of the counts, the question and the receipt.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#order-of-the-end-report"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#order-of-the-end-report",
+    "failure": "Receipt digests displaced the questions at the top of the end report.",
+    "fixed": "Counts and waiting items precede the receipt ledger."
+  }
+}

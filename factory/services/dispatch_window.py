@@ -80,7 +80,7 @@ def reports(d, seats):
             yield seat, event
 
 
-def progress(d, seats, *, pending_ids=None):
+def progress(d, seats, *, pending_ids=None, held=()):
     rounds, questions, pending, landed = defaultdict(dict), [], [], []
     for seat in seats.values():
         if seat["active"]:
@@ -94,6 +94,8 @@ def progress(d, seats, *, pending_ids=None):
             if pending_ids is not None:
                 pending_ids.add(event["id"])
     for name, pair in rounds.items():
+        if name in held:
+            continue
         worker, reviewer = (pair.get(k, {}) for k in pairing.EDITORS)
         rev = worker.get("revision")
         if (worker.get("state") == "handoff" and reviewer.get("state") == "reviewed" and rev
@@ -184,7 +186,7 @@ def unsigned(d, doc, view):
     """Explain a potential release without latching stops or signing anything."""
     g, ref = view.grant, view.ref
     if not view.active:
-        return window.review_reason(d, doc) or "not released · check personal selection"
+        return window.review_reason(d, doc) or "not sent before the end"
     if deadline(doc["packet"]) <= d.clock():
         return "expired unsigned"
     try:
@@ -284,7 +286,8 @@ def summary(desk, actor, number="", *, group=0, returning=False):
                 f"Inspect text and sources with dispatch show {group}"]
     cap = grant["limits"]
     left = view.rounds()
-    lines = [title, *decisions.mode(d, grant, ref, view.active)]
+    recorded = set()
+    lines = [title, *decisions.mode(d, grant, ref, view.active, seen=recorded)]
     if view.active:
         lines.append(f"Messages remaining {view.remaining}/{cap['messages']} · "
                      f"rounds left {sum(left.values())} · cap {cap['rounds']} per pair · {cap['perSource']} per source")
@@ -301,7 +304,10 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     if not line.tip(d):
         lines.append("Writer line unavailable · landing status unknown")
     pending_ids = set()
-    lines.extend(progress(d, seats, pending_ids=pending_ids))
+    held = audit.held_rounds(desk, grant, ref)
+    if held:
+        lines.append(brief("Held for Filip", held.values(), 2))
+    lines.extend(progress(d, seats, pending_ids=pending_ids, held=held))
     if view.active:
         others = list(outside(d, grant, pending_ids))
         if others:
@@ -320,13 +326,9 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     if decisions.collecting(d, grant, ref, view.active):
         pending_ids.update(n for n, why in items if why != "candidate" and
                            not why.startswith("waiting for the landing") and not why.endswith(closing.COMPLETE))
-        try:
-            pending_ids.difference_update(decisions.latest(d, grant, ref))
-        except (Problem, OSError, KeyError, ValueError):
-            pass  # The mode line already reports missing history.
-        else:
-            if pending_ids:
-                lines.append(f"{len(pending_ids)} not recorded yet · check decisions · dispatch park {grant['number']} FILE")
+        pending_ids.difference_update(recorded)
+        if pending_ids:
+            lines.append(f"{len(pending_ids)} not recorded yet · check decisions · dispatch park {grant['number']} FILE")
     lines.append("Details · dispatch window " + grant["number"] + " --group N · dispatch show " + grant["number"])
     if not returning:
         needed = view.active or lists.GRANT in active_grants or window.GRANT in active_grants

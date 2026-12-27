@@ -1,0 +1,43 @@
+{
+  "id": "esc-65c0c4f577db43b898d392a58b9abfd2",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs decision review",
+  "paths": [
+    "factory/services/dispatch_groups.py"
+  ],
+  "head": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "firstFailure": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "submitted": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 first handoff review",
+  "symptom": "Guidance for the advisor appeared on personal approval screens for ordinary notes.",
+  "expected": "A freezing advisor gets one warning per group. The person sees the frozen selection without the drafting hint.",
+  "invariant": "A freezing advisor gets one warning per group. The person sees the frozen selection without the drafting hint.",
+  "cause": "The warning was in the shared message description.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier two-pair rehearsal did not check this boundary.",
+  "lesson": "Exercise group submission and ordinary selection display on the same group.",
+  "next": "Keep this case with the dispatcher window checks.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#audience-of-start-guidance",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftReview.test_only_the_freezing_advisor_gets_one_warning_about_missing_fields",
+      "strategy": "unit",
+      "claim": "Only the freezing advisor sees a single group warning about missing start fields.",
+      "control": "Compare the ordinary display with the drafting display for two plain pair notes and count the warnings.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#audience-of-start-guidance"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#audience-of-start-guidance",
+    "failure": "Guidance for the advisor appeared on personal approval screens for ordinary notes.",
+    "fixed": "A freezing advisor gets one warning per group. The person sees the frozen selection without the drafting hint."
+  }
+}

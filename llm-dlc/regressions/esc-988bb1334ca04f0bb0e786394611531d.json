@@ -1,0 +1,43 @@
+{
+  "id": "esc-988bb1334ca04f0bb0e786394611531d",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs decision review",
+  "paths": [
+    "factory/services/dispatch_decisions.py"
+  ],
+  "head": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "firstFailure": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "submitted": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 first handoff review",
+  "symptom": "A repeated question was counted once per window. Further windows silently disappeared after the third.",
+  "expected": "Count a source under its newest window once and show how many older windows the short view omits.",
+  "invariant": "Count a source under its newest window once and show how many older windows the short view omits.",
+  "cause": "The view counted each window separately and sliced the result.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier two-pair rehearsal did not check this boundary.",
+  "lesson": "Repeat a report among several distinct questions and verify both the count and the omitted total.",
+  "next": "Keep this case with the dispatcher window checks.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#one-question-in-several-windows",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftReview.test_a_repeated_question_counts_once_and_an_omission_is_named",
+      "strategy": "unit",
+      "claim": "One report repeated across windows only counts under the latest and older items cannot silently disappear.",
+      "control": "Give five earlier windows four distinct reports. Check the newest owner of the repeated one and the exact number of omitted windows.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#one-question-in-several-windows"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#one-question-in-several-windows",
+    "failure": "A repeated question was counted once per window. Further windows silently disappeared after the third.",
+    "fixed": "Count a source under its newest window once and show how many older windows the short view omits."
+  }
+}

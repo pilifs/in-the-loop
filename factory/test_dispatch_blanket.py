@@ -1121,6 +1121,7 @@ class ShiftFollowup(unittest.TestCase):
               patch.object(sources, "report", side_effect=Problem("missing"))):
             self.assertEqual(list(notes.audit.questions(d, dict(seats=["W"]))),
                              ["W · report · blocked · no report text"])
+        d.work.value.return_value = (1, 1)
         with patch.object(notes, "latest", side_effect=Problem("missing")):
             text = " ".join(notes.mode(d, dict(number="B1", collectDecisions=True), "ref", False))
         self.assertIn("notes unavailable", text)
@@ -1237,3 +1238,137 @@ class ShiftResume(unittest.TestCase):
                 self.assertIn("dispatch wait --landings", window.summary(d, "advisor")[-1])
                 collection.return_value = "running"
                 self.assertNotIn("dispatch wait --landings", " ".join(window.summary(d, "advisor")))
+
+
+class ShiftReview(unittest.TestCase):
+    def setUp(self):
+        from factory.services import dispatch_decisions as notes
+        from factory.base import pairing
+        from factory.base.refs import key
+        self.d, self.notes, self.pairing = Mock(scope="test"), notes, pairing
+        self.actor = itl.agent("codex", "W")
+        self.src, self.member = "e"*32, key(["assignment", "W", "oak", "red"])
+        self.assigned = dict(id=self.member, kind="PairAssigned", actor=self.actor,
+                             data=dict(seat="W", team="oak", round="red", role="worker"))
+        self.event = dict(kind="PairHandoff", id=self.src, actor=self.actor, inputs=[self.member],
+                          data=dict(member=self.member, state="reviewed"))
+        self.grant = dict(origin=dict(assignment="assignment"), number="B1", seats={}, until=10,
+                          collectDecisions=True)
+        self.d.work.events.side_effect = lambda **kwargs: iter([dict(event=self.event)])
+        self.d.work.show.side_effect = lambda id_: dict(event=self.event if id_ == self.src else self.assigned)
+        self.d.work.value.side_effect = lambda name: (self.member if name == pairing.active("W") else
+            pairing.session(self.actor) if name == "pairs/owner/W" else None, 0)
+
+    # guards: esc-3e1485518af34d90b7d343c6a6890abc
+    def test_an_authenticated_review_can_have_an_open_decision(self):
+        for state in ("reviewed", "handoff", "working", "testing", "waiting", "blocked"):
+            self.event["data"]["state"] = state
+            row = self.notes.observe(self.d, self.grant, "ref", self.src)
+            self.assertIn(row["status"], self.notes.OPEN)
+            self.assertEqual(row["origin"], self.src)
+        self.event["actor"] = itl.agent("claude", "other")
+        with self.assertRaises(Problem):
+            self.notes.observe(self.d, self.grant, "ref", self.src)
+
+    # guards: esc-2ddbaf767e9949a18af2a25bda31e6a5
+    def test_a_direct_question_alone_makes_no_draft_or_refresh(self):
+        from factory.services import dispatch_groups as groups
+        from factory.rules.pair_dispatch import canonical
+        d, actor = self.d, itl.agent("claude", "editor")
+        seat = dict(name="Sketch", role="actions")
+        d.work.value.side_effect = lambda name: ("Sketch", 1) if name == self.pairing.session(actor) else (None, 0)
+        d.vault.save.return_value = "e"*64
+        with (patch.object(groups, "roster", return_value=([(seat, None, actor)], {})),
+              patch.object(groups, "guards", return_value=[]),
+              patch.object(self.notes.window, "current", return_value=(None, None)),
+              patch.object(groups, "read_file") as read):
+            read.return_value = canonical(dict(windows={}, messages=[], yours=["Which tree?"]))
+            self.assertEqual(groups.submit(d, actor, "note"), 1)
+            changes = d.work.apply.call_args.args
+            self.assertEqual([c["record"]["kind"] for c in changes if "record" in c], ["DispatchGroup"])
+            self.assertNotIn(groups.latest("Sketch"), [c["put"]["name"] for c in changes if "put" in c])
+            read.return_value = canonical(dict(windows={}, messages=[], yours=[]))
+            with self.assertRaises(Problem):
+                groups.submit(d, actor, "note")
+
+    # guards: esc-59414cf45cd84a09849430aa61cd6537
+    def test_questions_come_before_the_receipt_ledger(self):
+        from factory.services import dispatch_blanket_audit as audit
+        d, grant = self.d, dict(self.grant, scope="test")
+        d.scope = grant["scope"]
+        d.work.value.side_effect = lambda name: ("ref", 1) if name == audit.window.LAST else (None, 0)
+        desk = Mock(d=d)
+        with (patch.object(audit, "access"), patch.object(audit.window, "verify", return_value=grant),
+              patch.object(audit, "state", return_value=(False, "expired")),
+              patch.object(audit, "questions", return_value=["waiting report"]),
+              patch.object(audit, "accounting", return_value=["signed", "recipient count", "receipt ID"]),
+              patch.object(self.notes, "mode", return_value=[]),
+              patch("factory.services.dispatch_ready.permissions", return_value=[])):
+            lines = audit.report(desk, "advisor")
+            self.assertLess(lines.index("signed"), lines.index("Waiting for you"))
+            self.assertLess(lines.index("waiting report"), lines.index("receipt ID"))
+
+    # guards: esc-65c0c4f577db43b898d392a58b9abfd2
+    def test_only_the_freezing_advisor_gets_one_warning_about_missing_fields(self):
+        from factory.services import dispatch_groups as groups
+        from factory.base.refs import key
+        d = self.d
+        d.clock.return_value = 1
+        docs = [dict(draft=key(i), recipients=[], group=dict(number=1, index=i, pages=[], windows={}),
+                     packet=dict(message="Check the leaves.", everybody="Read the note.",
+                                 expires="2026-12-27T10:00:00Z", sections=[dict(members=["W", "R"], text="Close.")]))
+                for i in (1, 2)]
+        group = dict(origin=dict(name="Sketch"), yours=[])
+        d.work.value.side_effect = None
+        d.work.value.return_value = ("withdrawn", 2)
+        with (patch.object(groups, "frozen", return_value=(group, docs)),
+              patch("factory.services.dispatch_approval.executable", return_value="dispatch")):
+            self.assertNotIn("structured start", " ".join(groups.listing(d, 1)))
+            hints = [s for s in groups.listing(d, 1, drafting=True) if "structured start" in s]
+            self.assertEqual(len(hints), 1)
+            self.assertIn("1-1, 1-2", hints[0])
+
+    # guards: esc-988bb1334ca04f0bb0e786394611531d
+    def test_a_repeated_question_counts_once_and_an_omission_is_named(self):
+        notes = self.notes
+        def snapshot(work, queries):
+            return iter(dict(value=q["value"].split("/")[-1]) for q in queries)
+        def latest(d, grant, ref):
+            return {k:dict(source=k) for k in (["same"] if ref in ("B5", "B4") else [ref])}
+        with (patch.object(notes.limits, "snapshot", side_effect=snapshot),
+              patch.object(notes.window, "verify", return_value={}),
+              patch.object(notes, "latest", side_effect=latest),
+              patch.object(notes, "current", return_value=dict(status="waiting"))):
+            lines = notes.mode(self.d, dict(number="B6"), "B6", False)
+            text = " ".join(lines)
+            self.assertIn("dispatch decisions B5", text)
+            self.assertNotIn("dispatch decisions B4", text)
+            self.assertIn("1 more", text)
+
+    # guards: esc-4d2c6e65a7ab4a3ca1c6601871ad2499
+    def test_held_landing_is_separate_from_an_ordinary_wait_even_after_expiry(self):
+        from factory.services import dispatch_window as view
+        grant = dict(self.grant, hold=True, scope="test", limits=rules.LIMITS, collectDecisions=False)
+        d, audit = self.d, view.audit
+        desk = Mock(d=d, work=d.work)
+        d.work.value.side_effect = lambda name: ("ref", 1) if name == audit.window.LAST else (None, 0)
+        held = [dict(team="oak", round="red", window="B1")]
+        pair = {n:dict(team="oak", round="red", role=r, name=n, active=True)
+                for n, r in (("W", "worker"), ("R", "reviewer"))}
+        reports = [(s, dict(data=dict(state=state, revision="a"*40, base="b"*40, phase="red")))
+                   for s, state in zip(pair.values(), ("handoff", "reviewed"), strict=True)]
+        with (patch.object(audit, "access"), patch.object(audit.window, "verify", return_value=grant),
+              patch.object(audit, "state", return_value=(False, "expired")),
+              patch.object(audit, "holds", return_value=held),
+              patch.object(audit, "questions", return_value=[]),
+              patch.object(audit, "accounting", return_value=["signed", "recipient count"]),
+              patch.object(view.ready, "permissions", return_value=[]),
+              patch.object(view.limits, "inspect", return_value=({}, None, {}, [])),
+              patch.object(view, "members", return_value=(pair, [])), patch.object(view, "reports", return_value=reports),
+              patch.object(view.line, "missing", return_value=["a"*40]), patch.object(view.line, "tip", return_value=b"tip")):
+            text = "\n".join(view.summary(desk, "advisor", returning=True))
+            self.assertIn("Held for Filip", text)
+            self.assertNotIn("awaiting landing", text)
+            self.assertNotIn("Messages remaining", text)
+            body = audit.report(desk, "advisor")
+            self.assertIn("oak/red", body[body.index("Waiting for you")+1])

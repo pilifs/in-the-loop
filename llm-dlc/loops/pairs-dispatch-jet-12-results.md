@@ -135,3 +135,48 @@ source. A transport timeout stopped only its own pair. A third stopped
 the window. In a separate case three unacknowledged reads during busy
 time did not stop the window. After thirty idle minutes per message
 they did. A signed landing hold remained visible after expiry.
+
+## First review
+
+All six small checks below failed against the first submitted revision
+`9c1f227d6a05`. The same checks passed on the repair.
+
+### Questions from completed reviews
+
+A question in a final review was refused because only waiting or blocked
+reports qualified. The repaired note path accepts a current authenticated
+editor report. A canonical close immediately after the final review did
+not erase the unresolved decision. A different actor was refused.
+A later discussion annotation did not create an approval.
+
+### A direct item alone
+
+The old group parser refused a direct question without a message. In
+the corrected journal a direct item alone created a group and no draft
+or delivery. It preserved the previous refresh. An empty group still
+failed. The direct discussion was recorded after expiry.
+
+### Order of the end report
+
+Receipt details pushed the waiting report down below the full ledger.
+The repair puts totals first, then waiting items, with receipt IDs last.
+
+### Audience of start guidance
+
+A warning about an unstructured start appeared on a personal approval
+even for a simple note. Two ordinary notes now give one warning to the
+drafting advisor. Neither the ordinary view nor the approval repeats it.
+
+### One question in several windows
+
+The same report counted in each window and the fourth earlier window
+disappeared. With five windows the latest retained the report once,
+the first kept its independent direct question and the view reported
+the omitted count. The original versions remained available by window.
+
+### A held integration
+
+The first handoff described a held review as awaiting an ordinary
+landing. The same held round now has its own line in the short report
+and appears among decisions for the person even after the window ends.
+The review itself cannot release a hold.

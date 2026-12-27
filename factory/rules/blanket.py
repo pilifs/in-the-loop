@@ -86,6 +86,18 @@ def source_location(text):
             if token < 0:
                 if pattern is RESERVED and line.strip() == "no slow tests were started.":
                     reason = "test disposition in prose · no verified test field"
+                elif pattern is RESERVED:
+                    phrase = match.group()
+                    if "slow" in phrase:
+                        reason = "restricted test instruction or ambiguous test wording"
+                    elif "install" in phrase:
+                        reason = "restricted installation"
+                    elif "grant" in phrase or "permission" in phrase:
+                        reason = "restricted permission"
+                    elif "hold" in phrase or "review" in phrase:
+                        reason = "restricted change to hold or review"
+                    elif "push" in phrase or "publish" in phrase or "land" in phrase:
+                        reason = "restricted integration or publication"
                 return f"line {number} · {reason}"
     return "location unknown"
 

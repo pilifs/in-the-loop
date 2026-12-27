@@ -67,7 +67,8 @@ def park(desk, actor, number, file):
     """Record a decision for later review in B1. Never answers or dispatches it.
 
     Supply JSON with source, reason, decision and resume. The source is a
-    waiting report ID, GROUP-N or GROUP-direct-N from the same window.
+    current editor report ID, GROUP-N or GROUP-direct-N. To document a
+    discussion for a report or direct item give source and followup only.
     """
     from ..services.dispatch_decisions import park as record
     text = record(desk.d, actor, number, file)
@@ -120,7 +121,7 @@ def group(desk, actor, file, *, single=False):
     """
     from ..services.dispatch_groups import listing, submit
     number = submit(desk.d, actor, file, single=single)
-    lines = listing(desk.d, number)
+    lines = listing(desk.d, number, drafting=True)
     return Answer(lines, dict(group=number, lines=lines), whole=True)
 
 

@@ -497,7 +497,12 @@ can give main:18 this instruction before leaving.
 > when collection stops or when this window ends or is replaced.
 
 Use the source number in the window, a direct item such as `12-direct-1`,
-or the exact ID of a waiting or blocked report. Supply one JSON file.
+or the exact ID of the latest authenticated editor report, including a
+handoff or review. The pair can close without losing an open question
+in that final report. For a new direct item without a recipient, give
+`dispatch group FILE` a file such as
+`{"messages":[],"windows":{},"yours":["Which color?"]}`. This does not
+replace a pending group. Then supply one JSON file to `dispatch park`.
 
 ```json
 {"source":"12-2","reason":"Two colors are possible","decision":"Which color?","resume":"Choose the color for Birch"}
@@ -513,12 +518,13 @@ Check `dispatch show B1` for the original frozen selection. Other queues
 keep their own procedure.
 
 The overview distinguishes recorded and open questions. A new window
-names earlier unresolved questions separately. A waiting editor outside
+names earlier unresolved questions separately. A repeated report counts
+only in the newest window that recorded it. A waiting editor outside
 the selected seats can be noted by report ID. That editor stays outside
 the permission. If a report has no text, ask for it through the normal
 review procedure. Do not infer an answer from missing evidence.
 
-For a direct item only, the same advisor can note where the discussion
+For a direct item or editor report, the same advisor can note where the discussion
 took place, even after the deadline. Use `dispatch park B1 FILE` with
 `{"source":"12-direct-1","followup":"Discussed in the morning review"}`.
 This removes it from the open count. A note about a discussion cannot
