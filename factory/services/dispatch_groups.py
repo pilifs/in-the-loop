@@ -323,7 +323,13 @@ class Cancelled:
         return batches[0] if len(batches) == 1 else "cancelled"
 
 
+@dataclass(frozen=True)
+class Skipped:
+    reason: str
+
+
 def prepare(d, selector, *, checks=None):
+    from . import dispatch_close as closing
     from .dispatch_blanket import deferred
     number, indices = parse(selector)
     group, docs = frozen(d, number)
@@ -345,22 +351,37 @@ def prepare(d, selector, *, checks=None):
     if not selected:
         return [], prior, None
     group_guard(d, group)
-    messages = []
+    eligible, messages = [], []
     for doc in selected:
         expires = deferred(d, doc)
         d.expiry(expires)
         d.check_source(doc, doc["recipients"])
         original = rules.deadline(doc["packet"])
         selected_message = rules.select(doc, original)
+        # A numbered message is indivisible. Omit unavailable closes from
+        # an all selection before signing, never from the signed bytes.
+        try:
+            closing.reserve(d, selected_message, None)
+        except (closing.Finished, closing.Occupied) as exc:
+            pairs = dict.fromkeys(f"{s['team']}/{s['round']}" for people, _, _ in closing.sections(selected_message)
+                                  for s in people)
+            reason = f"{', '.join(pairs)} · {exc} · nothing sent"
+            if indices:
+                raise Problem(f"{label(doc)} · {reason}") from None
+            prior.append((label(doc), Skipped(reason)))
+            continue
         updates = personal_rounds(d, doc, checks)
         if updates:
             rules.current_rounds(selected_message, updates)
         if expires != original:
             selected_message.update(expires=expires, renewed=original)
+        eligible.append(doc)
         messages.append(selected_message)
+    if not eligible:
+        return [], prior, None
     envelope = dict(format=rules.FORMAT, scope=d.scope, authority=rules.SCOPE,
                     selection=selector, group=key(group), messages=messages)
-    return selected, prior, canonical(envelope)
+    return eligible, prior, canonical(envelope)
 
 
 def release(d, selector, payload, signature):
@@ -445,6 +466,9 @@ def receipts(desk, batches, *, concise=False, include_pastes=True):
     labels = {"awaiting Claude": "through main:18", "offered": "need a paste",
               "accepted": "accepted by client", "read": "read", "acknowledged": "acknowledged"}
     for number, batch in batches:
+        if isinstance(batch, Skipped):
+            lines.append(f"{number} · {batch.reason}")
+            continue
         if isinstance(batch, Cancelled):
             batch = batch.for_display(desk.work)
         if batch in ("withdrawn", "cancelled", "expired"):
@@ -494,7 +518,7 @@ def recover(desk, prior, *, chat_only=False):
     """Only attempt previously untouched offers, never an unknown client result."""
     from .dispatch_routes import offer
     for _, batch in prior:
-        if not isinstance(batch, Cancelled) and batch not in ("withdrawn", "cancelled", "expired"):
+        if not isinstance(batch, (Cancelled, Skipped)) and batch not in ("withdrawn", "cancelled", "expired"):
             if chat_only and "chat" not in desk.manifest(batch):
                 continue
             offer(desk, batch)
@@ -512,6 +536,7 @@ def approve(desk, selector):
         return
     require(d.programs is not None, "connected trial or protected installation required")
     lines = ["Approve " + selector + " · " + d.verifier.sender]
+    lines.extend(receipts(desk, [(n, skip) for n, skip in prior if isinstance(skip, Skipped)]))
     for doc in docs:
         lines.extend(describe(d, doc))
     total = "1 message" if len(docs) == 1 else f"{len(docs)} messages"

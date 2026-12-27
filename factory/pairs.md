@@ -334,7 +334,11 @@ The advisor can use `dispatch wait --group 12 --seconds 28800` for the Claude re
 In your terminal, use `/usr/local/lib/itl-pairs/dispatch show 12` for the frozen list.
 Use `/usr/local/lib/itl-pairs/dispatch approve 12-2`, `approve 12-1,3` or
 `approve 12-all` with the group number shown. One signature covers precisely the displayed
-selection. The last form includes only unapproved messages in that group. A repeat names
+selection. The last form includes only unapproved messages in that group.
+In chat and in the terminal, `12-all` skips a numbered message if its close
+is finished or an earlier close still prevents it. The answer shows the
+number, pair and reason. The terminal shows these omissions before signing.
+Selecting that number explicitly refuses the whole selection. A repeat names
 the seats that read or acknowledged each message, even after expiry or a change of owner.
 After explicit cancellation, a repeat still shows earlier receipts. It cannot reopen delivery.
 A competing edit or decision cannot silently change the selection under review.
@@ -673,7 +677,11 @@ finished gets no further notice and does not block a separate pair in the
 same personal message. After the person signs a new standing list, the
 old list's unread notices cease to work. A fresh request under the new
 list can replace a known accepted or offered close from the earlier list.
-An unresolved attempt, unknown result or actual read still prevents it.
+Once the **message itself** has expired unread, any fresh close needs its
+own valid approval and the usual receipt checks. A grant can end before a
+notice expires. An unresolved attempt, unknown result or actual read still
+prevents a second close. If a member read the close and needs a reminder,
+the person can approve an ordinary message without a category.
 
 ### Sign a standing work list
 

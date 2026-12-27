@@ -3,6 +3,7 @@
   "behavior": "Which original seats can receive a close as a pair finishes independently?",
   "paths": [
     "factory/services/dispatch_close.py",
+    "factory/services/dispatch_groups.py",
     "factory/services/dispatch_delivery.py",
     "factory/services/dispatch_standing.py",
     "factory/services/dispatch_sources.py",
@@ -268,6 +269,24 @@
       "reason": "A second pair loses evidence with an unrelated pair still pending. Check the exact withdrawal index and the command checks for the notice.",
       "tests": [
         "factory/test_dispatch_standing.py::ClosingShared.test_warning_names_only_the_obsolete_section"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingSelection.test_all_skips_an_unavailable_close_before_signing_but_explicit_numbers_refuse"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unavailable close is omitted from a whole-group signature and named when chosen explicitly.",
+      "reason": "Finish the first pair, then use an earlier offer instead. Check the exact signed subset, explanation and absence of writes for both.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingSelection.test_all_skips_an_unavailable_close_before_signing_but_explicit_numbers_refuse"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingSelection.test_an_unread_close_can_be_requested_again_only_at_actual_message_expiry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only an unread offer can be replaced at its message deadline.",
+      "reason": "End its grant early. Check the final second and the deadline for an accepted and an offered notice, with read, completed, pending transport and unknown controls.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingSelection.test_an_unread_close_can_be_requested_again_only_at_actual_message_expiry"
       ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }

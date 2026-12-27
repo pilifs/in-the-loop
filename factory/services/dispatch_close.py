@@ -19,6 +19,10 @@ class Finished(Problem):
     """No member still needs this close."""
 
 
+class Occupied(Problem):
+    """An earlier close prevents a fresh decision for this assignment."""
+
+
 @dataclass(frozen=True)
 class State:
     team: str
@@ -177,15 +181,21 @@ def reusable(d, state, prior, *, personal=False, standing=None):
     commands = d.work.ask(*({"show": s["delivery"]} for s in recipients))["answers"]
     observed = [(s, row["command"]["state"]) for s, row in zip(recipients, commands, strict=True)]
     relevant = [(s, status) for s, status in observed if state.members.get(s["name"]) == s["assignment"]]
+    require(relevant, "earlier close has different recipients")
     allowed = {"pending", "withdrawn"}
+    # A known unread offer dies at the message deadline. A grant's
+    # earlier cutoff can still leave an offered message readable.
+    expired = old["expires"] <= d.clock()
+    if expired:
+        allowed.update(("accepted", "offered"))
     # Replacing a list ends unread notices from it. Only a separately
     # signed standing grant can reuse this existing list rule.
     if (standing and "standing" in old and old["standing"]["grant"] != standing
             and d.work.value(lists.GRANT)[0] == standing):
         allowed.update(("accepted", "offered"))
-    require(relevant and all(status in allowed for _, status in relevant),
-            "a close was already offered or its outcome is uncertain · check receipts")
-    ended = old["expires"] <= d.clock() or d.work.value(slot(old["draft"]))[0] != prior
+    if any(status not in allowed for _, status in relevant):
+        raise Occupied("a close was already offered or its outcome is uncertain · check receipts")
+    ended = expired or d.work.value(slot(old["draft"]))[0] != prior
     if "standing" in old:
         ended |= d.work.value(lists.GRANT)[0] != old["standing"]["grant"] or old["standing"]["until"] <= d.clock()
     if "blanket" in old:
@@ -195,16 +205,16 @@ def reusable(d, state, prior, *, personal=False, standing=None):
         from .dispatch_permission import PERMISSION
         ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
     if not ended and any(status == "pending" for _, status in relevant):
-        require(personal and ("standing" in old or "blanket" in old),
-                "a close is pending · check dispatch overview")
+        if not personal or "standing" not in old and "blanket" not in old:
+            raise Occupied("a close is pending · check dispatch overview")
         # A takeover displaces the whole original pair, including a partner
         # omitted by a personal selection. It cannot displace other sections.
         pair = {s["assignment"] for people, _, _ in sections(old)
                 if any(state.members.get(x["name"]) == x["assignment"] for x in people)
                 for s in people}
         relevant = [(s, status) for s, status in observed if not pair or s["assignment"] in pair]
-        require(all(status in ("pending", "withdrawn") for _, status in relevant),
-                "the earlier close was partly offered · check receipts")
+        if any(status not in ("pending", "withdrawn") for _, status in relevant):
+            raise Occupied("the earlier close was partly offered · check receipts")
     # Even after cancellation, an earlier offer may have raced the snapshot.
     return [itl.check(command=s["delivery"], state=[status]) for s, status in relevant]
 
@@ -242,6 +252,7 @@ def claim(d, state, batch, *, personal=False, standing=None, seats=()):
 
 
 def reserve(d, m, batch):
+    """Build checks and writes. A preview discards them. Issuance rebuilds them atomically."""
     personal = "blanket" not in m and "standing" not in m
     changes, finished = [], set()
     for state in current(d, m, landed="standing" not in m):

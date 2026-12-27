@@ -1,0 +1,43 @@
+{
+  "id": "esc-a5834a7d312544eb8528ae07984aa406",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs close coordination",
+  "paths": [
+    "factory/services/dispatch_close.py"
+  ],
+  "head": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "firstFailure": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "submitted": "f8591d6f878f76d0066268dd0d0c5fa6fcbdfab3",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 fourth review pass",
+  "symptom": "A known accepted but unread notice prevented a fresh close even after the approved message had expired.",
+  "expected": "Once an unread notice is unusable, a fresh authorized close is possible.",
+  "invariant": "Use the actual message deadline. A grant ending does not necessarily end first reads.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#an-expired-unread-close",
+  "cause": "The reservation treated every earlier offer as live regardless of the signed message deadline.",
+  "miss": "missing scenario",
+  "whyMissed": "The expired offer check never submitted a new close.",
+  "lesson": "Check a new request a second before and at message expiry, with and without a read.",
+  "next": "Keep the decision and delivery checks together.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingSelection.test_an_unread_close_can_be_requested_again_only_at_actual_message_expiry",
+      "strategy": "unit",
+      "claim": "Only an unread offer can be replaced at its message deadline.",
+      "control": "End its grant early. Check the final second and the deadline for an accepted and an offered notice, with read, completed, pending transport and unknown controls.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#an-expired-unread-close"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#an-expired-unread-close",
+    "failure": "An expired unread acceptance still refused a fresh request.",
+    "fixed": "A new approval can replace a known unread acceptance at the delivery deadline while uncertain and completed outcomes remain protected."
+  }
+}

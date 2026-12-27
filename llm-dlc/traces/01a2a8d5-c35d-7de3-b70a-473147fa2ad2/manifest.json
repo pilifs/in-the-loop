@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T06:21:20.573Z",
-  "duration_seconds": 205058,
+  "ended": "2026-12-27T06:27:24.350Z",
+  "duration_seconds": 205422,
   "stats": {
     "turns": 34,
-    "api_calls": 3097,
-    "tool_calls": 5522,
-    "tool_errors": 91,
-    "compactions": 7,
+    "api_calls": 3132,
+    "tool_calls": 5582,
+    "tool_errors": 92,
+    "compactions": 8,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5153123,
-      "output_tokens": 1281421,
-      "cache_read_input_tokens": 897374170,
+      "input_tokens": 5231253,
+      "output_tokens": 1294087,
+      "cache_read_input_tokens": 901461797,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3048,
-    "Bash": 2397,
-    "apply_patch": 66,
+    "exec": 3082,
+    "Bash": 2421,
+    "apply_patch": 68,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -176,24 +176,38 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T06:21:20.573Z",
+      "ended": "2026-12-27T06:23:15.101Z",
       "turns": 3,
-      "api_calls": 523,
+      "api_calls": 527,
       "usage": {
-        "input_tokens": 825893,
-        "output_tokens": 200743,
-        "cache_read_input_tokens": 170853113,
+        "input_tokens": 828373,
+        "output_tokens": 205084,
+        "cache_read_input_tokens": 173042221,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 546029
+      "peak_context_tokens": 548455
+    },
+    {
+      "index": 8,
+      "started": "2026-12-27T06:23:15.142Z",
+      "ended": "2026-12-27T06:27:24.350Z",
+      "turns": 0,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 75650,
+        "output_tokens": 8325,
+        "cache_read_input_tokens": 1898519,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 80690
     }
   ],
   "log": {
-    "sha256": "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408",
-    "bytes": 31216868,
-    "lines": 25005,
+    "sha256": "9e1de81958d799ca487245044c7cd4e884826dd2c662e7abb9792cbc23da5ba0",
+    "bytes": 31806009,
+    "lines": 25265,
     "gzip_bytes": null,
-    "cutId": "4fd927eb78cc859c55f4db25867a0751a928e3d8ecff8c44cfc1d2a9e3ad81df",
+    "cutId": "4e9310498325364c165c92f89e149b9d0d1867c84a04ea454f6b2e1585012261",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1126,6 +1140,14 @@
       "summary": "Keep approved close sections independent during delivery",
       "body": "Approval checks the whole numbered message. After issuance each section can reach its own recipients without depending on a different pair's assignment, review, withdrawal or replacement. Scope reservation guards and stalled-delivery guidance to the same original section.\n\nThree historical controls failed on f8591d6f878f. They passed on the corrected draft alongside five isolated exercises. Quick run 0ceeef40a2104136b15e10b14b3b3c17 passed 2,476 checks, 218 replays and 29 linked checks.",
       "log_sha256": "90a4ff4fda047aaaa1eae445bd340b6c60ca6486c3bd3c52a5244ca2e53fc408"
+    },
+    {
+      "change_id": "sznzwxlvlysoylsvqnwutzlnskzulyvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check unavailable closes before signing a group",
+      "body": "Report a finished or occupied number before a personal signature. Whole-group approval can proceed for the remaining messages. Explicit selections and post-signature changes still refuse the entire selection. A fresh authorized close can follow a known unread offer only when the earlier message is no longer readable. Preserve the earlier receipt check in the atomic write.\n\nReproduced both failures at f8591d6f878f. Tested chat and terminal selections, a change after signing and four paths across expiry in disposable journals. The quick command passed 2,446 checks, 218 replays and 32 linked guards. Lint and links passed. No slow tests ran.",
+      "log_sha256": "9e1de81958d799ca487245044c7cd4e884826dd2c662e7abb9792cbc23da5ba0"
     }
   ],
   "logs": {
@@ -2098,6 +2120,15 @@
       "lines": 25005,
       "gzip_bytes": null,
       "cutId": "4fd927eb78cc859c55f4db25867a0751a928e3d8ecff8c44cfc1d2a9e3ad81df",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "9e1de81958d799ca487245044c7cd4e884826dd2c662e7abb9792cbc23da5ba0": {
+      "url": null,
+      "bytes": 31806009,
+      "lines": 25265,
+      "gzip_bytes": null,
+      "cutId": "4e9310498325364c165c92f89e149b9d0d1867c84a04ea454f6b2e1585012261",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

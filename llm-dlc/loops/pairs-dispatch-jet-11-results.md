@@ -201,3 +201,31 @@ After the repair all three checks passed. In a disposable journal the other
 pair could collect after its neighbor joined a new round, repeated its
 review, resumed work, withdrew its section or replaced its close. A
 superseded review before the common decision still prevented issuance.
+
+## Approving the whole group
+
+On `f8591d6f878f`, a group contained two independent numbered closes
+and a note for a third pair. The first pair finished or already had an
+offer under a signed list. Chat and terminal approval of the group both
+failed after selecting all three messages. The terminal even asked for
+a signature before refusing. The selection check failed for both states.
+
+In the corrected disposable exercise each route reported the first
+number, pair and reason and signed just the other two messages. Both
+independent queue notices went out. In the terminal the omitted number
+was visible before the signature. Selecting it explicitly stopped the
+approval before signing. The signature still covers entire messages.
+
+## An expired unread close
+
+On `f8591d6f878f`, the open member had an accepted but unread notice.
+At its message deadline the old notice was refused and a fresh close
+also failed on the earlier offer. The check reproduces that refusal at
+the deadline even when the earlier grant had already ended.
+
+In the corrected exercise a new close reached the open member once under
+chat, terminal, standing and blanket approval at the earlier message's
+deadline. A personal approval after an expired list notice worked too.
+The original notice remained unreadable. The guard checks the earlier
+command state at the write and refuses a still-live offer, an attempt
+in progress, an unknown result, a read or an acknowledgment.

@@ -1165,3 +1165,61 @@ class ClosingShared(unittest.TestCase):
         self.assertIn("withdraw batch --section 2", text)
         self.assertNotIn("--section 1", text)
         self.assertEqual({c["check"]["command"] for c in changes if "check" in c}, {key("C"), key("D")})
+
+
+class ClosingSelection(unittest.TestCase):
+    def setUp(self):
+        from factory.services import dispatch_close as closing
+        self.d = Mock(scope="scope")
+        self.d.clock.return_value = 99
+        self.seat = dict(name="A", team="oak", round="leaf", assignment=key(1), owner=key(2), delivery=key(3))
+        self.state = closing.State("oak", "leaf", "", "", {"A": key(1)}, frozenset(), ())
+        self.old = dict(recipients=[self.seat], expires=100, draft=key("old"))
+        self.d.vault.read.return_value = canonical(self.old)
+        self.d.work.show.return_value = dict(event=dict(data=dict(manifest=key(self.old))))
+        self.command = dict(state="accepted")
+        self.d.work.ask.return_value = dict(answers=[dict(command=self.command)])
+        self.d.work.value.return_value = ("prior", 1)
+
+    # guards: esc-881a24ab715949e39b88ccf5cc564936
+    def test_all_skips_an_unavailable_close_before_signing_but_explicit_numbers_refuse(self):
+        from factory.services import dispatch_close as closing, dispatch_groups as groups
+        from factory.rules.pair_dispatch import decode
+        docs = [dict(draft=key(i), packet={}, group=dict(number=1, index=i), recipients=[self.seat]) for i in (1, 2)]
+        drafts = {groups.slot(doc["draft"]) for doc in docs}
+        self.d.work.value.side_effect = lambda name: ("open", 1) if name in drafts else ("prior", 1)
+        docs[0].update(group=dict(docs[0]["group"], requests=[dict(category="close")]), sections=[dict(members=["A"])])
+        self.enterContext(patch.object(groups, "frozen", return_value=({}, docs)))
+        self.enterContext(patch.object(groups, "group_guard"))
+        self.enterContext(patch.object(groups, "personal_rounds", return_value={}))
+        self.enterContext(patch("factory.services.dispatch_blanket.deferred", return_value=200))
+        self.enterContext(patch.object(groups.rules, "deadline", return_value=200))
+        self.enterContext(patch.object(groups.rules, "select", side_effect=lambda doc, expiry: doc))
+        for finished in (True, False):
+            with self.subTest(finished=finished), patch.object(closing, "retired", return_value=finished):
+                chosen, skipped, payload = groups.prepare(self.d, "1-all")
+                self.assertEqual(chosen, docs[1:])
+                self.assertEqual(decode(payload)["messages"], docs[1:])
+                note = groups.receipts(Mock(), skipped)[0]
+                self.assertIn("1-1", note)
+                self.assertIn("already closed" if finished else "already offered", note)
+                with self.assertRaisesRegex(Problem, "1-1"):
+                    groups.prepare(self.d, "1-1,2")
+        self.d.work.apply.assert_not_called()
+
+    # guards: esc-a5834a7d312544eb8528ae07984aa406
+    def test_an_unread_close_can_be_requested_again_only_at_actual_message_expiry(self):
+        from factory.services import dispatch_close as closing
+        self.d.vault.read.return_value = canonical(dict(self.old, blanket=dict(grant="other", until=50)))
+        for status in ("accepted", "offered"):
+            self.command["state"] = status
+            self.d.clock.return_value = 99
+            with self.assertRaises(Problem):
+                closing.claim(self.d, self.state, "new")
+            self.d.clock.return_value = 100
+            changes = closing.claim(self.d, self.state, "new")
+            self.assertIn(dict(check=dict(command=key(3), state=[status])), changes)
+        for status in ("attempting", "unknown", "read", "completed"):
+            self.command["state"] = status
+            with self.subTest(status=status), self.assertRaises(Problem):
+                closing.claim(self.d, self.state, "new", personal=True)
