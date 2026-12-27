@@ -321,9 +321,44 @@ def landing(t):
     print("CLI verified a late landing from its checked boundary. Non-landings and mismatched observations refused.")
 
 
+def boundaries(t):
+    # Only the pending example falls back to example.json. A completed
+    # example, a historical one and one with a sidecar keep the README link.
+    for number in ("017", "338", "586"):
+        next(t.examples.glob(number + "-*/README.md")).rename(t.tmp / number)
+    pin = t.pin()
+    t.compare(pin, "pages")
+    folder = next(t.examples.glob("017-*")).name
+    link = f"]({folder}/README.md)".encode()
+    guide = t.examples / "README.md"
+    guide.write_bytes(b"[Authored link" + link + b"\n" + SCAFFOLD)
+    decoy = t.pin()
+    actual = catalog.render
+
+    def wrong_link(root):
+        actual(root)
+        path = root / "examples/README.md"
+        intro, table = path.read_bytes().split(b"<!-- examples:begin")
+        assert link in intro and link in table
+        path.write_bytes(intro + b"<!-- examples:begin" + table.replace(link, b"](wrong)"))
+
+    with patch.object(catalog, "render", wrong_link):
+        withhold(t, decoy, "missing example link")
+    with catalog.git_objects.offline():
+        try:
+            catalog.inputs(catalog.Source(t.repo), t.empty)
+        except ValueError as exc:
+            assert "empty catalog" in str(exc), str(exc)
+        else:
+            raise AssertionError("empty tree accepted")
+    bad = t.event("UnknownKind", {})
+    withhold(t, t.pin(deliver=False), "invalid relay boundary", after=bad)
+    print("Matched absent pages. Rejected a wrong table link, empty tree and unknown relay boundary.")
+
+
 def main(tmp):
     parser = argparse.ArgumentParser(description=__doc__)
-    scenarios = dict(landing=landing, consumers=consumers, variation=variation, failures=failures)
+    scenarios = dict(landing=landing, consumers=consumers, variation=variation, failures=failures, boundaries=boundaries)
     parser.add_argument("scenario", choices=scenarios)
     args = parser.parse_args()
     if not __debug__:

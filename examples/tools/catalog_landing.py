@@ -62,7 +62,7 @@ class Source:
             if int(self.call("cat-file", "-s", after)) > 4 << 20:
                 raise ValueError("oversized relay boundary")
             first = json.loads(self.call("cat-file", "commit", after).partition(b"\n\n")[2])
-            if first["schema"] != SCHEMA or first["version"] != VERSION:
+            if first.get("schema") != SCHEMA or first.get("version") != VERSION or first.get("kind") not in KINDS:
                 raise ValueError("invalid relay boundary")
             rows.insert(0, (after, first))
         events = ["landing-record/" + oid for oid, _ in rows]

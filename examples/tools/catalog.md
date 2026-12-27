@@ -11,9 +11,16 @@ python3 -IB verification/experiments/example-inventory/compare_catalog.py landin
 python3 -IB verification/experiments/example-inventory/compare_catalog.py consumers
 python3 -IB verification/experiments/example-inventory/compare_catalog.py variation
 python3 -IB verification/experiments/example-inventory/compare_catalog.py failures
+python3 -IB verification/experiments/example-inventory/compare_catalog.py boundaries
 ```
 
 The cases exercise the command, compare all three files with `build.py --index-only` on separate copies, check search and missing rows, change the underlying data, and interrupt a render. The first case uses a late record. The others include returning to an earlier landing after later ones arrive.
+
+## Comparison boundaries
+
+The `boundaries` case removes pages from disposable copies. Only a constructed example with no target, result or page links to `example.json`. The other examples retain the renderer's README link, even when the page is absent. A matching link in authored prose cannot compensate for a wrong table link. This checks fidelity to the catalog, without certifying that every page exists.
+
+During review, the original private check rejected a completed example whose page was absent. It also tried to split an empty Git listing into file fields. The comparison covers these inputs, an incorrect table link with a correct link outside the table, and a relay boundary of unknown kind.
 
 ## Choose a landing
 

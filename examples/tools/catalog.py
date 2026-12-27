@@ -19,7 +19,7 @@ from factory.base.problem import Problem  # noqa: E402
 from factory.base.refs import key, path_scope  # noqa: E402
 from engine.python import itl_work  # noqa: E402
 from catalog_landing import Source  # noqa: E402
-from catalog_render import scaffold  # noqa: E402
+from catalog_render import build, scaffold  # noqa: E402
 import git_objects  # noqa: E402
 
 OUTPUTS = ("README.md", "index.json", "gap-inventory.md")
@@ -44,7 +44,7 @@ def inputs(source, tree):
     # replacement refs and the two wholly generated files in the selected tree.
     listing = source.call("ls-tree", "-rzl", tree, "--", "examples", SHARED)
     files, folders, size = {}, set(), 0
-    for row in listing.removesuffix(b"\0").split(b"\0"):
+    for row in filter(None, listing.split(b"\0")):
         meta, raw = row.split(b"\t", 1)
         mode, kind, oid, length = meta.decode().split()
         path = raw.decode()
@@ -115,11 +115,17 @@ def check(examples, expected, original):
     rows = [(row["id"], row["path"]) for row in index["examples"]]
     if index["schema"] != "examples-index/v2" or rows != sorted(expected.items()):
         raise ValueError("index does not cover exactly the selected examples")
-    for number, path in rows:
-        folder = examples / Path(path).name
-        page_name = "README.md" if (folder / "README.md").is_file() else "example.json"
-        if f"]({folder.name}/{page_name})".encode() not in page:
-            raise ValueError(f"missing example link: {number}")
+    text = page.decode()
+    (start, end), _ = build.router_regions(text)
+    table = text[start:end]
+    for row in index["examples"]:
+        folder = examples / Path(row["path"]).name
+        pending = (row["origin"] == "constructed" and not row["target"]
+                   and not (folder / "result.json").exists())
+        page_name = "example.json" if pending and not (folder / "README.md").exists() else "README.md"
+        link = f"| {row['id']} | [{row['title']}]({folder.name}/{page_name}) |"
+        if link not in table:
+            raise ValueError(f"missing example link: {row['id']}")
 
 
 def render(root):
