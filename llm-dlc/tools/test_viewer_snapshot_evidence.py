@@ -54,10 +54,10 @@ class Evidence(unittest.TestCase):
     def test_reassessment_answers_stay_with_their_own_review_and_side(self):
         # A stale answer copied forward during file traversal is visible only
         # when the earlier review is read first.
-        self.check_reassessment(PR + "01-first", later_path_first=False)
-        self.check_reassessment(PR + "first", later_path_first=True)
+        self.check_reassessment(PR + "01-first")
+        self.check_reassessment(PR + "first")
 
-    def check_reassessment(self, first, *, later_path_first):
+    def check_reassessment(self, first):
         later = PR + "again"
         date = "2026-12-01T01:02:03.000Z"
         old = dict(parent="a" * 40, fix="b" * 40)
@@ -103,9 +103,23 @@ class Evidence(unittest.TestCase):
                 self.assertEqual((coverage, notes), ("complete", []))
                 (key, row), = rows
                 self.assertEqual((key, row["verifiedAt"]), (KEY, date))
-                # Existing IDs skip date lookup and use path order.
-                self.assertEqual(row["reviews"], [after, before] if later_path_first else [before, after])
+                self.assertEqual(row["reviews"], [before, after])
                 wire.validator().validate_element("change", row, forbid_dev_only=True)
+
+    # guards: esc-32b96e4b6b3d4820b95ed5f0f2d0555f
+    def test_an_update_orders_and_names_a_change_like_a_full_scan(self):
+        # The later review's folder sorts first, so path order gives the earlier answer the last word.
+        pin = Pin({PR + "first/review.json": review(summary="First"), PR + "again/review.json": review(summary="Later")})
+        for stored in ("2026-11-30T01:02:03.000Z", "2026-12-01T01:02:03.000Z"):
+            known = {KEY: stored}
+            full, update = (readers.read_changes(pin, only_change_ids=only, existing_verified_at=known, include_dev_only=True)
+                            for only in (None, {KEY}))
+            with self.subTest(stored=stored):
+                self.assertEqual(update, full)
+                (_, row), = update[0]
+                self.assertEqual(([r["summary"] for r in row["reviews"]], row["title"]), (["First", "Later"], "Later"))
+                self.assertEqual([r["addedAt"][:10] for r in row["reviews"]], ["2026-12-01", "2026-12-02"])
+                self.assertEqual(row["verifiedAt"], stored)
 
     # guards: esc-285cfe8e936846ffb09d7052e969d74d
     def test_only_recognized_side_outcomes_can_supply_an_absent_conclusion(self):

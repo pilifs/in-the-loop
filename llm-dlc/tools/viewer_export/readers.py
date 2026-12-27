@@ -225,13 +225,9 @@ def read_changes(
         except ValueError as exc:
             notes.append(f"examples/index.json unreadable: {exc}")
 
-    # Only run git first_added if we actually need dates not already known.
+    # A stored verification date can't stand in for these. They also order the reviews and pick the title.
     added_dates: dict[str, str] = {}
-    need_dates = any(
-        (existing_verified_at is None) or (cid not in existing_verified_at)
-        for cid in (only_change_ids or {"__all__"})
-    )
-    if need_dates and (review_paths or example_paths):
+    if review_paths or example_paths:
         added_dates = git.first_added(["verification/projects/*review.json", "examples/*/example.json"])
 
     by_id: dict[str, dict[str, Any]] = {}

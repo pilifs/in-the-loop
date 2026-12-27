@@ -14,9 +14,23 @@
   "component": "Review order on an existing change",
   "symptom": "An affected change can reverse two assessments and use the earlier summary for its title when path order differs from introduction order. A consumer that lets the last review win then shows the earlier answer for a repeated claim ID.",
   "cause": "When every requested change has a stored verification date, read_changes skips the lookup that also supplies each review's sort date.",
+  "strategy": "review-order",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_an_update_orders_and_names_a_change_like_a_full_scan",
+      "strategy": "unit",
+      "claim": "An update of a stored change gives the same row as a full scan of the same commit, with the reviews in the order of their introduction and the title of the newest.",
+      "control": "The later review's folder sorts first. A stored verification date, also one earlier than both reviews, stays.",
+      "reason": "Only an update whose changes are all stored skipped the dates, so a new or mixed update can't show it.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-q81-results.md#order-repaired"
+      }
+    }
+  ],
   "evidence": "llm-dlc/loops/oco-q81-results.md#review-order",
   "owner": "Factory",
-  "gap": "The answer repair preserves both existing orderings. A full scan restores the date order until the next update of that change. The effect on any published edition is unknown.",
-  "next": "Decide how to preserve review introduction dates when refreshing an existing change.",
+  "gap": "A row stored before the repair keeps its order and title until its change is updated or a full scan runs. The effect on any published edition is unknown.",
+  "next": "Keep the comparison of an update with a full scan when the reader or the source of the dates changes.",
   "settledBy": "A snapshot and an update of the same existing change agree on review order and title when filenames sort opposite to dates, with verifiedAt preserved."
 }

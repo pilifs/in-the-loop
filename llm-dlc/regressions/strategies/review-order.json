@@ -1,0 +1,19 @@
+{
+  "id": "review-order",
+  "behavior": "In which order do the reviews of a change appear, and which one names it?",
+  "paths": [
+    "llm-dlc/tools/viewer_export/readers.py"
+  ],
+  "blocker": "A recorded row no longer says when each review was introduced. The dates come from Git, so the test supplies them next to invented reviews.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "An update and a full scan of the same commit give the same order, title and dates.",
+      "tests": [
+        "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_an_update_orders_and_names_a_change_like_a_full_scan"
+      ],
+      "reason": "Two invented reviews whose folders sort opposite to their dates are read both ways. The fixture supplies the dates without Git.",
+      "alternative": "llm-dlc/tools/test_viewer_snapshot_evidence.py::Evidence.test_reassessment_answers_stay_with_their_own_review_and_side"
+    }
+  ]
+}
