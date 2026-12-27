@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-26T22:19:54.446Z",
-  "duration_seconds": 264538,
+  "ended": "2026-12-27T00:59:54.805Z",
+  "duration_seconds": 274138,
   "stats": {
-    "turns": 51,
-    "api_calls": 3502,
-    "tool_calls": 6097,
+    "turns": 53,
+    "api_calls": 3587,
+    "tool_calls": 6233,
     "tool_errors": 85,
     "compactions": 9,
     "peak_context_tokens": 550161,
     "usage": {
-      "input_tokens": 5247019,
-      "output_tokens": 1122091,
-      "cache_read_input_tokens": 930357852,
+      "input_tokens": 5796044,
+      "output_tokens": 1141189,
+      "cache_read_input_tokens": 969940871,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3021,
-    "Bash": 2625,
-    "apply_patch": 218,
-    "followup_task": 97,
-    "send_message": 79,
+    "exec": 3086,
+    "Bash": 2687,
+    "apply_patch": 219,
+    "followup_task": 100,
+    "send_message": 83,
     "spawn_agent": 34,
-    "list_agents": 7,
+    "list_agents": 8,
     "request_user_input_async": 5,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
@@ -118,6 +118,7 @@
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_sources.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/test_pairs_briefing.py",
@@ -328,24 +329,24 @@
     {
       "index": 9,
       "started": "2026-12-26T17:49:16.367Z",
-      "ended": "2026-12-26T22:19:54.446Z",
-      "turns": 4,
-      "api_calls": 420,
+      "ended": "2026-12-27T00:59:54.805Z",
+      "turns": 6,
+      "api_calls": 505,
       "usage": {
-        "input_tokens": 491971,
-        "output_tokens": 150246,
-        "cache_read_input_tokens": 95070598,
+        "input_tokens": 1040996,
+        "output_tokens": 169344,
+        "cache_read_input_tokens": 134653617,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 429699
+      "peak_context_tokens": 515676
     }
   ],
   "log": {
-    "sha256": "6c9b3daa8e6375a038d2e7974940682c3148df1e8b7c11383e243534803ea3a2",
-    "bytes": 34812400,
-    "lines": 27937,
+    "sha256": "8024f18ccf65a07a67273db6dad87252c3d64e8e6fe786004c607bd82025f45f",
+    "bytes": 35556328,
+    "lines": 28604,
     "gzip_bytes": null,
-    "cutId": "655586e52df628991e5c5e23cc824e665805b20740d186b30017c848284a61d8",
+    "cutId": "ec341119733fd18554929901d8fcffeef48bd60581a85f4f87681010925b27e8",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1118,6 +1119,14 @@
       "summary": "Record synthetic briefing and existing board measurements",
       "body": "Compare the same board before and after the fixture commands, then alternate idle and active briefing blocks on the same publication. All 5,700 measured board reads succeeded. The matched readings show no consistent latency difference on this host. Record the independent 64-pair chain and incremental replay checks with their limitations.\n\nThe quick series passed 238 targets and 215 saved cases. No live inputs or slower tests were used.",
       "log_sha256": "6c9b3daa8e6375a038d2e7974940682c3148df1e8b7c11383e243534803ea3a2"
+    },
+    {
+      "change_id": "kkwutpsstsqykwuktuwrsluuytyzqykp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate briefing pairing, transport and durable review work",
+      "body": "Add the five frozen operations on a private Unix socket with separate admission limits. Disposable pairing codes and sessions are confined to one rehearsal origin. The fixture-only Work journal reserves one generation-checked slot and one consumer, with a digest binding the private request and answer.\n\nThe work declarations are copied only to throwaway repositories. The existing board and dispatcher are unchanged. Six quick targets and 215 replays passed, including recovery after a lost acknowledgement and rejection of a lost lease.",
+      "log_sha256": "8024f18ccf65a07a67273db6dad87252c3d64e8e6fe786004c607bd82025f45f"
     }
   ],
   "logs": {
@@ -1856,6 +1865,15 @@
       "lines": 27937,
       "gzip_bytes": null,
       "cutId": "655586e52df628991e5c5e23cc824e665805b20740d186b30017c848284a61d8",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "8024f18ccf65a07a67273db6dad87252c3d64e8e6fe786004c607bd82025f45f": {
+      "url": null,
+      "bytes": 35556328,
+      "lines": 28604,
+      "gzip_bytes": null,
+      "cutId": "ec341119733fd18554929901d8fcffeef48bd60581a85f4f87681010925b27e8",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
