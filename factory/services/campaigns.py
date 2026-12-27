@@ -19,6 +19,11 @@ def binding(state, control):
     return key([[state[k] for k in ("campaign", "parent", "frozen", "base", "manager", "generation")], control])
 
 
+def decision_lock(work, campaign):
+    """Keep the campaign decision stable until its Git effect is durable."""
+    return pairing.lock(pairing.common_dir(work.root), "campaign-state-" + campaign)
+
+
 def _values(work, names):
     return {r["name"]: r for r in pairing.values(work, *sorted(names))}
 
@@ -110,6 +115,20 @@ class Campaigns:
                 "campaign work is inactive or ownership changed")
         return view["snapshot"]
 
+    def pause_for_revocation(self, campaign, revocation):
+        """Build the membership part of the permission transaction, even for a changed seat or a hold."""
+        item = PREFIX + campaign
+        state, head, history, _ = _fold(self.work, campaign)
+        require(state and self.work.value(item) == (head, len(history)), "campaign history changed")
+        if state["state"] == "paused" or state["state"] in rules.TERMINAL:
+            return [itl.check(name=item, generation=len(history))]
+        fields = dict(action="pause", generation=state["generation"], evidence=revocation)
+        rules.decide(state, rules.DISPATCHER, **fields)
+        data = dict(fields, campaign=campaign, previous=head)
+        identity = rules.event_id(rules.DISPATCHER, "CampaignDecision", data)
+        return [itl.record(identity, "CampaignDecision", 1, item, data, actor=rules.DISPATCHER, inputs=[head]),
+                itl.put(item, identity, len(history))]
+
     def admit(self, actor, proposal):
         rules.admission(proposal, actor)
         return self._write(actor, "CampaignAdmitted", proposal)
@@ -118,7 +137,7 @@ class Campaigns:
         require(action != "reopen", "reopen through the failed private trial")
         data = dict(campaign=campaign, previous=previous, generation=generation, action=action, evidence=evidence, **fields)
         if self.work.real and action in ("pause", "hold", "abandon", "replace", "resume", "clear", "close"):
-            with pairing.lock(pairing.common_dir(self.work.root), "campaign-state-" + campaign):
+            with decision_lock(self.work, campaign):
                 return self._write(actor, "CampaignDecision", data)
         return self._write(actor, "CampaignDecision", data)
 
@@ -155,6 +174,9 @@ class Campaigns:
                     if data["action"] == "open":
                         gate.campaign_open(campaign)
                 require(self._ready(after, control), "dispatch, workspace and writer protections required")
+                if data["action"] in ("resume", "open", "consolidate"):
+                    from .dispatch_campaign import execution
+                    execution(self.work, dict(after, protected=True, control=control))
             if data["action"] == "close" and self.work.value(PREFIX + state["campaign"] + "/integration")[0]:
                 from .campaign_integration import Integration, _last
                 reply = _last(Integration(self.work, state["campaign"]).history(), "writer")

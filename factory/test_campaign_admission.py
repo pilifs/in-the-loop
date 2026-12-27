@@ -7,6 +7,7 @@ import contextlib
 import shutil
 import subprocess
 import sys
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -18,8 +19,11 @@ from factory.base.refs import LINE, WriterError, encoded, key
 from factory.landing import campaign_line, commit_origin, commit_writer, landing_record
 from factory.older.sync_commands import writer as canonical
 from factory.rules import campaign_admission as rules, campaign_queue as queue
-from factory.services import campaign_fixture as lab, pair_moves, writer_gc
+from factory.services import campaign_fixture as lab, dispatch_campaign_lab, dispatch_lab, pair_moves, writer_gc
 from factory.services.campaign_admission import Admission, Returning
+from factory.services.dispatch_campaign import Permissions
+from factory.services.dispatch_files import Vault
+from factory.services.pair_dispatch import Dispatch
 from cost_tier import cost  # noqa: E402
 
 A, B, D, M, R, WRITER, spec = private.A, private.B, private.D, private.M, private.R, private.WRITER, private.spec
@@ -241,6 +245,15 @@ class Workshop(unittest.TestCase):
         self.do("commission", required=required)
         self.do("plan", specs=list(specs))
         self.i.start(D, R)
+        actors = dispatch_lab.fixtures(self.j, dict(seats=[]), {})
+        verifier, signer = self.enterContext(dispatch_lab.signer(self.j.env, None))
+        top = self.j.root.parent
+        dispatch = Dispatch(self.j, Vault(top / "grants"), key("workshop"), verifier)
+        self.operator = dispatch_campaign_lab.Trial(dispatch_lab.Lab(dispatch, top / "packet", actors, signer), int(time.time()))
+        dispatch.clock = lambda: self.operator.now
+        self.desk = Permissions(dispatch)
+        self.terms = {name: dict(phase="card", goal="Check the card.", areas=[]) for name in required}
+        self.grant = self.operator.sign(self.desk.prepare("atlas", "Test the album.", self.terms, until=self.operator.now + 3600))
 
     def again(self):
         """As a new process would open it after a crash."""

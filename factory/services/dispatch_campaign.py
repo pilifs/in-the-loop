@@ -1,6 +1,8 @@
 """Independent campaign permissions. The production dispatcher does not import this module."""
 from __future__ import annotations
 
+from contextlib import ExitStack
+
 from engine.python import itl_work as itl
 from factory.base import pairing
 from factory.base.refs import key
@@ -11,7 +13,7 @@ from factory.rules.campaigns import DISPATCHER, owner
 from .dispatch_delivery import reconcile
 from .dispatch_campaign_evidence import Evidence
 from . import dispatch_permission as ordinary
-from .campaigns import Campaigns
+from .campaigns import Campaigns, decision_lock
 from .pair_dispatch import CONTROL, intake, still_current
 
 OPERATOR = itl.service("campaign-trial-operator")
@@ -49,9 +51,23 @@ class Permissions:
         require(action in ("approve", "revoke"), "unknown permission action")
         campaign = doc["commission"]["campaign"] if action == "approve" else doc["campaign"]
         marker = permission_slot(campaign)
+        # The last return check and a delayed private pin hold this same lock
+        # through their Git transaction. Neither a renewal nor a revocation can pass it.
+        with ExitStack() as locks:
+            if getattr(self.work, "real", False):
+                try:
+                    locks.enter_context(decision_lock(self.work, campaign))
+                except Problem as exc:
+                    if action == "revoke":
+                        raise Problem(f"{exc}. Campaign decision lock unavailable. Retry the same signed revocation.") from exc
+                    raise
+            return self._commit(campaign, marker, doc, raw, signature)
+
+    def _commit(self, campaign, marker, doc, raw, signature):
         ref = key([PREFIX, doc])
         if self.work.show(ref):
             return ref  # Never reselect an old permission on retry.
+        action, changes = doc["action"], []
         if action == "approve":
             view = self._inspect(campaign)
             cut, prior = view["snapshot"], view["head"]
@@ -59,18 +75,19 @@ class Permissions:
             require(doc["start"] <= self.d.clock() < doc["until"], "campaign permission expired")
             value, generation = ref, doc["sequence"]-1
         else:
-            # The exact grant and its generation fence this revocation. No
-            # independent writer can change the authority being removed.
+            # Fence only the two selections. An unrelated campaign may be busy.
             cut = None
             prior, generation = self.work.value(marker)
             require(prior and raw == self.cancellation(campaign, prior), "revoke the exact current grant")
+            changes = self.campaigns.pause_for_revocation(campaign, ref)
             value = None
         data = dict(campaign=campaign, action=action, document=self.d.vault.save(raw),
                     proof=self.d.vault.save(signature))
         if action == "approve":
+            self.work.bind_dispatch(self.d)
             self.check_time(doc)
         self.work.apply(itl.record(ref, "CampaignPermission", 1, marker, data, actor=OPERATOR, inputs=[prior]),
-                        itl.put(marker, value, generation), expect=cut, id=ref)
+                        itl.put(marker, value, generation), *changes, expect=cut, id=ref)
         return ref
 
     def prepare_at(self, view, doc):
@@ -107,22 +124,62 @@ class Permissions:
 
     def _check(self, campaign, ref, g):
         view = self._inspect(campaign)
+        advisor = self._validate(view, ref, g)
+        return g, view, advisor
+
+    def _validate(self, view, ref, g, *, execution=False):
         if gate := intake(self.d):
             gate.parent(view, terms=g)
-        require(self.work.value(permission_slot(campaign)) == (ref, g["sequence"]),
+        require(self.work.value(permission_slot(view["campaign"])) == (ref, g["sequence"]),
                 "campaign permission revoked or replaced")
         require(not view["control"]["stopped"] and not view["control"]["paused"], "dispatch stopped or journal paused")
-        require(view["state"] == "active", "campaign is " + view["state"])
+        require(view["state"] == "active" or execution and view["state"] == "consolidating", "campaign is " + view["state"])
         require(not view["holds"], "campaign on hold")
-        require(g["commission"] == rules.identity(view) and view["eligible"],
+        require(g["commission"] == rules.identity(view) and (view["protected"] if execution else view["eligible"]),
                 "campaign manager, ownership or protections changed")
-        self.check_time(g)
         origin, advisor, _ = ordinary.origin(self.d)
         still_current(origin, g["origin"])
-        return g, view, advisor
+        self.check_time(g)
+        return advisor
 
     def check_time(self, grant):
         require(grant["start"] <= self.d.clock() < grant["until"], "campaign permission expired")
+
+
+def execution(work, view, *, returning=False, members=None, assignment=None):
+    """Read the selected signature, never a cached permission. The caller fences the view until its effect."""
+    ref, generation = work.value(permission_slot(view["campaign"]))
+    if not returning and (ref, generation) == (None, 0):
+        return None  # Standalone component exercise before any permission exists.
+    require(ref, "no current campaign permission")
+    reader = getattr(work, "campaign_dispatch", None)
+    require(reader and reader.work is work, "missing campaign permission reader")
+    desk = CampaignDispatch(reader)
+    grant = desk.signed(ref)
+    if assignment:
+        task, phase = assignment
+        named = grant["work"].get(task["task"])
+        # A discovery has no signed task of its own yet. Dispatch must still
+        # establish its source and area before the pair can take the work.
+        require(named and named["phase"] == phase or not named and task["origin"],
+                "assignment outside signed work")
+    for name, receipt in (members or {}).items():
+        if name in grant["work"]:
+            require(grant["work"][name]["phase"] == receipt["phase"], "wrong phase for this permission")
+        if name not in grant["work"] or generation > 1 and desk._proof(view["campaign"]) is desk.receipts:
+            # A renewed grant cannot relabel work already done for a different goal.
+            ticket = desk.receipts.review_ticket(receipt["review"])
+            require(ticket["campaign"] == view["campaign"] and ticket["task"] == name
+                    and ticket["phase"] == receipt["phase"], "different reviewed task")
+            batch = desk.started(ticket["item"], rules.recipients(view, ticket["team"]))
+            start = desk.manifest(batch)
+            original = desk.signed(start["grant"])
+            require(grant["objective"] == original["objective"]
+                    and (grant["work"][name] == original["work"].get(name) if name in grant["work"]
+                         else start["operation"] == "follow-up" and grant["work"] == original["work"]),
+                    "accepted work outside renewed permission")
+    desk._validate(view, ref, grant, execution=True)
+    return ref
 
 
 def batch_id(doc):

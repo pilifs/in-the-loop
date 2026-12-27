@@ -79,6 +79,7 @@ class Journal(pairing.ReservationJournal):
         self._enrolled = False
         self._intake = None
         self.messages = None  # The dispatcher's private store. Without it nobody can say what an earlier message asked for.
+        self.campaign_dispatch = None
         env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top), XDG_STATE_HOME=str(top / "state"),
                    XDG_CACHE_HOME=str(top / "cache"), XDG_DATA_HOME=str(top / "data"), XDG_CONFIG_HOME=str(top / "config"),
                    ITL_ORIGINALS_HOME=str(top / "archive"), ITL_ORIGINALS_CACHE=str(top / "list-cache"),
@@ -128,6 +129,14 @@ class Journal(pairing.ReservationJournal):
         if self._enrolled or reader.work is not self:
             raise Problem("wrong or repeated intake enrollment")
         self._enrolled, self._intake = True, reader
+
+    def bind_dispatch(self, dispatch):
+        """The workshop supplies the verifier, vault and clock. No journal record can choose them."""
+        rules.require(dispatch.work is self and dispatch.verifier.rehearsal and dispatch.programs is None,
+                      "expected the workshop dispatcher")
+        prior = getattr(self, "campaign_dispatch", None)
+        rules.require(prior is None or prior is dispatch, "different workshop dispatcher")
+        self.campaign_dispatch = dispatch
 
     def seed(self, teams):
         """The previous ordinary rounds closed. Their session and workspace bindings persist."""

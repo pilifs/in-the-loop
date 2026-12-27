@@ -38,11 +38,14 @@ Only the canonical watcher's stand-in, `WRITER`, may do this. The manager's auth
 
 The order is always the same.
 
-1. CAM-05's history records `unknown` with the exact attempt: submission, freeze, base and revision. The digest is also the writer's name for the attempt.
+1. CAM-05 records `unknown` with the submission, freeze, base, revision and selected grant. The digest is also the writer's name for the attempt.
 2. The writer runs its usual checks on that candidate.
-3. It takes its own lock and then the lock that a pause, a hold, a replacement and a new verdict also need.
+3. It takes its own lock and then the campaign lock shared with a pause, a hold, a grant change, a manager replacement and a new verdict.
 4. Everything is read again: phase, protections, holds, generation, membership, freeze, base, verdict, checks, included receipts and reservations.
    Each new commit belongs to an accepted contribution or is a merge that Git makes in exactly the same way.
+   After checking coverage the campaign callback verifies the current signed
+   [grant](campaign-dispatch.md), its scope and deadline again. Even a first
+   submission needs a grant. An ended or replaced grant cannot carry a retry.
 5. The line moves. The same Git step creates the receipt under the submission and under `campaign-return/PARENT`. A second return for this parent can't land.
 6. The locks open, and CAM-05's history gets the answer.
 
@@ -57,6 +60,13 @@ So a pause comes before step 3 and nothing moves, or after step 5 and finds the 
 
 If the records disagree, for example because one name of the receipt is missing, nothing is recorded and the call says so.
 A settled attempt never comes back. A resume, a new freeze or a renewed verdict leads to another submission.
+
+If revocation precedes submission, `submit` refuses and `settle` can establish
+`never-sent`. If a request was outstanding, check the writer's receipt first.
+Without a landing the revoked attempt settles as `refused`. If the line moved,
+the receipt still establishes `accepted`, including after a lost reply.
+The [revocation controls](../llm-dlc/loops/campaign-revocation-results.md)
+exercise both orders.
 
 A campaign that uses CAM-05 can be closed only after `accepted`. A pause also stops closing and releasing.
 While the campaign is on hold, CAM-05 takes no answer. `outcomes()` shows the writer's receipt all the same.
