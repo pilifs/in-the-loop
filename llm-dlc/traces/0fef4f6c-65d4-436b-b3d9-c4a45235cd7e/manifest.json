@@ -2016,6 +2016,14 @@
       "summary": "Leave the rehearsal's class setup out of in-process runs",
       "body": "la-r found that marking the tests wasn't enough. In a run that wants only tests in the process, all 15 tests on a repository were left out, and their class setup still made 10 repositories. The marks now stand on the two classes too, and such a run makes none. A second guard loads the test file as that run does and fails if the marks on the classes are missing.\n\nTried both ways with the 18 tests of the file. An in-process run leaves 15 out and makes no repository, an ordinary run passes all 18.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964"
+    },
+    {
+      "change_id": "pospwpulyoplxztwxtmwqrpnvolnuvss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the whole repair in the record of the test tier",
+      "body": "The record esc-9a0f71b9579745b9bf2e10b001edd77b names the commit after which both of its guards pass. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "692ab9c9d7d1e0b3b96b45a3277df8a1cc4464ef586b1cd205d9d3ef8a0ef964"
     }
   ],
   "logs": {
