@@ -533,7 +533,9 @@ def recover(root: Path, ws: Workspace, owners: Owners, src: Path, dest: Path, bl
         if owners.campaigns and not denied:
             current = all_owners(root, spaces=[ws], expected=True)
             denied = current.problems(ws.name, ws.path)
-            if any(key(str(p)) in current.known for p in dest.resolve().parents):
+            # Replacing a link touches its parent. A copy to a directory writes inside the target itself.
+            locations = (dest.parent.resolve(), dest.resolve())
+            if any(key(str(p)) in current.known for place in locations for p in (place, *place.parents)):
                 denied.append("choose a recovery destination outside owned workspaces")
         if denied:
             ws.problems.extend(p for p in denied if p not in ws.problems)

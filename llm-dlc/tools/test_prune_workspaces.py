@@ -754,6 +754,25 @@ class CampaignRetention(Audit):
         self.assertEqual(self.main("--delete", "one", answer=lambda: None)[0], 0)
         self.assertEqual(self.forgotten(), ["one"])
 
+    # guards: esc-73c29cd76c24447c95c4a6bb705bd437
+    def test_the_recovery_target_itself_can_be_a_reserved_directory(self):
+        self.admit()
+        archive = self.root / "archive"
+        target = archive / "one/file"
+        target.parent.mkdir(parents=True)
+        target.symlink_to(self.spaces["Ash-W"])
+        args = ("--delete", "--archive", str(archive), "one")
+        with mock.patch.object(shutil, "copy2") as copying:
+            code, said = self.main(*args, lost=True)
+            copying.assert_not_called()
+        self.assertEqual(code, 1)
+        self.assertIn("outside owned workspaces", said)
+        self.assertTrue(target.is_symlink())
+        target.unlink()
+        self.main(*args, lost=True, answer=lambda: None, confirmation="no")
+        self.assertEqual(target.read_bytes(), (self.spaces["one"] / "file").read_bytes())
+        self.assertFalse(self.preserve.called or self.forgotten() or self.rmtree.called)
+
     def test_missing_stale_and_inconsistent_ownership_never_means_free(self):
         self.admit()
         self.open_branch()

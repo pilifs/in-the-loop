@@ -166,6 +166,12 @@ after forgetting a listed workspace. It holds the lock through removal. A compet
 allocator retries and verifies the editor homes or vacant integration location
 under that lock. All ordinary ownership, merge and recovery checks still apply.
 
+The [recovery check](../llm-dlc/tools/test_prune_workspaces.py) covers both the
+directory holding a recovery entry and the resolved destination itself. The first
+rehearsal checked ancestors alone and attempted a copy when the destination was
+exactly a retained directory. The check records zero copy attempts there and
+verifies the bytes at an ordinary destination.
+
 This integration is off outside the fixture. Activation requires a durable enrollment
 and a reader in every cleanup process, with all reservation writers sharing the lock.
 The guard does not order an ordinary process or queue owner arriving after its last check.
