@@ -140,7 +140,8 @@ class RunnerAttempts(unittest.TestCase):
         self.assertEqual(group["runnerFinishes"][0]["receipts"], [exact["event"]])
 
     def test_only_durable_interruption_counts_and_sealed_does_not_establish_completion(self):
-        self.attempt.captured("sealed", dict(logs="private-log")).save(pid=0)
+        self.attempt.captured("sealed", dict(logs="private-log")).save(pid=2**31 - 1)
+        self.assertEqual(self.attempt.state(), "interrupted")  # No interruption has been recorded yet.
         with patch.object(attempts.Attempt, "state", side_effect=AssertionError):
             self.assertEqual(self.observe()["added"], 2)
         self.attempt.save(state="interrupted", interruptedSeenAt=attempts.now())

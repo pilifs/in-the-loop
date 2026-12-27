@@ -21,6 +21,7 @@ A, B = "a" * 40, "b" * 40
 ONE, TWO, THREE = (f"20261224-120000-{name}" for name in ("one", "two", "three"))
 AT = 1735689600  # 2025-01-01T00:00:00Z
 THEN = "2024-12-31T23:59:50+00:00"
+ABSENT_PID = 2**31 - 1  # Valid process number for the owner check, above Linux's PID range.
 
 
 def spec(job, **fields):
@@ -97,7 +98,7 @@ class Observer(unittest.TestCase):
             self.assertTrue(view["runner"]["stale"])
             self.assertEqual(view["jobs"][0]["reason_code"], "runner-notice")
         claim = self.state / "claims" / ONE
-        put(claim, {"pid": 2**31 - 1, "host": socket.gethostname()})
+        put(claim, {"pid": ABSENT_PID, "host": socket.gethostname()})
         self.assertEqual(self.view()["jobs"][0]["reason_code"], "claim-lost")
         put(claim, {"pid": os.getpid(), "host": socket.gethostname()})
         (self.state / "attempts" / ONE).mkdir(parents=True)
@@ -141,11 +142,15 @@ class Observer(unittest.TestCase):
             with self.assertRaisesRegex(database.Error, "^local-unavailable$"):
                 self.view()
 
+    # guards: esc-4e3f52b3a9a74edbba19be82deb6ffb7
     def test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations(self):
         self.queue((A, spec(ONE), A))
-        attempt = self.reader.attempts.begin(self.state, ONE, A, "local")
-        attempt.finished("passed").save(capture=dict(state="sealed", at=THEN, occurrences={"step": "test-occurrence"}))
-        self.reader.attempts.begin(self.state, ONE, A, "local").save(pid=0)
+        # The briefing reads real files. Their durability across a crash is outside this check.
+        with patch.object(os, "fsync"):
+            attempt = self.reader.attempts.begin(self.state, ONE, A, "local")
+            attempt.finished("passed").save(capture=dict(state="sealed", at=THEN, occurrences={"step": "test-occurrence"}))
+            self.reader.attempts.begin(self.state, ONE, A, "local").save(pid=ABSENT_PID)
+            self.reader.attempts.begin(self.state, ONE, A, "local").save(pid=0)
         times = {ONE: [{"event": "written", "at": THEN}]}
         with (patch.object(self.reader.job_times, "by_job", return_value=times),
               patch.object(self.reader, "now", return_value=datetime.fromtimestamp(AT, timezone.utc)),
@@ -157,7 +162,8 @@ class Observer(unittest.TestCase):
             self.assertEqual(warm, cold)
             row, = warm["jobs"]
             self.assertEqual(row["attempts"][0]["occurrences"], {"step": "test-occurrence"})
-            self.assertEqual(row["attempts"][1]["state"], "interrupted")
+            # Zero leaves ownership unknown. Only the absent process shows an interruption.
+            self.assertEqual([a["state"] for a in row["attempts"]], ["finished", "interrupted", "running"])
             self.assertEqual(row["times"]["waitingSeconds"], 10.0)
             later = observe.briefing(self.root, (A,), at=AT + 5, sides={})
             self.assertEqual(later["jobs"][0]["times"]["waitingSeconds"], 15.0)

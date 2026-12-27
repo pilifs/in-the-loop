@@ -41,7 +41,8 @@ class AttemptHistory(unittest.TestCase):
         return prepared.changed
 
     def test_recorded_interruption_only_and_links_across_missing_numbers(self):
-        first = self.start().save(pid=0)
+        first = self.start().save(pid=2**31 - 1)
+        self.assertEqual(first.state(), "interrupted")  # The live answer differs from the record.
         with patch.object(attempts.Attempt, "state", side_effect=AssertionError):
             self.assertEqual(self.update(), {JOB})
         row, = history.read(self.db, SCOPE, JOB)

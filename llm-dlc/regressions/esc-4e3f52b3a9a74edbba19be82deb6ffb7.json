@@ -1,0 +1,46 @@
+{
+  "id": "esc-4e3f52b3a9a74edbba19be82deb6ffb7",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "automated checks",
+  "component": "factory/operational",
+  "paths": ["factory/operational/test_observe.py", "jobs/attempts.py", "jobs/claim_owner.py"],
+  "symbols": ["factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations", "jobs/attempts.py::Attempt.state"],
+  "originalRun": "set-5b",
+  "detectingRun": "58a15e8e69944ff39777cb2cde812a83",
+  "head": "39da011d19365710894fbaa0511a96c2960c421c",
+  "submitted": "891d2f8b01dbb376b13a634dedbf6973e1892ad3",
+  "integrated": "cc0d4d0111d1dd23feae88a86007179456e50edf",
+  "firstFailure": "39da011d19365710894fbaa0511a96c2960c421c",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/job-recovery-set-5-results.md#the-briefing-test-after-landing",
+  "expected": "The briefing shows an interrupted attempt when its local owner has exited.",
+  "symptom": "The briefing test expected interrupted for PID zero and read running on the first attempt and the retry.",
+  "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#the-briefing-test-after-landing",
+  "invariant": "A fixture for an exited process must establish that the process is gone.",
+  "cause": "The ownership check now treats an invalid PID as unknown. The fixture still used zero to stand for an exited owner.",
+  "miss": "test left out",
+  "whyMissed": "The quick selection for set-5b omitted this test on elapsed time. A nearby claim fixture was updated, but this attempt was missed.",
+  "lesson": "When changing liveness checks, audit the process numbers in both claim and attempt fixtures, including cases outside the quick selection.",
+  "next": "Keep separate examples of an absent owner and an invalid process number when changing attempt liveness.",
+  "strategy": "job-recovery",
+  "guards": [
+    {
+      "selector": "factory/operational/test_observe.py::Observer.test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations",
+      "strategy": "unit",
+      "claim": "An unfinished local attempt whose process has exited appears as interrupted in the ordinary view and both briefings.",
+      "control": "PID zero leaves ownership unknown and the attempt running. A finished attempt retains its recorded occurrence.",
+      "reason": "The three readers can agree on the same wrong state. An explicit expected state checks them independently.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#checking-the-briefing-assertion"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": ["finished", "running", "running"],
+    "fixed": ["finished", "interrupted", "running"],
+    "evidence": "llm-dlc/loops/job-recovery-set-5-results.md#checking-the-briefing-assertion"
+  }
+}

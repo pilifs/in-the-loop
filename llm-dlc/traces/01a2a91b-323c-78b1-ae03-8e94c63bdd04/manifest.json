@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T00:56:42.361Z",
-  "duration_seconds": 199506,
+  "ended": "2026-12-27T02:12:37.913Z",
+  "duration_seconds": 204062,
   "stats": {
-    "turns": 21,
-    "api_calls": 1848,
-    "tool_calls": 3544,
-    "tool_errors": 37,
+    "turns": 22,
+    "api_calls": 1912,
+    "tool_calls": 3662,
+    "tool_errors": 39,
     "compactions": 5,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 3496435,
-      "output_tokens": 673826,
-      "cache_read_input_tokens": 455547394,
+      "input_tokens": 3559180,
+      "output_tokens": 690556,
+      "cache_read_input_tokens": 478336281,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1798,
-    "Bash": 1577,
-    "apply_patch": 143,
+    "exec": 1862,
+    "Bash": 1626,
+    "apply_patch": 148,
     "send_message_to_user_async": 10,
     "wait": 7,
     "sleep": 6,
@@ -59,6 +59,7 @@
     "~/code/in-the-loop-set/factory/operational/local_inputs.py",
     "~/code/in-the-loop-set/factory/operational/local_views.py",
     "~/code/in-the-loop-set/factory/operational/observe.py",
+    "~/code/in-the-loop-set/factory/operational/test_attempt_history.py",
     "~/code/in-the-loop-set/factory/operational/test_observe.py",
     "~/code/in-the-loop-set/factory/operational/test_open_jobs.py",
     "~/code/in-the-loop-set/factory/services/dark_jobs.py",
@@ -78,6 +79,7 @@
     "~/code/in-the-loop-set/jobs/storage.py",
     "~/code/in-the-loop-set/jobs/storage_capacity.py",
     "~/code/in-the-loop-set/jobs/storage_copy.py",
+    "~/code/in-the-loop-set/jobs/test_attempt_observer.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
     "~/code/in-the-loop-set/jobs/test_disk_admission.py",
     "~/code/in-the-loop-set/jobs/test_job_attempt_events.py",
@@ -90,6 +92,7 @@
     "~/code/in-the-loop-set/llm-dlc/loops/job-recovery-set-5-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-04167980bf0e4baeba4cc34a0bf9c079.json",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-4e3f52b3a9a74edbba19be82deb6ffb7.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/esc-9f726b454c5541f1a2185a20a5ebab44.json",
     "~/code/in-the-loop-set/llm-dlc/regressions/strategies/job-drain-reason.json",
@@ -198,24 +201,24 @@
     {
       "index": 5,
       "started": "2026-12-26T19:33:04.015Z",
-      "ended": "2026-12-27T00:56:42.361Z",
-      "turns": 3,
-      "api_calls": 232,
+      "ended": "2026-12-27T02:12:37.913Z",
+      "turns": 4,
+      "api_calls": 296,
       "usage": {
-        "input_tokens": 640319,
-        "output_tokens": 76179,
-        "cache_read_input_tokens": 50400647,
+        "input_tokens": 703064,
+        "output_tokens": 92909,
+        "cache_read_input_tokens": 73189534,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 321479
+      "peak_context_tokens": 383572
     }
   ],
   "log": {
-    "sha256": "4ba4553ac6dd779eb4abb6eb3c037a65d91bb4c05199609daa6e7620a4adfe91",
-    "bytes": 19506605,
-    "lines": 14682,
+    "sha256": "04b6b5573d98a5b3681599272c681253d09a1b3c34b271252d714140e72ebb12",
+    "bytes": 20124810,
+    "lines": 15172,
     "gzip_bytes": null,
-    "cutId": "823c4840f9674834dca9dfec59824837a3f06e6197da80d873e58c43480e0b25",
+    "cutId": "51ea813c1c1d9be8e67986048269c9af7d4543e8a095495f288931ce792d9526",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -548,6 +551,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "4ba4553ac6dd779eb4abb6eb3c037a65d91bb4c05199609daa6e7620a4adfe91"
+    },
+    {
+      "change_id": "wvlwrxpzqqustystpvkzsusvolzsxwku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish an exited owner from PID zero in attempt tests",
+      "body": "The briefing fixture used zero to represent an exited process. Since 86591fafd605 an invalid PID leaves ownership uncertain. Use a valid absent number and retain zero as a control. Check finished, interrupted and running independently of agreement between the three readers. The two history fixtures now show an interruption in the live view before it is recorded on disk.\n\nThe briefing test passed by name. In isolated copies it rejected eight planted faults, including a finished or interrupted attempt reported as running. The quick selection passed 58 tests and matched 215 replays. Only the fixtures and their regression evidence changed.",
+      "log_sha256": "04b6b5573d98a5b3681599272c681253d09a1b3c34b271252d714140e72ebb12"
     }
   ],
   "logs": {
@@ -872,6 +883,15 @@
       "lines": 14682,
       "gzip_bytes": null,
       "cutId": "823c4840f9674834dca9dfec59824837a3f06e6197da80d873e58c43480e0b25",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "04b6b5573d98a5b3681599272c681253d09a1b3c34b271252d714140e72ebb12": {
+      "url": null,
+      "bytes": 20124810,
+      "lines": 15172,
+      "gzip_bytes": null,
+      "cutId": "51ea813c1c1d9be8e67986048269c9af7d4543e8a095495f288931ce792d9526",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
