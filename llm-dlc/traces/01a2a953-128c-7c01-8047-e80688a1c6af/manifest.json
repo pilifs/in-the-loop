@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T07:32:54.942Z",
-  "duration_seconds": 219540,
+  "ended": "2026-12-27T07:53:40.752Z",
+  "duration_seconds": 220785,
   "stats": {
-    "turns": 36,
-    "api_calls": 2042,
-    "tool_calls": 4263,
+    "turns": 37,
+    "api_calls": 2084,
+    "tool_calls": 4363,
     "tool_errors": 72,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4442599,
-      "output_tokens": 748120,
-      "cache_read_input_tokens": 593851228,
+      "input_tokens": 4476664,
+      "output_tokens": 760882,
+      "cache_read_input_tokens": 614354040,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2062,
-    "exec": 1998,
-    "apply_patch": 198,
+    "Bash": 2119,
+    "exec": 2039,
+    "apply_patch": 200,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -165,24 +165,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T07:32:54.942Z",
-      "turns": 12,
-      "api_calls": 415,
+      "ended": "2026-12-27T07:53:40.752Z",
+      "turns": 13,
+      "api_calls": 457,
       "usage": {
-        "input_tokens": 1415988,
-        "output_tokens": 116874,
-        "cache_read_input_tokens": 115849310,
+        "input_tokens": 1450053,
+        "output_tokens": 129636,
+        "cache_read_input_tokens": 136352122,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 473807
+      "peak_context_tokens": 507550
     }
   ],
   "log": {
-    "sha256": "dc3579c5b7bbf5c54f51b16b52fdc1e7f4ecf0e5ae4a25f49c91c0efebd87337",
-    "bytes": 30331738,
-    "lines": 17001,
+    "sha256": "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d",
+    "bytes": 30961574,
+    "lines": 17361,
     "gzip_bytes": null,
-    "cutId": "03c365c03b5c4b823569aebc46329367919a3b6bba72d9b19b20f04f72b4d385",
+    "cutId": "d0afdf2e60e618f53f397e0619e3c63295eed25c55a64d9cdf37e747baab593d",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -779,6 +779,14 @@
       "summary": "Keep a reviewed confirmation when only the answer reader changed",
       "body": "For a fix with no conclusion, reconstruct how the earlier reader classified the same evidence, including the reason inherited from an earlier review. Only an earlier reading of other can qualify. The complete reconstructed record must match the saved confirmation.\n\nUse this comparison for existing confirmations in the review list and disclosure check. New submissions still require the current reading. Invented claims cover changes to the claim, answer, observation, receipt and interpretation.",
       "log_sha256": "dc3579c5b7bbf5c54f51b16b52fdc1e7f4ecf0e5ae4a25f49c91c0efebd87337"
+    },
+    {
+      "change_id": "qsroywpvwtxustpzlykxwvslwozpqlqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check withdrawal after the request reaches memory and disk",
+      "body": "Keep the interruption inside the write and add one after the binding has saved the pending attempt. Verify that neither transport sent the prompt, then inspect the file and the same object before reopening and continuing once.\n\nIn bounded fixtures for Pi and OpenCode, omitting the in-memory restoration still passed the byte comparison. Both new tests failed at the record check. The normal path preserved the transcript and took the total from 57 to 114 tokens. The changed quick run passed 60 tests and 218 replays.",
+      "log_sha256": "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d"
     }
   ],
   "logs": {
@@ -1382,6 +1390,15 @@
       "lines": 17001,
       "gzip_bytes": null,
       "cutId": "03c365c03b5c4b823569aebc46329367919a3b6bba72d9b19b20f04f72b4d385",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d": {
+      "url": null,
+      "bytes": 30961574,
+      "lines": 17361,
+      "gzip_bytes": null,
+      "cutId": "d0afdf2e60e618f53f397e0619e3c63295eed25c55a64d9cdf37e747baab593d",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

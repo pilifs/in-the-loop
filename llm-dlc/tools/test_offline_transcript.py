@@ -1073,26 +1073,41 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.inspect()["compactions"], 1)
         self.assertEqual(self.inspect()["totals"]["total_tokens"], 9 * 19)
 
-    def unsent_request(self, client):
+    def unsent_request(self, client, *, after_save=False):
         self.initialize(client)
         self.operation("prompt", "first")
         first = self.inspect()
+        self.assertEqual((first["phase"], first["totals"]["total_tokens"]), ("settled", 57))
         previous = self.path.read_bytes()
-        binding = continuity.Binding(self.path, json.loads(previous))
+        original = json.loads(previous)
+        binding = continuity.Binding(self.path, deepcopy(original))
         session = self.open_code(binding) if client == "opencode" else self.pi(binding)
-        save = continuity.persist
+        transport = "http" if client == "opencode" else "send"
+        attempt = str(uuid.uuid4())
+        # persist returns before Binding.save updates memory. Once begin returns,
+        # both copies are pending but the transport has yet to send the prompt.
+        owner, name = (binding, "begin") if after_save else (continuity, "persist")
+        save = getattr(owner, name)
 
-        def stopped(path, document):
-            save(path, document)
+        def stopped(*args, **kwargs):
+            save(*args, **kwargs)
             raise KeyboardInterrupt
 
-        with (patch.object(continuity, "persist", stopped), self.assertRaises(KeyboardInterrupt),
+        with (patch.object(owner, name, stopped), self.assertRaises(KeyboardInterrupt),
+              patch.object(session, transport, wraps=getattr(session, transport)) as calls,
               patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes())):
-            session.run("prompt", "second", on_tool=lambda *unused: None)
+            session.run("prompt", "second", authorize=lambda: attempt, on_tool=lambda *unused: None)
         self.assertFalse(session.sent)
-        self.assertEqual(json.loads(self.path.read_bytes())["state"], "pending")
+        self.assertNotIn("prompt", [c.args[0].rsplit("/", 1)[-1] for c in calls.call_args_list])
+        saved = json.loads(self.path.read_bytes())
+        self.assertEqual(saved["state"], "pending")
+        self.assertEqual(saved["pending"]["operation"], "prompt")
+        self.assertEqual(saved["pending"]["attempt"], attempt)
+        self.assertEqual(saved["pending"]["promptSha256"], sha256(b"second"))
+        self.assertEqual(binding.record, saved if after_save else original)
         binding.withdraw()
         self.assertEqual(self.path.read_bytes(), previous)
+        self.assertEqual(binding.record, original)
         self.assertEqual(self.inspect(), first)
         self.operation("prompt", "second")
         second = self.inspect()
@@ -1106,6 +1121,12 @@ class Conversation(unittest.TestCase):
     # guards: esc-ea78203e17474a798b19df49d3ccd18b
     def test_pi_takes_back_an_intent_that_was_never_sent(self):
         self.unsent_request("pi")
+
+    def test_opencode_withdraws_the_saved_request_before_sending(self):
+        self.unsent_request("opencode", after_save=True)
+
+    def test_pi_withdraws_the_saved_request_before_sending(self):
+        self.unsent_request("pi", after_save=True)
 
     # guards: esc-9d66ef9c7d87491fa16471ba3343b4ce
     def test_a_stop_does_not_rename_a_compaction_that_pi_had_refused(self):
