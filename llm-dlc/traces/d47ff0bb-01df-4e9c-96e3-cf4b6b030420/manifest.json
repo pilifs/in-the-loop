@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T12:49:31.417Z",
-  "duration_seconds": 363226,
+  "ended": "2026-12-27T13:10:42.066Z",
+  "duration_seconds": 364497,
   "stats": {
-    "turns": 95,
-    "api_calls": 1883,
-    "tool_calls": 2531,
+    "turns": 96,
+    "api_calls": 1908,
+    "tool_calls": 2558,
     "tool_errors": 28,
     "compactions": 20,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 4000,
-      "output_tokens": 3274351,
-      "cache_read_input_tokens": 610432095,
-      "cache_creation_input_tokens": 11687650
+      "input_tokens": 4054,
+      "output_tokens": 3332302,
+      "cache_read_input_tokens": 620426842,
+      "cache_creation_input_tokens": 11788949
     }
   },
   "tools": {
-    "Bash": 2455,
+    "Bash": 2482,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -339,24 +339,24 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T12:49:31.417Z",
-      "turns": 3,
-      "api_calls": 64,
+      "ended": "2026-12-27T13:10:42.066Z",
+      "turns": 4,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 99682,
-        "cache_read_input_tokens": 15347101,
-        "cache_creation_input_tokens": 486279
+        "input_tokens": 194,
+        "output_tokens": 157633,
+        "cache_read_input_tokens": 25341848,
+        "cache_creation_input_tokens": 587578
       },
-      "peak_context_tokens": 344345
+      "peak_context_tokens": 445642
     }
   ],
   "log": {
-    "sha256": "0903b7ff9cf1fe569ee562b48b85732419040e4ffa6c0df4dfa8ae4509e75c28",
-    "bytes": 24405122,
-    "lines": 20117,
+    "sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b",
+    "bytes": 24702136,
+    "lines": 20333,
     "gzip_bytes": null,
-    "cutId": "5a2c34d8cf55865308b624da285f420ce6de7e5642b2da2aeb9157b636c04782",
+    "cutId": "c7a6b0e90ab763549aef6c64d5c97f5cfb4e4e36ba575b8b07a33709caf930eb",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2304,6 +2304,14 @@
       "summary": "older-answers-outside-receipts · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "0903b7ff9cf1fe569ee562b48b85732419040e4ffa6c0df4dfa8ae4509e75c28"
+    },
+    {
+      "change_id": "rnrtvnmznulkzvtvnrxxtnlnouztzkwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask a saved run about a test by its name",
+      "body": "A reviewer who can't run a test needs to know what the worker's run did with it. factory test guards only takes tests that a defect record links, and a file that passed doesn't say which of its methods ran.\n\nfactory test named takes Python tests, a run and a commit. It tells a first pass, a pass on retry, a failure, a skip and an absent case or file apart. Anything else is unknown, with what is missing. It uses the checks behind test guards, test compare and test failures, so a linked test has the same verdict in all of them. It opens the receipt of that run and the attempts at the named files, no log and no other run.\n\nin-r found that a test's full name came from today's packages. With an __init__.py more or less than in the commit, a test that had passed looked absent, in test guards as well. Both refuse the test now.\n\nThe new tests let the real runner write the receipts of made-up runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b"
     }
   ],
   "logs": {
@@ -3924,6 +3932,15 @@
       "lines": 20117,
       "gzip_bytes": null,
       "cutId": "5a2c34d8cf55865308b624da285f420ce6de7e5642b2da2aeb9157b636c04782",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b": {
+      "url": null,
+      "bytes": 24702136,
+      "lines": 20333,
+      "gzip_bytes": null,
+      "cutId": "c7a6b0e90ab763549aef6c64d5c97f5cfb4e4e36ba575b8b07a33709caf930eb",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

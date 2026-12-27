@@ -19,6 +19,17 @@ def test_commands():
     return Answer(listing(entries), [item.use for item in entries])
 
 
+def _attempts(parts):
+    def describe(part):
+        profile = part["profile"]
+        tier = profile.get("TEST_COST", "?")
+        if profile.get("JVMCONTRACT_TEST_TIER", tier) != tier:
+            tier += " / JVM " + profile["JVMCONTRACT_TEST_TIER"]
+        heard = " (observed " + ", ".join(part["observed"]) + ")" if part.get("observed") else ""
+        return f"#{part['number']} {part['status']}{heard} [{tier}]"
+    return ", ".join(map(describe, parts))
+
+
 @command("test failures")
 def failures(original: "ORIGINAL", later: "LATER"):
     """Follow each first-attempt Python failure or error into a second saved run.
@@ -57,18 +68,8 @@ def failures(original: "ORIGINAL", later: "LATER"):
         lines.append("Names and results alone cannot establish unchanged assertions, conditions or a repair.")
     lines.extend(gaps)
 
-    def attempts(parts):
-        def describe(part):
-            profile = part["profile"]
-            tier = profile.get("TEST_COST", "?")
-            if profile.get("JVMCONTRACT_TEST_TIER", tier) != tier:
-                tier += " / JVM " + profile["JVMCONTRACT_TEST_TIER"]
-            heard = " (observed " + ", ".join(part["observed"]) + ")" if part.get("observed") else ""
-            return f"#{part['number']} {part['status']}{heard} [{tier}]"
-        return ", ".join(map(describe, parts))
-
     for row in rows:
-        lines.append(f"{row['target']}::{row['name']}  {attempts(row['original'])} → {attempts(row['later'])}")
+        lines.append(f"{row['target']}::{row['name']}  {_attempts(row['original'])} → {_attempts(row['later'])}")
     return Answer(lines, data, code=NO if gaps else 0)
 
 
@@ -179,6 +180,30 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
             lines.append(f"  {g['execution']} · {proof} · {selector}{problem}")
         lines.append(f"  Next  {row['next']}")
     return Answer(lines, data, code=0 if matched else NO)
+
+
+@command("test named")
+def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
+    """See what one saved run shows about Python tests that you name.
+
+    They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
+    pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
+    what is missing. Exit 0 needs a first pass of every test. It is the evidence of somebody else's run. It can't
+    say why a test is absent or which lines ran. --json has the details. No log or other run is read, and nothing runs."""
+    if not tests:
+        raise Refused("name at least one test as FILE.py::Class.test", WRONG)
+    try:
+        data = load("named_tests").read(ROOT, run, rev, tests)
+    except (OSError, ValueError) as error:
+        raise Refused(str(error)) from None
+    rows = data["tests"]
+    totals = " · ".join(f"{n} {evidence}" for evidence, n in Counter(r["evidence"] for r in rows).items())
+    lines = [f"Run {run}  revision {data.get('revision', rev)}", f"Named tests  {totals}"]
+    if data.get("problem"):
+        lines.append(f"  {data['problem']}")
+    for row in rows:
+        lines.append(" · ".join(filter(None, (f"  {row['evidence']}", row.get("tier"), row["selector"], _attempts(row["attempts"]), row.get("problem")))))
+    return Answer(lines, data, code=0 if all(r["evidence"] == "first pass" for r in rows) else NO)
 
 
 def account(text: str) -> dict:

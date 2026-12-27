@@ -226,7 +226,7 @@ class Guards(unittest.TestCase):
             return SimpleNamespace(stdout=(self.rev if commit else self.tree).encode())
 
         def files(root, jj, wanted):
-            return {(rev, path): saved[path] for rev, path in wanted}
+            return {(rev, path): saved.get(path) for rev, path in wanted}
 
         self.enterContext(patch.object(evidence, "revision", self.real_revision))
         self.enterContext(patch.multiple(git_objects, git=git, tree_files=files))
@@ -247,7 +247,7 @@ class Guards(unittest.TestCase):
         with patch.dict(saved, {costs: json.dumps(tiers).encode()}):
             partial = tests.compare(*keys, run=self.run, rev=self.rev)
             self.assertEqual(partial.data["executions"], {"matched": 3, "unavailable": 1})
-            self.assertIn("guard definition unavailable", cli.render(partial))
+            self.assertIn("definition unavailable", cli.render(partial))
         with patch.object(evidence.default_run, "_out", return_value="read.py"), patch.dict(self.doc, endTree="d" * 40):
             stale = self.compare(*keys)
             self.assertEqual(stale.data["executions"], {"stale tree": 4})

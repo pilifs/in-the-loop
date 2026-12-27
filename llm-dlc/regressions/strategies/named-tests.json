@@ -1,0 +1,60 @@
+{
+  "id": "named-tests",
+  "behavior": "What did one saved run do with a Python test that somebody names?",
+  "paths": [
+    "factory/commands/tests.py",
+    "lib/tools/named_tests.py",
+    "lib/tools/guard_evidence.py",
+    "lib/tools/failed_again.py"
+  ],
+  "blocker": "The receipts of real runs are private. A replay of resolved answers would assume that the reader found the right test, commit and attempts. The real runner writes the receipts of made-up runs instead.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Swapping the method that ran at equal counts swaps the answers, and a namesake in another file supplies none.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran"
+      ],
+      "reason": "A single observed run can't show that the answer depends on the name and not on the count.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_only_a_complete_first_attempt_of_the_exact_case_and_target_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A test's own retry, its failure and what happened to its siblings stay apart.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_a_retry_a_failure_and_a_sibling_stay_apart"
+      ],
+      "reason": "The real runner decides what it repeats. The fixture chooses how each attempt ends.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Another tier, a contradictory attempt and a run of other files never count, and the reason names only what the record shows.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_a_test_of_a_slower_tier_needs_a_run_of_that_tier",
+        "lib/tools/test_named_tests.py::Named.test_an_attempt_that_contradicts_itself_is_unknown_whatever_the_verdict",
+        "lib/tools/test_named_tests.py::Named.test_a_run_that_does_not_cover_the_commit_shows_nothing"
+      ],
+      "reason": "The runner never writes most of these receipts, so they are edited one fact at a time.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_proxy_or_a_different_tree_cannot_clear_the_obligation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A limit of one test leaves the others their results.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_a_limit_of_one_test_leaves_the_others_their_results"
+      ],
+      "reason": "Each limit needs a neighbour whose answer is known.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_proxy_or_a_different_tree_cannot_clear_the_obligation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the receipt of the run and the attempts at the named files are opened.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_it_opens_only_the_receipt_and_the_attempts_of_the_named_files"
+      ],
+      "reason": "The answer alone can't show what else was read.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_the_command_takes_names_and_gives_the_same_as_data"
+    }
+  ]
+}

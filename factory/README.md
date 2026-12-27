@@ -191,6 +191,11 @@ Missing or partial evidence returns 1 for the requested scope. This query starts
 To compare several records with that run, use `python3 factory test compare ID ID --run RUN_ID --rev COMMIT`.
 Give the exact `esc-` IDs. The [comparison](../llm-dlc/regressions/README.md#reconcile-at-handoff) shows
 current obligations beside each guard's past demonstration and result in this run. It never closes a record.
+To ask one run about Python tests that no record links, name them:
+`python3 factory test named FILE.py::Class.test ... --run RUN_ID --rev COMMIT`. The test files here have to be those of the commit.
+It uses the same checks as `test guards` and tells a first pass, a pass on retry, a failure, a skip and an absent case or
+file apart. Anything else is `unknown` with what is missing, and only a first pass of every test returns 0. A test that passed
+in an attempt in which another test of its file failed is `unknown` too. It is the evidence of somebody else's run and replaces no review.
 `python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
 run ID. Broken [guard references](../llm-dlc/regressions/README.md#link-a-guard) fail the metadata check.
 Ordinary replay differences and slower tests left out of the quick selection remain advisory.
