@@ -160,9 +160,9 @@ holds with the operator and explicitly release each team through
 | Operation | Evidence and audience |
 |---|---|
 | `parent` | Only the enrolled advisor can forward the signed objective and parent to the selected manager. |
-| `exception` | The manager names the outstanding `item` and a `reason` of `decision`, `scope`, `authority` or `uncertain`. Only the advisor receives it. The underlying question remains unanswered. |
-| `summary` | The manager sends recorded counts at a specific membership head to the advisor. It cannot supply an answer or free text. |
-| `start` | The current manager names a signed task assigned to an exact reserved pair. |
+| `exception` | The manager names the outstanding `item` and a `reason` of `decision`, `scope`, `authority` or `uncertain`. For an open queue decision awaiting the person, give `task` instead of `item` with `reason="decision"` or, for scope, `reason="scope"`. Only the advisor receives it. |
+| `summary` | The manager sends recorded counts at a specific membership head to the advisor. In a commissioned queue only task attempts count. |
+| `start` | The current manager names a signed task assigned to an exact reserved pair. Explicit approval covers the named task and goal even after a split or discovery. |
 | `question` | After both read the assignment, name `item`, one `seat` and an informational `question`. Use `occurrence=2` to ask it a second time intentionally. |
 | `follow-up` | The new queue item's `source` names an original editor's finding from a confirmed start. Only a missing entry or mismatch in an explicitly allowed area qualifies. Use a separate task ID and the same approved phase. |
 | `revision` | Name `item` and the current negative `review`. A newer handoff invalidates that request. |
@@ -212,6 +212,20 @@ There is no fallback to the vault for a missing or stale assignment.
 An unresolved decision prevents a new start or first read. A question
 about an existing assignment and an exception can still reach their
 recipients. Delivery uncertainty alone never means the task stopped.
+When inputs change, ask the original pair about outstanding work and
+report the exception. Reconcile before starting more work on that
+assignment. An unassigned discovery awaiting a ruling can be reported
+by task. The report identifies the pending decision and its source
+event. Answering it invalidates an unread report.
+
+Record the positive review and matching private acceptance before
+closing. While the campaign is active, the queue can accept the task
+before or after the close is delivered. A later close requires the
+same accepted attempt, revision, checks and review still included
+on the private branch. A different settlement does not qualify.
+Both partners must record closure before their next start. Finish
+all closes before the manager asks the queue to finish the campaign.
+
 The queue's observations of delivery, activity and branch inclusion
 are separate fixture inputs. Dispatch does not advance those states.
 

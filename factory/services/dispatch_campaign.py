@@ -176,12 +176,33 @@ class CampaignDispatch(Permissions):
         require(ref, "missing queue selection")
         return queue
 
-    def assignment(self, view, item, kind):
+    def _selection(self, view):
         queue = self._queue(view)
         if queue is not None and queue["membership"] != view["head"]:
             raise itl.Refused("headMoved", "queue and membership observed at different times")
+        if queue is not None:
+            require(queue["eligible"] and rules.scope(queue) == rules.scope(view) and queue["base"] == view["base"],
+                    "different campaign queue")
+        return queue
+
+    def assignment(self, view, item, kind):
+        queue = self._selection(view)
+        if queue and item not in view["outstanding"] and kind in ("close", "closed", "superseded"):
+            work, opened, expected = rules.accepted(view, queue, item)
+            ref = self.evidence.integrated(work, expected["review"])
+            _, receipt = self.evidence.get(ref, "local-acceptance", item)
+            require(receipt == dict(expected, item=item), "queue and private acceptance differ")
+            return work, opened, None
         work, opened, source = rules.assignment(view, item, self.document, queue=queue,
                                                 asking=kind in ("exception", "question"))
+        if queue and kind in ("start", "follow-up"):
+            team = work["team"]
+            owners = {m["owner"] for m in rules.recipients(view, team)}
+            for _, previous in rules.attempts(queue):
+                if previous["status"] == "on-branch" and previous["work"]["team"] == team:
+                    prior = previous["work"]["item"]
+                    if self.work.value(PREFIX + "start/" + prior)[0]:
+                        require(owners <= self.evidence.closed(prior), "close the previous campaign round first")
         if queue is not None and source and kind == "follow-up":
             _, finding = self.evidence.get(source, "finding")
             require(queue["tasks"][work["task"]]["origin"] == [finding["task"]], "different discovery origin")
@@ -209,7 +230,13 @@ class CampaignDispatch(Permissions):
         else:
             require(owner(actor) == view["manager"], "only the current campaign manager can report")
             target = dict(g["origin"], seat=g["origin"]["name"])
-            if kind == "exception":
+            if kind == "exception" and set(args) == {"task", "reason"}:
+                decision, event = rules.pending(self._selection(view), args["task"], args["reason"])
+                evidence.append(event)
+                team = view["retained"][0]
+                body = (f"Exception for {args['task']} · {args['reason']} · pending decision {decision}. "
+                        "Leave this decision with the person. No answer or permission is implied.")
+            elif kind == "exception":
                 require(set(args) == {"item", "reason"} and args["reason"] in ("scope", "authority", "decision", "uncertain"),
                         "name the affected item and one exception category")
                 work, opened, _ = self.assignment(view, args["item"], kind)
@@ -223,6 +250,10 @@ class CampaignDispatch(Permissions):
                 ids = [e["id"] for e in view["history"]]
                 require(at in ids and ids.index(at) >= ids.index(g["membership"]), "summary outside this permission")
                 events = view["history"][:ids.index(at)+1]
+                queue = self._selection(view)
+                if queue:
+                    items = {a["work"]["item"] for _, a in rules.attempts(queue)}
+                    events = [e for e in events if e.get("item") in items]
                 starts = sum(e.get("action") == "open" for e in events)
                 settled = sum(e.get("action") == "settle" for e in events)
                 args = dict(asof=at)
@@ -264,7 +295,7 @@ class CampaignDispatch(Permissions):
         to = pair
         evidence = [opened]
         if kind == "start":
-            require(args.keys() <= {"item", "after"} and source is None and work["task"] in g["work"],
+            require(args.keys() <= {"item", "after"} and work["task"] in g["work"],
                     "start outside signed work")
             root = g["work"][work["task"]]
             require(work["phase"] == root["phase"], "phase outside signed work")

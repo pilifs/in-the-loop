@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from factory.base import pairing
+from factory.base.problem import Problem
 from factory.base.refs import full_sha, key
 from factory.rules import blanket, campaigns
 from factory.rules.pair_dispatch import canonical, prose, require
@@ -125,24 +126,69 @@ def ticket(view, queue, *, held=False):
 
 def queued(view, item, opened, queue, *, asking):
     """Read CAM-04's held task. Its queue-wide reservation is not a second assignment."""
-    require(scope(queue) == scope(view) and queue["base"] == view["base"] and queue["eligible"],
-            "different campaign queue")
     matches = [t for t in queue["tasks"].values() if t["held"] and t["held"]["work"]["item"] == item]
     require(len(matches) == 1, "no unique held task for this item")
     task = matches[0]
     held = task["held"]
     work = ticket(view, held["work"], held=True)
-    require(task["task"] == work["task"] and held["version"] == task["version"]
+    require(task["task"] == work["task"] and (asking or held["version"] == task["version"])
             and held["reason"] == opened["evidence"] and held["status"] != "withdrawn",
             "queue assignment changed")
     waits = set(task["waitingFor"]) - {"unknown"}
     if asking:
         waits.discard(task["decision"])
+        waits.discard("stale-attempt")  # The original pair must still account for work taken.
     require(not waits and (asking or not task["decision"]), "queue task blocked")
     exceptions = queue["summary"]["exceptions"]
     require("released-queue-reservation" not in exceptions and not any(
         view["outstanding"].get(other) == work["team"] for other in exceptions), "queue reservation changed")
     return work, task["reason"] if task["origin"] else None
+
+
+def attempts(queue):
+    for task in queue["tasks"].values():
+        for attempt in task["attempts"]:
+            yield task, attempt
+
+
+def accepted(view, queue, item):
+    """A settlement by acceptance can still need a close. Other settlements carry no such meaning."""
+    campaigns.digest(item)
+    matches = [(task, a) for task, a in attempts(queue) if a["work"]["item"] == item]
+    require(len(matches) == 1, "no unique accepted attempt")
+    task, attempt = matches[0]
+    work = ticket(view, attempt["work"], held=True)
+    expected = attempt["expected"]
+    require(attempt["status"] == "on-branch" and task["accepted"] and expected
+            and task["accepted"] == key(expected) and task["accepted"] in queue["included"]
+            and task["version"] == attempt["version"] and task["task"] == work["task"]
+            and all(expected.get(k) == v for k, v in work.items()),
+            "queue acceptance is missing or superseded")
+    history = [e for e in view["history"] if e.get("item") == item and e.get("action") in ("open", "settle")]
+    require(len(history) == 2 and history[0]["action"] == "open" and history[1]["action"] == "settle"
+            and history[0]["previous"] == work["membership"] and history[0]["team"] == work["team"]
+            and history[0]["evidence"] == attempt["reason"], "different settled assignment")
+    return work, history[0]["id"], expected
+
+
+def pending(queue, name, reason):
+    """A pending scope ruling may precede any assignment. Cite the decision and its actual source."""
+    require(queue and reason in ("scope", "decision"), "expected a campaign queue decision")
+    task(queue["campaign"], name)
+    row = queue["tasks"].get(name)
+    require(row and row["decision"], "no pending decision on this task")
+    ref = row["decision"]
+    question = queue["summary"]["decisions"].get(ref)
+    require(question and question["task"] == name and question["version"] == row["version"]
+            and question["owner"] == "Filip"
+            and (reason == "decision" or question["issue"] == reason), "different queue decision")
+    for event in reversed(queue["history"]):
+        if event["reason"] == question["reason"] and (
+            event["action"] == "block" and event["task"] == name or
+            event["action"] == "discover" and event["specs"][0]["task"] == name
+        ):
+            return ref, event["id"]
+    raise Problem("missing queue decision source")
 
 
 def assignment(view, item, read, *, queue=None, asking=False):

@@ -1,0 +1,44 @@
+{
+  "id": "esc-c98dd7e5185b4a938e6cfd16a7acaf40",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py",
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "date": "2026-12-27",
+  "head": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "symptom": "A discovery awaiting a scope decision had no assignment and could not be reported to the advisor.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#pending",
+  "next": "Allow a typed exception bound to a pending queue decision and the event that raised it.",
+  "classification": "escape",
+  "component": "Campaign queue dispatch",
+  "firstFailure": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "submitted": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 commissioned queue review",
+  "expected": "The report reaches only the advisor and lapses when the decision is answered.",
+  "invariant": "An exception may report an unassigned pending decision to the advisor while that decision is outstanding.",
+  "cause": "An exception required an assignment, but uncertain discoveries wait before assignment.",
+  "miss": "missing scenario",
+  "whyMissed": "The pending decision trial used a task with a current holder.",
+  "lesson": "Report an uncertain discovery before any pair holds it, then answer it before the notice arrives.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_scope_exception_for_an_unassigned_task_lapses_when_answered",
+      "strategy": "unit",
+      "claim": "An exception may report an unassigned pending decision to the advisor while that decision is outstanding.",
+      "control": "Pin the decision and source event. Change the owner of the question or settle it before first read and require refusal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#pending"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#pending",
+    "failure": "A pending discovery could not be reported.",
+    "fixed": "The report reaches only the advisor and lapses when the decision is answered."
+  }
+}

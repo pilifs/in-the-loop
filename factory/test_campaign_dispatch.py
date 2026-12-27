@@ -934,9 +934,10 @@ class Send(unittest.TestCase):
         self.view.update(outstanding={item:"Ash", marker:"Ash"}, head=self.opened["id"])
         task = dict(task=work["task"], origin=[], reason=key("plan"), version=1, decision=None, waitingFor=[],
                     held=dict(work=work, version=1, reason=self.opened["evidence"], status="assigned"))
+        task.update(accepted=None, attempts=[task["held"]])
         self.queue.return_value = dict(policy.scope(self.view), head=key("queue head"), membership=self.view["head"],
                                        eligible=True, base=self.view["base"], branch="c"*40,
-                                       summary=dict(exceptions=[]), tasks={task["task"]:task})
+                                       summary=dict(exceptions=[], decisions={}), tasks={task["task"]:task})
         return item, task
 
     # guards: esc-d9db36f50a5d4cfea2d33fc78de0f027
@@ -977,7 +978,7 @@ class Send(unittest.TestCase):
         self.c.draft(self.actor, "grant", "exception", item=item, reason="decision")
         with patch.object(self.c, "started", return_value="batch"):
             self.c.draft(self.actor, "grant", "question", item=item, seat="Ash-W", question="Which leaf?")
-        task["waitingFor"].append("stale-attempt")
+        task["waitingFor"].append("released-outside-queue")
         with self.assertRaisesRegex(Problem, "queue task blocked"):
             self.c.draft(self.actor, "grant", "exception", item=item, reason="decision")
 
@@ -990,3 +991,98 @@ class Send(unittest.TestCase):
             task["origin"] = ["atlas/task/other"]
             with self.assertRaisesRegex(Problem, "different discovery origin"):
                 self.c.assignment(self.view, item, "follow-up")
+
+    def reporting(self):
+        self.grant.update(membership=self.view["history"][0]["id"], origin=dict(name="Sketch", owner=key("advisor")))
+
+    # guards: esc-d495300b42a74bc9aa55e5f11989b2af
+    def test_only_queue_attempts_count_in_the_summary_at_each_cut(self):
+        item, _ = self.held()
+        marker = dict(id=key("reservation"), action="open", item=key("commission"))
+        self.view["history"].insert(0, marker)
+        self.view["history"].append(dict(id=key("last"), action="settle", item=item))
+        self.reporting()
+        for event, counts in zip(self.view["history"], ((0,0,0), (1,0,1), (1,1,0)), strict=True):
+            doc = decode(self.c.draft(self.actor, "grant", "summary", asof=event["id"]))
+            self.assertIn("Items opened %d. Settled %d. Outstanding %d." % counts, doc["text"])
+
+    # guards: esc-eb4b1808529a462fa86c0a71cc8f94a1
+    def test_signed_task_uses_its_signed_goal_even_if_the_queue_has_an_origin(self):
+        item, task = self.held()
+        task.update(origin=["atlas/task/source"], reason=key("split"))
+        doc = decode(self.c.draft(self.actor, "grant", "start", item=item))
+        self.assertIn("Count trees.", doc["text"])
+        with patch.dict(self.grant, work={}), self.assertRaisesRegex(Problem, "outside signed work"):
+            self.c.draft(self.actor, "grant", "start", item=item)
+
+    # guards: esc-90238fafa92c47eca1a8740895e2a6f5
+    def test_changed_inputs_still_allow_contact_to_reconcile_the_same_round(self):
+        item, task = self.held()
+        self.reporting()
+        task.update(version=2, waitingFor=["stale-attempt"])
+        with patch.object(self.c, "started", return_value="batch"):
+            self.c.draft(self.actor, "grant", "question", item=item, seat="Ash-W", question="Have you stopped?")
+        self.c.draft(self.actor, "grant", "exception", item=item, reason="uncertain")
+        for kind in ("start", "follow-up", "revision", "close"):
+            with self.subTest(kind=kind), self.assertRaises(Problem):
+                self.c.assignment(self.view, item, kind)
+        with patch.dict(task["held"], status="withdrawn"), self.assertRaises(Problem):
+            self.c.assignment(self.view, item, "question")
+
+    # guards: esc-c98dd7e5185b4a938e6cfd16a7acaf40
+    def test_scope_exception_for_an_unassigned_task_lapses_when_answered(self):
+        _, task = self.held()
+        self.reporting()
+        decision, event = key("pending"), key("discovery")
+        task.update(held=None, decision=decision, attempts=[])
+        name = task["task"]
+        queue = self.queue.return_value
+        pending = dict(task=name, issue="scope", reason=decision, version=1, owner="Filip")
+        queue["summary"]["decisions"][decision] = pending
+        queue["history"] = [dict(id=event, action="discover", reason=decision, specs=[dict(task=name)])]
+        doc = decode(self.c.draft(self.actor, "grant", "exception", task=name, reason="scope"))
+        self.assertIn(event, doc["evidence"])
+        self.assertIn(decision, doc["text"])
+        self.assertEqual([s["seat"] for s in doc["recipients"]], ["Sketch"])
+        with patch.dict(pending, owner="manager"), self.assertRaises(Problem):
+            self.c._recheck(self.actor, "grant", doc, key("advisor"))
+        task["decision"] = None
+        with self.assertRaises(Problem):
+            self.c._recheck(self.actor, "grant", doc, key("advisor"))
+
+    # guards: esc-c3527c8bddd24ac5b18e78c75fda885b
+    def test_an_accepted_attempt_can_still_close_but_cannot_start_again(self):
+        item, task = self.held()
+        attempt = task["held"]
+        work = dict(attempt["work"])
+        work.pop("item")
+        receipt = dict(work, kind="local-acceptance", revision="d"*40, review=key("review"), checks=key("checks"))
+        attempt.update(status="on-branch", expected=receipt)
+        task.update(held=None, accepted=key(receipt))
+        self.queue.return_value["included"] = [key(receipt)]
+        del self.view["outstanding"][item]
+        self.view["history"].append(dict(id=key("accept"),action="settle",item=item))
+        with (patch.object(self.c.evidence, "integrated", return_value="receipt"),
+              patch.object(self.c.evidence, "get", return_value=({},dict(receipt,item=item))) as get):
+            for kind in ("close", "closed"):
+                self.assertEqual(self.c.assignment(self.view, item, kind)[0], work)
+            for kind in ("start", "question", "revision"):
+                with self.subTest(kind=kind), self.assertRaises(Problem):
+                    self.c.assignment(self.view, item, kind)
+            with patch.dict(self.queue.return_value, included=[]), self.assertRaises(Problem):
+                self.c.assignment(self.view, item, "close")
+            get.return_value = ({}, dict(receipt, item=item, checks=key("different")))
+            with self.assertRaises(Problem):
+                self.c.assignment(self.view, item, "close")
+        next_item, _ = self.held()
+        prior = key("previous")
+        # The next selection still has to wait for both members of the old round.
+        self.queue.return_value["tasks"]["atlas/task/previous"] = dict(
+            held=None, attempts=[dict(status="on-branch", work=dict(item=prior, team="Ash"))])
+        owners = [m["owner"] for m in policy.recipients(self.view, "Ash")]
+        with patch.object(self.d.work, "value", return_value=("older-batch",1)):
+            self.c.evidence.closed.return_value = {owners[0]}
+            with self.assertRaisesRegex(Problem, "previous campaign round"):
+                self.c.assignment(self.view, next_item, "start")
+            self.c.evidence.closed.return_value = set(owners)
+            self.assertEqual(self.c.assignment(self.view, next_item, "start")[0]["team"], "Ash")

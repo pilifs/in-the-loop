@@ -131,6 +131,44 @@ for the private acceptance stand-in. The next assignment used a new
 branch tip. The focused checks retain the assigned base even after
 the branch advances again.
 
+## Counts
+
+The following five findings were reproduced at `5d5967e0f31b` with
+the commissioned queue from `d9ccd8f26842`. The initial commission
+counted as one outstanding assignment. Filtering by the recorded
+attempts produced zero before assignment, one after assignment and
+zero outstanding after settlement.
+
+## Named
+
+After an uncertain discovery was resolved within scope, the operator
+signed the named task. It could neither start nor use the discovery
+route. The corrected start used the signed goal. The earlier permission
+without that task still did not allow that start.
+
+## Stale
+
+An input change prevented a question to the original pair and a report
+to the advisor. Both now work while the original attempt is held.
+The change still stops new work and a withdrawn attempt is no longer
+available for questions.
+
+## Pending
+
+An uncertain discovery needed a ruling before assignment. The manager
+had no item for reporting it. The report now names the task and the
+pending decision. A ruling between offer and first read prevented
+collection. A delay for the manager to resolve did not qualify.
+
+## Closure
+
+Queue acceptance made a previously issued close unreadable and allowed
+the next start to overtake it. After correction a stopped member could
+retrieve the offered close, and a new close could also be prepared
+after acceptance. Different checks in the receipt prevented closure.
+The next start for that pair waited through the first member's closure
+and succeeded after the second.
+
 ## Limits
 
 The basic comparison uses a queue stand-in. Both comparisons use

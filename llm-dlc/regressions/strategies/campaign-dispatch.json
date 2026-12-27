@@ -462,6 +462,51 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_the_queue_discovery_and_the_dispatch_finding_must_name_the_same_origin"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_only_queue_attempts_count_in_the_summary_at_each_cut"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only actual queue attempts count at a summary's membership head.",
+      "reason": "Compare an empty commissioned queue, one assignment and a later settlement at three different cuts of the same history.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_only_queue_attempts_count_in_the_summary_at_each_cut"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_signed_task_uses_its_signed_goal_even_if_the_queue_has_an_origin"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A signed task with a queue origin can start under its exact signed goal.",
+      "reason": "Keep the origin fixed and remove the signed task. The same attempt must now be refused as a start.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_signed_task_uses_its_signed_goal_even_if_the_queue_has_an_origin"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_changed_inputs_still_allow_contact_to_reconcile_the_same_round"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed input still permits a question and an exception to reconcile the original assignment.",
+      "reason": "Hold the old task version and refuse four work operations. A withdrawn attempt no longer accepts a question.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_changed_inputs_still_allow_contact_to_reconcile_the_same_round"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_scope_exception_for_an_unassigned_task_lapses_when_answered"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An exception may report an unassigned pending decision to the advisor while that decision is outstanding.",
+      "reason": "Pin the decision and source event. Change the owner of the question or settle it before first read and require refusal.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_scope_exception_for_an_unassigned_task_lapses_when_answered"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_accepted_attempt_can_still_close_but_cannot_start_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Acceptance permits only the original pair to close on matching evidence and both members must close before their next start.",
+      "reason": "Vary the current receipt, checks and operation against a settled item. Give a new assignment first one and then both prior closures.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_accepted_attempt_can_still_close_but_cannot_start_again"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

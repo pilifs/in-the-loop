@@ -1,0 +1,44 @@
+{
+  "id": "esc-c3527c8bddd24ac5b18e78c75fda885b",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py",
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "date": "2026-12-27",
+  "head": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "symptom": "Queue acceptance prevented an unread close from being collected and allowed a new start for the same pair too early.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#closure",
+  "next": "Require matching private evidence for an accepted close and settle both seats before their next start.",
+  "classification": "escape",
+  "component": "Campaign queue dispatch",
+  "firstFailure": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "submitted": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 commissioned queue review",
+  "expected": "Only an exact current acceptance permits late closure. Both members must close before a later start.",
+  "invariant": "Acceptance permits only the original pair to close on matching evidence and both members must close before their next start.",
+  "cause": "The queue settled membership at acceptance, which suppressed the close but freed the team for another start.",
+  "miss": "missing scenario",
+  "whyMissed": "The close trial collected both messages before queue acceptance.",
+  "lesson": "Accept between offer and read and try the next round before the original pair closes.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_an_accepted_attempt_can_still_close_but_cannot_start_again",
+      "strategy": "unit",
+      "claim": "Acceptance permits only the original pair to close on matching evidence and both members must close before their next start.",
+      "control": "Vary the current receipt, checks and operation against a settled item. Give a new assignment first one and then both prior closures.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#closure"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#closure",
+    "failure": "A valid close became unreadable and the next start could overtake it.",
+    "fixed": "Only an exact current acceptance permits late closure. Both members must close before a later start."
+  }
+}
