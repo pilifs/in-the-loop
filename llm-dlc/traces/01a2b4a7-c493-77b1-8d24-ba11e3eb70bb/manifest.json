@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T21:40:32.889Z",
-  "duration_seconds": 78199,
+  "ended": "2026-12-27T21:59:06.305Z",
+  "duration_seconds": 79313,
   "stats": {
     "turns": 21,
-    "api_calls": 1708,
-    "tool_calls": 3437,
+    "api_calls": 1745,
+    "tool_calls": 3519,
     "tool_errors": 44,
     "compactions": 3,
     "peak_context_tokens": 550189,
     "usage": {
-      "input_tokens": 1918301,
-      "output_tokens": 645528,
-      "cache_read_input_tokens": 476332991,
+      "input_tokens": 1954697,
+      "output_tokens": 656083,
+      "cache_read_input_tokens": 483987855,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1683,
-    "Bash": 1595,
-    "apply_patch": 157,
+    "exec": 1720,
+    "Bash": 1638,
+    "apply_patch": 159,
     "wait": 2
   },
   "files_touched": [
@@ -54,6 +54,7 @@
     "~/code/in-the-loop-fac/factory/pairs.md",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
+    "~/code/in-the-loop-fac/factory/proposals/pairs-review.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/rules/pair_inbox.py",
     "~/code/in-the-loop-fac/factory/rules/pair_mailbox.py",
@@ -164,24 +165,24 @@
     {
       "index": 3,
       "started": "2026-12-27T20:44:05.660Z",
-      "ended": "2026-12-27T21:40:32.889Z",
+      "ended": "2026-12-27T21:59:06.305Z",
       "turns": 0,
-      "api_calls": 138,
+      "api_calls": 175,
       "usage": {
-        "input_tokens": 187028,
-        "output_tokens": 39172,
-        "cache_read_input_tokens": 17895216,
+        "input_tokens": 223424,
+        "output_tokens": 49727,
+        "cache_read_input_tokens": 25550080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 190486
+      "peak_context_tokens": 228317
     }
   ],
   "log": {
-    "sha256": "29d061c063f5707406f9bf412d58d8204987f859a16118df9ea38dd7ca0c4aea",
-    "bytes": 16033126,
-    "lines": 13913,
+    "sha256": "8396397839ece3aa95d6d0fcc03ee071a8f1ec0b3a67fa59988a3d64f2c56e97",
+    "bytes": 16382545,
+    "lines": 14199,
     "gzip_bytes": null,
-    "cutId": "3f4888f6b288c29116ecd1d9bcdff71b68f218087de16a10b49a961cf545ced0",
+    "cutId": "79a2b1ecf64bf656f06ce247b0680801d0d1070676cd263cefd2cdc4f26d34da",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -522,6 +523,14 @@
       "summary": "Link the split mailbox regression to its correction",
       "body": "Record e2fdd6c675199ddb4054a8d9d58cae3408195ae1 as the verified fix while keeping the first submitted revision and failing evidence.\n\nQuick run 1d0d9507e5f445c39bf74dfe53014b2e passed 2982 checks across 285 targets with 15 skips and 2347 slower methods excluded. All 240 replays agreed.",
       "log_sha256": "29d061c063f5707406f9bf412d58d8204987f859a16118df9ea38dd7ca0c4aea"
+    },
+    {
+      "change_id": "uyyxxlumsmtlqwnxypmowlpnsttkquvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose one test and review procedure for Pairs",
+      "body": "Keep the wording inactive in a single proposal. Separate existing restrictions from a proposed definition of quick checks, cover narrower orders and evidence gaps, and preserve the mailbox and close procedures.\n\nRun 3c829764601a4e5e9d311596fd2d9d14 passed 38 selector checks. The changed preview included 10 high timings in the mandatory suites. The other 19 checks passed by exact name in isolation, with no changed-run receipt. All 240 replays and 14 proposal links agreed.",
+      "log_sha256": "8396397839ece3aa95d6d0fcc03ee071a8f1ec0b3a67fa59988a3d64f2c56e97"
     }
   ],
   "logs": {
@@ -900,6 +909,15 @@
       "lines": 13913,
       "gzip_bytes": null,
       "cutId": "3f4888f6b288c29116ecd1d9bcdff71b68f218087de16a10b49a961cf545ced0",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "8396397839ece3aa95d6d0fcc03ee071a8f1ec0b3a67fa59988a3d64f2c56e97": {
+      "url": null,
+      "bytes": 16382545,
+      "lines": 14199,
+      "gzip_bytes": null,
+      "cutId": "79a2b1ecf64bf656f06ce247b0680801d0d1070676cd263cefd2cdc4f26d34da",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
