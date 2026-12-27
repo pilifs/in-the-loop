@@ -1,38 +1,40 @@
 {
   "schema": "llm-trace-metrics/v2",
   "session_id": "0b233af2-1f61-4c4c-8cd7-7dff06de9654",
-  "source": {"log_sha256":"ec7801e41e101bcc4a807e6faee962657c61689f53582f8e5f39a16f985b992c","log_lines":98,"redaction_policy":12},
+  "source": {"log_sha256":"2c834f76ef0b81639f005519722e2b3618c51f1ce9f507bfd2264e3820d071f0","log_lines":159,"redaction_policy":12},
   "pricing_as_of": "2026-11-15",
-  "totals": {"prompts":1,"commands":0,"commits":4,"compactions":0,"subagents":0,"tool_errors":1,"peak_context_tokens":136944,"api_calls":37,"tool_calls":52,"input_tokens":173994,"output_tokens":40113,"thinking_tokens":0,"cache_read_tokens":2629897,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.518158,"uncached_usd":9.013368,"unpriced_calls":0},
+  "totals": {"prompts":1,"commands":0,"commits":5,"compactions":0,"subagents":0,"tool_errors":2,"peak_context_tokens":191315,"api_calls":65,"tool_calls":78,"input_tokens":271064,"output_tokens":63049,"thinking_tokens":0,"cache_read_tokens":7343970,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.860518,"uncached_usd":23.790837,"unpriced_calls":0},
   "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
-  "time": {"elapsed_ms":7892000,"agent_ms":7892000,"model_ms":7483000,"tool_ms":412000,"busy_ms":7892000,"compaction_ms":0,"paused_ms":7412000},
+  "time": {"elapsed_ms":8446000,"agent_ms":8446000,"model_ms":7797000,"tool_ms":656000,"busy_ms":8446000,"compaction_ms":0,"paused_ms":7412000},
   "reported": null,
   "by_model": [
-    {"model":"gemini-4-neon","api_calls":37,"tool_calls":52,"input_tokens":173994,"output_tokens":40113,"thinking_tokens":0,"cache_read_tokens":2629897,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.518158,"uncached_usd":9.013368,"unpriced_calls":0}
+    {"model":"gemini-4-neon","api_calls":65,"tool_calls":78,"input_tokens":271064,"output_tokens":63049,"thinking_tokens":0,"cache_read_tokens":7343970,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.860518,"uncached_usd":23.790837,"unpriced_calls":0}
   ],
   "by_effort": [
-    {"effort":"xhigh","api_calls":37,"tool_calls":52,"input_tokens":173994,"output_tokens":40113,"thinking_tokens":0,"cache_read_tokens":2629897,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.518158,"uncached_usd":9.013368,"unpriced_calls":0}
+    {"effort":"xhigh","api_calls":65,"tool_calls":78,"input_tokens":271064,"output_tokens":63049,"thinking_tokens":0,"cache_read_tokens":7343970,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.860518,"uncached_usd":23.790837,"unpriced_calls":0}
   ],
   "by_tool": [
-    {"name":"Bash","calls":24,"errors":1,"no_result":0,"total_ms":253000,"median_ms":7000,"max_ms":68000,"result_chars":52436},
-    {"name":"Read","calls":23,"errors":0,"no_result":0,"total_ms":215000,"median_ms":7000,"max_ms":68000,"result_chars":263745},
-    {"name":"manage_task","calls":3,"errors":0,"no_result":0,"total_ms":71000,"median_ms":6000,"max_ms":61000,"result_chars":2723},
-    {"name":"Write","calls":2,"errors":0,"no_result":0,"total_ms":74000,"median_ms":56000,"max_ms":56000,"result_chars":162}
+    {"name":"Bash","calls":42,"errors":2,"no_result":0,"total_ms":428000,"median_ms":8000,"max_ms":68000,"result_chars":79161},
+    {"name":"Read","calls":28,"errors":0,"no_result":0,"total_ms":249000,"median_ms":7000,"max_ms":68000,"result_chars":281573},
+    {"name":"manage_task","calls":4,"errors":0,"no_result":0,"total_ms":82000,"median_ms":11000,"max_ms":61000,"result_chars":3199},
+    {"name":"Write","calls":3,"errors":0,"no_result":0,"total_ms":102000,"median_ms":28000,"max_ms":56000,"result_chars":243},
+    {"name":"Edit","calls":1,"errors":0,"no_result":0,"total_ms":36000,"median_ms":36000,"max_ms":36000,"result_chars":167}
   ],
   "by_bash_family": [
-    {"family":"python3","calls":8,"errors":0,"no_result":0,"total_ms":120000,"median_ms":9000,"max_ms":68000,"result_chars":14716},
+    {"family":"python3","calls":22,"errors":1,"no_result":0,"total_ms":240000,"median_ms":8000,"max_ms":68000,"result_chars":22257},
     {"family":"dispatch","calls":7,"errors":0,"no_result":0,"total_ms":60000,"median_ms":6000,"max_ms":18000,"result_chars":13346},
-    {"family":"git","calls":5,"errors":1,"no_result":0,"total_ms":35000,"median_ms":6000,"max_ms":12000,"result_chars":21500},
+    {"family":"git","calls":7,"errors":1,"no_result":0,"total_ms":58000,"median_ms":8000,"max_ms":13000,"result_chars":32149},
     {"family":"jj","calls":3,"errors":0,"no_result":0,"total_ms":33000,"median_ms":10000,"max_ms":16000,"result_chars":1356},
-    {"family":"ls","calls":1,"errors":0,"no_result":0,"total_ms":5000,"median_ms":5000,"max_ms":5000,"result_chars":1518}
+    {"family":"ls","calls":2,"errors":0,"no_result":0,"total_ms":33000,"median_ms":28000,"max_ms":28000,"result_chars":9499},
+    {"family":"grep","calls":1,"errors":0,"no_result":0,"total_ms":4000,"median_ms":4000,"max_ms":4000,"result_chars":554}
   ],
   "by_cache_cause": [],
   "by_day": [
     {"date":"2026-12-26","api_calls":10,"tool_calls":11,"input_tokens":53920,"output_tokens":5252,"thinking_tokens":0,"cache_read_tokens":276815,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.282061,"uncached_usd":1.070985,"unpriced_calls":0},
-    {"date":"2026-12-27","api_calls":27,"tool_calls":41,"input_tokens":120074,"output_tokens":34861,"thinking_tokens":0,"cache_read_tokens":2353082,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.236097,"uncached_usd":7.942383,"unpriced_calls":0}
+    {"date":"2026-12-27","api_calls":55,"tool_calls":67,"input_tokens":217144,"output_tokens":57797,"thinking_tokens":0,"cache_read_tokens":7067155,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.578457,"uncached_usd":22.719852,"unpriced_calls":0}
   ],
   "windows": [
-    {"index":0,"started":"2026-12-26T23:57:14Z","ended":"2026-12-27T02:07:38Z","prompts":1,"peak_context_tokens":136944,"api_calls":37,"tool_calls":52,"input_tokens":173994,"output_tokens":40113,"thinking_tokens":0,"cache_read_tokens":2629897,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.518158,"uncached_usd":9.013368,"unpriced_calls":0}
+    {"index":0,"started":"2026-12-26T23:57:14Z","ended":"2026-12-27T02:18:00Z","prompts":1,"peak_context_tokens":191315,"api_calls":65,"tool_calls":78,"input_tokens":271064,"output_tokens":63049,"thinking_tokens":0,"cache_read_tokens":7343970,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.860518,"uncached_usd":23.790837,"unpriced_calls":0}
   ],
   "compactions": [],
   "pauses": [
@@ -40,14 +42,15 @@
     {"start":"2026-12-27T00:56:40Z","end":"2026-12-27T02:02:10Z","ms":3930000,"line":31,"after_prompt":0}
   ],
   "commits": [
-    {"index":0,"change_id":"zrqlnovlzmyvvzlwyxuoxlkzmtqoowsy","summary":"older-example-proofs · 1 failed","log_sha256":"3514598897d1ccdd569d11328c3e7d96870aff36f61d704bcbce46efc774566f","log_lines":30,"log_bytes":111241,"log_gzip_bytes":35831,"ts":"2026-12-27T00:56:40Z","api_calls":13,"tool_calls":14,"input_tokens":61127,"output_tokens":6050,"thinking_tokens":0,"cache_read_tokens":400980,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.334277,"uncached_usd":1.477071,"unpriced_calls":0,"prompts":1,"agent_ms":7892000,"tool_errors":0},
+    {"index":0,"change_id":"zrqlnovlzmyvvzlwyxuoxlkzmtqoowsy","summary":"older-example-proofs · 1 failed","log_sha256":"3514598897d1ccdd569d11328c3e7d96870aff36f61d704bcbce46efc774566f","log_lines":30,"log_bytes":111241,"log_gzip_bytes":35831,"ts":"2026-12-27T00:56:40Z","api_calls":13,"tool_calls":14,"input_tokens":61127,"output_tokens":6050,"thinking_tokens":0,"cache_read_tokens":400980,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.334277,"uncached_usd":1.477071,"unpriced_calls":0,"prompts":1,"agent_ms":8446000,"tool_errors":0},
     {"index":1,"change_id":"mpulrvpqzoqxnlnrsnprktmozsurlrsm","summary":"Put portion 4 of the older proofs on 93f934a892f7 (verification pending)","log_sha256":"c61583088877fe8becb71a1d56e7a359ab1aed241851d7854dc66d04965df9a3","log_lines":95,"log_bytes":376814,"log_gzip_bytes":110483,"ts":"2026-12-27T02:07:38Z","api_calls":23,"tool_calls":36,"input_tokens":110466,"output_tokens":26636,"thinking_tokens":0,"cache_read_tokens":2094374,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.045092,"uncached_usd":7.01406,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":1},
     {"index":2,"change_id":"uttqomknyorupoyyxqoxuuomkpuolxkw","summary":"Put VF-002's two jobs on 93f934a892f7 (verification pending)","log_sha256":"c61583088877fe8becb71a1d56e7a359ab1aed241851d7854dc66d04965df9a3","log_lines":95,"log_bytes":376814,"log_gzip_bytes":110483,"ts":"2026-12-27T02:07:38Z","api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
-    {"index":3,"change_id":"upnkupomqpoqquqtmmzyzmusmmpskkzv","summary":"Release portion 4 of the older proofs","log_sha256":"ec7801e41e101bcc4a807e6faee962657c61689f53582f8e5f39a16f985b992c","log_lines":98,"log_bytes":385154,"log_gzip_bytes":112629,"ts":"2026-12-27T02:08:46Z","api_calls":1,"tool_calls":2,"input_tokens":2401,"output_tokens":7427,"thinking_tokens":0,"cache_read_tokens":134543,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.138789,"uncached_usd":0.522237,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0}
+    {"index":3,"change_id":"upnkupomqpoqquqtmmzyzmusmmpskkzv","summary":"Release portion 4 of the older proofs","log_sha256":"ec7801e41e101bcc4a807e6faee962657c61689f53582f8e5f39a16f985b992c","log_lines":98,"log_bytes":385154,"log_gzip_bytes":112629,"ts":"2026-12-27T02:08:46Z","api_calls":1,"tool_calls":2,"input_tokens":2401,"output_tokens":7427,"thinking_tokens":0,"cache_read_tokens":134543,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.138789,"uncached_usd":0.522237,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":0},
+    {"index":4,"change_id":"zyyoluomvtrkxksuuvoyuuvmlnvuvtlm","summary":"Job results · 7 passed","log_sha256":"2c834f76ef0b81639f005519722e2b3618c51f1ce9f507bfd2264e3820d071f0","log_lines":159,"log_bytes":475089,"log_gzip_bytes":131753,"ts":"2026-12-27T02:18:00Z","api_calls":28,"tool_calls":26,"input_tokens":97070,"output_tokens":22936,"thinking_tokens":0,"cache_read_tokens":4714073,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.34236,"uncached_usd":14.777469,"unpriced_calls":0,"prompts":0,"agent_ms":0,"tool_errors":1}
   ],
   "prompts": [
-    {"index":0,"kind":"human","ts":"2026-12-26T23:57:14Z","end":"2026-12-27T02:08:46Z","line":1,"window":0,"commit":0,"chars":224,"text":"You are fa-r, the reviewer of team fac. Read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round fac-1. There is no work for you yet, so stop after joining. Work c…","api_calls":37,"tool_calls":52,"input_tokens":173994,"output_tokens":40113,"thinking_tokens":0,"cache_read_tokens":2629897,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":1.518158,"uncached_usd":9.013368,"unpriced_calls":0,"tool_errors":1,"models":["gemini-4-neon"],"agent_ms":7892000,"model_ms":7483000,"tool_ms":412000,"busy_ms":7892000,"peak_context_tokens":136944,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":37,"usd":1.518158}]}
+    {"index":0,"kind":"human","ts":"2026-12-26T23:57:14Z","end":"2026-12-27T02:18:00Z","line":1,"window":0,"commit":0,"chars":224,"text":"You are fa-r, the reviewer of team fac. Read and follow ~/.cache/in-the-loop/reports/domain-pairs-intro-2026-12-26.md and join round fac-1. There is no work for you yet, so stop after joining. Work c…","api_calls":65,"tool_calls":78,"input_tokens":271064,"output_tokens":63049,"thinking_tokens":0,"cache_read_tokens":7343970,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":2.860518,"uncached_usd":23.790837,"unpriced_calls":0,"tool_errors":2,"models":["gemini-4-neon"],"agent_ms":8446000,"model_ms":7797000,"tool_ms":656000,"busy_ms":8446000,"peak_context_tokens":191315,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":65,"usd":2.860518}]}
   ],
-  "events": {"schema":"llm-trace-metrics-events/v1","calls":37,"tools":52,"bytes":32653,"sha256":"dfdf10608120f7444f76bb47f43befaf5e5e8e7493630e841beb5eb5af31a278"},
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":65,"tools":78,"bytes":53472,"sha256":"66d883976ed695eb09a4b48c0f4d1f76b7d3d5c147521e281f964eebadc30ba4"},
   "cache_events": []
 }
