@@ -1,0 +1,721 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-231000-older-answers-beside-288-1-2e1a1682",
+  "title": "Decide the answers of 288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields beside the route again",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 4m14s, peak 555.2 MiB (estimated 25m00s, 4.0 GiB); 10 output file(s) changed; signals: jvmcontract:holds×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-231000-older-answers-beside-288-1-2e1a1682.json",
+    "sha256": "2dd6c2a1600d6079270acb35c18c5ca0d09a4ea36b52211aa7dba2368d20821b",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-231000-older-answers-beside-288-1-2e1a1682",
+      "title": "Decide the answers of 288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields beside the route again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the steps of job 20261117-133148-example-288-fixed-security-again-with-th once more with the current checker. Its answers count for 288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields and came from an older one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every step exits 0: each verdict is the one the task expects",
+      "case": "288-1",
+      "batch": {
+        "id": "older-answers-beside-the-route",
+        "row": "288-1",
+        "work": "2e1a168242b5923d73ed8cda106544c8f7e2a04547f4dcc214aa3fc6024bcbb4"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T23:10:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "python3",
+        "patch",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "25m",
+        "timeout": "1h30m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "the pinned JARs, from the cache",
+          "run": "python3 verification/experiments/older-proofs-again/again.py jars 288 verification/.work-288/older-answers-beside-the-route/jars",
+          "cwd": "."
+        },
+        {
+          "name": "fixed-security at the frozen bound",
+          "run": "python3 examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-288/older-answers-beside-the-route --jars verification/.work-288/older-answers-beside-the-route/jars",
+          "cwd": "."
+        }
+      ],
+      "stopOnFailure": false,
+      "outputs": [
+        "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json",
+        "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json",
+        "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness",
+        "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness"
+      ],
+      "supersedes": "20261223-231000-older-answers-beside-288-1-9db0af7e"
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+        "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T02:09:28+00:00",
+  "finishedAt": "2026-12-27T02:14:35+00:00",
+  "wallSeconds": 307.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "46e084c4bf6f480fb94b897e920e1b7b",
+      "sequence": 4,
+      "active": [
+        1,
+        2,
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 2,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 3,
+          "cpus": 2.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 70073004032
+        }
+      ]
+    },
+    "code": {
+      "digest": "157ccf669495793a8136aa9b237e37e24b27b18bd868111ef96b5feabe85f550",
+      "commit": "073104480b85b75d63ec4cfd16a69bff0616a442",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 1500.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 582217728,
+    "wallSeconds": 254.5,
+    "cpuSeconds": 250.6,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.17
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "the pinned JARs, from the cache",
+      "run": "python3 verification/experiments/older-proofs-again/again.py jars 288 verification/.work-288/older-answers-beside-the-route/jars",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.20651883695973083,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 0.409,
+      "cpuSeconds": 0.195,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 36347904,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-the-pinned-jars-from-the-cache.log",
+        "lines": 8,
+        "bytes": 1854,
+        "sha256": "1139fe4658527410d41f6035ee752c5841912404e9511e287108340903b319cc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "spring-context-6.1.13.jar sha256 29508408a8d4b9656cd133d52b3fe54b663179d51e58d50cde01a46cb872f413: cache hit /home/filip/.cache/in-the-loop/targets/sha256/29/29508408a8d4b9656cd133d52b3fe54b663179d51e58d50cde01a46cb872f413, rechecked",
+        "spring-beans-6.1.13.jar sha256 f8e29abf4d143c91fb264ef34567011a173d07f2b9a8bcaa1f8cec57448fe52a: cache hit /home/filip/.cache/in-the-loop/targets/sha256/f8/f8e29abf4d143c91fb264ef34567011a173d07f2b9a8bcaa1f8cec57448fe52a, rechecked",
+        "spring-core-6.1.13.jar sha256 5f0059701b1c0bcdab78bb72dc252fce9eab16147819587238cacbdbf7b794cf: cache hit /home/filip/.cache/in-the-loop/targets/sha256/5f/5f0059701b1c0bcdab78bb72dc252fce9eab16147819587238cacbdbf7b794cf, rechecked",
+        "spring-jcl-6.1.13.jar sha256 5beec23ef64d0fa1b6ce06d444357f1a6829fd923be5cfabf3215d724f766239: cache hit /home/filip/.cache/in-the-loop/targets/sha256/5b/5beec23ef64d0fa1b6ce06d444357f1a6829fd923be5cfabf3215d724f766239, rechecked",
+        "spring-context-6.1.14.jar sha256 da76b53f6a20f09b38052a300435f3245780d30deb46ec5dd75314cda06fd365: cache hit /home/filip/.cache/in-the-loop/targets/sha256/da/da76b53f6a20f09b38052a300435f3245780d30deb46ec5dd75314cda06fd365, rechecked",
+        "spring-beans-6.1.14.jar sha256 6cad84b2a35a33a85a313a19445a43e5432b68e4f0bbf6c2bfc4a885a93dd727: cache hit /home/filip/.cache/in-the-loop/targets/sha256/6c/6cad84b2a35a33a85a313a19445a43e5432b68e4f0bbf6c2bfc4a885a93dd727, rechecked",
+        "spring-core-6.1.14.jar sha256 e15a1179fc9642ffed13ca55e2863e2da524ccd1083b7c6f1b5cfd5733f3b2c5: cache hit /home/filip/.cache/in-the-loop/targets/sha256/e1/e15a1179fc9642ffed13ca55e2863e2da524ccd1083b7c6f1b5cfd5733f3b2c5, rechecked",
+        "spring-jcl-6.1.14.jar sha256 9975c462bacee7a0c1aa79e55aa4faed02bd28dc78d1252404da87f5f7fb4cb1: cache hit /home/filip/.cache/in-the-loop/targets/sha256/99/9975c462bacee7a0c1aa79e55aa4faed02bd28dc78d1252404da87f5f7fb4cb1, rechecked"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "fixed-security at the frozen bound",
+      "run": "python3 examples/288-spring-framework-cve-2024-38820-locale-sensitive-disallowed-fields/proofs/prove.py fixed-security --timeout 3300 --work verification/.work-288/older-answers-beside-the-route --jars verification/.work-288/older-answers-beside-the-route/jars",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 253.84702048497275,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 254.048,
+      "cpuSeconds": 250.388,
+      "cpuThrottledSeconds": 0.202,
+      "peakMemoryBytes": 582217728,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-fixed-security-at-the-frozen-b.log",
+        "lines": 10,
+        "bytes": 4017,
+        "sha256": "1f054bcfe286d24619f614fa6b82beeb123f40cf6f9b07b8df003139dcbed65d",
+        "truncated": false
+      },
+      "signalCounts": {
+        "jvmcontract:holds": 1
+      },
+      "signals": [
+        {
+          "tool": "jvmcontract",
+          "kind": "holds",
+          "line": 7,
+          "text": "✓ example288.adapter.LocaleDecisionAdapter#allowed satisfies `!result || disallowedPatterns == null || java.util.Arrays.stream(disallowedPatterns).noneMatch(p -> java.util.regex.Pattern.compile(String.join(\".*\", java.util.Arrays.stream(org.springframework.beans.PropertyAccessorUtils.canonicalPropert",
+          "groups": [
+            "example288.adapter.LocaleDecisionAdapter#allowed satisfies `!result || disallowedPatterns == null || java.util.Arrays.stream(disallowedPatterns).noneMatch(p -> java.util.regex.Pattern.compile(String.join(\".*\", java.util.Arrays.stream(org.springframework.beans.PropertyAccessorUtils.canonicalPropertyName(p).split(\"\\\\*\", -1)).map(java.util.regex.Pattern::quote).toArray(String[]::new)), java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.DOTALL).matcher(field).matches())` on every input where configLocale >= 0 && configLocale < 5 && bindLocale >= 0 && bindLocale < 5 && field != null && field.equals(org.springframework.beans.PropertyAccessorUtils.canonicalPropertyName(field)) && field.chars().allMatch(c -> c < 128) && (allowedPatterns == null || java.util.Arrays.stream(allowedPatterns).allMatch(p -> p == null || p.chars().allMatch(c -> c < 128))) && (disallowedPatterns == null || java.util.Arrays.stream(disallowedPatterns).allMatch(p -> p == null || p.chars().allMatch(c -> c < 128))) (jvmcontract's own checker (CaDiCaL): 1 properties proved over configLocale: int × bindLocale: int × allowedPatterns: String[] of length ≤ 8, or null, each element a String of ≤ 8 code units of its own or null × disallowedPatterns: String[] of length ≤ 8, or null, each element a String of ≤ 8 code units of its own or null × field: String of ≤ 8 code units, not null; no two the same array in 211.4 s; loops unwound 16 times with unwinding assertions)"
+          ]
+        }
+      ],
+      "tail": [
+        "lemma: note: javac 25.0.5 compiled the expressions as they are written, with the tool's Java for the induction hypothesis or the lemmas' summaries (PropertyClaim.java, beside the harness), and the checker runs the result as bytecode, as it runs the target",
+        "lemma: note: by induction on `pattern.length()`: a call simpleMatch makes of itself is taken to satisfy the property where its arguments are within the assumption and the bounds and the measure on them is at least zero and below that of the call under proof; any other such call ends the check with n",
+        "lemma: ✓ org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String,java.lang.String) satisfies `result == java.util.regex.Pattern.compile(String.join(\".*\", java.util.Arrays.stream(pattern.split(\"\\\\*\", -1)).map(java.util.regex.Pattern::quote).toArray(String[]::new)), java.util.regex.Pat",
+        "lemma:   not vacuous: simpleMatch(pattern=\"\", str=\"\") reaches the calls",
+        "note: javac 25.0.5 compiled the expressions as they are written, with the tool's Java for the induction hypothesis or the lemmas' summaries (PropertyClaim.java, beside the harness), and the checker runs the result as bytecode, as it runs the target",
+        "note: lemma, proved above by induction on `pattern.length()` in 39.4 s: org.springframework.util.PatternMatchUtils#simpleMatch(java.lang.String,java.lang.String) satisfies `result == java.util.regex.Pattern.compile(String.join(\".*\", java.util.Arrays.stream(pattern.split(\"\\\\*\", -1)).map(java.util.reg",
+        "✓ example288.adapter.LocaleDecisionAdapter#allowed satisfies `!result || disallowedPatterns == null || java.util.Arrays.stream(disallowedPatterns).noneMatch(p -> java.util.regex.Pattern.compile(String.join(\".*\", java.util.Arrays.stream(org.springframework.beans.PropertyAccessorUtils.canonicalPropert",
+        "  not vacuous: allowed(configLocale=1, bindLocale=1, allowedPatterns=null, disallowedPatterns=null, field=\"\") reaches the calls",
+        "",
+        "verdict: verified (expected verified); paths 3936, solver calls 6357, variables 1737234; outcome in verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json",
+      "change": "added",
+      "bytes": 16166,
+      "sha256": "62b2b3bd31bf27c25b066212ba4a31f029b601aed8baaea7c850f3600c5156b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json",
+      "change": "added",
+      "bytes": 2414,
+      "sha256": "1b1700821d7e93a36ac917993a7d9379bdcb780f05767e2b4a64adb8b549b1a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.class",
+      "change": "added",
+      "bytes": 4984,
+      "sha256": "9dde9e49190b66f9d41494806c0249ad61be0a8bc848dbe6fec3d2ae2f605c82",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.java",
+      "change": "added",
+      "bytes": 2861,
+      "sha256": "532f4c3789d4116c3fade9af92a244638e7eb36b67baba3480bb12eee55cbf4c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.class",
+      "change": "added",
+      "bytes": 1572,
+      "sha256": "eda3d354cab9dc65b491de5d44ea055eaeeb1fd1eca525d4b6eda4d1b6724f97",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.java",
+      "change": "added",
+      "bytes": 2453,
+      "sha256": "e6b2ce9661e60f0b2af3a7563cbb4f2edcf0a04887b4308d746510b72d8c7f19",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyClaim.class",
+      "change": "added",
+      "bytes": 3329,
+      "sha256": "dd19f598a369c4dbbd170bc2788bda8cb0b06b8f201cb31f4aa639465ca12a3f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyClaim.java",
+      "change": "added",
+      "bytes": 2095,
+      "sha256": "dfc4b8f66b21a89869a9906f05fff50385acfea8b4c6afad5c5b3121e129e809",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyHarness.class",
+      "change": "added",
+      "bytes": 1530,
+      "sha256": "3613a8b4bb95bea890a928303c52d4472158516a159a5dfd3b15cc9a4308ab7e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyHarness.java",
+      "change": "added",
+      "bytes": 1728,
+      "sha256": "a21211e1c1ef55147570fabd2af0353a34946da8d23a435fd86509b8bc2ae47f",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T02:45:09+00:00",
+    "applied": [
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.class",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.java",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.class",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.java",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyClaim.class",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyClaim.java",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyHarness.class",
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyHarness.java"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.class": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyClaim.java": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.class": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness/PropertyHarness.java": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyClaim.class": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyClaim.java": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyHarness.class": null,
+      "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness/PropertyHarness.java": null
+    },
+    "why": null,
+    "staged": "52b06269def3656ed207f374d2ba291ffd0984cf92f6e1ae0f0806f5a0334eeb",
+    "disk": {
+      "resultBytes": 81920,
+      "retainedBytes": 4275572736
+    }
+  },
+  "attempt": {
+    "id": "20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-231000-older-answers-beside-288-1-2e1a1682/001-e3bd40",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-288-1-2e1a1682/20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-288-1-2e1a1682/20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-288-1-2e1a1682/20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-231000-older-answers-beside-288-1-2e1a1682/20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 52.2,
+  "declared": [
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/outcome.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40"
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/evidence.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40"
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/harness",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40"
+    },
+    {
+      "path": "verification/.work-288/older-answers-beside-the-route/fixed-security/work/lemma-0/harness",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 269968.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 307.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 52.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 254.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 250.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 254.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T02:07:47+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T02:09:26+00:00",
+      "admittedAt": "2026-12-27T02:09:28+00:00",
+      "startedAt": "2026-12-27T02:09:28+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 101.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "established",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 1,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T021435Z-8660973cc272a9ff",
+      "outputs": "20261227T021435Z-97628165dd7de2d8",
+      "diff": "20261227T021436Z-04026133afd97faf"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-231000-older-answers-beside-288-1-2e1a1682.001.e3bd40",
+    "generation": "7b5ee588e68de1d072232e9a6e647d96",
+    "access": "ordinary",
+    "review": {
+      "members": 72,
+      "bytes": 8409261,
+      "allocation": "dfa610af22b9ae6d1d93e6122c476c8b",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 179484258304,
+    "peakBytes": 4275544064,
+    "endBytes": 4275544064,
+    "retainedBytes": 4275544064,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4275523584,
+        "bytes": 4275523584,
+        "inodes": 158263
+      }
+    }
+  }
+}
