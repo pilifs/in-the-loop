@@ -187,7 +187,8 @@ is not the order of the checker's attempts, since each of these runs has one att
 
 A proof stands under the assumptions it states, so the same verdict under another assumption is another answer.
 The recheck tool compared verdicts and questions, not assumptions. Both counts held them against the stored
-ones by hand from portion 8 on, and PRF went back over its kept reports of portions 0 to 4.
+ones by hand from portion 8 on, and PRF went back over its kept reports of portions 0 to 4. The tool has compared
+them itself since the round after ([the full lists](#the-full-lists-taken-from-the-jobs-folders)).
 
 - **Experiment statements (portions 8a and 8b):** the stated assumptions are the stored ones in 33 outputs. In
   the 37 outputs of row 370 one sentence has four more words at its start, "within each original deployment the
@@ -205,8 +206,80 @@ ones by hand from portion 8 on, and PRF went back over its kept reports of porti
     a sentence of its own. None of the seven proofs has one. **The user accepted this wording for a proof with a
     single root** on 27 December, as window 0 reported their answer. With more than one root, or for any other
     assumption that differs, it is a question to the user again.
-- **Not compared anywhere:** the full stated list of a new proof of an example row, and the assumptions of the
-  older layout (portions 5 and 6) and of the selector rows (portion 7).
+- **Not compared at the time:** the full stated list of a new proof of an example row, and the assumptions of the
+  older layout (portions 5 and 6), of the selector rows (portion 7) and of the answers beside the route (portion 4).
+  They were taken from the jobs' folders afterwards: see [the full lists](#the-full-lists-taken-from-the-jobs-folders).
+
+### The full lists, taken from the jobs' folders
+
+On 27 December the user made the repeat of seven rows wait for this, as window 0 reported their words: "first
+ensure the reports retain the full assumptions of each proof before the job folders disappear". Two things follow.
+
+**The tool keeps them from now on.** `again.py` writes into every report, for each new proof, the full list it
+states (kind, basis and words) under `assumptions.stated`, whatever the verdict line says, and holds it against the
+stored proof's list. That holds for a task of an example, an answer kept outside the receipts, a task of the
+selector tool (each different list once, with the number of its cases), an experiment's output and a record of the
+older layout. Another assumption fails the job under `otherAssumptions`. Where the stored proof states no list, as
+one of before 22 November, there is nothing to hold the new one against: the new list is kept, the check is named
+under `nothingStored`, and the job doesn't fail for it. The answers beside the route are not asked through
+`again.py`, so no job compares theirs.
+
+**The proofs already made are in one record.** `verification/experiments/older-proofs-again/stated-assumptions.json`
+has the full list of every finished proof of portions 0 to M2, written by `stated_assumptions.py` beside it from
+the jobs' work folders and from the outputs on the line, and compared by the tool's own `compare_assumptions`.
+
+| Route | Proofs in the record | As stored | Known rewording | Nothing stored | Other |
+|---|---:|---:|---:|---:|---|
+| Example rows (0 to 4, M0 to M2) | 245 tasks of 39 rows | 230 | 15 | 0 | |
+| Answers outside the receipts, stored (360, 366) | 12 tasks | 12 | 0 | 0 | |
+| Selector rows (portion 7) | 6,187 cases of 59 tasks | 6,031 | 138 | 18 | |
+| Experiment statements (8a, 8b) | 70 outputs | 33 | 37 | 0 | 1 was not asked |
+| Older layout (5, 6) | 30 records | 10 | 0 | 10 | 9 state no list, 1 cites another helper proof |
+| Beside the route (portion 4) | 5 tasks | 0 | 4 | 0 | **1 open** |
+
+- **Example rows.** Each new receipt's `records/verifier.json` was still in its job's folder, for all 244 tasks
+  with a saved answer. Row 338's `bytes-parent`, whose receipt was refused, has the checker's own record in the
+  attempt's folder and is the 245th. The 15 rewordings are the ones found by hand: 8 tasks of row 355
+  (`eb98793d52`) and the 7 of row 310 (`c7e7dedd7d`, each with a single root). 15 tasks have no proof and so no
+  list: 287 (2), 316 (2), 326 (3), 339 (8).
+- **Selector rows.** A case's output is in the run's pack, on the line. The 138 reworded cases are in rows 370
+  (128) and 372 (10), all `eb98793d52`. 18 cases have nothing stored to be held against, because the stored
+  result has no case of that value or its case states no list: 3 in row 341, 7 each in rows 345 and 347, and 1 in
+  row 363.
+- **Experiment statements.** As counted before. The statement that row 370 didn't ask, `decision`, has no new
+  proof, so there is nothing to recover.
+- **Older layout.** Ten stored records of the first days state no list (124, 125, 135 to 142), so the new lists
+  are kept without a comparison. Nine records are effect or joint runs (170 to 172, 190 to 195), whose record
+  states no list then or now. The proof caches in the job folders of rows 160, 161 and 190 to 195 hold 16
+  different proofs with their lists (34 files). The record keeps all 16 under `helperProofs`; only row 160's is
+  cited by another proof's assumption. Whether they are all the proofs that the nine runs made is not known.
+- **Row 160** assumes that its changed helper `TokenBucket.lastAfter` is one function in both versions, on a
+  proof of the helper that it cites by its key in the proof cache. The sentence is the stored one word for word,
+  with another key: the key is a digest over the checker's binary too (`lib/src/proof_cache.rs`), so each checker
+  names its own proof of the helper. The user accepted that, as window 0 reported their words: "yes, as long as
+  the bytecode and the rest of the statement match, as they do here". The tool takes it as no difference only if
+  it can check all of this, and fails the job otherwise: the assumption is of kind `callee` and basis `proved`,
+  its words are the stored ones apart from the key, and its ID is that key; both versions' bytecode digests are
+  the stored record's; the statement's domain, bounds, observations and other assumptions are the stored ones;
+  and the new helper's proof is at hand under that key, verified, complete within its bounds, and assumes nothing
+  but that JDK classes are initialized (or another helper's proof of which the same holds). Row 160 meets all of
+  them. Its helper's proof was still in the job's folder and is in the record. The helper's proof of November is
+  in the repository only as its key, so the helper's own list of then can't be held against today's. A report
+  names such a task under `helperProofAssumptions` and keeps the helper's proof whole. Row 160 is the only proof
+  of the recheck that cites one.
+- **Beside the route.** The stored outcome is the file that the job named in `target.json` wrote. 287-2, 288-1
+  and 289-2 state the class-path sentence in the words of `eb98793d52`; 290-2 has that and the sentence of
+  `c7e7dedd7d`, with a single root.
+- **Row 286-2 is open.** `vulnerable-protected-state-mutation`, refuted then and now, states 10 assumptions: 7 as
+  stored, 2 in the accepted rewordings (`eb98793d52`, and `c7e7dedd7d` with a single root), and one that says
+  more than the stored one. The sentence on `java.util.logging` ends "(Logger.isLoggable is false for CONFIG,
+  FINE, FINER, FINEST and ALL)" in the stored outcome, and goes on ", and true for INFO, WARNING and SEVERE)"
+  now. The words came with `99156cb31c` of 17 November, a day before the stored answer's job ran on an older
+  commit. It is neither of the accepted cases, so it is a question to the user and counts as open until they
+  have answered.
+- **Not recoverable:** no full list of a finished proof is missing. What can't be compared is named above: the ten
+  older records and 18 selector cases with nothing stored, the nine effect and joint runs, and November's proof of
+  row 160's helper.
 
 ## What stays open
 

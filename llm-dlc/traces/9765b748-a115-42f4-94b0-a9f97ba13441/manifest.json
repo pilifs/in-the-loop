@@ -12,26 +12,26 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T06:51:44.419Z",
-  "duration_seconds": 128150,
+  "ended": "2026-12-27T09:24:19.410Z",
+  "duration_seconds": 137305,
   "stats": {
-    "turns": 47,
-    "api_calls": 1581,
-    "tool_calls": 1584,
+    "turns": 48,
+    "api_calls": 1686,
+    "tool_calls": 1688,
     "tool_errors": 17,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3302,
-      "output_tokens": 1686362,
-      "cache_read_input_tokens": 484687661,
-      "cache_creation_input_tokens": 4115687
+      "input_tokens": 3522,
+      "output_tokens": 1843558,
+      "cache_read_input_tokens": 527108515,
+      "cache_creation_input_tokens": 4482461
     }
   },
   "tools": {
-    "Bash": 1526,
+    "Bash": 1625,
     "Read": 24,
-    "SendMessage": 17,
+    "SendMessage": 22,
     "Write": 13,
     "ToolSearch": 2,
     "Edit": 1,
@@ -167,24 +167,38 @@
     {
       "index": 8,
       "started": "2026-12-27T04:28:23.228Z",
-      "ended": "2026-12-27T06:51:44.419Z",
-      "turns": 4,
-      "api_calls": 117,
+      "ended": "2026-12-27T09:14:39.916Z",
+      "turns": 5,
+      "api_calls": 200,
       "usage": {
-        "input_tokens": 260,
-        "output_tokens": 142990,
-        "cache_read_input_tokens": 30162885,
-        "cache_creation_input_tokens": 354692
+        "input_tokens": 436,
+        "output_tokens": 258592,
+        "cache_read_input_tokens": 68879207,
+        "cache_creation_input_tokens": 542870
       },
-      "peak_context_tokens": 377502
+      "peak_context_tokens": 565680
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T09:14:41.181Z",
+      "ended": "2026-12-27T09:24:19.410Z",
+      "turns": 0,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 41594,
+        "cache_read_input_tokens": 3704532,
+        "cache_creation_input_tokens": 178596
+      },
+      "peak_context_tokens": 201406
     }
   ],
   "log": {
-    "sha256": "0ffe89956826251a49f8f764d791a3fd8f930540b9eb739bb7528696c03b3939",
-    "bytes": 10854341,
-    "lines": 11930,
+    "sha256": "939482f720b9c04a47d0514cbc488990de7e512b63c28d50b6b5b2fa95ce97bd",
+    "bytes": 11639232,
+    "lines": 12757,
     "gzip_bytes": null,
-    "cutId": "7dbc07724549fb9df5830ce2b65c5e3f8dfb8f3cb23987d3eec9ad947a5fbd70",
+    "cutId": "d6175dca2c9b38c111b471d1033c39722cd5ccfd2d94fc5d381b5f481a25e860",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -709,6 +723,14 @@
       "summary": "Record portions 7 to M2 of the recheck of older proofs in VF-055",
       "body": "Round prf-4. Every released portion of the recheck has run, on 93f934a892f7 (portions 0 to 8) and ef378de5ff67 (M0 to M2, the 11 rows whose commits are in a local mirror). Of 437 answers asked again, 396 are the stored ones. No verdict turned into its opposite and no proof is contradicted by a JVM. 34 tasks got no answer because the checker no longer assumes the JVM's default charset (rows 339, 345, 347, 316), 5 ran into the time limit (rows 287 and 326), one answer came back as stored but its receipt was refused (row 338), and one statement was not asked because the recheck tool ended a script early (row 370, tool repaired in 16c464bc011d, row not run again). PRF and pr-r counted every portion apart and agree.\n\nThe results page llm-dlc/loops/recheck-portions-results.md now covers all portions: the later ones row by row, the rows without all their answers with their jobs, row 326's times beside the stored ones under the same limit of 30 seconds, and what the proofs assume. Assumptions were compared by hand from portion 8 on. Two sentences are stated in other words than stored, with the same verdicts: the class-path sentence since eb98793d52 (row 370's 37 outputs and 8 tasks of row 355) and, in row 310, the sentence on a class initializer's observed state since c7e7dedd7d, which the user accepted for a proof with a single root, as window 0 reported their answer. For example rows only the engine's own assumed sentences could be compared. VF-055 gets a dated note and stays open: eight rows have to run again and 13 have not run because their inputs are missing.\n\nTexts only. Quick tests for the change ran clean and the page's links were checked against the headings by hand, since doc_links.py does not read a results page's anchors. No job and no checker run.",
       "log_sha256": "0ffe89956826251a49f8f764d791a3fd8f930540b9eb739bb7528696c03b3939"
+    },
+    {
+      "change_id": "qmxyopsmpwkrzznmrrttzzvymrrwyruy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep each new proof's full assumptions in the recheck's reports",
+      "body": "Until now a report of the recheck of older proofs (VF-055) kept a new proof's verdict and statistics, and only an experiment's output was held to what its proof assumes. again.py now writes the full stated list of every new proof into its report (assumptions.stated) and compares it with the stored proof's list for a task of an example, an answer kept outside the receipts, a task of the selector tool and a record of the older layout as well. Another assumption fails the job under otherAssumptions; where the stored proof states no list the new one is kept and named under nothingStored. The rewording of c7e7dedd7d counts as known only for a proof with a single startup root. An assumption that cites another proof of the same changed helper is no difference only if the tool can check four conditions (kind, basis, words and ID; both bytecode digests; domain, bounds, observations and other assumptions; the helper's proof at hand, verified, complete and assuming only that JDK classes are initialized), and the helper's proof is kept in the report.\n\nstated-assumptions.json is the record of the proofs already made in portions 0 to M2, written by stated_assumptions.py from the jobs' work folders and the outputs on the line: 421 entries over six routes, none missing. All are the stored lists or an accepted rewording except row 160 (another helper proof, which meets the four conditions) and row 286-2 beside the route, whose sentence on java.util.logging says more than the stored one. Row 286-2 is open and a question to the user. The results page and VF-055 say what is covered and what can't be compared.\n\nVerified with three new unit tests, 16 planted faults that the new tests each catch, and the quick run 34b81700288944a199856a2034dfc656 (4 files, 218 replays matched). No job, no checker run and no slow test has run; the tool-tier guard test_a_row_is_ready_only_if_its_step_reaches_the_checker_on_what_its_job_declares was left out by the time filter.",
+      "log_sha256": "939482f720b9c04a47d0514cbc488990de7e512b63c28d50b6b5b2fa95ce97bd"
     }
   ],
   "logs": {
@@ -1186,6 +1208,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "df1c558f4c756919d2c7b0af79fdb0e16ead968db9f7f356fafc3145976ed0e4",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "939482f720b9c04a47d0514cbc488990de7e512b63c28d50b6b5b2fa95ce97bd": {
+      "url": null,
+      "bytes": 11639232,
+      "lines": 12757,
+      "gzip_bytes": null,
+      "cutId": "d6175dca2c9b38c111b471d1033c39722cd5ccfd2d94fc5d381b5f481a25e860",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
