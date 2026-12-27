@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T05:13:35.022Z",
-  "duration_seconds": 335870,
+  "ended": "2026-12-27T05:54:24.474Z",
+  "duration_seconds": 338319,
   "stats": {
-    "turns": 85,
-    "api_calls": 1727,
-    "tool_calls": 2352,
-    "tool_errors": 26,
+    "turns": 86,
+    "api_calls": 1759,
+    "tool_calls": 2403,
+    "tool_errors": 28,
     "compactions": 19,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3652,
-      "output_tokens": 3053394,
-      "cache_read_input_tokens": 555047973,
-      "cache_creation_input_tokens": 9817098
+      "input_tokens": 3720,
+      "output_tokens": 3103530,
+      "cache_read_input_tokens": 566449445,
+      "cache_creation_input_tokens": 9980259
     }
   },
   "tools": {
-    "Bash": 2276,
+    "Bash": 2327,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,24 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T05:13:35.022Z",
-      "turns": 2,
-      "api_calls": 50,
+      "ended": "2026-12-27T05:54:24.474Z",
+      "turns": 3,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 54407,
-        "cache_read_input_tokens": 8994923,
-        "cache_creation_input_tokens": 288232
+        "input_tokens": 176,
+        "output_tokens": 104543,
+        "cache_read_input_tokens": 20396395,
+        "cache_creation_input_tokens": 451393
       },
-      "peak_context_tokens": 258665
+      "peak_context_tokens": 421826
     }
   ],
   "log": {
-    "sha256": "9bece69483affd4a453142141041c5eb17e3c1ba1a0fe460b254427d69bb117a",
-    "bytes": 22782871,
-    "lines": 18680,
+    "sha256": "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b",
+    "bytes": 23283560,
+    "lines": 19032,
     "gzip_bytes": null,
-    "cutId": "7a81ed1df8af141dd694428fb222378b52dd899453e10aa0df9386cc0099885c",
+    "cutId": "80885410e4693eaec7ec97727cb6d18fc1309cca8a4fed6e732bb28de6e93f0f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2090,6 +2090,14 @@
       "summary": "Release portion M1 of the older proofs",
       "body": "VF-055, at the user's word: rows 310,311,315,316,320 of older-example-proofs with local mirrors, on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9bece69483affd4a453142141041c5eb17e3c1ba1a0fe460b254427d69bb117a"
+    },
+    {
+      "change_id": "zllssvutvwmylvykvqmtlquwpozzypmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep lookup warnings in itl history check --all",
+      "body": "itl history check says on a second line if only the files for faster lookups are wrong. With --all it printed the first line for each history, so that warning was lost and the row said that everything is unchanged.\n\nThe row now has both parts. Where something was wrong it says that the recorded data is there and unchanged, and it no longer promises that the next command repairs the files. The help and the guide say what a check can't show. Rows of sound histories, errors, exit codes, JSON and the other subcommands stay as they were.\n\nA new test file runs the program on made-up histories. Its test of the warning fails on the old code, and nine deliberate faults are noticed. A second fault in the verification of a history is only recorded.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b"
     }
   ],
   "logs": {
@@ -3566,6 +3574,15 @@
       "lines": 18680,
       "gzip_bytes": null,
       "cutId": "7a81ed1df8af141dd694428fb222378b52dd899453e10aa0df9386cc0099885c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "51f9dd91272764e66f20bd21edb89dfd7c20f730e60fe029e0c84d26b6c2971b": {
+      "url": null,
+      "bytes": 23283560,
+      "lines": 19032,
+      "gzip_bytes": null,
+      "cutId": "80885410e4693eaec7ec97727cb6d18fc1309cca8a4fed6e732bb28de6e93f0f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

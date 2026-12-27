@@ -1,0 +1,43 @@
+{
+  "id": "esc-d8b0f5b53bf54b27966d30a4992e587e",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "itl history",
+  "paths": [
+    "engine/cli/src/main.rs"
+  ],
+  "symbols": [
+    "engine/cli/src/main.rs::history"
+  ],
+  "head": "98f67a497e8dc97ad9daba29a670751278091037",
+  "originalRun": "unknown",
+  "detectingRun": "Product Advisor, Q82",
+  "symptom": "itl history check --all said that everything is there and unchanged, and not that the files for faster lookups were wrong.",
+  "expected": "The row of a history says all that a check of this history alone says.",
+  "evidence": "llm-dlc/loops/history-check-warning-results.md#a-warning-that-nobody-saw",
+  "invariant": "A summary of several checks keeps each warning.",
+  "cause": "The loop over all histories prints the first line of each answer. The warning is on the second.",
+  "miss": "missing scenario",
+  "whyMissed": "The test of --all counts the rows of one sound history.",
+  "lesson": "Try a summary with an entry that succeeds and warns.",
+  "next": "Put both parts of the answer into the row.",
+  "guards": [
+    {
+      "selector": "engine/cli/tests/history_check.rs::wrong_lookup_files_are_named_for_one_history_and_among_all_of_them",
+      "strategy": "tool",
+      "claim": "The row of a history with wrong lookup files names the records and the warning, as a check of it alone does.",
+      "control": "The row of a sound history beside it is what a check of it alone prints.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/history-check-warning-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The row ends after the records.",
+    "fixed": "The row has the warning too.",
+    "evidence": "llm-dlc/loops/history-check-warning-results.md#how-it-was-checked"
+  }
+}

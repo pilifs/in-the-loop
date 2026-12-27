@@ -3638,7 +3638,12 @@ itl history check
   which checks the compressed parts once more before it removes anything.
 - Other programs can go on meanwhile. They wait only for the moment in which new files begin.
 - New events are never compressed right away, so a write takes as long as before. Run the command again now and then.
-- `check` reads the whole history, or a snapshot if you name its folder, and fails if anything is missing or changed.
+- `check` reads the whole history, or a snapshot if you name its folder, and fails if it finds damage or a missing part. It
+  can't tell what was never recorded, who recorded it, or whether somebody who may write there has rewritten the history so
+  that it fits again.
+- It also compares the files for faster lookups, which follow from the records. If it finds that only those are wrong, it says
+  so and still succeeds. It tries to set them aside, so that a later command makes them again. It is no fault if they aren't
+  there yet, and in a snapshot `check` doesn't look at them.
 - With `--all`, each of these goes through the histories of all your worktrees, also of those that are gone.
   `itl history --json --all` prints an object on each line, and `history` in it is the name of the folder.
 
