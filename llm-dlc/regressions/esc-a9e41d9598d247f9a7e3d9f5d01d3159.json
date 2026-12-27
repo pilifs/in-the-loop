@@ -1,0 +1,54 @@
+{
+  "id": "esc-a9e41d9598d247f9a7e3d9f5d01d3159",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Verification job announcements",
+  "originalRun": "unknown",
+  "detectingRun": "tec-q187",
+  "head": "366dec4bdbcbec7433720ce580255a7ecc03ef8a",
+  "paths": [
+    "jobs/pipeline.py",
+    "factory/older/sync.py"
+  ],
+  "symptom": "The ordinary side commit listed its jobs. Both a two-parent merge and a three-parent merge missed the two jobs it brought to the line. The direct helper also skipped the clean merges.",
+  "next": "Compare the merged tree with its first parent at both the change check and the job lookup.",
+  "expected": "Announce each job new to the line once, including jobs from later parents.",
+  "cause": "Git omitted the merge diff. The jj change diff compared a clean merge to the automatic merge of all its parents.",
+  "whyMissed": "The ordinary commit control did not introduce a job through another parent.",
+  "lesson": "Test a clean merge with a job only on the last parent, another already on the line and an unchanged job on both sides.",
+  "evidence": "llm-dlc/loops/job-announcement-results.md",
+  "invariant": "Announce each job new to the line once, including jobs from later parents.",
+  "miss": "missing scenario",
+  "strategy": "job-announcement",
+  "guards": [
+    {
+      "selector": "jobs/test_job_announcements.py::Announcements.test_compare_merges_only_to_the_line_and_count_each_new_id_once",
+      "strategy": "tool",
+      "claim": "A two-parent or three-parent merge lists exactly the IDs first entering the line.",
+      "control": "The side commit lists the common job too. A documentation merge lists none. An ordinary modification still counts.",
+      "reason": "The Git parent comparison and alternate job paths must agree.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/job-announcement-results.md"
+      }
+    },
+    {
+      "selector": "jobs/test_job_announcements.py::Announcements.test_direct_nudge_follows_the_named_change_even_after_the_checkout_moves",
+      "strategy": "tool",
+      "claim": "The direct helper nudges for a clean merge and passes the Git ID of the change it examined.",
+      "control": "Move HEAD to a modification of an unrelated job, then inspect the actual records for the side commit and merge.",
+      "reason": "A single checkout tip cannot distinguish the requested commit from the default.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/job-announcement-results.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/job-announcement-results.md",
+    "failure": "The ordinary side commit listed its jobs. Both a two-parent merge and a three-parent merge missed the two jobs it brought to the line. The direct helper also skipped the clean merges.",
+    "fixed": "Announce each job new to the line once, including jobs from later parents."
+  }
+}

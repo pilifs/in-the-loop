@@ -1,0 +1,43 @@
+{
+  "id": "esc-926768f0bb184940b8b1e2370eb49389",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Verification job announcements",
+  "originalRun": "unknown",
+  "detectingRun": "tec-q187",
+  "head": "366dec4bdbcbec7433720ce580255a7ecc03ef8a",
+  "paths": [
+    "factory/older/sync.py",
+    "jobs/pipeline.py"
+  ],
+  "symptom": "A nudge for the side commit ran without a revision. The checkout had advanced to a documentation change, so it recorded no jobs.",
+  "next": "Resolve the committed revision once and give that Git ID to the pipeline.",
+  "expected": "A direct nudge records the jobs in the commit that prompted it even if the checkout points elsewhere.",
+  "cause": "The helper discarded the revision after checking the diff. The pipeline then chose the latest commit.",
+  "whyMissed": "Nudging immediately after an ordinary commit made the selected and default revisions coincide.",
+  "lesson": "Point the checkout at an unrelated later commit before asking the helper to announce a named change.",
+  "evidence": "llm-dlc/loops/job-announcement-results.md",
+  "invariant": "A direct nudge records the jobs in the commit that prompted it even if the checkout points elsewhere.",
+  "miss": "missing scenario",
+  "strategy": "job-announcement",
+  "guards": [
+    {
+      "selector": "jobs/test_job_announcements.py::Announcements.test_direct_nudge_follows_the_named_change_even_after_the_checkout_moves",
+      "strategy": "tool",
+      "claim": "The direct helper nudges for a clean merge and passes the Git ID of the change it examined.",
+      "control": "Move HEAD to a modification of an unrelated job, then inspect the actual records for the side commit and merge.",
+      "reason": "A single checkout tip cannot distinguish the requested commit from the default.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/job-announcement-results.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/job-announcement-results.md",
+    "failure": "A nudge for the side commit ran without a revision. The checkout had advanced to a documentation change, so it recorded no jobs.",
+    "fixed": "A direct nudge records the jobs in the commit that prompted it even if the checkout points elsewhere."
+  }
+}

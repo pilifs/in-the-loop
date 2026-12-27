@@ -36,7 +36,7 @@ python3 jobs/pipeline.py resolve         # write a resolution job for each readi
 python3 jobs/pipeline.py status          # the queue
 python3 jobs/pipeline.py view            # every job's state and its reason, as data (itl-job-lifecycle/v1)
 python3 jobs/pipeline.py run             # run what is pending and what is committed meanwhile, then stop
-python3 jobs/pipeline.py nudge           # say that the queue changed: whoever waits looks at once
+python3 jobs/pipeline.py nudge           # ask an active runner to rescan the queue
 python3 jobs/pipeline.py drain --reason "..."   # stop admitting new jobs for the repository; running ones finish
 python3 jobs/pipeline.py admit           # the inverse: admit jobs again
 python3 jobs/pipeline.py wait            # block until a job has finished, or no runner is at work (--json: as data)
@@ -270,15 +270,18 @@ keeps it after the session ends; an entry is closed only by the check it names.
 
 While a run is under way its watcher keeps the queue itself: at each look `single_run.py wait` collects and commits what is back and starts the runner when jobs wait (see [`llm-dlc/README.md`](../llm-dlc/README.md#unattended-loops)). Until 2026-11-27 a loop of its own, `verification-loop.sh`, started a fresh session on Sonnet running the skill whenever there was work; it is retired ([`llm-dlc/retired.md`](../llm-dlc/retired.md#verification-loop)).
 
-**Who learns of a new job, and when.** Nobody waits out an interval for a job that was announced, and no job waits
-for a longer one to end:
+**Who learns of a new job, and when.** A runner can find a job even if nobody announced it.
 
-- **The commit that queues a job announces it.** `sync.py commit` runs `pipeline.py nudge` when its commit changed
-  `verification/jobs/` or `priorities.json`. A nudge touches a file in the state directory and records when each
-  job of the commit was announced ([`jobs/README.md`](../jobs/README.md#what-its-result-says)). **It starts no
-  runner.** With none at work it says so, and the job waits for whoever starts one: the watcher of a run, at its
-  next look at the queue, or `pipeline.py run` by hand. That wait is in the job's result
-  (`timing.queue.announcedToSeen`, with `runnerAtWorkWhenAnnounced: false`).
+- The [direct commit path](../factory/older/sync_commands/commit.py) tries `pipeline.py nudge --rev COMMIT`
+  when `verification/jobs/` or `verification/priorities.json` changed. A merge announces each job new
+  to its first parent's line once. With a [configured writer](../factory/landing/writer_commit.py),
+  `sync.py commit` returns before the direct nudge.
+- The [queue keeper](../factory/briefs/queue_keeping.py) can nudge an active runner for waiting work.
+  Without a revision, the nudge records announcements for the latest commit here. That commit can
+  have changed since the job arrived. The [timing record](../jobs/README.md#what-its-result-says)
+  then may have no announcement for that job.
+- A nudge touches a file in the state directory. **It starts no runner.** When none is at work,
+  the watcher can start one on its next look at the queue, or a person can run `pipeline.py run`.
 - A scoped commit temporarily sets other files aside in jj. The queue waits for a job in those files to receive
   its own commit. This also applies to a job that names a source revision explicitly.
 - **A runner at work takes the job into its run.** `run` reads the queue at its start, at once after a nudge, and
@@ -287,11 +290,8 @@ for a longer one to end:
 - **Each result is collected as it comes.** The agent managing a run waits with `pipeline.py wait`, which returns
   when a job has finished, and collects, triages and commits that result while the others run. A short job's
   result is not held back behind a long one.
-- **The watcher of a run** (`single_run.py wait`) announces a job that came while a runner was at work and that
-  nobody announced, and starts the runner if none is at work while jobs wait.
 
-The intervals are the backup, for a job that arrives some other way (a merge, a plain `jj commit`, another
-workspace). Reading the queue is one git call for all the job files, so a look costs a fraction of a second.
+The intervals cover changes that reached the line without a nudge and nudges in another state directory.
 
 **Stopping admission: `drain`, and `admit`.** `python3 jobs/pipeline.py drain --reason "..."` stops the admission
 of new jobs for the whole repository and lets the running ones finish: nothing is cancelled, and results are

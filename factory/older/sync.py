@@ -3569,16 +3569,19 @@ QUEUE = ("verification/jobs", "verification/priorities.json")  # what a commit c
 
 
 def nudge_queue(committed: str = "@-") -> None:
-    """After a commit: if it changed the verification queue (a job, or the priorities), say so to the pipeline
-    (jobs/pipeline.py nudge), so a runner at work takes the job into its run and a loop waiting for work
-    looks at once. Whoever queues a job is the first to know, so nobody has to wait out an interval; the intervals
-    are still there when this fails, so it never fails the commit. COMMITTED names the commit: `@-` after a plain
-    commit, the change itself after one made beside the working copy, whose parents may be two."""
+    """Best-effort nudge for a direct commit. Use the same Git ID for detecting and announcing the change."""
     try:
         pipeline = REPO / "jobs" / "pipeline.py"
-        changed = jj("diff", "-r", committed, "--name-only", *QUEUE)
-        if pipeline.exists() and changed.returncode == 0 and changed.stdout.strip():
-            said = subprocess.run([sys.executable, str(pipeline), "nudge"], capture_output=True, text=True, timeout=30, cwd=REPO)
+        if not pipeline.exists():
+            return
+        found = jj("log", "--ignore-working-copy", "--no-graph", "-r", committed, "-T", 'commit_id ++ "\\n"')
+        if found.returncode or len(ids := found.stdout.split()) != 1:
+            return
+        rev = ids[0]
+        # jj diff -r compares a merge to the automatic merge, which can hide every incoming job.
+        if _cmd("git", "diff-tree", "--root", "--diff-merges=first-parent", "--no-commit-id", "--name-only", "-r", rev, "--", *QUEUE):
+            said = subprocess.run([sys.executable, str(pipeline), "nudge", "--rev", rev],
+                                  capture_output=True, text=True, timeout=30, cwd=REPO)
             if said.returncode == 0:
                 print(f"the commit changed the verification queue: {said.stdout.strip()}")
     except Exception:

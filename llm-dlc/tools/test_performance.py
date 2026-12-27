@@ -2206,13 +2206,14 @@ class CommitChecks(unittest.TestCase):
             ok = lambda *a, **k: sync.subprocess.CompletedProcess(a, 0, "", "")
             with mock.patch.object(sync, "jj", side_effect=lambda *a: calls.append(("jj",) + a[:1]) or ok()), \
                  mock.patch.object(sync, "jj_commits", return_value=[{"change_id": "k" * 32}]), \
+                 mock.patch.object(sync, "nudge_queue", side_effect=lambda change: calls.append(("nudge", change))), \
                  mock.patch.object(sync, "cmd_sync", side_effect=lambda a, **k: calls.append(("sync", k)) or redact), \
                  mock.patch.object(sync, "cmd_check", side_effect=lambda a, **k: calls.append(("check", k)) or found), \
                  mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()) as err:
                 self.assertEqual(sync.cmd_commit(["-m", "Made-up summary", "-m", "Made-up body"]), expected)
-            # the diff is the look at whether the commit changed the verification queue (nudge_queue)
+            # The nudge follows the committed change even if another commit has since advanced @-.
             # the sync writes manifests alone (render off): the generated files wait for a promotion
-            self.assertEqual(calls, [("jj", "describe"), ("sync", {"render": False}), ("jj", "new"), ("jj", "diff"),
+            self.assertEqual(calls, [("jj", "describe"), ("sync", {"render": False}), ("jj", "new"), ("nudge", "k" * 32),
                                      ("check", {"redact": redact, "notes_listed": False})])
             self.assertEqual("found errors" in err.getvalue(), bool(found))
 

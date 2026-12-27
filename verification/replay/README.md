@@ -41,6 +41,12 @@ All four were empty in the recorded case. The queue’s list has no `inboxNotYet
 [folder outside the repository](../../llm-dlc/retired.md#old-ways-in) that it named is not read. A row with `"removed": true` in `workflow-v1.json` takes a field out of the baseline.
 Also since 2026-12-23, each change of state in the queue's log names who made it (`by`), as the other rows did already.
 
+Since 2026-12-27 the post-commit check expects one different call. The direct
+commit looks up the recorded change's Git ID with `jj log` where it used to ask
+for `jj diff -r @-`. The [announcement tests](../../jobs/test_job_announcements.py)
+cover the first-parent comparison and the nudge that uses this ID. The replay
+still requires the same failed check after the commit and the same command output.
+
 ### Check the first difference
 
 The worker runs a fixed corpus with a disposable home and no network, on Linux with Bubblewrap and jj.

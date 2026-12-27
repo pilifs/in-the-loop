@@ -275,18 +275,22 @@ records each observation on its own line using the clock of the command that mad
 
 **A job can be committed, seen and admitted without a recorded announcement.**
 On the [direct commit path](../factory/older/sync_commands/commit.py), `sync.py commit` calls
-[`nudge_queue`](../factory/older/sync.py), which tries to send a nudge if job files or priorities changed.
+[`nudge_queue`](../factory/older/sync.py), which compares the committed change to its first parent.
+If job files or priorities changed, it passes that same Git commit to `pipeline.py nudge --rev COMMIT`.
 With a writer configured, the command returns through [`writer_commit.commit`](../factory/landing/writer_commit.py)
 before that step. For new waiting work, the keeper's [`ensure_runner`](../factory/briefs/queue_keeping.py)
 can nudge an active runner or start one separately. A nudge alone starts nothing.
 
-The keeper's [`nudge`](../llm-dlc/tools/run_common.py) passes no job IDs. In [`pipeline.py`](pipeline.py),
+The keeper's [`nudge`](../llm-dlc/tools/run_common.py) passes no revision or job IDs. In [`pipeline.py`](pipeline.py),
 `cmd_nudge` updates the nudge file in the state directory. A runner watching that directory
 rescans the queue when it notices the change. A runner using a different state directory can
 still find the job at startup or on a periodic poll (`cmd_run`).
 
-For the per-job record, `announced_jobs` looks for job files added or modified in the checkout's
-latest commit (`default_rev`, normally jj's `@-`, otherwise Git's `HEAD`). Suppose the writer admits
+For the per-job record, `announced_jobs` counts added and modified job files in an ordinary commit.
+For a merge it counts job IDs new to the first parent's line, once each across flat and dated paths.
+The revision selects only the announcements. The runner still rescans its queue.
+Without `--rev`, the nudge uses the checkout's latest commit (`default_rev`, normally jj's `@-`,
+otherwise Git's `HEAD`). Suppose the writer admits
 a commit adding a job. If the latest commit when the keeper nudges changes only documentation,
 the nudge records no announcement for that job. The rescan can still find it.
 

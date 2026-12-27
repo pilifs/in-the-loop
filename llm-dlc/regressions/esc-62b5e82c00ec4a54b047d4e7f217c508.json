@@ -1,0 +1,45 @@
+{
+  "id": "esc-62b5e82c00ec4a54b047d4e7f217c508",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Verification job announcements",
+  "originalRun": "unknown",
+  "detectingRun": "tec-q187",
+  "head": "366dec4bdbcbec7433720ce580255a7ecc03ef8a",
+  "paths": [
+    "verification/README.md",
+    "jobs/README.md",
+    "jobs/job_times.py",
+    "jobs/pipeline.py"
+  ],
+  "symptom": "The guide promised an announcement by sync.py commit. The configured writer returned without calling the direct helper. The keeper nudged independently for waiting work.",
+  "next": "Distinguish the direct commit, writer and keeper paths and explain when the announcement can be absent.",
+  "expected": "The guidance identifies who can nudge and when a per-job observation can be missing.",
+  "cause": "The direct commit route was described as universal even after the writer route acquired an earlier return.",
+  "whyMissed": "Tests of a nudge alone did not exercise the choice of commit route.",
+  "lesson": "Check both commit routes and the keeper against the guide when describing announcement timing.",
+  "evidence": "llm-dlc/loops/job-announcement-results.md",
+  "invariant": "The guidance identifies who can nudge and when a per-job observation can be missing.",
+  "miss": "missing scenario",
+  "strategy": "job-announcement",
+  "guards": [
+    {
+      "selector": "jobs/test_job_announcements.py::Announcements.test_the_guide_distinguishes_writer_return_from_keeper_nudge",
+      "strategy": "unit",
+      "claim": "The guide points to both the configured writer return and the independent keeper nudge.",
+      "control": "Observe the writer path return without a direct nudge, then the keeper nudge for new waiting work with an active runner.",
+      "reason": "The pipeline alone cannot tell who calls it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/job-announcement-results.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/job-announcement-results.md",
+    "failure": "The guide promised an announcement by sync.py commit. The configured writer returned without calling the direct helper. The keeper nudged independently for waiting work.",
+    "fixed": "The guidance identifies who can nudge and when a per-job observation can be missing."
+  }
+}
