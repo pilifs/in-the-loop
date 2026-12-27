@@ -12,27 +12,27 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T14:06:37Z",
-  "duration_seconds": 21365,
+  "ended": "2026-12-27T14:14:41Z",
+  "duration_seconds": 21849,
   "stats": {
     "turns": 1,
-    "api_calls": 336,
-    "tool_calls": 439,
+    "api_calls": 349,
+    "tool_calls": 459,
     "tool_errors": 21,
     "compactions": 2,
     "peak_context_tokens": 508818,
     "usage": {
-      "input_tokens": 1717623,
-      "output_tokens": 553725,
-      "cache_read_input_tokens": 82887732,
+      "input_tokens": 1761169,
+      "output_tokens": 571589,
+      "cache_read_input_tokens": 86661266,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 199,
-    "Read": 95,
-    "Edit": 78,
-    "Write": 46,
+    "Bash": 206,
+    "Read": 104,
+    "Edit": 81,
+    "Write": 47,
     "update_steps": 11,
     "manage_task": 10
   },
@@ -51,6 +51,7 @@
     "~/.cache/in-the-loop/lc-2-q115-reasons/mutant-panic.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/playback-argv.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/playback.txt",
+    "~/.cache/in-the-loop/lc-2-q115-reasons/repro-followup.txt",
     "~/.cache/in-the-loop/lc-2-q115-reasons/stage-filter.txt",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/decide-95f1ee5a.txt",
     "~/.cache/in-the-loop/lean-trial-kani-scratch/probe-bound-blaster/Cargo.toml",
@@ -101,24 +102,24 @@
     {
       "index": 2,
       "started": "2026-12-27T12:42:18Z",
-      "ended": "2026-12-27T14:06:37Z",
+      "ended": "2026-12-27T14:14:41Z",
       "turns": 0,
-      "api_calls": 63,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 433982,
-        "output_tokens": 115520,
-        "cache_read_input_tokens": 10260112,
+        "input_tokens": 477528,
+        "output_tokens": 133384,
+        "cache_read_input_tokens": 14033646,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 280378
+      "peak_context_tokens": 318766
     }
   ],
   "log": {
-    "sha256": "603f32e8f5618f0788f06d688e2502ab9f4e5c77452213e4fbbc3e2770e32bc8",
-    "bytes": 3130240,
-    "lines": 860,
+    "sha256": "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265",
+    "bytes": 3213984,
+    "lines": 898,
     "gzip_bytes": null,
-    "cutId": "5205f41663b9e8e07d939ce87ac39e56ea7cba56da6dde0e4a9991e03499db08",
+    "cutId": "f6956dabf067d22a415f4921d29e2343be3179ed52d8e884438c691043928497",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -139,6 +140,14 @@
       "summary": "Enforce systemd-run probe scope and tighten Q115 Kani trial documentation",
       "body": "Require the prescribed systemd-run --user --scope 4G/no-swap/choom/timeout wrapper in run_trial.py without fallback, call verify_pinned_source_digests in all three integration tests, and update README.md and trial-evidence.json to separate worker sandbox provenance from scoped probes, replace the deferred bit-blasted job template with valid jobs/pipeline.py submit flags and explicit prerequisites, and report exact 736-gate/803-def, 1,907-sample (1,873 distinct), and 64-raw-tuple counts alongside concrete-playback and unreachable-check notes.",
       "log_sha256": "603f32e8f5618f0788f06d688e2502ab9f4e5c77452213e4fbbc3e2770e32bc8"
+    },
+    {
+      "change_id": "tlxvwmqymovmwvtxpnoyuqvmwumzwroz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Detail Q115 deferred bit-blasted preconditions and unreachable checks",
+      "body": "Specify deferred_prove_bitblasted_cycled_width_64 with its complete Rust snippet, build.rs bitblasted_entry.rs cfg guard, RandomState HashMap/HashSet and Instant::now preconditions, and replace speculative unreachable-check examples in README.md with the exact src/lib.rs lines from the scoped verification listing.",
+      "log_sha256": "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265"
     }
   ],
   "logs": {
@@ -157,6 +166,15 @@
       "lines": 860,
       "gzip_bytes": null,
       "cutId": "5205f41663b9e8e07d939ce87ac39e56ea7cba56da6dde0e4a9991e03499db08",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "92ee4d7cd8dd01c2e280bf28de3bcbed624252bffc5149202c811b9771bbd265": {
+      "url": null,
+      "bytes": 3213984,
+      "lines": 898,
+      "gzip_bytes": null,
+      "cutId": "f6956dabf067d22a415f4921d29e2343be3179ed52d8e884438c691043928497",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }

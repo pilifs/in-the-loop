@@ -96,7 +96,7 @@ Attempting to verify `jvmcontract::bmc::bits::Blaster::cycled` directly by linki
 2. **Bundled `rustc 1.102.0-beta.1` compiler ICE on `std::collections::HashMap` (`RandomState`, observed directly in Stage 6a):** `Blaster` and `Sums` instantiate `HashMap<K, V>` with default `RandomState`. Compiling a minimal 6-line `HashMap::<i32, i32>::new()` harness under `~/.cargo/bin/kani` crashes Kani's bundled `rustc 1.102.0-beta.1 (0330530c0 2026-12-21)` (`internal compiler error: compiler/rustc_metadata/src/rmeta/decoder.rs:1513:26: AnonConst did not have any attributes stored`, `0.45s`).
 3. **Foreign C/C++ FFI (`Instant::now` observed in Stage 6b; C++ CaDiCaL inspected structurally):**
    - Caller `bmc::cycles::check` calls `std::time::Instant::now()`; compiling a 5-line `Instant::now()` harness under `~/.cargo/bin/kani` fails CBMC verification with `call to foreign "C" function clock_gettime is not currently supported by Kani` (Stage 6b, `6.62s`).
-   - `Blaster::new()` in [`lib/src/bmc/bits.rs`](../../../lib/src/bmc/bits.rs) calls `super::sat::Cadical::new()`, linking the C++ CaDiCaL solver via `extern "C"` FFI. Kani was not run directly against CaDiCaL because visibility and the `RandomState` ICE stop compilation earlier; in `bitblasted_ref` (`cargo test`), `Cadical::new()` is replaced mechanically by pure-Rust `ClauseRecorder`.
+   - `Blaster::new()` in [`lib/src/bmc/bits.rs`](../../../lib/src/bmc/bits.rs) both calls `clock_cost()` (`Instant::now()`, line 495) and constructs `super::sat::Cadical::new()`, linking the C++ CaDiCaL solver via `extern "C"` FFI. Kani was not run directly against `Blaster::new()` because visibility and the `RandomState` ICE stop compilation earlier; in `bitblasted_ref` (`cargo test`), `Cadical::new()` is replaced mechanically by pure-Rust `ClauseRecorder`.
 4. **Memory blowup above the 4 GiB inline probe cap with `std::vec::Vec` (observed in an early unscoped exploratory probe; root-cause explanation is our diagnosis):**
    - Before enforcing the 4 GiB cgroup cap, an exploratory word-slice build that left `Shape::units` / `Unit::words` as heap `std::vec::Vec` reached **`4,382.8 MiB` RSS** (> 4 GiB inline limit) and was not rerun. Replacing `Vec` / `vec!` in `cycles.rs` with fixed-capacity stack `SmallVec<N, T>`, packing `Bits` into `u128`, and using a dense 4-word `Sum` reduced `prove_ordinary_offset_zero` to `150.8s` and `1,139.0 MiB` RSS. Our diagnosis is that heap allocation through `kani_lib.c`'s untyped byte-buffer `malloc` prevents CBMC `symex` from constant-folding `unit.size = 2` into `div_euclid` and exceeds CBMC's 64-element field-sensitivity threshold.
 
@@ -135,14 +135,14 @@ Attempting to verify `jvmcontract::bmc::bits::Blaster::cycled` directly by linki
 - **Compiler, unwind, and reachability settings (including playback exception and `(29 unreachable)`):**
   - `[profile.dev] opt-level = 2` in [`Cargo.toml`](Cargo.toml) simplifies dead MIR temporaries while Kani enforces `-C overflow-checks=on` and `-C debug-assertions=on`.
   - Every harness carries `#[kani::unwind(6)]` with Kani's default **`--unwinding-assertions` ON** (`0` unwinding failures across all runs; fixed capacities `SmallVec` `<= 5`, `MAX_NODES = 16`, `MAX_CONDS = 8`).
-  - **Assertion reachability & `(29 unreachable)`:** All 4 delivered harnesses (plus `disposable_prove_branch_taken`, `disposable_mutation_rules_out_all_alternatives`, `disposable_mutation_ordinary_offset_zero_still_passes`, and `disposable_hidden_assume_caught_by_cover`) run with Kani's default **`--assertion-reach-checks` ON**. In `prove_ordinary_offset_zero` and `prove_fallback_offset_i64_max`, CBMC checks `3,071` properties (`0` failed): `3,042` reachable checks pass and **`29` defensive checks outside the active error paths** (unreachable panic/capacity/overflow assertions inside helper routines such as `SmallVec::push`, `checked_mul_small`, `sum_fits` `None` fallback, and `ALLOW_CHANGED_DIGEST`) are reported `(29 unreachable)`, while **every target assertion and all `21` delivered `kani::cover!` properties** (`8/8` on `offset = 0`, `8/8` on `offset = i64::MAX`, `5/5` on `width = 8`) are reachable and **`SATISFIED`**.
+  - **Assertion reachability & `(29 unreachable)`:** All 4 delivered harnesses (plus `disposable_prove_branch_taken`, `disposable_mutation_rules_out_all_alternatives`, `disposable_mutation_ordinary_offset_zero_still_passes`, and `disposable_hidden_assume_caught_by_cover`) run with Kani's default **`--assertion-reach-checks` ON**. In `prove_ordinary_offset_zero` and `prove_fallback_offset_i64_max`, CBMC checks `3,071` properties (`0` failed): `3,042` reachable checks pass and **`29` checks outside the exercised helper paths** are reported `(29 unreachable)`—specifically [`src/lib.rs`](src/lib.rs) lines `142–143` (`SmallVec::get_at` out-of-bounds assertion/indexing), `217` (`SmallIter::next` bounds path), `395–396` (`static_bounds_of` `BitsKind::Zext` `p >= w` branch), `851` (`LeafFlags::insert` duplicate-variable update), `881` (`wrap_fast` fallback arm), `1073` (`Blaster::zext` non-fresh/non-constant panic arm), and `1199` (`Blaster::sum_fits` `None` overflow fallback), together with standard-library / Kani model paths—while **every target assertion and all `21` delivered `kani::cover!` properties** (`8/8` on `offset = 0`, `8/8` on `offset = i64::MAX`, `5/5` on `width = 8`) are reachable and **`SATISFIED`**.
   - **Concrete-playback flag exception (`Stage 4b` & `Stage 5a`):** Only the two counterexample-extraction runs (`disposable_mutation_target_fails` and `disposable_minus_one_exclusion_detected`) pass `--no-assertion-reach-checks -Z concrete-playback --concrete-playback=print -Z unstable-options --cbmc-args --slice-formula` (with `--cbmc-args --slice-formula` placed last as required by `cargo kani`), because `-Z concrete-playback` disables CBMC's default formula slicer and an early unsliced playback probe reached `4,490.7 MiB` RSS; re-enabling `--slice-formula` keeps playback at `~539–540 MiB` RSS while verifying the single failing `"target_claim: ..."` assertion (`failed_checks == 1`) and extracting concrete `i64` bytes.
 
 ---
 
 ## Measured Results and Collection Context (`trial-evidence.json`)
 
-**Provenance distinction:** The saved [`trial-evidence.json`](trial-evidence.json) measurements below were collected at `2026-12-27T13:42Z` in the worker's Antigravity client sandbox (where `$DBUS_SESSION_BUS_ADDRESS` / `$XDG_RUNTIME_DIR` are absent) under Python `timeout=300` and post-hoc `RUSAGE_CHILDREN` RSS checks (`<= 1,749.8 MiB` across all 6 stages), *before* [`run_trial.py`](run_trial.py) was hardened to fail closed whenever `systemd-run --user --scope` is unavailable. Reviewer `lc-r-2` independently executed `prove_fallback_offset_i64_max` inside the prescribed `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300` scope (`153.37s` wall, `145.05s` Kani verification, `1,208,180 KiB` = `1,179.86 MiB` peak RSS, `3,071` checks, `0` failed, `29` unreachable outside target, `8/8` covers satisfied).
+**Provenance distinction:** The saved [`trial-evidence.json`](trial-evidence.json) measurements below were collected at `2026-12-27T13:42Z` in the worker's Antigravity client sandbox (where `$DBUS_SESSION_BUS_ADDRESS` / `$XDG_RUNTIME_DIR` are absent) under Python `timeout=300` and post-hoc `RUSAGE_CHILDREN` RSS checks (`<= 1,749.8 MiB` across all 6 stages), *before* [`run_trial.py`](run_trial.py) was hardened to fail closed whenever `systemd-run --user --scope` is unavailable. Reviewer `lc-r-2` independently executed five probes inside the prescribed `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 choom -n 500 -- timeout 300` scope (`prove_fallback_offset_i64_max`: `153.37s`, `1,179.9 MiB`, `3,042` passed / `0` failed / `29` unreachable, `8/8` covers; `prove_ordinary_offset_zero`: `174.51s`, `1,139.1 MiB`, `3,042` passed / `0` failed / `29` unreachable, `8/8` covers; `disposable_prove_branch_taken`: `147.90s`, `1,318.8 MiB`, `3,035` passed / `0` failed / `28` unreachable; `disposable_mutation_target_fails` playback `x = 0`: `22.59s`, `539.4 MiB`, `3,045` passed / `1` failed; `disposable_mutation_rules_out_all_alternatives`: `94.62s`, `807.8 MiB`, `2,960` passed / `0` failed / `28` unreachable).
 
 | Stage & Check | Verdict / Classification | Wall Time | Peak RSS | Notes |
 |---|---|---:|---:|---|
@@ -172,17 +172,37 @@ With `offset = i64::MAX` ($2^{63}-1$), `ends = (-2^62, 2^62 - 1)`, `first = -2^6
 
 ---
 
-## Deferred Proof-Job Specification for Full Bit-Blasted Circuit Verification (Unsubmitted)
+## Future Deferred Proposal: Full Bit-Blasted Circuit Probe (Not Present in Deliverable, Unsubmitted)
 
-Running Kani directly over the unabstracted 11-file bit-blasted `Blaster` (`bitblasted_ref`, `736` Tseitin gates / `803` `defs` entries, `2,515` CNF clauses) is **not** included as an active harness in this crate and **no job was submitted**. Executing that deferred experiment would require:
+**Runnable deliverable vs future proposal:** The runnable deliverable in this directory is the word-level Kani proof suite in [`src/lib.rs`](src/lib.rs) paired with the native `rustc 1.99.1` 11-file bit-blasted `cargo test --locked` equivalence cross-check in [`src/bitblasted_ref.rs`](src/bitblasted_ref.rs). Running Kani/CBMC directly over `bitblasted_ref` (`736` Tseitin gates / `803` `defs` entries, `2,515` CNF clauses) is **not** implemented in the committed crate and **no job was submitted**.
 
-1. **Remaining source prerequisites (not yet applied in this tree):**
-   - In [`build.rs`](build.rs) (`transform_bitblasted_file`), rewrite `std::collections::HashMap` across `bits.rs`, `bits/choices.rs`, `bits/notes.rs`, `bits/trials.rs`, `sums.rs`, and `linear.rs` to use a deterministic `BuildHasherDefault` (avoiding the `rustc 1.102.0-beta.1` `RandomState` metadata ICE demonstrated in Stage 6a), and compile `pub mod bitblasted_ref;` under `#[cfg(any(not(kani), lean_trial_deferred_bitblasted))]` when `LEAN_TRIAL_KANI_DEFERRED_BITBLASTED=1`.
-   - Add a `#[cfg(all(kani, lean_trial_deferred_bitblasted))] #[kani::proof] #[kani::unwind(1024)]` harness calling `bitblasted_ref::run_bitblasted_at_witness(64, offset, [c, p, r])` on `x: i64 = kani::any()` with `(c, p, r) = witness_parts_for_x(x)`.
-2. **Direct invocation (for a queued job step, never inline):**
-   `CARGO_TARGET_DIR="$TMPDIR/kani-bitblasted" LEAN_TRIAL_KANI_DEFERRED_BITBLASTED=1 cargo kani --harness <deferred_harness_name>`
+Turning `bitblasted_ref` into a queued Kani job (`deferred_prove_bitblasted_cycled_width_64`) would require resolving the following source preconditions first:
+
+1. **Unresolved source & build preconditions (not applied in this tree):**
+   - **Enable `bitblasted_entry.rs` generation under opt-in Kani cfg:** [`build.rs`](build.rs#L563) currently skips generating `OUT_DIR/bitblasted_entry.rs` whenever `CARGO_CFG_KANI` is set (`if env::var_os("CARGO_CFG_KANI").is_none()`). Change that guard to `if env::var_os("CARGO_CFG_KANI").is_none() || env::var("LEAN_TRIAL_KANI_DEFERRED_BITBLASTED").as_deref() == Ok("1")`, emit `println!("cargo:rustc-cfg=lean_trial_deferred_bitblasted");` when `LEAN_TRIAL_KANI_DEFERRED_BITBLASTED=1`, register `'cfg(lean_trial_deferred_bitblasted)'` in [`Cargo.toml`](Cargo.toml), and gate `pub mod bitblasted_ref;` in [`src/lib.rs`](src/lib.rs#L81) with `#[cfg(any(not(kani), lean_trial_deferred_bitblasted))]`.
+   - **Eliminate `RandomState` in both `HashMap` and `HashSet`:** In `build.rs::transform_bitblasted_file`, rewrite `std::collections::HashMap` **and** `std::collections::HashSet` (plus `HashMap::new()` / `HashSet::new()` constructors, which exist only for `RandomState`) across `bits.rs`, `bits/bounds.rs`, `bits/cycles.rs`, `bits/trials.rs`, and `sums.rs` to use `std::hash::BuildHasherDefault<GateHasher>` (matching `linear.rs` lines 33–34) so `rustc 1.102.0-beta.1` does not hit the `RandomState` metadata ICE (Stage 6a).
+   - **Stub `std::time::Instant::now()` (`clock_gettime`):** In `build.rs::transform_bitblasted_file`, replace `clock_cost()` (`bits.rs` line 495, called unconditionally by `Blaster::new()`) and timing `Instant::now()` sites in `bits.rs`, `bits/cycles.rs`, and `bits/trials.rs` with `std::time::Duration::ZERO` so CBMC never reaches foreign `"C"` `clock_gettime` (Stage 6b).
+   - **Unverified CBMC heap precondition:** `bitblasted_ref` retains heap `Vec<Lit>`, `Vec<Def>`, and `Vec<Unit<Bits>>`, which may still exhaust CBMC `symex` memory or time even inside a 16 GiB queued job.
+2. **Proposed self-contained deferred harness snippet (to append to [`src/lib.rs`](src/lib.rs) once preconditions in (1) are applied):**
+   ```rust
+   #[cfg(all(kani, lean_trial_deferred_bitblasted))]
+   #[kani::proof]
+   #[kani::unwind(1024)]
+   fn deferred_prove_bitblasted_cycled_width_64() {
+       crate::binding::verify_pinned_source_digests();
+       let x: i64 = kani::any();
+       let (c, p, r) = crate::word_slice::witness_parts_for_x(x);
+       for offset in [0i64, i64::MAX] {
+           let res = crate::bitblasted_ref::run_bitblasted_at_witness(64, offset, [c, p, r]);
+           assert!(res.all_conditions_hold);
+           assert_eq!(res.reconstructed, x);
+       }
+   }
+   ```
+3. **Direct invocation (for a queued job step after (1) and (2), never inline):**
+   `CARGO_TARGET_DIR="$TMPDIR/kani-bitblasted" LEAN_TRIAL_KANI_DEFERRED_BITBLASTED=1 cargo kani --harness deferred_prove_bitblasted_cycled_width_64`
    from `verification/experiments/lean-trial-kani`.
-3. **Queue submission template (`jobs/pipeline.py submit`, unsubmitted):**
+4. **Queue submission command (`jobs/pipeline.py submit`, unsubmitted):**
    ```bash
    python3 jobs/pipeline.py submit \
      --purpose verify \
@@ -197,10 +217,10 @@ Running Kani directly over the unabstracted 11-file bit-blasted `Blaster` (`bitb
      --timeout 60m \
      --disk 8G \
      --title "Kani bit-blasted Blaster::cycled width-64 check" \
-     --description "Deferred CBMC check of 11-file bit-blasted Blaster::cycled (736 gates, 2515 clauses) after deterministic BuildHasher substitution" \
-     --expected "VERIFICATION:- SUCCESSFUL with 0 failed checks, or CBMC symex memory/time exhaustion on Vec<Lit> gate vectors" \
+     --description "Deferred CBMC check of 11-file bit-blasted Blaster::cycled (736 gates, 2515 clauses) on offsets 0 and i64::MAX after deterministic BuildHasher and Instant stubs" \
+     --expected "VERIFICATION:- SUCCESSFUL with 0 failed checks on deferred_prove_bitblasted_cycled_width_64, or documented CBMC symex memory/time exhaustion on Vec<Lit> gates" \
      --estimate-notes "Exceeds 5m/4G inline cap; early Vec<Unit> slice probe reached 4382.8 MiB RSS before gate unwinding" \
-     --run 'CARGO_TARGET_DIR="$TMPDIR/kani-bitblasted" LEAN_TRIAL_KANI_DEFERRED_BITBLASTED=1 cargo kani --harness <deferred_harness_name>'
+     --run 'CARGO_TARGET_DIR="$TMPDIR/kani-bitblasted" LEAN_TRIAL_KANI_DEFERRED_BITBLASTED=1 cargo kani --harness deferred_prove_bitblasted_cycled_width_64'
    ```
 
 ## Recommendation
