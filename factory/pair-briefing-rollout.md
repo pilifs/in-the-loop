@@ -34,6 +34,11 @@ the trusted programs and accept the residual exposure.
 
 ## Rehearse with invented data
 
+The [27 December rehearsal](../llm-dlc/loops/pairs-briefing-mat-11-results.md#tested-revisions)
+passed in three browsers, including the return to board-only mode. Repeat the
+checks when either side changes. A future live implementation needs its own
+rehearsal with the exact versions proposed for use.
+
 1. From the reviewed Factory tree check both pins against the independently
    approved releases. Stop on a mismatch. Check the quick test report for
    tests actually run. The quick broker checks can run without the three
@@ -165,6 +170,7 @@ sustained denial. Require a fresh decision and verified publication after
 withdrawal. Never restore an old grant from a backup. Preserve history. If
 denial or board continuity fails, keep Briefing off and report the failed step.
 
-After the board checks, close the fixture's stdin or send its child SIGINT.
-Verify both synthetic sockets and the temporary home disappear. SIGKILL can
-leave the home behind.
+After the board checks, close the fixture's stdin or send its child one SIGINT.
+Wait for exit and verify both synthetic sockets and the temporary home
+disappear. A second stop signal during cleanup or SIGKILL can leave the home
+behind. Report the interrupted cleanup and use a fresh fixture.

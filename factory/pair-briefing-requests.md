@@ -73,8 +73,8 @@ work, the recovery checks instead reopen the same private home with a new broker
    grant and continues. Pause cancels it. Revocation or a replaced binding ends it.
 
 Use `revoke` to test loss of a session and `rebuild` to test a projection replay
-within one session. This distinguishes the two cases expected by the viewer's
-rehearsal even though its guide currently groups them together.
+within one session. The [joint rehearsal](../llm-dlc/loops/pairs-briefing-mat-11-results.md#source-to-page)
+verified both cases and a restart on the same private files.
 A read during or across a projection replay can get 503. Clear its answer,
 retain the session and read again. An actual withdrawal ends the session.
 

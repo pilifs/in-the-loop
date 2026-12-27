@@ -1,19 +1,74 @@
 # Joint Briefing rehearsal · 27 December 2026
 
-The [isolated source](../../factory/pair-briefing-requests.md) has the words that the
-joint rehearsal still lacked. `restart` reopens the same private files, `briefing off` and
-`briefing on` remove and return only the Briefing's socket, and `published` names the
-current document by version and digest. No HTTP operation, contract or pin has changed.
+**Passed on invented data.** The viewer team completed 28 steps in each of
+Chromium 160, Firefox 162 and WebKit 27.2 with Playwright 1.66. The final run
+took 88 seconds. Each engine had its own [isolated source](../../factory/pair-briefing-requests.md),
+viewer and disposable profile. The advisor was a script. No HTTP operation,
+contract or pin changed. [Live use and rollback](../../factory/pair-briefing-rollout.md)
+still require separate decisions.
 
-## What to compare
+## Tested revisions
 
-Factory supplied `07df864849b8f4f4691062dc990e46034436ce42` as a private
-export of the launcher, its dependencies and the two frozen contracts.
-SHA-256 of the export's `FILES.sha256` manifest was
-`91c3996a10a38660935c13ac13b3ef272f5176ec33208f31e9e3331e8e63f1ac`.
-The manifest covers the revision marker and all source files in the export.
-It is specific to this rehearsal. The [operator guide](../../factory/pair-briefing-rollout.md)
-keeps browser approval and live service decisions separate.
+| Input | Revision or SHA-256 |
+|---|---|
+| Factory source | `07df864849b8f4f4691062dc990e46034436ce42` |
+| Viewer and rehearsal script | `677c01997d25f76418dfe08c0b137d07ccaca098` |
+| Factory export manifest, `FILES.sha256` | `91c3996a10a38660935c13ac13b3ef272f5176ec33208f31e9e3331e8e63f1ac` |
+| Briefing v1 manifest | `b9ac7235d0ecc2026546261adefd66017265c944be04c58284b05aaf0726c1a7` |
+| Board v2 manifest | `a27aba7275fe8183cd031159e1414c2f829cd587b0c9d2fc3df6ad3cd9477690` |
+
+The viewer verified the export and ran its own browser script. Factory checked
+the revision marker and all 131 exported files against the handoff. The
+following browser results come from the viewer team's 27 December report
+`VIEWER-REHEARSAL.md` (SHA-256
+`4e58f861239bd4ad1bfb6b7a2db61afece871ab5a554954498f79c4be86f4329`).
+
+## Source to page
+
+For each visible briefing, the viewer compared the document in the tab with
+the source's digest for the same publication. It then read the rendered fields
+back against that document. **All 99 comparisons matched**, 33 per engine,
+with no misses or unchecked documents. Four times a version advanced between
+reads and the viewer obtained a fresh pair. The checks covered ordering, seats,
+words, marks, times, reasons, ownership, gates, groups, coverage and the advisor.
+Overview and Work updates matched the same v2 board after every step.
+
+| Case | What the viewer observed |
+|---|---|
+| Two tabs, double click, lost answer | One review per gesture. The competing tab was refused and the lost answer was recovered by ID. |
+| New report during review | A `partial` receipt with `changed-again` left the warning in place. |
+| Seat replacement | Before submission, `selection-changed` prevented a request. During review, `superseded` gave the successor no credit. |
+| Read-only pairing, logout and pause | The read-only tab had a distinct epoch, an empty list and no refresh control. Logout returned 204 and the accepted review published. A paused advisor stayed present with refresh disabled. |
+| Rebuild and revocation | Rebuild kept the pairing but changed epoch and cleared the list. Revocation ended both kinds of pairing. |
+| Restart during review | The old session received 401. Re-pairing restored the same scope, epoch and prior receipts. The interrupted review appeared once as failed. Repeating its ID returned that receipt with 200 and started nothing. |
+| Withdrawal and listener restart | Both tabs cleared. Denial persisted while Briefing went off and on. Reopening required fresh pairing. Both board pages continued. |
+| Viewer rollback | With only the v2 settings, `npm run live` served both board pages. The Briefing page, script and three API paths returned 404 for GET, POST and DELETE. |
+
+### Browser timing and limits
+
+Times below cover successful answers observed by the tabs in the final run.
+The upstream deadline was two seconds.
+
+| Operation | Answers | Median by engine | Maximum |
+|---|---:|---:|---:|
+| Read Briefing | 119 | 12 ms | 22 ms |
+| List reviews | 154 | 10–11 ms | 22 ms |
+| Accept a review | 36 | 41–43 ms | 69 ms |
+| Pair | 33 | 5 ms | 7 ms |
+| End a session | 8 | 3–4 ms | 4 ms |
+
+All 1,171 document comparisons across twelve runs matched. Three runs stopped
+early. The viewer team corrected two script errors involving a retired ID and
+a previous tab document. WebKit stalled opening a board page in another run.
+One earlier list request took 1.9 seconds. The step was unknown and the delay
+did not recur in the next nine runs.
+
+The joint run did not exercise 429 or timed session and review expiry against
+Factory. The viewer tested those with its own stand-in. The page computes the
+count line and countdown locally, so neither had a source field to compare.
+No screen reader or Safari on macOS participated.
+
+## Factory socket checks
 
 Factory's client launched three instances from outside the checkout. It compared
 the full SHA-256 of each parsed response with the matching `published` or
@@ -32,8 +87,7 @@ trailing newline. Comparisons used the same scope, epoch and version.
 | Board beside Briefing | 12 valid v2 replies on the original sockets |
 | Exit | SIGINT, SIGTERM and SIGHUP each left no temporary home |
 
-Across 142 exchanges the maximum observed socket time was 119 ms. These
-are source and socket checks. They cannot establish what a browser rendered.
+Across 142 exchanges the maximum observed socket time was 119 ms.
 See the [64-pair timings](pairs-briefing-mat-10-results.md#measurements)
 for the earlier source. Those measurements exclude browser polling.
 
@@ -54,7 +108,7 @@ while a second reader polled the board's socket every 50 ms.
 After every restart the old session was refused, scope and epoch stayed, and the version
 never went back. Each digest from `published` matched the document that a session received
 in the same version. The longest restart took 0.44 seconds.
-The clients are Factory's own. This says nothing about the viewer or a browser.
+These figures come from Factory's clients, separately from the browser run.
 
 A command can take longer than its caller waits. An earlier draft of `restart` gave up on
 such a command after four seconds and opened the ledger again. The late command then wrote
@@ -77,4 +131,5 @@ behind. Both now take the same way out as SIGINT.
 
 The new check starts two launchers and sends one signal to each. It failed on the landed
 launcher with exit status -15 and a remaining home, and passes on the change.
-SIGKILL can't be handled and still leaves the home behind.
+A second signal during cleanup can interrupt removal. The reviewer observed
+this in 5 of 80 trials. SIGKILL also bypasses cleanup.
