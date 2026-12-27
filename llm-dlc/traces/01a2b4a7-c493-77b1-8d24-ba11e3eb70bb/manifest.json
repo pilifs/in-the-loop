@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T10:03:30.263Z",
-  "duration_seconds": 36377,
+  "ended": "2026-12-27T10:04:40.487Z",
+  "duration_seconds": 36447,
   "stats": {
     "turns": 7,
-    "api_calls": 365,
-    "tool_calls": 637,
+    "api_calls": 373,
+    "tool_calls": 650,
     "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 392699,
+    "peak_context_tokens": 395730,
     "usage": {
-      "input_tokens": 477400,
-      "output_tokens": 150556,
-      "cache_read_input_tokens": 81960876,
+      "input_tokens": 480513,
+      "output_tokens": 151789,
+      "cache_read_input_tokens": 85112217,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 359,
-    "Bash": 244,
+    "exec": 367,
+    "Bash": 249,
     "apply_patch": 34
   },
   "files_touched": [
@@ -55,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T10:03:30.263Z",
+      "ended": "2026-12-27T10:04:40.487Z",
       "turns": 7,
-      "api_calls": 365,
+      "api_calls": 373,
       "usage": {
-        "input_tokens": 477400,
-        "output_tokens": 150556,
-        "cache_read_input_tokens": 81960876,
+        "input_tokens": 480513,
+        "output_tokens": 151789,
+        "cache_read_input_tokens": 85112217,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 392699
+      "peak_context_tokens": 395730
     }
   ],
   "log": {
-    "sha256": "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a",
-    "bytes": 3221477,
-    "lines": 3004,
+    "sha256": "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053",
+    "bytes": 3254416,
+    "lines": 3065,
     "gzip_bytes": null,
-    "cutId": "8d050d5fdb2f918f76a48c853d8bf5aa0df3491a6e91512b306c8deaba8c6f4e",
+    "cutId": "a15306a37a2d0467c5fb17ef85d8c58a84a09923550c5a3032c585981a2c6319",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -181,6 +181,14 @@
       "summary": "Check the full prerequisite chain before allocating a planning Q",
       "body": "An unfinished or completed item can itself depend on work that was later retired. Inspect all pinned prerequisites before distinguishing waiting work from an unavailable binding. Visit shared inputs once and refuse cycles. Reject malformed amendment records before accessing their fields.\n\nThe new guard first reproduced both incorrect reservations. After correction only the independent outcome received the next number. Quick series d2506473af32412ba72347c4c74164d7 matched eight guards, passed 208 tests and matched 223 replays. Slower tests stayed out.",
       "log_sha256": "f59e31691bcdd6ff02bd9c72ee8c4f7dd0f276d86fb238c68c9a3ef70725332a"
+    },
+    {
+      "change_id": "ruooomoklpuotskyvkvwyypynswwqqoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the repair for transitive planning prerequisites",
+      "body": "Link the original failed example to 27d6fefbfa5f919db96d88448c485c257c3a0314. All eight guards matched in quick run 2f61e9fbf13f4f5da81d551450c4c3f7, with 211 tests passing and 223 replays agreeing. No slower tests or live intake.",
+      "log_sha256": "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053"
     }
   ],
   "logs": {
@@ -298,6 +306,15 @@
       "lines": 3004,
       "gzip_bytes": null,
       "cutId": "8d050d5fdb2f918f76a48c853d8bf5aa0df3491a6e91512b306c8deaba8c6f4e",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "78b633f7374b3244b06487a6645a598e26fde1525380fdf52b2028cb31c3b053": {
+      "url": null,
+      "bytes": 3254416,
+      "lines": 3065,
+      "gzip_bytes": null,
+      "cutId": "a15306a37a2d0467c5fb17ef85d8c58a84a09923550c5a3032c585981a2c6319",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
