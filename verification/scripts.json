@@ -7226,6 +7226,28 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/experiments/tokens-fixture-reads/find_reads.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/experiments/tokens-fixture-reads/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/experiments/tokens-review-counterexample/press.py",
    "class": "supported campaign replay",
    "why": "other code or a live page names it",
@@ -13342,17 +13364,20 @@
     "kind": "test",
     "by": "verification/test_workflow_replay.py"
    },
-   "tests": [],
+   "tests": [
+    "lib/tools/test_quick_history.py"
+   ],
    "code": [
     "lib/tools/quick_tests.py"
    ],
    "pages": [
     "briefs/accepted/boot-u16-u20-logging.md",
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
+    "lib/README.md",
     "lib/tests/costs.json",
     "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
    ],
-   "pagesCount": 4,
+   "pagesCount": 5,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
@@ -13480,12 +13505,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 498,
+  "of": 499,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 21,
-   "supported campaign replay": 340,
+   "supported campaign replay": 341,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
