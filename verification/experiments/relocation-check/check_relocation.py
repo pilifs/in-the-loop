@@ -308,6 +308,12 @@ class RelocationValidatorTests(unittest.TestCase):
             self.assertEqual(ja["PROBE_NEW_5"], "EXC:java.lang.NoClassDefFoundError")
             self.assertEqual(ja["CODEC_LIT"], "RET:dep/ProviderCodec")
             self.assertEqual(ja["SHA_dep.ProviderCodec"], sha256_bytes(alpha_rmap["before/dep/ProviderCodec"]))
+            self.assertEqual(ja["NEW_SCORE_5"], "RET:24679")
+            self.assertEqual(ja["NEW_PROBE_5"], "RET:5560")
+            self.assertEqual(ja["NEW_SHA_app.OrderScorer"], sha256_bytes(ncp[0].classes["app/OrderScorer"]))
+            self.assertEqual(ja["NEW_SHA_dep.Hop1"], sha256_bytes(ncp[1].classes["dep/Hop1"]))
+            self.assertEqual(ja["NEW_SHA_dep.ProviderCodec"], sha256_bytes(ncp[1].classes["dep/ProviderCodec"]))
+            self.assertEqual(ja["NEW_SHA_newonly.FutureGate"], sha256_bytes(ncp[1].classes["newonly/FutureGate"]))
 
             self.assertEqual(jb["SCORE_5"], "RET:2350")
             self.assertEqual(jb["SHA_dep.ProviderCodec"], sha256_bytes(beta_rmap["before/dep/ProviderCodec"]))

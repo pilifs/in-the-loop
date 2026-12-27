@@ -929,6 +929,8 @@ public final class RelocationCorroborator {
             Method newProbe = newScorer.getDeclaredMethod("probeNewOnly", int.class);
             System.out.println("NEW_SCORE_5=" + outcome(() -> newScore.invoke(null, 5)));
             System.out.println("NEW_PROBE_5=" + outcome(() -> newProbe.invoke(null, 5)));
+            System.out.println("NEW_SHA_app.OrderScorer=" + loadedClassSha256("app.OrderScorer"));
+            System.out.println("NEW_SHA_dep.Hop1=" + loadedClassSha256("dep.Hop1"));
             System.out.println("NEW_SHA_dep.ProviderCodec=" + loadedClassSha256("dep.ProviderCodec"));
             System.out.println("NEW_SHA_newonly.FutureGate=" + loadedClassSha256("newonly.FutureGate"));
         }
@@ -1179,10 +1181,12 @@ def extract_and_validate_all(
                 raise RuntimeError(f"unexpected catch-type outcome SCORE_NEG3 on {cid}: {obs_side['SCORE_NEG3']}")
             if obs_side["PROBE_NEW_5"] != "EXC:java.lang.NoClassDefFoundError":
                 raise RuntimeError(f"new-only class leaked on {cid}: {obs_side['PROBE_NEW_5']}")
+            if obs_side["NEW_SCORE_5"] != "RET:24679":
+                raise RuntimeError(f"unexpected new deployment NEW_SCORE_5: {obs_side['NEW_SCORE_5']}")
             if obs_side["NEW_PROBE_5"] != "RET:5560":
                 raise RuntimeError(f"new deployment FutureGate failed in side-by-side JVM: {obs_side['NEW_PROBE_5']}")
 
-            # Bind in-JVM loaded `.class` SHA-256 digests directly to validator-selected provider & relocated class bytes!
+            # Bind in-JVM loaded `.class` SHA-256 digests directly to validator-selected old, relocated, AND new class bytes!
             bindings_by_name = {b["internalName"]: b for b in val_rep["providerBindings"]}
             for dotted in ("app.OrderScorer", "dep.Hop1", "dep.OldOnlyLeaf", "dep.ProviderCodec", "dep.PolicyAbort", "dep.Token"):
                 iname = dotted.replace(".", "/")
@@ -1191,6 +1195,17 @@ def extract_and_validate_all(
                     raise RuntimeError(f"old-alone JVM loaded wrong bytes for {dotted} on {cid}")
                 if obs_side[f"SHA_{dotted}"] != b_entry["emittedRelocatedSha256"]:
                     raise RuntimeError(f"side-by-side JVM loaded wrong relocated bytes for before.{dotted} on {cid}")
+            expected_new_shas = {
+                "app.OrderScorer": sha256_bytes(new_build_classes["app/OrderScorer"]),
+                "dep.Hop1": sha256_bytes(new_lib_classes["dep/Hop1"]),
+                "dep.ProviderCodec": sha256_bytes(new_lib_classes["dep/ProviderCodec"]),
+                "newonly.FutureGate": sha256_bytes(new_lib_classes["newonly/FutureGate"]),
+            }
+            for dotted_new, exp_new_sha in expected_new_shas.items():
+                if obs_side.get(f"NEW_SHA_{dotted_new}") != exp_new_sha:
+                    raise RuntimeError(
+                        f"side-by-side JVM loaded wrong new bytes for {dotted_new}: {obs_side.get(f'NEW_SHA_{dotted_new}')} != {exp_new_sha}"
+                    )
             if b_entry := bindings_by_name["dep/ProviderCodec"]:
                 if b_entry["selectedProvider"] != case["expectedCodecProvider"]:
                     raise RuntimeError(f"selected provider {b_entry['selectedProvider']} != {case['expectedCodecProvider']}")
@@ -1472,6 +1487,7 @@ def extract_and_validate_all(
             "edition": 1,
             "elapsedSeconds": round(time.perf_counter() - t0, 3),
             "toolIdentities": tool_ids,
+            "validatorScriptSha256": sha256_bytes((HERE / "validate_relocation.py").read_bytes()),
             "producerRustFilesSha256": producer_hashes,
             "reviewerPreWorkerSelection": {
                 "selectionPath": "/home/filip/.cache/in-the-loop/lc-r-5-204.DSbiYDeS/choice.txt",
@@ -1492,6 +1508,7 @@ def extract_and_validate_all(
             "unresolvedLinkageControls": [l1_val],
             "reopeningTriggers": [
                 "Any byte change to lib/src/relocate.rs, lib/src/classpath.rs, lib/src/class_bindings.rs, or lib/src/equivalence.rs",
+                "Any byte change to validate_relocation.py or extract_relocations.py (pinned by the reviewed repository revision and validatorScriptSha256)",
                 "Any change to ordered old/new classpath providers, prefix, entry points, or compiled class files",
                 "Any JDK / javac / rustc upgrade changing constant-pool sharing, StackMapTable emission, or class-loader resolution",
             ],
@@ -1567,6 +1584,32 @@ def verify_saved_evidence(root_dir: Path = HERE) -> int:
             raise ValueError(f"{cid}: expected codec provider {case['expectedCodecProvider']}, got {codec_binding}")
         if res["providerBindings"] != sum_by_id[cid]["validator"]["providerBindings"]:
             raise ValueError(f"{cid}: providerBindings mismatch against relocation-summary.json")
+
+        # Cross-check saved JVM outcomes and in-JVM loaded-class SHA-256 observations against pinned old, relocated, and new class hashes!
+        obs_old = sum_by_id[cid]["jvmOldAlone"]
+        obs_side = sum_by_id[cid]["jvmRelocatedBesideNew"]
+        if obs_old.get("SCORE_5") != f"RET:{case['expectedScoreAt5']}" or obs_side.get("SCORE_5") != f"RET:{case['expectedScoreAt5']}":
+            raise ValueError(f"{cid}: saved SCORE_5 mismatch")
+        if obs_side.get("NEW_SCORE_5") != "RET:24679" or obs_side.get("NEW_PROBE_5") != "RET:5560":
+            raise ValueError(f"{cid}: saved new-deployment marker mismatch")
+        bmap = {b["internalName"]: b for b in res["providerBindings"]}
+        for dotted in ("app.OrderScorer", "dep.Hop1", "dep.OldOnlyLeaf", "dep.ProviderCodec", "dep.PolicyAbort", "dep.Token"):
+            b_ent = bmap[dotted.replace(".", "/")]
+            if obs_old.get(f"SHA_{dotted}") != b_ent["selectedOriginalSha256"]:
+                raise ValueError(f"{cid}: saved jvmOldAlone SHA_{dotted} != selectedOriginalSha256")
+            if obs_side.get(f"SHA_{dotted}") != b_ent["emittedRelocatedSha256"]:
+                raise ValueError(f"{cid}: saved jvmRelocatedBesideNew SHA_{dotted} != emittedRelocatedSha256")
+        prov_pins = req["pins"]["providerClassSha256"]
+        exp_new_pins = {
+            "app.OrderScorer": prov_pins["new_build"]["app/OrderScorer"],
+            "dep.Hop1": prov_pins["new_lib"]["dep/Hop1"],
+            "dep.ProviderCodec": prov_pins["new_lib"]["dep/ProviderCodec"],
+            "newonly.FutureGate": prov_pins["new_lib"]["newonly/FutureGate"],
+        }
+        for dotted_new, exp_sha in exp_new_pins.items():
+            if obs_side.get(f"NEW_SHA_{dotted_new}") != exp_sha:
+                raise ValueError(f"{cid}: saved NEW_SHA_{dotted_new} != pinned new class sha256")
+
         seen_codec_reloc_shas.add(codec_binding["emittedRelocatedSha256"])
 
     if len(seen_codec_reloc_shas) != len(expected_ids):

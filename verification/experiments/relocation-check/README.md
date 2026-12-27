@@ -96,7 +96,8 @@ Before inspecting the worker's output, reviewer `lc-r-5` independently selected 
 
 ## Reproduction and Second-Tree Replay
 
-1. **Fast offline validation of saved requests and 7-test unit + JVM suite (`< 3 s`, zero Cargo)**:
+1. **Fast offline replay of saved requests + fresh `java -Xverify:all` unit suite (`< 7 s`, zero Cargo)**:
+   - `--verify-saved` runs [`validate_relocation.py`](validate_relocation.py) offline and cross-checks saved `jvmOldAlone` and `jvmRelocatedBesideNew` outcomes and class-resource SHA-256 digests (old, relocated, and new deployment classes including `app.OrderScorer`) against the pinned `.class` digests; [`check_relocation.py`](check_relocation.py) executes fresh `java -Xverify:all` runs in `~/.cache/in-the-loop/` scratch to re-observe live class loading directly:
    ```sh
    python3 -B verification/experiments/relocation-check/extract_relocations.py --verify-saved
    python3 -B verification/experiments/relocation-check/check_relocation.py -v
@@ -131,4 +132,4 @@ Before inspecting the worker's output, reviewer `lc-r-5` independently selected 
 
 ## What Reopens This Evidence
 
-Re-run [`extract_relocations.py`](extract_relocations.py) (under the 4 GiB `systemd-run --user` scope) and [`check_relocation.py`](check_relocation.py) if any byte changes in [`lib/src/relocate.rs`](../../../lib/src/relocate.rs), [`lib/src/classpath.rs`](../../../lib/src/classpath.rs), [`lib/src/class_bindings.rs`](../../../lib/src/class_bindings.rs), [`lib/src/classfile/mod.rs`](../../../lib/src/classfile/mod.rs), [`lib/src/classfile/bytecode.rs`](../../../lib/src/classfile/bytecode.rs), or [`lib/src/equivalence.rs`](../../../lib/src/equivalence.rs), if the ordered classpath providers, prefix, or entry points change, or if a JDK / Rust toolchain upgrade alters constant-pool sharing, `StackMapTable` emission, or class-loader resolution.
+The reviewed repository revision is the exact provenance pin for both [`validate_relocation.py`](validate_relocation.py) (whose digest is also recorded as `validatorScriptSha256` in [`results/relocation-summary.json`](results/relocation-summary.json)) and [`extract_relocations.py`](extract_relocations.py). Re-run [`extract_relocations.py`](extract_relocations.py) (under the 4 GiB `systemd-run --user` scope) and [`check_relocation.py`](check_relocation.py) if any byte changes in [`validate_relocation.py`](validate_relocation.py), [`extract_relocations.py`](extract_relocations.py), [`lib/src/relocate.rs`](../../../lib/src/relocate.rs), [`lib/src/classpath.rs`](../../../lib/src/classpath.rs), [`lib/src/class_bindings.rs`](../../../lib/src/class_bindings.rs), [`lib/src/classfile/mod.rs`](../../../lib/src/classfile/mod.rs), [`lib/src/classfile/bytecode.rs`](../../../lib/src/classfile/bytecode.rs), or [`lib/src/equivalence.rs`](../../../lib/src/equivalence.rs), if the ordered classpath providers, prefix, or entry points change, or if a JDK / Rust toolchain upgrade alters constant-pool sharing, `StackMapTable` emission, or class-loader resolution.

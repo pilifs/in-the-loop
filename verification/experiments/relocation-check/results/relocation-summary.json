@@ -13,6 +13,7 @@
     "python": "3.14.4",
     "libCrateManifestSha256": "f64b53292ede40ea57e9313c514043fda957c4c02e369659a1153093984a8554"
   },
+  "validatorScriptSha256": "41db5cb8702dc8c3277256b4d68fa1ac083af146b475af87b10543ad4d7f5511",
   "producerRustFilesSha256": {
     "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
     "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
@@ -247,6 +248,8 @@
         "SHA_dep.Token": "a8767b21711ef3a4976048055a313cc6ebb132c31969f0a90cfe789e3daf2769",
         "NEW_SCORE_5": "RET:24679",
         "NEW_PROBE_5": "RET:5560",
+        "NEW_SHA_app.OrderScorer": "99c7e59e382ab151423d40f0357354c065dc5cd291106847e05cd9b4c2b5f9cb",
+        "NEW_SHA_dep.Hop1": "d1ae09e1d399b770341eb54d19c62302da8b4ba7cf80b80fa69771a6adbbc543",
         "NEW_SHA_dep.ProviderCodec": "f8571545e067af2f766cac684714c778ff5844f1d26c52eb0e4c5a6f043bb872",
         "NEW_SHA_newonly.FutureGate": "3d4a55bb141ef5b5c679dc306b8cb081962a7c36b98cabafd94e24bea03e719f"
       }
@@ -467,6 +470,8 @@
         "SHA_dep.Token": "a8767b21711ef3a4976048055a313cc6ebb132c31969f0a90cfe789e3daf2769",
         "NEW_SCORE_5": "RET:24679",
         "NEW_PROBE_5": "RET:5560",
+        "NEW_SHA_app.OrderScorer": "99c7e59e382ab151423d40f0357354c065dc5cd291106847e05cd9b4c2b5f9cb",
+        "NEW_SHA_dep.Hop1": "d1ae09e1d399b770341eb54d19c62302da8b4ba7cf80b80fa69771a6adbbc543",
         "NEW_SHA_dep.ProviderCodec": "f8571545e067af2f766cac684714c778ff5844f1d26c52eb0e4c5a6f043bb872",
         "NEW_SHA_newonly.FutureGate": "3d4a55bb141ef5b5c679dc306b8cb081962a7c36b98cabafd94e24bea03e719f"
       }
@@ -950,6 +955,7 @@
   ],
   "reopeningTriggers": [
     "Any byte change to lib/src/relocate.rs, lib/src/classpath.rs, lib/src/class_bindings.rs, or lib/src/equivalence.rs",
+    "Any byte change to validate_relocation.py or extract_relocations.py (pinned by the reviewed repository revision and validatorScriptSha256)",
     "Any change to ordered old/new classpath providers, prefix, entry points, or compiled class files",
     "Any JDK / javac / rustc upgrade changing constant-pool sharing, StackMapTable emission, or class-loader resolution"
   ]
