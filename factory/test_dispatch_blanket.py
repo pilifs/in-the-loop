@@ -250,7 +250,8 @@ class Window(unittest.TestCase):
                  message="Leaf album", everybody="Colors", sections=[dict(members=["A"], text="Green")])
         text = b.reader(None, m, seat, "", [])
         self.assertIn("Start no new work", text)
-        self.assertIn("Context only", text)
+        self.assertNotIn("Blue", text)
+        self.assertNotIn("Leaf album", text)
         part["category"] = "answer"
         self.assertIn("starts no new work", b.reader(None, m, seat, "", []))
 

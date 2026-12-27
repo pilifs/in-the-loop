@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:12:09.364Z",
-  "duration_seconds": 200907,
+  "ended": "2026-12-27T05:18:55.476Z",
+  "duration_seconds": 201313,
   "stats": {
     "turns": 34,
-    "api_calls": 2870,
-    "tool_calls": 5134,
-    "tool_errors": 84,
+    "api_calls": 2897,
+    "tool_calls": 5182,
+    "tool_errors": 85,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 4977287,
-      "output_tokens": 1186556,
-      "cache_read_input_tokens": 791455964,
+      "input_tokens": 5001888,
+      "output_tokens": 1200855,
+      "cache_read_input_tokens": 801894325,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2821,
-    "Bash": 2245,
-    "apply_patch": 57,
+    "exec": 2848,
+    "Bash": 2264,
+    "apply_patch": 59,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -54,6 +54,7 @@
     "factory/services/dispatch_entry.py",
     "factory/services/dispatch_groups.py",
     "factory/services/dispatch_history.py",
+    "factory/services/dispatch_line.py",
     "factory/services/dispatch_permission.py",
     "factory/services/dispatch_prompt.py",
     "factory/services/dispatch_recipient.py",
@@ -174,24 +175,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:12:09.364Z",
+      "ended": "2026-12-27T05:18:55.476Z",
       "turns": 3,
-      "api_calls": 296,
+      "api_calls": 323,
       "usage": {
-        "input_tokens": 650057,
-        "output_tokens": 105878,
-        "cache_read_input_tokens": 64934907,
+        "input_tokens": 674658,
+        "output_tokens": 120177,
+        "cache_read_input_tokens": 75373268,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 372499
+      "peak_context_tokens": 396826
     }
   ],
   "log": {
-    "sha256": "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2",
-    "bytes": 29730863,
-    "lines": 23106,
+    "sha256": "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76",
+    "bytes": 29921110,
+    "lines": 23341,
     "gzip_bytes": null,
-    "cutId": "178ae695f8ba0a628118fd91e79243e5cdabd3cf0b359d6918245deaec911ffc",
+    "cutId": "4a69363a93c0a90c23b626d370743cd9556563f0cefbb440de3190f9a94d812f",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1028,6 +1029,14 @@
       "summary": "Deliver a reviewed Pairs close only to members still open",
       "body": "Match both original owners, assignment IDs, final handoff and review through the approval and first delivery. A later report invalidates the close. Retain earlier reads and the existing signed audience, serialize structured closes across the approval routes and exclude obsolete close offers from idle stops.\n\nQuick run 6c4d28be678143a48e05bfd5defb4dcb passed 2,508 checks with 218 replays and 19 regression checks. Historical checks failed for both recipient orders, stale offers and idle misses. Disposable trials covered competing approvals, delayed offers, a changed owner and a fresh round.",
       "log_sha256": "e96ae329d39805a0f5f73428783176b08d4dc079cc2c7bdf042cd3f753d57ed2"
+    },
+    {
+      "change_id": "rkqwvulzumlszkpnmskwmxyrulrzqqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report the remaining Pairs member and keep personal closes usable",
+      "body": "Share one transition notice between concurrent waits and active grants. Show the old round, remaining member and evidence state. Keep personal approvals independent of automatic review checks, reserve each affected seat, and let the sender withdraw an untouched obsolete close. Link the three historical checks to their repair.\n\nQuick run 4f4129d28e3d42028c186bdf0e2f0036 passed 2,509 checks and 218 replays. Two disposable cycles exercised delayed review, reader restart, scheduled and blanket closes and a separate authorized start. The standing list, blanket and both together covered both close orders and one superseded report.",
+      "log_sha256": "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76"
     }
   ],
   "logs": {
@@ -1892,6 +1901,15 @@
       "lines": 23106,
       "gzip_bytes": null,
       "cutId": "178ae695f8ba0a628118fd91e79243e5cdabd3cf0b359d6918245deaec911ffc",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "827ca0064337fead5e62a9a855e36d941e93b108ae42fe583cb3e19f5acf0d76": {
+      "url": null,
+      "bytes": 29921110,
+      "lines": 23341,
+      "gzip_bytes": null,
+      "cutId": "4a69363a93c0a90c23b626d370743cd9556563f0cefbb440de3190f9a94d812f",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

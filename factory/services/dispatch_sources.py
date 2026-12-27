@@ -215,7 +215,7 @@ def evidence(d, req, info, seats, grant, ref, save):
         pages.append(("Review " + value["reviewer"], report(d, review)))
     elif cat == "close":
         from . import dispatch_close as closing
-        state = closing.inspect(d, seats, batch=info.get("issued"))
+        state = closing.inspect(d, seats, batch=info.get("issued"), landed=not save)
         if not state.remaining:
             raise closing.Finished(state.describe())
         info.update(review=state.review, revision=state.revision)

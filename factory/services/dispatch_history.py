@@ -205,6 +205,7 @@ def mark(d, ticket, result):
 
 def today(d, actor):
     from . import dispatch_list as lists, dispatch_permission as permission
+    from .dispatch_close import half_closed
     if actor.get("kind") != "person":
         name = permission.advisor(d)
         seat = pairing.member(d.work, name)
@@ -218,6 +219,7 @@ def today(d, actor):
             grant, book = lists.verify(d, ref)
             lists.active(d, ref, grant)
             lines.append(f"{book['number']} · until {permission.utc(grant['until'])}")
+            lines.extend(text for _, text, _ in half_closed(d, book["teams"].values()))
         except Problem as exc:
             lines.append("Inactive · " + str(exc))
         if why := problem(d, ref, rows):
@@ -269,7 +271,7 @@ def relay_reminders(d, rows):
     return lines, changes
 
 
-def updates(d, actor):
+def updates(d, actor, *, pairs=None):
     """Read first. A wait advances its cursor after preparing the offers, immediately before returning."""
     from . import dispatch_list as lists
     ref, _ = d.work.value(GRANT)
@@ -295,6 +297,8 @@ def updates(d, actor):
         return [f"Standing sends stopped · {why} · check dispatch show today"], False, [
             *checks, itl.put(notice, True, 0)]
     cursor, gen = d.work.value(lists.CURSOR)
+    if pairs is not None:
+        pairs.extend(book["teams"].values())
     allowed = {s["name"]: s["owner"] for team in book["teams"].values() for s in team.values()}
     lines, changes = relay_reminders(d, rows)
     last = cursor

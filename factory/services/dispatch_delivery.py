@@ -437,7 +437,7 @@ class Deliveries:
             index, section = line.section_for(m, seat["name"])
             required = landed(section)
             valid = availability
-            if required and state == "withdrawn":
+            if state == "withdrawn":
                 valid = last = "withdrawn"
             elif seat["name"] in closes and state not in ("read", "completed"):
                 valid = closes[seat["name"]]

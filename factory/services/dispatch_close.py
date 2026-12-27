@@ -33,6 +33,12 @@ class State:
         return lists.GRANT + "/close/" + key(self.members)
 
     @property
+    def reservations(self):
+        # The old list key covers the pair. Seat keys also serialize an
+        # explicit personal close for just one member of that same pair.
+        return [self.reservation, *("dispatch/close/seat/" + ref for ref in self.members.values())]
+
+    @property
     def remaining(self):
         return sorted(self.members.keys() - self.closed)
 
@@ -130,15 +136,23 @@ def sections(m):
         if request.get("category") != "close":
             continue
         seats = [s for s in m["recipients"] if s["name"] in part["members"]]
-        require(seats and request.get("reference") == dict(team=seats[0]["team"], round=seats[0]["round"]),
-                "name the original team and round for a close")
+        if "blanket" in m:
+            require(seats and request.get("reference") == dict(team=seats[0]["team"], round=seats[0]["round"]),
+                    "name the original team and round for a close")
         source = group["checked"]["sections"][i] if "blanket" in m else {}
         yield seats, source.get("revision"), source.get("review")
 
 
 def current(d, m, batch=None, *, landed=True):
     for seats, revision, review in sections(m):
-        yield inspect(d, seats, batch=batch, revision=revision, review=review, landed=landed)
+        if "blanket" in m or "standing" in m:
+            yield inspect(d, seats, batch=batch, revision=revision, review=review, landed=landed)
+        else:
+            # The person can settle a stopped or superseded round directly.
+            # The ordinary recipient and landing conditions still apply.
+            members = {s["name"]: s["assignment"] for s in seats}
+            closed = frozenset(s["name"] for s in seats if retired(d.work, m, s))
+            yield State(seats[0]["team"], seats[0]["round"], "", "", members, closed, ())
 
 
 def retired(work, m, seat):
@@ -155,9 +169,9 @@ def retired(work, m, seat):
             and pairing.session(event["actor"]) == "pairs/session/" + seat["owner"])
 
 
-def claim(d, state, batch):
+def claim(d, state, batch, name=None):
     """Share the existing standing reservation with blanket and personal group approvals."""
-    name = state.reservation
+    name = name or state.reservation
     prior, generation = d.work.value(name)
     if prior:
         from factory.rules.pair_dispatch import decode
@@ -174,6 +188,9 @@ def claim(d, state, batch):
         if "blanket" in old:
             from .dispatch_blanket import GRANT
             ended |= d.work.value(GRANT)[0] != old["blanket"]["grant"] or old["blanket"]["until"] <= d.clock()
+        if "chat" in old:
+            from .dispatch_permission import PERMISSION
+            ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
         require(ended or all(s == "withdrawn" for s in states), "a close is pending · check dispatch overview")
     return itl.put(name, batch, generation)
 
@@ -183,7 +200,8 @@ def reserve(d, m, batch):
     for state in current(d, m, landed="standing" not in m):
         if not state.remaining:
             raise Finished(state.describe())
-        changes.extend([*state.checks, claim(d, state, batch)])
+        changes.extend(state.checks)
+        changes.extend(claim(d, state, batch, k) for k in state.reservations)
     return changes
 
 
@@ -192,10 +210,12 @@ def gate(d, m, batch, name):
     for state in current(d, m, batch):
         if name in state.closed:
             raise Finished(f"{name} · {OBSOLETE} · {state.describe()}. Nothing to do.")
-        value, generation = d.work.value(state.reservation)
-        # Existing numbered approvals predate the shared reservation.
-        require(value in (None, batch), "close replaced")
-        checks.extend([*state.checks, itl.check(name=state.reservation, generation=generation)])
+        checks.extend(state.checks)
+        for marker in state.reservations:
+            value, generation = d.work.value(marker)
+            # Existing numbered approvals predate the shared reservation.
+            require(value in (None, batch), "close replaced")
+            checks.append(itl.check(name=marker, generation=generation))
     return checks
 
 
@@ -207,3 +227,65 @@ def availability(d, m, batch):
     except Problem as exc:
         return {s["name"]: CHANGED + " · " + str(exc) for s in m["recipients"]}
     return result
+
+
+def window_pairs(grant):
+    """Never combine complementary partial grants to make a pair."""
+    teams = {}
+    for name, seat in grant["seats"].items():
+        teams.setdefault(seat["team"], []).append(dict(seat, name=name))
+    return [{s["role"]: s for s in team} for team in teams.values()
+            if len(team) == 2 and {s["role"] for s in team} == set(pairing.EDITORS)]
+
+
+def half_closed(d, pairs):
+    """Read-only facts for the wait and both reports, including rounds begun before opening."""
+    from .dispatch_blanket_limits import snapshot
+    by_pair = {tuple((s["name"], s["owner"]) for s in (pair[k] for k in pairing.EDITORS)): pair
+               for pair in pairs if set(pair) == set(pairing.EDITORS)}
+    names = sorted({name for pair in by_pair for name, _ in pair})
+    rows = snapshot(d.work, [{"value": pairing.active(n)} for n in names])
+    active = {name: row["value"] for name, row in zip(names, rows, strict=True)}
+    for identity, pair in by_pair.items():
+        names = [n for n, _ in identity]
+        opened = [name for name in names if active[name]]
+        if len(opened) != 1:
+            continue
+        name = opened[0]
+        member = pairing.event(d.work, active[name], "PairAssigned")
+        team, number = member["data"]["team"], member["data"]["round"]
+        label = f"{team}/{number} · still open {name}"
+        recorded = False
+        try:
+            entries, _ = roster(d.work, names)
+            seats = [s for s, _, _ in entries]
+            require(all(s["role"] == role and s["round"] == number and s["team"] == team
+                        and all(s[k] == pair[role][k] for k in ("name", "team", "client", "owner"))
+                        for s, role in zip(seats, pairing.EDITORS)), "different assignment or owner")
+            state = inspect(d, seats, landed=False)
+            if state.remaining != opened:
+                continue
+            prior = d.work.value(state.reservation)[0]
+            if prior:
+                recorded = True
+                reason = "close recorded · check dispatch overview"
+            elif line.missing(d, [state.revision]):
+                reason = "awaiting landing " + state.revision
+            else:
+                reason = "reviewed and landed " + state.revision + " · check review, then send close"
+        except Problem as exc:
+            reason = "close unavailable · " + str(exc)
+        yield active[name], label + " · " + reason, recorded
+
+
+def notices(d, pairs):
+    """The same transition may belong to two grants or two concurrent waits."""
+    lines, changes = [], []
+    for member, text, recorded in half_closed(d, pairs):
+        marker = "dispatch/close/notice/" + key([d.scope, member])
+        old, generation = d.work.value(marker)
+        if old == key(text) or old and recorded:
+            continue
+        lines.append(text)
+        changes.append(itl.put(marker, key(text), generation))
+    return lines, changes

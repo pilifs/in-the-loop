@@ -689,3 +689,68 @@ class Closing(unittest.TestCase):
                 if "command" in row:
                     row["command"]["state"] = "read"
             self.assertEqual(limits.inspect(self.d, grant, "old")[1], "three-misses")
+
+    def test_personal_close_keeps_the_same_recipients_without_requiring_a_positive_review(self):
+        from factory.services import dispatch_close as closing
+        m, seat = self.blanket()
+        report = self.events[seat["assignment"]][0]
+        report["event"]["data"]["state"] = "working"
+        self.close("W")
+        with self.assertRaisesRegex(Problem, "working"):
+            closing.reserve(self.d, m, "auto")
+        m.pop("blanket")
+        current = list(closing.current(self.d, m))[0]
+        self.assertEqual(current.remaining, ["R"])
+        with self.assertRaisesRegex(Problem, "already closed"):
+            closing.gate(self.d, m, "manual", "W")
+        self.assertTrue(closing.gate(self.d, m, "manual", "R"))
+        self.assertIn(current.reservation, [c["put"]["name"] for c in closing.reserve(self.d, m, "manual")])
+
+    def test_pending_personal_close_and_both_automatic_paths_share_a_seat_reservation(self):
+        from factory.services import dispatch_close as closing
+        m, seat = self.blanket()
+        m["group"]["checked"]["sections"][0]["review"] = key(["R", "reviewed"])
+        auto = closing.reserve(self.d, m, "auto")
+        standing = closing.reserve(self.d, self.m, "list")
+        m.pop("blanket")
+        m["recipients"] = [seat]
+        m["sections"] = [dict(members=["W"])]
+        personal = closing.reserve(self.d, m, "person")
+        def markers(changes):
+            return {c["put"]["name"] for c in changes if "put" in c}
+        self.assertEqual(len(markers(auto) & markers(standing) & markers(personal)), 1)
+        self.assertFalse(any(c.get("put", {}).get("expect") for c in auto + standing + personal))
+
+    def test_the_wait_shares_one_transition_across_grants_and_rechecks_the_landing(self):
+        from factory.services import dispatch_close as closing
+        pair = {s["role"]: s for s in self.people.values()}
+        self.d.scope = "trial"
+        self.close("W")
+        for row in self.assignments:
+            row["event"]["kind"] = "PairAssigned"
+            self.rows[row["event"]["id"]] = row
+        self.d.work.ask.return_value = dict(answers=[dict(value=self.people["R"]["assignment"]), dict(value=None)])
+        def poll():
+            return closing.notices(self.d, [pair, pair])
+        with patch.object(closing.line, "missing", return_value=[self.rev]) as missing:
+            lines, changes = poll()
+            self.assertEqual(len(lines), 1)
+            self.assertIn("still open R · awaiting landing", lines[0])
+            marker = changes[0]["put"]
+            self.d.work.value.side_effect = lambda k: (marker["value"], 1) if k == marker["name"] else (None, 0)
+            self.assertEqual(poll(), ([], []))
+            missing.return_value = []
+            lines, changes = poll()
+            self.assertIn("reviewed and landed", lines[0])
+            self.assertEqual(changes[0]["put"]["expect"], 1)
+            self.assertEqual(closing.notices(self.d, [dict(worker=pair["worker"]), dict(reviewer=pair["reviewer"])]), ([], []))
+
+    def test_a_landing_hold_prevents_automatic_close_until_released(self):
+        from factory.services import dispatch_close as closing, dispatch_blanket_audit as audit
+        self.d.work.value.side_effect = lambda name: ("batch", 3)
+        self.rows["batch"]["event"] = dict(kind="DispatchBlanketApproval")
+        with patch.object(audit, "hold_entries", return_value=[dict(team="oak", round="red")]) as held:
+            with self.assertRaisesRegex(Problem, "held"):
+                closing.inspect(self.d, self.m["recipients"])
+            held.return_value = []
+            self.assertEqual(closing.inspect(self.d, self.m["recipients"]).revision, self.rev)

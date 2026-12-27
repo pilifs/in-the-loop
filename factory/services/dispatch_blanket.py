@@ -375,6 +375,9 @@ def release(desk, actor, selector):
             if isinstance(exc, Finished) or why.endswith(COMPLETE):
                 lines.append(f"{name} · {why} · nothing sent")
                 continue
+            if why.startswith("waiting for the landing"):
+                lines.append(f"{name} · not now, try again after the landing · {why}")
+                continue
             if isinstance(exc, itl.Refused) or any(word in why for word in (
                     "moved", "moving", "unconfirmed message", "changed during lookup")):
                 lines.append(f"{name} · not now, try again · {why}")
@@ -453,7 +456,7 @@ def reader(d, m, seat, confirmation, pages):
         lines.append("Work only within the verified source. Leave any other request and report it.")
     elif part["category"] == "close":
         lines.append("Check the landing. Sync, settle advice and close this round. Keep the workspace. Start no new work.")
-        lines.append("Keep handoff or reviewed as the last report before closing. Context only applies to this round.")
+        lines.append("Keep handoff or reviewed as the last report before closing.")
         if confirmation:
             lines.append(confirmation.rstrip())
         return "\n".join(lines)

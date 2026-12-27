@@ -78,6 +78,42 @@
       "tests": [
         "factory/test_dispatch_standing.py::Closing.test_closed_seats_do_not_add_misses_but_unconfirmed_reads_still_count"
       ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_personal_close_keeps_the_same_recipients_without_requiring_a_positive_review"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A personal approval can settle work without a final review but cannot wake an already closed seat.",
+      "reason": "Change the same structured draft from blanket to ordinary approval after superseding the worker handoff.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_personal_close_keeps_the_same_recipients_without_requiring_a_positive_review"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_pending_personal_close_and_both_automatic_paths_share_a_seat_reservation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A personal single-seat close competes with both forms of automatically authorized close.",
+      "reason": "Inspect the common compare-and-set key before the write. The rehearsal races all three actual operations.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_pending_personal_close_and_both_automatic_paths_share_a_seat_reservation"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_the_wait_shares_one_transition_across_grants_and_rechecks_the_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Overlapping grants report a partial close once and the landing is a separate transition.",
+      "reason": "Replay the same active seat with an unchanged cursor, change only writer ancestry and check two partial grants separately.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_the_wait_shares_one_transition_across_grants_and_rechecks_the_landing"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::Closing.test_a_landing_hold_prevents_automatic_close_until_released"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An active blanket landing hold prevents automatic close until a separate release.",
+      "reason": "Keep review and handoff fixed while the independently verified hold state changes.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Closing.test_a_landing_hold_prevents_automatic_close_until_released"
+      ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }
   ]
