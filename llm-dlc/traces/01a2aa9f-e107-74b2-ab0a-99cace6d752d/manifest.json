@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T05:10:11.259Z",
-  "duration_seconds": 188936,
+  "ended": "2026-12-27T05:37:16.321Z",
+  "duration_seconds": 190561,
   "stats": {
-    "turns": 26,
-    "api_calls": 2110,
-    "tool_calls": 3557,
+    "turns": 28,
+    "api_calls": 2151,
+    "tool_calls": 3628,
     "tool_errors": 49,
     "compactions": 4,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 3182808,
-      "output_tokens": 641956,
-      "cache_read_input_tokens": 622080816,
+      "input_tokens": 3220986,
+      "output_tokens": 653941,
+      "cache_read_input_tokens": 643134435,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1739,
-    "Bash": 1557,
+    "exec": 1775,
+    "Bash": 1591,
     "wait": 99,
     "send_message": 65,
-    "followup_task": 63,
+    "followup_task": 64,
     "apply_patch": 16,
     "send_message_to_user_async": 6,
     "list_agents": 4,
@@ -118,24 +118,24 @@
     {
       "index": 4,
       "started": "2026-12-26T15:24:48.521Z",
-      "ended": "2026-12-27T05:10:11.259Z",
-      "turns": 9,
-      "api_calls": 471,
+      "ended": "2026-12-27T05:37:16.321Z",
+      "turns": 11,
+      "api_calls": 512,
       "usage": {
-        "input_tokens": 653080,
-        "output_tokens": 133160,
-        "cache_read_input_tokens": 132687474,
+        "input_tokens": 691258,
+        "output_tokens": 145145,
+        "cache_read_input_tokens": 153741093,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499564
+      "peak_context_tokens": 535956
     }
   ],
   "log": {
-    "sha256": "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b",
-    "bytes": 21913271,
-    "lines": 16425,
+    "sha256": "8e9b5af9efcaa5ac0e68d73f7dcbd36d1e0f89917df3146cc568c94e3b74ff47",
+    "bytes": 22227928,
+    "lines": 16735,
     "gzip_bytes": null,
-    "cutId": "0887e74d9e3a1ede7d8ef3aa4bc63bf9ff4eb1a23d35d4694ad378ec7b94f72c",
+    "cutId": "aa35191a315fd7aa3bb0afea95e579f0829ce4de05203d5a221627c380ed0049",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -612,6 +612,14 @@
       "summary": "Carry the default charset into virtual reader methods",
       "body": "Let a concrete application receiver take the opaque default as its sole Charset argument. Require public application bytecode at dispatch and execute the selected override normally. Its side effects and exceptions remain visible, and using the default to decode bytes or to track byte positions still stops the check.\n\nDirect checks recovered all eight answers of example 339. Both versions also matched their expected outcomes on all 60 JVM defaults. For 345 and 347 the previously blocked first selectors and the known failing selectors agreed with earlier answers. The charset, image and unrelated opaque-reference controls, 96 quick Python tests and 218 replays passed.",
       "log_sha256": "1188a4eba4a5601dc1ede155fc7713d257e2cbe45e5001536500019e9700327b"
+    },
+    {
+      "change_id": "ykwnwwpzswmvpmonsvkpmstyxylysovs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close the four charset findings from the registered L1 repeat",
+      "body": "On 085246994ac6 the native checker again proved the skip, empty-read and marked-reset properties under their original guards. The unmarked-reset claim remains false. The JVM replayed the same counterexample as before. Record the successful startup conditions and distinguish the single witness replay from the separate 60-default control.\n\nVerified each receipt, registration, archive digest and checker outcome against the earlier and merged runs. Only VF-209 through VF-212 changed. All 28 quick tests and 218 saved replays passed. No JVM sweep or proof was rerun.",
+      "log_sha256": "8e9b5af9efcaa5ac0e68d73f7dcbd36d1e0f89917df3146cc568c94e3b74ff47"
     }
   ],
   "logs": {
@@ -1035,6 +1043,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ea00f584de31166c70b6d97a3965c33b1e47f8c5f3952b2079a9c8a4a458a189",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "8e9b5af9efcaa5ac0e68d73f7dcbd36d1e0f89917df3146cc568c94e3b74ff47": {
+      "url": null,
+      "bytes": 22227928,
+      "lines": 16735,
+      "gzip_bytes": null,
+      "cutId": "aa35191a315fd7aa3bb0afea95e579f0829ce4de05203d5a221627c380ed0049",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
