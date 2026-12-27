@@ -88,20 +88,20 @@ class OlderBranch(unittest.TestCase):
         """So the exception stays until no unlanded work starts before the landing of proof-03, a9502fa5cfe7."""
         root = self.enterContext(tempfile.TemporaryDirectory())
         subprocess.run(["git", "init", "-q", root], check=True)
-        call = Authority(root).call
+        call = cache(Authority(root).call)  # the same history is read four times
         accepted, own = (notes.render(doc, "2026/12") for doc in (
             authored("earlier"), notes.describe("capability", "mine", "Mine", "Made up.", {"mine.txt": b"two"})))
 
-        def commit(files, *parents):
-            lines = ["commit refs/heads/made-up", "mark :1", "committer A <a@example.invalid> 0 +0000", "data 1", "x"]
-            lines += [f"{word} {parent}" for word, parent in zip(("from", "merge"), parents)]
+        # Four commits, each with its parents by number: the base, an older branch, the line, and the branch once it took the line.
+        page, stream = ("lib/a.txt", b"current"), []
+        for i, (parents, files) in enumerate((((), [("lib/a.txt", b"one")]), ((1,), [("mine.txt", b"one")]), ((1,), [page, accepted]),
+                                              ((2, 3), [page, accepted, ("mine.txt", b"two"), own])), 1):
+            stream += ["commit refs/heads/made-up", f"mark :{i}", "committer A <a@example.invalid> 0 +0000", "data 1", "x"]
+            stream += [f"{word} :{parent}" for word, parent in zip(("from", "merge"), parents)]
             for path, raw in files:
-                lines += [f"M 100644 inline {path}", f"data {len(raw)}", raw.decode()]
-            return call("fast-import", "--quiet", "--force", data="\n".join([*lines, "get-mark :1", ""]).encode()).decode().strip()
-
-        base = commit([("lib/a.txt", b"one")])
-        older, line = commit([("mine.txt", b"one")], base), commit([("lib/a.txt", b"current"), accepted], base)
-        merge = commit([("lib/a.txt", b"current"), accepted, ("mine.txt", b"two"), own], older, line)
+                stream += [f"M 100644 inline {path}", f"data {len(raw)}", raw.decode()]
+            stream.append(f"get-mark :{i}")
+        base, older, line, merge = call("-c", "core.fsync=none", "fast-import", "--quiet", "--force", data="\n".join([*stream, ""]).encode()).decode().split()
         pins = (line, accepted[0], "lib/a.txt", notes.digest(b"earlier"), notes.digest(b"current"))
         with mock.patch.object(notes, "_PROOF_03_EVIDENCE", pins):
             self.assertEqual(notes.validate(call, older, merge), {accepted[0], own[0]}, "sync.py commit asks from the first parent")
