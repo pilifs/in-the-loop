@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T05:28:06.787Z",
-  "duration_seconds": 201865,
+  "ended": "2026-12-27T05:28:52.243Z",
+  "duration_seconds": 201910,
   "stats": {
     "turns": 34,
-    "api_calls": 2935,
-    "tool_calls": 5248,
+    "api_calls": 2940,
+    "tool_calls": 5256,
     "tool_errors": 87,
     "compactions": 7,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5036736,
-      "output_tokens": 1219992,
-      "cache_read_input_tokens": 817675746,
+      "input_tokens": 5040343,
+      "output_tokens": 1221350,
+      "cache_read_input_tokens": 819839009,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2886,
-    "Bash": 2291,
+    "exec": 2891,
+    "Bash": 2294,
     "apply_patch": 60,
     "send_message_to_user_async": 4,
     "wait": 4,
@@ -176,24 +176,24 @@
     {
       "index": 7,
       "started": "2026-12-26T23:09:26.467Z",
-      "ended": "2026-12-27T05:28:06.787Z",
+      "ended": "2026-12-27T05:28:52.243Z",
       "turns": 3,
-      "api_calls": 361,
+      "api_calls": 366,
       "usage": {
-        "input_tokens": 709506,
-        "output_tokens": 139314,
-        "cache_read_input_tokens": 91154689,
+        "input_tokens": 713113,
+        "output_tokens": 140672,
+        "cache_read_input_tokens": 93317952,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 431304
+      "peak_context_tokens": 434846
     }
   ],
   "log": {
-    "sha256": "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22",
-    "bytes": 30211257,
-    "lines": 23666,
+    "sha256": "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a",
+    "bytes": 30242082,
+    "lines": 23708,
     "gzip_bytes": null,
-    "cutId": "cf1c4a31313dda8bcfe36612ad6e4bf8a641e7de3d41d05b6c4dc6d9cfb3529b",
+    "cutId": "be46b6e9236c43ff8d2952801d9f09f459c311f703502486be07118853ed8169",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1054,6 +1054,14 @@
       "summary": "Honor earlier close approvals across a dispatcher upgrade",
       "body": "Check delivery history for the exact assignment before its first shared reservation. This covers a previously offered or pending close from an older signed group. Document final report retention, recovery after a superseded report and separate numbered messages for unrelated teams.\n\nThe historical check reproduced a duplicate on ed1171b724a9. A disposable upgrade used a jet-10 archive, repeated the close under the list and observed one queue call. Quick run d86462dfda744662bd7546e10ce003e1 passed 2,479 checks and 218 replays. Documentation and inventory lint passed.",
       "log_sha256": "6ba08c567519f20ae1520407015a84a3d14db2ff4c76a84e4126989f71deab22"
+    },
+    {
+      "change_id": "suotqzwkrzqoqsxrrptwuuprollynzyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the upgrade regression to the shared close check",
+      "body": "Record the revision that recognizes an earlier structured approval. The historical test failed before the correction and passed in d86462dfda744662bd7546e10ce003e1. The record-only quick run 124209ce403140ab8e82adb6f3463be2 passed 28 checks and 218 replays.",
+      "log_sha256": "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a"
     }
   ],
   "logs": {
@@ -1945,6 +1953,15 @@
       "lines": 23666,
       "gzip_bytes": null,
       "cutId": "cf1c4a31313dda8bcfe36612ad6e4bf8a641e7de3d41d05b6c4dc6d9cfb3529b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d376d7209a245d6a8dda36a607ead1106ed7d13af243090b8c968fc59edb620a": {
+      "url": null,
+      "bytes": 30242082,
+      "lines": 23708,
+      "gzip_bytes": null,
+      "cutId": "be46b6e9236c43ff8d2952801d9f09f459c311f703502486be07118853ed8169",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
