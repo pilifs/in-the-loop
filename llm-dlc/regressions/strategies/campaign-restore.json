@@ -11,7 +11,9 @@
     {
       "strategy": "replay",
       "claim": "Repeated questions about a lost reply can identify a recorded advance but cannot send it again.",
-      "tests": ["replay:campaign-restore:made-up/lost-reply"],
+      "tests": [
+        "replay:campaign-restore:made-up/lost-reply"
+      ],
       "rule": "factory/rules/campaign_restore.py::reconcile",
       "origin": "synthetic",
       "expected": "Only the first trial names a durable receipt. The second remains uncertain. Neither authorizes a retry."
@@ -39,6 +41,27 @@
       "reason": "A replay assumes the second read saw the intervening Work transaction.",
       "alternative": "factory/test_campaign_restore.py::Cold.test_tail_shortened_even_with_an_adjusted_count",
       "shrink": "Append a single hold at the return from packing without a background process."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A second temporary directory works after the source workshop exits.",
+      "tests": [
+        "factory/test_campaign_restore.py::Cold.test_another_temporary_folder_after_source"
+      ],
+      "alternative": "factory/test_campaign_restore.py::Cold.test_no_access_to_old_checkout_or_fallback_to_line",
+      "reason": "Python caches its first default temporary folder separately from the environment. The source restored only the environment.",
+      "shrink": "Start with an empty directory cache and allocate another temporary folder after the first workshop closes."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Capture refuses a missing retained seat or missing trial parents before issuing a pin.",
+      "tests": [
+        "factory/test_campaign_restore.py::Cold.test_capture_needs_all_retained_seats",
+        "factory/test_campaign_restore.py::Cold.test_capture_needs_trial_parents"
+      ],
+      "alternative": "factory/test_campaign_restore.py::Cold.test_exact_prefix_reports_and_custody_without_live_state",
+      "reason": "Only the destination looked inside the reservation blob and read the Git parents.",
+      "shrink": "Remove one workspace from a disposable Git blob or withhold the trial parents before capture."
     }
   ]
 }

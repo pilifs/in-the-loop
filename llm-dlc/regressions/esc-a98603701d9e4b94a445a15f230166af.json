@@ -1,0 +1,45 @@
+{
+  "id": "esc-a98603701d9e4b94a445a15f230166af",
+  "paths": [
+    "factory/services/campaign_restore_lab.py"
+  ],
+  "stage": "review",
+  "head": "6611bde4a35cfe28ca3ecbdebc0433293b49b1e8",
+  "symptom": "A second temporary folder in the same Python process could use the deleted campaign source and fail.",
+  "evidence": "llm-dlc/loops/campaign-restore-results.md#reuse-the-same-process",
+  "next": "Restore Python's temporary directory setting after the source exits and check another allocation.",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "strategy": "campaign-restore",
+  "component": "Private campaign cold restore",
+  "originalRun": "evi-q148",
+  "detectingRun": "evi-q148 review",
+  "firstFailure": "6611bde4a35cfe28ca3ecbdebc0433293b49b1e8",
+  "submitted": "6611bde4a35cfe28ca3ecbdebc0433293b49b1e8",
+  "expected": "A second temporary directory works after the source workshop exits.",
+  "invariant": "The cached temporary directory and environment belong to the caller.",
+  "cause": "Python caches its first default temporary folder separately from the environment. The source restored only the environment.",
+  "miss": "missing scenario",
+  "whyMissed": "The source ran once and only the destination was restored twice.",
+  "lesson": "Start with an empty directory cache and allocate another temporary folder after the first workshop closes.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/campaign-restore-results.md#first-review",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_restore.py::Cold.test_another_temporary_folder_after_source",
+      "strategy": "tool",
+      "claim": "Teardown leaves the original cache available to Python.",
+      "control": "Start with no cached directory and require the next allocation to succeed.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-restore-results.md#check-both-boundaries-again"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-restore-results.md#check-both-boundaries-again",
+    "failure": "A second temporary folder in the same Python process could use the deleted campaign source and fail.",
+    "fixed": "A second temporary directory works after the source workshop exits."
+  }
+}

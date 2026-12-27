@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 
 from engine.python import itl_work as itl
 from factory.base import pairing
@@ -230,14 +231,17 @@ def source():
     with scratch("campaign-source-") as folder:
         env = _environment(Path(folder))
         env["PATH"] = os.pathsep.join(paths + [os.defpath])
-        before = dict(os.environ)
+        before, cached = dict(os.environ), tempfile.tempdir
         try:
             os.environ.clear()
             os.environ.update(env)
+            # Python caches this independently of TMPDIR, even across workshops.
+            tempfile.tempdir = folder
             with lab.workshop() as work:
                 _seed(work)
                 yield work
         finally:
+            tempfile.tempdir = cached
             os.environ.clear()
             os.environ.update(before)
 

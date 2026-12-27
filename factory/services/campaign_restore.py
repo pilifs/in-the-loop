@@ -7,11 +7,12 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 
 from factory.base.places import scratch
 from factory.base.problem import Problem
 from factory.base.refs import encoded, full_sha, key
-from factory.landing.campaign_line import ref
+from factory.landing.campaign_line import ref, seats
 from factory.rules.campaigns import digest, require
 from factory.rules.pair_dispatch import decode
 from . import campaign_fixture, campaign_integration, campaign_restore_read as reader, pairs
@@ -65,6 +66,22 @@ def _objects(repo, refs):
         sizes[oid] = [kind, int(size)]
     require(sum(size for _, size in sizes.values()) <= LIMIT, "campaign objects exceed rehearsal budget")
     return sizes
+
+
+def _check_repo(repo, name, refs, view):
+    """A source must meet the same reservation and ancestry checks as a cold destination."""
+    history = _git(repo, "rev-list", "--parents", "--stdin", data=_roots(refs))
+    parents = {line.split()[0]: line.split()[1:] for line in history.decode().splitlines()}
+    for trial in view["trials"]:
+        if "candidate" in trial:
+            require(parents.get(trial["candidate"]) == [trial["before"], trial["source"]],
+                    "trial has different parents")
+    reader = SimpleNamespace(call=lambda *args: _git(repo, *args))
+    held = seats(reader, refs[ref(name, "seats")])
+    roster = view["membership"]
+    require(held["campaign"] == name and all(held["workspaces"].get(m["workspace"])
+            for m in roster["members"] if m["team"] in roster["retained"]),
+            "workspace reservation evidence missing")
 
 
 def _needed(cut):
@@ -146,6 +163,7 @@ def capture(work, name):
     bodies = _bodies(work, cut)
     objects = _objects(work.root, refs)
     view = _verify(cut, refs, objects, bodies)
+    _check_repo(work.root, name, refs, view)
     original = campaign_integration.Integration(work, name)
     require(list(view["documents"].values()) == original.history(), "integration documents differ from CAM-05")
     queue, roster, _, _ = original.queue._read(name)
@@ -196,16 +214,7 @@ def restore(data, pin):
         require(_objects(repo, refs) == doc["objects"], "restored reachability differs")
         actual = _git(repo, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)")
         require(set(actual.decode().split()) == set(doc["objects"]), "unexpected objects in the pack")
-        history = _git(repo, "rev-list", "--parents", "--stdin", data=_roots(refs))
-        parents = {line.split()[0]: line.split()[1:] for line in history.decode().splitlines()}
-        for trial in view["trials"]:
-            if "candidate" in trial:
-                require(parents.get(trial["candidate"]) == [trial["before"], trial["source"]],
-                        "trial has different parents")
-        seats = decode(_git(repo, "cat-file", "blob", refs[ref(name, "seats")]))
-        require(seats["campaign"] == name and all(m["workspace"] in seats["workspaces"]
-                for m in view["membership"]["members"] if m["team"] in view["membership"]["retained"]),
-                "workspace reservation evidence missing")
+        _check_repo(repo, name, refs, view)
         batch = "".join(f"create {path} {oid}\n" for path, oid in refs.items())
         _git(repo, "update-ref", "--stdin", data=batch.encode())
         require(_refs(repo, name) == refs, "private refs changed during restore")

@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -49,6 +50,7 @@ class Cold(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # One throwaway source. Keep only inert facts for comparison after the source is gone.
+        cls.enterClassContext(patch.object(tempfile, "tempdir", None))
         with lab.source() as work:
             cls.origin = work.root.parent
             cls.line = work.base
@@ -68,6 +70,19 @@ class Cold(unittest.TestCase):
                              and cls.authority == ordinary(work.root)
                              and (work.homes / "Birch-W/unfinished").read_text() == "uncommitted, excluded\n")
 
+            # Keep the damaged ref local to this one failed capture.
+            seat_ref = ref(lab.NAME, "seats")
+            oid = cls.refs[seat_ref]
+            seats = json.loads(cold._git(work.root, "cat-file", "blob", oid))
+            del seats["workspaces"]["Birch-W"]
+            incomplete = cold._git(work.root, "hash-object", "-w", "--stdin",
+                                   data=encoded(seats).encode()).decode().strip()
+            cold._git(work.root, "update-ref", seat_ref, incomplete, oid)
+            try:
+                cls.incomplete = cls.refusal(work)
+            finally:
+                cold._git(work.root, "update-ref", seat_ref, oid, incomplete)
+
             # A real hold lands between the opening check and the last read. Neither a
             # mixed capture nor the earlier consistent backup can stand in for this cut.
             git = cold._git
@@ -80,18 +95,49 @@ class Cold(unittest.TestCase):
                                 "hold", key("later"), item=key("later hold"))
                 return value
 
-            try:
-                with patch.object(cold, "_git", race):
-                    cold.capture(work, lab.NAME)
-            except Problem as exc:
-                cls.race = str(exc)
-            else:
-                cls.race = None
+            def wrong_parents(repo, command, *args, **kwargs):
+                if command == "rev-list" and "--parents" in args:
+                    return b""
+                return git(repo, command, *args, **kwargs)
+
+            with patch.object(cold, "_git", wrong_parents):
+                cls.parents = cls.refusal(work)
+            with patch.object(cold, "_git", race):
+                cls.race = cls.refusal(work)
             cls.later = cold.capture(work, lab.NAME)
+        cls.temporary_after_source = tempfile.tempdir
         cls.doc = json.loads(cls.copy.data)
         cls.first = cls.enterClassContext(cold.restore(cls.copy.data, cls.copy.pin))
         cls.again = cls.enterClassContext(cold.restore(cls.copy.data, cls.copy.pin))
         cls.newest = cls.enterClassContext(cold.restore(cls.later.data, cls.later.pin))
+
+    @staticmethod
+    def refusal(work):
+        try:
+            cold.capture(work, lab.NAME)
+        except Problem as exc:
+            return str(exc)
+        return None
+
+    # guards: esc-a98603701d9e4b94a445a15f230166af
+    @cost("tool")
+    def test_another_temporary_folder_after_source(self):
+        self.assertIsNone(self.temporary_after_source)
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(Path(folder).is_dir())
+            self.assertNotIn(self.origin, Path(folder).parents)
+
+    # guards: esc-22ffddf2d7b54c178b9d8086f96df090
+    @cost("tool")
+    def test_capture_needs_all_retained_seats(self):
+        self.assertEqual(self.incomplete, "workspace reservation evidence missing")
+        self.assertEqual(self.later.pin, sha256(self.later.data).hexdigest())
+
+    # guards: esc-22ffddf2d7b54c178b9d8086f96df090
+    @cost("tool")
+    def test_capture_needs_trial_parents(self):
+        self.assertEqual(self.parents, "trial has different parents")
+        self.assertEqual(self.again[1]["branch"], self.first[1]["branch"])
 
     def broken(self, change, reason):
         doc = deepcopy(self.doc)
