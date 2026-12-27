@@ -1,0 +1,96 @@
+{
+  "schema": "merge-states-spec/v1",
+  "specId": "compiled-branch-fixture",
+  "evidenceMode": "compiled_bytecode_branch_fixture_merged_vs_unmerged",
+  "description": "Deterministic compiled JVM bytecode class MergeFixture (methods check(BB)V and violationCheck(BB)V over signed byte parameters a, b = 16 free bits = 65,536 inputs) executed through bmc::check with merging enabled (merge_after=0, 6 total same-shape absorbs: 2 primary payload joins + 4 auxiliary post-join harness / early-return joins) and merging disabled (merge_after=u64::MAX, merges=0), plus an uninstrumented baseline run. Keeps merged run, unmerged run, and direct constructed states explicitly distinct.",
+  "inputs": [
+    {"name": "a", "kind": "i8", "bits": 8, "signed": true},
+    {"name": "b", "kind": "i8", "bits": 8, "signed": true}
+  ],
+  "requiredSlots": [
+    {"name": "local_review_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "array_ref", "kind": "ref"},
+    {"name": "local_sym_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "array_length_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "array_cell0_review_i32", "kind": "i32", "width": 32, "signed": true},
+    {"name": "array_cell1_sym_i32", "kind": "i32", "width": 32, "signed": true}
+  ],
+  "bytecodeFixture": {
+    "className": "MergeFixture",
+    "verifiedMethod": "check",
+    "violationControlMethod": "violationCheck",
+    "descriptor": "(BB)V",
+    "guards": {
+      "h": "a >= -64",
+      "g": "(a & 1) != 0",
+      "u": "b >= 0",
+      "v": "b < 32",
+      "w": "b >= -16"
+    },
+    "primaryPayloadJoinIds": ["bytecode_join_1", "bytecode_join_2"],
+    "auxiliaryControlFlowJoinIds": [
+      "bytecode_join_3",
+      "bytecode_join_4",
+      "bytecode_join_5",
+      "bytecode_join_6"
+    ],
+    "expectedDomainPartitionAtJoin1": {
+      "totalInputs": 65536,
+      "armACount": 15360,
+      "armBCount": 12288,
+      "neitherEarlyReturnCount": 37888
+    },
+    "expectedMergedCheck": {
+      "verdict": "Verified",
+      "merges": 6
+    },
+    "expectedUnmergedCheck": {
+      "verdict": "Verified",
+      "merges": 0
+    }
+  },
+  "joins": [
+    {
+      "joinId": "bytecode_join_1",
+      "joinRole": "primary_payload_join",
+      "description": "First primary payload join point (pc=109) merging parked !g else arm (h && !g && v: 15,360 inputs) and g then arm (h && g && u: 12,288 inputs) across live locals (local_review_i32, local_sym_i32) and rooted int[2] cells (arr[0], arr[1]).",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    },
+    {
+      "joinId": "bytecode_join_2",
+      "joinRole": "primary_payload_join",
+      "description": "Second primary payload join point (pc=146) splitting bytecode_join_1's merged successor on w := (b >= -16), merging !w arm (10,752 inputs) and w arm (16,896 inputs) into 1 merged path matching all 3 feasible unmerged paths across 65,536 inputs.",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    },
+    {
+      "joinId": "bytecode_join_3",
+      "joinRole": "auxiliary_post_join_or_return_control_flow",
+      "description": "Auxiliary post-join specification diamond 1 (pc=233) merging expected base-value branches for !g (15,360) and g (12,288).",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    },
+    {
+      "joinId": "bytecode_join_4",
+      "joinRole": "auxiliary_post_join_or_return_control_flow",
+      "description": "Auxiliary post-join specification diamond 2 (pc=255) merging expected w-offset branches for !w (10,752) and w (16,896).",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    },
+    {
+      "joinId": "bytecode_join_5",
+      "joinRole": "auxiliary_post_join_or_return_control_flow",
+      "description": "Auxiliary early-return join 1 (pc=271) merging first two early-return arms (a < -64: 16,384 inputs; a >= -64 && !g && b >= 32: 9,216 inputs).",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    },
+    {
+      "joinId": "bytecode_join_6",
+      "joinRole": "auxiliary_post_join_or_return_control_flow",
+      "description": "Auxiliary early-return join 2 (pc=271) merging the 25,600 early-return bucket with the third early-return arm (a >= -64 && g && b < 0: 12,288 inputs -> 37,888 inputs), while keeping the 27,648 post-spec path in its separate frame-shape bucket.",
+      "expectedPredecessorCount": 2,
+      "expectedOmittedDecidedCount": 0
+    }
+  ]
+}

@@ -1,0 +1,4620 @@
+{
+  "schema": "merge-states-capture/v1",
+  "captureId": "q203--heap-same-shape",
+  "evidenceMode": "separately_evidenced_same_shape_heap_merge",
+  "spec": {
+    "specId": "heap-same-shape",
+    "specPath": "verification/experiments/merge-states/specs/heap-same-shape.json",
+    "specFileSha256": "38e6ee924824fd46caad96b09d0b42e4b7853dfc7bbace8a0e037fca0e000909",
+    "specCanonicalSha256": "1bb92604fe32143f71d6a5535da48a3eeab2866ffa3f1118a8594c64d096caa2",
+    "definition": {
+      "schema": "merge-states-spec/v1",
+      "specId": "heap-same-shape",
+      "evidenceMode": "separately_evidenced_same_shape_heap_merge",
+      "description": "Separately evidenced same-shape heap merge through real Rust Engine::merge across two successive joins: exercises both field-level merging on a live-rooted shared bytecode_new Box object (objects[0].fields['Box.value']) and symbolic reference Choice merging (Val::R(Some(1)) vs Val::R(Some(2)) -> Val::C(Choice)) dereferenced to distinct live-rooted same-class Box targets (91 vs -101), with zero different-shape heap alignment, zero loops, and zero unknown arrays.",
+      "inputs": [
+        {
+          "name": "h",
+          "kind": "bool",
+          "bits": 1,
+          "signed": false
+        },
+        {
+          "name": "g",
+          "kind": "bool",
+          "bits": 1,
+          "signed": false
+        },
+        {
+          "name": "u",
+          "kind": "bool",
+          "bits": 1,
+          "signed": false
+        },
+        {
+          "name": "v",
+          "kind": "bool",
+          "bits": 1,
+          "signed": false
+        },
+        {
+          "name": "w",
+          "kind": "bool",
+          "bits": 1,
+          "signed": false
+        },
+        {
+          "name": "x",
+          "kind": "i8",
+          "bits": 8,
+          "signed": true
+        }
+      ],
+      "requiredSlots": [
+        {
+          "name": "local_tag_i32",
+          "kind": "i32",
+          "width": 32,
+          "signed": true
+        },
+        {
+          "name": "shared_box_ref",
+          "kind": "ref"
+        },
+        {
+          "name": "shared_box_field_i32",
+          "kind": "i32",
+          "width": 32,
+          "signed": true
+        },
+        {
+          "name": "selected_box_ref",
+          "kind": "ref"
+        },
+        {
+          "name": "selected_box_deref_value_i32",
+          "kind": "deref_i32",
+          "width": 32,
+          "signed": true
+        }
+      ],
+      "joins": [
+        {
+          "joinId": "heap_join_1",
+          "joinRole": "primary_payload_join",
+          "description": "Merges same-shape 3-object heap states on A=(h && g && u) vs B=(h && !g && v): local_tag_i32 (-17 vs 43), objects[0].Box.value (3*x - 17 vs -2*x + 43), and local reference slot selected_box (Some(1) [Box.value=91] vs Some(2) [Box.value=-101]).",
+          "expectedPredecessorCount": 2,
+          "expectedOmittedDecidedCount": 0
+        },
+        {
+          "joinId": "heap_join_2",
+          "joinRole": "primary_payload_join",
+          "description": "Splits heap_join_1's merged successor on w vs !w, updates objects[0].Box.value (+5 vs -11) while retaining (local_tag_i32, shared_box_ref, selected_box_ref, selected_box_deref_value_i32), and merges via a second Engine::merge call.",
+          "expectedPredecessorCount": 2,
+          "expectedOmittedDecidedCount": 0
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "workspaceBaseRevision": "eb72fc253703d5b186808db1ec855a6724e834a2",
+    "coreSourcePins": {
+      "lib/Cargo.toml": {
+        "sha256": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+        "gitSha1": "018c659ce0c6def549a42530518f46f3280970cd"
+      },
+      "lib/Cargo.lock": {
+        "sha256": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+        "gitSha1": "3fb71957bd8959f849791e2bb7dcb5d0216b4976"
+      },
+      "lib/src/bmc/mod.rs": {
+        "sha256": "5e1a6306c46076a16e8f4874179fdc2dd67574eed148e69f420bbfc792635d73",
+        "gitSha1": "bc3e77d941f7672aba06c030df8d03f5cc2c3597"
+      },
+      "lib/src/bmc/bits.rs": {
+        "sha256": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+        "gitSha1": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699"
+      },
+      "lib/src/bmc/bits/choices.rs": {
+        "sha256": "bc8ab4dd0f17d19a428a921d90aca8e9ded3d16e20b2a4b1454e3e5bdf4a7611",
+        "gitSha1": "901b63e2b738038633ecec9c1f1d7edf507c850f"
+      },
+      "lib/src/bmc/bits/bounds.rs": {
+        "sha256": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+        "gitSha1": "ac6fa15ea1306ad924f63ad282125e7229248838"
+      },
+      "lib/src/bmc/bits/cycles.rs": {
+        "sha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+        "gitSha1": "666951a8ed545000db32a2091f1431af496fcd27"
+      },
+      "lib/src/bmc/cycles.rs": {
+        "sha256": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+        "gitSha1": "9206b8b8e98e3e494c3d071c2936f825e2f175f8"
+      },
+      "lib/src/bmc/sat.rs": {
+        "sha256": "6571dd14199be11df4ac4dc77c05163ebf8801f7a77c522632d9839ac0bf8245",
+        "gitSha1": "dea4c8b33031047373c57c31be17483e028aea6c"
+      },
+      "lib/src/bmc/sums.rs": {
+        "sha256": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965",
+        "gitSha1": "0e9e2e3227cc2cdf458f68cc05987ea4f30225b1"
+      },
+      "lib/src/classfile/writer.rs": {
+        "sha256": "eb10007762867f986a2b51dbf0621f48eaaef906b61c8c91afbf5bb5338c1649",
+        "gitSha1": "7dd4c2946e329b49f3f9ff555b8aef19f5cee22c"
+      }
+    },
+    "coreGitObjects": {
+      "lib/src": "86ca96e0274392395b0df8aadd5217d01710b8a5",
+      "lib/Cargo.toml": "018c659ce0c6def549a42530518f46f3280970cd",
+      "lib/Cargo.lock": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+      "lib/src/bmc/mod.rs": "bc3e77d941f7672aba06c030df8d03f5cc2c3597",
+      "lib/src/bmc/bits.rs": "75ac4c9585d3ceedfafe48d4c6625674b8a2e699",
+      "lib/src/bmc/bits/choices.rs": "901b63e2b738038633ecec9c1f1d7edf507c850f",
+      "lib/src/bmc/sat.rs": "dea4c8b33031047373c57c31be17483e028aea6c",
+      "lib/src/classfile/writer.rs": "7dd4c2946e329b49f3f9ff555b8aef19f5cee22c"
+    },
+    "crateCompilationUnit": {
+      "rustModuleCount": 177,
+      "embeddedAssetCount": 59,
+      "totalFileCount": 230,
+      "manifestSha256": "ee51f154d0f1348c95f3721f5cc4ac6f921363d50f220ff444cdfaa5caa2f2e9"
+    },
+    "linkedSolver": {
+      "cargoLock": {
+        "name": "cadical",
+        "version": "0.1.16",
+        "source": "registry+https://github.com/rust-lang/crates.io-index",
+        "checksum": "a54f8130f9e6a40dd1ec66180c4e8be624257705740b7ce1502146c807c7778e",
+        "dependencies": [
+          "cc"
+        ]
+      },
+      "runtimeSignature": "CaDiCaL 1.9.5 (bundled)"
+    },
+    "toolIdentities": {
+      "rustcVersion": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "cargoVersion": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "pythonVersion": "Python 3.14.4",
+      "cargoProfile": {
+        "name": "test-fast",
+        "settings": {
+          "inherits": "dev",
+          "opt-level": 1,
+          "debug": "line-tables-only",
+          "package": {
+            "cadical": {
+              "opt-level": 3
+            }
+          }
+        },
+        "offline": true
+      }
+    },
+    "captureChanges": {
+      "producerScriptPath": "verification/experiments/merge-states/capture_merge.py",
+      "producerScriptSha256": "ad7d534c1b9073be6dd442d1ccaf904179352bf44a5afeff6de6f8f9387b5825",
+      "probeBundleSha256": "7ea6f72fb18b3e79602643bcf322cdb60003b0f1a236a7fbf3898435006d738c",
+      "disposableVariantArtifacts": {
+        "unmodifiedBaseline": {
+          "variant": "unmodified-baseline",
+          "generatedModRsSha256": "a560973277fcbcc1788877a3b7502fb6db58fc5287c6ac254f8b4d501481fd17",
+          "generatedBitsRsSha256": "acd4f30d230cae1b8375fcff0ed2781da4d86239e8fce53e9b4e05911b305b01",
+          "compiledChoicesRsSha256": "bc8ab4dd0f17d19a428a921d90aca8e9ded3d16e20b2a4b1454e3e5bdf4a7611",
+          "generatedMergeBitsInspectRsSha256": "04bf54fcca712b155204cf04b357420c0709c0d454d48a91f1d2999fbb27c5a5",
+          "generatedMergeProbeRsSha256": "57e19eedfb16274b3da4793e55875106ad3e6f43d07e7c4d4b172aa12b861672",
+          "generatedProbeBinRsSha256": "f3924d900e35e00b30a51c37a7f9a175000a81bca1c8c6aa625a9a6b443a264c",
+          "probeBundleSha256": "f26209b890ba346d3c70379fb58faff19895d570954229dde971f3b9143956eb",
+          "compiledBinarySha256": "bfc248755d984d5d8aa73b6f1c1b9dd9140128d363fbf42414bc2b7b31dc1eff",
+          "compiledBinaryBytes": 97683136
+        },
+        "instrumentedCapture": {
+          "variant": "instrumented-capture",
+          "generatedModRsSha256": "3b224753ac1a62498a7939ad680a83f991992e668257ae84e3b7195e5acb0d97",
+          "generatedBitsRsSha256": "acd4f30d230cae1b8375fcff0ed2781da4d86239e8fce53e9b4e05911b305b01",
+          "compiledChoicesRsSha256": "bc8ab4dd0f17d19a428a921d90aca8e9ded3d16e20b2a4b1454e3e5bdf4a7611",
+          "generatedMergeBitsInspectRsSha256": "04bf54fcca712b155204cf04b357420c0709c0d454d48a91f1d2999fbb27c5a5",
+          "generatedMergeProbeRsSha256": "84c5f6230adda0337c9775b3784d83172a3cb2981a52f711178acdcfdafe8f05",
+          "generatedProbeBinRsSha256": "f3924d900e35e00b30a51c37a7f9a175000a81bca1c8c6aa625a9a6b443a264c",
+          "probeBundleSha256": "7ea6f72fb18b3e79602643bcf322cdb60003b0f1a236a7fbf3898435006d738c",
+          "compiledBinarySha256": "95f24ef6bad18409b4bbecf6aaadb76e36638ce13c5f66cb16b5dd222c5f8b50",
+          "compiledBinaryBytes": 98047144
+        }
+      },
+      "disposableEdits": [
+        "Added `pub mod merge_bits_inspect;` (1 line) + `src/bmc/bits/merge_bits_inspect.rs` for read-only `&b.defs` inspection.",
+        "Added `pub mod merge_probe;` + `src/bmc/merge_probe.rs` + `src/bin/merge_states_probe.rs`.",
+        "Added read-only join-arrival and same-shape `absorb` observer hooks in `src/bmc/mod.rs` (`instrumented-capture` only; `unmodified-baseline` leaves `Engine::run`, `Engine::merge`, and `Engine::absorb` 0-byte changed)."
+      ],
+      "uninstrumentedBaselineParity": {
+        "verified": true,
+        "evidenceMode": "separately_evidenced_same_shape_heap_merge",
+        "unmodifiedModRsSha256": "a560973277fcbcc1788877a3b7502fb6db58fc5287c6ac254f8b4d501481fd17",
+        "instrumentedModRsSha256": "3b224753ac1a62498a7939ad680a83f991992e668257ae84e3b7195e5acb0d97",
+        "compiledBitsRsSha256": "acd4f30d230cae1b8375fcff0ed2781da4d86239e8fce53e9b4e05911b305b01",
+        "compiledChoicesRsSha256": "bc8ab4dd0f17d19a428a921d90aca8e9ded3d16e20b2a4b1454e3e5bdf4a7611",
+        "zeroDecisionOrGraphDrift": true
+      }
+    },
+    "referencePrecedents": {
+      "q179DeferredQueriesVerifier": {
+        "landedCommit": "a04e8f0210458910c18e57bddc6a3bb25ca85389",
+        "path": "verification/experiments/deferred-queries/verify_deferred.py",
+        "sha256": "02e7f92b19f3cb6368894f56230640236cb72e9eac3b286598ade38d2340fad2"
+      }
+    },
+    "missingPinsPerUse": {
+      "liveCaptureGeneration": [
+        "Host C++ compiler (`c++`/`g++` via `cc` crate in `cadical 0.1.16` `build.rs`), linker (`ld`), dynamically linked `libstdc++`/`libgcc_s`/`libm`/`libc`, and target kernel/CPU ABI are outside `Cargo.lock`."
+      ],
+      "offlineMergeRelationVerification": [
+        "Zero unpinned build or host tool inputs for symbolic ROBDD and finite-domain merge relation verification (`verify_merge.py` uses only the Python standard library); `runtimeSignature` and `compiledBinarySha256` are producer-observed attestations."
+      ]
+    },
+    "reopeningTriggers": [
+      "Any SHA-256 change to `lib/src/bmc/mod.rs` (`Engine::merge`, `Engine::absorb`, `same_shape`, `choose`), `lib/src/bmc/bits.rs` (`ite_bits`, `and`, `or`), `lib/src/bmc/bits/choices.rs`, or `lib/src/classfile/writer.rs` directly reopens merge-state evidence.",
+      "Any change to `crateCompilationUnit.manifestSha256`, `lib/Cargo.toml`, `lib/Cargo.lock`, or `rustcVersion` conservatively reopens the compiled disposable capture binary until regenerated.",
+      "Any change to `specs/*.json` reopens verification for the updated merge specification."
+    ]
+  },
+  "modeChecks": {
+    "differentObjectShapesAlignedCount": 0,
+    "hasCyclePositions": false,
+    "hasLoops": false,
+    "hasUnknownArrays": false,
+    "ordinaryBooleanMode": true,
+    "sameShapeAbsorbSelectedCount": 2,
+    "sameShapeSelectionEvents": [
+      {
+        "branchSelected": "same_shape_direct_absorb",
+        "frameCount": 1,
+        "mergeOrdinal": 1,
+        "objectCount": 3,
+        "sameShapeVerified": true
+      },
+      {
+        "branchSelected": "same_shape_direct_absorb",
+        "frameCount": 1,
+        "mergeOrdinal": 2,
+        "objectCount": 3,
+        "sameShapeVerified": true
+      }
+    ],
+    "takesTerms": false,
+    "transcriptModeEnabled": false
+  },
+  "sharedInputMap": [
+    {
+      "kind": "bool",
+      "name": "h",
+      "signed": false,
+      "vars": [
+        2
+      ]
+    },
+    {
+      "kind": "bool",
+      "name": "g",
+      "signed": false,
+      "vars": [
+        3
+      ]
+    },
+    {
+      "kind": "bool",
+      "name": "u",
+      "signed": false,
+      "vars": [
+        4
+      ]
+    },
+    {
+      "kind": "bool",
+      "name": "v",
+      "signed": false,
+      "vars": [
+        5
+      ]
+    },
+    {
+      "kind": "bool",
+      "name": "w",
+      "signed": false,
+      "vars": [
+        6
+      ]
+    },
+    {
+      "kind": "i8",
+      "name": "x",
+      "signed": true,
+      "vars": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ],
+  "gateGraph": {
+    "gates": [
+      [
+        15,
+        "xor",
+        7,
+        8
+      ],
+      [
+        16,
+        "and",
+        8,
+        7
+      ],
+      [
+        17,
+        "xor",
+        8,
+        9
+      ],
+      [
+        18,
+        "xor",
+        16,
+        17
+      ],
+      [
+        19,
+        "and",
+        17,
+        16
+      ],
+      [
+        20,
+        "and",
+        9,
+        8
+      ],
+      [
+        21,
+        "and",
+        -19,
+        -20
+      ],
+      [
+        22,
+        "xor",
+        9,
+        10
+      ],
+      [
+        23,
+        "xor",
+        21,
+        22
+      ],
+      [
+        24,
+        "and",
+        22,
+        -21
+      ],
+      [
+        25,
+        "and",
+        10,
+        9
+      ],
+      [
+        26,
+        "and",
+        -24,
+        -25
+      ],
+      [
+        27,
+        "xor",
+        10,
+        11
+      ],
+      [
+        28,
+        "xor",
+        26,
+        27
+      ],
+      [
+        29,
+        "and",
+        27,
+        -26
+      ],
+      [
+        30,
+        "and",
+        11,
+        10
+      ],
+      [
+        31,
+        "and",
+        -29,
+        -30
+      ],
+      [
+        32,
+        "xor",
+        11,
+        12
+      ],
+      [
+        33,
+        "xor",
+        31,
+        32
+      ],
+      [
+        34,
+        "and",
+        32,
+        -31
+      ],
+      [
+        35,
+        "and",
+        12,
+        11
+      ],
+      [
+        36,
+        "and",
+        -34,
+        -35
+      ],
+      [
+        37,
+        "xor",
+        12,
+        13
+      ],
+      [
+        38,
+        "xor",
+        36,
+        37
+      ],
+      [
+        39,
+        "and",
+        37,
+        -36
+      ],
+      [
+        40,
+        "and",
+        13,
+        12
+      ],
+      [
+        41,
+        "and",
+        -39,
+        -40
+      ],
+      [
+        42,
+        "xor",
+        13,
+        14
+      ],
+      [
+        43,
+        "xor",
+        41,
+        42
+      ],
+      [
+        44,
+        "and",
+        42,
+        -41
+      ],
+      [
+        45,
+        "and",
+        14,
+        13
+      ],
+      [
+        46,
+        "and",
+        -44,
+        -45
+      ],
+      [
+        47,
+        "xor",
+        7,
+        15
+      ],
+      [
+        48,
+        "and",
+        -15,
+        7
+      ],
+      [
+        49,
+        "and",
+        -48,
+        -15
+      ],
+      [
+        50,
+        "xor",
+        18,
+        49
+      ],
+      [
+        51,
+        "and",
+        -18,
+        -49
+      ],
+      [
+        52,
+        "and",
+        -51,
+        -18
+      ],
+      [
+        53,
+        "xor",
+        23,
+        52
+      ],
+      [
+        54,
+        "and",
+        23,
+        -52
+      ],
+      [
+        55,
+        "and",
+        -54,
+        23
+      ],
+      [
+        56,
+        "xor",
+        28,
+        55
+      ],
+      [
+        57,
+        "and",
+        -28,
+        -55
+      ],
+      [
+        58,
+        "xor",
+        33,
+        57
+      ],
+      [
+        59,
+        "and",
+        33,
+        57
+      ],
+      [
+        60,
+        "and",
+        -59,
+        33
+      ],
+      [
+        61,
+        "xor",
+        38,
+        60
+      ],
+      [
+        62,
+        "and",
+        38,
+        -60
+      ],
+      [
+        63,
+        "and",
+        -62,
+        38
+      ],
+      [
+        64,
+        "xor",
+        43,
+        63
+      ],
+      [
+        65,
+        "and",
+        43,
+        -63
+      ],
+      [
+        66,
+        "and",
+        -65,
+        43
+      ],
+      [
+        67,
+        "xor",
+        46,
+        66
+      ],
+      [
+        68,
+        "and",
+        46,
+        -66
+      ],
+      [
+        69,
+        "and",
+        -68,
+        46
+      ],
+      [
+        70,
+        "xor",
+        14,
+        69
+      ],
+      [
+        71,
+        "and",
+        -14,
+        -69
+      ],
+      [
+        72,
+        "and",
+        -71,
+        -14
+      ],
+      [
+        73,
+        "xor",
+        14,
+        72
+      ],
+      [
+        74,
+        "and",
+        -14,
+        -72
+      ],
+      [
+        75,
+        "and",
+        -74,
+        -14
+      ],
+      [
+        76,
+        "xor",
+        14,
+        75
+      ],
+      [
+        77,
+        "and",
+        -14,
+        -75
+      ],
+      [
+        78,
+        "and",
+        -77,
+        -14
+      ],
+      [
+        79,
+        "xor",
+        14,
+        78
+      ],
+      [
+        80,
+        "and",
+        -14,
+        -78
+      ],
+      [
+        81,
+        "and",
+        -80,
+        -14
+      ],
+      [
+        82,
+        "xor",
+        14,
+        81
+      ],
+      [
+        83,
+        "and",
+        -14,
+        -81
+      ],
+      [
+        84,
+        "and",
+        -83,
+        -14
+      ],
+      [
+        85,
+        "xor",
+        14,
+        84
+      ],
+      [
+        86,
+        "and",
+        -14,
+        -84
+      ],
+      [
+        87,
+        "and",
+        -86,
+        -14
+      ],
+      [
+        88,
+        "xor",
+        14,
+        87
+      ],
+      [
+        89,
+        "and",
+        -14,
+        -87
+      ],
+      [
+        90,
+        "and",
+        -89,
+        -14
+      ],
+      [
+        91,
+        "xor",
+        14,
+        90
+      ],
+      [
+        92,
+        "and",
+        -14,
+        -90
+      ],
+      [
+        93,
+        "and",
+        -92,
+        -14
+      ],
+      [
+        94,
+        "xor",
+        14,
+        93
+      ],
+      [
+        95,
+        "and",
+        -14,
+        -93
+      ],
+      [
+        96,
+        "and",
+        -95,
+        -14
+      ],
+      [
+        97,
+        "xor",
+        14,
+        96
+      ],
+      [
+        98,
+        "and",
+        -14,
+        -96
+      ],
+      [
+        99,
+        "and",
+        -98,
+        -14
+      ],
+      [
+        100,
+        "xor",
+        14,
+        99
+      ],
+      [
+        101,
+        "and",
+        -14,
+        -99
+      ],
+      [
+        102,
+        "and",
+        -101,
+        -14
+      ],
+      [
+        103,
+        "xor",
+        14,
+        102
+      ],
+      [
+        104,
+        "and",
+        -14,
+        -102
+      ],
+      [
+        105,
+        "and",
+        -104,
+        -14
+      ],
+      [
+        106,
+        "xor",
+        14,
+        105
+      ],
+      [
+        107,
+        "and",
+        -14,
+        -105
+      ],
+      [
+        108,
+        "and",
+        -107,
+        -14
+      ],
+      [
+        109,
+        "xor",
+        14,
+        108
+      ],
+      [
+        110,
+        "and",
+        -14,
+        -108
+      ],
+      [
+        111,
+        "and",
+        -110,
+        -14
+      ],
+      [
+        112,
+        "xor",
+        14,
+        111
+      ],
+      [
+        113,
+        "and",
+        -14,
+        -111
+      ],
+      [
+        114,
+        "and",
+        -113,
+        -14
+      ],
+      [
+        115,
+        "xor",
+        14,
+        114
+      ],
+      [
+        116,
+        "and",
+        -14,
+        -114
+      ],
+      [
+        117,
+        "and",
+        -116,
+        -14
+      ],
+      [
+        118,
+        "xor",
+        14,
+        117
+      ],
+      [
+        119,
+        "and",
+        -14,
+        -117
+      ],
+      [
+        120,
+        "and",
+        -119,
+        -14
+      ],
+      [
+        121,
+        "xor",
+        14,
+        120
+      ],
+      [
+        122,
+        "and",
+        -14,
+        -120
+      ],
+      [
+        123,
+        "and",
+        -122,
+        -14
+      ],
+      [
+        124,
+        "xor",
+        14,
+        123
+      ],
+      [
+        125,
+        "and",
+        -14,
+        -123
+      ],
+      [
+        126,
+        "and",
+        -125,
+        -14
+      ],
+      [
+        127,
+        "xor",
+        14,
+        126
+      ],
+      [
+        128,
+        "and",
+        -14,
+        -126
+      ],
+      [
+        129,
+        "and",
+        -128,
+        -14
+      ],
+      [
+        130,
+        "xor",
+        14,
+        129
+      ],
+      [
+        131,
+        "and",
+        -14,
+        -129
+      ],
+      [
+        132,
+        "and",
+        -131,
+        -14
+      ],
+      [
+        133,
+        "xor",
+        14,
+        132
+      ],
+      [
+        134,
+        "and",
+        -14,
+        -132
+      ],
+      [
+        135,
+        "and",
+        -134,
+        -14
+      ],
+      [
+        136,
+        "xor",
+        14,
+        135
+      ],
+      [
+        137,
+        "and",
+        -14,
+        -135
+      ],
+      [
+        138,
+        "and",
+        -137,
+        -14
+      ],
+      [
+        139,
+        "and",
+        -8,
+        -7
+      ],
+      [
+        140,
+        "xor",
+        9,
+        139
+      ],
+      [
+        141,
+        "and",
+        -9,
+        139
+      ],
+      [
+        142,
+        "xor",
+        10,
+        141
+      ],
+      [
+        143,
+        "and",
+        -10,
+        141
+      ],
+      [
+        144,
+        "xor",
+        11,
+        143
+      ],
+      [
+        145,
+        "and",
+        -11,
+        143
+      ],
+      [
+        146,
+        "xor",
+        12,
+        145
+      ],
+      [
+        147,
+        "and",
+        -12,
+        145
+      ],
+      [
+        148,
+        "xor",
+        13,
+        147
+      ],
+      [
+        149,
+        "and",
+        -13,
+        147
+      ],
+      [
+        150,
+        "xor",
+        14,
+        149
+      ],
+      [
+        151,
+        "and",
+        -14,
+        149
+      ],
+      [
+        152,
+        "xor",
+        14,
+        151
+      ],
+      [
+        153,
+        "and",
+        -14,
+        151
+      ],
+      [
+        154,
+        "and",
+        15,
+        7
+      ],
+      [
+        155,
+        "xor",
+        140,
+        154
+      ],
+      [
+        156,
+        "and",
+        140,
+        154
+      ],
+      [
+        157,
+        "and",
+        -156,
+        140
+      ],
+      [
+        158,
+        "xor",
+        142,
+        157
+      ],
+      [
+        159,
+        "and",
+        -142,
+        -157
+      ],
+      [
+        160,
+        "xor",
+        144,
+        159
+      ],
+      [
+        161,
+        "and",
+        144,
+        159
+      ],
+      [
+        162,
+        "and",
+        -161,
+        144
+      ],
+      [
+        163,
+        "xor",
+        146,
+        162
+      ],
+      [
+        164,
+        "and",
+        -146,
+        -162
+      ],
+      [
+        165,
+        "xor",
+        148,
+        164
+      ],
+      [
+        166,
+        "and",
+        -148,
+        164
+      ],
+      [
+        167,
+        "xor",
+        150,
+        166
+      ],
+      [
+        168,
+        "and",
+        -150,
+        166
+      ],
+      [
+        169,
+        "xor",
+        152,
+        168
+      ],
+      [
+        170,
+        "and",
+        -152,
+        168
+      ],
+      [
+        171,
+        "xor",
+        152,
+        170
+      ],
+      [
+        172,
+        "and",
+        -152,
+        170
+      ],
+      [
+        173,
+        "xor",
+        152,
+        172
+      ],
+      [
+        174,
+        "and",
+        -152,
+        172
+      ],
+      [
+        175,
+        "xor",
+        152,
+        174
+      ],
+      [
+        176,
+        "and",
+        -152,
+        174
+      ],
+      [
+        177,
+        "xor",
+        152,
+        176
+      ],
+      [
+        178,
+        "and",
+        -152,
+        176
+      ],
+      [
+        179,
+        "xor",
+        152,
+        178
+      ],
+      [
+        180,
+        "and",
+        -152,
+        178
+      ],
+      [
+        181,
+        "xor",
+        152,
+        180
+      ],
+      [
+        182,
+        "and",
+        -152,
+        180
+      ],
+      [
+        183,
+        "xor",
+        152,
+        182
+      ],
+      [
+        184,
+        "and",
+        -152,
+        182
+      ],
+      [
+        185,
+        "xor",
+        152,
+        184
+      ],
+      [
+        186,
+        "and",
+        -152,
+        184
+      ],
+      [
+        187,
+        "xor",
+        152,
+        186
+      ],
+      [
+        188,
+        "and",
+        -152,
+        186
+      ],
+      [
+        189,
+        "xor",
+        152,
+        188
+      ],
+      [
+        190,
+        "and",
+        -152,
+        188
+      ],
+      [
+        191,
+        "xor",
+        152,
+        190
+      ],
+      [
+        192,
+        "and",
+        -152,
+        190
+      ],
+      [
+        193,
+        "xor",
+        152,
+        192
+      ],
+      [
+        194,
+        "and",
+        -152,
+        192
+      ],
+      [
+        195,
+        "xor",
+        152,
+        194
+      ],
+      [
+        196,
+        "and",
+        -152,
+        194
+      ],
+      [
+        197,
+        "xor",
+        152,
+        196
+      ],
+      [
+        198,
+        "and",
+        -152,
+        196
+      ],
+      [
+        199,
+        "xor",
+        152,
+        198
+      ],
+      [
+        200,
+        "and",
+        -152,
+        198
+      ],
+      [
+        201,
+        "xor",
+        152,
+        200
+      ],
+      [
+        202,
+        "and",
+        -152,
+        200
+      ],
+      [
+        203,
+        "xor",
+        152,
+        202
+      ],
+      [
+        204,
+        "and",
+        -152,
+        202
+      ],
+      [
+        205,
+        "xor",
+        152,
+        204
+      ],
+      [
+        206,
+        "and",
+        -152,
+        204
+      ],
+      [
+        207,
+        "xor",
+        152,
+        206
+      ],
+      [
+        208,
+        "and",
+        -152,
+        206
+      ],
+      [
+        209,
+        "xor",
+        152,
+        208
+      ],
+      [
+        210,
+        "and",
+        -152,
+        208
+      ],
+      [
+        211,
+        "xor",
+        152,
+        210
+      ],
+      [
+        212,
+        "and",
+        -152,
+        210
+      ],
+      [
+        213,
+        "xor",
+        152,
+        212
+      ],
+      [
+        214,
+        "and",
+        -152,
+        212
+      ],
+      [
+        215,
+        "and",
+        3,
+        4
+      ],
+      [
+        216,
+        "and",
+        -3,
+        5
+      ],
+      [
+        217,
+        "and",
+        -215,
+        -216
+      ],
+      [
+        218,
+        "ite",
+        215,
+        -7,
+        1
+      ],
+      [
+        219,
+        "ite",
+        215,
+        -47,
+        -7
+      ],
+      [
+        220,
+        "ite",
+        215,
+        50,
+        47
+      ],
+      [
+        221,
+        "ite",
+        215,
+        -53,
+        155
+      ],
+      [
+        222,
+        "ite",
+        215,
+        56,
+        158
+      ],
+      [
+        223,
+        "ite",
+        215,
+        58,
+        160
+      ],
+      [
+        224,
+        "ite",
+        215,
+        -61,
+        163
+      ],
+      [
+        225,
+        "ite",
+        215,
+        -64,
+        -165
+      ],
+      [
+        226,
+        "ite",
+        215,
+        -67,
+        -167
+      ],
+      [
+        227,
+        "ite",
+        215,
+        70,
+        -169
+      ],
+      [
+        228,
+        "xor",
+        218,
+        219
+      ],
+      [
+        229,
+        "and",
+        219,
+        218
+      ],
+      [
+        230,
+        "xor",
+        220,
+        229
+      ],
+      [
+        231,
+        "and",
+        -220,
+        229
+      ],
+      [
+        232,
+        "and",
+        -231,
+        -220
+      ],
+      [
+        233,
+        "xor",
+        221,
+        232
+      ],
+      [
+        234,
+        "and",
+        221,
+        -232
+      ],
+      [
+        235,
+        "xor",
+        222,
+        234
+      ],
+      [
+        236,
+        "and",
+        222,
+        234
+      ],
+      [
+        237,
+        "xor",
+        223,
+        236
+      ],
+      [
+        238,
+        "and",
+        223,
+        236
+      ],
+      [
+        239,
+        "xor",
+        224,
+        238
+      ],
+      [
+        240,
+        "and",
+        224,
+        238
+      ],
+      [
+        241,
+        "xor",
+        225,
+        240
+      ],
+      [
+        242,
+        "and",
+        225,
+        240
+      ],
+      [
+        243,
+        "xor",
+        226,
+        242
+      ],
+      [
+        244,
+        "and",
+        226,
+        242
+      ],
+      [
+        245,
+        "xor",
+        227,
+        244
+      ],
+      [
+        246,
+        "and",
+        227,
+        244
+      ],
+      [
+        247,
+        "xor",
+        227,
+        246
+      ],
+      [
+        248,
+        "and",
+        227,
+        246
+      ],
+      [
+        249,
+        "xor",
+        227,
+        248
+      ],
+      [
+        250,
+        "and",
+        227,
+        248
+      ],
+      [
+        251,
+        "xor",
+        227,
+        250
+      ],
+      [
+        252,
+        "and",
+        227,
+        250
+      ],
+      [
+        253,
+        "xor",
+        227,
+        252
+      ],
+      [
+        254,
+        "and",
+        227,
+        252
+      ],
+      [
+        255,
+        "xor",
+        227,
+        254
+      ],
+      [
+        256,
+        "and",
+        227,
+        254
+      ],
+      [
+        257,
+        "xor",
+        227,
+        256
+      ],
+      [
+        258,
+        "and",
+        227,
+        256
+      ],
+      [
+        259,
+        "xor",
+        227,
+        258
+      ],
+      [
+        260,
+        "and",
+        227,
+        258
+      ],
+      [
+        261,
+        "xor",
+        227,
+        260
+      ],
+      [
+        262,
+        "and",
+        227,
+        260
+      ],
+      [
+        263,
+        "xor",
+        227,
+        262
+      ],
+      [
+        264,
+        "and",
+        227,
+        262
+      ],
+      [
+        265,
+        "xor",
+        227,
+        264
+      ],
+      [
+        266,
+        "and",
+        227,
+        264
+      ],
+      [
+        267,
+        "xor",
+        227,
+        266
+      ],
+      [
+        268,
+        "and",
+        227,
+        266
+      ],
+      [
+        269,
+        "xor",
+        227,
+        268
+      ],
+      [
+        270,
+        "and",
+        227,
+        268
+      ],
+      [
+        271,
+        "xor",
+        227,
+        270
+      ],
+      [
+        272,
+        "and",
+        227,
+        270
+      ],
+      [
+        273,
+        "xor",
+        227,
+        272
+      ],
+      [
+        274,
+        "and",
+        227,
+        272
+      ],
+      [
+        275,
+        "xor",
+        227,
+        274
+      ],
+      [
+        276,
+        "and",
+        227,
+        274
+      ],
+      [
+        277,
+        "xor",
+        227,
+        276
+      ],
+      [
+        278,
+        "and",
+        227,
+        276
+      ],
+      [
+        279,
+        "xor",
+        227,
+        278
+      ],
+      [
+        280,
+        "and",
+        227,
+        278
+      ],
+      [
+        281,
+        "xor",
+        227,
+        280
+      ],
+      [
+        282,
+        "and",
+        227,
+        280
+      ],
+      [
+        283,
+        "xor",
+        227,
+        282
+      ],
+      [
+        284,
+        "and",
+        227,
+        282
+      ],
+      [
+        285,
+        "xor",
+        227,
+        284
+      ],
+      [
+        286,
+        "and",
+        227,
+        284
+      ],
+      [
+        287,
+        "xor",
+        227,
+        286
+      ],
+      [
+        288,
+        "and",
+        227,
+        286
+      ],
+      [
+        289,
+        "xor",
+        227,
+        288
+      ],
+      [
+        290,
+        "and",
+        227,
+        288
+      ],
+      [
+        291,
+        "and",
+        -222,
+        234
+      ],
+      [
+        292,
+        "and",
+        -291,
+        -222
+      ],
+      [
+        293,
+        "xor",
+        223,
+        292
+      ],
+      [
+        294,
+        "and",
+        -223,
+        -292
+      ],
+      [
+        295,
+        "and",
+        -294,
+        -223
+      ],
+      [
+        296,
+        "xor",
+        224,
+        295
+      ],
+      [
+        297,
+        "and",
+        -224,
+        -295
+      ],
+      [
+        298,
+        "and",
+        -297,
+        -224
+      ],
+      [
+        299,
+        "xor",
+        225,
+        298
+      ],
+      [
+        300,
+        "and",
+        -225,
+        -298
+      ],
+      [
+        301,
+        "and",
+        -300,
+        -225
+      ],
+      [
+        302,
+        "xor",
+        226,
+        301
+      ],
+      [
+        303,
+        "and",
+        -226,
+        -301
+      ],
+      [
+        304,
+        "and",
+        -303,
+        -226
+      ],
+      [
+        305,
+        "xor",
+        227,
+        304
+      ],
+      [
+        306,
+        "and",
+        -227,
+        -304
+      ],
+      [
+        307,
+        "and",
+        -306,
+        -227
+      ],
+      [
+        308,
+        "xor",
+        227,
+        307
+      ],
+      [
+        309,
+        "and",
+        -227,
+        -307
+      ],
+      [
+        310,
+        "and",
+        -309,
+        -227
+      ],
+      [
+        311,
+        "xor",
+        227,
+        310
+      ],
+      [
+        312,
+        "and",
+        -227,
+        -310
+      ],
+      [
+        313,
+        "and",
+        -312,
+        -227
+      ],
+      [
+        314,
+        "xor",
+        227,
+        313
+      ],
+      [
+        315,
+        "and",
+        -227,
+        -313
+      ],
+      [
+        316,
+        "and",
+        -315,
+        -227
+      ],
+      [
+        317,
+        "xor",
+        227,
+        316
+      ],
+      [
+        318,
+        "and",
+        -227,
+        -316
+      ],
+      [
+        319,
+        "and",
+        -318,
+        -227
+      ],
+      [
+        320,
+        "xor",
+        227,
+        319
+      ],
+      [
+        321,
+        "and",
+        -227,
+        -319
+      ],
+      [
+        322,
+        "and",
+        -321,
+        -227
+      ],
+      [
+        323,
+        "xor",
+        227,
+        322
+      ],
+      [
+        324,
+        "and",
+        -227,
+        -322
+      ],
+      [
+        325,
+        "and",
+        -324,
+        -227
+      ],
+      [
+        326,
+        "xor",
+        227,
+        325
+      ],
+      [
+        327,
+        "and",
+        -227,
+        -325
+      ],
+      [
+        328,
+        "and",
+        -327,
+        -227
+      ],
+      [
+        329,
+        "xor",
+        227,
+        328
+      ],
+      [
+        330,
+        "and",
+        -227,
+        -328
+      ],
+      [
+        331,
+        "and",
+        -330,
+        -227
+      ],
+      [
+        332,
+        "xor",
+        227,
+        331
+      ],
+      [
+        333,
+        "and",
+        -227,
+        -331
+      ],
+      [
+        334,
+        "and",
+        -333,
+        -227
+      ],
+      [
+        335,
+        "xor",
+        227,
+        334
+      ],
+      [
+        336,
+        "and",
+        -227,
+        -334
+      ],
+      [
+        337,
+        "and",
+        -336,
+        -227
+      ],
+      [
+        338,
+        "xor",
+        227,
+        337
+      ],
+      [
+        339,
+        "and",
+        -227,
+        -337
+      ],
+      [
+        340,
+        "and",
+        -339,
+        -227
+      ],
+      [
+        341,
+        "xor",
+        227,
+        340
+      ],
+      [
+        342,
+        "and",
+        -227,
+        -340
+      ],
+      [
+        343,
+        "and",
+        -342,
+        -227
+      ],
+      [
+        344,
+        "xor",
+        227,
+        343
+      ],
+      [
+        345,
+        "and",
+        -227,
+        -343
+      ],
+      [
+        346,
+        "and",
+        -345,
+        -227
+      ],
+      [
+        347,
+        "xor",
+        227,
+        346
+      ],
+      [
+        348,
+        "and",
+        -227,
+        -346
+      ],
+      [
+        349,
+        "and",
+        -348,
+        -227
+      ],
+      [
+        350,
+        "xor",
+        227,
+        349
+      ],
+      [
+        351,
+        "and",
+        -227,
+        -349
+      ],
+      [
+        352,
+        "and",
+        -351,
+        -227
+      ],
+      [
+        353,
+        "xor",
+        227,
+        352
+      ],
+      [
+        354,
+        "and",
+        -227,
+        -352
+      ],
+      [
+        355,
+        "and",
+        -354,
+        -227
+      ],
+      [
+        356,
+        "xor",
+        227,
+        355
+      ],
+      [
+        357,
+        "and",
+        -227,
+        -355
+      ],
+      [
+        358,
+        "and",
+        -357,
+        -227
+      ],
+      [
+        359,
+        "xor",
+        227,
+        358
+      ],
+      [
+        360,
+        "and",
+        -227,
+        -358
+      ],
+      [
+        361,
+        "and",
+        -360,
+        -227
+      ],
+      [
+        362,
+        "xor",
+        227,
+        361
+      ],
+      [
+        363,
+        "and",
+        -227,
+        -361
+      ],
+      [
+        364,
+        "and",
+        -363,
+        -227
+      ],
+      [
+        365,
+        "xor",
+        227,
+        364
+      ],
+      [
+        366,
+        "and",
+        -227,
+        -364
+      ],
+      [
+        367,
+        "and",
+        -366,
+        -227
+      ],
+      [
+        368,
+        "xor",
+        227,
+        367
+      ],
+      [
+        369,
+        "and",
+        -227,
+        -367
+      ],
+      [
+        370,
+        "and",
+        -369,
+        -227
+      ],
+      [
+        371,
+        "xor",
+        227,
+        370
+      ],
+      [
+        372,
+        "and",
+        -227,
+        -370
+      ],
+      [
+        373,
+        "and",
+        -372,
+        -227
+      ],
+      [
+        374,
+        "ite",
+        6,
+        235,
+        -235
+      ],
+      [
+        375,
+        "ite",
+        6,
+        237,
+        293
+      ],
+      [
+        376,
+        "ite",
+        6,
+        239,
+        296
+      ],
+      [
+        377,
+        "ite",
+        6,
+        241,
+        299
+      ],
+      [
+        378,
+        "ite",
+        6,
+        243,
+        302
+      ],
+      [
+        379,
+        "ite",
+        6,
+        245,
+        305
+      ],
+      [
+        380,
+        "ite",
+        6,
+        247,
+        308
+      ]
+    ],
+    "maxVar": 380,
+    "trueLit": 1
+  },
+  "joins": [
+    {
+      "decidedFactsDropped": [],
+      "joinId": "heap_join_1",
+      "mergeOrdinal": 1,
+      "mergedSuccessor": {
+        "cond": [
+          2,
+          -217
+        ],
+        "decided": [],
+        "firstModelInputVars": {
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "hasLoops": false,
+        "hasSatisfyingModel": true,
+        "hasUnknownArrays": false,
+        "heapObjects": [
+          {
+            "boxValueField": {
+              "bits": [
+                218,
+                219,
+                220,
+                221,
+                222,
+                223,
+                224,
+                225,
+                226,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227,
+                227
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "bytecodeNew": true,
+            "class": "Box",
+            "made": 10,
+            "objectIndex": 0,
+            "unknown": false
+          },
+          {
+            "boxValueField": {
+              "bits": [
+                1,
+                1,
+                -1,
+                1,
+                1,
+                -1,
+                1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "bytecodeNew": true,
+            "class": "Box",
+            "made": 11,
+            "objectIndex": 1,
+            "unknown": false
+          },
+          {
+            "boxValueField": {
+              "bits": [
+                1,
+                1,
+                -1,
+                1,
+                1,
+                -1,
+                -1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "bytecodeNew": true,
+            "class": "Box",
+            "made": 12,
+            "objectIndex": 2,
+            "unknown": false
+          }
+        ],
+        "label": "heap_joined_1",
+        "liveRootsSurviveCollect": true,
+        "shapeSummary": {
+          "frameCount": 1,
+          "frameRootTargets": [
+            0,
+            1,
+            2
+          ],
+          "localSlotKinds": [
+            [
+              "i32",
+              "ref",
+              "ref",
+              "ref",
+              "ref"
+            ]
+          ],
+          "objects": [
+            {
+              "arrayCellsLen": null,
+              "arrayElement": null,
+              "assumed": false,
+              "before": false,
+              "bytecodeNew": true,
+              "class": "Box",
+              "fieldKeys": [
+                "value"
+              ],
+              "given": false,
+              "made": 10,
+              "objectIndex": 0,
+              "unknown": false
+            },
+            {
+              "arrayCellsLen": null,
+              "arrayElement": null,
+              "assumed": false,
+              "before": false,
+              "bytecodeNew": true,
+              "class": "Box",
+              "fieldKeys": [
+                "value"
+              ],
+              "given": false,
+              "made": 11,
+              "objectIndex": 1,
+              "unknown": false
+            },
+            {
+              "arrayCellsLen": null,
+              "arrayElement": null,
+              "assumed": false,
+              "before": false,
+              "bytecodeNew": true,
+              "class": "Box",
+              "fieldKeys": [
+                "value"
+              ],
+              "given": false,
+              "made": 12,
+              "objectIndex": 2,
+              "unknown": false
+            }
+          ]
+        },
+        "slots": {
+          "local_tag_i32": {
+            "bits": [
+              1,
+              1,
+              215,
+              1,
+              -1,
+              1,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215
+            ],
+            "kind": "i32",
+            "signed": true,
+            "width": 32
+          },
+          "selected_box_deref_value_i32": {
+            "field": "boxValueField",
+            "kind": "deref_i32",
+            "refSlot": "selected_box_ref",
+            "signed": true,
+            "width": 32
+          },
+          "selected_box_ref": {
+            "kind": "ref",
+            "options": [
+              {
+                "guard": 215,
+                "target": 1
+              },
+              {
+                "guard": -215,
+                "target": 2
+              }
+            ]
+          },
+          "shared_box_field_i32": {
+            "bits": [
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227,
+              227
+            ],
+            "kind": "i32",
+            "signed": true,
+            "width": 32
+          },
+          "shared_box_ref": {
+            "kind": "ref",
+            "options": [
+              {
+                "guard": 1,
+                "target": 0
+              }
+            ]
+          }
+        }
+      },
+      "predecessors": [
+        {
+          "cond": [
+            2,
+            3,
+            4
+          ],
+          "decided": [],
+          "firstModelInputVars": {
+            "10": 0,
+            "11": 0,
+            "12": 0,
+            "13": 0,
+            "14": 0,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "hasLoops": false,
+          "hasSatisfyingModel": true,
+          "hasUnknownArrays": false,
+          "heapObjects": [
+            {
+              "boxValueField": {
+                "bits": [
+                  -7,
+                  -47,
+                  50,
+                  -53,
+                  56,
+                  58,
+                  -61,
+                  -64,
+                  -67,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70,
+                  70
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 10,
+              "objectIndex": 0,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 11,
+              "objectIndex": 1,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  -1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 12,
+              "objectIndex": 2,
+              "unknown": false
+            }
+          ],
+          "label": "heap_arm_a",
+          "liveRootsSurviveCollect": true,
+          "shapeSummary": {
+            "frameCount": 1,
+            "frameRootTargets": [
+              0,
+              1,
+              2
+            ],
+            "localSlotKinds": [
+              [
+                "i32",
+                "ref",
+                "ref",
+                "ref",
+                "ref"
+              ]
+            ],
+            "objects": [
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 10,
+                "objectIndex": 0,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 11,
+                "objectIndex": 1,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 12,
+                "objectIndex": 2,
+                "unknown": false
+              }
+            ]
+          },
+          "slots": {
+            "local_tag_i32": {
+              "bits": [
+                1,
+                1,
+                1,
+                1,
+                -1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_deref_value_i32": {
+              "field": "boxValueField",
+              "kind": "deref_i32",
+              "refSlot": "selected_box_ref",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 1,
+                  "target": 1
+                }
+              ]
+            },
+            "shared_box_field_i32": {
+              "bits": [
+                -7,
+                -47,
+                50,
+                -53,
+                56,
+                58,
+                -61,
+                -64,
+                -67,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70,
+                70
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "shared_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 1,
+                  "target": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "cond": [
+            2,
+            -3,
+            5
+          ],
+          "decided": [],
+          "firstModelInputVars": {
+            "10": 0,
+            "11": 0,
+            "12": 0,
+            "13": 0,
+            "14": 0,
+            "2": 1,
+            "3": 0,
+            "4": 1,
+            "5": 1,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "hasLoops": false,
+          "hasSatisfyingModel": true,
+          "hasUnknownArrays": false,
+          "heapObjects": [
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  -7,
+                  47,
+                  155,
+                  158,
+                  160,
+                  163,
+                  -165,
+                  -167,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169,
+                  -169
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 10,
+              "objectIndex": 0,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 11,
+              "objectIndex": 1,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  -1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 12,
+              "objectIndex": 2,
+              "unknown": false
+            }
+          ],
+          "label": "heap_arm_b",
+          "liveRootsSurviveCollect": true,
+          "shapeSummary": {
+            "frameCount": 1,
+            "frameRootTargets": [
+              0,
+              1,
+              2
+            ],
+            "localSlotKinds": [
+              [
+                "i32",
+                "ref",
+                "ref",
+                "ref",
+                "ref"
+              ]
+            ],
+            "objects": [
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 10,
+                "objectIndex": 0,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 11,
+                "objectIndex": 1,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 12,
+                "objectIndex": 2,
+                "unknown": false
+              }
+            ]
+          },
+          "slots": {
+            "local_tag_i32": {
+              "bits": [
+                1,
+                1,
+                -1,
+                1,
+                -1,
+                1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_deref_value_i32": {
+              "field": "boxValueField",
+              "kind": "deref_i32",
+              "refSlot": "selected_box_ref",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 1,
+                  "target": 2
+                }
+              ]
+            },
+            "shared_box_field_i32": {
+              "bits": [
+                1,
+                -7,
+                47,
+                155,
+                158,
+                160,
+                163,
+                -165,
+                -167,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169,
+                -169
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "shared_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 1,
+                  "target": 0
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "rangeFactsAdded": [],
+      "sameShapeVerified": true
+    },
+    {
+      "decidedFactsDropped": [],
+      "joinId": "heap_join_2",
+      "mergeOrdinal": 2,
+      "mergedSuccessor": {
+        "cond": [
+          2,
+          -217
+        ],
+        "decided": [],
+        "firstModelInputVars": {
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "2": 1,
+          "3": 0,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "hasLoops": false,
+        "hasSatisfyingModel": true,
+        "hasUnknownArrays": false,
+        "heapObjects": [
+          {
+            "boxValueField": {
+              "bits": [
+                -218,
+                228,
+                -230,
+                -233,
+                374,
+                375,
+                376,
+                377,
+                378,
+                379,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380,
+                380
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "bytecodeNew": true,
+            "class": "Box",
+            "made": 10,
+            "objectIndex": 0,
+            "unknown": false
+          },
+          {
+            "boxValueField": {
+              "bits": [
+                1,
+                1,
+                -1,
+                1,
+                1,
+                -1,
+                1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "bytecodeNew": true,
+            "class": "Box",
+            "made": 11,
+            "objectIndex": 1,
+            "unknown": false
+          },
+          {
+            "boxValueField": {
+              "bits": [
+                1,
+                1,
+                -1,
+                1,
+                1,
+                -1,
+                -1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "bytecodeNew": true,
+            "class": "Box",
+            "made": 12,
+            "objectIndex": 2,
+            "unknown": false
+          }
+        ],
+        "label": "heap_joined_2",
+        "liveRootsSurviveCollect": true,
+        "shapeSummary": {
+          "frameCount": 1,
+          "frameRootTargets": [
+            0,
+            1,
+            2
+          ],
+          "localSlotKinds": [
+            [
+              "i32",
+              "ref",
+              "ref",
+              "ref",
+              "ref"
+            ]
+          ],
+          "objects": [
+            {
+              "arrayCellsLen": null,
+              "arrayElement": null,
+              "assumed": false,
+              "before": false,
+              "bytecodeNew": true,
+              "class": "Box",
+              "fieldKeys": [
+                "value"
+              ],
+              "given": false,
+              "made": 10,
+              "objectIndex": 0,
+              "unknown": false
+            },
+            {
+              "arrayCellsLen": null,
+              "arrayElement": null,
+              "assumed": false,
+              "before": false,
+              "bytecodeNew": true,
+              "class": "Box",
+              "fieldKeys": [
+                "value"
+              ],
+              "given": false,
+              "made": 11,
+              "objectIndex": 1,
+              "unknown": false
+            },
+            {
+              "arrayCellsLen": null,
+              "arrayElement": null,
+              "assumed": false,
+              "before": false,
+              "bytecodeNew": true,
+              "class": "Box",
+              "fieldKeys": [
+                "value"
+              ],
+              "given": false,
+              "made": 12,
+              "objectIndex": 2,
+              "unknown": false
+            }
+          ]
+        },
+        "slots": {
+          "local_tag_i32": {
+            "bits": [
+              1,
+              1,
+              215,
+              1,
+              -1,
+              1,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215,
+              215
+            ],
+            "kind": "i32",
+            "signed": true,
+            "width": 32
+          },
+          "selected_box_deref_value_i32": {
+            "field": "boxValueField",
+            "kind": "deref_i32",
+            "refSlot": "selected_box_ref",
+            "signed": true,
+            "width": 32
+          },
+          "selected_box_ref": {
+            "kind": "ref",
+            "options": [
+              {
+                "guard": 215,
+                "target": 1
+              },
+              {
+                "guard": -215,
+                "target": 2
+              }
+            ]
+          },
+          "shared_box_field_i32": {
+            "bits": [
+              -218,
+              228,
+              -230,
+              -233,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380,
+              380
+            ],
+            "kind": "i32",
+            "signed": true,
+            "width": 32
+          },
+          "shared_box_ref": {
+            "kind": "ref",
+            "options": [
+              {
+                "guard": 1,
+                "target": 0
+              }
+            ]
+          }
+        }
+      },
+      "predecessors": [
+        {
+          "cond": [
+            2,
+            -217,
+            6
+          ],
+          "decided": [],
+          "firstModelInputVars": {
+            "10": 0,
+            "11": 0,
+            "12": 0,
+            "13": 0,
+            "14": 0,
+            "2": 1,
+            "3": 0,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "hasLoops": false,
+          "hasSatisfyingModel": true,
+          "hasUnknownArrays": false,
+          "heapObjects": [
+            {
+              "boxValueField": {
+                "bits": [
+                  -218,
+                  228,
+                  -230,
+                  -233,
+                  235,
+                  237,
+                  239,
+                  241,
+                  243,
+                  245,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247,
+                  247
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 10,
+              "objectIndex": 0,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 11,
+              "objectIndex": 1,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  -1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 12,
+              "objectIndex": 2,
+              "unknown": false
+            }
+          ],
+          "label": "heap_arm_w1",
+          "liveRootsSurviveCollect": true,
+          "shapeSummary": {
+            "frameCount": 1,
+            "frameRootTargets": [
+              0,
+              1,
+              2
+            ],
+            "localSlotKinds": [
+              [
+                "i32",
+                "ref",
+                "ref",
+                "ref",
+                "ref"
+              ]
+            ],
+            "objects": [
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 10,
+                "objectIndex": 0,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 11,
+                "objectIndex": 1,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 12,
+                "objectIndex": 2,
+                "unknown": false
+              }
+            ]
+          },
+          "slots": {
+            "local_tag_i32": {
+              "bits": [
+                1,
+                1,
+                215,
+                1,
+                -1,
+                1,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_deref_value_i32": {
+              "field": "boxValueField",
+              "kind": "deref_i32",
+              "refSlot": "selected_box_ref",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 215,
+                  "target": 1
+                },
+                {
+                  "guard": -215,
+                  "target": 2
+                }
+              ]
+            },
+            "shared_box_field_i32": {
+              "bits": [
+                -218,
+                228,
+                -230,
+                -233,
+                235,
+                237,
+                239,
+                241,
+                243,
+                245,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247,
+                247
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "shared_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 1,
+                  "target": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "cond": [
+            2,
+            -217,
+            -6
+          ],
+          "decided": [],
+          "firstModelInputVars": {
+            "10": 0,
+            "11": 0,
+            "12": 0,
+            "13": 0,
+            "14": 0,
+            "2": 1,
+            "3": 0,
+            "4": 1,
+            "5": 1,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0
+          },
+          "hasLoops": false,
+          "hasSatisfyingModel": true,
+          "hasUnknownArrays": false,
+          "heapObjects": [
+            {
+              "boxValueField": {
+                "bits": [
+                  -218,
+                  228,
+                  -230,
+                  -233,
+                  -235,
+                  293,
+                  296,
+                  299,
+                  302,
+                  305,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308,
+                  308
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 10,
+              "objectIndex": 0,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 11,
+              "objectIndex": 1,
+              "unknown": false
+            },
+            {
+              "boxValueField": {
+                "bits": [
+                  1,
+                  1,
+                  -1,
+                  1,
+                  1,
+                  -1,
+                  -1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "kind": "i32",
+                "signed": true,
+                "width": 32
+              },
+              "bytecodeNew": true,
+              "class": "Box",
+              "made": 12,
+              "objectIndex": 2,
+              "unknown": false
+            }
+          ],
+          "label": "heap_arm_w0",
+          "liveRootsSurviveCollect": true,
+          "shapeSummary": {
+            "frameCount": 1,
+            "frameRootTargets": [
+              0,
+              1,
+              2
+            ],
+            "localSlotKinds": [
+              [
+                "i32",
+                "ref",
+                "ref",
+                "ref",
+                "ref"
+              ]
+            ],
+            "objects": [
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 10,
+                "objectIndex": 0,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 11,
+                "objectIndex": 1,
+                "unknown": false
+              },
+              {
+                "arrayCellsLen": null,
+                "arrayElement": null,
+                "assumed": false,
+                "before": false,
+                "bytecodeNew": true,
+                "class": "Box",
+                "fieldKeys": [
+                  "value"
+                ],
+                "given": false,
+                "made": 12,
+                "objectIndex": 2,
+                "unknown": false
+              }
+            ]
+          },
+          "slots": {
+            "local_tag_i32": {
+              "bits": [
+                1,
+                1,
+                215,
+                1,
+                -1,
+                1,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215,
+                215
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_deref_value_i32": {
+              "field": "boxValueField",
+              "kind": "deref_i32",
+              "refSlot": "selected_box_ref",
+              "signed": true,
+              "width": 32
+            },
+            "selected_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 215,
+                  "target": 1
+                },
+                {
+                  "guard": -215,
+                  "target": 2
+                }
+              ]
+            },
+            "shared_box_field_i32": {
+              "bits": [
+                -218,
+                228,
+                -230,
+                -233,
+                -235,
+                293,
+                296,
+                299,
+                302,
+                305,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308,
+                308
+              ],
+              "kind": "i32",
+              "signed": true,
+              "width": 32
+            },
+            "shared_box_ref": {
+              "kind": "ref",
+              "options": [
+                {
+                  "guard": 1,
+                  "target": 0
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "rangeFactsAdded": [],
+      "sameShapeVerified": true
+    }
+  ],
+  "harmlessControlRuns": [],
+  "engineMergesTotal": 2
+}
