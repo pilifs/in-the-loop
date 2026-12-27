@@ -115,6 +115,14 @@
       "log_sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974"
     },
     {
+      "change_id": "mxoyrszurxvomknqksultvowntvsxlnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add direct JVM routing regression for generated summary adapters",
+      "body": "Add lib/tests/summary_adapter_routes.rs (and register its tool-tier entry in lib/tests/costs.json) to directly invoke reuse::footprint::adapters for the package-visible, non-overridden a.Rates#fee(I)J shape (base:J, tiers:[I, bound 8) across before and after package and field layouts, executing the unmodified emitted adapter bytes under java -Xverify:all without opening or rewriting classes.\n\nVerify lifted routing for lengths 0..8, version-specific body fallback for null and lengths 9..10, null-receiver NullPointerException before target invocation, argument order and two-slot 64-bit long forwarding (zero-low-word and high-word-only updates), receiver and array reference identity (including equal-valued distinct-array replacement and alias writes), over-permissive bound-9 and always-fallback negative controls, and distinct refusal, timeout, and missing-class inconclusive classifications.",
+      "log_sha256": "e19b24e365ef1ae772df456cdff627ae5e28856e487e746716ff7a906f3989ee"
+    },
+    {
       "change_id": "wltyysnsoxymovooymxvnrnwnvlnttsk",
       "commit_id": null,
       "immutable": false,
@@ -140,57 +148,66 @@
     }
   ],
   "logs": {
-    "22f13e6c7a24744d5a6b768dcfb0c2f02d0d2df2dd480bd78975a2a9708f825b": {
-      "url": null,
-      "bytes": 1838462,
-      "lines": 272,
-      "gzip_bytes": null,
-      "cutId": "316de796b42edd58935c5fa80b8d0b20747015516473d38c8f73df4df92f3bee",
-      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
-      "generation": 1
-    },
-    "de8d32dbc7748052ee6808eed1d71a6fd1f01fc4fb5e926b5ec68d9adbc159b2": {
-      "url": null,
-      "bytes": 1857068,
-      "lines": 280,
-      "gzip_bytes": null,
-      "cutId": "3ec527e896d815b4d883e6411ac6b86e64be6f594734a77c229ba3c4e310222d",
-      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
-      "generation": 1
-    },
     "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974": {
-      "url": null,
       "bytes": 1900062,
       "lines": 303,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     },
-    "67698a2e81e7e2de160088bdaaae8660dcd5497dec705727bee7542743bee4b9": {
+    "22f13e6c7a24744d5a6b768dcfb0c2f02d0d2df2dd480bd78975a2a9708f825b": {
+      "bytes": 1838462,
+      "lines": 272,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "316de796b42edd58935c5fa80b8d0b20747015516473d38c8f73df4df92f3bee",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "4322da8f69b601b0cc298fb7c9ab9a39d90c97972b1c53c6334d7fa6c6b83d56": {
+      "bytes": 2486791,
+      "lines": 439,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "711b222e29ec6da52ae3fb5dc1620884a7dd05e23aa9f53e39a006b989c4ecac",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "67698a2e81e7e2de160088bdaaae8660dcd5497dec705727bee7542743bee4b9": {
       "bytes": 2341104,
       "lines": 386,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "3204e8a12c858658fe16f31134b85a9c9517951b83423fb09f62e1056e8d430f",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     },
     "6e27134fd947e7aaf7de97fb97dd19792ae22f029887d6cd42548f09e1ded285": {
-      "url": null,
       "bytes": 2437087,
       "lines": 412,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "f9556594d5e838b2fe28e09befb65d8201d699508cf4bea515b4bfcf70648094",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     },
-    "4322da8f69b601b0cc298fb7c9ab9a39d90c97972b1c53c6334d7fa6c6b83d56": {
-      "url": null,
-      "bytes": 2486791,
-      "lines": 439,
+    "de8d32dbc7748052ee6808eed1d71a6fd1f01fc4fb5e926b5ec68d9adbc159b2": {
+      "bytes": 1857068,
+      "lines": 280,
       "gzip_bytes": null,
-      "cutId": "711b222e29ec6da52ae3fb5dc1620884a7dd05e23aa9f53e39a006b989c4ecac",
+      "url": null,
+      "cutId": "3ec527e896d815b4d883e6411ac6b86e64be6f594734a77c229ba3c4e310222d",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "e19b24e365ef1ae772df456cdff627ae5e28856e487e746716ff7a906f3989ee": {
+      "bytes": 2464880,
+      "lines": 430,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a3e8a37028bba826ac410d9ddfc9e0957e5bdd16cf376d0cedcc2d6c9cb74bae",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
