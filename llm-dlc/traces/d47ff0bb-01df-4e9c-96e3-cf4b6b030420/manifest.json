@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T13:39:14.639Z",
-  "duration_seconds": 366209,
+  "ended": "2026-12-27T13:45:26.607Z",
+  "duration_seconds": 366581,
   "stats": {
-    "turns": 98,
-    "api_calls": 1933,
-    "tool_calls": 2582,
+    "turns": 99,
+    "api_calls": 1937,
+    "tool_calls": 2586,
     "tool_errors": 28,
     "compactions": 20,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 4112,
-      "output_tokens": 3388573,
-      "cache_read_input_tokens": 632263335,
-      "cache_creation_input_tokens": 11873121
+      "input_tokens": 4122,
+      "output_tokens": 3394058,
+      "cache_read_input_tokens": 634399722,
+      "cache_creation_input_tokens": 11881399
     }
   },
   "tools": {
-    "Bash": 2506,
+    "Bash": 2510,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -339,24 +339,24 @@
     {
       "index": 20,
       "started": "2026-12-27T09:18:48.559Z",
-      "ended": "2026-12-27T13:39:14.639Z",
-      "turns": 6,
-      "api_calls": 114,
+      "ended": "2026-12-27T13:45:26.607Z",
+      "turns": 7,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 252,
-        "output_tokens": 213904,
-        "cache_read_input_tokens": 37178341,
-        "cache_creation_input_tokens": 671750
+        "input_tokens": 262,
+        "output_tokens": 219389,
+        "cache_read_input_tokens": 39314728,
+        "cache_creation_input_tokens": 680028
       },
-      "peak_context_tokens": 529814
+      "peak_context_tokens": 538092
     }
   ],
   "log": {
-    "sha256": "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea",
-    "bytes": 24945127,
-    "lines": 20545,
+    "sha256": "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd",
+    "bytes": 24974117,
+    "lines": 20579,
     "gzip_bytes": null,
-    "cutId": "3300b2e3bbc9e41dbbff99728a53d5a298378936ef03af969983a44d39cf7276",
+    "cutId": "dad0ba8f657842323767ee1ad50e84bf910328e97e538c54df98a11ac0059ca2",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2328,6 +2328,14 @@
       "summary": "Show which tests a second saved run exercised",
       "body": "Two quick runs of one change can draw different tests at equal totals. A reviewer's run once drew a test that the worker's run had left out, and it failed. factory test failures can't show that, since it only follows failures of the first run.\n\nfactory test added compares all Python tests that two saved runs exercised. New failures come first, also those that passed on retry, and each says why it is new. If one side is missing, unfinished or contradicts itself, a test of the other run stays open and is never called its own, and its failure is only maybe new. Skips and tests that were only planned don't count as exercised. The exit code follows the gaps, not the failures.\n\nIt opens the two receipts and their attempts, nothing else. factory test failures has the same answers as before and still reads later attempts only for files with a first failure.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "664062ff7239506a51d4048f412e34d6670dc0baba093ef699c1a3478725e6ea"
+    },
+    {
+      "change_id": "pysnpyytotysuusstqymkkmwtlolwunk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the test of contradictory summaries in the strategy",
+      "body": "The strategy of the two comparisons lists what each test shows. The test in which a summary contradicts its own attempt was missing there. in-r noticed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd"
     }
   ],
   "logs": {
@@ -3966,6 +3974,15 @@
       "lines": 20545,
       "gzip_bytes": null,
       "cutId": "3300b2e3bbc9e41dbbff99728a53d5a298378936ef03af969983a44d39cf7276",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "8f0650b52e40904601a3119b83642179c8f768ff9ddc34ae45c5e49d261c50fd": {
+      "url": null,
+      "bytes": 24974117,
+      "lines": 20579,
+      "gzip_bytes": null,
+      "cutId": "dad0ba8f657842323767ee1ad50e84bf910328e97e538c54df98a11ac0059ca2",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
