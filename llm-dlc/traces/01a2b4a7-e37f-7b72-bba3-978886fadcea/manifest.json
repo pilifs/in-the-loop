@@ -12,35 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:21.685Z",
-  "ended": "2026-12-27T17:43:21.821Z",
-  "duration_seconds": 63960,
+  "ended": "2026-12-27T18:30:54.094Z",
+  "duration_seconds": 66812,
   "stats": {
-    "turns": 10,
-    "api_calls": 467,
-    "tool_calls": 839,
-    "tool_errors": 7,
+    "turns": 12,
+    "api_calls": 517,
+    "tool_calls": 936,
+    "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 549529,
     "usage": {
-      "input_tokens": 1396594,
-      "output_tokens": 193023,
-      "cache_read_input_tokens": 131294100,
+      "input_tokens": 1440088,
+      "output_tokens": 204384,
+      "cache_read_input_tokens": 139779779,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 456,
-    "Bash": 350,
-    "apply_patch": 32,
+    "exec": 504,
+    "Bash": 395,
+    "apply_patch": 36,
     "request_user_input_async": 1
   },
   "files_touched": [
     "factory/README.md",
+    "factory/campaign-pilot/README.md",
+    "factory/campaign-pilot/pilot-evidence-v1.json",
     "factory/campaign_pilot.py",
     "factory/commands/memory_limit.py",
     "factory/services/python_limit.py",
     "factory/test_campaign_pilot.py",
     "factory/test_python_limit.py",
+    "llm-dlc/regressions/esc-1985af9b18b14b2395d8fcd2f5eeabd2.json",
     "llm-dlc/regressions/strategies/capture-decisions.json",
     "llm-dlc/specification.md",
     "llm-dlc/tools/artifacts.py",
@@ -67,24 +70,24 @@
     {
       "index": 1,
       "started": "2026-12-27T17:27:13.435Z",
-      "ended": "2026-12-27T17:43:21.821Z",
-      "turns": 0,
-      "api_calls": 92,
+      "ended": "2026-12-27T18:30:54.094Z",
+      "turns": 2,
+      "api_calls": 142,
       "usage": {
-        "input_tokens": 144658,
-        "output_tokens": 35652,
-        "cache_read_input_tokens": 9136889,
+        "input_tokens": 188152,
+        "output_tokens": 47013,
+        "cache_read_input_tokens": 17622568,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 147212
+      "peak_context_tokens": 190296
     }
   ],
   "log": {
-    "sha256": "b1341c91386b1516f21e7c6a934394fd2dc46c8868fa946257aadd550775fe90",
-    "bytes": 5764926,
-    "lines": 3797,
+    "sha256": "92460bc8117e93bdf9b605d833c227b53848a18c94b59a15a8c15b05831d555f",
+    "bytes": 6172110,
+    "lines": 4188,
     "gzip_bytes": null,
-    "cutId": "e2e5e61fd31a742cd430afecc48ec1e1d58327e260dc09a74c9c08273551aca9",
+    "cutId": "557cf3b72008ea7139a38abf8a08bded6f705cc703aa00340906e2960a3265a3",
     "generation": 1,
     "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea"
   },
@@ -129,6 +132,22 @@
       "summary": "Require consistent capture records for the selected renderer",
       "body": "Keep untracked decisions outside the source and record fast paths. Require each variant to match the identity of its record and the decisions for this renderer. Reject malformed metadata and inconsistent answers. The session owner retains its distinct scanner fingerprint and append reuse.\n\nTwenty selected quick checks passed. The independent comparisons matched six fresh captures and ten checks on retained and corrected prefixes. Timing exclusions still prevent the broad run.",
       "log_sha256": "b1341c91386b1516f21e7c6a934394fd2dc46c8868fa946257aadd550775fe90"
+    },
+    {
+      "change_id": "trtquyswtmzlwqlvnwtkxuuntvwqxroo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point the campaign pilot at its reviewed Q113 recording",
+      "body": "The rehearsal now writes a newer format. Q149 retains the same 117853 bytes as both the pilot pin and the original pilot submission, so only the partial recording path changes in the manifest. Keep the digest, component versions and activation checks intact.\n\nThe pilot file failed one of six tests before correction and passed all six afterwards. Record the unselected data dependency and link the existing guard. Leave test selection alone. The broader preview included slower and untimed tests.",
+      "log_sha256": "a031bff92c407942f4c08a9af3bae23ca312b85461774dab9223d24bf89dc8b4"
+    },
+    {
+      "change_id": "osxnmtxmunmsvtymktknxvzpmxxtkzml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the campaign pilot regression to its correction",
+      "body": "Record 6130219b4bca as the correction after checking all six pilot tests again. The gap in changed-test selection remains open.",
+      "log_sha256": "92460bc8117e93bdf9b605d833c227b53848a18c94b59a15a8c15b05831d555f"
     }
   ],
   "logs": {
@@ -174,6 +193,24 @@
       "lines": 3797,
       "gzip_bytes": null,
       "cutId": "e2e5e61fd31a742cd430afecc48ec1e1d58327e260dc09a74c9c08273551aca9",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "a031bff92c407942f4c08a9af3bae23ca312b85461774dab9223d24bf89dc8b4": {
+      "url": null,
+      "bytes": 6137261,
+      "lines": 4139,
+      "gzip_bytes": null,
+      "cutId": "69812a0da89f490e8476cb6f064bef12faf5c1590c57f7747408ed749b7fe2ad",
+      "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
+      "generation": 1
+    },
+    "92460bc8117e93bdf9b605d833c227b53848a18c94b59a15a8c15b05831d555f": {
+      "url": null,
+      "bytes": 6172110,
+      "lines": 4188,
+      "gzip_bytes": null,
+      "cutId": "557cf3b72008ea7139a38abf8a08bded6f705cc703aa00340906e2960a3265a3",
       "stream": "01a2b4a7-e37f-7b72-bba3-978886fadcea",
       "generation": 1
     }

@@ -1,0 +1,52 @@
+{
+  "id": "esc-1985af9b18b14b2395d8fcd2f5eeabd2",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign pilot evidence",
+  "paths": [
+    "factory/campaign-pilot/pilot-evidence-v1.json",
+    "factory/test_campaign_pilot.py"
+  ],
+  "originalRun": "sec-q151",
+  "detectingRun": "mat-q177 review, confirmed on develop without Q177",
+  "head": "7b1752cbba8439df98582761cf7bf4f7b0c4c6c5",
+  "submitted": "02897fcf94fea25c3ccf9d31dc6a40de93c4d370",
+  "firstFailure": "7b1752cbba8439df98582761cf7bf4f7b0c4c6c5",
+  "fix": "6130219b4bca4eaf6a85b262be13bb338d22434c",
+  "integrated": "7b1752cbba8439df98582761cf7bf4f7b0c4c6c5",
+  "landedAtDetection": "yes",
+  "landingEvidence": "factory/campaign-pilot/README.md#the-earlier-recording",
+  "evidence": "factory/campaign-pilot/README.md#the-earlier-recording",
+  "symptom": "At 7b1752cbba84 the pilot reported the prior sequence missing or changed. The test expected 4 stand-ins. The same one of six tests failed at 80ac408df481.",
+  "expected": "The pilot reports the four stand-ins and missing Q112 version in the reviewed sequence and keeps campaigns off.",
+  "invariant": "A pinned assessment reads the same bytes even when the rehearsal owner regenerates the live recording.",
+  "cause": "The pilot pinned the digest but named a file that the rehearsal rewrote in a newer format.",
+  "miss": "test left out",
+  "whyMissed": "The push that brought the rewritten recording did not run the pilot test. Changed-test selection follows imports and filenames in Python. The pilot reads the recording path from its JSON manifest. Neither landing's changed paths selected the test, while the manifest path alone did.",
+  "lesson": "Keep an exact copy of reviewed evidence and check its digest against the original revision before redirecting a reader.",
+  "strategy": "campaign-pilot",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_pilot.py::Pilot.test_existing_sequence_is_incomplete_and_a_synthetic_pass_is_only_a_comparison",
+      "strategy": "unit",
+      "claim": "The pilot reads the reviewed sequence and identifies four stand-ins and a missing Q112 version.",
+      "control": "A complete synthetic comparison has no blockers and still cannot activate a campaign.",
+      "reason": "The existing pilot check opens the actual pinned file and verifies its digest before describing the sequence.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/campaign-pilot/README.md#the-earlier-recording"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/campaign-pilot/README.md#the-earlier-recording",
+    "failure": "On 80ac408df481 the missing or changed sequence replaced the four-stand-in result. Five of six pilot tests passed.",
+    "fixed": "After changing only the recording path in the manifest, the pilot identifies four stand-ins and the missing Q112 version. All six tests pass."
+  },
+  "gap": "Changed-test selection does not follow the recording path through the manifest.",
+  "owner": "Quick test selection",
+  "next": "Assess dependencies named indirectly by data files separately from this pilot correction.",
+  "settledBy": "A change to the recording alone selects the pilot test and an unrelated recording does not."
+}
