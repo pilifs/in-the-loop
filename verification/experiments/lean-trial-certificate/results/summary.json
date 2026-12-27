@@ -1,0 +1,794 @@
+{
+  "schema": "q117-trial-certificate-summary/v1",
+  "trial": "Q117 \u00b7 lean/trial-certificate \u00b7 Edition 1",
+  "pair": {
+    "team": "lc-4",
+    "round": "lc-4-q117",
+    "worker": "L-C-4",
+    "reviewer": "lc-r-4"
+  },
+  "revisions": {
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+    "workspaceBaseRevision": "ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52",
+    "trackedGitObjectsMatchTrialRevision": true,
+    "trackedGitObjects": {
+      "lib/src": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+      "lib/Cargo.toml": "018c659ce0c6def549a42530518f46f3280970cd",
+      "lib/Cargo.lock": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+      "lib/src/bmc/bits/cycles.rs": "666951a8ed545000db32a2091f1431af496fcd27",
+      "lib/src/bmc/cycles.rs": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+      "lib/src/bmc/bits/bounds.rs": "ac6fa15ea1306ad924f63ad282125e7229248838",
+      "lib/tests/fixtures/arithmetic/Whole.java": "cf485e12d3276e480865a0b9c714ed5219634756"
+    },
+    "trackedSourceSha256": {
+      "lib/src/bmc/bits/cycles.rs": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+      "lib/src/bmc/cycles.rs": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+      "lib/src/bmc/bits/bounds.rs": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+      "lib/src/bmc/bits.rs": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+      "lib/src/bmc/sums.rs": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965"
+    }
+  },
+  "environment": {
+    "python": "3.14.4",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "solverSignature": "CaDiCaL 1.9.5 (bundled)",
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "cargoProfile": "test-fast (opt-level=1, cadical opt-level=3)"
+  },
+  "unmodifiedBaselineEquivalence": {
+    "offsetZeroCompleteCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+    "offsetI64MaxCompleteCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+    "offsetZeroCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+    "offsetI64MaxCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+    "bothPathsYieldIdenticalCircuitAndCnf": true,
+    "ordinaryBlasterMatchesRecorded": true,
+    "instrumentedBuildMatchesUnmodifiedCircuitAndCnfByteForByte": true,
+    "hasRoomForSize3WithoutTranscript": true,
+    "hasRoomForSize3WithTranscript": false
+  },
+  "evidenceSizesBytes": {
+    "requestOffsetZeroBytes": 2142,
+    "requestOffsetI64MaxBytes": 2166,
+    "sharedMathCoreBytes": 27268,
+    "certificateOffsetZeroStandaloneBytes": 33468,
+    "certificateOffsetI64MaxStandaloneBytes": 34216,
+    "certificateOffsetI64MaxReusedEnvelopeBytes": 4678
+  },
+  "costs": {
+    "initialColdProducerBuilds": {
+      "unmodified-baseline": {
+        "wallMs": 81437.649,
+        "peakRssKiB": 3726580,
+        "userCpuMs": 380748.902,
+        "sysCpuMs": 23309.915,
+        "compiledCyclesSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"
+      },
+      "production-instrumented": {
+        "wallMs": 42774.116,
+        "peakRssKiB": 3324228,
+        "userCpuMs": 255310.771,
+        "sysCpuMs": 14805.177,
+        "compiledCyclesSha256": "2de3f8258626040ed3bef85d43b8aeb5348e5150bc696b773d886b123b1c2b80"
+      },
+      "fault-no-origin-guard": {
+        "wallMs": 44410.468,
+        "peakRssKiB": 3203720,
+        "userCpuMs": 239327.47,
+        "sysCpuMs": 16119.255,
+        "compiledCyclesSha256": "c77aa583dcd6c94881ce5aba4b75a4c03481a2521057b8334dafa8ae56e4e364"
+      },
+      "fault-exclude-minus-one": {
+        "wallMs": 45077.6,
+        "peakRssKiB": 3314204,
+        "userCpuMs": 257784.864,
+        "sysCpuMs": 16360.776,
+        "compiledCyclesSha256": "cbc50cdb4393cbaff2b4bbed42ddab4f02b94265460ea847709f2a578143d1e6"
+      },
+      "fault-missing-sum-fits": {
+        "wallMs": 35425.617,
+        "peakRssKiB": 3581204,
+        "userCpuMs": 245716.672,
+        "sysCpuMs": 14101.066,
+        "compiledCyclesSha256": "fb7f3a8e487e9790216745883fe981a9b22ad8c7db9ea81638906968748dbd99"
+      }
+    },
+    "currentRunRebuiltVariants": [],
+    "producerExecutions": {
+      "unmodifiedOffsetZero": {
+        "wallMs": 13.408,
+        "peakRssKiB": 28180,
+        "userCpuMs": 3.105,
+        "sysCpuMs": 7.214
+      },
+      "unmodifiedOffsetI64Max": {
+        "wallMs": 8.051,
+        "peakRssKiB": 28180,
+        "userCpuMs": 3.18,
+        "sysCpuMs": 3.18
+      },
+      "instrumentedOffsetZero": {
+        "wallMs": 12.09,
+        "peakRssKiB": 28180,
+        "userCpuMs": 4.269,
+        "sysCpuMs": 5.337
+      },
+      "instrumentedOffsetI64Max": {
+        "wallMs": 8.851,
+        "peakRssKiB": 28180,
+        "userCpuMs": 4.168,
+        "sysCpuMs": 3.197
+      },
+      "faultNoOriginGuard": {
+        "wallMs": 20.659,
+        "peakRssKiB": 28296,
+        "userCpuMs": 7.725,
+        "sysCpuMs": 8.691
+      },
+      "faultExcludeMinusOne": {
+        "wallMs": 6.238,
+        "peakRssKiB": 28296,
+        "userCpuMs": 3.996,
+        "sysCpuMs": 0.999
+      },
+      "faultMissingSumFits": {
+        "wallMs": 6.066,
+        "peakRssKiB": 28296,
+        "userCpuMs": 1.693,
+        "sysCpuMs": 3.386
+      }
+    },
+    "independentConsumer3xFreshProcess": {
+      "offsetZeroStandalone": {
+        "repeats": 3,
+        "medianWallMs": 192.232,
+        "minWallMs": 184.796,
+        "maxWallMs": 193.004,
+        "medianInProcessMs": 80.242,
+        "medianPeakRssKiB": 46716,
+        "maxPeakRssKiB": 47168,
+        "exitCode": 0
+      },
+      "offsetI64MaxStandalone": {
+        "repeats": 3,
+        "medianWallMs": 145.402,
+        "minWallMs": 141.823,
+        "maxWallMs": 150.366,
+        "medianInProcessMs": 63.162,
+        "medianPeakRssKiB": 48740,
+        "maxPeakRssKiB": 48840,
+        "exitCode": 0
+      },
+      "offsetI64MaxReusedMath": {
+        "repeats": 3,
+        "medianWallMs": 205.622,
+        "minWallMs": 161.889,
+        "maxWallMs": 208.215,
+        "medianInProcessMs": 89.917,
+        "medianPeakRssKiB": 46656,
+        "maxPeakRssKiB": 48864,
+        "exitCode": 0
+      }
+    }
+  },
+  "positiveVerdicts": {
+    "offsetZero": {
+      "circuitStats": {
+        "clauseCount": 2515,
+        "completeCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+        "emittedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+        "gateCount": 736,
+        "maxVar": 802,
+        "obddNodeCount": 80793
+      },
+      "coverageProof": {
+        "admittedAssignmentCount": "18446744073709551616",
+        "bijectiveOnDomain": true,
+        "coveredDomainCount": "18446744073709551616",
+        "domainWidth": 64,
+        "missingDomainCount": "0",
+        "noUnintendedWrap": true,
+        "verifiedAnchors": {
+          "-1": {
+            "c": "-1",
+            "matchesCanonicalFloorWitness": true,
+            "p": 2,
+            "units": [
+              1
+            ]
+          },
+          "-9223372036854775808": {
+            "c": "-1537228672809129302",
+            "matchesCanonicalFloorWitness": true,
+            "p": 2,
+            "units": [
+              0
+            ]
+          },
+          "0": {
+            "c": "0",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              0
+            ]
+          },
+          "1": {
+            "c": "0",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              1
+            ]
+          },
+          "9223372036854775807": {
+            "c": "1537228672809129301",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              1
+            ]
+          }
+        }
+      },
+      "effectiveCycleRange": [
+        "-1537228672809129302",
+        "1537228672809129301"
+      ],
+      "effectiveOffset": "0",
+      "elapsedMs": 82.456,
+      "mathCoreSha256": "76d2281cc3ed877b185c633116163ebd0e75f74d11c9d53b36b0cbf54068abd0",
+      "mathCoreSharedViaPath": false,
+      "obligationsDischarged": [
+        "request-binding",
+        "source-binding",
+        "branch-trace",
+        "circuit-cnf-integrity",
+        "part-domain-bounds",
+        "no-unintended-wrap",
+        "anchor-witness:-9223372036854775808",
+        "anchor-witness:-1",
+        "anchor-witness:0",
+        "anchor-witness:1",
+        "anchor-witness:9223372036854775807",
+        "whole-domain-coverage"
+      ],
+      "obligationsRequired": 12,
+      "requestId": "cycled-w64-s3-u2-offset-0",
+      "requestSha256": "eb12fbd577100a6b3025474f14d4dcccffdfc22377fc3ad91b406d72c38b72e0",
+      "sourceBindingMode": "pinned_verified",
+      "status": "accepted",
+      "verifiedBranch": "direct"
+    },
+    "offsetI64Max": {
+      "circuitStats": {
+        "clauseCount": 2515,
+        "completeCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+        "emittedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+        "gateCount": 736,
+        "maxVar": 802,
+        "obddNodeCount": 80793
+      },
+      "coverageProof": {
+        "admittedAssignmentCount": "18446744073709551616",
+        "bijectiveOnDomain": true,
+        "coveredDomainCount": "18446744073709551616",
+        "domainWidth": 64,
+        "missingDomainCount": "0",
+        "noUnintendedWrap": true,
+        "verifiedAnchors": {
+          "-1": {
+            "c": "-1",
+            "matchesCanonicalFloorWitness": true,
+            "p": 2,
+            "units": [
+              1
+            ]
+          },
+          "-9223372036854775808": {
+            "c": "-1537228672809129302",
+            "matchesCanonicalFloorWitness": true,
+            "p": 2,
+            "units": [
+              0
+            ]
+          },
+          "0": {
+            "c": "0",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              0
+            ]
+          },
+          "1": {
+            "c": "0",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              1
+            ]
+          },
+          "9223372036854775807": {
+            "c": "1537228672809129301",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              1
+            ]
+          }
+        }
+      },
+      "effectiveCycleRange": [
+        "-1537228672809129302",
+        "1537228672809129301"
+      ],
+      "effectiveOffset": "0",
+      "elapsedMs": 63.162,
+      "mathCoreSha256": "76d2281cc3ed877b185c633116163ebd0e75f74d11c9d53b36b0cbf54068abd0",
+      "mathCoreSharedViaPath": false,
+      "obligationsDischarged": [
+        "request-binding",
+        "source-binding",
+        "branch-trace",
+        "circuit-cnf-integrity",
+        "part-domain-bounds",
+        "no-unintended-wrap",
+        "anchor-witness:-9223372036854775808",
+        "anchor-witness:-1",
+        "anchor-witness:0",
+        "anchor-witness:1",
+        "anchor-witness:9223372036854775807",
+        "whole-domain-coverage"
+      ],
+      "obligationsRequired": 12,
+      "requestId": "cycled-w64-s3-u2-offset-i64-max",
+      "requestSha256": "9714be4f62549a2ca41c1b4063d44d7f242932329375affb9af048925f1d69dc",
+      "sourceBindingMode": "pinned_verified",
+      "status": "accepted",
+      "verifiedBranch": "zero_origin_fallback"
+    },
+    "offsetI64MaxReusedMath": {
+      "circuitStats": {
+        "clauseCount": 2515,
+        "completeCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+        "emittedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+        "gateCount": 736,
+        "maxVar": 802,
+        "obddNodeCount": 80793
+      },
+      "coverageProof": {
+        "admittedAssignmentCount": "18446744073709551616",
+        "bijectiveOnDomain": true,
+        "coveredDomainCount": "18446744073709551616",
+        "domainWidth": 64,
+        "missingDomainCount": "0",
+        "noUnintendedWrap": true,
+        "verifiedAnchors": {
+          "-1": {
+            "c": "-1",
+            "matchesCanonicalFloorWitness": true,
+            "p": 2,
+            "units": [
+              1
+            ]
+          },
+          "-9223372036854775808": {
+            "c": "-1537228672809129302",
+            "matchesCanonicalFloorWitness": true,
+            "p": 2,
+            "units": [
+              0
+            ]
+          },
+          "0": {
+            "c": "0",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              0
+            ]
+          },
+          "1": {
+            "c": "0",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              1
+            ]
+          },
+          "9223372036854775807": {
+            "c": "1537228672809129301",
+            "matchesCanonicalFloorWitness": true,
+            "p": 0,
+            "units": [
+              1
+            ]
+          }
+        }
+      },
+      "effectiveCycleRange": [
+        "-1537228672809129302",
+        "1537228672809129301"
+      ],
+      "effectiveOffset": "0",
+      "elapsedMs": 73.228,
+      "mathCoreSha256": "76d2281cc3ed877b185c633116163ebd0e75f74d11c9d53b36b0cbf54068abd0",
+      "mathCoreSharedViaPath": true,
+      "obligationsDischarged": [
+        "request-binding",
+        "source-binding",
+        "branch-trace",
+        "circuit-cnf-integrity",
+        "part-domain-bounds",
+        "no-unintended-wrap",
+        "anchor-witness:-9223372036854775808",
+        "anchor-witness:-1",
+        "anchor-witness:0",
+        "anchor-witness:1",
+        "anchor-witness:9223372036854775807",
+        "whole-domain-coverage"
+      ],
+      "obligationsRequired": 12,
+      "requestId": "cycled-w64-s3-u2-offset-i64-max",
+      "requestSha256": "9714be4f62549a2ca41c1b4063d44d7f242932329375affb9af048925f1d69dc",
+      "sourceBindingMode": "pinned_verified",
+      "status": "accepted",
+      "verifiedBranch": "zero_origin_fallback"
+    }
+  },
+  "distinguishingAndFaultControls": [
+    {
+      "id": "remove-whole-domain-obligation",
+      "category": "incomplete_obligations",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "incomplete_obligations",
+      "firstFailedCheck": "obligation-inventory:whole-domain-coverage",
+      "reason": "certificate omits required obligation 'whole-domain-coverage'",
+      "details": {
+        "missingObligation": "whole-domain-coverage",
+        "requiredCount": 12
+      },
+      "elapsedMs": 1.716
+    },
+    {
+      "id": "exchange-offset0-cert-for-i64max-request",
+      "category": "request_exchange",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "request-binding",
+      "reason": "certificate requestId or requestSha256 does not match caller request",
+      "details": {
+        "expectedRequestId": "cycled-w64-s3-u2-offset-i64-max",
+        "certificateRequestId": "cycled-w64-s3-u2-offset-0",
+        "expectedRequestSha256": "9714be4f62549a2ca41c1b4063d44d7f242932329375affb9af048925f1d69dc",
+        "certificateRequestSha256": "eb12fbd577100a6b3025474f14d4dcccffdfc22377fc3ad91b406d72c38b72e0"
+      },
+      "elapsedMs": 1.437
+    },
+    {
+      "id": "exchange-i64max-cert-for-offset0-request",
+      "category": "request_exchange",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "request-binding",
+      "reason": "certificate requestId or requestSha256 does not match caller request",
+      "details": {
+        "expectedRequestId": "cycled-w64-s3-u2-offset-0",
+        "certificateRequestId": "cycled-w64-s3-u2-offset-i64-max",
+        "expectedRequestSha256": "eb12fbd577100a6b3025474f14d4dcccffdfc22377fc3ad91b406d72c38b72e0",
+        "certificateRequestSha256": "9714be4f62549a2ca41c1b4063d44d7f242932329375affb9af048925f1d69dc"
+      },
+      "elapsedMs": 1.22
+    },
+    {
+      "id": "reused-math-with-misattributed-direct-branch",
+      "category": "branch_attribution",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "branch-trace",
+      "reason": "trace entry (width=64, size=3, offset=0) does not match request (width=64, size=3, offset=9223372036854775807)",
+      "details": {},
+      "elapsedMs": 1.758
+    },
+    {
+      "id": "faulty-producer-no-origin-guard-pinned-digest",
+      "category": "provenance_vs_semantic",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "source-binding",
+      "reason": "executedCyclesRsSha256 is neither the pinned cycles.rs nor its verified trace-only instrumentation",
+      "details": {
+        "pinnedCyclesSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+        "allowedExecutedSha256": [
+          "2de3f8258626040ed3bef85d43b8aeb5348e5150bc696b773d886b123b1c2b80",
+          "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"
+        ],
+        "executedCyclesSha256": "c77aa583dcd6c94881ce5aba4b75a4c03481a2521057b8334dafa8ae56e4e364"
+      },
+      "elapsedMs": 2.074
+    },
+    {
+      "id": "faulty-producer-no-origin-guard-semantic",
+      "category": "faulty_producer_semantic",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "semantic_failure",
+      "firstFailedCheck": "branch-trace",
+      "reason": "encoder executed 'emit_direct' instead of required 'fallback_to_zero' (scaled origin 18446744073709551614 is outside signed 64-bit range)",
+      "details": {
+        "expectedBranch": "zero_origin_fallback",
+        "observedFrames": [
+          {
+            "action": "emit_direct",
+            "depth": 0,
+            "ends": [
+              "-4611686018427387904",
+              "4611686018427387903"
+            ],
+            "first": "-4611686018427387904",
+            "firstLastWithinWidth": true,
+            "last": "-1537228672809129302",
+            "least": "-9223372036854775808",
+            "most": "9223372036854775807",
+            "offset": "9223372036854775807",
+            "origin": "18446744073709551614",
+            "originWithinWidth": false,
+            "size": 3,
+            "terms": 3,
+            "termsWithinLimit": true,
+            "units": [
+              {
+                "constant": "0",
+                "size": 2,
+                "wordCount": 0
+              }
+            ],
+            "width": 64
+          }
+        ],
+        "semanticDiagnosis": {
+          "obddNodeCount": 106625,
+          "rawAdmittedCount": 0,
+          "validAdmittedCount": 0,
+          "coveredDomainCount": 0,
+          "missingDomainCount": 18446744073709551616,
+          "partBoundsHold": true,
+          "partBoundsCounterexample": null,
+          "individualGuardLiteralsPresent": {
+            "cycleLowerBound": false,
+            "cycleUpperBound": true,
+            "positionBound": true,
+            "unitBounds": true
+          },
+          "noUnintendedWrapHolds": true,
+          "wrapCounterexample": null,
+          "wholeDomainCovered": false,
+          "firstMissingInput": "0",
+          "firstMissingAlternativeEncoding": null
+        }
+      },
+      "elapsedMs": 93.326
+    },
+    {
+      "id": "faulty-producer-no-origin-guard-forged-fallback-trace",
+      "category": "faulty_producer_semantic",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "malformed_evidence",
+      "firstFailedCheck": "input-bit-widths",
+      "reason": "free input widths (c=63, p=2, units=[1]) do not match expected (c=62, p=2, units=[1]) from effectiveShape",
+      "details": {},
+      "elapsedMs": 0.868
+    },
+    {
+      "id": "semantic-exclude-minus-one",
+      "category": "semantic_control",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "semantic_failure",
+      "firstFailedCheck": "anchor-witness:-1",
+      "reason": "anchor -1 failed concrete verification; alternativeEncodingsExist=False",
+      "details": {
+        "anchor": "-1",
+        "suppliedWitness": {
+          "c": "-1",
+          "p": 2,
+          "units": [
+            1
+          ]
+        },
+        "simulation": {
+          "representableInBits": true,
+          "conditionsHold": false,
+          "extraClausesHold": true,
+          "admitted": false,
+          "wordValue": -1
+        },
+        "exactInteger": "-1",
+        "alternativeEncodingsExist": false,
+        "alternativeEncoding": null,
+        "lossConfirmed": true
+      },
+      "elapsedMs": 65.876
+    },
+    {
+      "id": "semantic-exclude-interior-point-42",
+      "category": "semantic_control",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "semantic_failure",
+      "firstFailedCheck": "whole-domain-coverage",
+      "reason": "incomplete domain coverage: 1 of 2^64 inputs unrepresentable (first missing x = 42, alternativeEncodingsExist=False)",
+      "details": {
+        "coveredDomainCount": "18446744073709551615",
+        "missingDomainCount": "1",
+        "firstMissingInput": "42",
+        "alternativeEncodingsExist": false,
+        "lossConfirmed": true
+      },
+      "elapsedMs": 87.386
+    },
+    {
+      "id": "semantic-missing-sum-fits-unintended-wrap",
+      "category": "semantic_control",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "semantic_failure",
+      "firstFailedCheck": "no-unintended-wrap",
+      "reason": "admitted assignment wraps in 64-bit arithmetic: exact integer -9223372036854775812 != 64-bit word 9223372036854775804",
+      "details": {
+        "counterexample": {
+          "c": "-1537228672809129302",
+          "p": 0,
+          "units": [
+            0
+          ]
+        },
+        "exactInteger": "-9223372036854775812",
+        "word64": "9223372036854775804"
+      },
+      "elapsedMs": 67.337
+    },
+    {
+      "id": "forged-producer-metadata-count",
+      "category": "metadata_recomputation",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "metadata-consistency",
+      "reason": "producerMetadata.claimedAdmittedCount='18446744073709551624' disagrees with recomputed '18446744073709551616'",
+      "details": {
+        "field": "claimedAdmittedCount",
+        "claimed": "18446744073709551624",
+        "recomputed": "18446744073709551616"
+      },
+      "elapsedMs": 63.389
+    },
+    {
+      "id": "malformed-tampered-gate-vs-cnf",
+      "category": "malformed_evidence",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "malformed_evidence",
+      "firstFailedCheck": "circuit-cnf-integrity",
+      "reason": "reconstructed Tseitin+extra CNF stream does not match circuit.clauseCount or emittedCnfSha256",
+      "details": {
+        "recomputedClauseCount": 2514,
+        "claimedClauseCount": 2515,
+        "recomputedCnfSha256": "e4939427fb0f05c6a236a7dc85b603643029098f441869f879a6c131332cbe6c",
+        "claimedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede"
+      },
+      "elapsedMs": 1.406
+    },
+    {
+      "id": "malformed-truncated-json",
+      "category": "malformed_evidence",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "malformed_evidence",
+      "firstFailedCheck": "certificate-json-parse",
+      "reason": "invalid certificate JSON: Expecting value: line 1 column 58 (char 57)",
+      "details": {},
+      "elapsedMs": 0.257
+    },
+    {
+      "id": "stale-certificate-after-request-update",
+      "category": "stale_evidence",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "request-binding",
+      "reason": "certificate requestId or requestSha256 does not match caller request",
+      "details": {
+        "expectedRequestId": "cycled-w64-s3-u2-offset-0",
+        "certificateRequestId": "cycled-w64-s3-u2-offset-0",
+        "expectedRequestSha256": "2d16a0ba01e8995b43a64b29a1d8bc3f2f695058981e15c60a6701bf038caaa7",
+        "certificateRequestSha256": "eb12fbd577100a6b3025474f14d4dcccffdfc22377fc3ad91b406d72c38b72e0"
+      },
+      "elapsedMs": 1.339
+    },
+    {
+      "id": "stale-certificate-rebound-without-recheck-after-source-change",
+      "category": "stale_evidence",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "source-binding",
+      "reason": "unmodified source digest mismatch for lib/src/bmc/bits/cycles.rs",
+      "details": {
+        "expected": "0000000000000000000000000000000000000000000000000000000000000000",
+        "actual": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"
+      },
+      "elapsedMs": 1.432
+    },
+    {
+      "id": "forged-executed-cycles-sha256-despite-valid-cnf",
+      "category": "provenance_vs_semantic",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "source-binding",
+      "reason": "executedCyclesRsSha256 is neither the pinned cycles.rs nor its verified trace-only instrumentation",
+      "details": {
+        "pinnedCyclesSha256": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+        "allowedExecutedSha256": [
+          "2de3f8258626040ed3bef85d43b8aeb5348e5150bc696b773d886b123b1c2b80",
+          "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249"
+        ],
+        "executedCyclesSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "elapsedMs": 1.785
+    },
+    {
+      "id": "drop-individual-cycle-lower-bound-condition",
+      "category": "semantic_control",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "semantic_failure",
+      "firstFailedCheck": "part-domain-bounds",
+      "reason": "conditions array omits individual range guard literal(s) required by Bounds: ['cycleLowerBound']",
+      "details": {
+        "individualGuardLiteralsPresent": {
+          "cycleLowerBound": false,
+          "cycleUpperBound": true,
+          "positionBound": true,
+          "unitBounds": true
+        }
+      },
+      "elapsedMs": 104.842
+    },
+    {
+      "id": "delete-mutant-condition-with-forged-issuer-digests",
+      "category": "provenance_vs_semantic",
+      "allowUnpinnedSource": false,
+      "status": "rejected",
+      "rejectionKind": "provenance_or_attribution_failure",
+      "firstFailedCheck": "source-binding",
+      "reason": "complete circuit or CNF digest differs from caller-owned baseline capture",
+      "details": {
+        "expectedCompleteCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+        "actualCompleteCircuitSha256": "059ce0c63bd64eaee81df5f3712b9f728f1c12e8611f7bb11bc8006aa508c383",
+        "expectedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+        "actualCnfSha256": "31c219e4ae816b7f56458885441287a61626a0ec0aa9a3a89b5b1b7177d48084"
+      },
+      "elapsedMs": 12.652
+    },
+    {
+      "id": "wrong-free-input-cycle-bit-width",
+      "category": "malformed_evidence",
+      "allowUnpinnedSource": true,
+      "status": "rejected",
+      "rejectionKind": "malformed_evidence",
+      "firstFailedCheck": "input-bit-widths",
+      "reason": "free input widths (c=63, p=2, units=[1]) do not match expected (c=62, p=2, units=[1]) from effectiveShape",
+      "details": {},
+      "elapsedMs": 0.509
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are L-C-4, the worker of team lc-4. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-4-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-27T08:12:33Z",
+  "ended": "2026-12-27T08:54:07Z",
+  "duration_seconds": 2494,
+  "stats": {
+    "turns": 1,
+    "api_calls": 57,
+    "tool_calls": 95,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 381234,
+    "usage": {
+      "input_tokens": 424212,
+      "output_tokens": 166806,
+      "cache_read_input_tokens": 13176865,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 36,
+    "Bash": 33,
+    "Edit": 10,
+    "Write": 10,
+    "update_steps": 5,
+    "manage_task": 1
+  },
+  "files_touched": [
+    "verification/experiments/lean-trial-certificate/README.md",
+    "verification/experiments/lean-trial-certificate/produce_certificate.py",
+    "verification/experiments/lean-trial-certificate/requests/offset-i64-max.json",
+    "verification/experiments/lean-trial-certificate/requests/offset-zero.json",
+    "verification/experiments/lean-trial-certificate/run_trial.py",
+    "verification/experiments/lean-trial-certificate/verify_certificate.py",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
+    "~/.cache/in-the-loop/lc-4-q117/decide-q117-width.txt"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:12:33Z",
+      "ended": "2026-12-27T08:54:07Z",
+      "turns": 1,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 424212,
+        "output_tokens": 166806,
+        "cache_read_input_tokens": 13176865,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 381234
+    }
+  ],
+  "log": {
+    "sha256": "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703",
+    "bytes": 943205,
+    "lines": 160,
+    "gzip_bytes": null,
+    "cutId": "acd8e074816c6e461c76cf4d417b28e06235d8441acfd25818f6cbdb82edba0b",
+    "generation": 1,
+    "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "kzpnsvtwlssmqnvxwxqkozmztnrttptz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q117 independent cycle-coverage certificate and consumer",
+      "body": "Add a self-contained demonstration under verification/experiments/lean-trial-certificate/ evaluating whether an independent certificate reader can establish whole-domain coverage and branch attribution for Blaster::cycled on common trial revision 3452baff566016cbe55e4701094d2ba9606e7d02 and reject incomplete or faulty producer evidence.\n\nStage disposable Rust producer variants outside the checkout to check parity between Blaster::new() and Blaster::recorded, verify byte-for-byte circuit and CNF equivalence with 0-byte-modified cycles.rs, and export narrow certificates for offset 0 (direct) and offset i64::MAX (zero-origin fallback), including shared mathCore reuse. Implement a pure-Python OBDD consumer (verify_certificate.py) that derives the 12-obligation inventory and expected branch trace from the caller request alone, verifies free-input bit widths, 72-bit unwrapped reconstruction, the five boundary anchors (MIN, -1, 0, 1, MAX), and universal surjectivity across all 2^64 signed 64-bit inputs.\n\nVerified with run_trial.py --generate and --check (3/3 positive certificates accepted, 19/19 distinguishing, faulty-producer, semantic, malformed, and stale-evidence controls rejected at expected firstFailedCheck), doc_links.py --changed, and test_costs.py run --changed (run 2a2f4c01c79a4880bbb176c9d6e837d3, 13/13 targets passed, 218 replays matched; 16 slower tests omitted under quick-tests-only).",
+      "log_sha256": "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703"
+    }
+  ],
+  "logs": {
+    "a5d920ded9bea5bf36db7fe9ded6101fec9abb3a48fc507f749fcae1bda64703": {
+      "url": null,
+      "bytes": 943205,
+      "lines": 160,
+      "gzip_bytes": null,
+      "cutId": "acd8e074816c6e461c76cf4d417b28e06235d8441acfd25818f6cbdb82edba0b",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-lc-4"
+}

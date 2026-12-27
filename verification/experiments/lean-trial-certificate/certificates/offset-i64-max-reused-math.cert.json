@@ -1,0 +1,124 @@
+{
+  "schema": "cycle-coverage-certificate/v1",
+  "requestId": "cycled-w64-s3-u2-offset-i64-max",
+  "requestSha256": "9714be4f62549a2ca41c1b4063d44d7f242932329375affb9af048925f1d69dc",
+  "sourceProvenance": {
+    "workspaceBaseRevision": "ecb6ec547cdb6cac8a5c39f3474e5ee3b1b81c52",
+    "trialRevision": "3452baff566016cbe55e4701094d2ba9606e7d02",
+    "workspaceGitObjects": {
+      "lib/src": "39443d9cc4caae9cd2a4cd493dd54285eeaa167e",
+      "lib/Cargo.toml": "018c659ce0c6def549a42530518f46f3280970cd",
+      "lib/Cargo.lock": "3fb71957bd8959f849791e2bb7dcb5d0216b4976",
+      "lib/src/bmc/bits/cycles.rs": "666951a8ed545000db32a2091f1431af496fcd27",
+      "lib/src/bmc/cycles.rs": "9206b8b8e98e3e494c3d071c2936f825e2f175f8",
+      "lib/src/bmc/bits/bounds.rs": "ac6fa15ea1306ad924f63ad282125e7229248838",
+      "lib/tests/fixtures/arithmetic/Whole.java": "cf485e12d3276e480865a0b9c714ed5219634756"
+    },
+    "producerVariant": "production-instrumented",
+    "unmodifiedSourceSha256": {
+      "lib/src/bmc/bits/cycles.rs": "f8dc99b700a9a1dbe3dba30eb04f458f0524b51864e266ce61a25945415d3249",
+      "lib/src/bmc/cycles.rs": "33bce93cc17ccb78799adb10b6357be56e54e036e30089df7ace8ede3af6cb65",
+      "lib/src/bmc/bits/bounds.rs": "2872e4716a269d295d61e1ab2b40758952fc07900808fca92787a72c4dee3759",
+      "lib/src/bmc/bits.rs": "ebbc033abee87b03944ca82a7b588a11d188e7330d39224b87993b3d7928bacc",
+      "lib/src/bmc/sums.rs": "94027d468240f611fec30fc37b535c189396e072ec588c4d35b7caba9b983965"
+    },
+    "executedCyclesRsSha256": "2de3f8258626040ed3bef85d43b8aeb5348e5150bc696b773d886b123b1c2b80",
+    "exporterBundleSha256": "5ad4b8b7ab5174b13e363c0a4a3bb2e107f495091d4bb2802da907130fdb31c6",
+    "solverSignature": "CaDiCaL 1.9.5 (bundled)",
+    "instrumentation": {
+      "ordinaryBlasterMatchesRecorded": true,
+      "unmodifiedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+      "instrumentedCnfSha256": "0c49d5b935d2f509ab630e5693e0ea38ab89e59ae7f8234a94b796b67a872ede",
+      "cnfByteForByteIdentical": true,
+      "unmodifiedCompleteCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+      "instrumentedCompleteCircuitSha256": "c60416d7bdf0e2d5eecd0f773c387669f4c99ab495b90d88978934362320600e",
+      "completeCircuitByteForByteIdentical": true,
+      "transcriptModeDisablesSelection": {
+        "hasRoomForWithoutTranscript": true,
+        "hasRoomForWithTranscript": false
+      }
+    }
+  },
+  "branchTrace": {
+    "entryBranch": "zero_origin_fallback",
+    "frames": [
+      {
+        "action": "fallback_to_zero",
+        "depth": 0,
+        "ends": [
+          "-4611686018427387904",
+          "4611686018427387903"
+        ],
+        "first": "-4611686018427387904",
+        "firstLastWithinWidth": true,
+        "last": "-1537228672809129302",
+        "least": "-9223372036854775808",
+        "most": "9223372036854775807",
+        "offset": "9223372036854775807",
+        "origin": "18446744073709551614",
+        "originWithinWidth": false,
+        "size": 3,
+        "terms": 3,
+        "termsWithinLimit": true,
+        "units": [
+          {
+            "constant": "0",
+            "size": 2,
+            "wordCount": 0
+          }
+        ],
+        "width": 64
+      },
+      {
+        "action": "emit_direct",
+        "depth": 1,
+        "ends": [
+          "-4611686018427387904",
+          "4611686018427387903"
+        ],
+        "first": "-1537228672809129302",
+        "firstLastWithinWidth": true,
+        "last": "1537228672809129301",
+        "least": "-9223372036854775808",
+        "most": "9223372036854775807",
+        "offset": "0",
+        "origin": "0",
+        "originWithinWidth": true,
+        "size": 3,
+        "terms": 3,
+        "termsWithinLimit": true,
+        "units": [
+          {
+            "constant": "0",
+            "size": 2,
+            "wordCount": 0
+          }
+        ],
+        "width": 64
+      }
+    ]
+  },
+  "producerMetadata": {
+    "claimedBranch": "zero_origin_fallback",
+    "claimedAdmittedCount": "18446744073709551616",
+    "claimedCoveredCount": "18446744073709551616",
+    "claimedMissingCount": "0",
+    "claimedNoUnintendedWrap": true
+  },
+  "claimedObligations": [
+    "request-binding",
+    "source-binding",
+    "branch-trace",
+    "circuit-cnf-integrity",
+    "part-domain-bounds",
+    "no-unintended-wrap",
+    "anchor-witness:-9223372036854775808",
+    "anchor-witness:-1",
+    "anchor-witness:0",
+    "anchor-witness:1",
+    "anchor-witness:9223372036854775807",
+    "whole-domain-coverage"
+  ],
+  "mathCoreSha256": "76d2281cc3ed877b185c633116163ebd0e75f74d11c9d53b36b0cbf54068abd0",
+  "mathCorePath": "shared-math-core.json"
+}
