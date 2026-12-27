@@ -1,0 +1,35 @@
+{
+  "id": "session-commit-cuts",
+  "behavior": "Can a disposable commit bind and recover its exact active session cuts without generating trace files?",
+  "paths": [
+    "factory/services/session_sources.py",
+    "factory/services/session_capture.py"
+  ],
+  "blocker": "A recorded decision omits the native prefixes, private custody and actual Git and ITL writes whose precise boundaries are under test.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Independent provider discovery detects gaps. It separates private helpers, offline checkpoints and co-active sessions.",
+      "tests": [
+        "factory/test_session_commits.py::ProviderCuts.test_census_ignores_hooks_and_keeps_helpers_and_outputs_private",
+        "factory/test_session_commits.py::ProviderCuts.test_antigravity_child_and_disappearing_child",
+        "factory/test_session_commits.py::ProviderCuts.test_offline_prefix_reads_only_its_explicit_record_and_never_enrolls"
+      ],
+      "reason": "A list of already discovered paths assumes the membership and workspace checks and cannot expose a missing child.",
+      "shrink": "Use one synthetic checkout with small native files and a disposable ITL journal.",
+      "alternative": "factory/test_session_redaction.py::Redaction.test_provider_prefixes_and_child_streams"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only a complete, verified provider boundary advances. A duplicate stays idempotent through journal interruption.",
+      "tests": [
+        "factory/test_session_commits.py::ProviderCuts.test_unhooked_child_is_required_and_an_interior_edit_rotates_the_generation",
+        "factory/test_session_commits.py::ProviderCuts.test_pending_tail_replay_resumption_and_new_policy_preserve_the_original",
+        "factory/test_session_commits.py::ProviderCuts.test_delivery_survives_either_side_of_the_journal_write"
+      ],
+      "reason": "A prior digest alone cannot detect an edit made without changing file size or timestamp, or prove that ITL recorded an interrupted write.",
+      "shrink": "Use two records and force interruption on each side of one local append.",
+      "alternative": "factory/test_session_events.py::SessionEvents.test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl"
+    }
+  ]
+}
