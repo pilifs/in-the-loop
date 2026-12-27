@@ -2312,6 +2312,14 @@
       "summary": "Ask a saved run about a test by its name",
       "body": "A reviewer who can't run a test needs to know what the worker's run did with it. factory test guards only takes tests that a defect record links, and a file that passed doesn't say which of its methods ran.\n\nfactory test named takes Python tests, a run and a commit. It tells a first pass, a pass on retry, a failure, a skip and an absent case or file apart. Anything else is unknown, with what is missing. It uses the checks behind test guards, test compare and test failures, so a linked test has the same verdict in all of them. It opens the receipt of that run and the attempts at the named files, no log and no other run.\n\nin-r found that a test's full name came from today's packages. With an __init__.py more or less than in the commit, a test that had passed looked absent, in test guards as well. Both refuse the test now.\n\nThe new tests let the real runner write the receipts of made-up runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b"
+    },
+    {
+      "change_id": "zunszqlookrsxkltolskrupqqwuumozw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the packages",
+      "body": "The defect record now names 002e2156de07 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa1b899a0567d9452bc2930cfd1bafc0c01124a276277ee4c3e7c45b5c135e8b"
     }
   ],
   "logs": {
