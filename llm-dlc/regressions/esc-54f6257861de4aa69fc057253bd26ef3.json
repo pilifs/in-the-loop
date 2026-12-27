@@ -1,0 +1,24 @@
+{
+ "id": "esc-54f6257861de4aa69fc057253bd26ef3",
+ "date": "2026-12-27",
+ "classification": "escape",
+ "stage": "use",
+ "component": "recheck of older proofs",
+ "paths": [
+  "verification/experiments/older-proofs-again/again.py"
+ ],
+ "originalRun": "q74 part 1, the comparison of a selector task's assumptions (commit d81f1ac216f4, landed as 8c98ae9397b0)",
+ "detectingRun": "q74, the repeat of rows 345 and 347 released by window 0, counted by PRF from both records",
+ "head": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+ "vf": "VF-055",
+ "symptom": "Ten refuted selector tasks of rows 345 and 347 state one assumption more than their stored answers, at another counterexample value than the stored one. Their reports list them only under nothingStoredAssumptions and not under otherAssumptions, so the report does not show that they differ.",
+ "evidence": "llm-dlc/loops/recheck-portions-results.md#the-new-assumption",
+ "next": "Decide with the user how a refuted selector task at another value is held against the stored refutation, then build it with a test of that case. Not repaired in round q74.",
+ "invariant": "A report of the recheck names every new answer whose stated assumptions are not known to be the stored ones as a difference, also where the stored and the new run stop at different cases.",
+ "cause": "selector_assumptions holds each new case against the stored case of the same selector value. A refuted task has one case, the first value that refutes, and today's tool and November's stop at different values. So the new case has no stored case of its value and counts as having nothing stored, whatever the stored refutation states.",
+ "miss": "missing scenario",
+ "whyMissed": "The test of the selector route has a stored and a new run with the same case values. A refuted task that stops at another value was known from portion 7 as the same answer and was not made into a case of the new comparison. The jobs of both rows failed anyway, for the proofs of the same rows, so the count looked at every record.",
+ "lesson": "When two runs are compared case by case, test the comparison with runs that don't have the same cases, and decide what a missing counterpart means before calling it nothing.",
+ "gap": "No guard yet. Until it is built, a count of a repeat reads the stored and the new record of every refuted selector task by hand.",
+ "owner": "The user, for the rule, then PRF"
+}
