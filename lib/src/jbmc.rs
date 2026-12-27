@@ -1358,6 +1358,7 @@ mod tests {
     #[cfg(unix)]
     const TWO_PRODUCTS: &str = "(declare-fun a () (_ BitVec 32))\n(declare-fun b () (_ BitVec 32))\n(assert (not (= (bvmul a b) (bvmul b a))))\n(check-sat)\n";
 
+    // guards: esc-09691bc3fc4f450bb0b4eff0fd9b6df0
     #[cfg(unix)]
     #[test]
     fn a_run_without_a_verdict_is_held_while_z3_proves_its_formula_with_the_lemmas() {
@@ -1369,20 +1370,23 @@ mod tests {
         assert_eq!((r.verdict, r.ending, r.properties), (Verdict::Verified, Ending::Verified, 1), "{r:?}");
         let record = r.congruence.clone().expect("the proof is the second attempt's");
         assert_eq!((record.products, record.lemmas, record.version.as_deref()), (2, 1, Some("9.9.9")));
-        assert!(record.after_seconds >= 1.0 && record.seconds < 10.0, "{record:?}");
+        // The run is held after a second, or later where the machine is busy.
+        assert!((1.0..=r.seconds).contains(&record.after_seconds) && record.seconds < 10.0, "{record:?}");
         assert_eq!(r.version, "JBMC 6.11.0, its formula decided by Z3 9.9.9 with 1 multiplication congruence lemma(s)");
         // The evidence names Z3 and what it was given, not the SAT solver JBMC was asked for.
         let sat = sat_of(Some(&r), "jbmc", Some("cadical"), false);
         assert_eq!((sat.solver.as_str(), solver_of(Some(&r), Some("cadical"))), ("Z3", Some("z3")));
         assert!(sat.configuration.contains(&"--z3".to_string()) && !sat.configuration.contains(&"--trace".to_string()) && !sat.configuration.contains(&"cadical".to_string()), "{sat:?}");
         let log = std::fs::read_to_string(&r.log).unwrap();
-        assert!(log.starts_with("note: no verdict from JBMC's solver after 1 s; its formula with multiplication congruence lemmas on Z3 (") && log.contains("): proved, with 1 lemma(s) over 2 product(s)"), "{log}");
+        let note = format!("note: no verdict from JBMC's solver after {:.0} s; its formula with multiplication congruence lemmas on Z3 (", record.after_seconds);
+        assert!(log.starts_with(&note) && log.contains("): proved, with 1 lemma(s) over 2 product(s)"), "{log}");
         // What Z3 was given is the formula as JBMC wrote it and one lemma, kept beside the log; no trace was asked of an SMT run.
         let kept = std::fs::read_to_string(dir.path().join("run.congruence/formula-with-lemmas.smt2")).unwrap();
         assert_eq!(kept.lines().filter(|l| !l.contains("congruence lemma") && !l.starts_with("(assert (=> ")).map(|l| format!("{l}\n")).collect::<String>(), TWO_PRODUCTS);
         assert_eq!(std::fs::read_to_string(dir.path().join("traced")).unwrap().lines().count(), 1, "only JBMC's own run asks for a trace");
     }
 
+    // guards: esc-09691bc3fc4f450bb0b4eff0fd9b6df0
     #[cfg(unix)]
     #[test]
     fn without_a_proof_from_the_lemmas_the_run_goes_on_from_where_it_was() {
@@ -1394,7 +1398,11 @@ mod tests {
         assert_eq!((r.verdict, r.congruence.as_ref(), r.version.as_str()), (Verdict::Verified, None, "JBMC 6.11.0"), "{r:?}");
         assert_eq!(std::fs::read_to_string(dir.path().join("starts")).unwrap(), "started\n", "it was not started again");
         let log = std::fs::read_to_string(&r.log).unwrap();
-        assert!(log.starts_with("note: no verdict from JBMC's solver after 1 s") && log.contains("no proof with 1 lemma(s)") && log.contains("JBMC's solver goes on"), "{log}");
+        // Held after a second, or later where the machine is busy, but not after more than the whole run took.
+        let after = log.strip_prefix("note: no verdict from JBMC's solver after ").and_then(|rest| rest.split_once(" s; its formula with "));
+        let after: Option<u32> = after.and_then(|(seconds, _)| seconds.parse().ok());
+        assert!(after.is_some_and(|after| (1..=r.seconds.ceil() as u32).contains(&after)), "{log}");
+        assert!(log.contains("no proof with 1 lemma(s)") && log.contains("JBMC's solver goes on"), "{log}");
         assert_eq!(sat_of(Some(&r), "jbmc", Some("cadical"), false).solver, "CaDiCaL");
         // A formula with one product has nothing to add: the solver is not even asked.
         let dir = tempfile::tempdir().unwrap();

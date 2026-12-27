@@ -1,0 +1,54 @@
+{
+  "id": "esc-09691bc3fc4f450bb0b4eff0fd9b6df0",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "automated checks",
+  "component": "JBMC run tests",
+  "paths": [
+    "lib/src/jbmc.rs"
+  ],
+  "symbols": [
+    "lib/src/lib.rs::jbmc::tests::a_run_without_a_verdict_is_held_while_z3_proves_its_formula_with_the_lemmas",
+    "lib/src/lib.rs::jbmc::tests::without_a_proof_from_the_lemmas_the_run_goes_on_from_where_it_was"
+  ],
+  "head": "2202e67f867c59b672e659eb5dc890488d725075",
+  "originalRun": "unknown",
+  "detectingRun": "unknown, the checks of a push on 27 December 2026 at 01:49 UTC",
+  "symptom": "The test expects the note in the log to say \"after 1 s\". On a busy machine the run was held after two seconds, the note said so, and the test failed. It passed when repeated, and a push had to wait for it.",
+  "evidence": "llm-dlc/loops/time-in-a-test-lab-q67-results.md#what-happened",
+  "expected": "The test accepts the seconds that have really passed.",
+  "cause": "The product rounds the time until it held the run and writes it into the note. The test expected the time that it had set, which is only the earliest one.",
+  "invariant": "A test checks a measured time against what was measured or against limits, never against the time that it asked for.",
+  "miss": "missing scenario",
+  "whyMissed": "On a machine with time to spare the run is held within half a second of the set time, so the rounded number is always 1.",
+  "lesson": "When a message contains a measured time, compare it with the recorded time. Try the test with a pause in the product, not with load.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::jbmc::tests::a_run_without_a_verdict_is_held_while_z3_proves_its_formula_with_the_lemmas",
+      "strategy": "tool",
+      "claim": "The note gives the seconds that the result records for the run, however late the run was held.",
+      "control": "It fails if the note is missing or gives no seconds, too few or too many, and if the proof isn't taken.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/time-in-a-test-lab-q67-results.md#the-tests-with-a-delay-and-with-faults"
+      }
+    },
+    {
+      "selector": "lib/src/lib.rs::jbmc::tests::without_a_proof_from_the_lemmas_the_run_goes_on_from_where_it_was",
+      "strategy": "tool",
+      "claim": "The note gives a whole number of seconds, from the one that was set to the length of the run.",
+      "control": "It fails if the note is missing or gives no seconds, too few or too many.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/time-in-a-test-lab-q67-results.md#the-tests-with-a-delay-and-with-faults"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With a pause of 1, 3 or 5 s before the run is held, both old tests fail at the words \"after 1 s\".",
+    "fixed": "With the same pauses both new tests pass.",
+    "evidence": "llm-dlc/loops/time-in-a-test-lab-q67-results.md#the-tests-with-a-delay-and-with-faults"
+  },
+  "next": "Nothing is open. If one of the two tests fails again on a busy machine, look at the two limits that the results page names."
+}
