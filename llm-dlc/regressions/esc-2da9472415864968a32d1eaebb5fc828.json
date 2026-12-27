@@ -1,0 +1,46 @@
+{
+  "id": "esc-2da9472415864968a32d1eaebb5fc828",
+  "paths": [
+    "factory/campaign_evidence/boundaries.py",
+    "factory/campaign_evidence/records.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "A revocation with a different journal input was accepted.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Change only the input, namespace, format or active grant.",
+  "expected": "A revocation must name the active grant from the same namespace in both the document and the input.",
+  "invariant": "A revocation must name the active grant from the same namespace in both the document and the input.",
+  "cause": "Only the campaign and an earlier grant were checked.",
+  "miss": "missing scenario",
+  "whyMissed": "The saved sequences omit the grant documents.",
+  "lesson": "Change only the input, namespace, format or active grant.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_revocation_names_the_active_grant",
+      "strategy": "unit",
+      "claim": "A revocation must name the active grant from the same namespace in both the document and the input.",
+      "control": "Change only the input, namespace, format or active grant.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "A revocation with a different journal input was accepted.",
+    "fixed": "A revocation must name the active grant from the same namespace in both the document and the input."
+  },
+  "fix": "29af42d44db8e9406f2bf91cf952f30dbf088869"
+}

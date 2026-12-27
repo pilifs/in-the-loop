@@ -1,0 +1,45 @@
+{
+  "id": "esc-a3478ba7d8414941a9ef10c0a28e14c2",
+  "paths": [
+    "factory/campaign_evidence/boundaries.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "An invented changed path agreed with a copied observation and passed the Git check.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Compare a recorded edit with a made-up path on one disposable revision.",
+  "expected": "A supported edit list needs independent Git evidence.",
+  "invariant": "A supported edit list needs independent Git evidence.",
+  "cause": "The verifier compared ancestry and included commits but trusted observed paths.",
+  "miss": "missing scenario",
+  "whyMissed": "The Git control varied only canonical receipts.",
+  "lesson": "Compare a recorded edit with a made-up path on one disposable revision.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_a_branch_observation_must_match_the_git_paths",
+      "strategy": "tool",
+      "claim": "A supported edit list needs independent Git evidence.",
+      "control": "Compare a recorded edit with a made-up path on one disposable revision.",
+      "reason": "Observe the actual disposable Git path or object inside an isolated directory.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "An invented changed path agreed with a copied observation and passed the Git check.",
+    "fixed": "A supported edit list needs independent Git evidence."
+  },
+  "fix": "29af42d44db8e9406f2bf91cf952f30dbf088869"
+}

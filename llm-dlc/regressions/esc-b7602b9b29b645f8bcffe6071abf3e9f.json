@@ -1,0 +1,45 @@
+{
+  "id": "esc-b7602b9b29b645f8bcffe6071abf3e9f",
+  "paths": [
+    "factory/campaign_evidence/integration.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "The verifier rejected a review during a pause and the later observation of a writer attempt sent before a pause.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Keep the subject fixed across a pause and compare a new attempt during the pause.",
+  "expected": "A pause preserves the prior frozen inputs for observations. It grants no new attempt.",
+  "invariant": "A pause preserves the prior frozen inputs for observations. It grants no new attempt.",
+  "cause": "The verifier equated the observation head with the original membership head.",
+  "miss": "missing scenario",
+  "whyMissed": "The last kept verdict ends before a pause.",
+  "lesson": "Keep the subject fixed across a pause and compare a new attempt during the pause.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_a_pause_preserves_the_frozen_subject",
+      "strategy": "unit",
+      "claim": "A pause preserves the prior frozen inputs for observations. It grants no new attempt.",
+      "control": "Keep the subject fixed across a pause and compare a new attempt during the pause.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "The verifier rejected a review during a pause and the later observation of a writer attempt sent before a pause.",
+    "fixed": "A pause preserves the prior frozen inputs for observations. It grants no new attempt."
+  },
+  "fix": "29af42d44db8e9406f2bf91cf952f30dbf088869"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "made-up/reused-read",
+ "why": "The second effect repeats the first read reference. It cannot prove a different delivery, and the two correct neighboring references remain usable. No operational journal supplied this deliberately inconsistent example.",
+ "input": {
+  "reads": [
+   {
+    "id": "first",
+    "delivery": "one"
+   },
+   {
+    "id": "second",
+    "delivery": "two"
+   },
+   {
+    "id": "third",
+    "delivery": "three"
+   }
+  ],
+  "facts": [
+   {
+    "ref": "first",
+    "kind": "effect",
+    "message": "one"
+   },
+   {
+    "ref": "first",
+    "kind": "effect",
+    "message": "two"
+   },
+   {
+    "ref": "third",
+    "kind": "effect",
+    "message": "three"
+   }
+  ]
+ },
+ "answer": [
+  "supported",
+  "contradictory",
+  "supported"
+ ]
+}

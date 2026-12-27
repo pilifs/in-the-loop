@@ -1,0 +1,45 @@
+{
+  "id": "esc-11a4e1ebdc6d47a19f06e2d8bea06492",
+  "paths": [
+    "factory/campaign_evidence/boundaries.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "A valid round was rejected when the branch sorted before the member.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Compare both lexical orders with one substituted dependency.",
+  "expected": "The round depends on exactly the two recorded inputs in canonical order.",
+  "invariant": "The round depends on exactly the two recorded inputs in canonical order.",
+  "cause": "The verifier assumed argument order for the input set.",
+  "miss": "missing scenario",
+  "whyMissed": "The raw test prefix ended before the first round.",
+  "lesson": "Compare both lexical orders with one substituted dependency.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_round_inputs_follow_the_journal",
+      "strategy": "unit",
+      "claim": "The round depends on exactly the two recorded inputs in canonical order.",
+      "control": "Compare both lexical orders with one substituted dependency.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "A valid round was rejected when the branch sorted before the member.",
+    "fixed": "The round depends on exactly the two recorded inputs in canonical order."
+  },
+  "fix": "29af42d44db8e9406f2bf91cf952f30dbf088869"
+}
