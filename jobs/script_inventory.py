@@ -328,20 +328,31 @@ def _sample(rows):
     return {"schema": SCHEMA, "scripts": rows, "totals": {"unit": "scripts", "of": len(rows), "byClass": {k: n for k, n in counts.items() if n}}}
 
 
-_JOB_INPUTS = (("verification/results/", "/index.json"), ("verification/jobs/", ".json"))
+# The collector writes one root index and one per shard. Match the month and
+# day ranges of verification/layout.py's shard() without opening job outputs.
+_RESULT_INDEX = re.compile(
+    r"verification/results/(?:undated/|[0-9]{4}/(?:0[1-9]|1[0-2])/(?:0[1-9]|[12][0-9]|3[01])/)?index\.json"
+)
+
+
+def _job_spec(path):
+    return path.startswith("verification/jobs/") and path.endswith(".json")
 
 
 def _job_input(path):
-    return any(path.startswith(prefix) and path.endswith(suffix) for prefix, suffix in _JOB_INPUTS)
+    return _job_spec(path) or _RESULT_INDEX.fullmatch(path) is not None
 
 
 def _pinned_jobs(read, files, names):
     """Fail the whole lookup if a job or a result index cannot be read."""
-    def documents(prefix, suffix):
-        paths = sorted((p for p in files if p.startswith(prefix) and p.endswith(suffix)), key=Path)
+    def invalid_number(_):
+        raise ValueError("invalid JSON number")
+
+    def documents(matches):
+        paths = sorted(filter(matches, files), key=Path)
         for path, data in read(paths):
             try:
-                doc = json.loads(data.decode())
+                doc = json.loads(data.decode(), parse_constant=invalid_number)
             except (ValueError, RecursionError):
                 raise ValueError(f"unreadable JSON in {path}") from None
             if not isinstance(doc, dict):
@@ -349,7 +360,7 @@ def _pinned_jobs(read, files, names):
             yield path, doc
 
     statuses = {}
-    for path, index in documents(*_JOB_INPUTS[0]):
+    for path, index in documents(_RESULT_INDEX.fullmatch):
         if not isinstance(index.get("results"), list):
             raise ValueError(f"missing results list in {path}")
         for row in index["results"]:
@@ -359,7 +370,7 @@ def _pinned_jobs(read, files, names):
             statuses[row["id"]] = (row.get("status"), row.get("sourceCommit"))
 
     def jobs():
-        for path, job in documents(*_JOB_INPUTS[1]):
+        for path, job in documents(_job_spec):
             if not isinstance(job.get("id"), str) or not job["id"] or not isinstance(job.get("steps"), list):
                 raise ValueError(f"invalid job in {path}")
             for step in job["steps"]:
