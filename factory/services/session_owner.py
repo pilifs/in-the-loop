@@ -270,6 +270,38 @@ class Owner(Captures):
         self.guard()
         return self._ours(super().prompt, session)
 
+    def _check_members(self, sessions, selected):
+        if not self._ahead:
+            return
+        # Include the old associations even if a main or a child disappeared. A new
+        # name or a missing alias cannot prove independence.
+        for stream in self._ahead:
+            row = self.db.execute("SELECT subject FROM names WHERE alias=?", (stream,)).fetchone()
+            try:
+                kind, name = json.loads(row[0]) if row else (None, None)
+            except (TypeError, ValueError):
+                raise Refused("unknown-stream") from None
+            if kind != "stream" or not isinstance(name, str) or row[0] != encoded(("stream", name)):
+                raise Refused("unknown-stream")
+            source = self.db.execute("SELECT session FROM inputs WHERE name=?", (name,)).fetchone()
+            if not source or not source[0]:
+                raise Refused("unknown-stream")
+            if source[0] in sessions or name in selected:
+                raise Refused("stream-ahead")
+
+    def capture_independent(self, producer):
+        """Only the disabled recovery exercise. Keep the full producer, active and child selection."""
+        with self.lock:
+            self.guard()
+            if (len(self._ahead) != 1 or not isinstance(producer, str) or not producer
+                    or os.environ.get("ITL_UNDER_TEST") != "1"
+                    or Path.home() != self.top / "home" or os.environ.get("ITL_HOOKS") != "off"):
+                raise Refused("requires-independent-producer")
+            self.renew()
+            # The producer selection calls _check_members before the first capture. The ordinary
+            # commit route still uses the stronger whole-census refusal in reconcile below.
+            return self._ours(super().reconcile, producer=producer)
+
     def reconcile(self, **options):
         self.renew()
         if self._ahead:
