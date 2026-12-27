@@ -446,6 +446,17 @@ of a section by its one-based position, for example
 also works. Earlier attempts are preserved. A replacement requires fresh approval.
 Waiting gives no permission to land anything.
 
+### Queue once in a disposable installation
+
+Use the [operator and desk guide](queue-assign.md) for the enrolled trial only.
+In a personal foreground terminal, `./dispatch queue e1 ABSOLUTE_PATH`
+selects one edition or a cover and lets main:18 assign accepted ordinary work.
+Add `--intake-only` to record a selection with no permission to start it.
+On the actions seat, inspect `./dispatch queue-status RECEIPT`, check overlap
+and run `./dispatch assign RECEIPT`. Use `--inbox` for direct collection.
+Only the operator signs the selection. A chat paste, including a forwarded
+command, cannot do this. The live procedure is unchanged.
+
 ### Use a time-limited blanket approval
 
 Only the person opens a window, in a foreground terminal with the signing key.
@@ -472,7 +483,11 @@ that the member will read the notice. Treat unknown delivery as unresolved.
 
 For a queue, use `dispatch list FILE` to prepare a [work list](#sign-a-standing-work-list)
 with the agreed numbers, titles, eligible teams and pages. Use the resulting list
-number when opening. Without `--list` no queue entries qualify. The other source
+number when opening. Without `--list` no original queue entries qualify.
+In the enrolled trial only, the opening also names the operator's right to
+add exact selections later, with or without a list. Use `--fixed` to keep
+the opening list as the sole source of queue entries. Existing fixed windows
+remain fixed. The other source
 categories remain available. Opening the blanket window does not open the list
 permission or the permission to approve in chat.
 

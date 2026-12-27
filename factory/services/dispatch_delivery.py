@@ -99,7 +99,7 @@ class Deliveries:
     def manifest(self, batch):
         row = self.work.show(identity(batch))
         require(row and row["event"]["kind"] in ("DispatchApproval", "DispatchChatApproval", history.APPROVAL,
-                                                blanket_rules.APPROVAL),
+                                                blanket_rules.APPROVAL, "DispatchQueueApproval"),
                 "unknown DispatchApproval record")
         approval = row["event"]
         data = approval["data"]
@@ -107,7 +107,10 @@ class Deliveries:
         require(data["channel"] == expected and batch == key(["approval", data["draft"], data["manifest"]]),
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
-        if approval["kind"] == blanket_rules.APPROVAL:
+        if approval["kind"] == "DispatchQueueApproval":
+            from .queue_authority import verify_assignment
+            manifest = verify_assignment(self.d, payload, proof, data["selection"])
+        elif approval["kind"] == blanket_rules.APPROVAL:
             manifest = blanket.verify_message(self.d, payload, proof, data["grant"])
         elif approval["kind"] == history.APPROVAL:
             manifest = standing.verify(self.d, payload, proof, data["grant"])
@@ -117,12 +120,13 @@ class Deliveries:
         else:
             manifest = self.d.verifier.verify(payload, proof)
         require(("blanket" in manifest) == (approval["kind"] == blanket_rules.APPROVAL), "wrong blanket route")
+        require(("selection" in manifest) == (approval["kind"] == "DispatchQueueApproval"), "wrong selection route")
         require(("standing" in manifest) == (approval["kind"] == history.APPROVAL), "wrong standing route")
         require(("chat" in manifest) == (approval["kind"] == "DispatchChatApproval"), "wrong approval route")
         require(manifest["draft"] == data["draft"], "wrong draft")
         require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
         proposal = self.d.proposal(data["draft"])
-        if "standing" in manifest or "blanket" in manifest:
+        if "standing" in manifest or "blanket" in manifest or "selection" in manifest:
             origin = proposal["origin"]
             require(manifest["author"] == origin["name"] and
                     pairing.session(approval["actor"]) == "pairs/session/" + origin["owner"],
@@ -240,7 +244,7 @@ class Deliveries:
         # A direct collection from pending is itself the initial delivery. After an
         # offer, assignment checks cover both seats without blocking on unrelated work.
         guarded = result == "attempting" or ticket.state == "pending" and (
-            "standing" in ticket.document or "blanket" in ticket.document)
+            "standing" in ticket.document or "blanket" in ticket.document or "selection" in ticket.document)
         head = ticket.snapshot["head"] if guarded else None
         return self.work.apply(*changes, expect=head)
 
@@ -355,6 +359,11 @@ class Deliveries:
             return blanket.reader(self.d, doc, t.seat, approval, pages)
         if "standing" in doc:
             return standing.reader(self.d, doc, t.seat, approval, pages)
+        if "selection" in doc:
+            return "\n\n".join((f"Selected by Filip · assigned by main:18 · one ordinary start\n"
+                                f"Receipt {doc['selection']} · for {t.seat['name']} · Delivery {delivery}\n"
+                                f"{approval}No landing, push, publication, installation, campaign or hold exception.",
+                                *instructions(doc, t.seat["name"]), *pages))
         return "\n\n".join((f"From {self.d.verifier.sender} · via Pairs\n"
                             f"Drafted by {doc['author']}{note} · for {t.seat['name']} · Delivery {delivery}\n"
                             f"{approval}Message only. No landing, push, publication or permission grant.",

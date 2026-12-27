@@ -52,10 +52,14 @@ def unstarted(d, batch, m, part):
             or now >= min(m["expires"], m["blanket"]["until"]))
 
 
-def hold_entries(desk, event):
+def hold_entries(desk, event, *, verified=None):
     d = desk.d
     ref, batch = event["data"]["grant"], event["id"]
-    grant = window.verify(d, ref, historical=True)
+    grant = verified.get(ref) if verified is not None else None
+    if grant is None:
+        grant = window.verify(d, ref, historical=True)
+        if verified is not None:
+            verified[ref] = grant
     if not grant["hold"]:
         return
     reader = archive(desk, grant)
@@ -86,10 +90,12 @@ def holds(desk, *, grant=None):
     before = d.work.ask({"status": {}}, {"value": CONTROL})
     status, control = before["answers"]
     require(not status["paused"], "no landing answer while the journal is paused")
-    result, missing = [], []
+    # Only the successful signature check of an immutable opening is shared
+    # within this scan. Each batch and lift still needs its own evidence.
+    result, missing, verified = [], [], {}
     for row in d.work.events(kind=policy.APPROVAL, **({"grant": grant} if grant else {})):
         try:
-            result.extend(hold_entries(desk, row["event"]))
+            result.extend(hold_entries(desk, row["event"], verified=verified))
         except (Problem, KeyError, ValueError, TypeError, OSError):
             missing.append(row["event"]["id"])
     if missing:
@@ -331,7 +337,7 @@ def report(desk, actor, name="blanket"):
     access(d, actor)
     ref = d.work.value(window.LAST if name == "blanket" else window.window(name))[0]
     if not ref:
-        return ["No blanket window recorded."]
+        return ["No blanket window recorded.", *window.queued(d)]
     grant = window.verify(d, ref, historical=True)
     running, status = state(d, grant, ref)
     waiting = ["Held for Filip · " + text for text in held_rounds(desk, grant, ref).values()]
@@ -373,6 +379,9 @@ def report(desk, actor, name="blanket"):
                 if why and why.startswith("waiting for the landing") and running and own:
                     log.append(f"{code} · {targets} · {why} · retry release after landing")
                     continue
+                if window.has_selection(doc):
+                    waiting.append(f"{code} · {targets} · {why or 'not released'} · check the queue receipt and window")
+                    continue
                 note, available = groups.personal_status(d, doc)
                 action = f" · /dispatch-approve {code}" if available else ""
                 waiting.append(f"{code} · {targets} · {why or 'not released'} · {permission.utc(until)}\n"
@@ -410,6 +419,8 @@ def report(desk, actor, name="blanket"):
             for part, section in zip(info["checked"]["sections"], m["sections"], strict=True):
                 log += [f"{part['team']}/{part['round']} · " + ", ".join(f"{p} {states[p]}" for p in section["members"]),
                         "Source · " + part["source"], quoted(section["text"])]
+                if part.get("selection"):
+                    log.append("Filip's selection · " + part["selection"] + " · assigned by main:18")
                 if part.get("authorizedBy"):
                     log.append("Started by batch " + part["authorizedBy"])
                 if part["category"] in policy.WORK:
@@ -420,7 +431,7 @@ def report(desk, actor, name="blanket"):
     from . import dispatch_ready as ready, dispatch_decisions as decisions
     entries = accounting(d, grant, ref, events=True)
     return [f"Blanket {grant['number']} · {status}", *decisions.mode(d, grant, ref, running),
-            *entries[:2], "Waiting for you", *(waiting or ["None."]),
+            *entries[:2], *window.queued(d, grant, ref), "Waiting for you", *(waiting or ["None."]),
             "Waiting reports", *(list(questions(d, grant)) or ["None."]), *remaining,
             *ready.permissions(d, after=grant["until"]),
             "An independent list keeps its own deadline. A grant never extends this window.",

@@ -1,0 +1,209 @@
+"""Invented pages and an in-memory ledger. The signer and Work transaction are tested separately."""
+from copy import deepcopy
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from engine.python import itl_work as itl
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import blanket, queue_scope
+from factory.rules.pair_dispatch import digest
+from factory.rules.planning_selection import State, reference
+from factory.services import selection_review, selection_sources
+from factory.services import dispatch_queue, queue_authority
+
+ROOT = Path("/invented/planning")
+PAGES = ROOT / "domains/factory/handoffs"
+EARLY = "Fixtures now. Final check after factory/catalog e2."
+
+
+class Memory:
+    """Simulate an already verified commit and the loss of its reply. Never sign anything."""
+
+    def __init__(self):
+        self.state = State()
+        self.work = SimpleNamespace(planning=ROOT, ask=lambda _: {"head": self.state.last})
+        self.lose = False
+
+    def clock(self):
+        return 1767225600
+
+    def read(self):
+        return deepcopy(self.state), self.state.last
+
+    def document(self, state, action, facts):
+        return dict(time="2026-01-01T00:00:00Z", previous=state.last, action=action, facts=facts)
+
+    def commit(self, state, cut, doc, sign, *, blobs, recheck):
+        recheck()
+        rid = key(doc)
+        state.apply(doc, rid)
+        self.state = state
+        if self.lose:
+            self.lose = False
+            raise itl.Unrecorded("lost after commit")
+        return rid
+
+    def find(self, *, prefix):
+        return prefix
+
+    def write(self, action, **facts):
+        doc = self.document(self.state, action, facts)
+        self.state.apply(doc, key(doc))
+
+
+class QueueScope(unittest.TestCase):
+    def setUp(self):
+        self.log, self.files, self.panels = Memory(), {}, []
+        terminal = SimpleNamespace(show=self.panels.append, clear=lambda: None)
+        self.operator = selection_review.Operator(self.log, ROOT, terminal)
+        self.enterContext(patch.object(selection_sources, "read", self.read))
+
+    def read(self, root, path):
+        self.assertEqual(root, ROOT)
+        return self.files[path].encode(), self.files[path]
+
+    def page(self, name, edition=1, *, title=None, conditions="Independent", body="Check the label."):
+        path = str(PAGES / (name + ".md"))
+        self.files[path] = (f"# {title or name}\n\n- Home domain — Factory · Prepared by Factory planner\n"
+                            f"- Handoff — factory/{name} · Edition {edition}\n- Preferred pair — Birch / peer\n"
+                            f"- Dependencies — {conditions}\n\n{body}\n")
+        return f"e{edition} {path}"
+
+    def select(self, *lines, **options):
+        return self.operator.queue("\n".join(lines), lambda _: {"trial": "assign"}, **options)
+
+    def accept(self, rid, **teams):
+        plans = {m["id"]: dict(status="accepted", reason="distinct", objective=m["title"],
+                               assignment=teams.get(m["id"].split("/")[1], "Ash"))
+                 for m in self.log.state.receipts[rid]["members"]}
+        self.log.write("decide", receipt=rid, plans=plans)
+        return self.log.state.results[rid]
+
+    def test_exact_evidence_and_title_do_not_change_general_wording(self):
+        self.assertRaises(Problem, queue_scope.check, "Intake only. Record the edition.")
+        title = "Example inventory without a collection hook"
+        text = f"# {title}\n{queue_scope.REFERENCE}\nCount labels."
+        queue_scope.check(text)
+        self.assertRaises(Problem, blanket.check_text, title)
+        self.assertRaises(Problem, blanket.check_text, queue_scope.REFERENCE, source=True)
+        for other in (text + "\n## Edit .itl/events/landings.toml", text.replace("hook", "hook and install"),
+                      text.replace("toml`", "toml` and edit it"), text + "\nEdit the reference.",
+                      text + "\n```\n- git push\n```", "## A collection hook\nCheck labels."):
+            with self.subTest(other=other), self.assertRaises(Problem):
+                queue_scope.check(other)
+
+    def test_distinct_intent_and_lost_reply_recover_only_the_original_request(self):
+        line = self.page("labels")
+        self.log.lose = True
+        rid = self.select(line, request="one")
+        self.files.clear()
+        self.assertEqual(rid, self.select(line, request="one"))
+        self.assertRaises(Problem, self.select, line, pins={"other": key("other")}, request="one")
+        self.assertEqual(len(self.panels), 1)
+        self.assertEqual(self.log.state.receipts[rid]["authority"], {"trial": "assign"})
+        first = self.accept(rid)["factory/labels"]
+        self.page("labels")
+        repeated = self.select(line, request="two")
+        other = self.accept(repeated)["factory/labels"]
+        self.assertEqual((other["status"], other["queues"], self.log.state.number), ("match", first["queues"], 1))
+        self.operator.fixed()
+        self.assertTrue(self.log.state.fixed_only)
+        self.assertRaises(Problem, self.select, self.page("another"))
+        intake = self.operator.submit(self.page("legacy"))
+        self.assertNotIn("authority", self.log.state.receipts[intake])
+        self.assertEqual(self.select(line, request="one"), rid)
+
+    def test_fixture_start_waits_for_the_exact_edition_at_completion(self):
+        rid = self.select(self.page("report", conditions=EARLY), self.page("catalog", 2))
+        rows = self.accept(rid)
+        catalog, report = (reference(rows["factory/" + name]) for name in ("catalog", "report"))
+        for ref in (catalog, report):
+            self.log.write("copy", ref=ref)
+        state = self.log.state
+        self.assertEqual(state.targets(report, "whole"), [dict(ref=report, part="whole")])
+        self.assertEqual(state.resolve(report, "issue")["finalRequires"], ["factory/catalog"])
+        self.assertRaises(Problem, self.log.write, "complete", ref=report, evidence=key("early"))
+        self.log.write("complete", ref=catalog, evidence=key("catalog done"))
+        self.log.write("complete", ref=report, evidence=key("report done"))
+        self.log.write("withdraw", ref=catalog, reason="superseded")
+        self.assertRaises(Problem, state.resolve, report, "start")
+
+    def test_unsafe_scope_ambiguous_dependency_or_wrong_team_holds_only_its_member(self):
+        rid = self.select(self.page("catalog"), self.page("wrong", conditions=EARLY),
+                          self.page("ambiguous", conditions="Maybe start after the catalog."),
+                          self.page("teams", body="- Allowed teams — Birch, Cedar"),
+                          self.page("unsafe", body="Edit .itl/events/landings.toml."),
+                          self.page("independent"), constraints={"factory/teams": {"teams": ["Birch", "Elm"]}})
+        rows = self.accept(rid)
+        for name in ("ambiguous", "wrong", "teams", "unsafe"):
+            self.assertEqual(rows["factory/" + name]["status"], "hold")
+        self.assertEqual(rows["factory/independent"]["queues"], ["Q2"])
+        self.assertEqual(self.log.state.receipts[rid]["members"][3]["teams"], ["Birch"])
+
+    def test_cover_and_member_both_pin_the_dependency_and_raw_pages(self):
+        self.page("catalog", 2)
+        self.page("report", conditions=EARLY, body=queue_scope.REFERENCE)
+        cover = str(PAGES / "batches/labels.md")
+        self.files[cover] = (
+            "# Two labels\nBatch factory/labels · Edition 1\n## Selection\n"
+            "| Handoff ID | Home domain | Edition | Absolute Markdown file path | Dependencies |\n"
+            "| --- | --- | --- | --- | --- |\n"
+            f"| factory/catalog | factory | e2 | {PAGES}/catalog.md | Independent |\n"
+            f"| factory/report | factory | e1 | {PAGES}/report.md | {EARLY} |\n")
+        line = "e1 " + cover
+        page = str(PAGES / "report.md")
+        self.assertRaises(Problem, self.select, line, subset=["factory/catalog"], pins={page: key("wrong")})
+        rid = self.select(line)
+        facts = self.log.state.receipts[rid]
+        self.assertEqual((len(facts["covers"]), len(facts["members"])), (1, 2))
+        self.assertEqual(facts["members"][1]["sha256"], digest(self.files[page].encode()))
+        self.assertEqual(facts["members"][1]["requiredEditions"], {"factory/catalog": 2})
+        self.assertEqual(self.accept(rid)["factory/report"]["queues"], ["Q2"])
+        self.assertEqual(self.log.state.number, 2)
+
+    def test_overlap_does_not_spend_the_only_free_pair(self):
+        first = self.select(self.page("first", title="Count trees"))
+        self.accept(first)
+        rid = self.select(self.page("repeat", title="Count trees"), self.page("second"))
+        state = self.log.state
+        state.receipts[rid]["authority"] = dict(window=None, seats={"A": dict(team="Ash"), "B": dict(team="Birch")})
+        gate = SimpleNamespace(d=None, verifier=SimpleNamespace(log=self.log))
+        def available(d, terms, team):
+            if team == "Ash":
+                raise Problem("paused")
+        with patch.object(queue_authority, "available", available), patch.object(queue_authority, "previous", return_value=0):
+            plans = dispatch_queue._choose(gate, state, rid, {}, set())
+        self.assertEqual(state.number, 1)
+        self.log.write("decide", receipt=rid, plans=plans)
+        rows = state.results[rid]
+        self.assertEqual(rows["factory/repeat"]["status"], "uncertain")
+        self.assertEqual(rows["factory/second"]["assignment"], "Birch")
+        self.assertEqual(rows["factory/second"]["queues"], ["Q2"])
+
+    def test_match_has_no_start_and_a_deferred_landing_cannot_be_dropped(self):
+        from factory.rules import planning_dispatch as rule
+        first = self.select(self.page("first"))
+        self.accept(first)
+        rid = self.select(self.page("related"), self.page("next"))
+        state = self.log.state
+        state.receipts[rid]["authority"] = dict(window=None, seats={"A": dict(team="Ash")})
+        gate = SimpleNamespace(d=None, verifier=SimpleNamespace(log=self.log))
+        with patch.object(dispatch_queue, "_free"):
+            plans = dispatch_queue._choose(gate, state, rid, {}, set(), {"factory/related": "factory/first"})
+        plans["factory/next"]["after"] = {"landed": [key("future")]}
+        self.log.write("decide", receipt=rid, plans=plans)
+        match, task = state.report(rid)
+        self.assertEqual((match["status"], match["queues"], task["queues"]), ("match", ["Q1"], ["Q2"]))
+        pair = dict(kind="planning", members=["Ash-W", "Ash-R"], round="Ash-q2", landings=task["after"])
+        units = [(key("unit"), pair)]
+        doc = rule.packet(units, "2026-11-02T00:00:00Z")
+        self.assertRaises(Problem, rule.exact, doc, units, [{}])
+        doc["sections"][0]["after"] = {"landed": [key("different")]}
+        self.assertRaises(Problem, rule.exact, doc, units, [{}])
+        doc["sections"][0]["after"] = {"landed": [key("future")]}
+        rule.exact(doc, units, [{}])

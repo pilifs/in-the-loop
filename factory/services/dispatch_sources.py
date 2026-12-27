@@ -199,21 +199,27 @@ def evidence(d, req, info, seats, grant, ref, save):
     if cat == "queue":
         number = req.get("list") or (grant or {}).get("list")
         require(number, "no queue list named at opening")
-        book = lists.frozen(d, number)
-        if grant:
-            require(grant["list"] == number and grant["book"] == key(book), "not the signed queue")
-            require(value not in grant["excluded"], "held queue item")
-        item = book["entries"].get(value)
-        require(item and info["team"] in item["pairs"], "entry or pair outside the queue shown at opening")
+        if number.startswith("A"):
+            from .queue_authority import addition
+            info["selection"] = number[1:]
+            pages.append(addition(d, grant, ref, info))
+            info["title"] = "Selected ordinary work " + value
+        else:
+            book = lists.frozen(d, number)
+            if grant:
+                require(grant["list"] == number and grant["book"] == key(book), "not the signed queue")
+                require(value not in grant["excluded"], "held queue item")
+            item = book["entries"].get(value)
+            require(item and info["team"] in item["pairs"], "entry or pair outside the queue shown at opening")
+            lists.intact(d, item)
+            wording(item["title"], "the queue title", source=True)
+            pages.extend((page["path"], d.vault.read(page["digest"])) for page in item["pages"])
+            info["title"] = item["title"]
         if info.get("issued"):
             require(d.work.value(history.taken(value))[0] == info["issued"], "queue entry was reassigned")
         else:
             from .dispatch_standing import reservation
             reservation(d, d.work.value(lists.GRANT)[0], history.taken(value), None)
-        lists.intact(d, item)
-        wording(item["title"], "the queue title", source=True)
-        pages.extend((page["path"], d.vault.read(page["digest"])) for page in item["pages"])
-        info["title"] = item["title"]
         info["list"] = number
     elif cat in ("defect", "finding"):
         head = tip(d)

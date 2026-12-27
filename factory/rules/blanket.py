@@ -8,6 +8,10 @@ import unicodedata
 from .pair_dispatch import DIRECT, label, require
 
 FORMAT = "pairs.dispatch.blanket/1"
+ADDITIVE = "pairs.dispatch.blanket/2"
+ADDITIVE_FIELDS = frozenset(("format", "authority", "scope", "number", "origin", "start", "until", "control",
+                             "seats", "generation", "public", "signer", "line", "seq", "list", "book", "hold",
+                             "limits", "waiting", "excluded", "omitted", "additions"))
 APPROVAL = "DispatchBlanketApproval"
 WORK = ("queue", "defect", "finding", "review")
 LIMITS = dict(messages=60, rounds=3, perSource=2, outstanding=1, blocked=3, misses=3, idle=1800)

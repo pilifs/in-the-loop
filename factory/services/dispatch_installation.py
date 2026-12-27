@@ -116,6 +116,7 @@ def connect():
     if Path(__file__) == COMMAND / MODULE:
         return installed()
     from .dispatch_lab import connect as rehearsal
+    from .queue_installation import ENROLLMENT, connect as queue_trial
     service = rehearsal()
     archive = service.vault.folder.parent / "dispatch"
     if Path(__file__) == archive / MODULE:
@@ -124,6 +125,9 @@ def connect():
                 trial = decode(bundle.read("trial.json"))
                 require(trial["scope"] == service.scope and trial["public"] == service.verifier.public,
                         "wrong trial location or signer")
+                if "queue" in trial:
+                    return queue_trial(service, trial)
                 service.programs = Programs(service.scope, service.verifier,
                                             frozenset(tuple(row) for row in trial["sessions"]))
+    require(service.work.value(ENROLLMENT) == (None, 0), "missing the enrolled queue reader")
     return service

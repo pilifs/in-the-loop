@@ -3,6 +3,11 @@
 Q119 supplies an isolated receipt and a verifier for Q120. Nothing here activates
 intake or dispatch. All examples use invented participants and private test data.
 
+The original `submit` action below stays intake only. The [enrolled queue
+trial](queue-assign.md) adds a separate operator action `queue` to the same
+receipt chain. It signs both the selection and bounded permission to assign
+in one operation. The desk still has to accept each member.
+
 ## Receipt format
 
 The private signed document uses canonical JSON with `format = planning-selection/1`.

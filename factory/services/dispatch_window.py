@@ -177,6 +177,11 @@ def queue(d, view):
                     next_wave.append(f"{q} for {team}")
                     scheduled.add(team)
                     break
+    if g.get("format") == policy.ADDITIVE:
+        return [f"Opening list · {g['list'] or 'none'} · {len(available)} unused before limits",
+                *([brief("Unused original entries", available)] if available else []),
+                brief("Opening list candidates", next_wave, 4),
+                *([brief("Opening list issues", missing, 2)] if missing else [])]
     if intake(d):
         from factory.rules.planning_dispatch import shortage
         state = shortage(verified=len(available), missing=bool(missing), busy=bool(available and not next_wave),
@@ -274,7 +279,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
     grant, ref = lookup(d, number)
     active_grants = set()
     if not grant:
-        lines = ["No blanket window recorded.", *ready.permissions(d, active_grants=active_grants)]
+        lines = ["No blanket window recorded.", *ready.permissions(d, active_grants=active_grants), *window.queued(d)]
         if not returning:
             lines.extend(wait_status(d, lists.GRANT in active_grants))
         return lines
@@ -306,6 +311,7 @@ def summary(desk, actor, number="", *, group=0, returning=False):
         lines.extend(audit.accounting(d, grant, ref))
         lines.extend(ready.permissions(d, after=grant["until"], active_grants=active_grants))
         lines.append("No new offers from this window. Check independent permissions separately.")
+    lines.extend(window.queued(d, grant, ref))
     if not line.tip(d):
         lines.append("Writer line unavailable · landing status unknown")
     pending_ids = set()

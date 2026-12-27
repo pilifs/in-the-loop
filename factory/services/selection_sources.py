@@ -104,7 +104,7 @@ def markdown(text):
     return "\n".join(prose), blocks
 
 
-def table(root, text, author, blocks):
+def table(root, text, author, blocks, *, queue=False):
     section = one(r"## Selection", text, "Selection")
     body = text.split(section + "\n", 1)[-1].split("\n## ", 1)[0]
     lines = body.strip().splitlines()
@@ -121,7 +121,8 @@ def table(root, text, author, blocks):
         parts = [value.strip() for value in line[1:-1].split("|")]
         return [v[1:-1] if len(v) > 1 and v.startswith("`") and v.endswith("`") else v for v in parts]
 
-    keys = [LABELS.get(k.lower()) for k in cells(lines[rows[0]])]
+    labels = {**LABELS, "allowed teams": "allowedTeams"} if queue else LABELS
+    keys = [labels.get(k.lower()) for k in cells(lines[rows[0]])]
     require({"id", "home", "path", "edition"} <= set(keys) and None not in keys and len(keys) == len(set(keys)),
             "invalid selection columns")
     sep = cells(lines[rows[1]])
@@ -211,7 +212,7 @@ def parse_member(origin, label, text, entry, row):
     return entry
 
 
-def collect(root, text, *, subset=None, pins=None):
+def collect(root, text, *, subset=None, pins=None, queue=False):
     """Only operator-named inputs. An ambiguous cover always fails as a whole."""
     pins = dict(pins or {})
     require(isinstance(text, str) and len(text) <= 32768 and 1 <= len(text.splitlines()) <= COUNT,
@@ -234,7 +235,7 @@ def collect(root, text, *, subset=None, pins=None):
             name, ed = one(r"Batch `?(" + ID + r")`? · Edition (" + NUMBER + r")(?: · Prepared .+)?", source, "batch")
             require(name.startswith(origin + "/") and int(ed) == edition and name not in declared, "wrong or duplicate cover")
             declared.add(name)
-            rows = table(root, source, origin, blocks)
+            rows = table(root, source, origin, blocks, queue=queue)
             covers.append(dict(cover, id=name, rows=rows))
             blobs[path] = raw
             for item in rows:
@@ -247,12 +248,17 @@ def collect(root, text, *, subset=None, pins=None):
             source, _ = markdown(source)
             entry = metadata(source, path, raw, edition, next(iter(expected), None))
             m = parse_member(origin, label, source, entry, row)
+            if queue:
+                m["allowedTeams"] = meta(source, "Allowed teams", optional=True)
         except Problem as exc:
-            if not row or chosen is None or row["id"] in chosen:
+            if not row or chosen is None or row["id"] in chosen or queue and expected and (
+                    raw is None or digest(raw) != expected[0]):
                 raise Problem(f"{path}: {exc}") from None
             m = dict(id=row["id"], path=path, edition=edition, reason=str(exc))
             if raw is not None:
                 m.update(sha256=digest(raw), size=len(raw))
+        if queue and expected:
+            m["pin"] = expected[0]
         require(m["id"] not in declared, "duplicate handoff ID")
         declared.add(m["id"])
         if chosen is not None and m["id"] not in chosen:

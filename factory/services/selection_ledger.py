@@ -35,16 +35,21 @@ def utc(seconds):
 
 class Ledger:
     def __init__(self, journal, vault, copies, pins, clock):
-        from .selection_fixture import Journal
-        from .campaign_fixture import Journal as CampaignJournal
-        require(type(journal) in (Journal, CampaignJournal)
-                and type(pins["operator"]) is OperatorPin and type(pins["desk"]) is DeskPin
+        from .queue_installation import QueueJournal
+        if type(journal) is QueueJournal:
+            self.recorder = itl.service("dispatch-lab")
+        else:
+            # These two older fixtures are deliberately absent from the dispatcher bundle.
+            from .selection_fixture import Journal
+            from .campaign_fixture import Journal as CampaignJournal
+            require(type(journal) in (Journal, CampaignJournal), "only isolated planning rehearsals are available")
+            self.recorder = itl.service("planning-trial" if type(journal) is Journal else "campaign-fixture")
+        require(type(pins["operator"]) is OperatorPin and type(pins["desk"]) is DeskPin
                 and all(p.rehearsal for p in pins.values()) and pins["operator"].public != pins["desk"].public,
                 "only isolated planning rehearsals are available")
         self.work, self.vault, self.copies, self.clock = journal, vault, copies, clock
         require(pins == journal.pins, "wrong installation pins")
         self.pins = journal.pins
-        self.recorder = itl.service("planning-trial" if type(journal) is Journal else "campaign-fixture")
         self.repository, self.context = journal.repository, journal.context
         self._verified = set()
 
@@ -110,7 +115,7 @@ class Ledger:
             recheck()
         for body in blobs:
             self.vault.save(body)
-        if doc["action"] in ("submit", "inventory"):
+        if doc["action"] in ("submit", "inventory", "queue"):
             for item in doc["facts"]["members"] + doc["facts"].get("covers", []):
                 self.content(item)
         data = dict(context=self.context, outcome=result, manifest=self.vault.save(raw), proof=self.vault.save(proof))

@@ -1,0 +1,47 @@
+# Queueing once through a disposable dispatcher
+
+27 December 2026 · [Operator guide](../../factory/queue-assign.md) ·
+[Decision checks](../regressions/strategies/dispatch-queue.json)
+
+A fixed Q120 opening on L1 refused a later list containing six new
+acceptances. It reported “not the signed queue” and charged nothing.
+The new reader preserves this result for a fixed window. It permits
+additions only when the operator signs both the opening terms and the
+later selection.
+
+## Reproduce the ordinary case
+
+Use a private scratch directory under the project cache, a working user
+experiment scope and local Git, ITL Work and OpenSSH tools. The
+[exercise](../../factory/services/queue_example.py) creates a disposable
+installation and uses simulated clients. It makes no live change.
+
+```sh
+python3 lib/tools/experiment.py -- python3 -m factory.services.queue_example
+```
+
+It ran in 27 seconds here. An intake-only baseline supplied Q1 for L1.
+Four synthetic earlier answers carried real trial signatures and were
+cancelled before offer. They test accounting. The original
+source questions are invented. The preferred pair was busy. The trial used
+one selection signature for a cover without checksums, six accepted Qs,
+six starts for different pairs and twelve direct reads through the built
+executable. Three fixture tasks started while the catalog was pending.
+All three early completions failed. The e2 catalog needed no earlier e1.
+The cover consumed no Q. Repeating the request and reopening before a
+retry left 10 signed messages, 50 remaining, and the same receipts.
+
+Separate disposable checks exercised a one-time personal selection,
+intake only, competing releases, a held neighbor, replacement owners,
+withdrawal after one read and a change of window. A pause and restart
+preserved the accepted Q and landing condition. Until the trial writer
+line included the required revision, direct collection waited. Moving
+the line back after both reads blocked admission. Restoring it allowed
+both participants to join. The admission exercise used real Work events
+and a stand-in for workspace movement. No client program was launched.
+
+A signed return to fixed lists blocked the unread recipient. The earlier
+recipient could reread and the landing hold survived a subsequent fixed
+opening. A legacy verifier rejected the new terms even at 60 messages.
+Use a compatible reader for history and holds. Never discard those facts
+to recover availability.

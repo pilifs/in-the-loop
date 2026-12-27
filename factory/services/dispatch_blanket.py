@@ -39,9 +39,24 @@ def read_signed(d, ref):
     return d.verifier.verify(d.vault.read(signed["payload"]), d.vault.read(signed["signature"]))
 
 
+def _context(d, grant):
+    """Only the enrolled queue in this activation can use the new terms."""
+    gate = intake(d)
+    require(getattr(gate, "queue_enabled", False) is True and gate.context == grant["additions"],
+            "blanket window belongs to a different queue activation")
+
+
 def verify(d, ref, *, historical=False):
     g = read_signed(d, ref)
-    require(g.get("format") == policy.FORMAT and g["authority"] == SCOPE and identity(g["scope"])
+    if g.get("format") == policy.ADDITIVE:
+        required = policy.ADDITIVE_FIELDS
+        require(g.keys() in (required, required | {"collectDecisions"}) and identity(g["additions"]),
+                "invalid signed queue terms")
+        if not historical:
+            _context(d, g)
+    else:
+        require(g.get("format") == policy.FORMAT and "additions" not in g, "invalid blanket window or activation")
+    require(g["authority"] == SCOPE and identity(g["scope"])
             and (historical or g["scope"] == d.scope)
             and g["origin"]["name"] == permission.advisor(d) and g["origin"]["role"] == "actions"
             and 0 < g["until"] - g["start"] <= 86400 and type(g["hold"]) is bool
@@ -53,6 +68,8 @@ def verify(d, ref, *, historical=False):
 
 def active(d, ref, g):
     require(d.programs is not None and g["scope"] == d.scope, ENDED)
+    if g.get("format") == policy.ADDITIVE:
+        _context(d, g)
     sender, who, snap = permission.origin(d)
     still_current(sender, g["origin"])
     require(d.work.value(GRANT) == (ref, g["generation"])
@@ -74,6 +91,17 @@ def current(d):
     return None, None
 
 
+def queued(d, grant=None, pin=None):
+    """Read only after the desk has checked the operator or advisor."""
+    if getattr(intake(d), "queue_enabled", False) is not True:
+        return []
+    from .dispatch_queue import overview
+    try:
+        return overview(d, grant, pin)
+    except Problem as exc:
+        return ["Queue evidence unavailable · " + str(exc)]
+
+
 def retire(d, ref):
     if ref:
         try:
@@ -86,6 +114,9 @@ def retire(d, ref):
 def opening(d, grant, book, waiting, previous=None):
     limit = grant["limits"]
     hold = "WAIT for your signed release" if grant["hold"] else "normal develop procedure"
+    additive = grant.get("format") == policy.ADDITIVE
+    later = ("Later queue additions · only editions Filip selects for assignment at the attended queue command."
+             if additive else "Later sources need a verified start approved by you, a signed list or this window. Otherwise they wait.")
     lines = [f"Blanket {grant['number']} · main:18 may release ordinary messages you have not read",
              f"Until {utc(grant['until'])} · {grant['origin']['name']} · Claude session {grant['origin']['owner']}",
              "Seats · " + ", ".join(f"{name} ({s['team']}, {s['client']})" for name, s in grant["seats"].items()),
@@ -93,12 +124,18 @@ def opening(d, grant, book, waiting, previous=None):
              "One unconfirmed message per seat. Unknown delivery or changed recipient stops that pair.",
              "Stop at three blocked pairs or three consecutive misses after 30 idle minutes each.",
              "Sources on the line or reviewed at opening qualify only while open and unchanged.",
-             "Later sources need a verified start approved by you, a signed list or this window. Otherwise they wait.",
+             later,
              f"Writer line {grant['line']} · journal sequence {grant['seq']}",
              f"Landings for blanket starts only · {hold}. Typed approvals and signed lists keep their own rules.",
              "Your decisions, authority, rules, permissions and product direction stay with you.",
              "No watcher, landing, push, publication, installation, slow tests or exceptions to holds or reviews.",
              "A misleading report can still cause unwanted work. The shared administrator account is trusted."]
+    if additive:
+        lines.extend(["Other later sources need a verified start approved by you, a signed list or this window. Otherwise they wait.",
+                      "The opening list stays frozen. Additions share the same seats, limits, deadline and landing holds.",
+                      "Intake alone gives no permission to start. Use --fixed for an opening list only."])
+    else:
+        lines.append("Fixed queue · only the list at opening can supply queue entries.")
     if grant.get("collectDecisions"):
         lines.extend(["Collect decisions · main:18 defers interactive questions only for this window.",
                       "Leave the affected work waiting. No implied answers. Resume interactive review at the end.",
@@ -128,6 +165,8 @@ def opening(d, grant, book, waiting, previous=None):
             choices.append(f"{q} · {item['title']} · " + ", ".join(item["pairs"]) + " · " + status)
             choices.extend(f"  {p['path']} · {p['digest']}" for p in item["pages"])
         lines.extend([f"Queue frozen at opening · {book['number']} · {remaining} remaining before limits", *choices])
+    elif additive:
+        lines.append("No starting list. This window accepts Filip's authenticated queue additions.")
     else:
         lines.append("No queue entries. Open with --list L1 to include a reviewed queue.")
     if grant.get("omitted"):
@@ -163,7 +202,7 @@ def targets(d, requested):
     return result, checks
 
 
-def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False):
+def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=None, excluded=(), collect=False, fixed=False):
     from . import dispatch_approval as terminal, dispatch_groups as groups
     terminal.foreground()
     require(d.programs and type(hours) is int and 1 <= hours <= 24, "open a blanket window for 1 to 24 hours")
@@ -178,7 +217,18 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
     origin, _, _ = permission.origin(d)
     seats, _ = targets(d, requested)
     book = lists.frozen(d, number) if number else None
-    source_checks = guard.book(book) if (guard := intake(d)) and book else []
+    guard = intake(d)
+    source_checks = guard.book(book) if guard and book else []
+    require(type(fixed) is bool, "invalid fixed queue choice")
+    additions = None
+    if not fixed and getattr(guard, "queue_enabled", False) is True:
+        # Fence the signed queue state before observing the fixed-only switch, even without a book.
+        if not book:
+            source_checks = guard.guards()
+        state, _ = guard.verifier.log.read()
+        require(not state.disabled and type(state.fixed_only) is bool, "queue disabled or mode invalid")
+        if not state.fixed_only:
+            additions = identity(guard.context)
     require(not excluded or book and set(excluded) <= book["entries"].keys(), "name held entries in the opening list")
     omitted = [] if requested else sorted({r["event"]["data"]["seat"] for r in d.work.events(kind="PairAssigned")}
                                             - set(seats) - {origin["name"]})
@@ -203,10 +253,14 @@ def authorize(d, hours=12, requested=None, *, number=None, hold=False, limits=No
                      public=public, signer=path.name, line=sources.tip(d), seq=d.work.ask({"status": {}})["seq"],
                      list=number, book=key(book) if book else None, hold=hold, limits=limits, waiting=group,
                      excluded=sorted(set(excluded)), omitted=omitted)
+        if additions:
+            grant.update(format=policy.ADDITIVE, additions=additions)
         if collect:
             grant["collectDecisions"] = True
         terminal.display("\n".join(opening(d, grant, book, waiting, previous)))
         ref = permission.signed(d, grant)
+        if additions:
+            _context(d, grant)
         current_origin, _, snap = permission.origin(d)
         actual, checks = targets(d, requested)
         for item in (book or {}).get("entries", {}).values():
@@ -249,6 +303,10 @@ def details(doc, name=None):
     return selected
 
 
+def has_selection(doc):
+    return any("selection" in part for part in doc.get("group", {}).get("checked", {}).get("sections", ()))
+
+
 def verify_message(d, raw, proof, ref):
     grant = verify(d, ref)
     m = BlanketKey(grant["public"], True).verify(raw, proof)
@@ -264,6 +322,9 @@ def verify_message(d, raw, proof, ref):
         binding(grant, seat)
     for part, basic in zip(expected, details(doc), strict=True):
         require(all(part[k] == v for k, v in basic.items()), "blanket section mismatch")
+        if "selection" in part:
+            require(grant["format"] == policy.ADDITIVE and part["category"] == "queue" and identity(part["selection"]),
+                    "unexpected queue selection")
     return m
 
 
@@ -400,7 +461,7 @@ def release(desk, actor, selector):
                     "moved", "moving", "unconfirmed message", "changed during lookup")):
                 lines.append(f"{name} · not now, try again · {why}")
                 continue
-            if intake(d):
+            if intake(d) or has_selection(doc):
                 lines.append(f"{name} · held · {why}")
                 continue
             reason = denied(draft)
@@ -466,7 +527,10 @@ def reader(d, m, seat, confirmation, pages):
     index = next(i for i, s in enumerate(m["sections"]) if seat["name"] in s["members"])
     part = m["group"]["checked"]["sections"][index]
     info = m["blanket"]
-    lines = [f"{policy.HEADER} until {utc(info['until'])} · Filip has not read this",
+    attribution = "Filip has not read this"
+    if part["category"] == "queue" and "selection" in part:
+        attribution = f"Filip selected the work · main:18 assigned it · selection {identity(part['selection'])}"
+    lines = [f"{policy.HEADER} until {utc(info['until'])} · {attribution}",
              f"Source: {part['source']} · checked at {utc(info['at'])}",
              f"For {seat['name']} · {part['team']}/{part['round']} · Delivery {seat['delivery']}",
              "Quick tests only. No landing, push, publication, installation, permission, rule change or exception.",

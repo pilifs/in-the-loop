@@ -6,9 +6,9 @@ import re
 
 from factory.base.problem import Problem
 from factory.base.refs import key
-from factory.rules.pair_dispatch import identity, require
+from factory.rules.pair_dispatch import identity, landed, require
 
-OPERATOR = ("submit", "withdraw", "inventory", "rollback")
+OPERATOR = ("submit", "queue", "fixed", "withdraw", "inventory", "rollback")
 DESK = ("decide", "copy", "complete", "delivered", "hold")
 USES = ("copy", "draft", "list", "group", "assign", "issue", "offer", "read", "start", "complete", "allocate")
 FIELDS = ("receipt", "id", "edition", "sha256", "scope", "generation", "queues", "coverage", "binding")
@@ -57,6 +57,7 @@ def coverage(plan, groups, start):
 class State:
     def __init__(self):
         self.last, self.number, self.disabled = None, 0, False
+        self.fixed_only, self.requests = False, {}
         self.history, self.receipts, self.results, self.current = {}, {}, {}, {}
         self.editions, self.overlap, self.completed, self.effects = {}, {}, {}, {}
         self.copies, self.superseded, self.legacy = set(), set(), None
@@ -156,9 +157,13 @@ class State:
             required = {}
             for dep in m["requires"]:
                 selected = next((other for other in members if other["id"] == dep), None)
+                edition = m.get("requiredEditions", {}).get(dep)
                 if selected:
                     original, sha = self.editions[dep, selected["edition"]]
-                    required[dep] = original if sha == selected["sha256"] else None
+                    matches = sha == selected["sha256"] and (edition is None or edition == selected["edition"])
+                    required[dep] = original if matches else None
+                elif edition is not None:
+                    required[dep] = self.editions.get((dep, edition), (None,))[0]
                 elif dep in self.current:
                     required[dep] = self.current[dep]["receipt"]
                 else:
@@ -173,10 +178,13 @@ class State:
         same = original == receipt
         status = plan.get("status")
         require(status in ("accepted", "hold", "decline", "uncertain", "match") and
-                set(plan) <= {"status", "reason", "assignment", "objective", "coverage", "match"} and
+                set(plan) <= {"status", "reason", "assignment", "objective", "coverage", "match", "after"} and
                 isinstance(plan.get("reason"), str) and plan["reason"].strip(), "expected a disposition and reason per ID")
         row = dict(id=name, receipt=receipt, edition=m["edition"], sha256=m["sha256"], scope=m["scope"],
                    generation=1 if not prior else prior["generation"], status=status, reason=plan["reason"])
+        if "after" in plan:
+            require(status == "accepted" and "authority" in self.receipts[receipt], "unexpected landing condition")
+            row["after"] = landed(plan)
         if (receipt, name) in self.withdrawn:
             return dict(row, status="withdrawn", reason="withdrawn before intake")
         if sha != m["sha256"]:
@@ -207,6 +215,9 @@ class State:
                 return dict(row, status="uncertain", reason="possible semantic overlap", match=overlap)
             if m["hold"]:
                 row.update(status="hold", reason=m["hold"])
+            elif m.get("teams") and (amendment.get("newAssignment", prior["assignment"]) if amendment
+                                    else plan.get("assignment")) not in m["teams"]:
+                row.update(status="hold", reason="assignment outside allowed teams")
             elif any(self._prerequisite(dep, source) == "unavailable"
                      for dep, source in self.prerequisites[receipt, name].items()):
                 row.update(status="hold", reason="unavailable prerequisite")
@@ -227,6 +238,8 @@ class State:
                 for k in keys:
                     self.overlap[k] = name
                 row.update(queues=list(row["coverage"].values()), requires=self.prerequisites[receipt, name])
+                if m.get("finalRequires"):
+                    row["finalRequires"] = m["finalRequires"]
                 row["binding"] = key([receipt, row])
         self.current[name] = row
         return row
@@ -258,8 +271,27 @@ class State:
             outcome = self.results[rid]
         elif action == "rollback":
             self.disabled = True
+        elif action == "fixed":
+            require(not facts and not self.fixed_only, "invalid or repeated fixed-only decision")
+            self.fixed_only = True
         elif action == "submit":
+            require("authority" not in facts and not any(m.get("finalRequires") for m in facts["members"]),
+                    "intake alone cannot authorize work")
             self._select(rid, facts)
+        elif action == "queue":
+            require(not self.fixed_only, "only fixed lists are enabled")
+            request = facts["request"]
+            require(isinstance(request, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", request)
+                    and request not in self.requests, "invalid or repeated queue request")
+            identity(facts["requestDigest"])
+            require(isinstance(facts["authority"], dict) and facts["authority"], "missing assignment terms")
+            for member in facts["members"]:
+                require(member["scope"] == "ordinary", "only ordinary work can be queued")
+                require(set(member["finalRequires"]) <= member["requiredEditions"].keys() <= set(member["requires"])
+                        and all(type(v) is int and v > 0 for v in member["requiredEditions"].values()),
+                        "unbound fixture prerequisite")
+            self._select(rid, facts)
+            self.requests[request] = rid
         elif action == "decide":
             receipt, plans = facts["receipt"], facts["plans"]
             require(receipt in self.receipts and receipt not in self.results, "no pending verified selection")
@@ -321,7 +353,9 @@ class State:
         if use != "copy":
             require(ref["binding"] in self.copies, "no committed execution copy")
             for dep, required_receipt in row["requires"].items():
-                require(self._prerequisite(dep, required_receipt) == "complete", "prerequisite still waiting")
+                result = self._prerequisite(dep, required_receipt)
+                fixtures = use != "complete" and dep in row.get("finalRequires", ())
+                require(result == "complete" or fixtures and result == "waiting", "prerequisite still waiting")
         if use == "allocate":
             require(row["scope"] == "campaign", "only a campaign parent can be allocated")
         elif row["scope"] == "campaign":
