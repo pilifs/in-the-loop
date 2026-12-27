@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T16:08:57.662Z",
-  "duration_seconds": 240315,
+  "ended": "2026-12-27T18:39:01.031Z",
+  "duration_seconds": 249319,
   "stats": {
-    "turns": 38,
-    "api_calls": 4256,
-    "tool_calls": 7616,
-    "tool_errors": 125,
+    "turns": 40,
+    "api_calls": 4332,
+    "tool_calls": 7761,
+    "tool_errors": 126,
     "compactions": 10,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6856634,
-      "output_tokens": 1696234,
-      "cache_read_input_tokens": 1230578815,
+      "input_tokens": 6964179,
+      "output_tokens": 1730189,
+      "cache_read_input_tokens": 1245704137,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4200,
-    "Bash": 3250,
-    "apply_patch": 155,
+    "exec": 4274,
+    "Bash": 3319,
+    "apply_patch": 157,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -98,7 +98,8 @@
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md",
-    "llm-dlc/loops/watcher-gates-results.md"
+    "llm-dlc/loops/watcher-gates-results.md",
+    "verification/experiments/tokens-review-test-claims/README.md"
   ],
   "context_windows": [
     {
@@ -244,24 +245,24 @@
     {
       "index": 10,
       "started": "2026-12-27T14:22:59.597Z",
-      "ended": "2026-12-27T16:08:57.662Z",
-      "turns": 1,
-      "api_calls": 101,
+      "ended": "2026-12-27T18:39:01.031Z",
+      "turns": 3,
+      "api_calls": 177,
       "usage": {
-        "input_tokens": 252735,
-        "output_tokens": 19998,
-        "cache_read_input_tokens": 9960270,
+        "input_tokens": 360280,
+        "output_tokens": 53953,
+        "cache_read_input_tokens": 25085592,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 153096
+      "peak_context_tokens": 252166
     }
   ],
   "log": {
-    "sha256": "bf359b6d24ea01e6506933747d90f9db30f0dc11b95cd1e2ec8d8755887a7696",
-    "bytes": 41973938,
-    "lines": 34364,
+    "sha256": "6b9615690a95d31f062e1ea5e4bf32d38c1c52fdd47f2f5c8bf7205c7c0b3a9c",
+    "bytes": 42830234,
+    "lines": 34954,
     "gzip_bytes": null,
-    "cutId": "79fa47414afe1219d03cdd9b37016451a622f12c57fbacf13c7de4e804f717bf",
+    "cutId": "c842295003cbb8e95de0a7b3664f4407f0f59a703a49869f4488784de66ca2d9",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1554,6 +1555,14 @@
       "summary": "Merge the writer line and keep both watcher guide entries",
       "body": "Bring ba3ae9656075 into the reviewed Q165 revision 9008ef26b07d. Preserve the collector paragraph and the ordinary gate paragraph in that order. The repository resolver regenerated the inventory from both sides. No implementation changed.\n\nAll 48 gate checks, 32 collector checks and 233 replays passed in isolation. Lint and guide links passed. The broad preview still selected slower tests, so only the two dry-selected quick files ran.",
       "log_sha256": "bf359b6d24ea01e6506933747d90f9db30f0dc11b95cd1e2ec8d8755887a7696"
+    },
+    {
+      "change_id": "nsxwstzstqurqmtlvkqvwqxpprowkozw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show how to check a named test claim against its run",
+      "body": "Give reviewers a worked example with the existing named and added readers. On 36 invented claims one reviewer reached the same decisions with an experimental index, but cited less precise evidence on four. Checking only flags also missed a false claim at the timing boundary. Keep the recipe and withdraw the index.\n\nReproduced all three packets with offline readers, checked the written decisions against fixed keys and replayed the six pinned Core answers. All 236 project replays, lint and guide links passed. The broad dry selection included six slower tests and was left unstarted.",
+      "log_sha256": "6b9615690a95d31f062e1ea5e4bf32d38c1c52fdd47f2f5c8bf7205c7c0b3a9c"
     }
   ],
   "logs": {
@@ -2931,6 +2940,15 @@
       "lines": 34364,
       "gzip_bytes": null,
       "cutId": "79fa47414afe1219d03cdd9b37016451a622f12c57fbacf13c7de4e804f717bf",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "6b9615690a95d31f062e1ea5e4bf32d38c1c52fdd47f2f5c8bf7205c7c0b3a9c": {
+      "url": null,
+      "bytes": 42830234,
+      "lines": 34954,
+      "gzip_bytes": null,
+      "cutId": "c842295003cbb8e95de0a7b3664f4407f0f59a703a49869f4488784de66ca2d9",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
