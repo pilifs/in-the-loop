@@ -59,8 +59,11 @@ class Branches:
         return branch, last, history
 
     def _ref(self, campaign, name="head"):
-        found = git(self.root, "rev-parse", "--verify", "--quiet", ref(campaign, name) + "^{commit}")
-        return found.stdout.strip() if found.returncode == 0 else None
+        """The commit that a private ref names itself. One that points to another ref pins nothing, that one can move."""
+        found = git(self.root, "for-each-ref", "--format=%(objecttype) %(objectname) %(symref)", ref(campaign, name))
+        said = found.stdout.split()
+        require(found.returncode == 0 and (not said or len(said) == 2 and said[0] == "commit"), "a private ref of the campaign is unreadable or a link")
+        return said[1] if said else None
 
     def inspect(self, campaign):
         """The membership, the recorded branch and whether Git agrees with it."""
@@ -189,7 +192,7 @@ class Branches:
     def _move(self, campaign, name, new, old):
         if new == old:
             return
-        moved = git(self.root, "update-ref", ref(campaign, name), new, old or "0" * len(new))
+        moved = git(self.root, "update-ref", "--no-deref", ref(campaign, name), new, old or "0" * len(new))
         require(moved.returncode == 0, "the private branch was changed by somebody else, inspect it")
 
     def _place(self, branch):

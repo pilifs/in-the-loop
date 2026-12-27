@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from types import SimpleNamespace
 import unittest
@@ -137,6 +138,20 @@ class Lines(unittest.TestCase):
             self.assertRegex(spaces.ref(name, "pins/" + A), r"^refs/itl/campaign/v1/[0-9a-f]{64}/pins/a{40}$")
         self.assertNotEqual(spaces.ref("atlas"), spaces.ref("borealis"))
 
+    def test_a_private_ref_names_its_commit_itself(self):
+        branches = spaces.Branches.__new__(spaces.Branches)
+        branches.root = Path("/nowhere")
+        for said, code, answer in ((f"commit {A} \n", 0, A), ("", 0, None), (f"commit {A} refs/heads/start\n", 0, Problem),
+                                   (f"tag {A} \n", 0, Problem), ("", 128, Problem)):
+            with self.subTest(said=said, code=code), patch.object(spaces, "git", return_value=SimpleNamespace(stdout=said, returncode=code)):
+                if answer is Problem:
+                    self.assertRaises(Problem, branches._ref, "atlas")
+                else:
+                    self.assertEqual(branches._ref("atlas"), answer)
+        with patch.object(spaces, "git", return_value=SimpleNamespace(returncode=0)) as git:
+            branches._move("atlas", "head", B, A)
+        self.assertEqual(git.call_args.args[1:], ("update-ref", "--no-deref", spaces.ref("atlas"), B, A))
+
     def test_a_rehearsal_journal_without_an_answer_refuses_instead_of_using_the_canonical_line(self):
         journal = pairing.ReservationJournal.__new__(pairing.ReservationJournal)
         with patch.object(pair_moves, "line", side_effect=AssertionError("used the canonical line")):
@@ -161,6 +176,9 @@ class Workshop(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.object(pair_moves.run_common, "loops_in", return_value=[]))
         self.j = self.enterContext(lab.workshop((*self.TEAMS, *self.OTHERS)))
+        for name, place in (("Ash-W", self.j.homes / "Ash-W"), ("default", self.j.root)):  # Never the checkout under test.
+            found = subprocess.check_output(["jj", "--ignore-working-copy", "workspace", "root", "--name", name], cwd=self.j.root, text=True)
+            self.assertEqual(Path(found.strip()), place)
         self.b = spaces.Branches(self.j)
         self.manager = lab.agent("atlas")
 
@@ -233,6 +251,7 @@ class Workshop(unittest.TestCase):
 
 
 class Rounds(Workshop):
+    @cost("tool")
     def test_a_second_round_starts_on_the_private_head_while_others_keep_their_own_lines(self):
         self.begin()
         newer = self.mainline("newer.md")
@@ -262,6 +281,7 @@ class Rounds(Workshop):
         self.assertEqual(pair_moves.line(self.j.root), newer)
         self.assertFalse(pair_moves.landing.is_ancestor(self.j.root, made, newer))
 
+    @cost("tool")
     def test_a_stranger_gets_neither_this_head_nor_this_workspace(self):
         self.begin()
         with self.assertRaisesRegex(Problem, "reserved"):
@@ -281,6 +301,7 @@ class Rounds(Workshop):
         self.assertEqual(self.b.campaigns.lookup("workspace", "atlas-integration")["campaign"], "atlas")
         self.assertEqual(self.b.head("atlas"), merged)
 
+    @cost("tool")
     def test_the_head_moves_during_a_catch_up_and_a_cut_off_move_is_recorded_once(self):
         self.begin()
         ash = self.room("Ash-W")
@@ -317,6 +338,7 @@ class Rounds(Workshop):
         moves = [row["event"]["data"]["result"] for row in self.j.events(kind="PairMoveChecked", member=ash.current()[0].id)]
         self.assertEqual(moves, ["unchanged", "moved"])
 
+    @cost("tool")
     def test_edits_and_conflicts_stay_where_they_are_when_the_head_moves(self):
         self.begin()
         for seat in ("Ash-W", "Ash-R"):
@@ -342,6 +364,7 @@ class Rounds(Workshop):
 class Neighbours(Workshop):
     OTHERS = ("Fir", "Oak", "Yew")
 
+    @cost("tool")
     def test_two_campaigns_and_an_ordinary_pair_each_have_their_own_line(self):
         self.begin()
         self.begin("borealis", ("Fir", "Oak"), "Q802")
@@ -360,6 +383,7 @@ class Neighbours(Workshop):
 
 
 class Head(Workshop):
+    @cost("tool")
     def test_a_recorded_head_that_git_does_not_show_yet_stops_everybody_until_it_is_reconciled(self):
         self.begin()
         ash, birch = self.room("Ash-W"), self.room("Birch-W")
@@ -399,7 +423,15 @@ class Head(Workshop):
             self.b.reconcile(self.manager, "atlas")
         with self.assertRaisesRegex(Problem, "differs from its record"):
             pair_moves.sync(birch)
+        # A ref that only points to another branch pins nothing, and a move must never go through it.
+        spaces.git(self.j.root, "symbolic-ref", spaces.ref("atlas"), "refs/heads/start")
+        for attempt in (lambda: self.b.head("atlas"), lambda: self.b.reconcile(self.manager, "atlas")):
+            with self.assertRaisesRegex(Problem, "a link"):
+                attempt()
+        self.b._move("atlas", "head", merged, self.j.base)
+        self.assertEqual((spaces.git(self.j.root, "rev-parse", "refs/heads/start").stdout.strip(), self.b.head("atlas")), (self.j.base, merged))
 
+    @cost("tool")
     def test_only_the_current_manager_moves_the_expected_head_by_what_the_receipt_accepted(self):
         self.begin()
         self.b.join(self.room("Ash-W"), "atlas", "one")
@@ -439,6 +471,7 @@ class Head(Workshop):
         with self.assertRaisesRegex(Problem, "not the current manager"):
             self.b.keep(old, "atlas", stale["branch"]["decision"], alone, WHY)
 
+    @cost("tool")
     def test_an_opening_that_was_cut_off_is_finished_in_the_recorded_folder_only(self):
         admitted = self.b.campaigns.admit(DESK, lab.proposal(self.j, self.TEAMS, campaign="atlas", parent="Q801"))
         place, jj = self.j.homes / "atlas-integration", pair_moves.jj
@@ -460,6 +493,7 @@ class Head(Workshop):
         self.assertEqual((pair_moves.inspect(place).parent, self.b.head("atlas")), (self.j.base, self.j.base))
         self.assertEqual([entry["previous"] for entry in self.b.inspect("atlas")["branch"]["history"]], [admitted])
 
+    @cost("tool")
     def test_a_newer_mainline_comes_in_by_its_own_decision_and_reaches_the_pairs(self):
         self.begin()
         ash, made, merged = self.contribute("Ash-W", "links.md")
@@ -482,6 +516,7 @@ class Leaving(Workshop):
         from factory.landing import prune_workspaces
         return prune_workspaces.all_owners(self.j.root, self.j)
 
+    @cost("tool")
     def test_idle_workspaces_are_kept_until_release_and_abandoned_work_stays_recoverable(self):
         self.begin()
         ash, _, merged = self.contribute("Ash-W", "links.md")
@@ -518,6 +553,7 @@ class Leaving(Workshop):
         self.assertEqual(self.owners().problems("atlas-integration", self.j.homes / "atlas-integration"), [])
         self.assertEqual((self.b.head("atlas"), pair_moves.line(self.j.root)), (merged, self.j.base))
 
+    @cost("tool")
     def test_a_team_with_an_open_campaign_round_is_not_released(self):
         self.begin()
         self.b.join(self.room("Ash-R"), "atlas", "one")

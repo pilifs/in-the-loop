@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T09:19:27.560Z",
-  "duration_seconds": 473338,
+  "ended": "2026-12-27T09:24:25.537Z",
+  "duration_seconds": 473636,
   "stats": {
-    "turns": 161,
-    "api_calls": 2812,
-    "tool_calls": 4312,
+    "turns": 162,
+    "api_calls": 2819,
+    "tool_calls": 4319,
     "tool_errors": 64,
     "compactions": 43,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5952,
-      "output_tokens": 4928144,
-      "cache_read_input_tokens": 817906285,
-      "cache_creation_input_tokens": 20460377
+      "input_tokens": 5968,
+      "output_tokens": 4935304,
+      "cache_read_input_tokens": 819658854,
+      "cache_creation_input_tokens": 20474886
     }
   },
   "tools": {
-    "Bash": 4199,
+    "Bash": 4206,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -672,24 +672,24 @@
     {
       "index": 43,
       "started": "2026-12-27T09:09:11.684Z",
-      "ended": "2026-12-27T09:19:27.560Z",
-      "turns": 1,
-      "api_calls": 26,
+      "ended": "2026-12-27T09:24:25.537Z",
+      "turns": 2,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 49756,
-        "cache_read_input_tokens": 4953426,
-        "cache_creation_input_tokens": 221722
+        "input_tokens": 70,
+        "output_tokens": 56916,
+        "cache_read_input_tokens": 6705995,
+        "cache_creation_input_tokens": 236231
       },
-      "peak_context_tokens": 243275
+      "peak_context_tokens": 257784
     }
   ],
   "log": {
-    "sha256": "a8b4b2d336f70b65d9f61e78648e9723839bdcbef5524ffc6b29b475db1b97ab",
-    "bytes": 43697411,
-    "lines": 33466,
+    "sha256": "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6",
+    "bytes": 43749482,
+    "lines": 33524,
     "gzip_bytes": null,
-    "cutId": "b3c11f097f143f8e53a7885e8087bea9422f86b5d34cd1f7c003937226bd0492",
+    "cutId": "a25d8d7857ce1d1263fec7a8c68c12def8f379134c41ec26e36589151f66d3e3",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2336,6 +2336,14 @@
       "summary": "Give each campaign a private head in isolated tests",
       "body": "A campaign keeps a private branch and an integration workspace, so its pairs can finish several rounds on the accepted head while ordinary pairs follow the canonical line. The journal decides where the head is and a private Git ref pins it. If the two differ everybody stops until the manager reconciles the one recorded step.\n\nOnly the manager moves the head, from the decision they expect and by an acceptance receipt whose base the round really had. A merge may bring in nothing that the receipt doesn't name. Edits, conflicts and unpinned commits stay where they are, and reserved workspaces count as owned between rounds.\n\nAll of it accepts only the disposable journal of the campaign fixture. An ordinary journal always means the canonical line, as before. The membership check of CAM-01 now accepts rounds that the campaign itself recorded.\n\nVerified with the quick tests of the change and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a8b4b2d336f70b65d9f61e78648e9723839bdcbef5524ffc6b29b475db1b97ab"
+    },
+    {
+      "change_id": "sukqwymkvzsykquxspmqtxxtrnktqkyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse private campaign refs that point to another branch",
+      "body": "git update-ref follows a symbolic ref. A private head that only pointed to another branch would have moved that branch with it, and it looked pinned although the other one could move. Such a ref is refused now, and a move never goes through one. zi-r found this in review.\n\nThe scenarios on a real jj repository are registered as tool tests. Each first checks that it works in the disposable repository.\n\nVerified with the quick tests of the whole round and all replays. Tests over 0.2 seconds that the quick run leaves out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6"
     }
   ],
   "logs": {
@@ -3668,6 +3676,15 @@
       "lines": 33466,
       "gzip_bytes": null,
       "cutId": "b3c11f097f143f8e53a7885e8087bea9422f86b5d34cd1f7c003937226bd0492",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "66877d56a549b6f54a766e67fd2cfda16760d924c00fdf1662359b85406ab2d6": {
+      "url": null,
+      "bytes": 43749482,
+      "lines": 33524,
+      "gzip_bytes": null,
+      "cutId": "a25d8d7857ce1d1263fec7a8c68c12def8f379134c41ec26e36589151f66d3e3",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
