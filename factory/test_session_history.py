@@ -51,7 +51,8 @@ class Example:
             sid, sha = ("main" if cut else name), digest(content)
             self.objects[sha] = content
             self.pages[name] = dict(title="Counting " + sid, status="ended", note="Hand-written note", policy=1,
-                                    gzipBytes=len(gzip.compress(content, mtime=0)), brief="count" if cut else None)
+                                    approval=digest(b"first"), gzipBytes=len(gzip.compress(content, mtime=0)),
+                                    brief="count" if cut else None)
             self.grants[name] = dict(id=sid, sha256=sha, bytes=len(content), receipt="legacy-verified",
                                      url=f"https://terminalvalue.net/raw-traces/{sid}/{sha}.jsonl.gz")
 
@@ -97,7 +98,8 @@ class Example:
         prefix = session_journal.Prefix(digest(encode(self.events)), len(self.events), cuts.replay(REPO, self.events))
         boundary = dict(form=1, repo=REPO, revision=REVISION, head=prefix.head, seq=prefix.seq, prefix=prefix.digest())
         grants = {k: dict(g, metadata=digest(encode(self.pages[k]))) for k, g in self.grants.items()}
-        census = encode(dict(boundary=boundary, occurrences=self.rows, grants=grants))
+        census = encode(dict(boundary=boundary, occurrences=self.rows, grants=grants,
+                             revisions=[OLD, FIRST, SECOND, REVISION]))
         edition = encode(dict(boundary=boundary, census=digest(census), pages=self.pages, pricing=self.pricing))
         self.current = history.Pin(REPO, REVISION, prefix.head, prefix.seq, prefix.digest(), digest(census), digest(edition))
         return dict(pin=self.current, current=lambda: self.current, prefix=prefix.export(), census=census,
@@ -113,7 +115,7 @@ class SessionHistory(unittest.TestCase):
             data = Example(layout)
             data.advance(20, MAIN + TAIL, SECOND)
             source = data.open()
-            self.assertEqual(source.coverage(), dict(occurrences=7, sessions=6, visible=3,
+            self.assertEqual(source.coverage(), dict(occurrences=7, sessions=6, visible=3, prior=0,
                                                      states=dict(public=3, excluded=1, private=1, unrelated=1)))
             self.assertEqual(source.trace(OLD)["bindings"][0]["session"], "old")
             self.assertEqual(source.trace(FIRST)["madeBy"], [])

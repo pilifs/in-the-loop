@@ -1,0 +1,194 @@
+"""The offline refresh and full rebuild share no prior output in these comparisons."""
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.services.session_history import History, Incomplete, digest, encode, restore
+from factory.services.session_views import Views
+from factory.test_session_history import Example, FIRST, MAIN, OLD, RATES, REVISION, SECOND, TAIL, exchange, ref, say
+
+
+def accepted(sid, kind, data):
+    return True
+
+
+def pending_tail(data):
+    old = data.rows[-1]
+    body = MAIN + TAIL
+    data.events += [say(20, "CutObserved", session=ref(501), stream=ref(800), generation=1,
+                        source=ref(420), boundary=20, previous=ref(11)),
+                    say(21, "CutSealed", observation=ref(20), normalizer=ref(301), redaction=ref(302),
+                        decisions=ref(303), length=len(body), digest=digest(body))]
+    data.rows.append(dict(old, occurrence=ref(21), cut=ref(21), kind="tail", sha256=digest(body),
+                          bytes=len(body), commits=[], visibility="pending", current=False))
+
+
+class SessionViews(unittest.TestCase):
+    def test_stationary_tip_refresh_matches_pinned_rebuild_and_known_usage(self):
+        data = Example()
+        first = Views(data.open(), accepted)
+        before = first.read()
+        self.assertEqual(set(before["sessions"]), {"neighbor", "old", "main"})
+        self.assertEqual(before["sessions"]["neighbor"]["manifest"]["commits"], [])
+        self.assertEqual(before["aggregate"]["totals"]["input_tokens"], 27)
+        self.assertEqual(before["aggregate"]["totals"]["usd"], 0.000035)
+        self.assertEqual(before["aggregate"]["time"]["agent_ms"], 6000)
+        data.advance(20, MAIN + TAIL, SECOND)
+        frozen = data.open()
+        second = Views(frozen, accepted, first)
+        self.assertEqual(second.work, dict(rebuilt=1, reused=2, removed=0, bytes=len(MAIN + TAIL)))
+        self.assertEqual(second.pin.revision, first.pin.revision)
+        doc = second.read()
+        self.assertEqual(doc["sessions"]["neighbor"], before["sessions"]["neighbor"])
+        self.assertEqual([(r["date"], r["model"], r["input_tokens"], r["output_tokens"], r["unpriced_calls"])
+                          for r in doc["usage"]],
+                         [("2026-12-20", "blue", 3, 1, 0), ("2026-12-21", "blue", 24, 3, 0),
+                          ("2026-12-22", "green", 7, 3, 1)])
+        self.assertEqual(doc["aggregate"]["time"]["model_ms"], 4000)
+        self.assertEqual(doc["aggregate"]["totals"]["api_calls"], 4)
+        self.assertEqual([r["commit_id"] for r in doc["sessions"]["main"]["manifest"]["commits"]], [FIRST, SECOND])
+        restored = restore(frozen.export(), data.current, lambda: data.current)
+        self.assertEqual(Views(restored, accepted).read(), doc)
+        duplicate = Views(restored, accepted, second)
+        self.assertEqual(duplicate.work, dict(rebuilt=0, reused=3, removed=0, bytes=0))
+        self.assertEqual(duplicate.read(), doc)
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            first.read()
+
+    def test_correction_repricing_note_and_withdrawal_replace_stale_metrics(self):
+        data = Example()
+        data.advance(20, MAIN + TAIL, SECOND)
+        old = data.open()
+        stale = Views(old, accepted)
+        corrected = MAIN + exchange(23, "green", 5, 4)
+        data.advance(30, corrected, REVISION, revise=True)
+        data.deny(ref(21), "held")
+        new = Views(data.open(), accepted, stale)
+        self.assertEqual(new.trace(SECOND)["bindings"], [dict(state="held")])
+        self.assertNotIn(digest(MAIN + TAIL), str(new.read()))
+        self.assertEqual(new.read()["usage"][-1]["input_tokens"], 5)
+        data.pricing["models"]["green"] = RATES.copy()
+        priced = Views(data.open(), accepted, new)
+        self.assertEqual(priced.work["rebuilt"], 1)
+        self.assertEqual(priced.read()["aggregate"]["totals"]["usd"], 0.000048)
+        self.assertEqual(priced.read()["aggregate"]["totals"]["unpriced_calls"], 0)
+        data.pages[ref(31)]["note"] = "Updated note"
+        noted = Views(data.open(), accepted, priced)
+        self.assertEqual(noted.work["rebuilt"], 1)
+        self.assertIn("Updated note", noted.read()["sessions"]["main"]["summary"])
+        data.withdraw(30)
+        end = Views(data.open(), accepted, noted)
+        self.assertEqual(end.work, dict(rebuilt=0, reused=2, removed=1, bytes=0))
+        self.assertEqual(end.verify()["states"]["withdrawn"], 1)
+        self.assertEqual(end.read()["aggregate"]["totals"]["input_tokens"], 16)
+        self.assertNotIn("main", end.read()["sessions"])
+        self.assertNotIn(digest(corrected), str(end.read()))
+        for late in (lambda: Views(old, accepted, end), lambda: noted.trace(REVISION), lambda: stale.entries("main")):
+            with self.assertRaisesRegex(Incomplete, "stale"):
+                late()
+
+    def test_summary_omission_safe_prior_and_rehold_during_render(self):
+        data = Example()
+        first = Views(data.open(), accepted)
+        page = first.read()["sessions"]["main"]
+        data.pages[ref(11)].update(note="Omit the example", approval=digest(b"second"))
+
+        def check(sid, kind, raw):
+            return b"Omit the example" not in raw
+
+        short = Views(data.open(), check, first)
+        self.assertEqual(short.read()["sessions"]["main"]["page"], "abridged")
+        self.assertNotIn("Omit the example", str(short.read()))
+        data.pages[ref(11)].update(prior=dict(summary=page["summary"], source=page["source"]),
+                                   approval=digest(b"third"))
+
+        def prior(sid, kind, raw):
+            return sid != "main" or kind != "summary" or raw == page["summary"].encode()
+
+        fallback = Views(data.open(), prior, short)
+        self.assertEqual(fallback.read()["sessions"]["main"]["page"], "prior")
+        self.assertEqual(fallback.verify()["visible"], 3)
+        data.pages[ref(11)]["prior"]["source"] = digest(b"another cut")
+        omitted = Views(data.open(), prior, fallback)
+        self.assertIsNone(omitted.read()["sessions"]["main"]["summary"])
+        self.assertEqual(omitted.read()["sessions"]["old"]["page"], "current")
+
+        def changed(sid, kind, raw):
+            if sid == "main" and kind == "summary":
+                data.current = None
+            return True
+
+        with self.assertRaisesRegex(Incomplete, "unavailable"):
+            Views(data.open(), changed)
+
+    def test_pending_append_needs_positive_prior_and_no_intervening_hold(self):
+        data = Example()
+        pending_tail(data)
+        prior = Views(data.open(), accepted)
+        self.assertEqual(prior.pending, {"main"})
+        self.assertEqual(prior.read()["coverage"]["prior"], 1)
+        self.assertEqual(prior.read()["sessions"]["main"]["metrics"]["totals"]["api_calls"], 1)
+        data.withdraw(10)
+        after = Views(data.open(), accepted, prior)
+        self.assertNotIn("main", after.read()["sessions"])
+        self.assertEqual(after.trace(FIRST)["state"], "withdrawn")
+        data.rows[-1]["visibility"] = "held"
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            data.open()
+
+    def test_public_helper_counts_once_and_private_helper_is_never_opened(self):
+        data = Example()
+        child = exchange(20, "blue", 5, 2)
+        data.add("helper", child, "llm-dlc-traces", [], kind="helper")
+        data.rows[-1].update(session="old", access="ordinary", current=False)
+        data.grants["helper"].update(id="old", url=None)
+        source = data.open()
+        full = Views(source, accepted)
+        self.assertEqual(full.read()["aggregate"]["totals"]["input_tokens"], 32)
+        self.assertEqual(full.read()["sessions"]["old"]["metrics"]["totals"]["subagents"], 1)
+        self.assertEqual(Views(restore(source.export(), source.pin, lambda: data.current), accepted).read(), full.read())
+        data.deny("helper", "private")
+        del data.objects[digest(child)]
+        hidden = Views(data.open(), accepted, full)
+        self.assertEqual(hidden.work["rebuilt"], 1)
+        self.assertEqual(hidden.read()["aggregate"]["totals"]["input_tokens"], 27)
+        self.assertEqual(hidden.verify()["visible"], 3)
+
+    def test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage(self):
+        data = Example()
+        source = data.open()
+        raw = source.export()
+        for bad in (None, raw[:-1], b"{}"):
+            with self.assertRaises(Incomplete):
+                restore(bad, data.current, lambda: data.current)
+        doc = json.loads(raw)
+        doc["objects"][digest(MAIN)] = "eA=="
+        with self.assertRaisesRegex(Incomplete, "stale"):
+            Views(restore(encode(doc), data.current, lambda: data.current), accepted)
+        del data.objects[digest(MAIN)]
+        with self.assertRaisesRegex(Incomplete, "missing"):
+            Views(source, accepted)
+
+    def test_withdrawal_covers_released_bytes_when_the_rendering_differs(self):
+        data = Example()
+        # A release can differ from the rendering to which the approval refers.
+        other = MAIN + b"\n"
+        data.events[1]["data"].update(digest=digest(other), length=len(other))
+        data.rows[-1].update(sha256=digest(other), bytes=len(other))
+        data.withdraw(10)
+        data.advance(20, MAIN, SECOND, revise=True)
+        with self.assertRaisesRegex(Incomplete, "held"):
+            data.open()
+
+    def test_missing_binding_evidence_is_distinct_from_a_known_unbound_revision(self):
+        data = Example()
+        self.assertEqual(data.open().trace("9" * 40)["state"], "unknown")
+        data.events.append(say(90, "CutBindingPrepared", attempt=ref(901), revision=SECOND, change=ref(902),
+                               pins=[dict(cut=ref(11), activity=ref(903), basis="unknown", authors=[])]))
+        self.assertEqual(data.open().trace(SECOND)["state"], "pending")
+        data.events[-1] = say(90, "CutGitObserved", attempt=ref(901), revision=SECOND,
+                              landing=SECOND, line=REVISION, outcome="accepted")
+        with self.assertRaisesRegex(Incomplete, "unavailable"):
+            data.open()

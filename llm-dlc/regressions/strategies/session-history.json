@@ -2,7 +2,10 @@
   "id": "session-history",
   "behavior": "Which approved session history can an offline reader reproduce at this Git revision and ITL boundary?",
   "paths": [
-    "factory/services/session_history.py"
+    "factory/services/session_history.py",
+    "factory/services/session_views.py",
+    "factory/rules/landings.py",
+    "llm-dlc/tools/trace_publisher.py"
   ],
   "blocker": "A rendered row loses absent observations, superseded bindings and changes to the authority during the read. The fixtures supply an independent census, invented release objects, a changing authority and a real v1 replay. No real session export or authority is available for this rehearsal.",
   "claims": [
@@ -41,6 +44,78 @@
       ],
       "reason": "The fixture invalidates a completed receipt and then contrasts a stale grant with a reconciled denial. It assumes trusted receipt producers.",
       "alternative": "factory/test_session_history.py::SessionHistory.test_mixed_ranges_keep_commit_pins_separate_from_activity_and_head"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Replace a tail once, preserve the neighbor and keep exact day and model totals.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_stationary_tip_refresh_matches_pinned_rebuild_and_known_usage"
+      ],
+      "reason": "Four hand-counted calls and an independent restore catch stale and duplicate charges. This does not test provider collection.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_correction_repricing_note_and_withdrawal_replace_stale_metrics"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Invalidate by approvals, release, price and note independently of Git paths.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_correction_repricing_note_and_withdrawal_replace_stale_metrics"
+      ],
+      "reason": "The expected price and token deltas are computed by hand. It assumes delivery of the new pin.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_summary_omission_safe_prior_and_rehold_during_render"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a checked current page, abridged page or independently permitted prior can appear.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_summary_omission_safe_prior_and_rehold_during_render"
+      ],
+      "reason": "The test changes selection inside the callback and checks the surviving sections. An invented authority supplies page checks.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_pending_append_needs_positive_prior_and_no_intervening_hold"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A pending tail permits only a separately selected, still verified earlier page.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_pending_append_needs_positive_prior_and_no_intervening_hold"
+      ],
+      "reason": "A pending observation and subsequent withdrawal use the same Git tip. There is no real transfer.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_public_helper_counts_once_and_private_helper_is_never_opened"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Count public helper calls under the parent and exclude private helper bytes.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_public_helper_counts_once_and_private_helper_is_never_opened"
+      ],
+      "reason": "The private source has no readable object. The positive control adds five known input tokens.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Refuse a missing or corrupted rebuild.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_missing_wrong_or_truncated_snapshot_cannot_become_zero_usage"
+      ],
+      "reason": "A spoiled object keeps its index entry. This checks the reader after transport, without verifying transport itself.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_withdrawal_covers_released_bytes_when_the_rendering_differs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check the name of the withdrawn representation as well as the source.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_withdrawal_covers_released_bytes_when_the_rendering_differs"
+      ],
+      "reason": "Two renderings deliberately share one released name. The case covers one destination.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_missing_binding_evidence_is_distinct_from_a_known_unbound_revision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep unknown, pending and incomplete outcomes distinct.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_missing_binding_evidence_is_distinct_from_a_known_unbound_revision"
+      ],
+      "reason": "Known revision membership and an unmatched attempt are supplied independently of the journal service.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_stationary_tip_refresh_matches_pinned_rebuild_and_known_usage"
     }
   ]
 }

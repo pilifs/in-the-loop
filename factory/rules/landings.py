@@ -48,6 +48,12 @@ def _is_verification_script(authority, revisions, path):
     return path in script_paths(authority, revisions, [path])
 
 
+def session_changes(before, after):
+    """Offline metrics scheduling by the selected inputs, even at a stationary Git tip."""
+    return ({sid for sid, stamp in after.items() if before.get(sid) != stamp},
+            before.keys() - after.keys())
+
+
 def wanted(authority, event):
     """The reviews and projections that a landing asks for, and what it leaves unclear. This reads the landed files and
     changes nothing, so a recorded landing can be asked again (`replays/landings`)."""

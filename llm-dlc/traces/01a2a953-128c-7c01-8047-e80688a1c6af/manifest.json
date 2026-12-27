@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T09:07:02.696Z",
-  "duration_seconds": 225187,
+  "ended": "2026-12-27T09:13:24.204Z",
+  "duration_seconds": 225569,
   "stats": {
     "turns": 39,
-    "api_calls": 2149,
-    "tool_calls": 4497,
+    "api_calls": 2175,
+    "tool_calls": 4557,
     "tool_errors": 73,
     "compactions": 5,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4610751,
-      "output_tokens": 782469,
-      "cache_read_input_tokens": 634113148,
+      "input_tokens": 4647374,
+      "output_tokens": 797422,
+      "cache_read_input_tokens": 637129139,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2190,
-    "exec": 2101,
-    "apply_patch": 201,
+    "Bash": 2219,
+    "exec": 2127,
+    "apply_patch": 206,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -67,7 +67,9 @@
     "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
+    "~/code/in-the-loop-opencode-pi/factory/rules/landings.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_views.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
@@ -105,6 +107,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_review_findings.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_viewer_snapshot_evidence.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/trace_publisher.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py"
   ],
   "context_windows": [
@@ -181,24 +184,24 @@
     {
       "index": 5,
       "started": "2026-12-27T09:01:45.808Z",
-      "ended": "2026-12-27T09:07:02.696Z",
+      "ended": "2026-12-27T09:13:24.204Z",
       "turns": 0,
-      "api_calls": 31,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 92421,
-        "output_tokens": 10763,
-        "cache_read_input_tokens": 2050262,
+        "input_tokens": 129044,
+        "output_tokens": 25716,
+        "cache_read_input_tokens": 5066253,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 97092
+      "peak_context_tokens": 133529
     }
   ],
   "log": {
-    "sha256": "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd",
-    "bytes": 32319238,
-    "lines": 17863,
+    "sha256": "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d",
+    "bytes": 32749902,
+    "lines": 18074,
     "gzip_bytes": null,
-    "cutId": "c50bf49f52a03450aa26772d581e65815d8b7ef3e455a1962140015529e0cb69",
+    "cutId": "29d1a9c63bee7ddc19f138e8253a0d6ab0b6e9827cbca9a3e015a37ee9f9d319",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -811,6 +814,14 @@
       "summary": "Pin offline session reads to a verified prefix and independent census",
       "body": "Reconcile the three historical origins and accepted ITL cuts before using any public release. Require a current selection and the exact read receipt. Preserve immutable revision links without treating activity as authorship. The caller supplies already approved evidence and bytes in isolation.\n\nThe changed quick run passed 33 tests and 222 replays. Invented cases cover mixed history, an omitted cut, an unsealed observation, invalidated verification and a hold after opening. No default reader or publication path changed.",
       "log_sha256": "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd"
+    },
+    {
+      "change_id": "osvmsrqttvyknrpuqkrtlpmsmkqoomsn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh offline session pages and metrics by approved input",
+      "body": "Use the normal turn formatter and per-call metrics to build replaceable views in memory. Key work by release, links, approvals, notes, helper inputs and applicable prices. Recheck permission before delivery and export only a portable private rebuild input. Retain a prior page only with an explicit selection and current permission.\n\nAddress review of the first part by also fencing historic release names, distinguishing missing evidence from unbound revisions, and counting eligible helper calls under their parent. The changed quick run passed 2564 tests and 222 replays. All twelve new controls passed separately in isolation. No live reads or publication.",
+      "log_sha256": "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d"
     }
   ],
   "logs": {
@@ -1432,6 +1443,15 @@
       "lines": 17863,
       "gzip_bytes": null,
       "cutId": "c50bf49f52a03450aa26772d581e65815d8b7ef3e455a1962140015529e0cb69",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d": {
+      "url": null,
+      "bytes": 32749902,
+      "lines": 18074,
+      "gzip_bytes": null,
+      "cutId": "29d1a9c63bee7ddc19f138e8253a0d6ab0b6e9827cbca9a3e015a37ee9f9d319",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

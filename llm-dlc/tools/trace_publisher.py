@@ -109,6 +109,30 @@ def _turn_md(services: Services, n: int, turn: list[dict], repo_prefix: str) -> 
     return "\n\n".join(parts)
 
 
+def history_summary(services, manifest, entries, note, allowed):
+    """Render an offline page using only approved inputs and the normal turn formatter."""
+    parts = ["# " + manifest["title"]]
+    if note:
+        parts.append("## Notes\n\n" + note)
+    for commit in manifest["commits"]:
+        parts.append("Commit `" + commit["commit_id"] + "`")
+    if url := manifest["log"].get("url"):
+        parts.append(f"[Session log]({url})")
+    n = 0
+    for turn in services.traces.turns_of(entries):
+        text = _turn_md(services, n + 1, turn, "")
+        if text is not None:
+            n += text.startswith("### ")
+            parts.append(text)
+    page = "\n\n".join(parts) + "\n"
+    if allowed("summary", page):
+        return page, "current"
+    page = "\n\n".join(part if allowed("part", part) else NOT_SHOWN for part in parts) + "\n"
+    if allowed("summary", page):
+        return page, "abridged"
+    return None, "omitted"
+
+
 def render_summary(services: Services, sid: str, m: dict, entries: list[dict], repo_prefix: str, refused=None) -> None:
     """Write summary.md from the template. It is derived from the redacted log, the manifest and
     the session's optional hand-written note, which `check` scans for secrets, so it is safe to
