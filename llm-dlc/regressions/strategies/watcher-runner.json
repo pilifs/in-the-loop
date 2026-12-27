@@ -1,0 +1,60 @@
+{
+  "id": "watcher-runner",
+  "behavior": "Can the isolated owner account for each ordinary Pairs proposal with one verified admission at most?",
+  "paths": [
+    "factory/test_watcher_runner.py",
+    "factory/services/watcher_runner.py",
+    "factory/services/watcher_runner_checks.py",
+    "factory/services/watcher_runner_evidence.py",
+    "factory/services/watcher_runner_lab.py"
+  ],
+  "blocker": "A saved handoff lacks the private control interval, in-flight writer intent, isolated test child and receipt response. These cannot be recovered from a landing replay.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Off and shadow cannot admit. Only the current authorized owner can pass the final fence.",
+      "reason": "A fixed answer would not observe the writer lock, a stopped grant, clock or changed Pairs evidence.",
+      "alternative": "factory/test_watcher_runner.py::Pilot.test_a_missing_sandbox_cannot_produce_a_pass",
+      "tests": [
+        "factory/test_watcher_runner.py::Pilot.test_off_shadow_duplicate_worker_and_handback_cannot_move_any_ref",
+        "factory/test_watcher_runner.py::Pilot.test_late_hold_is_rechecked_inside_admission",
+        "factory/test_watcher_runner.py::Pilot.test_revoke_between_plan_and_fence_prevents_line_movement",
+        "factory/test_watcher_runner.py::Pilot.test_no_flip_between_the_final_predicate_and_the_ref_transaction"
+      ],
+      "shrink": "Use a single disposable repository and one or two documents. Supply only synthetic control inputs."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Cover each candidate, parent and its original trace custody before any tip is visible.",
+      "reason": "A simulated receipt omits actual merge parents, checked paths, custody, Git aliases and downstream accounting.",
+      "alternative": "factory/test_watcher_runner.py::Pilot.test_a_missing_sandbox_cannot_produce_a_pass",
+      "tests": [
+        "factory/test_watcher_runner.py::Pilot.test_both_the_forward_and_the_integrated_tip_have_a_receipt_before_the_next_member",
+        "factory/test_watcher_runner.py::Pilot.test_first_combined_failure_is_never_retried_for_a_pass",
+        "factory/test_watcher_runner.py::Pilot.test_renamed_deleted_and_reverted_paths_are_checked_from_the_reviewed_base"
+      ],
+      "shrink": "Use a single disposable repository and one or two documents. Supply only synthetic control inputs."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only the first verification and durable outcome count after an interruption.",
+      "reason": "The result depends on private durable state and what the Git writer recorded on either side of a missing acknowledgment.",
+      "alternative": "factory/test_watcher_runner.py::Pilot.test_a_missing_sandbox_cannot_produce_a_pass",
+      "tests": [
+        "factory/test_watcher_runner.py::Pilot.test_no_second_attempt_after_an_interrupted_test",
+        "factory/test_watcher_runner.py::Pilot.test_crash_after_freezing_the_request_requires_fresh_custody_and_gates",
+        "factory/test_watcher_runner.py::Pilot.test_lost_ack_is_reconciled_from_the_original_writer_receipt"
+      ],
+      "shrink": "Use a single disposable repository and one or two documents. Supply only synthetic control inputs."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Stop if the clean test process cannot be isolated.",
+      "reason": "A failing program launch has no quick result or eligible candidate.",
+      "alternative": "factory/test_watcher_runner.py::Pilot.test_off_shadow_duplicate_worker_and_handback_cannot_move_any_ref",
+      "tests": [
+        "factory/test_watcher_runner.py::Pilot.test_a_missing_sandbox_cannot_produce_a_pass"
+      ]
+    }
+  ]
+}

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T14:58:19.050Z",
-  "duration_seconds": 365998,
+  "ended": "2026-12-27T18:06:21.978Z",
+  "duration_seconds": 377281,
   "stats": {
-    "turns": 49,
-    "api_calls": 6716,
-    "tool_calls": 13660,
-    "tool_errors": 162,
+    "turns": 51,
+    "api_calls": 6847,
+    "tool_calls": 13919,
+    "tool_errors": 166,
     "compactions": 13,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 8007504,
-      "output_tokens": 2107058,
-      "cache_read_input_tokens": 1924789031,
+      "input_tokens": 8162718,
+      "output_tokens": 2160040,
+      "cache_read_input_tokens": 1961479848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6522,
-    "exec": 6450,
-    "apply_patch": 480,
+    "Bash": 6644,
+    "exec": 6579,
+    "apply_patch": 488,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -287,6 +287,10 @@
     "~/code/in-the-loop-u33-keeper/factory/services/session_scale.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_scale_index.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_sources.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/watcher_runner.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/watcher_runner_checks.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/watcher_runner_evidence.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/watcher_runner_lab.py",
     "~/code/in-the-loop-u33-keeper/factory/session-commits.md",
     "~/code/in-the-loop-u33-keeper/factory/session-events.md",
     "~/code/in-the-loop-u33-keeper/factory/session_commit_fixture.py",
@@ -562,24 +566,24 @@
     {
       "index": 13,
       "started": "2026-12-27T14:05:10.682Z",
-      "ended": "2026-12-27T14:58:19.050Z",
-      "turns": 1,
-      "api_calls": 181,
+      "ended": "2026-12-27T18:06:21.978Z",
+      "turns": 3,
+      "api_calls": 312,
       "usage": {
-        "input_tokens": 191360,
-        "output_tokens": 57512,
-        "cache_read_input_tokens": 23689426,
+        "input_tokens": 346574,
+        "output_tokens": 110494,
+        "cache_read_input_tokens": 60380243,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 195827
+      "peak_context_tokens": 350076
     }
   ],
   "log": {
-    "sha256": "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703",
-    "bytes": 61863596,
-    "lines": 54805,
+    "sha256": "ba20afdd954721b6e775a6178c267a20a9c97b7c4dc60720ad0202e0b03bed2d",
+    "bytes": 63432864,
+    "lines": 55846,
     "gzip_bytes": null,
-    "cutId": "d09b3afe7f696ab075640ae81209e459fb5d0ef2de3ec4cb764477fc93fcc3c3",
+    "cutId": "ce6a7df30f3f354c3ac56b7b68b5336539ee1081ee5ff02884c6bbddb90695fc",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1792,6 +1796,14 @@
       "summary": "Check the parent cut before recording a binding part",
       "body": "A child can precede its root pin in the ordered transport. Its parent must already be a sealed cut. Reject a missing parent or an observation during preflight so neither can leave a stranded part. Both cases left the sequence unchanged in the disposable journal. All five selected wide binding tests passed, including a root pin in a later part. All 231 saved cases agreed. The broad preview still selected slower tests and was left unstarted.",
       "log_sha256": "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703"
+    },
+    {
+      "change_id": "tusrkwqnvymnmqywslmuppykpsxkmywx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse bounded ordinary admissions with the existing writer",
+      "body": "Use the Pairs collector and explicit verdicts, verify every integrated tree before visibility, then examine the frozen request and repeat the gate inside the writer decision. Keep a private record of first results, receipts and exceptions. Only the disposable fixture can opt in. No live route, authority, publication or maintenance behavior changed. Eleven isolated quick checks and 236 saved cases passed. The broader dry selection included nine known longer methods and was left unstarted.",
+      "log_sha256": "ba20afdd954721b6e775a6178c267a20a9c97b7c4dc60720ad0202e0b03bed2d"
     }
   ],
   "logs": {
@@ -3052,6 +3064,15 @@
       "lines": 54805,
       "gzip_bytes": null,
       "cutId": "d09b3afe7f696ab075640ae81209e459fb5d0ef2de3ec4cb764477fc93fcc3c3",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ba20afdd954721b6e775a6178c267a20a9c97b7c4dc60720ad0202e0b03bed2d": {
+      "url": null,
+      "bytes": 63432864,
+      "lines": 55846,
+      "gzip_bytes": null,
+      "cutId": "ce6a7df30f3f354c3ac56b7b68b5336539ee1081ee5ff02884c6bbddb90695fc",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
