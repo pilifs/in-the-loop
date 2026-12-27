@@ -28,7 +28,7 @@ NEW += ("test", "test failures", "test escapes", "test strategy", "test guards",
 NEW += ("memory-limit",)
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
-                 "pairs status", "pairs sync", "pairs close", "pairs briefing", "pairs collect", "pairs receive", "pairs mailbox")
+                 "pairs status", "pairs sync", "pairs close", "pairs finish", "pairs briefing", "pairs collect", "pairs receive", "pairs mailbox")
 DISPATCH_COMMANDS = ("dispatch", "dispatch list", "dispatch send", "dispatch group", "dispatch show", "dispatch overview", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
                      "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch example", "dispatch demo")
 DISPATCH_COMMANDS += ("dispatch release", "dispatch holds", "dispatch ready", "dispatch window")
@@ -145,6 +145,7 @@ class MadeUp(unittest.TestCase):
 
 
 class TheTable(unittest.TestCase):
+    # guards: esc-04c76833ce8648e490efab033909cc8b
     def test_every_command_explains_itself_and_a_persons_never_runs(self):
         for name, entry in run.TABLE.items():
             with self.subTest(name):

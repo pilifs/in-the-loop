@@ -103,6 +103,35 @@ From each editor's assigned workspace run `python3 factory pairs sync` before st
 
 ITL records both directions of the ownership claim together. The enrolled session and folder opt in to checks on writer-backed `sync.py commit`, including `factory change commit`. Private markers beside the local ITL repository identity select which callers to check. A person at their own terminal retains control. An unrelated checkout and caller need no journal access to commit. This is a guard on participating tools. It cannot stop arbitrary shell edits or an older client. The caller must check for active jobs and background tools before a move.
 
+## Finish your own landed assignment
+
+Use this shortcut only when you have already been told to finish and nothing is using your
+workspace. Keep your final `handoff` or `reviewed` status. Both editors finish separately.
+With the assignment ID and the full handed-off Git revision from `python3 factory pairs NAME`,
+inspect the prerequisites or finish directly.
+
+```sh
+python3 factory pairs finish "$assignment" "$revision"
+python3 factory pairs finish "$assignment" "$revision" --apply
+```
+
+The first form is read-only. The second uses the ordinary clean sync and closes just that
+assignment. It checks both final reports for the same phase and range, including a partner's
+report immediately before closure, and checks writer inclusion and follow-up work separately.
+A matching report grants no approval. A report-only handoff, a campaign, uncertain evidence
+or work requiring judgment stays on the manual path.
+The ledger cursor must match the observed writer journal before zero deliveries can count
+as no outstanding work. The check covers the incoming commit and the receipt's admitted commit, which can
+be a merge. For indirect inclusion there is no receipt, so only the incoming commit is checked.
+
+Exit 3 identifies an unmet check. For example, if your stop is missing, finish your own
+`pairs check stop --id ID --full` at the actual stopping point and decide the advice.
+The shortcut never takes those steps for you. It leaves drafts alone. After an interruption,
+inspect the same IDs. A recorded close settles that assignment even if the seat has been
+reused. A pending clean move is reconciled before another move can start. If the sync
+succeeded and closure stopped, the workspace stays at its new parent. Ordinary
+`pairs sync` and `pairs close` remain available.
+
 ## Exchange advice
 
 Write a short note in a private file outside the checkout. Use plain UTF-8 up to 32 KiB. Keep secrets, raw panes and restricted case material out. The permanent journal holds typed facts, references and digests. Private text lives under `$XDG_STATE_HOME/in-the-loop/pairs` (default `~/.local/state/in-the-loop/pairs`). Local processes under the same account can read this state.

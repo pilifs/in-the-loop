@@ -338,11 +338,46 @@ def close(room):
     """End the current assignment after integration while retaining your workspace."""
     name = room.close()
     lines = [f"{name} closed"]
+    close_reminder(room, lines)
+    return Answer(lines, {"closed": name})
+
+
+def close_reminder(room, lines):
     if room.actor.get("client") == "agy":
         from ..services.dispatch_installation import COMMAND
         from ..services.dispatch_recipient import reminder
         lines.append(reminder(COMMAND))
-    return Answer(lines, {"closed": name})
+
+
+@command("pairs finish", CHANGE)
+@participant
+def finish(room, assignment, revision, *, apply=False):
+    """Explain or finish your own landed assignment, keeping its last report.
+
+    Use the exact assignment ID from pairs NAME and full handed-off Git ID.
+    python3 factory pairs finish ASSIGNMENT REVISION
+    checks the round, landing, indexed follow-up, stop, advice and clean workspace.
+    A stopped answer names the first unmet check. For example, unresolved
+    advice needs the ordinary check and decisions. Exit 3 leaves work to do.
+
+    When instructed to finish, first stop anything using the files. Then run
+    python3 factory pairs finish ASSIGNMENT REVISION --apply
+    This syncs and closes your own ordinary seat. It never checks a boundary
+    for you or grants approval. After interruption inspect the same pins first.
+    """
+    from ..services.pair_finish import Finish
+    data = Finish(room, assignment, revision).run(apply)
+    lines = [f"{data['state']}  {revision}  workspace {data['workspace']}", data["message"]]
+    if data.get("parent"):
+        lines.append(f"Parent  {data['parent']}")
+    if data.get("followUpCommits"):
+        scope = "incoming revision only, indirect inclusion" if data["inclusion"] == "indirect" else "checked"
+        lines.append(f"Follow-up ({scope})  {' '.join(data['followUpCommits'])}  pending {data['pending']}")
+    if data.get("reconciled"):
+        lines.append("Reconciled the previous move. No new move started.")
+    if data["closed"] and apply:
+        close_reminder(room, lines)
+    return Answer(lines, data, code=LATER if data["state"] == "stopped" else 0)
 
 
 @command("pairs desk")

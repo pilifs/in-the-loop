@@ -1,0 +1,67 @@
+{
+  "id": "pair-finish",
+  "behavior": "When may an instructed editor sync and close its own assignment?",
+  "paths": [
+    "factory/services/pair_finish.py",
+    "factory/test_pair_finish.py",
+    "factory/services/pair_moves.py",
+    "factory/services/pairs.py",
+    "factory/commands/pairs.py"
+  ],
+  "blocker": "The status record does not contain the SQLite delivery rows or the interleaving of jj operations with ITL writes.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Pending deliveries on the admitted merge must stop finish even if the incoming revision has none.",
+      "tests": [
+        "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries"
+      ],
+      "reason": "A status replay lacks the ledger keys. A disposable SQLite ledger checks both actual lookup keys and counts without a live writer.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_preview_both_roles_merge_and_old_close_after_name_reuse",
+      "shrink": "Two rows on a stand-in merge followed by a direct landing."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the exact stopped assignment and matching landed range may finish. Preview and refusal leave both seats alone.",
+      "tests": [
+        "factory/test_pair_finish.py::Finish.test_preview_both_roles_merge_and_old_close_after_name_reuse",
+        "factory/test_pair_finish.py::Finish.test_requires_exact_owner_stop_unambiguous_review_and_completed_advice",
+        "factory/test_pair_finish.py::Finish.test_dirty_unlanded_missing_ledger_and_contradiction_stop_before_sync",
+        "factory/test_pair_finish.py::Finish.test_moving_partner_newer_revision_and_unlanded_parent",
+        "factory/test_pair_finish.py::Finish.test_cli_explains_stopped_clean_and_synced_without_advancing_a_boundary"
+      ],
+      "reason": "Compare the original assignment, two fixed report ranges and known move counts on a disposable journal. This cannot measure live disk contention.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A partial move and an ambiguous close reply are reconciled against recorded effects. A partner change stops closure.",
+      "tests": [
+        "factory/test_pair_finish.py::Finish.test_interruption_after_workspace_move_and_after_successful_close",
+        "factory/test_pair_finish.py::Finish.test_peer_change_during_sync_and_between_final_check_and_close",
+        "factory/test_pair_finish.py::Finish.test_report_changes_after_intent_before_jj_then_reconcile_without_a_second_move"
+      ],
+      "reason": "Inject one change at the exact write and count moves and closed events. A stand-in cannot test native jj crash durability.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_preview_both_roles_merge_and_old_close_after_name_reuse"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A readable ledger without the current writer cursor cannot establish the absence of pending work.",
+      "tests": [
+        "factory/test_pair_finish.py::Finish.test_unindexed_landing_never_reads_as_zero_pending"
+      ],
+      "reason": "Delivery lists are the same before indexing and after a complete landing with no deliveries. Check a real SQLite snapshot with a known descriptor.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries",
+      "shrink": "Use an empty database, a previous descriptor and the current descriptor without a running writer."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Pairs group lists finish as a new command without a predecessor.",
+      "tests": [
+        "factory/test_run.py::TheTable.test_every_command_explains_itself_and_a_persons_never_runs"
+      ],
+      "reason": "The complete command registry is the input. A replay of a participant's response cannot show which commands the help table omits.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_cli_explains_stopped_clean_and_synced_without_advancing_a_boundary"
+    }
+  ]
+}
