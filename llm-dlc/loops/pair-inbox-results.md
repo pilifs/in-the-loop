@@ -50,3 +50,20 @@ python3 lib/tools/test_costs.py run --dry-run factory/test_pair_inbox.py factory
 python3 lib/tools/test_costs.py run factory/test_pair_inbox.py factory/test_pair_inbox_clients.py
 python3 lib/tools/replay.py run pair-inbox
 ```
+
+## First review
+
+Review of `660d527ecc226af3a00f2cfe5b375142c8a2bf6d` found a difference when
+a valid unread delivery and an older ticket gap fell on separate pages.
+One page reported one available item and partial coverage. With two pages
+the second result was unavailable, and the mailbox lost the earlier
+verified count and collection step. A timeout on the second request
+had the same effect. A changed owner must still invalidate both pages.
+
+Run `afd170d5f0fc4ddc99ffff58ddfb97d9` reproduced the loss through
+the page reducer, a simulated exit 3 and a subprocess timeout. The same
+guard passed in `fd364483840f426fad93e759a440020b`. The mailbox now
+reports the verified count as partial on a terminal ticket gap or
+timeout. A first-page failure still supplies no count. An ownership
+change, inconsistent exit code or malformed failure page invalidates
+the scan. The metadata replay now includes this split ticket gap.

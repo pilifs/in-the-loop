@@ -7,6 +7,7 @@ from factory.rules.pair_mailbox import Item, Source
 
 FIELDS = {"status", "items", "held", "gap", "more", "cursor", "empty", "evidence"}
 DIGEST = r"[0-9a-f]{64}"
+FAILED = ("ownership-changed", "unavailable")
 
 
 def check(valid):
@@ -21,6 +22,9 @@ def page(data, *, first):
     check(re.fullmatch(DIGEST, data["evidence"]))
     check(type(data["items"]) is list and len(data["items"]) <= 64)
     check(type(data["cursor"]) is str and data["more"] == bool(data["cursor"]))
+    if data["status"] in FAILED:
+        check(data["gap"] and not (data["items"] or data["more"] or data["empty"]))
+        return ()
     if data["more"]:
         check(re.fullmatch(r"available\.[1-9a-f][0-9a-f]{0,15}\." + DIGEST, data["cursor"]))
     check(data["status"] == ("partial" if data["gap"] or data["more"] else "complete"))
@@ -57,9 +61,11 @@ def combine(pages):
     gap, held, more = False, False, True
     for data in pages:
         check(more)
-        if data["status"] in ("ownership-changed", "unavailable"):
+        batch = page(data, first=not stamps)
+        if data["status"] == "ownership-changed" or (not stamps and data["status"] == "unavailable"):
             return Observation()
-        for item in page(data, first=not stamps):
+        # A terminal unavailable page can be an older ticket gap after a verified neighbor.
+        for item in batch:
             check(item.identity not in identities)
             items.append(item)
             identities.add(item.identity)

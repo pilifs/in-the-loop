@@ -1,0 +1,46 @@
+{
+  "id": "esc-61771839db234e9dae75cfde4efb2450",
+  "paths": [
+    "factory/rules/pair_inbox.py",
+    "factory/services/pair_inbox.py",
+    "factory/test_pair_inbox.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "660d527ecc226af3a00f2cfe5b375142c8a2bf6d",
+  "firstFailure": "660d527ecc226af3a00f2cfe5b375142c8a2bf6d",
+  "submitted": "660d527ecc226af3a00f2cfe5b375142c8a2bf6d",
+  "originalRun": "fac-q191",
+  "detectingRun": "fac-q191 review",
+  "component": "Pairs mailbox",
+  "symptom": "A failed continuation hid an earlier verified unread delivery and the fixed collection step.",
+  "evidence": "llm-dlc/loops/pair-inbox-results.md#first-review",
+  "next": "Compare one page with a split scan, native exit 3, a lost continuation and a changed binding.",
+  "expected": "Keep verified delivery counts on a later gap or timeout. A changed owner invalidates the entire scan.",
+  "invariant": "Keep verified delivery counts on a later gap or timeout. A changed owner invalidates the entire scan.",
+  "cause": "The adapter treated all nonzero exits and continuation exceptions as total failures. The reducer treated unavailability as a change of owner.",
+  "miss": "missing scenario",
+  "whyMissed": "The gap case also had an item on the same page so the reader returned partial with exit zero.",
+  "lesson": "Compare one page with a split scan, native exit 3, a lost continuation and a changed binding.",
+  "strategy": "pair-inbox",
+  "guards": [
+    {
+      "selector": "factory/test_pair_inbox.py::Schema.test_later_gap_or_timeout_keeps_an_earlier_verified_delivery_unless_ownership_changes",
+      "strategy": "unit",
+      "claim": "Keep verified delivery counts on a later gap or timeout. A changed owner invalidates the entire scan.",
+      "control": "Compare one page with a split scan, native exit 3, a lost continuation and a changed binding.",
+      "reason": "The saved page replay cannot check exit code handling or interrupted probes.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pair-inbox-results.md#first-review"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pair-inbox-results.md#first-review",
+    "failure": "A failed continuation hid an earlier verified unread delivery and the fixed collection step.",
+    "fixed": "Keep verified delivery counts on a later gap or timeout. A changed owner invalidates the entire scan."
+  }
+}

@@ -11,6 +11,9 @@ def history():
 
 def answer(given):
     def frame(n, labels, held, gap, more):
+        if labels is None:
+            return dict(status="unavailable", evidence=key(n), held=held, gap=True, more=False,
+                        empty=False, cursor="", items=[])
         items = [dict(kind="delivery", identity=key(label), state=state, version=state) for label, state in labels]
         status = "partial" if more or gap else "complete"
         return dict(status=status, evidence=key([n, labels]), held=held, gap=gap, more=more,

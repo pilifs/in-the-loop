@@ -25,6 +25,37 @@ from factory.test_pair_receive import Clock, ids
 
 
 class Schema(unittest.TestCase):
+    # guards: esc-61771839db234e9dae75cfde4efb2450
+    def test_later_gap_or_timeout_keeps_an_earlier_verified_delivery_unless_ownership_changes(self):
+        item = dict(kind="delivery", identity=key(1), version="unread", state="unread")
+        cursor = recipient._cursor(key("owner"), "available", 2)
+        first = recipient._page("partial", items=[item], cursor=cursor)
+        missing = recipient._page("unavailable")
+        changed = recipient._page("ownership-changed")
+        single = rules.combine([recipient._page("partial", items=[item], gap=True)])
+        self.assertEqual(single.public(), dict(status="partial", available=1, awaitingAck=0, held=False))
+
+        def reply(code, data):
+            return subprocess.CompletedProcess([], code, json.dumps(data).encode())
+
+        def scan(*replies):
+            with patch.object(subprocess, "run", side_effect=replies):
+                return pair_inbox.Probe(None, pair_inbox._available, lambda: 0).scan(2)
+
+        for final in (reply(3, missing), subprocess.TimeoutExpired("trial", 1)):
+            with self.subTest(continuation=type(final).__name__):
+                result = scan(reply(0, first), final)
+                self.assertEqual(result.public(), single.public())
+                self.assertEqual(result.items, single.items)
+        self.assertEqual(rules.combine([first, missing]).public(), single.public())
+        self.assertTrue(rules.combine([first, dict(missing, held=True)]).held)
+        for bad in (changed, dict(missing, text="unexpected"), dict(missing, gap=False), dict(missing, items=[item]),
+                    dict(missing, empty=True), dict(missing, evidence=""), dict(missing, more=True)):
+            self.assertIsNone(scan(reply(0, first), reply(3, bad)).public()["available"])
+        for code, data in ((3, recipient._page("complete")), (1, first), (3, missing)):
+            self.assertIsNone(scan(reply(code, data)).public()["available"])
+        self.assertIsNone(scan(subprocess.TimeoutExpired("trial", 1)).public()["available"])
+
     def test_malformed_and_old_replies_never_claim_an_empty_inbox(self):
         blank = recipient._page("complete")
         self.assertEqual(rules.combine([blank]).public()["available"], 0)

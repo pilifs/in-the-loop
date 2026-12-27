@@ -127,7 +127,9 @@ There is no combined empty or approval signal.
 A protected scan follows up to eight native pages of 64 candidates each.
 It spends at most three seconds and at most three quarters of the remaining
 budget on the reader. These limits reserve time to revalidate the peer view.
-An unfinished scan is partial or unavailable. A timeout can miss a change
+An unfinished scan is partial or unavailable. A later ticket gap or
+timeout preserves earlier verified counts. A changed binding discards
+the scan. A timeout can miss a change
 after the last observation. Check again at the next permitted opportunity.
 The watch retains only a local change fingerprint. An explicit receive
 always checks the owners again. The two sources have no common transaction.

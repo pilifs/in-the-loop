@@ -30,9 +30,12 @@ def _available(program, cursor, remaining, *, env=None):
         args += ["--cursor", cursor]
     reply = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                            timeout=remaining, check=False, env=env)
-    if reply.returncode or len(reply.stdout) > 32768:
+    if reply.returncode not in (0, 3) or len(reply.stdout) > 32768:
         raise ValueError("availability unavailable")
-    return json.loads(reply.stdout)
+    data = json.loads(reply.stdout)
+    if not isinstance(data, dict) or (reply.returncode == 3) != (data.get("status") in rules.FAILED):
+        raise ValueError("unexpected availability result")
+    return data
 
 
 class Probe:
@@ -48,7 +51,10 @@ class Probe:
             instant = left == 0 and self.clock is not time.monotonic
             if left <= 0 and not instant:
                 return
-            data = self.fetch(self.room, cursor, left)
+            try:
+                data = self.fetch(self.room, cursor, left)
+            except subprocess.TimeoutExpired:
+                return  # Same partial result as exhausting the budget between pages.
             observed = self.clock()
             if observed > end or observed == end and not instant:
                 return
