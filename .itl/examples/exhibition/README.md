@@ -1,5 +1,8 @@
 # Can we print this year?
 
+Start with [Which draft needs a correction?](drafts.md) to decide what to
+tell the curator before seeing the answers. The exercise needs no installation.
+
 From this Git project's root, use the installed ITL binary and Python 3.11 or later.
 The two questions read the same fictional exhibition. Both require all legible active
 originals to agree. The catalog accepts one named origin. Printing requires two.
