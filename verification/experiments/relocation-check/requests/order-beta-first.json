@@ -1,0 +1,100 @@
+{
+  "schema": "relocation-check-request/v1",
+  "requestId": "order-beta-first",
+  "description": "Two-level closure relocated under 'before' with reversed provider order old_lib_beta ahead of old_lib_alpha",
+  "artifactBundle": "../artifacts/order-beta-first.artifact.json",
+  "prefix": "before",
+  "oldBuildProvider": "old_build",
+  "oldLibraryOrder": [
+    "old_lib_core",
+    "old_lib_beta",
+    "old_lib_alpha"
+  ],
+  "newClasspathOrder": [
+    "new_build",
+    "new_lib"
+  ],
+  "entryPoints": [
+    {
+      "owner": "app/OrderScorer",
+      "name": "score",
+      "descriptor": "(I)I"
+    },
+    {
+      "owner": "app/OrderScorer",
+      "name": "probeNewOnly",
+      "descriptor": "(I)I"
+    },
+    {
+      "owner": "app/OrderScorer",
+      "name": "codecLiteral",
+      "descriptor": "()Ljava/lang/String;"
+    },
+    {
+      "owner": "app/OrderScorer",
+      "name": "tokenDescriptorLiteral",
+      "descriptor": "()Ljava/lang/String;"
+    }
+  ],
+  "pins": {
+    "providerClassSha256": {
+      "old_build": {
+        "app/ExtraBuildHelper": "6e5970a356fc1f83d69723720d59628a1d74d6ddc7060e1f2de45a180abdf2d5",
+        "app/OrderScorer": "9b15585d259632b17935fc5f2d1c75040ea81fe397988234feeff1a91fba41d7"
+      },
+      "old_lib_core": {
+        "dep/Hop1": "a26edc67a088dccb5cbef10c1264728b752eefabd78187067d88fa7fc852e391",
+        "dep/MentionedOnlyByLiteral": "d43953505a64953e86177a449bb3b1f26e72e653e4dbf0ab8f5f387d47e4b016",
+        "dep/OldOnlyLeaf": "0d5ec19192fd08fa960f5b97fd5e09e49d7471c050a2eff6dd2d3b3fc1aeffc8",
+        "dep/PolicyAbort": "fcd10b0b13e477e8d9a7ed0f3ec353391829dc93792c9ea28814f44fc18b4665",
+        "dep/Token": "837cec40ab2dbec3c7effc74661bf87b8b3d820e5e103e7747615f2a38cb77b3",
+        "dep/UnreferencedLib": "a64cfe2c02d2e8b817b217711f6ecb5923cc5808023e2a406990b9defc162d8c"
+      },
+      "old_lib_beta": {
+        "dep/ProviderCodec": "154818e0e68fc7665f859f6b01c7fe93eafc63ea699cf6c9bf58f316aff2324b"
+      },
+      "old_lib_alpha": {
+        "dep/ProviderCodec": "615f84b9b321a27abfb3faf953a310c4d833e624f988081d9ebe3a4733ec1f7d"
+      },
+      "new_build": {
+        "app/OrderScorer": "99c7e59e382ab151423d40f0357354c065dc5cd291106847e05cd9b4c2b5f9cb"
+      },
+      "new_lib": {
+        "dep/Hop1": "d1ae09e1d399b770341eb54d19c62302da8b4ba7cf80b80fa69771a6adbbc543",
+        "dep/PolicyAbort": "fcd10b0b13e477e8d9a7ed0f3ec353391829dc93792c9ea28814f44fc18b4665",
+        "dep/ProviderCodec": "f8571545e067af2f766cac684714c778ff5844f1d26c52eb0e4c5a6f043bb872",
+        "dep/Token": "2e8bf9950ce19594d406b12438af99a01590c8e254f448c6fbf6586be0b3fccc",
+        "newonly/FutureGate": "3d4a55bb141ef5b5c679dc306b8cb081962a7c36b98cabafd94e24bea03e719f"
+      }
+    },
+    "relocatedClassSha256": {
+      "before/app/ExtraBuildHelper": "a97dfd76b1b5856487e08abae2d78001f67a1267502da7914ccc482b01acb6a8",
+      "before/app/OrderScorer": "440381fa76bbaffdff9f411620c362e561c215a93d5ac2d82a9ece21edc62611",
+      "before/dep/Hop1": "7ab0d36291e4997b8718243bc919889aa4d3bd0d4a94ba0b6646c5155ee783a2",
+      "before/dep/MentionedOnlyByLiteral": "4c5fb2b4af23b8c24ff84300974d5eef3ca089cbc5458d941af5c5c641eaada1",
+      "before/dep/OldOnlyLeaf": "7496da744d75658cfd6ac162c3261e4460f370fa0b93b008560a6e0e7ba6fe81",
+      "before/dep/PolicyAbort": "aed21ecd10f950a8ca8c2ff3fd309239b5a4e7d59f7bc3259cde88c04c2028a8",
+      "before/dep/ProviderCodec": "905b4dc199f96038c29088f5e43dd99db0946162e105db22b534858bd2d31a96",
+      "before/dep/Token": "a8767b21711ef3a4976048055a313cc6ebb132c31969f0a90cfe789e3daf2769"
+    },
+    "producerRustFiles": {
+      "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+      "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+      "lib/src/relocate.rs": "24f9d8846d6fc2a02565ef65f8e97f6398fcf9ee091f671e898db08e3fd4bcf1",
+      "lib/src/classpath.rs": "8c9ade889b0671f82a724d90c58b82fafda0d6feec88384a6feb13a4174df898",
+      "lib/src/class_bindings.rs": "c040ba0b711fd17b043ee4e097acf70ef5f45f1e39adbe92fc9fa0883869d022",
+      "lib/src/classfile/mod.rs": "80f87a91c658336470cc6826e6ef3327401f22041b3d270fd188b8e293d7c155",
+      "lib/src/classfile/bytecode.rs": "4adb7830256075163ba4124ad92a951ea16141c03d3d38fed6d25fa315869092",
+      "lib/src/equivalence.rs": "c6cb80df12267ee724d19773e46f9c879604832620ba5b100c1942d30a06d841"
+    },
+    "toolIdentities": {
+      "baseGitCommit": "eb72fc253703d5b186808db1ec855a6724e834a2",
+      "javac": "javac 25.0.5",
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS | OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS) | OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "python": "3.14.4",
+      "libCrateManifestSha256": "f64b53292ede40ea57e9313c514043fda957c4c02e369659a1153093984a8554"
+    }
+  }
+}
