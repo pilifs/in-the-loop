@@ -44,8 +44,6 @@ def show(name):
     print()
     for number, (step, parts) in enumerate(one.steps, 1):
         print(f"  {number}. {step} ({parts})")
-    if one.gap:
-        print(f"\nOpen: {one.gap}")
     print("\nHas to be seen")
     for text in one.sees:
         print(f"  - {text}")
@@ -58,6 +56,8 @@ def judge(name, file):
         print(f"  {word:12}{text}" + (f" · {why}" if why else ""))
     for why in result["broken"]:
         print(f"  never allowed · {why}")
+    for why in result["gaps"]:
+        print(f"  open · {why}")
     return 0 if result["verdict"] == scenarios.SHOWN else 1
 
 

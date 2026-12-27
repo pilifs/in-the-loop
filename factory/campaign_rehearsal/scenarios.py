@@ -47,7 +47,6 @@ class Scenario:
     work: dict                 # contribution of objective.py: the pair that starts with it
     steps: tuple               # (what happens, the parts that carry it)
     sees: dict = field(default_factory=dict)
-    gap: str = ""              # why a good run is no demonstration yet
 
     def requires(self, campaign):
         return {task for task, pair in self.work.items() if task in CAMPAIGN and pair in self.campaigns[campaign]}
@@ -83,7 +82,7 @@ def scenario(name, **parts):
 
 
 def judge(name, facts):
-    """{verdict, broken: what must never happen, sees: {observation: (word, why)}} for one run of this scenario."""
+    """{verdict, broken: what must never happen, gaps, sees: {observation: (word, why)}} for one run of this scenario."""
     seen, sees = Seen(facts), {}
     for text, look in SCENARIOS[name].sees.items():
         try:
@@ -97,7 +96,7 @@ def judge(name, facts):
             sees[text] = (MISSING, f"the run never says what {unknown} is")
     words = {word for word, _ in sees.values()}
     verdict = BROKEN if seen.broken or BROKEN in words else MISSING if MISSING in words else SHOWN
-    return dict(scenario=name, verdict=verdict, broken=seen.broken, sees=sees)
+    return dict(scenario=name, verdict=verdict, broken=seen.broken, gaps=seen.gaps, sees=sees)
 
 
 def report(name, facts, *, at, versions, stand_ins=()):
@@ -105,9 +104,8 @@ def report(name, facts, *, at, versions, stand_ins=()):
     simpler stood in for. It counts as a demonstration only if all six real parts ran together and each fact names its source."""
     facts, stand_ins = list(facts), list(stand_ins)
     result = judge(name, facts)
-    gaps = [f"{part} ran without a known revision" for part in PARTS if not re.fullmatch("[0-9a-f]{40}", versions.get(part, "")) and part not in stand_ins]
+    gaps = result["gaps"] + [f"{part} ran without a known revision" for part in PARTS if not re.fullmatch("[0-9a-f]{40}", versions.get(part, "")) and part not in stand_ins]
     gaps += [f"something else stood in for {part}" for part in stand_ins]
-    gaps += [SCENARIOS[name].gap] if SCENARIOS[name].gap else []
     if unread := sum(not fact.get("ref") for fact in facts if fact["kind"] != "trouble"):
         gaps.append(f"{unread} facts name no event or receipt")
     return dict(result, at=at, versions=dict(versions), stand_ins=stand_ins, gaps=gaps, demonstrates=result["verdict"] == SHOWN and not gaps,
@@ -167,10 +165,11 @@ def got(seen, after=-1):
     return [seen.messages[fact["message"]] for _, fact in seen.find("effect", after=after) if fact["message"] in seen.messages]
 
 
-def given_out(seen, task, after, before):
-    """Somebody tells the worker to go on with this task between these two positions."""
+def given_out(seen, owner, task, after, before):
+    """The worker who has this task gets told to go on with it between these two positions, by the campaign or round that it belongs to."""
     messages = [seen.messages.get(fact["message"], {}) for _, fact in seen.find("effect", after=after, before=before)]
-    found([1 for row in messages if row.get("what") in WORK and row["about"] == task and row["to"].endswith("-W")], f"nobody gives out the correction of {task}")
+    wanted = owner, task, f"{seen.tasks[owner, task]['pair']}-W"
+    found([1 for row in messages if row.get("what") in WORK and (row["owner"], row["about"], row["to"]) == wanted], f"nobody gives out the correction of {task}")
 
 
 def trouble(seen, what):
@@ -320,7 +319,7 @@ def _(seen):
     must(not [fact for _, fact in seen.find("head", after=at, owner="harbour", result="advanced") if clash["revision"] in fact["adds"]], f"{clash['revision']} gets onto the branch all the same")
     solved = found([when for when, fact in seen.find("review", after=at, owner="harbour", task=task, verdict="yes") if fact["revision"] != clash["revision"]],
                    f"the resolution of {task} gets no positive review")
-    given_out(seen, task, at, solved[0])
+    given_out(seen, "harbour", task, at, solved[0])
     onto_branch(seen, "harbour", task)
 
 
@@ -352,7 +351,7 @@ def _(seen):
     mended = [(when, fact["task"]) for when, fact in seen.find("review", after=at, owner="harbour", verdict="yes")
               if fact.get("task") in sides and sides[fact["task"]] != fact["revision"]]
     when, task = found([one for one in mended if onto_branch(seen, "harbour", one[1]) > at], "neither of the two is repaired, reviewed and merged after the failure")[0]
-    given_out(seen, task, at, when)
+    given_out(seen, "harbour", task, at, when)
 
 
 @sees("The whole lands once")
@@ -487,7 +486,6 @@ def _(seen):
 
 sees = scenario(
     "final-admission", title="One combined return, refused four times and accepted once",
-    gap="The contract doesn't say how a repair is given out while a campaign consolidates. The correction in this run only stands in for that.",
     campaigns={"harbour": ("Birch", "Cedar")}, ordinary=("Elm",),
     work={"time": "Birch", "legend": "Cedar", "pace-in-kilometres": "Elm"},
     steps=(("Both contributions are approved and on the private branch. The campaign consolidates.", "Q107 Q111"),
@@ -531,7 +529,7 @@ def _(seen):
                    check=seen.life["harbour"]["check"], result="failed")
     when, mended = found([(when, fact) for when, fact in seen.find("review", after=failed, before=at, owner="harbour", verdict="yes") if fact.get("task")], "nobody repairs it")[-1]
     must(onto_branch(seen, "harbour", mended["task"]) > failed, "the repair doesn't get onto the branch")
-    given_out(seen, mended["task"], failed, when)
+    given_out(seen, "harbour", mended["task"], failed, when)
 
 
 @sees("Accepted once, after a new check and a new review on the new base")
@@ -692,10 +690,10 @@ def _(seen):
     for couple in (("title", "welcome"), ("kilometres", "time")):
         handed = {task: found(seen.find("review", task=task, verdict="yes"), f"{task} gets no positive review") for task in couple}
         for task, ((at, one), *more) in handed.items():
-            for when, _ in more[:1]:  # a second revision has a reason that is about this contribution
+            for when, second in more[:1]:  # a second revision has a reason that is about this contribution
                 failed = [fact for _, fact in seen.find("check", after=at, before=when, owner="line", result="failed") if task in fact.get("covers", ())]
                 found(failed or seen.find("conflict", after=at, before=when, revision=one["revision"]), f"{task} is handed over again, and the run doesn't say why")
-                given_out(seen, task, at, when)
+                given_out(seen, second["owner"], task, at, when)
         if all(len(rows) == 1 for rows in handed.values()):  # then the later one was built on the earlier one
             early, late = sorted(couple, key=lambda task: _landed(seen, task)[0])
             at, base = _landed(seen, early)[0], handed[late][0][1]["base"]

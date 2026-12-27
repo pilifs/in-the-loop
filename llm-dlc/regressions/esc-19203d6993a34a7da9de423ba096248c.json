@@ -36,7 +36,7 @@
     {
       "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
       "strategy": "deterministic test",
-      "claim": "A repair that nobody gave out is missing evidence.",
+      "claim": "A repair that nobody gave out, or that went to another round and pair, is missing evidence.",
       "control": "The good example, in which the worker gets the message, is shown.",
       "demonstration": {
         "kind": "reconstruction",
@@ -46,8 +46,8 @@
     {
       "selector": "factory/test_campaign_rehearsal.py::Judge.test_only_the_six_real_parts_together_count_as_a_demonstration",
       "strategy": "deterministic test",
-      "claim": "A run of final-admission names the open question of the contract and never counts as a demonstration.",
-      "control": "The other scenarios count with the same invented sources.",
+      "claim": "A run in which a correction goes out while the campaign consolidates names the open question of the contract and never counts as a demonstration, whatever the scenario.",
+      "control": "The other runs count with the same invented sources.",
       "demonstration": {
         "kind": "reconstruction",
         "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-in-the-revision-with-the-contract"

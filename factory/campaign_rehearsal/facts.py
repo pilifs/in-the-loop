@@ -44,6 +44,7 @@ OVER = ("closed", "abandoned")
 NEXT = {"admitted": ("active", "paused", "abandoned"), "active": ("paused", "consolidating", "abandoned"),  # from a pause it goes back or ends
         "consolidating": ("paused", "closed", "abandoned")}
 PERSON = "Filip"
+NO_ROUTE = "The contract doesn't say how a repair is given out while a campaign consolidates. A correction in this run only stands in for that."
 
 
 def valid(fact):
@@ -66,11 +67,11 @@ def valid(fact):
 
 
 class Seen:
-    """The facts of one run in their order. `broken` lists what must never happen and did."""
+    """The facts of one run in their order. `broken` lists what must never happen and did, `gaps` why even a good run is no demonstration yet."""
 
     def __init__(self, facts):
         self.facts = [valid(dict(fact)) for fact in facts]
-        self.broken = []
+        self.broken, self.gaps = [], []
         self.tip = None                                                           # of the line
         self.life, self.owners, self.pairs, self.sessions = {}, {}, {}, {}        # by campaign, and by seat
         self.partner = {}
@@ -236,6 +237,8 @@ class Seen:
             self.wrong(f"{fact['message']} takes effect twice")
         self.used.add(fact["message"])
         self.messages[fact["message"]] = {**row, "result": "received"}
+        if row["what"] in WORK and self.life.get(row["owner"], {}).get("state") == "consolidating" and NO_ROUTE not in self.gaps:
+            self.gaps.append(NO_ROUTE)
         round_ = row["owner"], row["to"], row["about"]
         if row["what"] == "close":
             self.unclosed.discard(round_)

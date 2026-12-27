@@ -48,7 +48,7 @@ The invented runs show nothing about the Factory. Their merges, conflicts and ch
 
 - In `final-admission` the line moves while the campaign consolidates, and the new base breaks the whole. The contract then allows no new work and has no way
   back to `active`, so it doesn't say how the repair is given out. The judge lets a correction through at that point and nothing else.
-  A run of `final-admission` never counts as a demonstration until this is answered. The reason stands in `gap` in scenarios.py.
+  A run in which such a correction goes out never counts as a demonstration until this is answered. `NO_ROUTE` in facts.py names the reason.
 - May a paused campaign still merge into its private branch? The contract only stops new work. The judge says nothing about it.
 
 Stop and report a gap if a step would need the real roster, a real key, a real approval or a real workspace.

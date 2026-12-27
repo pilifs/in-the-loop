@@ -213,6 +213,7 @@ UNSEEN = [
     ("final-admission", drop("hold"), "Refused while a contribution is on hold"),
     ("final-admission", drop("submit", why="the line has moved"), "Refused when the line has moved"),
     ("final-admission", turn({"result": "passed"}, "check", result="failed"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
+    ("final-admission", turn({"owner": "elm-1", "to": "Elm-W", "generation": None}, "message", what="revision"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
     ("final-admission", drop("message", what="revision"), "The new base breaks the whole, the check says so, and the repair is reviewed"),
     ("final-admission", without_last("check"), "Accepted once, after a new check and a new review on the new base"),
     ("final-admission", last({"id": "another"}, "submit"), "A lost reply is looked up, not repeated"),
@@ -420,10 +421,14 @@ class Judge(unittest.TestCase):
         self.assertEqual(said(iter(self.runs["closure"]))[0], False)  # read once, and still all of it
         self.assertEqual(said(self.runs["closure"])[0], False)
         self.assertEqual(said(run[:matching(run, "seats", {"owner": "birch-3"})[0]]), (False, []))  # nothing is missing but what has to be seen
-        for name, one in scenarios.SCENARIOS.items():  # a question that a contract leaves open is a gap, however good the run
+        for name in scenarios.SCENARIOS:  # a question that a contract leaves open is a gap, however good the run
             result = scenarios.report(name, [{**fact, "ref": "event"} for fact in self.runs[name]], at="2026-12-27", versions=real)
-            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, not one.gap, [one.gap] if one.gap else []), name)
-        self.assertEqual([name for name, one in scenarios.SCENARIOS.items() if one.gap], ["final-admission"])
+            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, name != "final-admission", [facts.NO_ROUTE] if name == "final-admission" else []), name)
+        for name in ("closure", "five-pairs"):  # the question isn't about one scenario
+            more = put({**START, "id": "late", "what": "revision", "about": "legend", "to": {"closure": "Cedar-W", "five-pairs": "Oak-W"}[name],
+                        "generation": {"closure": 2, "five-pairs": 1}[name]}, "campaign", state="consolidating")(put(dict(kind="effect", message="late"), "campaign", state="consolidating")(self.runs[name]))
+            result = scenarios.report(name, [{**fact, "ref": "event"} for fact in more], at="2026-12-27", versions=real)
+            self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, False, [facts.NO_ROUTE]), name)
 
     @cost("tool")
     def test_the_comparison_counts_only_what_the_facts_say(self):

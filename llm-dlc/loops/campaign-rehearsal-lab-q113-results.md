@@ -62,10 +62,10 @@ each of them counted as a demonstration. Six of them stand in three records. The
 The good examples had been run through the rules of the contract. Nobody had asked whether the judge refuses what the rules refuse. A new test does that. It takes every step
 from every phase, by the dispatcher and by the manager, and compares both answers. It found one more gap at once: a manager could end a pause.
 
-`final-admission` still needs a correction while the campaign consolidates, and the contract has no way for it. The correction in that run is a stand-in, so its result
-always names this gap and never counts as a demonstration, until a reviewed contract gives the answer.
+`final-admission` still needs a correction while the campaign consolidates, and the contract has no way for it. The correction in that run is a stand-in. Every run
+in which such a correction goes out names this gap and never counts as a demonstration, until a reviewed contract gives the answer.
 
-Each repair was taken out by itself. Nine of nine were noticed by the tests that guard them.
+Each repair was taken out by itself. Ten of ten were noticed by the tests that guard them.
 
 ## Not run
 
