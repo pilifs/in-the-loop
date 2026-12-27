@@ -109,3 +109,90 @@ class Approval(unittest.TestCase):
             x.now += 4*3600
             with self.assertRaisesRegex(Problem, "expired"):
                 service.current("orchard", b)
+
+
+class Send(unittest.TestCase):
+    def setUp(self):
+        proposal = fixture.proposal(Mock(root=Path("invented"), base="a"*40))
+        self.view = dict(membership.admission(proposal, membership.DISPATCHER), head=key("prior"))
+        self.sample = fixture.example(self.view)
+        self.item = self.sample["queue"]["item"]
+        self.actor = fixture.agent("atlas")
+        self.opened = dict(id=key("opened"), action="open", item=self.item, team="Ash", generation=1,
+                           evidence=key("queue"), previous=self.view["head"])
+        self.view.update(history=[self.opened], outstanding={self.item:"Ash"})
+        self.d = Mock(work=object.__new__(fixture.Journal), programs=None)
+        self.d.clock.return_value = 20
+        self.c = channel.CampaignDispatch(self.d)
+        self.grant = dict(commission=policy.identity(dict(self.view, control={})), limits=policy.MAXIMUM,
+                          operations=policy.ACTIONS, start=10, until=100,
+                          work={"atlas/task/index":dict(phase="links", goal="Count trees.")})
+        self.enterContext(patch.object(self.c, "_current", return_value=(self.grant, self.view, {})))
+        self.enterContext(patch.object(self.c, "_authorize", return_value="cut"))
+        self.read = self.enterContext(patch.object(self.c, "document", return_value=dict(queue=self.sample["queue"], source=None)))
+
+    def draft(self):
+        return self.c.draft(self.actor, "grant", "start", item=self.item)
+
+    def test_sender_matches_the_shared_cam01_example(self):
+        doc = decode(self.draft())
+        expected = dict(self.sample["sender"])
+        self.assertEqual(doc["recipients"], expected.pop("recipients"))
+        self.assertEqual(doc["assignment"], expected)
+        self.assertIn("from the campaign manager", doc["text"])
+        self.assertIn("Filip has not read", doc["text"])
+        self.assertIn(self.opened["id"], doc["evidence"])
+
+    def test_wrong_sender_stale_attempt_and_unapproved_scope_cannot_issue(self):
+        with self.assertRaises(Problem):
+            self.c.draft(fixture.agent("orchard"), "grant", "start", item=self.item)
+        for change in (dict(generation=2), dict(attempt=2), dict(phase="new"), dict(team="Birch"),
+                       dict(task="orchard/task/index"), dict(base="b"*40), dict(round="Ash-8")):
+            with self.subTest(change=change), patch.dict(self.sample["queue"], change), self.assertRaises(Problem):
+                self.draft()
+        with patch.dict(self.opened, previous=key("another")), self.assertRaises(Problem):
+            self.draft()
+        self.view["outstanding"].clear()
+        with self.assertRaisesRegex(Problem, "no longer outstanding"):
+            self.draft()
+
+    def test_signing_budget_counts_messages_and_closes_separately(self):
+        msg = decode(self.draft())
+        close = dict(msg, operation="close")
+        g = dict(self.grant, limits=dict(policy.MAXIMUM, messages=1, closes=1))
+        policy.budget(g, [msg], close)
+        policy.budget(g, [close], msg)
+        for other in (msg, close):
+            with self.assertRaises(Problem):
+                policy.budget(g, [msg, close], other)
+
+    def test_uncertain_attempts_and_prior_reads_never_repeat_an_effect(self):
+        doc = decode(self.draft())
+        with patch.object(self.c, "_transition") as write, patch.object(self.c, "_delivery") as get:
+            for state in ("attempting", "accepted", "unknown", "read", "completed"):
+                get.return_value = doc, state, self.grant, "cut"
+                self.assertIsNone(self.c.offer(self.actor, "delivery"))
+                if state in ("completed", "read"):
+                    self.assertTrue(self.c.read(self.actor, "delivery").startswith("Reread only"))
+            self.assertFalse(self.c.ack(self.actor, "delivery"))
+            write.assert_not_called()
+
+    def test_a_lost_write_reply_is_not_an_invitation_to_offer_again(self):
+        doc = decode(self.draft())
+        pending = doc, "pending", self.grant, "cut"
+        with patch.object(self.c, "_delivery", return_value=pending) as get, patch.object(self.d.work, "apply") as apply:
+            apply.side_effect = [itl.Refused("headMoved", "other team"), dict(repeated=False)]
+            self.assertEqual(self.c.offer(self.actor, "delivery"), "delivery")
+            self.assertEqual(get.call_count, 2)
+            self.assertEqual(apply.call_args.kwargs["expect"], "cut")
+            apply.reset_mock()
+            apply.side_effect = itl.Unrecorded("lost")
+            with self.assertRaises(itl.Unrecorded):
+                self.c.offer(self.actor, "delivery")
+            apply.assert_called_once()
+            apply.side_effect = None
+            apply.return_value = dict(repeated=True)
+            self.assertIsNone(self.c.offer(self.actor, "delivery"))
+            self.d.clock.return_value = self.grant["until"]
+            with self.assertRaisesRegex(Problem, "expired"):
+                self.c.offer(self.actor, "delivery")

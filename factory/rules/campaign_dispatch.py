@@ -1,10 +1,12 @@
 """Typed campaign messages for the disposable CAM-01 journal. No text is a grant."""
 from __future__ import annotations
 
-from factory.base import pairing
-from factory.rules import blanket
-from factory.rules.pair_dispatch import prose, require
 import json
+
+from factory.base import pairing
+from factory.base.refs import key
+from factory.rules import blanket, campaigns
+from factory.rules.pair_dispatch import prose, require
 
 FORMAT = "pairs.dispatch.campaign/1"
 SCOPE = ("version", "campaign", "parent", "edition", "frozen", "manager", "generation")
@@ -73,3 +75,83 @@ def review(doc):
     """The operator sees every value that will be signed, including both exact owners."""
     return ("Campaign rehearsal only · no authority over integration, publication or permissions.\n"
             "The manager writes the messages. No automatic renewal.\n" + json.dumps(doc, sort_keys=True, indent=2))
+
+
+def ticket(view, queue):
+    """CAM-01's queue wire format. The item covers every assignment field."""
+    require(isinstance(queue, dict) and set(queue) == set(SCOPE) | {
+        "membership", "task", "attempt", "team", "round", "phase", "base", "item"}, "expected a CAM-01 queue item")
+    core = {k: v for k, v in queue.items() if k != "item"}
+    require(scope(view) == scope(queue) and queue["item"] == key(core)
+            and queue["team"] in view["retained"], "different campaign assignment")
+    task(queue["campaign"], queue["task"])
+    for name in ("round", "phase"):
+        pairing.word(queue[name], name)
+        blanket.check_text(queue[name])
+    require(type(queue["attempt"]) is int and queue["attempt"] > 0, "invalid attempt")
+    require(queue["base"] == view["base"], "wrong campaign base")
+    return core
+
+
+def assignment(view, item, read):
+    """Look up the actual outstanding offer. An old queue row alone cannot start work."""
+    campaigns.digest(item)
+    require(item in view["outstanding"], "assignment no longer outstanding")
+    opens = {}
+    for event in view["history"]:
+        if event.get("action") == "open":
+            opens[event["item"]] = event
+    event = opens[item]
+    data = read(event["evidence"])
+    require(set(data) == {"queue", "source"}, "missing queue evidence")
+    work = ticket(view, data["queue"])
+    require(data["queue"]["item"] == item and event["previous"] == work["membership"]
+            and view["outstanding"][item] == event["team"] == work["team"]
+            and event["generation"] == view["generation"], "queue and membership disagree")
+    for other, team in view["outstanding"].items():
+        if other != item:
+            prior = read(opens[other]["evidence"])["queue"]
+            require(team != work["team"] and prior["task"] != work["task"], "ambiguous active assignment")
+    return work, event["id"], data["source"]
+
+
+def question(work, seat, text):
+    from .standing import shape
+    shape(dict(kind="ask", list="campaign", team=work["team"], round=work["round"], seat=seat, question=text))
+    blanket.check_text(text)
+    return text
+
+
+def recipients(view, team):
+    return sorted((m for m in view["members"] if m["team"] == team), key=lambda m: pairing.EDITORS.index(m["role"]))
+
+
+def message(g, ref, actor, kind, args, to, body, *, work=None, evidence=()):
+    """Reproducible bytes, including the signed grant and exact members, without a transport address."""
+    require(kind in g["operations"] and to, "no authorized recipient")
+    c = g["commission"]
+    by = "main:18" if kind == "parent" else "the campaign manager"
+    header = (f"Campaign rehearsal · from {by} · Filip has not read this message.\n"
+              f"Campaign {c['campaign']} · {c['parent']} · edition {c['edition']} · manager generation {c['generation']}\n"
+              "No authority over canonical landing, publication, permissions or holds.")
+    if work:
+        header += (f"\n{work['task']} · attempt {work['attempt']} · {work['team']}/{work['round']} · "
+                   f"phase {work['phase']} · base {work['base']}")
+    return dict(grant=ref, operation=kind, arguments=args, assignment=work,
+                recipients=to, evidence=list(evidence), sender=campaigns.owner(actor), text=header+"\n"+body)
+
+
+def budget(g, earlier, doc):
+    kind = doc["operation"]
+    cap = g["limits"]
+    closes = sum(m["operation"] == "close" for m in earlier)
+    if kind == "close":
+        require(closes < cap["closes"], "campaign close limit reached")
+        return
+    require(len(earlier)-closes < cap["messages"], "campaign message limit reached")
+    if kind in ("start", "follow-up"):
+        team = doc["assignment"]["team"]
+        starts = [m for m in earlier if m["operation"] in ("start", "follow-up")]
+        require(sum(m["assignment"]["team"] == team for m in starts) < cap["starts"], "pair start limit reached")
+        if kind == "follow-up":
+            require(sum(m["operation"] == kind for m in starts) < cap["discoveries"], "discovery limit reached")

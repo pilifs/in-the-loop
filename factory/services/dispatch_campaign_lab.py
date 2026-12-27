@@ -5,6 +5,8 @@ import os
 import time
 
 from factory.base.refs import key
+from factory.rules import campaign_dispatch as rules
+from factory.rules.pair_dispatch import canonical
 from factory.rules.campaigns import DISPATCHER
 from . import campaign_fixture as lab, dispatch_lab
 from .dispatch_files import Vault
@@ -31,6 +33,19 @@ class Trial:
         self.d.work.protect(service.inspect(campaign))
         service.change(DISPATCHER, campaign, initial, 1, "start", key(["trial", initial]))
         return service.inspect(campaign)
+
+    def assign(self, campaign, team, task, round, *, phase="links", attempt=1, source=None):
+        """Fixture for CAM-04. Open once against the membership head before drafting any message."""
+        service = Permissions(self.d).campaigns
+        view = service.inspect(campaign)
+        work = dict(rules.scope(view), membership=view["head"], task=task, attempt=attempt,
+                    team=team, round=round, phase=phase, base=view["base"])
+        item = key(work)
+        queue = dict(work, item=item)
+        rules.ticket(view, queue)
+        evidence = self.d.vault.save(canonical(dict(queue=queue, source=source)))
+        service.change(DISPATCHER, campaign, view["head"], view["generation"], "open", evidence, item=item, team=team)
+        return item
 
     def proposal(self, campaign="atlas", *, hours=4, limits=None):
         tasks = {campaign + "/task/index": dict(phase="links", goal="Check the tree index.", areas=["leaves"])}

@@ -56,6 +56,51 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Approval.test_two_signed_grants_revoke_independently_and_block_a_prior_ordinary_draft"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_sender_matches_the_shared_cam01_example"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The start matches CAM-01\u2019s assigned pair and carries a manager header.",
+      "reason": "Compare all queue and sender fields to the shared independently maintained fixture and inspect both the author and the admission evidence.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_sender_matches_the_shared_cam01_example"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_wrong_sender_stale_attempt_and_unapproved_scope_cannot_issue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stale assignment or another manager cannot draft a start.",
+      "reason": "Vary one frozen identity at a time, break the link to the open decision, then remove the outstanding item. Journal races are checked separately.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_wrong_sender_stale_attempt_and_unapproved_scope_cannot_issue"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_signing_budget_counts_messages_and_closes_separately"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One close still fits after the work budget is spent and the converse holds.",
+      "reason": "Use a two-seat message with both caps set to one and compare the exact outcomes at each boundary.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_signing_budget_counts_messages_and_closes_separately"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_uncertain_attempts_and_prior_reads_never_repeat_an_effect"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An uncertain transport, an earlier read and a confirmed acknowledgment do not confer another effect.",
+      "reason": "Supply each nonpending state and require no write. The disposable journal separately loses a reply to each transition.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_uncertain_attempts_and_prior_reads_never_repeat_an_effect"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_lost_write_reply_is_not_an_invitation_to_offer_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Retry a refused head comparison only after a fresh check, never on an uncertain write.",
+      "reason": "Count gate checks and attempts, distinguish a repeated answer and move the clock to the exact cutoff.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_lost_write_reply_is_not_an_invitation_to_offer_again"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]
