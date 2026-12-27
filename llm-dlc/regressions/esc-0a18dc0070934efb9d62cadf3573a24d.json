@@ -1,0 +1,43 @@
+{
+  "id": "esc-0a18dc0070934efb9d62cadf3573a24d",
+  "paths": [
+    "factory/services/pair_briefing_rehearsal.py"
+  ],
+  "stage": "review",
+  "symptom": "SIGTERM or SIGHUP ended the rehearsal launcher at once and left its temporary home behind.",
+  "evidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#interrupted-client-cleanup",
+  "next": "Check the shutdown signals used by the client when it exits early.",
+  "head": "2cfed89bc08bc6f8027562944cfa1cf090779fa0",
+  "submitted": "2cfed89bc08bc6f8027562944cfa1cf090779fa0",
+  "firstFailure": "2cfed89bc08bc6f8027562944cfa1cf090779fa0",
+  "integrated": "7f8a7d6a85e3117c6003cc97c5c2ca2fc12eb3dd",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#interrupted-client-cleanup",
+  "fix": "b817e22342ea7784a92a49e100cbdcdcd62ba33c",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "component": "Factory Pairs briefing requests",
+  "originalRun": "mat-10",
+  "detectingRun": "mat-11",
+  "strategy": "pair-briefing-requests",
+  "expected": "The launcher removes its temporary home and both sockets on SIGINT, SIGTERM, SIGHUP or EOF.",
+  "invariant": "A stand-in source leaves nothing behind when its client ends it.",
+  "cause": "Python raises KeyboardInterrupt only for SIGINT. SIGTERM and SIGHUP kept their default action, which skips every cleanup.",
+  "miss": "missing case",
+  "whyMissed": "All checks stopped the launcher with SIGINT, as the viewer's instructions say. Nobody read what its script does when it is interrupted.",
+  "lesson": "Read how the real client ends a program it started, also on its own failure path.",
+  "owner": "Factory Pairs briefing",
+  "guards": [
+    {
+      "selector": "factory/test_pair_briefing_rehearsal.py::Rehearsal.test_a_client_that_is_ended_itself_leaves_no_home_behind",
+      "strategy": "real boundary",
+      "claim": "SIGTERM and SIGHUP remove the temporary home and end the whole process group.",
+      "control": "Each home exists before its signal. The landed launcher fails the same check with exit status -15.",
+      "reason": "Only a real process shows which signals skip the cleanup.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-briefing-mat-11-results.md#interrupted-client-cleanup"
+      }
+    }
+  ]
+}

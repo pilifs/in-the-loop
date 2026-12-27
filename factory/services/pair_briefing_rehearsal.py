@@ -1,12 +1,15 @@
 """Stand-alone, synthetic Pairs source. Only the inherited control pipes operate the scene."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+from hashlib import sha256
 import json
 import math
 import os
 from pathlib import Path
 import secrets
+import signal
 import socket
 import sys
 import tempfile
@@ -68,9 +71,9 @@ def board(path):
 class Pump:
     """The supervisor has the lease. The scripted interpreter receives only immutable bytes."""
 
-    def __init__(self, broker):
+    def __init__(self, broker, pace=.45):
         self.broker = broker
-        self.pace = .45
+        self.pace = pace
         self.late = None
         self.pending = None
         self.next_check = time.monotonic() + 15
@@ -121,6 +124,13 @@ class Pump:
         if words in (["code"], ["code", "read"]):
             return "code " + app.issue(read_only=len(words) == 2)
         with app.lock:
+            if words in (["published"], ["published", "read"]):
+                # What a session gets now, or nothing. A page can compute the same digest from the parsed document,
+                # because the order of the keys doesn't count.
+                app._allowed()
+                doc = app.source.read(len(words) == 2)
+                raw = json.dumps(doc, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+                return f"published {doc['version']} {sha256(raw).hexdigest()}"
             if len(words) == 2 and words[0] == "pace":
                 pace = float(words[1])
                 if not math.isfinite(pace) or pace < 0:
@@ -143,9 +153,58 @@ class Pump:
         return "ok"
 
 
+class Briefing:
+    """The new part alone. It ends and comes back on the same private files while the board beside it goes on."""
+
+    def __init__(self, home, path, policy):
+        self.home, self.path, self.policy = home, path, policy
+        self.pace, self.pump, self.parts = .45, None, None
+
+    def start(self):
+        if self.parts:
+            raise ValueError("already on")
+        with ExitStack() as parts:
+            broker = Broker(self.home, Source(self.home), Journal(self.home), self.policy)
+            parts.callback(broker.close)
+            # A command can outlive its caller and its socket. Everything that writes to the ledger runs in this pool.
+            # Leaving it waits for all of them, however long, so that no older answer replaces what a new broker wrote.
+            pool = parts.enter_context(ThreadPoolExecutor())
+            pump, stop = Pump(broker, self.pace), Event()
+            pool.submit(pump.run, stop)
+            parts.callback(stop.set)
+            parts.enter_context(transport.running(
+                self.path, lambda *request, **headers: pool.submit(broker.handle, *request, **headers).result()))
+            self.pump, self.parts = pump, parts.pop_all()
+
+    def stop(self):
+        if not self.parts:
+            raise ValueError("already off")
+        parts, self.pace = self.parts, self.pump.pace
+        self.parts = self.pump = None
+        parts.close()
+
+    def line(self, text):
+        words = text.split()
+        if words == ["restart"]:
+            self.stop()
+            self.start()
+        elif words == ["briefing", "off"]:
+            self.stop()
+        elif words == ["briefing", "on"]:
+            self.start()
+        elif self.pump:
+            return self.pump.line(text)
+        else:
+            raise ValueError("the briefing is off")
+        return "ok"
+
+
 def main():
     if len(sys.argv) != 1:
         return 2
+    # Whoever ends this, also a client that is itself interrupted, leaves no private home behind.
+    for name in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(name, signal.default_int_handler)
     base = Path.home() / ".cache/in-the-loop/tmp"
     base.mkdir(parents=True, exist_ok=True, mode=0o700)
     with tempfile.TemporaryDirectory(prefix="briefing-", dir=base) as folder:
@@ -156,28 +215,22 @@ def main():
         old, new = home / "board/source.sock", home / "review/source.sock"
         for path in (old, new):
             path.parent.mkdir(mode=0o700)
-        source = Source(home)
-        scope = source.create()["scope"]
-        broker = Broker(home, source, Journal(home), Policy(secrets.token_hex(16)))
-        stop = Event()
-        pump = Pump(broker)
-        worker = Thread(target=pump.run, args=(stop,), daemon=True)
-        try:
-            with board(old) as old_scope, transport.running(new, broker.handle):
-                worker.start()
+        scope = Source(home).create()["scope"]
+        briefing = Briefing(home, new, Policy(secrets.token_hex(16)))
+        with board(old) as old_scope:
+            try:
+                briefing.start()
                 print(f"PAIRS_V2_SOCKET={old}\nPAIRS_V2_SCOPE={old_scope}\n"
                       f"PAIRS_BRIEFING_SOCKET={new}\nPAIRS_BRIEFING_SCOPE={scope}", flush=True)
                 for line in sys.stdin:
                     try:
-                        reply = pump.line(line)
+                        reply = briefing.line(line)
                     except Exception:
                         reply = "error invalid-control"
                     print(reply, flush=True)
-        finally:
-            stop.set()
-            if worker.ident is not None:
-                worker.join(3)
-            broker.close()
+            finally:
+                if briefing.parts:
+                    briefing.stop()
     return 0
 
 

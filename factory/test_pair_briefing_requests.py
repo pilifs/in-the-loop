@@ -1,15 +1,18 @@
 """One fictional operator, a clock, a real private projection and a deterministic journal stand-in."""
 import ast
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import replace
-from functools import cache
+from functools import cache, partial
+from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import shutil
 import sys
 import tempfile
-from threading import Barrier
+from threading import Barrier, Event
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -703,6 +706,99 @@ class Reviews(unittest.TestCase):
             advance(1)
             self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
             self.assertIsNone(self.broker._active())
+
+    def part(self):
+        """The launcher's own part without a socket. Its supervisor only waits, so that a test decides what happens when."""
+        self.broker.close()
+        open_doors, clock = [], lambda: self.now
+
+        @contextmanager
+        def running(path, handle):
+            open_doors.append(handle)
+            yield
+            open_doors.remove(handle)
+
+        for name, stand_in in dict(Source=partial(Source, clock=clock), Broker=partial(Broker, clock=clock),
+                                   Journal=lambda home: self.work).items():
+            self.enterContext(patch.object(rehearsal, name, stand_in))
+        self.enterContext(patch.object(rehearsal.transport, "running", running))
+        self.enterContext(patch.object(rehearsal.Pump, "run", lambda pump, stop: stop.wait()))
+        part = rehearsal.Briefing(self.home, self.home / "socket", self.policy)
+        part.start()
+        self.addCleanup(lambda: part.parts and part.stop())
+        return part, open_doors
+
+    def test_a_restart_waits_for_a_command_that_outlives_its_socket(self):
+        part, open_doors = self.part()
+        self.broker, accept = part.pump.broker, self.work.accept
+        self.token = self.pair()
+        self.broker = SimpleNamespace(handle=open_doors[0])
+        reached, answer = Event(), Event()
+
+        def slow(*order):
+            reached.set()
+            self.assertTrue(answer.wait(5))
+            accept(*order)
+
+        with ThreadPoolExecutor() as pool, patch.object(self.work, "accept", slow):
+            asked = pool.submit(self.submit, self.intent())
+            self.assertTrue(reached.wait(5))
+            restarted = pool.submit(part.line, "restart")
+            self.assertRaises(TimeoutError, restarted.result, timeout=.02)
+            answer.set()
+            self.assertEqual(asked.result()["state"], "queued")
+            self.assertEqual(restarted.result(), "ok")
+        self.assertRaises(RuntimeError, self.submit, self.intent(2))  # The old socket leads nowhere any more.
+        self.broker = part.pump.broker
+        self.token = self.pair()
+        self.assertEqual([r["state"] for r in self.receipts()], ["queued"])
+        self.assertEqual(len(self.work.orders), 1)
+
+    def test_the_part_restarts_goes_off_and_comes_back_without_a_second_review(self):
+        part, open_doors = self.part()
+
+        def say(*words):
+            answers = [part.line(word) for word in words]
+            self.assertEqual(len(open_doors), 1 if part.pump else 0)
+            if part.pump:
+                self.broker = part.pump.broker
+            return answers
+
+        def refused(*words):
+            for word in words:
+                self.assertRaises(Exception, part.line, word)
+
+        say("pace 1")
+        self.token = self.pair()
+        self.submit(self.intent())
+        self.assertEqual(say("restart"), ["ok"])  # Nobody has seen it yet, so it goes on.
+        self.read(status=401)
+        self.token = self.pair()
+        self.assertEqual(self.receipts()[0]["state"], "queued")
+        self.assertTrue(self.broker.take("first"))
+        self.assertEqual(say("briefing off"), ["ok"])
+        refused("briefing off", "restart", "code", "published", "report " + self.subjects[0])
+        self.assertEqual(say("briefing on"), ["ok"])
+        refused("briefing on")
+        self.assertEqual(part.pump.pace, 1)
+        self.token = self.pair()
+        self.broker.tick()
+        self.assertEqual(self.receipts()[0]["state"], "failed")
+        self.assertIsNone(self.broker.take("first"))
+        self.assertEqual((len(self.work.orders), self.work.claims), (1, 1))
+        after = self.read()
+        wire.follows(self.start, after)
+        self.assertEqual(after["epoch"], self.start["epoch"])
+
+        def digest(doc):
+            return sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+        for word, token in (("published", self.token), ("published read", self.pair(True))):
+            doc = self.read(token=token)
+            self.assertEqual(say(word), [f"published {doc['version']} {digest(doc)}"])
+        for access in ("withheld", "down"):
+            say("access " + access)
+            refused("published", "published read")
 
     def test_no_worker_or_dispatch_route_is_reachable(self):
         allowed = {"pair_briefing_auth", "pair_briefing_source", "pair_briefing_store", "pair_briefing_journal",

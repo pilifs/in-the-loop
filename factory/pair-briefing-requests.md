@@ -1,5 +1,8 @@
 # Rehearse briefing requests
 
+See [going live and going back](pair-briefing-rollout.md) for the separate
+decisions, missing live controls and the order for withdrawing a trial.
+
 This source runs on invented data only. It implements the [five v1 operations](contracts/pairs_briefing_v1/README.md#proposed-operations)
 and uses the [synthetic register](pair-briefing.md). It requires Python 3.11+, jsonschema 4
 and a local `itl` with Work support on PATH. No installation, port, viewer or real grant
@@ -27,7 +30,8 @@ The first four lines are `NAME=value` in this order.
 4. `PAIRS_BRIEFING_SCOPE`
 
 The sockets have separate private directories and scopes. Send one line at a time.
-The answer is `ok`, `code` followed by the one-use proof, or `error invalid-control`.
+The answer is `ok`, `code` followed by the one-use proof, `published` with a version and a digest,
+or `error invalid-control`.
 Keep proofs, sessions and bodies inside the client. Never type a code request in a
 recorded terminal. No HTTP operation can reach the controls. A pair argument is its
 opaque subject ID in the latest document.
@@ -44,9 +48,13 @@ opaque subject ID in the latest document.
 | `lose` | Drop the next accepted response. Recover in the list or retry the exact same ID and intent. |
 | `rebuild` | Replay the same authorized projection, supersede outstanding work and start a fresh epoch with empty recent history. Paired tabs remain paired. |
 | `revoke` | End all sessions and outstanding proofs, retire the request grant and start a fresh epoch. |
+| `restart` | End the Briefing's process state and open it again on the same private files. Scope and epoch stay. Every tab needs a new code, because sessions are never on disk. A queued review goes on. A review that the advisor had already received ends as failed and is never delivered twice. |
+| `briefing off`, `briefing on` | Remove only the Briefing's socket, or bring it back like `restart`. The board keeps serving on its own socket. Every other word is an error while it is off. |
+| `published`, `published read` | Answer `published VERSION SHA256` for the document that a session with refresh or only read access gets now. The digest covers the document as compact ASCII JSON with sorted keys. An error while access is down or withheld. |
 | `pace NUMBER` | Set the scripted delay in seconds up to 10, otherwise in milliseconds. Clamp the delay to 0.05 through 3 seconds. |
 
-SIGINT or EOF ends the launcher and removes both sockets and the temporary home.
+SIGINT, SIGTERM, SIGHUP or EOF ends the launcher and removes both sockets and the temporary home.
+SIGKILL skips cleanup. Use a fresh launch after a forced stop.
 Starting the launcher again creates a new installation. A stop during initial
 setup requires a fresh launch. To exercise interrupted
 work, the recovery checks instead reopen the same private home with a new broker.
@@ -65,8 +73,8 @@ work, the recovery checks instead reopen the same private home with a new broker
    grant and continues. Pause cancels it. Revocation or a replaced binding ends it.
 
 Use `revoke` to test loss of a session and `rebuild` to test a projection replay
-within one session. This distinguishes the two cases expected by the viewer's
-rehearsal even though its guide currently groups them together.
+within one session. The [joint rehearsal](../llm-dlc/loops/pairs-briefing-mat-11-results.md#source-to-page)
+verified both cases and a restart on the same private files.
 A read during or across a projection replay can get 503. Clear its answer,
 retain the session and read again. An actual withdrawal ends the session.
 

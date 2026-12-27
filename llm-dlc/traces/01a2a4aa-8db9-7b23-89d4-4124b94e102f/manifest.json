@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T02:19:29.098Z",
-  "duration_seconds": 278912,
+  "ended": "2026-12-27T07:24:26.955Z",
+  "duration_seconds": 297210,
   "stats": {
-    "turns": 54,
-    "api_calls": 3829,
-    "tool_calls": 6652,
-    "tool_errors": 87,
+    "turns": 57,
+    "api_calls": 4000,
+    "tool_calls": 6984,
+    "tool_errors": 88,
     "compactions": 10,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6062826,
-      "output_tokens": 1220417,
-      "cache_read_input_tokens": 1017483936,
+      "input_tokens": 6230918,
+      "output_tokens": 1270053,
+      "cache_read_input_tokens": 1069794613,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3300,
-    "Bash": 2862,
-    "apply_patch": 234,
+    "exec": 3461,
+    "Bash": 3024,
+    "apply_patch": 238,
     "followup_task": 111,
     "send_message": 83,
-    "spawn_agent": 34,
+    "spawn_agent": 36,
     "list_agents": 8,
+    "send_message_to_user_async": 8,
     "request_user_input_async": 5,
-    "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "wait": 4,
     "wait_agent": 2
@@ -109,6 +109,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/test_throttle.py",
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
     "~/code/in-the-loop-factory-views/factory/pair-briefing-requests.md",
+    "~/code/in-the-loop-factory-views/factory/pair-briefing-rollout.md",
     "~/code/in-the-loop-factory-views/factory/pair-briefing.md",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/rules/pair_briefing.py",
@@ -141,12 +142,14 @@
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-10-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-11-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-8-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-3-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-5-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-6-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-7-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-provider-mat-q41-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-0a18dc0070934efb9d62cadf3573a24d.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-49d1b8e54f1044bf81d1cc9809e574c0.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-594cd58fce2e493986ebe5c78d7debac.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-6fda19d16b7d46c79d1c02404924b977.json",
@@ -356,24 +359,24 @@
     {
       "index": 10,
       "started": "2026-12-27T01:14:02.281Z",
-      "ended": "2026-12-27T02:19:29.098Z",
-      "turns": 1,
-      "api_calls": 211,
+      "ended": "2026-12-27T07:24:26.955Z",
+      "turns": 4,
+      "api_calls": 382,
       "usage": {
-        "input_tokens": 226595,
-        "output_tokens": 47403,
-        "cache_read_input_tokens": 30964765,
+        "input_tokens": 394687,
+        "output_tokens": 97039,
+        "cache_read_input_tokens": 83275442,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 216103
+      "peak_context_tokens": 380640
     }
   ],
   "log": {
-    "sha256": "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7",
-    "bytes": 37563100,
-    "lines": 30479,
+    "sha256": "1dc166bef01113285cf2a9023e9bc2aefddac079b94e591988c32c6a6d6705bc",
+    "bytes": 39189394,
+    "lines": 31845,
     "gzip_bytes": null,
-    "cutId": "df654872d8061bd2ab9466b4e1c965cc2434a5bab788f5723a26c778d7bb2f65",
+    "cutId": "01ce2430aaee553246b6e1703f31397c7345e68a12f024eceba65504ed1705f0",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1210,6 +1213,38 @@
       "summary": "Job results · 7 passed",
       "body": "Outputs applied for 7 of the 7 job(s). 20261223-225600-older-example-proofs-337-dd8b9ea8: passed: 1 passed step(s) in 54.1s, peak 229.6 MiB (estimated 9m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-231000-older-answers-beside-286-2-18c6c903: passed: 2 passed step(s) in 1m00s, peak 671.0 MiB (estimated 15m00s, 4.0 GiB); 4 output file(s) changed; signals: jvmcontract:fails×1 Applied 4 output(s). 20261223-231000-older-answers-beside-287-2-c946914b: passed: 2 passed step(s) in 31.2s, peak 151.7 MiB (estimated 10m00s, 6.0 GiB); 4 output file(s) changed; signals: jvmcontract:holds×2 Applied 4 output(s). 20261223-231000-older-answers-beside-289-2-6f47c072: passed: 2 passed step(s) in 36.5s, peak 145.0 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261223-231000-older-answers-beside-290-2-963d2fd2: passed: 2 passed step(s) in 22.0s, peak 208.5 MiB (estimated 10m00s, 4.0 GiB); 3 output file(s) changed; signals: jvmcontract:holds×2 Applied 3 output(s). 20261227-020831-example-147-advised-contracts-for-java-u-1df2b33ccd44: passed: 1 passed step(s) in 15.4s, peak 130.2 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). 20261227-020833-example-148-advised-contracts-for-java-u-ac3ee0515a56: passed: 1 passed step(s) in 14.6s, peak 130.7 MiB (estimated 4m00s, 3.0 GiB); 5 output file(s) changed; signals: example:as-expected×1 Applied 5 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8eb470ba28e5e7071eaae9b0ab373587872601b0010b1a45d9d5319db0a4bcf7"
+    },
+    {
+      "change_id": "opnylznyxolmsutkvzkmnmmvxkzloywz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that a briefing restart leaves the same board serving",
+      "body": "Exercise two listener lifetimes over one invented installation. Compare the exact publication read for the response, check that a restart forgets the session, and verify that the original board still answers after a pause, a withdrawal and actual removal of the briefing socket. Both focused checks passed. The quick change check passed four targets and 218 saved cases.",
+      "log_sha256": "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4"
+    },
+    {
+      "change_id": "lwnqrlmvoroyupkvtxtzyzwvwqwwtwxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document how to check and withdraw a Pairs Briefing trial",
+      "body": "Describe the missing live controls, the separate approvals and the way back at each stage. Record the pinned synthetic source, 27 exact document comparisons and the interrupted client fix. Five quick targets and 218 saved cases passed. Factory confirmed socket behavior independently. A browser verdict belongs to the viewer owner.",
+      "log_sha256": "691315528e86a7591e73439d9a9f192ff5be2f9b19635d57bfa0cdcb5a4fc796"
+    },
+    {
+      "change_id": "zqvmuryqklxmzzxpyorpvotplmksukpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the joint Briefing rehearsal and board-only rollback",
+      "body": "The viewer team completed 28 steps per browser on the pinned synthetic Factory export. All 99 final documents matched the source and the displayed fields. Record the tested versions, restart and withdrawal behavior, access limits, rollback and remaining coverage gaps. The export is unchanged. Five quick targets passed with 218 matching replays. Live use still requires separate approval.",
+      "log_sha256": "dc9c3f89293ac8ff3f00b3aa85d80525d0768deb2bfdb8d0f139b0730ee981b8"
+    },
+    {
+      "change_id": "vwxxnqymwpkxszukzrzntwowmyxpptoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify withdrawal and read deadlines during a slow write",
+      "body": "A delayed write can exhaust the listener budget. The isolated test cannot identify the cause of a single earlier browser delay. With the first ledger sync held, access was already withheld before the control returned and both new reads received 403. Record these limits in the rehearsal evidence and pilot checks. Five quick targets and 218 saved cases passed.",
+      "log_sha256": "1dc166bef01113285cf2a9023e9bc2aefddac079b94e591988c32c6a6d6705bc"
     }
   ],
   "logs": {
@@ -2020,6 +2055,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "29e82f65742fda9fb19d1f183645566d7f0e3a557d90dde22a5d4f9d041c6ce4": {
+      "url": null,
+      "bytes": 37961251,
+      "lines": 30736,
+      "gzip_bytes": null,
+      "cutId": "6d4bf4aca1b48d85cd6cab5d2394f4b7fd58c8c0838653eca3ab80ffb94c7ca8",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "691315528e86a7591e73439d9a9f192ff5be2f9b19635d57bfa0cdcb5a4fc796": {
+      "url": null,
+      "bytes": 38758218,
+      "lines": 31401,
+      "gzip_bytes": null,
+      "cutId": "7bc450e7cd18f6b48e122d430a55886294f4869061f695f48933c0d75eb95658",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "dc9c3f89293ac8ff3f00b3aa85d80525d0768deb2bfdb8d0f139b0730ee981b8": {
+      "url": null,
+      "bytes": 39036175,
+      "lines": 31648,
+      "gzip_bytes": null,
+      "cutId": "1eb227593ac5d850d37eea136457c5c0cd30743ffa2fd124b69ce234eb44c5bc",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "1dc166bef01113285cf2a9023e9bc2aefddac079b94e591988c32c6a6d6705bc": {
+      "url": null,
+      "bytes": 39189394,
+      "lines": 31845,
+      "gzip_bytes": null,
+      "cutId": "01ce2430aaee553246b6e1703f31397c7345e68a12f024eceba65504ed1705f0",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
