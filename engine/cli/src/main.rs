@@ -180,7 +180,8 @@ const HELP: &str = "itl  ·  local agent history
                                     An older itl refuses the history after this
   itl history downgrade             Check it and give each payload its own file again, for an older itl
   itl history pack [--free]         Compress all but the newest part, and with --free remove the files that it replaces
-  itl history check [DIRECTORY]     Read all of it, or of a copy, and see that nothing is missing or changed
+  itl history check [DIRECTORY]     Read all of it, or of a copy, and look for damage and missing parts
+                                    It cannot tell what was never recorded, who recorded it, or whether somebody rewrote it
       [--all]                       Do any of these with the histories of all your worktrees, also of those that are gone
 ";
 const JJ: &str = if cfg!(feature = "jj") {
@@ -531,6 +532,8 @@ fn history(root: &Path, words: &[&str]) -> Result<i32> {
                 state["history"] = folder.into();
                 writeln!(inference::stdout(), "{state}")?;
             }
+            // One row for each history, also with what a check says of the files for faster lookups.
+            Ok(said) if words == ["check"] => writeln!(inference::stdout(), "{name} · {}", said.replace('\n', " · "))?,
             Ok(said) => writeln!(inference::stdout(), "{name} · {}", said.lines().next().unwrap_or_default())?,
             Err(error) => {
                 bad += 1;
@@ -556,9 +559,11 @@ fn state(state: &State) -> String {
 fn counted(n: usize, what: &str) -> String { format!("{n} {what}{}", if n == 1 { "" } else { "s" }) }
 
 fn checked(found: &Checked) -> String {
-    let rows = if found.rows { "" } else { "\nThe files for faster lookups were wrong. The next command makes them again" };
-    format!("Everything is there and unchanged: {} records in {}, {}, {}{rows}", found.records,
-            counted(found.groups, "group"), counted(found.payloads, "payload"), counted(found.packs, "compressed part"))
+    let read = format!("{} records in {}, {}, {}", found.records,
+        counted(found.groups, "group"), counted(found.payloads, "payload"), counted(found.packs, "compressed part"));
+    if found.rows { return format!("Everything is there and unchanged: {read}"); }
+    // Setting them aside can fail, and not every command makes them again, so this promises neither.
+    format!("The recorded data is there and unchanged: {read}\nOnly the files for faster lookups were wrong. itl tried to set them aside, so that a later command makes them again")
 }
 
 fn main() {

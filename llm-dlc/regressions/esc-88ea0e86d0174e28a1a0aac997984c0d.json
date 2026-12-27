@@ -1,0 +1,31 @@
+{
+  "id": "esc-88ea0e86d0174e28a1a0aac997984c0d",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "itl history",
+  "paths": [
+    "engine/local/src/past.rs",
+    "engine/local/src/lookup.rs"
+  ],
+  "symbols": [
+    "engine/local/src/past.rs::Open::audit",
+    "engine/local/src/past.rs::Past::follow"
+  ],
+  "head": "b179311b833a906f842bae2bf7b484030599ebc2",
+  "originalRun": "unknown",
+  "detectingRun": "ink-q82",
+  "symptom": "A made-up history with sound records and the whole lookup files of another history failed its check with: damaged journal: invalid frame length.",
+  "expected": "The check says that only the files for faster lookups are wrong, and sets them aside.",
+  "evidence": "llm-dlc/loops/history-check-warning-results.md#found-not-repaired",
+  "invariant": "Wrong lookup files are never taken for damaged records.",
+  "cause": "The files name a place in the history. In the middle of a group, reading there fails like a damaged history, and the audit passes that error on although its full read of the records went through.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests damage lookup files, and their checksum notices that first. None uses whole files of another history.",
+  "lesson": "Try files that are sound in themselves and belong to something else.",
+  "guards": [],
+  "gap": "The check still fails for such a history until something is written to it.",
+  "owner": "Maintainer of the itl history",
+  "next": "If the full read of the records succeeds, report every error from the lookup files as wrong lookup files.",
+  "settledBy": "A check of sound records with the whole lookup files of another history succeeds with the warning, and damaged records still fail."
+}
