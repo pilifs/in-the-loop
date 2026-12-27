@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 
 from factory.base.places import scratch
-from factory.services import session_events as cuts
+from factory.services import session_events as cuts, session_parts as parts
 
 
 @contextmanager
@@ -51,6 +51,12 @@ class _Table(Mapping):
             raise KeyError(name)
         return _decode(row[0])
 
+    def __contains__(self, name):
+        row = self.view.db.execute(
+            "SELECT v IS NOT NULL FROM facts WHERE bucket=? AND k=? AND seq<=? ORDER BY seq DESC LIMIT 1",
+            (self.name, cuts._encode(name), self.view.seq)).fetchone()
+        return bool(row and row[0])
+
     def __iter__(self):
         # Stream independent records. Joins need revision order, events need insertion order.
         order = "k" if self.name == "_winners" else "born"
@@ -88,6 +94,7 @@ class View(cuts.View):
 
     def __init__(self, db, repo, seq, *, writing=False):
         super().__init__(repo)
+        self.pending, self.reserved, self.manifests = {}, {}, {}
         for name, field in vars(self).items():
             if isinstance(field, (dict, set)):
                 setattr(self, name, _Table(self, name))
@@ -96,14 +103,27 @@ class View(cuts.View):
     def joins(self):
         yield from self._joins(self._winners.items())
 
+    def record(self, identity):
+        """Return the actual envelope, including the compact manifest for a wide preparation."""
+        item = self.events[identity]
+        return self.manifests[identity] if item["version"] == 2 else item
+
     def add(self, event):
         cuts._require(self.writing, "immutable session view")
-        item = cuts.validate(event)
+        item = parts.validate(event)
         cuts._require(item["data"]["repo"] == self.repo, "different repository")
-        previous = self.events.get(item["id"])
-        if previous is not None:
-            cuts._require(previous == item, "event identity reused", cuts.Conflict)
+        if item["id"] in self.events:
+            cuts._require(self.record(item["id"]) == item, "event identity reused", cuts.Conflict)
             return None
         self.seq += 1
-        self._apply(item)
+        if item["kind"] == parts.MANIFEST:
+            self._apply(parts.assemble(self, item))
+        else:
+            cuts._require(item["id"] not in self.pending, "reserved preparation identity", cuts.Conflict)
+            if item["kind"] == parts.PART:
+                parts.stage(self, item)
+            else:
+                if item["kind"] == "CutBindingPrepared":
+                    cuts._require(item["data"]["attempt"] not in self.reserved, "unfinished attempt", cuts.Conflict)
+                self._apply(item)
         return item

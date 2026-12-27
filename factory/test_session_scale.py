@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cost_tier import cost
-from factory.services import dark_box, session_events as cuts, session_journal, session_scale as scale
-from factory.test_session_events import (DIGEST, REPO, REVISION, association, attempt, receipt, ref,
+from factory.services import dark_box, session_events as cuts, session_journal, session_parts as parts, session_scale as scale
+from factory.test_session_events import (DIGEST, REPO, REVISION, WHEN, association, attempt, receipt, ref,
                                          relocated, request, say, target, turn)
 
 
@@ -213,4 +213,126 @@ class Continuation(unittest.TestCase):
                         with self.assertRaises(cuts.Invalid):
                             consumer.read()
                         self.assertEqual(consumer._end.seq, 0)
+                status = consumer._work.status
+
+                def advanced():
+                    journal.append(gap(4000))
+                    return status()
+
+                with patch.object(consumer._work, "status", advanced), self.assertRaises(cuts.Conflict):
+                    consumer.read()
+                self.assertEqual(consumer._end.seq, 0)
                 self.assertEqual(scale.position(consumer.read()), scale.position(journal.read()))
+
+
+def pins(count):
+    return [dict(cut=ref(1001 + 2*i), activity=ref(3000 + i), authors=[], basis="unknown",
+                 **({"childOf": ref(1001)} if i else {})) for i in range(count)]
+
+
+def binding(n, selected):
+    return parts.preparation(ref(n), repo=REPO, attempt=ref(500 + n), revision=f"{n:040x}", change=ref(40),
+                             actor={"kind": "unknown"}, occurred=WHEN, pins=selected)
+
+
+def git(n):
+    return say(100 + n, "CutGitObserved", revision=f"{n:040x}", attempt=ref(500 + n),
+               landing="c"*40, line="b"*40, outcome="accepted")
+
+
+def alter(event, **fields):
+    return cuts._event(parts.DECLARATIONS, event["kind"], event["id"], event["occurred"], event["actor"],
+                       {**event["data"], **fields})
+
+
+@unittest.skipUnless(os.environ.get("ITL") or shutil.which("itl"), "needs itl work")
+class Wide(unittest.TestCase):
+    @cost("tool")
+    def test_ordered_pins_and_child_links_share_one_preparation_across_wire_limits(self):
+        with fixture() as journal:
+            journal.append(*(event for i in range(61) for event in turn(1000 + 2*i, i)))
+            for n in (31, 32, 33, 61):
+                records = binding(n, pins(n))
+                self.assertEqual(records[-1]["kind"], "CutBindingPrepared" if n <= 32 else parts.MANIFEST)
+                self.assertTrue(all(len(cuts._encode(row)) <= cuts.MAX_BYTES for row in records))
+                prepared = journal.append(*records, git(n))
+                self.assertEqual(prepared.view.prepared[ref(500 + n)], ref(n))
+                self.assertEqual(prepared.view.record(ref(n)), records[-1])
+                joined = journal.append(*prepared.view.joins(), expect=prepared.head)
+                self.assertEqual(joined.view.required(f"{n:040x}")["pins"], pins(n))
+            accepted = joined.view.bindings[f"{61:040x}"]
+            requested = journal.append(*request(700, accepted, target(700, 1, cut=ref(1121))))
+            with journal.resume(scale.position(requested)) as reader:
+                current = reader.append(*records)
+                self.assertEqual(current.head, requested.head)
+                self.assertEqual(current.view.required(f"{61:040x}")["pins"], pins(61))
+                self.assertEqual(current.view.status(ref(1121), "ordinary"), "requested")
+
+    @cost("tool")
+    def test_byte_limit_splits_a_short_list_without_expanding_the_event(self):
+        selected = pins(16)
+        for i, pin in enumerate(selected):
+            pin.update(authors=[ref(300 + k) for k in range(23 if i else 20)], basis="ambiguous")
+        near, = binding(62, selected)
+        self.assertLess(cuts.MAX_BYTES - len(cuts._encode(near)), 35)
+        selected[0]["authors"].append(ref(320))
+        with self.assertRaisesRegex(cuts.Invalid, "event too large"):
+            say(63, "CutBindingPrepared", attempt=ref(563), revision=f"{63:040x}", change=ref(40), pins=selected)
+        split = binding(63, selected)
+        self.assertEqual(split[-1]["kind"], parts.MANIFEST)
+        with fixture() as journal:
+            events = [event for i in range(16) for event in turn(1000 + 2*i, i)]
+            prepared = journal.append(*events, near, *split, git(63))
+            actual = journal.append(*prepared.view.joins())
+            self.assertEqual(actual.view.required(f"{63:040x}")["pins"], selected)
+            self.assertEqual(actual.view.record(near["id"]), near)
+
+    @cost("tool")
+    def test_incomplete_duplicate_reordered_and_substituted_groups_cannot_bind(self):
+        with fixture() as journal:
+            records = binding(33, pins(33))
+            *pieces, final = records
+            original = journal.append(*(e for i in range(33) for e in turn(1000 + 2*i, i)), git(33))
+            for batch in ([pieces[1]], [pieces[0], pieces[0]], [*pieces[:-1], final]):
+                with self.assertRaises(cuts.Invalid):
+                    journal.append(*batch)
+                self.assertEqual(journal.read().head, original.head)
+            partial = journal.append(*pieces[:-1])
+            with journal.resume(scale.position(partial)) as reader:
+                self.assertFalse(reader.read().view.prepared)
+                self.assertEqual(list(reader.read().view.joins()), [])
+                with self.assertRaises(cuts.Invalid):
+                    reader.append(say(77, "CutBindingAccepted", preparation=pieces[0]["id"], outcome=git(33)["id"]))
+                with self.assertRaises(cuts.Invalid):
+                    reader.append(*binding(33, pins(1)))
+                with self.assertRaises(cuts.Invalid):
+                    reader.append(*request(80, ref(33), target(80, 1, cut=ref(1001))))
+                wrong = pins(33)
+                wrong[-1]["activity"] = ref(4000)
+                with self.assertRaises(cuts.Invalid):
+                    reader.append(binding(33, wrong)[-2])
+                waiting = reader.append(pieces[-1])
+                ids = final["data"]["parts"]
+                for fake in (alter(final, parts=ids[:-1]), alter(final, parts=ids[::-1]),
+                             alter(final, parts=[*ids[:-1], ids[0]]), alter(final, count=31),
+                             alter(final, revision="f" * 40), dict(final, actor={"kind": "person", "known": "terminal"})):
+                    with self.assertRaises(cuts.Invalid):
+                        reader.append(fake)
+                    self.assertEqual(reader.read().head, waiting.head)
+                complete = reader.append(*records, expect=waiting.head)
+                self.assertEqual(len(list(complete.view.joins())), 1)
+                self.assertFalse(complete.view.pending)
+                self.assertFalse(complete.view.reserved)
+                self.assertEqual(len(waiting.view.pending), 1)
+                self.assertEqual(reader.append(*records).seq, complete.seq)
+
+    @cost("tool")
+    def test_cross_part_membership_is_checked_before_any_atomic_commit(self):
+        with fixture() as journal:
+            old = journal.append(*(e for i in range(33) for e in turn(1000 + 2*i, i)))
+            for fields in (dict(childOf=ref(1003)), dict(cut=ref(1003)), dict(authors=[ref(2)])):
+                selected = pins(33)
+                selected[-1].update(fields)
+                with self.assertRaises(cuts.Invalid):
+                    journal.append(*binding(33, selected), git(33))
+                self.assertEqual(journal.read().head, old.head)

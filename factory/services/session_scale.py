@@ -5,9 +5,10 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 from itertools import groupby, islice
 import re
+import shutil
 
 from factory.base.refs import key
-from factory.services import dark_box, session_events as cuts, session_journal, session_scale_index as index
+from factory.services import dark_box, session_events as cuts, session_journal, session_parts, session_scale_index as index
 
 FORM, READER = 2, 1
 PAGE = 128
@@ -90,7 +91,7 @@ def _repository(work):
 def _rules(work):
     directory = work._directory / ".itl/events"
     _check(not directory.parent.is_symlink() and not directory.is_symlink())
-    declarations = {p.name: sha256(p.read_bytes()).hexdigest() for p in [cuts.KINDS]}
+    declarations = {p.name: sha256(p.read_bytes()).hexdigest() for p in (cuts.KINDS, session_parts.KINDS)}
     _check({p.name for p in directory.iterdir()} == declarations.keys())
     for name, digest in declarations.items():
         path = directory / name
@@ -183,7 +184,8 @@ class _Journal:
         _check(_End(view.seq, end.head, digest, batches) == end)
         # A non-event request also moves the head. Never mistake that for the last batch.
         status = self._work.status()
-        _check(status["head"] == end.head and status["requests"] == self._origin.entries + batches)
+        cuts._require(status["head"] == end.head, "journal moved during read", cuts.Conflict)
+        _check(status["requests"] == self._origin.entries + batches)
         _remember(self._db, end)
 
     def read(self):
@@ -204,7 +206,14 @@ class _Journal:
         before = self.read()
         view = index.View(self._db, self.repo, before.seq, writing=True)
         with self._db:
-            fresh = [item for event in events if (item := view.add(event)) is not None]
+            fresh, pieces = [], set()
+            for event in events:
+                item = view.add(event)
+                if event["kind"] == session_parts.PART:
+                    cuts._require(event["id"] not in pieces, "repeated binding part", cuts.Conflict)
+                    pieces.add(event["id"])
+                if item is not None:
+                    fresh.append(item)
             if not fresh:
                 return before
             cuts._require(expect is None or expect == before.head, "journal head moved", cuts.Conflict)
@@ -263,6 +272,10 @@ def rehearsal(repo, *, policy):
     cuts._require(_digest(policy), "expected a policy digest")
     with session_journal.rehearsal(repo) as fixture, index.index() as db:
         work = fixture._work
+        shutil.copyfile(session_parts.KINDS, work._directory / ".itl/events" / session_parts.KINDS.name)
+        code, _, _ = work._run([work._program, "work", "kinds", "update", "--by", "service:" + RECORDER],
+                               b"", work._directory, work._timeout)
+        _check(code == 0)
         work._code = CODE
         audit = work._call("audit")
         origin = _origin(work, repo, policy, audit["head"], audit["entries"])
