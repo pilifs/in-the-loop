@@ -1,0 +1,44 @@
+{
+  "id": "esc-486b482647d84b5a99699a5fc70df708",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Callback-cache diagnostic classifier",
+  "head": "dff32c6291f48021b53a6218a96f4ee7a62c8911",
+  "firstFailure": "dff32c6291f48021b53a6218a96f4ee7a62c8911",
+  "submitted": "dff32c6291f48021b53a6218a96f4ee7a62c8911",
+  "originalRun": "lc-3-q180",
+  "detectingRun": "lc-3-q180 independent review",
+  "paths": [
+    "verification/experiments/callback-cache/diagnose.py"
+  ],
+  "symptom": "classify_route returned stale_proof_served when all cacheRecords were empty, A repeat ran a fresh solver search instead of hitting the cache, and B warm supplied an unbacked reuse provenance string; diagnose.py also scanned external /srv builds and hard-coded dynamicStrictNativeRoutable=true from static data.",
+  "expected": "stale_proof_served requires a verified Build A cache record with non-empty provenance, an exact non-search cache hit on Build A repeat with matching key and provenance, an exact non-search cache hit on warm Build B matching that stored key and provenance, identical domain/settings/normalized command across all four stages, and separation of timeouts or non-JSON tool failures from safe refusals.",
+  "invariant": "A diagnostic classifier must require stored cache provenance, an exact repeat hit, and stable stage commands and domains before attributing a warm verification to stale cache reuse, and must bind tools to the current checkout without asserting unrun dynamic routing.",
+  "cause": "classify_route treated missing stored Build A provenance (a_prov is None) as a wildcard, did not check the a_repeat stage or normalized commands/domains, grouped non-JSON failures with safe refusals, scanned external workspace targets, and set dynamicStrictNativeRoutable=true statically.",
+  "miss": "weak assertion",
+  "whyMissed": "Initial stand-in tests populated cacheRecords for Build A and checked only target, assertion, binary digest, and distinct work directories.",
+  "lesson": "Test diagnostic classifiers against empty or forged cache records, non-hitting repeat stages, command/domain drift, and timeout/non-JSON tool errors, and bind helper binaries strictly via cargo --offline --locked --message-format=json on the active checkout.",
+  "evidence": "verification/experiments/callback-cache/README.md",
+  "next": "Require stored Build A provenance, exact A repeat hit, matching domain/settings/normalized command, distinct timeout/tool-failure buckets, checkout-bound Cargo artifacts, and open dynamic routing when unprobed.",
+  "guards": [
+    {
+      "selector": "verification/experiments/callback-cache/test_classify.py::ClassifyRouteGuards.test_stale_proof_requires_stored_a_record_exact_repeat_and_stable_command",
+      "strategy": "unit",
+      "claim": "classify_route rejects empty or mismatched cache provenance, non-hitting A repeat runs, command or domain drift, and separates timeouts and non-JSON tool errors from safe refusals.",
+      "control": "Verify classify_route rejects the reviewer's empty-cacheRecords reproducer while accepting a complete 4-stage stale-cache receipt with stored provenance and exact A repeat hit.",
+      "reason": "Pure in-process unit checks exercise every stage-integrity and error-classification rule directly on stage dictionaries.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/experiments/callback-cache/README.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "verification/experiments/callback-cache/README.md",
+    "failure": "On dff32c6291f48021b53a6218a96f4ee7a62c8911, passing empty cacheRecords, A repeat with searchRan=True, and B warm reuse from 'no such stored entry' returned stale_proof_served.",
+    "fixed": "classify_route requires a stored Build A cache entry with non-empty provenance, an exact non-search A repeat hit, matching warm B key/provenance/cache entry, stable normalized command and domain/settings, and distinct timeout/tool-error classifications."
+  },
+  "fix": "5b149c1bf307bcb2848c7c23748844df843699bc"
+}

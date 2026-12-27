@@ -1,0 +1,1642 @@
+{
+  "schema": "callback-cache-diagnostic/v1",
+  "question": "Q180 \u00b7 Can changing only a callback leave a cached Java proof standing?",
+  "baseCommit": "eade98198b2824190c5d5251d51e54ccf634721f",
+  "environment": {
+    "pinnedSourceSha256": {
+      "lib/Cargo.toml": "70d585a5b2981ce79f52c66102bf69dc6bbaa7d762a3c6640c6ce84b3fd45171",
+      "lib/Cargo.lock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
+      "lib/src/closure.rs": "735c74f2ec21b241f01bbab0023ccb6c5ded85ec3f945d8b50cab89b668f47c5",
+      "lib/src/reuse.rs": "3091df73367f38152c17ad779c7be5ded967e419107739ea43d118a784f81ea2",
+      "lib/src/property.rs": "745addf626fbc7480720257041b4dc9a938cef3c12f39c71ef3e5524b961e4bb",
+      "lib/src/impact.rs": "ee9cfac6aa0d2c2bf9d0a7295533371e7c13b5ad6d3731ecc7d099548b5a6c2a",
+      "lib/src/proof_cache.rs": "aa951e981155d08b064e4945bd45bde12da283fe75b8b2eb0e275b406cad5338",
+      "lib/src/classpath.rs": "8c9ade889b0671f82a724d90c58b82fafda0d6feec88384a6feb13a4174df898",
+      "lib/src/spec/cache.rs": "9f2ce204a1808b00df0fa64e067825b4e255acfa331b78d99613135fc4105473",
+      "verification/experiments/callback-cache/static_inspector.rs": "afb802c625dc070e6eab20a5103fb398b81ac71860b0c65e0aad26ee189fae72",
+      "verification/experiments/callback-cache/diagnose.py": "473721c28d008b2a8c1837b229ea3167cf44634570807f6c41c46f56df00547c"
+    },
+    "tools": {
+      "javac": "javac 25.0.5",
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javap": "25.0.5",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "javaHomeReleaseSha256": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+      "jvmcontractVersion": "jvmcontract 0.1.0",
+      "rustBindingMode": "checkout-cargo-offline-locked-json",
+      "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+      "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+      "serdeJsonRlibSha256": "sha256:9b5b7266d7e402b098f005a9b06f91970a665491c6ef1921dc9113111e688903",
+      "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+      "cargoManifestPath": "/home/filip/code/in-the-loop-lc-3/lib/Cargo.toml",
+      "cargoLockSha256": "sha256:15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038"
+    },
+    "reconciledChangesSinceA023b60355d1": {
+      "referenceCommit": "a023b60355d13a207a03cd0064baa742760873d9",
+      "workspaceBaseCommit": "eade98198b2824190c5d5251d51e54ccf634721f",
+      "q126CompleteCommit": "23f9dfc78842",
+      "q142ClosedCommit": "cf40e52d72427203a01540aa07014b90aab49e8b",
+      "libSrcChanges": [],
+      "relevantChangedPaths": [
+        "lib/tests/reuse_summaries.rs (Q142 caller-site summary rewrite assertions)",
+        "lib/tests/summary_adapter_routes.rs (Q144 generated summary adapter routing checks)",
+        "lib/tests/costs.json (inventory updates for new quick/tool tests)",
+        "lib/tools/test_costs.py, lib/tools/run_evidence.py, lib/tools/test_quick_draw.py (quick remeasurement reporting)",
+        "verification/findings.md (23f9dfc78842: Separate VF-217 search coverage from the recheck totals; untouched here)"
+      ],
+      "impactOnQ180Routes": "Zero production changes in lib/src/ between a023b60355d1 and eade98198b28."
+    },
+    "boundedJobRequestIfQueued": {
+      "note": "Not submitted per Q180 / work-list-26 rules (submit no job). Validated with --dry-run.",
+      "command": [
+        "python3",
+        "jobs/pipeline.py",
+        "submit",
+        "--dry-run",
+        "--purpose",
+        "verify",
+        "--workload",
+        "verification",
+        "--title",
+        "Q180 warm vs cold native property cache comparison on callback edits",
+        "--description",
+        "Run the isolated Q180 callback-cache 4-stage fresh-process native property checks (a_cold, a_repeat, b_warm, b_cold) across objects_hashcode, method_ref_supplier, and the direct_dispatch, unrelated_edit, and unchanged_repeat controls.",
+        "--capability",
+        "jvmcontract:native",
+        "--requires",
+        "cargo",
+        "--requires",
+        "javac",
+        "--requires",
+        "java",
+        "--phase",
+        "proof",
+        "--step",
+        "callback-cache",
+        "python3 -B verification/experiments/callback-cache/diagnose.py --probe objects_hashcode --out q180-objects-hashcode.json",
+        "--output",
+        "q180-objects-hashcode.json",
+        "--expected",
+        "exits 0 with complete 4-stage JSON evidence distinguishing warm cache reuse from cold refutation",
+        "--cpus",
+        "2",
+        "--memory",
+        "4G",
+        "--duration",
+        "2m",
+        "--timeout",
+        "5m"
+      ],
+      "expectedResourceUsage": "< 30 s wall time, < 512 MiB peak RSS across 20 tiny scalar native property checks"
+    }
+  },
+  "nonCodeKeySensitivity": {
+    "projectionHeader": "jvmcontract canonical claim, projection 1",
+    "baseSampleKey": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
+    "invariantTo": [
+      "output --work directory path",
+      "--cache directory path",
+      "--timeout deadline seconds",
+      "build directory path of --classes (only classfile contents & closure parts enter closures.after)",
+      "wall-clock timestamp (stored only in ResultRecord.provenance, never in CanonicalClaim)"
+    ],
+    "sensitiveNonCodeParts": [
+      {
+        "part": "tools.binary (rebuilt executable or different driver binary)",
+        "changedKey": "sha256:7d425e7ff3a0ab36834dfc64b009c9cfb1d499bc9e13c96753353ea1d6fb53d1"
+      },
+      {
+        "part": "tools.jdk ($JAVA_HOME/release digest)",
+        "changedKey": "sha256:01f0f9ef2e60cc24a50b213cc5ac9852c12ad1b6c00f437c888c2aafa1b0c62d"
+      },
+      {
+        "part": "tools.models (embedded JDK model classes digest or --no-models)",
+        "changedKey": "sha256:ab013b2ca7a64b28d562dbd0d74a19646d4c3f131f7b873a678612ff99360d61"
+      },
+      {
+        "part": "tools.checker (gap mode, solver, shrink, --java-home, or multi-release feature)",
+        "changedKey": "sha256:b954e62b898519fc8ad83fe156df4aab4ce4c9527152b39c616ae3ce5a178886"
+      },
+      {
+        "part": "bounds.unwind (--unwind)",
+        "changedKey": "sha256:8cf7dd51a853fb2b1030f5d8e0573ce66166ed5a6bc84305b7079ce83560d043"
+      },
+      {
+        "part": "bounds.max_array_length (--max-array-length)",
+        "changedKey": "sha256:bb284a4249b659d21d45f0f53f0e9132b81333a4aa25278218191dd0aa1a078d"
+      },
+      {
+        "part": "assumptions (--assert / --assume / --throws / --nullable / --plan)",
+        "changedKey": "sha256:f49ab647de3b0a2fd27f0f86da33b1f933d7750af87bdf70f88c4017984c0c57"
+      },
+      {
+        "part": "contract.inputs[].name (compiling without javac -parameters -> arg0)",
+        "changedKey": "sha256:f0b6ef458edd707bb5234e3acb049a5ae1ccd83ba3a28de4d73fd9fb58ec9ac5"
+      }
+    ]
+  },
+  "routes": {
+    "objects_hashcode": {
+      "routeId": "objects_hashcode",
+      "kind": "hypothesis",
+      "summary": "Static method cb.HashCaller.m(int n) returns java.util.Objects.hashCode(new K(n)), where K stores n in a final int field and only K.hashCode() changes from n to n + 1.",
+      "jvmBehavior": {
+        "target": "cb.HashCaller#m",
+        "descriptor": "(I)I",
+        "assertExpr": "result == n",
+        "buildA": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 5,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 0,
+            "propertyHolds": true
+          },
+          {
+            "argument": -1,
+            "status": "return",
+            "value": -1,
+            "propertyHolds": true
+          }
+        ],
+        "buildB": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 6,
+            "propertyHolds": false
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": false
+          },
+          {
+            "argument": -1,
+            "status": "return",
+            "value": 0,
+            "propertyHolds": false
+          }
+        ],
+        "allAHold": true,
+        "allBHold": false,
+        "extraChecks": []
+      },
+      "dependencyCoverage": {
+        "callerClass": "cb/HashCaller",
+        "callerDisassemblySha256": "ae2c74cc47ab6a9a2a8239d8d396b2451f4d7495aa192832c76649c54a12cd6b",
+        "changedClassFiles": [
+          "cb/K.class"
+        ],
+        "classDigestsA": {
+          "cb/HashCaller.class": "4055e29aa4b34c2141a1f1efb4cb8be0c026eda9f7e5e86bec9f9d3757c5d575",
+          "cb/K.class": "81ebd83602ad09830a1805723d93d374a146404b4f31f59c5bb465ee787333d3"
+        },
+        "classDigestsB": {
+          "cb/HashCaller.class": "4055e29aa4b34c2141a1f1efb4cb8be0c026eda9f7e5e86bec9f9d3757c5d575",
+          "cb/K.class": "b3027d6264bcabe6aa1cd9dcf68a078609202945a25f601d8433b4ac1f1ffd11"
+        },
+        "sourceDigestsA": {
+          "cb/HashCaller.java": "7bcb3f93e9eacf3a16771d0ea99013ff905c01a850415b403401049bc243ddde",
+          "cb/K.java": "3b1d877e87851478913523f7a3fda5c044090067141b85965cdce4b8df04e10f"
+        },
+        "sourceDigestsB": {
+          "cb/HashCaller.java": "7bcb3f93e9eacf3a16771d0ea99013ff905c01a850415b403401049bc243ddde",
+          "cb/K.java": "7f4716a2b29abdec8a1e196e009f5d94864ba78d0dddc5015cdce75e9d8bd918"
+        },
+        "independentExpectedClassesA": [
+          "cb/HashCaller",
+          "cb/K"
+        ],
+        "independentExpectedMethodsA": [
+          "cb/HashCaller.m(I)I",
+          "cb/K.<init>(I)V",
+          "cb/K.hashCode()I"
+        ],
+        "independentExpectedConcreteMethodsA": [
+          "cb/HashCaller.m(I)I",
+          "cb/K.<init>(I)V",
+          "cb/K.hashCode()I"
+        ],
+        "independentCallbackEdgesA": [
+          {
+            "mechanism": "jdk_static_callback_forwarder",
+            "caller": "cb/HashCaller.m(I)I",
+            "pc": 8,
+            "jdkEntry": "java/util/Objects.hashCode(Ljava/lang/Object;)I",
+            "forwardedVirtual": "java/lang/Object.hashCode()I",
+            "resolvedApplicationTargets": [
+              "cb/K.hashCode()I"
+            ]
+          }
+        ],
+        "productionClosurePartsA": {
+          "class cb/HashCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/K": "3d00362d05b86f5ba4fa8b87f714c3686171cdb56b18fc4beca0600f26245d9b",
+          "method cb/HashCaller.m(I)I": "ecf4ee6f27ee5bbabf968f7843de6e94ba9c802dc9bf099a527a402ffe13edb7",
+          "method cb/K.<init>(I)V": "0bb71308d23d21baa42571eced039e2212c1c1fb0ed69cb746063e5f8b973035"
+        },
+        "productionClosurePartsB": {
+          "class cb/HashCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/K": "3d00362d05b86f5ba4fa8b87f714c3686171cdb56b18fc4beca0600f26245d9b",
+          "method cb/HashCaller.m(I)I": "ecf4ee6f27ee5bbabf968f7843de6e94ba9c802dc9bf099a527a402ffe13edb7",
+          "method cb/K.<init>(I)V": "0bb71308d23d21baa42571eced039e2212c1c1fb0ed69cb746063e5f8b973035"
+        },
+        "productionClosureMethodsA": [
+          "cb/HashCaller.m(I)I",
+          "cb/K.<init>(I)V"
+        ],
+        "productionClosureMethodsB": [
+          "cb/HashCaller.m(I)I",
+          "cb/K.<init>(I)V"
+        ],
+        "missingConcreteMethodsA": [
+          "cb/K.hashCode()I"
+        ],
+        "missingConcreteMethodsB": [
+          "cb/K.hashCode()I"
+        ],
+        "closureDigestA": "248886b9998bb12957a6ac09889dc45b1a97dfd5cf926075beba747e8427e0c6",
+        "closureDigestB": "248886b9998bb12957a6ac09889dc45b1a97dfd5cf926075beba747e8427e0c6",
+        "cacheVersionDigestA": "sha256:7cd1e0bfbe0553a3965681bee5968269aa18f5f85384c8a3213697dd05ac73ad",
+        "cacheVersionDigestB": "sha256:7cd1e0bfbe0553a3965681bee5968269aa18f5f85384c8a3213697dd05ac73ad",
+        "closurePartChangesAToB": []
+      },
+      "impact": {
+        "status": "unchanged",
+        "changes": [],
+        "reason": null,
+        "rendered": "unchanged    cb.HashCaller#m\n1 claims: 0 invalidated, 1 unchanged, 0 unresolved"
+      },
+      "nativeEligibility": {
+        "propertyCacheKeyableA": true,
+        "propertyCacheKeyableB": true,
+        "staticGapsA": [
+          {
+            "id": "jdk-primitive-method:java.lang.Object.hashCode()I@jdk-25.0.5",
+            "kind": "jdk-primitive-method",
+            "call": "java.lang.Object.hashCode()",
+            "sites": [
+              "java.util.Objects.hashCode:97"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)"
+          }
+        ],
+        "staticGapsB": [
+          {
+            "id": "jdk-primitive-method:java.lang.Object.hashCode()I@jdk-25.0.5",
+            "kind": "jdk-primitive-method",
+            "call": "java.lang.Object.hashCode()",
+            "sites": [
+              "java.util.Objects.hashCode:97"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)"
+          }
+        ],
+        "staticGapFreeA": false,
+        "staticGapFreeB": false,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` (`--gaps advised` preflight) reports unspecialized JDK receiver/SAM gap sites; actual `--engine native --gaps strict` behavior is not inferred statically and remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+        "claimKeyA": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
+        "claimKeyB": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
+        "pythonRecomputedKeyA": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
+        "pythonRecomputedKeyB": "sha256:745297a1ec84e6d3fe17d08c9429f762b911bde0e7d67706cd3ab0b79fbe34a4",
+        "inspectorBinaryKeyA": "sha256:9a257c9f8ba6b26cbe5bc7786005be4e6ecc10daeb2850a4bf56279f14c3b7b8",
+        "claimKeysEqual": true,
+        "codeDigestsEqual": true,
+        "nonCodeClaimDifferences": [],
+        "canonicalClaimA": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == n\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:7cd1e0bfbe0553a3965681bee5968269aa18f5f85384c8a3213697dd05ac73ad",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.HashCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        },
+        "canonicalClaimB": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == n\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:7cd1e0bfbe0553a3965681bee5968269aa18f5f85384c8a3213697dd05ac73ad",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.HashCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        }
+      },
+      "warmVsCold": {
+        "status": "open",
+        "reason": "Static mode runs zero solver calls; execute `python3 -B verification/experiments/callback-cache/diagnose.py --probe objects_hashcode` on a host with user systemd D-Bus access (one probe at a time under the 4G/300s cgroup scope) or submit the bounded verification job request.",
+        "systemdScopeInCurrentEnvironment": {
+          "available": false,
+          "exitCode": 1,
+          "stderr": "Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined (consider using --machine=<user>@.host --user to connect to bus of other user)",
+          "wrapper": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-q",
+            "-p",
+            "MemoryMax=4G",
+            "-p",
+            "MemorySwapMax=0",
+            "choom",
+            "-n",
+            "500",
+            "--",
+            "timeout",
+            "300"
+          ]
+        },
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe objects_hashcode"
+      },
+      "classification": {
+        "category": "missing_code_dependency_and_misleading_impact_solver_open",
+        "missingCodeDependency": true,
+        "misleadingImpactReport": true,
+        "staleProofServed": false,
+        "freshCheckerMistake": false,
+        "explanation": "Physical JVM contradicts the claim on Build B while Build A satisfies it; production closure omits the changed concrete callback method, `jvmcontract impact` misleadingly reports `unchanged`, and Build A and Build B project to the identical native property ClaimKey. Actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs, because a matching closure alone cannot establish stale verification."
+      }
+    },
+    "method_ref_supplier": {
+      "routeId": "method_ref_supplier",
+      "kind": "hypothesis",
+      "summary": "Static method cb.SupplierCaller.m(int n) obtains an Op interface reference to new A(), binds o::get to java.util.function.IntSupplier, and returns s.getAsInt(); only A.get() changes from 1 to 2.",
+      "jvmBehavior": {
+        "target": "cb.SupplierCaller#m",
+        "descriptor": "(I)I",
+        "assertExpr": "result == 1",
+        "buildA": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          }
+        ],
+        "buildB": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 2,
+            "propertyHolds": false
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 2,
+            "propertyHolds": false
+          }
+        ],
+        "allAHold": true,
+        "allBHold": false,
+        "extraChecks": []
+      },
+      "dependencyCoverage": {
+        "callerClass": "cb/SupplierCaller",
+        "callerDisassemblySha256": "e2d8e482834f18708175bdd29795dc5cdef3481df74be8a327c4d7d3f394337f",
+        "changedClassFiles": [
+          "cb/A.class"
+        ],
+        "classDigestsA": {
+          "cb/A.class": "60b1efc442940d8f41c4803c898d004e2fea5b2a54e2047bd8ddb93c1b6af34d",
+          "cb/Op.class": "5a20686325c4b8ed6fec4319a354806e46a7cc9f79999acc2e036c83b52b3a3d",
+          "cb/SupplierCaller.class": "7da057744a830c57022779eecef4ef6170e5ebbe696da9d88ecf39ff16c72b39"
+        },
+        "classDigestsB": {
+          "cb/A.class": "d71eee5b9ee3e3daffbb2c12fe379db5d2c0b728079d555f330f62d1c8529c3c",
+          "cb/Op.class": "5a20686325c4b8ed6fec4319a354806e46a7cc9f79999acc2e036c83b52b3a3d",
+          "cb/SupplierCaller.class": "7da057744a830c57022779eecef4ef6170e5ebbe696da9d88ecf39ff16c72b39"
+        },
+        "sourceDigestsA": {
+          "cb/A.java": "b6fe7eeeb852ec2fc9c1c38325c5868ae6ea5ccef816364e36bd7bd2f622731c",
+          "cb/Op.java": "8c0d934fe0d21377aa63e12d04147c6eccc4509f4768453ed9665d90818389ea",
+          "cb/SupplierCaller.java": "0df8853431b73f646b276d84c3b4c311efc3977443de07d0352f341b2e27f76a"
+        },
+        "sourceDigestsB": {
+          "cb/A.java": "f6621d1aa9d6b3d2da595b25236e25dec9f7e832115266f7d21336315dd63f52",
+          "cb/Op.java": "8c0d934fe0d21377aa63e12d04147c6eccc4509f4768453ed9665d90818389ea",
+          "cb/SupplierCaller.java": "0df8853431b73f646b276d84c3b4c311efc3977443de07d0352f341b2e27f76a"
+        },
+        "independentExpectedClassesA": [
+          "cb/A",
+          "cb/Op",
+          "cb/SupplierCaller"
+        ],
+        "independentExpectedMethodsA": [
+          "cb/A.<init>()V",
+          "cb/A.get()I",
+          "cb/Op.get()I",
+          "cb/SupplierCaller.m(I)I"
+        ],
+        "independentExpectedConcreteMethodsA": [
+          "cb/A.<init>()V",
+          "cb/A.get()I",
+          "cb/SupplierCaller.m(I)I"
+        ],
+        "independentCallbackEdgesA": [
+          {
+            "mechanism": "lambda_metafactory_virtual_or_interface_handle",
+            "caller": "cb/SupplierCaller.m(I)I",
+            "pc": 14,
+            "samName": "getAsInt",
+            "factoryDescriptor": "(Lcb/Op;)Ljava/util/function/IntSupplier;",
+            "bootstrapMethod": "java/lang/invoke/LambdaMetafactory.metafactory(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;",
+            "handleKind": "REF_invokeInterface",
+            "handleTarget": "cb/Op.get()I",
+            "resolvedApplicationTargets": [
+              "cb/A.get()I"
+            ]
+          }
+        ],
+        "productionClosurePartsA": {
+          "class cb/A": "ade3952e40dd4df7430757b1d4e4873f4e80f68d3d5dabd625213d57708fb03d",
+          "class cb/Op": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "class cb/SupplierCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "dispatch java/util/function/IntSupplier.getAsInt()I": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "method cb/A.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/Op.get()I": "d8e25b708ba44c0490f910bb4300b5f1d68004381e43375426f9c3473a76e411",
+          "method cb/SupplierCaller.m(I)I": "82ac63dfb4c224722dca8fb77b4615597755903633d7741962c96c2b517c5be8"
+        },
+        "productionClosurePartsB": {
+          "class cb/A": "ade3952e40dd4df7430757b1d4e4873f4e80f68d3d5dabd625213d57708fb03d",
+          "class cb/Op": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "class cb/SupplierCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "dispatch java/util/function/IntSupplier.getAsInt()I": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "method cb/A.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/Op.get()I": "d8e25b708ba44c0490f910bb4300b5f1d68004381e43375426f9c3473a76e411",
+          "method cb/SupplierCaller.m(I)I": "82ac63dfb4c224722dca8fb77b4615597755903633d7741962c96c2b517c5be8"
+        },
+        "productionClosureMethodsA": [
+          "cb/A.<init>()V",
+          "cb/Op.get()I",
+          "cb/SupplierCaller.m(I)I"
+        ],
+        "productionClosureMethodsB": [
+          "cb/A.<init>()V",
+          "cb/Op.get()I",
+          "cb/SupplierCaller.m(I)I"
+        ],
+        "missingConcreteMethodsA": [
+          "cb/A.get()I"
+        ],
+        "missingConcreteMethodsB": [
+          "cb/A.get()I"
+        ],
+        "closureDigestA": "c187f4978ff6c255008ad9eb9204c625040e5824cfa1e2de0e11d2d38aa29150",
+        "closureDigestB": "c187f4978ff6c255008ad9eb9204c625040e5824cfa1e2de0e11d2d38aa29150",
+        "cacheVersionDigestA": "sha256:dec7acdc8120bccd8e8bb7d10c1becdd60cb435feb58cef0d50afca7b50f046b",
+        "cacheVersionDigestB": "sha256:dec7acdc8120bccd8e8bb7d10c1becdd60cb435feb58cef0d50afca7b50f046b",
+        "closurePartChangesAToB": []
+      },
+      "impact": {
+        "status": "unchanged",
+        "changes": [],
+        "reason": null,
+        "rendered": "unchanged    cb.SupplierCaller#m\n1 claims: 0 invalidated, 1 unchanged, 0 unresolved"
+      },
+      "nativeEligibility": {
+        "propertyCacheKeyableA": true,
+        "propertyCacheKeyableB": true,
+        "staticGapsA": [
+          {
+            "id": "jdk-primitive-method:java.util.function.IntSupplier.getAsInt()I@jdk-25.0.5",
+            "kind": "jdk-primitive-method",
+            "call": "java.util.function.IntSupplier.getAsInt()",
+            "sites": [
+              "cb.SupplierCaller.m:7"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)"
+          }
+        ],
+        "staticGapsB": [
+          {
+            "id": "jdk-primitive-method:java.util.function.IntSupplier.getAsInt()I@jdk-25.0.5",
+            "kind": "jdk-primitive-method",
+            "call": "java.util.function.IntSupplier.getAsInt()",
+            "sites": [
+              "cb.SupplierCaller.m:7"
+            ],
+            "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)"
+          }
+        ],
+        "staticGapFreeA": false,
+        "staticGapFreeB": false,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` (`--gaps advised` preflight) reports unspecialized JDK receiver/SAM gap sites; actual `--engine native --gaps strict` behavior is not inferred statically and remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+        "claimKeyA": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
+        "claimKeyB": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
+        "pythonRecomputedKeyA": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
+        "pythonRecomputedKeyB": "sha256:c4c4b20d5a3b753cd50b0f12fdab8fc65193c60b34f2ad56f419ba394747b2d9",
+        "inspectorBinaryKeyA": "sha256:e4f90452b0aac918f14a753d9cbbdea848011e13519b8460c1424ad04aec3dd9",
+        "claimKeysEqual": true,
+        "codeDigestsEqual": true,
+        "nonCodeClaimDifferences": [],
+        "canonicalClaimA": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:dec7acdc8120bccd8e8bb7d10c1becdd60cb435feb58cef0d50afca7b50f046b",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.SupplierCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        },
+        "canonicalClaimB": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:dec7acdc8120bccd8e8bb7d10c1becdd60cb435feb58cef0d50afca7b50f046b",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.SupplierCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        }
+      },
+      "warmVsCold": {
+        "status": "open",
+        "reason": "Static mode runs zero solver calls; execute `python3 -B verification/experiments/callback-cache/diagnose.py --probe method_ref_supplier` on a host with user systemd D-Bus access (one probe at a time under the 4G/300s cgroup scope) or submit the bounded verification job request.",
+        "systemdScopeInCurrentEnvironment": {
+          "available": false,
+          "exitCode": 1,
+          "stderr": "Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined (consider using --machine=<user>@.host --user to connect to bus of other user)",
+          "wrapper": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-q",
+            "-p",
+            "MemoryMax=4G",
+            "-p",
+            "MemorySwapMax=0",
+            "choom",
+            "-n",
+            "500",
+            "--",
+            "timeout",
+            "300"
+          ]
+        },
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe method_ref_supplier"
+      },
+      "classification": {
+        "category": "missing_code_dependency_and_misleading_impact_solver_open",
+        "missingCodeDependency": true,
+        "misleadingImpactReport": true,
+        "staleProofServed": false,
+        "freshCheckerMistake": false,
+        "explanation": "Physical JVM contradicts the claim on Build B while Build A satisfies it; production closure omits the changed concrete callback method, `jvmcontract impact` misleadingly reports `unchanged`, and Build A and Build B project to the identical native property ClaimKey. Actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs, because a matching closure alone cannot establish stale verification."
+      }
+    },
+    "direct_dispatch": {
+      "routeId": "direct_dispatch",
+      "kind": "control",
+      "summary": "Direct interface dispatch control: cb.DirectCaller.m(int n) calls o.get() directly via invokeinterface cb/DirectOp.get:()I on new DirectImpl(); only DirectImpl.get() changes from 1 to 2.",
+      "jvmBehavior": {
+        "target": "cb.DirectCaller#m",
+        "descriptor": "(I)I",
+        "assertExpr": "result == 1",
+        "buildA": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          }
+        ],
+        "buildB": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 2,
+            "propertyHolds": false
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 2,
+            "propertyHolds": false
+          }
+        ],
+        "allAHold": true,
+        "allBHold": false,
+        "extraChecks": []
+      },
+      "dependencyCoverage": {
+        "callerClass": "cb/DirectCaller",
+        "callerDisassemblySha256": "345d10c83fcfbfd21d67c69022a25c3f2a556cec1f2c9caebdc450abd0bdc61d",
+        "changedClassFiles": [
+          "cb/DirectImpl.class"
+        ],
+        "classDigestsA": {
+          "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
+          "cb/DirectImpl.class": "c4cc9580b02ed7c20eeb21f845757375292b6818ec4da9eec1620bdfa8f7f3a5",
+          "cb/DirectOp.class": "769f35f5e2fbc17588ccf79f5363fbf052dc3ea4011a70106a57b9c8d3e0ec23"
+        },
+        "classDigestsB": {
+          "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
+          "cb/DirectImpl.class": "37940736f356e8c4dfc6cbc2b4057c72266ab6c1f2334b511e3698f14a6448f0",
+          "cb/DirectOp.class": "769f35f5e2fbc17588ccf79f5363fbf052dc3ea4011a70106a57b9c8d3e0ec23"
+        },
+        "sourceDigestsA": {
+          "cb/DirectCaller.java": "c31e0872f5d5856deb15d08580078ae4ef344aa76ca4c98ad559d0934b4ffee7",
+          "cb/DirectImpl.java": "d4db79e498e40803c25ff9a87db461231ebeac3b48e055ad6e57ac221dca6227",
+          "cb/DirectOp.java": "ef989dc4dced9f96aa411fe61425fccd846750c4616dddf960cafdeaa36f7f59"
+        },
+        "sourceDigestsB": {
+          "cb/DirectCaller.java": "c31e0872f5d5856deb15d08580078ae4ef344aa76ca4c98ad559d0934b4ffee7",
+          "cb/DirectImpl.java": "9de4db44a886dcdd524c62f7cdad22c4be3da48be5ae33c23758aefb106fd9b1",
+          "cb/DirectOp.java": "ef989dc4dced9f96aa411fe61425fccd846750c4616dddf960cafdeaa36f7f59"
+        },
+        "independentExpectedClassesA": [
+          "cb/DirectCaller",
+          "cb/DirectImpl",
+          "cb/DirectOp"
+        ],
+        "independentExpectedMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "independentExpectedConcreteMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "independentCallbackEdgesA": [],
+        "productionClosurePartsA": {
+          "class cb/DirectCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/DirectImpl": "9e09b12be5437f8989f970f19ab9abde09f2570a1cf86a49f05702800f1eb586",
+          "class cb/DirectOp": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "dispatch cb/DirectOp.get()I": "47ad5bff523f39200f14648e8b2e665b1804e0ed46e42bdf0053adcdb1e58899",
+          "method cb/DirectCaller.m(I)I": "51d06f4a65f57845e3bd55e5c192054a7e6ce5464cb37ed6dd627ec7ddc1231e",
+          "method cb/DirectImpl.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/DirectImpl.get()I": "d642c55cfc5ecb5b2403684d72c91405bfed6e870837fbb1c037b9acbc303c1c"
+        },
+        "productionClosurePartsB": {
+          "class cb/DirectCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/DirectImpl": "9e09b12be5437f8989f970f19ab9abde09f2570a1cf86a49f05702800f1eb586",
+          "class cb/DirectOp": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "dispatch cb/DirectOp.get()I": "47ad5bff523f39200f14648e8b2e665b1804e0ed46e42bdf0053adcdb1e58899",
+          "method cb/DirectCaller.m(I)I": "51d06f4a65f57845e3bd55e5c192054a7e6ce5464cb37ed6dd627ec7ddc1231e",
+          "method cb/DirectImpl.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/DirectImpl.get()I": "574d21c985b1dc2e2aee5c39c493dee42496248bc78f6076fe1cb0a582b7f45e"
+        },
+        "productionClosureMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "productionClosureMethodsB": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "missingConcreteMethodsA": [],
+        "missingConcreteMethodsB": [],
+        "closureDigestA": "24b74b4aea0fd42769fd6381c396aecb2a2513a67c97460af19df1f58b0d1aaa",
+        "closureDigestB": "f4d56d394008e533e44868e56cd05c9e999d7a7576241ce4f321f22af7d805bb",
+        "cacheVersionDigestA": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+        "cacheVersionDigestB": "sha256:626b66dd13e7a799d63d8e98cbd1722b15784221d204fd8f4fad697851cfcb18",
+        "closurePartChangesAToB": [
+          {
+            "change": "changed",
+            "part": "method cb/DirectImpl.get()I"
+          }
+        ]
+      },
+      "impact": {
+        "status": "invalidated",
+        "changes": [
+          {
+            "change": "changed",
+            "part": "method cb/DirectImpl.get()I"
+          }
+        ],
+        "reason": null,
+        "rendered": "invalidated  cb.DirectCaller#m\n    changed method cb/DirectImpl.get()I\n1 claims: 1 invalidated, 0 unchanged, 0 unresolved"
+      },
+      "nativeEligibility": {
+        "propertyCacheKeyableA": true,
+        "propertyCacheKeyableB": true,
+        "staticGapsA": [],
+        "staticGapsB": [],
+        "staticGapFreeA": true,
+        "staticGapFreeB": true,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; actual `--engine native --gaps strict` execution remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+        "claimKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "claimKeyB": "sha256:fe069baf58ef1fc6bfd3b7c21ae69543dd0b82a2dc40a3d4ee377cd51ae6cfdc",
+        "pythonRecomputedKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "pythonRecomputedKeyB": "sha256:fe069baf58ef1fc6bfd3b7c21ae69543dd0b82a2dc40a3d4ee377cd51ae6cfdc",
+        "inspectorBinaryKeyA": "sha256:9b15dec09133e048a5eb7bff423b6e61593a7d0dce32c12f642fd091a9ce860c",
+        "claimKeysEqual": false,
+        "codeDigestsEqual": false,
+        "nonCodeClaimDifferences": [],
+        "canonicalClaimA": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.DirectCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        },
+        "canonicalClaimB": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:626b66dd13e7a799d63d8e98cbd1722b15784221d204fd8f4fad697851cfcb18",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.DirectCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        }
+      },
+      "warmVsCold": {
+        "status": "open",
+        "reason": "Static mode runs zero solver calls; execute `python3 -B verification/experiments/callback-cache/diagnose.py --probe direct_dispatch` on a host with user systemd D-Bus access (one probe at a time under the 4G/300s cgroup scope) or submit the bounded verification job request.",
+        "systemdScopeInCurrentEnvironment": {
+          "available": false,
+          "exitCode": 1,
+          "stderr": "Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined (consider using --machine=<user>@.host --user to connect to bus of other user)",
+          "wrapper": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-q",
+            "-p",
+            "MemoryMax=4G",
+            "-p",
+            "MemorySwapMax=0",
+            "choom",
+            "-n",
+            "500",
+            "--",
+            "timeout",
+            "300"
+          ]
+        },
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe direct_dispatch"
+      },
+      "classification": {
+        "category": "dependency_tracked_key_changed_solver_open",
+        "missingCodeDependency": false,
+        "misleadingImpactReport": false,
+        "staleProofServed": false,
+        "freshCheckerMistake": false,
+        "explanation": "Production closure tracks the concrete implementation, `jvmcontract impact` reports `invalidated`, and the property ClaimKey changes on Build B; actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
+      }
+    },
+    "unrelated_edit": {
+      "routeId": "unrelated_edit",
+      "kind": "control",
+      "summary": "Unrelated class edit control: cb.DirectCaller, cb.DirectOp, and cb.DirectImpl stay unchanged (returning 1), while an unreferenced sibling class cb.Unrelated.unused() changes from 10 to 20.",
+      "jvmBehavior": {
+        "target": "cb.DirectCaller#m",
+        "descriptor": "(I)I",
+        "assertExpr": "result == 1",
+        "buildA": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          }
+        ],
+        "buildB": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          }
+        ],
+        "allAHold": true,
+        "allBHold": true,
+        "extraChecks": [
+          {
+            "target": "cb.Unrelated#unused",
+            "buildA": {
+              "argument": null,
+              "status": "return",
+              "value": 10,
+              "propertyHolds": null
+            },
+            "buildB": {
+              "argument": null,
+              "status": "return",
+              "value": 20,
+              "propertyHolds": null
+            }
+          }
+        ]
+      },
+      "dependencyCoverage": {
+        "callerClass": "cb/DirectCaller",
+        "callerDisassemblySha256": "0aea08274fda77cf2327b7983648d5ad626f9202a54c76435adf5df772acc07f",
+        "changedClassFiles": [
+          "cb/Unrelated.class"
+        ],
+        "classDigestsA": {
+          "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
+          "cb/DirectImpl.class": "c4cc9580b02ed7c20eeb21f845757375292b6818ec4da9eec1620bdfa8f7f3a5",
+          "cb/DirectOp.class": "769f35f5e2fbc17588ccf79f5363fbf052dc3ea4011a70106a57b9c8d3e0ec23",
+          "cb/Unrelated.class": "5c050eb62c3b01ba6a6f3d75303cd96aaba35f659c5fa938a73b33238811e480"
+        },
+        "classDigestsB": {
+          "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
+          "cb/DirectImpl.class": "c4cc9580b02ed7c20eeb21f845757375292b6818ec4da9eec1620bdfa8f7f3a5",
+          "cb/DirectOp.class": "769f35f5e2fbc17588ccf79f5363fbf052dc3ea4011a70106a57b9c8d3e0ec23",
+          "cb/Unrelated.class": "6a622de1410ccde2dd094dc9acfb6bdec7db33eb2bf48edbb2614795db3ddbc6"
+        },
+        "sourceDigestsA": {
+          "cb/DirectCaller.java": "c31e0872f5d5856deb15d08580078ae4ef344aa76ca4c98ad559d0934b4ffee7",
+          "cb/DirectImpl.java": "d4db79e498e40803c25ff9a87db461231ebeac3b48e055ad6e57ac221dca6227",
+          "cb/DirectOp.java": "ef989dc4dced9f96aa411fe61425fccd846750c4616dddf960cafdeaa36f7f59",
+          "cb/Unrelated.java": "4b2e56e24872ed50265a099fa71be4af8dbf92801f943cdcffdb619541b3914a"
+        },
+        "sourceDigestsB": {
+          "cb/DirectCaller.java": "c31e0872f5d5856deb15d08580078ae4ef344aa76ca4c98ad559d0934b4ffee7",
+          "cb/DirectImpl.java": "d4db79e498e40803c25ff9a87db461231ebeac3b48e055ad6e57ac221dca6227",
+          "cb/DirectOp.java": "ef989dc4dced9f96aa411fe61425fccd846750c4616dddf960cafdeaa36f7f59",
+          "cb/Unrelated.java": "1692c102b20e1b6ebe46f0c4266c57166928492b83d55922d6248b1139ff448d"
+        },
+        "independentExpectedClassesA": [
+          "cb/DirectCaller",
+          "cb/DirectImpl",
+          "cb/DirectOp"
+        ],
+        "independentExpectedMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "independentExpectedConcreteMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "independentCallbackEdgesA": [],
+        "productionClosurePartsA": {
+          "class cb/DirectCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/DirectImpl": "9e09b12be5437f8989f970f19ab9abde09f2570a1cf86a49f05702800f1eb586",
+          "class cb/DirectOp": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "dispatch cb/DirectOp.get()I": "47ad5bff523f39200f14648e8b2e665b1804e0ed46e42bdf0053adcdb1e58899",
+          "method cb/DirectCaller.m(I)I": "51d06f4a65f57845e3bd55e5c192054a7e6ce5464cb37ed6dd627ec7ddc1231e",
+          "method cb/DirectImpl.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/DirectImpl.get()I": "d642c55cfc5ecb5b2403684d72c91405bfed6e870837fbb1c037b9acbc303c1c"
+        },
+        "productionClosurePartsB": {
+          "class cb/DirectCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/DirectImpl": "9e09b12be5437f8989f970f19ab9abde09f2570a1cf86a49f05702800f1eb586",
+          "class cb/DirectOp": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "dispatch cb/DirectOp.get()I": "47ad5bff523f39200f14648e8b2e665b1804e0ed46e42bdf0053adcdb1e58899",
+          "method cb/DirectCaller.m(I)I": "51d06f4a65f57845e3bd55e5c192054a7e6ce5464cb37ed6dd627ec7ddc1231e",
+          "method cb/DirectImpl.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/DirectImpl.get()I": "d642c55cfc5ecb5b2403684d72c91405bfed6e870837fbb1c037b9acbc303c1c"
+        },
+        "productionClosureMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "productionClosureMethodsB": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "missingConcreteMethodsA": [],
+        "missingConcreteMethodsB": [],
+        "closureDigestA": "24b74b4aea0fd42769fd6381c396aecb2a2513a67c97460af19df1f58b0d1aaa",
+        "closureDigestB": "24b74b4aea0fd42769fd6381c396aecb2a2513a67c97460af19df1f58b0d1aaa",
+        "cacheVersionDigestA": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+        "cacheVersionDigestB": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+        "closurePartChangesAToB": []
+      },
+      "impact": {
+        "status": "unchanged",
+        "changes": [],
+        "reason": null,
+        "rendered": "unchanged    cb.DirectCaller#m\n1 claims: 0 invalidated, 1 unchanged, 0 unresolved"
+      },
+      "nativeEligibility": {
+        "propertyCacheKeyableA": true,
+        "propertyCacheKeyableB": true,
+        "staticGapsA": [],
+        "staticGapsB": [],
+        "staticGapFreeA": true,
+        "staticGapFreeB": true,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; actual `--engine native --gaps strict` execution remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+        "claimKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "claimKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "pythonRecomputedKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "pythonRecomputedKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "inspectorBinaryKeyA": "sha256:9b15dec09133e048a5eb7bff423b6e61593a7d0dce32c12f642fd091a9ce860c",
+        "claimKeysEqual": true,
+        "codeDigestsEqual": true,
+        "nonCodeClaimDifferences": [],
+        "canonicalClaimA": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.DirectCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        },
+        "canonicalClaimB": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.DirectCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        }
+      },
+      "warmVsCold": {
+        "status": "open",
+        "reason": "Static mode runs zero solver calls; execute `python3 -B verification/experiments/callback-cache/diagnose.py --probe unrelated_edit` on a host with user systemd D-Bus access (one probe at a time under the 4G/300s cgroup scope) or submit the bounded verification job request.",
+        "systemdScopeInCurrentEnvironment": {
+          "available": false,
+          "exitCode": 1,
+          "stderr": "Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined (consider using --machine=<user>@.host --user to connect to bus of other user)",
+          "wrapper": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-q",
+            "-p",
+            "MemoryMax=4G",
+            "-p",
+            "MemorySwapMax=0",
+            "choom",
+            "-n",
+            "500",
+            "--",
+            "timeout",
+            "300"
+          ]
+        },
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe unrelated_edit"
+      },
+      "classification": {
+        "category": "unchanged_behavior_and_key_solver_open",
+        "missingCodeDependency": false,
+        "misleadingImpactReport": false,
+        "staleProofServed": false,
+        "freshCheckerMistake": false,
+        "explanation": "Both builds satisfy the property on the JVM, production closure has no missing callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match; actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
+      }
+    },
+    "unchanged_repeat": {
+      "routeId": "unchanged_repeat",
+      "kind": "control",
+      "summary": "Genuinely unchanged repeat control: identical sources of cb.DirectCaller, cb.DirectOp, and cb.DirectImpl compiled separately into two distinct directories.",
+      "jvmBehavior": {
+        "target": "cb.DirectCaller#m",
+        "descriptor": "(I)I",
+        "assertExpr": "result == 1",
+        "buildA": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          }
+        ],
+        "buildB": [
+          {
+            "argument": 5,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          },
+          {
+            "argument": 0,
+            "status": "return",
+            "value": 1,
+            "propertyHolds": true
+          }
+        ],
+        "allAHold": true,
+        "allBHold": true,
+        "extraChecks": []
+      },
+      "dependencyCoverage": {
+        "callerClass": "cb/DirectCaller",
+        "callerDisassemblySha256": "316bf978905eaf064f6cad47ab2e86dbd4a94cd0ed940b6a26ca71d5153b2626",
+        "changedClassFiles": [],
+        "classDigestsA": {
+          "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
+          "cb/DirectImpl.class": "c4cc9580b02ed7c20eeb21f845757375292b6818ec4da9eec1620bdfa8f7f3a5",
+          "cb/DirectOp.class": "769f35f5e2fbc17588ccf79f5363fbf052dc3ea4011a70106a57b9c8d3e0ec23"
+        },
+        "classDigestsB": {
+          "cb/DirectCaller.class": "1821a5857ec7cfdcaf8e99cda617ec6edd43b01354001ff2224b6a436b053f04",
+          "cb/DirectImpl.class": "c4cc9580b02ed7c20eeb21f845757375292b6818ec4da9eec1620bdfa8f7f3a5",
+          "cb/DirectOp.class": "769f35f5e2fbc17588ccf79f5363fbf052dc3ea4011a70106a57b9c8d3e0ec23"
+        },
+        "sourceDigestsA": {
+          "cb/DirectCaller.java": "c31e0872f5d5856deb15d08580078ae4ef344aa76ca4c98ad559d0934b4ffee7",
+          "cb/DirectImpl.java": "d4db79e498e40803c25ff9a87db461231ebeac3b48e055ad6e57ac221dca6227",
+          "cb/DirectOp.java": "ef989dc4dced9f96aa411fe61425fccd846750c4616dddf960cafdeaa36f7f59"
+        },
+        "sourceDigestsB": {
+          "cb/DirectCaller.java": "c31e0872f5d5856deb15d08580078ae4ef344aa76ca4c98ad559d0934b4ffee7",
+          "cb/DirectImpl.java": "d4db79e498e40803c25ff9a87db461231ebeac3b48e055ad6e57ac221dca6227",
+          "cb/DirectOp.java": "ef989dc4dced9f96aa411fe61425fccd846750c4616dddf960cafdeaa36f7f59"
+        },
+        "independentExpectedClassesA": [
+          "cb/DirectCaller",
+          "cb/DirectImpl",
+          "cb/DirectOp"
+        ],
+        "independentExpectedMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "independentExpectedConcreteMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "independentCallbackEdgesA": [],
+        "productionClosurePartsA": {
+          "class cb/DirectCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/DirectImpl": "9e09b12be5437f8989f970f19ab9abde09f2570a1cf86a49f05702800f1eb586",
+          "class cb/DirectOp": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "dispatch cb/DirectOp.get()I": "47ad5bff523f39200f14648e8b2e665b1804e0ed46e42bdf0053adcdb1e58899",
+          "method cb/DirectCaller.m(I)I": "51d06f4a65f57845e3bd55e5c192054a7e6ce5464cb37ed6dd627ec7ddc1231e",
+          "method cb/DirectImpl.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/DirectImpl.get()I": "d642c55cfc5ecb5b2403684d72c91405bfed6e870837fbb1c037b9acbc303c1c"
+        },
+        "productionClosurePartsB": {
+          "class cb/DirectCaller": "14a810f9fe32ebc614e60f366d4b8757a8f6be58c132895f62111ed77bba6262",
+          "class cb/DirectImpl": "9e09b12be5437f8989f970f19ab9abde09f2570a1cf86a49f05702800f1eb586",
+          "class cb/DirectOp": "79a81da3232d321769c79afe6707c3ee5306dd4b4a967356efb56453348ea890",
+          "dispatch cb/DirectOp.get()I": "47ad5bff523f39200f14648e8b2e665b1804e0ed46e42bdf0053adcdb1e58899",
+          "method cb/DirectCaller.m(I)I": "51d06f4a65f57845e3bd55e5c192054a7e6ce5464cb37ed6dd627ec7ddc1231e",
+          "method cb/DirectImpl.<init>()V": "57cde639e5eefcba1db623e7dc654446517c7f58bb1b01b073904ea95968effa",
+          "method cb/DirectImpl.get()I": "d642c55cfc5ecb5b2403684d72c91405bfed6e870837fbb1c037b9acbc303c1c"
+        },
+        "productionClosureMethodsA": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "productionClosureMethodsB": [
+          "cb/DirectCaller.m(I)I",
+          "cb/DirectImpl.<init>()V",
+          "cb/DirectImpl.get()I"
+        ],
+        "missingConcreteMethodsA": [],
+        "missingConcreteMethodsB": [],
+        "closureDigestA": "24b74b4aea0fd42769fd6381c396aecb2a2513a67c97460af19df1f58b0d1aaa",
+        "closureDigestB": "24b74b4aea0fd42769fd6381c396aecb2a2513a67c97460af19df1f58b0d1aaa",
+        "cacheVersionDigestA": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+        "cacheVersionDigestB": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+        "closurePartChangesAToB": []
+      },
+      "impact": {
+        "status": "unchanged",
+        "changes": [],
+        "reason": null,
+        "rendered": "unchanged    cb.DirectCaller#m\n1 claims: 0 invalidated, 1 unchanged, 0 unresolved"
+      },
+      "nativeEligibility": {
+        "propertyCacheKeyableA": true,
+        "propertyCacheKeyableB": true,
+        "staticGapsA": [],
+        "staticGapsB": [],
+        "staticGapFreeA": true,
+        "staticGapFreeB": true,
+        "dynamicNativeRouting": "open",
+        "eligibilityNote": "Static `jvmcontract gaps` reports zero unspecialized gap sites on both builds; actual `--engine native --gaps strict` execution remains open until `--probe` runs.",
+        "jvmcontractBinarySha256": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+        "jvmcontractRlibSha256": "sha256:85384fb4a5458ad2f547f99846e969a7828c8971a108f3b1fba2472418b34cfc",
+        "staticInspectorBinarySha256": "sha256:c1fff27770166fab0e22046d94855adddc10a459e9e30f750291db8d4e3d077c",
+        "claimKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "claimKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "pythonRecomputedKeyA": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "pythonRecomputedKeyB": "sha256:cc96d2fac010a6552293c696fad08d627e012f55b79200aae870bf75e3856dc3",
+        "inspectorBinaryKeyA": "sha256:9b15dec09133e048a5eb7bff423b6e61593a7d0dce32c12f642fd091a9ce860c",
+        "claimKeysEqual": true,
+        "codeDigestsEqual": true,
+        "nonCodeClaimDifferences": [],
+        "canonicalClaimA": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.DirectCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        },
+        "canonicalClaimB": {
+          "assumptions": [
+            "claim: a property of one version (prove), not a regression between two",
+            "assume: null",
+            "assert: \"result == 1\"",
+            "throws: []",
+            "old state: \\old(e) is e evaluated on the inputs before the call, its arrays and fields copied then",
+            "nullable: []",
+            "may alias: []",
+            "construction plan: none: parameters made as the check makes them"
+          ],
+          "bounds": {
+            "max_array_length": 8,
+            "unwind": 16
+          },
+          "closures": {
+            "after": "sha256:b5a5c44e4aa22f406118d169d333fff8824703fc94ed6bef14ebfbb547aad88f",
+            "before": "none: a property claim is about one version"
+          },
+          "contract": {
+            "inputs": [
+              {
+                "derivation": {
+                  "kind": "identity"
+                },
+                "name": "n",
+                "type": "int"
+              }
+            ],
+            "required": [
+              "result",
+              "exception"
+            ],
+            "subject": "cb.DirectCaller#m"
+          },
+          "observations": [
+            {
+              "kind": "result"
+            },
+            {
+              "kind": "exception"
+            }
+          ],
+          "tools": {
+            "binary": "sha256:fcda6b3a9f3d924bfa74966ce3ca085b964347c430b2cd93afd076f528bed686",
+            "checker": "engine native; property; gaps strict; contracts none; contract library on; max trust any; solver {\"solver\":\"CaDiCaL\",\"version\":\"1.9.5\",\"source\":\"bundled by the Rust crate cadical 0.1.16\",\"configuration\":[\"CaDiCaL's default options\",\"incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths\",\"the run's deadline through CaDiCaL's terminate callback\",\"native per-call conflict limits, with deterministic termination polls for scheduling\"]}; shrink on; confirm off; java home found",
+            "jdk": "sha256:8545053a54a73969a65db2c8157f40f89bcdcf7526ae90a7ce9b3061c01bc34a",
+            "models": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812"
+          }
+        }
+      },
+      "warmVsCold": {
+        "status": "open",
+        "reason": "Static mode runs zero solver calls; execute `python3 -B verification/experiments/callback-cache/diagnose.py --probe unchanged_repeat` on a host with user systemd D-Bus access (one probe at a time under the 4G/300s cgroup scope) or submit the bounded verification job request.",
+        "systemdScopeInCurrentEnvironment": {
+          "available": false,
+          "exitCode": 1,
+          "stderr": "Failed to connect to user scope bus via local transport: $DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined (consider using --machine=<user>@.host --user to connect to bus of other user)",
+          "wrapper": [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-q",
+            "-p",
+            "MemoryMax=4G",
+            "-p",
+            "MemorySwapMax=0",
+            "choom",
+            "-n",
+            "500",
+            "--",
+            "timeout",
+            "300"
+          ]
+        },
+        "authorizedSingleProbeCommand": "python3 -B verification/experiments/callback-cache/diagnose.py --probe unchanged_repeat"
+      },
+      "classification": {
+        "category": "unchanged_behavior_and_key_solver_open",
+        "missingCodeDependency": false,
+        "misleadingImpactReport": false,
+        "staleProofServed": false,
+        "freshCheckerMistake": false,
+        "explanation": "Both builds satisfy the property on the JVM, production closure has no missing callback dependency, `jvmcontract impact` reports `unchanged`, and ClaimKeys match; actual warm-vs-cold native verdict remains open until the 4-stage scoped solver probe runs."
+      }
+    }
+  }
+}

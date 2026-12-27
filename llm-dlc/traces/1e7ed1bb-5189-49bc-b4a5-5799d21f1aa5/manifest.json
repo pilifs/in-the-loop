@@ -12,41 +12,49 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T14:33:37Z",
-  "duration_seconds": 22924,
+  "ended": "2026-12-27T18:44:17Z",
+  "duration_seconds": 37964,
   "stats": {
-    "turns": 1,
-    "api_calls": 220,
-    "tool_calls": 302,
-    "tool_errors": 10,
-    "compactions": 2,
+    "turns": 2,
+    "api_calls": 366,
+    "tool_calls": 515,
+    "tool_errors": 14,
+    "compactions": 3,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 1790035,
-      "output_tokens": 407355,
-      "cache_read_input_tokens": 61437105,
+      "input_tokens": 2562921,
+      "output_tokens": 634616,
+      "cache_read_input_tokens": 100718612,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 128,
-    "Bash": 108,
-    "update_steps": 21,
-    "manage_task": 17,
-    "Edit": 15,
-    "Write": 13
+    "Read": 219,
+    "Bash": 183,
+    "update_steps": 38,
+    "Edit": 28,
+    "Write": 25,
+    "manage_task": 22
   },
   "files_touched": [
     "lib/tests/reuse_summaries.rs",
     "llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json",
+    "llm-dlc/regressions/esc-486b482647d84b5a99699a5fc70df708.json",
+    "verification/experiments/callback-cache/README.md",
+    "verification/experiments/callback-cache/check_callback_cache.py",
+    "verification/experiments/callback-cache/diagnose.py",
+    "verification/experiments/callback-cache/static_inspector.rs",
+    "verification/experiments/callback-cache/test_classify.py",
     "verification/experiments/lean-trial-hybrid/README.md",
     "verification/experiments/lean-trial-hybrid/check.rs",
     "verification/experiments/lean-trial-hybrid/evidence.json",
     "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
     "verification/experiments/lean-trial-hybrid/lean/recipe.json",
+    "~/.cache/in-the-loop/lc-3-q180-worker-model-note.md",
     "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md",
-    "~/.cache/in-the-loop/reports/lc-3-q142-L-C-3.md"
+    "~/.cache/in-the-loop/reports/lc-3-q142-L-C-3.md",
+    "~/.cache/in-the-loop/reports/lc-3-q180-L-C-3.md"
   ],
   "context_windows": [
     {
@@ -80,24 +88,38 @@
     {
       "index": 2,
       "started": "2026-12-27T14:24:13Z",
-      "ended": "2026-12-27T14:33:37Z",
-      "turns": 0,
-      "api_calls": 18,
+      "ended": "2026-12-27T18:17:10Z",
+      "turns": 1,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 150963,
-        "output_tokens": 23078,
-        "cache_read_input_tokens": 1807750,
+        "input_tokens": 598103,
+        "output_tokens": 163609,
+        "cache_read_input_tokens": 30108590,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 137295
+      "peak_context_tokens": 503868
+    },
+    {
+      "index": 3,
+      "started": "2026-12-27T18:17:10Z",
+      "ended": "2026-12-27T18:44:17Z",
+      "turns": 0,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 325746,
+        "output_tokens": 86730,
+        "cache_read_input_tokens": 10980667,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 268673
     }
   ],
   "log": {
-    "sha256": "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3",
-    "bytes": 3109099,
-    "lines": 582,
+    "sha256": "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706",
+    "bytes": 4887809,
+    "lines": 972,
     "gzip_bytes": null,
-    "cutId": "06cb0c629e5e429d3e5e35209c2795fa1346a2ffcd0abd9883aee7592b8d7cdf",
+    "cutId": "2a6f4864232f6da0a762476b9eafb1b97fb8ee26adac5d19ba035a6c6682d2ca",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -206,6 +228,38 @@
       "summary": "Link summary call-site escape record to its guard fix",
       "body": "Record fix commit ac20f422716c3848a36cdab4321cd273dd5f14a7 in llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json and verify zero open escape items and full guard matching across the series.",
       "log_sha256": "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3"
+    },
+    {
+      "change_id": "qznqqnmsxmnwunmwnltoymrwpkolmuop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q180 callback-only Java property cache diagnostic",
+      "body": "Add an isolated, zero-repair diagnostic under verification/experiments/callback-cache/ (README.md, diagnose.py, static_inspector.rs, check_callback_cache.py, and results.json) evaluating whether changing only an indirectly called callback body in Java (Objects.hashCode(new K(n)) and Op o = new A(); IntSupplier s = o::get; s.getAsInt()) leaves a cached native scalar property proof standing, alongside direct-dispatch, unrelated-edit, and unchanged-repeat controls.\n\nSeparate physical JVM observations, independent JVMS section 4 bytecode and BootstrapMethods dependency derivation against production closure::closure parts, jvmcontract impact and gaps CLI checks, production CanonicalClaim and ClaimKey projection (plus 8 non-code key-sensitivity mutations), and 4-stage fresh-process warm-vs-cold classification enforcing the prescribed 4 GiB / 300 s systemd-run user scope without unscoped fallback. Verified with check_callback_cache.py (6/6 passed), doc_links.py --changed, test_costs.py lint, test_costs.py run --changed (run d1ddff4c21e243d58f7eef668a982f1d: 17/18 quick Python suites, 190 tests, 236 replays; nested bwrap limitation on test_workflow_replay.py), pipeline.py submit --dry-run, factory result answer, and sync.py scan.",
+      "log_sha256": "f82726b613283fb72ab7919bd332edeeec0e1cf5b9bd396969e7d262e2a2ba9b"
+    },
+    {
+      "change_id": "zusvyrolpxqpkmptsppwltskqrtzrwqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require stored cache provenance and checkout-bound tools in Q180",
+      "body": "Tighten verification/experiments/callback-cache/diagnose.py to require a verified Build A cache record with non-empty provenance, an exact non-search Build A repeat hit, matching key/provenance/cache record on warm Build B, stable normalized prove commands and domains/settings across all four stages, separate timeout and non-JSON tool-failure buckets from safe refusals, bind jvmcontract and static_inspector strictly via cargo build --offline --locked --message-format=json on the active checkout, and leave dynamic native routing open when unprobed. Verified with check_callback_cache.py (6/6), test_classify.py (2/2), doc_links.py --changed, test_costs.py lint, and test_costs.py run --changed --from eade98198b2824190c5d5251d51e54ccf634721f.",
+      "log_sha256": "7f85f7bdb7213d677c8ce69cff7f257f722e65dd61597d9e4129a8770071d6f1"
+    },
+    {
+      "change_id": "txlpswpxmkytpwmnvtksxvrmtryumsxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link Q180 callback-cache classifier escape to its unit guard",
+      "body": "Record fix 5b149c1bf307bcb2848c7c23748844df843699bc in llm-dlc/regressions/esc-486b482647d84b5a99699a5fc70df708.json and verify guard linkage with test_classify.py::ClassifyRouteGuards.test_stale_proof_requires_stored_a_record_exact_repeat_and_stable_command.",
+      "log_sha256": "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2"
+    },
+    {
+      "change_id": "zzzpkxxpzwsosxwtonlkzulsrvltwupr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Support SHA-256-verified prebuilt binaries for capped Q180 review runs",
+      "body": "Add --prebuilt-jvmcontract and --prebuilt-inspector to verification/experiments/callback-cache/diagnose.py so 4 GiB memory-capped review sessions can run the unmodified diagnostic without a cold Cargo build, enforcing SHA-256 verification of both binaries and all pinned checkout Rust/Cargo source digests against results.json. Verified with test_classify.py (3/3), check_callback_cache.py (6/6), doc_links.py --changed, test_costs.py lint, and test_costs.py run --changed --from eade98198b2824190c5d5251d51e54ccf634721f.",
+      "log_sha256": "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706"
     }
   ],
   "logs": {
@@ -323,6 +377,42 @@
       "lines": 582,
       "gzip_bytes": null,
       "cutId": "06cb0c629e5e429d3e5e35209c2795fa1346a2ffcd0abd9883aee7592b8d7cdf",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "f82726b613283fb72ab7919bd332edeeec0e1cf5b9bd396969e7d262e2a2ba9b": {
+      "url": null,
+      "bytes": 4064755,
+      "lines": 769,
+      "gzip_bytes": null,
+      "cutId": "469943c4240c07b409a72c35fcdc1e60ed60f918b148b373bfdf1781bd40780d",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "7f85f7bdb7213d677c8ce69cff7f257f722e65dd61597d9e4129a8770071d6f1": {
+      "url": null,
+      "bytes": 4798044,
+      "lines": 929,
+      "gzip_bytes": null,
+      "cutId": "a237649ca17ebbfa3afa7b61d7e9ce5f96eee3eb88c0fffe3e51f8dec66e1bff",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "83947e74ee941aa8e69277c3362cfa2aa0da0e83c79a0c5dce905b2b294d3aa2": {
+      "url": null,
+      "bytes": 4809094,
+      "lines": 938,
+      "gzip_bytes": null,
+      "cutId": "697b50cfdadf6adfec426ef4c68674a231ac5c8fb70eb586e021486dc7027ea8",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "d78a7797ad291f5756bb250f47a49281761185b8856f125b250c33470b894706": {
+      "url": null,
+      "bytes": 4887809,
+      "lines": 972,
+      "gzip_bytes": null,
+      "cutId": "2a6f4864232f6da0a762476b9eafb1b97fb8ee26adac5d19ba035a6c6682d2ca",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
