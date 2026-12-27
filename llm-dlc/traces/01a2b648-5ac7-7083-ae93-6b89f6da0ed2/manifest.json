@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b648-5ac7-7083-ae93-6b89f6da0ed2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are lc-r-5, the reviewer of team lc-5. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-5-1. There is no work for you yet, so stop after joining. Work co",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-27T08:14:00.724Z",
+  "ended": "2026-12-27T12:49:14.541Z",
+  "duration_seconds": 16514,
+  "stats": {
+    "turns": 5,
+    "api_calls": 224,
+    "tool_calls": 394,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 284407,
+    "usage": {
+      "input_tokens": 276920,
+      "output_tokens": 46741,
+      "cache_read_input_tokens": 37289638,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 219,
+    "Bash": 175
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:14:00.724Z",
+      "ended": "2026-12-27T12:49:14.541Z",
+      "turns": 5,
+      "api_calls": 224,
+      "usage": {
+        "input_tokens": 276920,
+        "output_tokens": 46741,
+        "cache_read_input_tokens": 37289638,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 284407
+    }
+  ],
+  "log": {
+    "sha256": "12d7b91053321f6fee17242448673504d273cb174e2efec53f9bfad94af7a273",
+    "bytes": 2296891,
+    "lines": 1694,
+    "gzip_bytes": null,
+    "cutId": "56172cc460760156b2c109abc6f3a7d8ac6c23c36c3b09aaba7866820a1bcecf",
+    "generation": 1,
+    "stream": "01a2b648-5ac7-7083-ae93-6b89f6da0ed2"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "yltxwtwszlyrltumsxlttuvmzmvkyysy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-answers-outside-receipts · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-225700-older-answers-outsid-345-93754f40: failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "12d7b91053321f6fee17242448673504d273cb174e2efec53f9bfad94af7a273"
+    }
+  ],
+  "logs": {
+    "12d7b91053321f6fee17242448673504d273cb174e2efec53f9bfad94af7a273": {
+      "url": null,
+      "bytes": 2296891,
+      "lines": 1694,
+      "gzip_bytes": null,
+      "cutId": "56172cc460760156b2c109abc6f3a7d8ac6c23c36c3b09aaba7866820a1bcecf",
+      "stream": "01a2b648-5ac7-7083-ae93-6b89f6da0ed2",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

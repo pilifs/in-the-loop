@@ -1,0 +1,1072 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-225700-older-answers-outsid-345-93754f40",
+  "title": "Decide 16 older tasks of example 345 again (selectors)",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 21m45s, peak 434.1 MiB (estimated 1h12m, 3.0 GiB); 57 output file(s) changed",
+  "attention": [
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-225700-older-answers-outsid-345-93754f40.json",
+    "sha256": "744a9485461cbc89430f1330c157a4fa81fba3ebb1c0ec43f6f8e296a3605f4f",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-225700-older-answers-outsid-345-93754f40",
+      "title": "Decide 16 older tasks of example 345 again (selectors)",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 345-paged-importer-upgrades that only an older checker has decided and whose answers are kept outside its receipts (selectors), with the current one, and compares each answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "345"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided task leaves the checker's statistics, and the script exits 0",
+      "case": "345",
+      "batch": {
+        "id": "older-answers-outside-receipts",
+        "row": "345",
+        "work": "93754f40129ba133c70932610f09b2480cf3864d9ce0c3053dae317a2ffd6fac"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T22:57:00+00:00"
+      },
+      "source": {
+        "revision": "8c98ae9397b0345b5a5cad0102a477eb71872728"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "72m",
+        "timeout": "216m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py selectors 345"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/selectors/345.json",
+        "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades"
+      ],
+      "supersedes": "20261225-225700-older-answers-outsid-345-044c2f30"
+    }
+  },
+  "sourceCommit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+  "runnerRoles": {
+    "source": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+        "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+        "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T12:15:20+00:00",
+  "finishedAt": "2026-12-27T12:46:28+00:00",
+  "wallSeconds": 1868.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d61eb33a8ba04c5f8577e20b34efae8e",
+      "sequence": 17,
+      "active": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 13,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 14,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 15,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 16,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 60395098112
+        }
+      ]
+    },
+    "code": {
+      "digest": "f510b110ec93c92b8d402f0b7669e833e676bf15089cd968d3cdd3ed83cc64d7",
+      "commit": "3151a22224bd96f4a6067342f3a4d7af8d2510d2",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 12960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 4320.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 455213056,
+    "wallSeconds": 1305.6,
+    "cpuSeconds": 2387.5,
+    "memoryOfEstimate": 0.14,
+    "durationOfEstimate": 0.3
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py selectors 345",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 1305.4360167449922,
+        "truncated": false
+      },
+      "timeoutSeconds": 12960.0,
+      "cancelled": false,
+      "wallSeconds": 1305.636,
+      "cpuSeconds": 2387.461,
+      "cpuThrottledSeconds": 17.0,
+      "peakMemoryBytes": 455213056,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 23,
+        "bytes": 1419,
+        "sha256": "a654891aa597425364094e90b579246a9ecdd9bc3af93c214650f8aa994ebac5",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "bytes-fix-fix established, 96/96 admitted selectors",
+        "count-fix-fix established, 96/96 admitted selectors",
+        "page-fix-fix established, 96/96 admitted selectors",
+        "positive-fix-fix established, 24/24 admitted selectors",
+        "",
+        "bytes-fix-parent established, 96/96 admitted selectors",
+        "count-fix-parent refuted, 1/96 admitted selectors",
+        "page-fix-parent refuted, 1/96 admitted selectors",
+        "positive-fix-parent established, 24/24 admitted selectors",
+        "",
+        "bytes-parent-fix refuted, 1/96 admitted selectors",
+        "count-parent-fix established, 96/96 admitted selectors",
+        "page-parent-fix refuted, 1/96 admitted selectors",
+        "positive-parent-fix established, 24/24 admitted selectors",
+        "",
+        "bytes-parent-parent refuted, 1/96 admitted selectors",
+        "count-parent-parent refuted, 1/96 admitted selectors",
+        "page-parent-parent refuted, 1/96 admitted selectors",
+        "positive-parent-parent established, 24/24 admitted selectors",
+        "",
+        "345-paged-importer-upgrades: 16 of 16 verdicts are the same",
+        "345-paged-importer-upgrades: proved under other assumptions than the stored ones: count-fix-fix, count-parent-fix, page-fix-fix, positive-fix-fix, positive-fix-parent, positive-parent-fix, positive-parent-parent",
+        "345-paged-importer-upgrades: 7 of 16 outputs have a stored answer that states no assumptions to hold the new list against, which is kept and is no difference: bytes-parent-fix, bytes-parent-parent, count-fix-parent, count-parent-parent, page-fix-parent, page-parent-fix, page-parent-parent"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345.json",
+      "change": "added",
+      "bytes": 158355,
+      "sha256": "8f9732ad743fe096f41990dc4e3f3b1c87d7f540b4b055b8ecb1e7e3920febc7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/8f5674fbcd047cc29fa2/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3830,
+      "sha256": "4bb79b72b3d0c941d25fe21c3c178e5b5d117ac74ce55087f86bdf4a58466064",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/8f5674fbcd047cc29fa2/cases.tar.gz",
+      "change": "added",
+      "bytes": 15210,
+      "sha256": "e2b940ccdb21a31132ce3457acbd7f3e1c6d2f4f7f890cab0be9dfb7727a294e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/aa55dd2a0585bc2b40ec/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "6aa1d2025f2ccdc82228acabda0b5d8b2a7bc79f21b3208111b128a40abe3769",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/aa55dd2a0585bc2b40ec/cases.tar.gz",
+      "change": "added",
+      "bytes": 15450,
+      "sha256": "7238563598592d743ea468b3696905dcfdda7114dd3a579eee43eded46608fe8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/dddaa5d629cb5585394f/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "e9cdefc2d9e6f656c222a39fd7772fbd2f534267bc1264bfca8a1a9706770d36",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/dddaa5d629cb5585394f/cases.tar.gz",
+      "change": "added",
+      "bytes": 12864,
+      "sha256": "00cf22c0129bb4f7abc9b5dcfa7575d64c1b113e5e632c28c617e2f0f9443b27",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/bytes-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/bytes-fix-fix/result.json",
+      "change": "added",
+      "bytes": 65085,
+      "sha256": "a2c48a2cf19cbd44d76c23217a6bb7b50cdf7d953528d5cf9b410feba337fc65",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/count-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/count-fix-fix/result.json",
+      "change": "added",
+      "bytes": 105851,
+      "sha256": "fe69261242a4746bc1f95d99115ffccf4a13d63c7c25d68430e54f03da3b9fc0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/page-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/page-fix-fix/result.json",
+      "change": "added",
+      "bytes": 105830,
+      "sha256": "475fa67db210400c91777f3948c12a1d0473736d646363682d17be3571cce1c9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/positive-fix-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "1b7355732e17cf39e2e0aec92f2bd5c6db5610e0e1c925d327ad17f4d46a029e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/positive-fix-fix/result.json",
+      "change": "added",
+      "bytes": 29821,
+      "sha256": "bd9a2d947ab785de88bf34abfa253d40a55c60ff0bd432e7f9f616f0bdae222e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b28c6a97259bfaaa1383/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3830,
+      "sha256": "4bb79b72b3d0c941d25fe21c3c178e5b5d117ac74ce55087f86bdf4a58466064",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b28c6a97259bfaaa1383/cases.tar.gz",
+      "change": "added",
+      "bytes": 19021,
+      "sha256": "853483eb7a797a45c0435dd7450d0e3396e6ad8d73509732c09c1352afdec1ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b922647ea22fe2b1c204/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "e9cdefc2d9e6f656c222a39fd7772fbd2f534267bc1264bfca8a1a9706770d36",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b922647ea22fe2b1c204/cases.tar.gz",
+      "change": "added",
+      "bytes": 12450,
+      "sha256": "825caa4847443ad6e5d77aa43bceca904351fb9a30be1c663f23a60b06f35f04",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/d8081281f1a1f1deb5d3/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "6aa1d2025f2ccdc82228acabda0b5d8b2a7bc79f21b3208111b128a40abe3769",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/d8081281f1a1f1deb5d3/cases.tar.gz",
+      "change": "added",
+      "bytes": 18860,
+      "sha256": "7bf042104c58593973f2ddd4f12576884da280dfd621fb4652c0c13bbc15a3b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/bytes-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/bytes-fix-parent/result.json",
+      "change": "added",
+      "bytes": 65125,
+      "sha256": "7bb28fa6483aca78e76f41dd7c94f037f420dd40ea1683898d8213ab991b3f9e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/count-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/count-fix-parent/result.json",
+      "change": "added",
+      "bytes": 8128,
+      "sha256": "bcb31344ea7656c314409e6cae4dba22f5ffeb19a3a4df7259ed0cd5467a6b5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/page-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/page-fix-parent/result.json",
+      "change": "added",
+      "bytes": 8122,
+      "sha256": "de8505df2910c99d01edac4a0bf751174f68c4bc608df3fc1e713b34efc0f000",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/positive-fix-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "1b7355732e17cf39e2e0aec92f2bd5c6db5610e0e1c925d327ad17f4d46a029e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/positive-fix-parent/result.json",
+      "change": "added",
+      "bytes": 29852,
+      "sha256": "c287ad6445f4b28b306733f98a1faacb3e8584ef0d119b3b4f52847944626623",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/01098e3553bfb621135f/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3830,
+      "sha256": "4bb79b72b3d0c941d25fe21c3c178e5b5d117ac74ce55087f86bdf4a58466064",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/01098e3553bfb621135f/cases.tar.gz",
+      "change": "added",
+      "bytes": 19469,
+      "sha256": "6f1f69ec6bb1b5ba8923c6ac5714fb6b5d4f4cc02975351801e79e41e2e346f0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/16a58d25d055aa427b1c/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "6aa1d2025f2ccdc82228acabda0b5d8b2a7bc79f21b3208111b128a40abe3769",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/16a58d25d055aa427b1c/cases.tar.gz",
+      "change": "added",
+      "bytes": 15053,
+      "sha256": "aa080574e2e9d7577828274aac759a3e39249c36b46973f23563d2e8af2d9b89",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/a7db002e65eb1037bbf4/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "e9cdefc2d9e6f656c222a39fd7772fbd2f534267bc1264bfca8a1a9706770d36",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/a7db002e65eb1037bbf4/cases.tar.gz",
+      "change": "added",
+      "bytes": 14938,
+      "sha256": "499a8b9d7e03ee910f05e4d7b7a25963ba3a794ef2bdfc3ba321f00c5ff42053",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/bytes-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/bytes-parent-fix/result.json",
+      "change": "added",
+      "bytes": 7687,
+      "sha256": "9a086a9f0daa27f06c578b912bb187492ad576973bb881f3eb85525251acd00c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/count-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/count-parent-fix/result.json",
+      "change": "added",
+      "bytes": 105896,
+      "sha256": "1b5a19b7521104c98bc8e638838cd69a6b6816ed2f07f2ebbcebd627b1b3c5a7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/page-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/page-parent-fix/result.json",
+      "change": "added",
+      "bytes": 8121,
+      "sha256": "1e0f4321bc4c290c474c90c32b24c9cedb68bc5171974315b1e2787420fc6a41",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/positive-parent-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "1b7355732e17cf39e2e0aec92f2bd5c6db5610e0e1c925d327ad17f4d46a029e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/positive-parent-fix/result.json",
+      "change": "added",
+      "bytes": 29841,
+      "sha256": "4585fc5d56a994a9f67e84a5ace58a1b7ddfc078560fb178ee52383e3b62bd48",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/4c87ee7b78572798d448/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3830,
+      "sha256": "4bb79b72b3d0c941d25fe21c3c178e5b5d117ac74ce55087f86bdf4a58466064",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/4c87ee7b78572798d448/cases.tar.gz",
+      "change": "added",
+      "bytes": 21304,
+      "sha256": "407a2ebf59394d91047f9d309ef28a8563413f432740553e03249b0fd3e4cca0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/cf2f7551ef0a1facbae2/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "e9cdefc2d9e6f656c222a39fd7772fbd2f534267bc1264bfca8a1a9706770d36",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/cf2f7551ef0a1facbae2/cases.tar.gz",
+      "change": "added",
+      "bytes": 14976,
+      "sha256": "40d39f965d33af2d7f45cbac4f1f83b1246353f23f0c3803a0397db3e14bca8b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/e44c1cf74f5300f220d5/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 3831,
+      "sha256": "6aa1d2025f2ccdc82228acabda0b5d8b2a7bc79f21b3208111b128a40abe3769",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/e44c1cf74f5300f220d5/cases.tar.gz",
+      "change": "added",
+      "bytes": 18122,
+      "sha256": "a6eeec45ebecdef55adffe92eb8dcaea221502b32e0403101bf6d048464c06b9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/bytes-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/bytes-parent-parent/result.json",
+      "change": "added",
+      "bytes": 7718,
+      "sha256": "a6365988ae65a7bafd726cece62f9453af4fa6e807dcc4ca973774c46546bc79",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/count-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/count-parent-parent/result.json",
+      "change": "added",
+      "bytes": 8156,
+      "sha256": "e7dc17250a798f8cfb48351f92b53df66ca12a81f15331dd69931f7832470096",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/page-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "df708ddb1906f1f737177ccbc5c1c2aba7a940258cdc39c7d06b806da2d2d980",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/page-parent-parent/result.json",
+      "change": "added",
+      "bytes": 8144,
+      "sha256": "1eb875737a2debcf7b317a12f346852b521891519e1a630b7fbee89ea587626c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/positive-parent-parent/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 3501,
+      "sha256": "1b7355732e17cf39e2e0aec92f2bd5c6db5610e0e1c925d327ad17f4d46a029e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/positive-parent-parent/result.json",
+      "change": "added",
+      "bytes": 29886,
+      "sha256": "b01d0185de1135c46c25eaf490d2df154ab032033bdcc767b8c227a52197b8ff",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T12:48:27+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/selectors/345.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/8f5674fbcd047cc29fa2/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/8f5674fbcd047cc29fa2/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/aa55dd2a0585bc2b40ec/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/aa55dd2a0585bc2b40ec/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/dddaa5d629cb5585394f/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/dddaa5d629cb5585394f/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/bytes-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/bytes-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/count-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/count-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/page-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/page-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/positive-fix-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/positive-fix-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b28c6a97259bfaaa1383/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b28c6a97259bfaaa1383/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b922647ea22fe2b1c204/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b922647ea22fe2b1c204/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/d8081281f1a1f1deb5d3/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/d8081281f1a1f1deb5d3/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/bytes-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/bytes-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/count-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/count-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/page-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/page-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/positive-fix-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/positive-fix-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/01098e3553bfb621135f/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/01098e3553bfb621135f/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/16a58d25d055aa427b1c/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/16a58d25d055aa427b1c/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/a7db002e65eb1037bbf4/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/a7db002e65eb1037bbf4/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/bytes-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/bytes-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/count-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/count-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/page-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/page-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/positive-parent-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/positive-parent-fix/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/4c87ee7b78572798d448/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/4c87ee7b78572798d448/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/cf2f7551ef0a1facbae2/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/cf2f7551ef0a1facbae2/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/e44c1cf74f5300f220d5/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/e44c1cf74f5300f220d5/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/bytes-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/bytes-parent-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/count-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/count-parent-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/page-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/page-parent-parent/result.json",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/positive-parent-parent/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/positive-parent-parent/result.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/selectors/345.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/8f5674fbcd047cc29fa2/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/8f5674fbcd047cc29fa2/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/aa55dd2a0585bc2b40ec/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/aa55dd2a0585bc2b40ec/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/dddaa5d629cb5585394f/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/calls/dddaa5d629cb5585394f/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/bytes-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/bytes-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/count-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/count-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/page-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/page-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/positive-fix-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-fix/20261227T122445Z-96195b2d/tasks/positive-fix-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b28c6a97259bfaaa1383/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b28c6a97259bfaaa1383/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b922647ea22fe2b1c204/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/b922647ea22fe2b1c204/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/d8081281f1a1f1deb5d3/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/calls/d8081281f1a1f1deb5d3/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/bytes-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/bytes-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/count-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/count-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/page-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/page-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/positive-fix-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/fix-parent/20261227T123313Z-070ec2f8/tasks/positive-fix-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/01098e3553bfb621135f/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/01098e3553bfb621135f/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/16a58d25d055aa427b1c/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/16a58d25d055aa427b1c/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/a7db002e65eb1037bbf4/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/calls/a7db002e65eb1037bbf4/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/bytes-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/bytes-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/count-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/count-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/page-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/page-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/positive-parent-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-fix/20261227T123742Z-0c5b10a7/tasks/positive-parent-fix/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/4c87ee7b78572798d448/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/4c87ee7b78572798d448/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/cf2f7551ef0a1facbae2/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/cf2f7551ef0a1facbae2/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/e44c1cf74f5300f220d5/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/calls/e44c1cf74f5300f220d5/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/bytes-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/bytes-parent-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/count-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/count-parent-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/page-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/page-parent-parent/result.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/positive-parent-parent/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades/parent-parent/20261227T124307Z-50f04d30/tasks/positive-parent-parent/result.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "edb972188fee37f239e74cfc1118aebc0f72dce34790d6548c287b001629c0fd",
+    "disk": {
+      "resultBytes": 2236416,
+      "retainedBytes": 4307947520
+    }
+  },
+  "attempt": {
+    "id": "20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-225700-older-answers-outsid-345-93754f40/001-b5b77e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-345-93754f40/20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-345-93754f40/20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-345-93754f40/20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-345-93754f40/20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/d5ef968619fe313baf806ae0bce48ea1c622e216/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 561.7,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 56
+      },
+      "producer": "20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 134300.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1868.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 561.7,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1305.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2387.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 1305.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T12:13:35+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T12:15:19+00:00",
+      "admittedAt": "2026-12-27T12:15:20+00:00",
+      "startedAt": "2026-12-27T12:15:20+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 105.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T124628Z-748765e2e0f05c76",
+      "outputs": "20261227T124629Z-027933ecadd10544",
+      "diff": "20261227T124629Z-262807ac563e212e",
+      "workdir": "20261227T124728Z-07935518fea591c6"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-225700-older-answers-outsid-345-93754f40.001.b5b77e",
+    "generation": "42d58b9f6eaf4d9c4925986c8360e28f",
+    "access": "ordinary",
+    "review": {
+      "members": 124,
+      "bytes": 2646356,
+      "allocation": "3f29559eae6f14e182291cc3491d8e49",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 206563860480,
+    "peakBytes": 4321497088,
+    "endBytes": 4307906560,
+    "retainedBytes": 4307906560,
+    "samples": 102,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4321476608,
+        "bytes": 4307886080,
+        "inodes": 160696
+      }
+    }
+  }
+}

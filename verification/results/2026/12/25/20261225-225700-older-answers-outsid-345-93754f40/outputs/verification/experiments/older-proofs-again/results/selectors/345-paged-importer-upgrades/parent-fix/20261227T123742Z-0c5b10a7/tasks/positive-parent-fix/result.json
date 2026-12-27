@@ -1,0 +1,851 @@
+{
+  "schema": "native-selector-proof/v1",
+  "identity": {
+    "sourceClaim": "02d73a91c1961a1f",
+    "inputsKey": "df6b25906d41149aa585e9abbc6f55f55f7c0730381997ff56b9ff0de174ddc8",
+    "revisions": [
+      "parent-fix"
+    ],
+    "expected": "established",
+    "sourceLocks": {
+      "parent-fix": "0d399372e2abc798ee88f062303de7e6137355c167b70c2120f96484bb8f5586"
+    }
+  },
+  "task": "positive-parent-fix",
+  "revision": "parent-fix",
+  "entry": "importer.Projection#page(I)I",
+  "interface": false,
+  "guard": "code >= 0 && code < 96 && (code & 6) == 0",
+  "parameter": "code",
+  "assertion": "result == 1",
+  "bounds": {
+    "unwind": 96,
+    "maxArrayLength": 96
+  },
+  "envelope": [
+    0,
+    95
+  ],
+  "maxCases": 4096,
+  "admitted": [
+    0,
+    1,
+    8,
+    9,
+    16,
+    17,
+    24,
+    25,
+    32,
+    33,
+    40,
+    41,
+    48,
+    49,
+    56,
+    57,
+    64,
+    65,
+    72,
+    73,
+    80,
+    81,
+    88,
+    89
+  ],
+  "JDK": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checker": {
+    "commit": "8c98ae9397b0345b5a5cad0102a477eb71872728",
+    "libTree": "d5ef968619fe313baf806ae0bce48ea1c622e216",
+    "sha256": "cbadc8bfaa5f789faa854d7a077bea26bf789ba70ac75e7252adcc066df553af"
+  },
+  "classpath": [
+    {
+      "path": "adapter-parent-fix.jar",
+      "sha256": "bf22b30bf9d9a5acd671d3c9d7a056b8dcc03fd9b279560d39c49485b5a85319",
+      "role": "adapter"
+    },
+    {
+      "path": "parent-fix.jar",
+      "sha256": "5d0a2eefe440fc7795a177e2fc37c8c1cce0d4c77ce5c08128d3f5e9410713cc",
+      "role": "original"
+    },
+    {
+      "path": "libraries/io-parent.jar",
+      "sha256": "5f1fad346ceabd2c670e2a40b844ec80b6c63ec8f2ce03ce3b5debb88850506a",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/csv-fix.jar",
+      "sha256": "98986788babf396a8baa51d3dd3f35e3533ab0212cfb2e90895915bf4fdd9701",
+      "role": "dependency"
+    },
+    {
+      "path": "libraries/codec.jar",
+      "sha256": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
+      "role": "dependency"
+    }
+  ],
+  "correspondence": [
+    {
+      "revision": "parent-fix",
+      "entry": "importer.Projection#page(I)I",
+      "adapterSha256": "bf22b30bf9d9a5acd671d3c9d7a056b8dcc03fd9b279560d39c49485b5a85319",
+      "adapterClassSha256": "d670e786fe5c9e39e0e42201593288dcb9c4a34253195d72446e3b7c913833b0",
+      "subject": {
+        "class": "importer.PageImporter",
+        "method": "page",
+        "descriptor": "([BZZII)Ljava/util/List;",
+        "loadedFrom": "parent-fix.jar",
+        "classSha256": "b00740383acd7e63b1af061e0101518780826b8625f9576ef040191bfb3f1585",
+        "adapterCalls": [
+          "importer.PageImporter#page([BZZII)Ljava/util/List;",
+          "importer.PageImporter#remaining([BZZ)[B",
+          "importer.PageImporter$Row#fields()Ljava/util/List;",
+          "importer.PageImporter$Row#number()J"
+        ],
+        "adapterCallsTarget": true
+      },
+      "mapping": "Bits 4 through 0 select BOM, one-byte reads, preview/reset, start minus one and cap minus one. The high bits select one of three literal documents. A fresh input stream is used for each observer.",
+      "jdk": {
+        "JAVA_VERSION": "21.0.13",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+        "OS_ARCH": "x86_64"
+      },
+      "cases": 96,
+      "disagreements": 0
+    }
+  ],
+  "ruleSha256": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+  "emitter": "jvmcontract-batch-result/v1",
+  "batch": {
+    "wall": 0.011,
+    "workers": 0,
+    "cpuSeconds": 0.0086,
+    "peakRssBytes": 81788928,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "ruleFiles": {
+    "examples/tools/targets/native_selectors.py": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+    "lib/python/jvmcontract_io.py": "93c8a85859fe1afae92ba5d099081cd0ceae3e640f856a71aabc51c0a37e5c82"
+  },
+  "admissionClass": "tasks/positive-parent-fix/Admission.jvm-bytecode",
+  "admissionSha256": "1b7355732e17cf39e2e0aec92f2bd5c6db5610e0e1c925d327ad17f4d46a029e",
+  "callsClass": "calls/01098e3553bfb621135f/Calls.jvm-bytecode",
+  "callsSha256": "4bb79b72b3d0c941d25fe21c3c178e5b5d117ac74ce55087f86bdf4a58466064",
+  "checked": [
+    {
+      "selector": 0,
+      "status": "established",
+      "target": "verificationselectors.Calls#p0()",
+      "exit": 0,
+      "wallSeconds": 3.570698051,
+      "usage": {},
+      "rawSha256": "60545d105a870232c403a8682ea70998f9db4bbb377ce938df8c9e641f3aad51",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p0/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 1,
+      "status": "established",
+      "target": "verificationselectors.Calls#p1()",
+      "exit": 0,
+      "wallSeconds": 3.956192593,
+      "usage": {},
+      "rawSha256": "5c6a36a1b7cb1fd0b99a724a64e1166af107b956e8ed42dd2741aec6d2ce51e1",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p1/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 8,
+      "status": "established",
+      "target": "verificationselectors.Calls#p8()",
+      "exit": 0,
+      "wallSeconds": 3.165371703,
+      "usage": {},
+      "rawSha256": "31e0f3cea1a2c86ae8227cf748f54ec57cdf83daf3e53eabee050357ab4cf6a3",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p8/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 9,
+      "status": "established",
+      "target": "verificationselectors.Calls#p9()",
+      "exit": 0,
+      "wallSeconds": 3.762193899,
+      "usage": {},
+      "rawSha256": "381a2ff5772cce71719d6ddf3cf5b8b5510ff518b5fd6b6813bd29e8a218efac",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p9/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 16,
+      "status": "established",
+      "target": "verificationselectors.Calls#p16()",
+      "exit": 0,
+      "wallSeconds": 2.285815353,
+      "usage": {},
+      "rawSha256": "c26e3411c485c2eba71a6bc81981cc3664e45d1e54647b1b789e0f80033607cb",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p16/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 17,
+      "status": "established",
+      "target": "verificationselectors.Calls#p17()",
+      "exit": 0,
+      "wallSeconds": 3.19924148,
+      "usage": {},
+      "rawSha256": "ca228f5e1feb54e62b0993afbaa7243d99f518284129bf6a07ce76f6f8a5b6c4",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p17/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 24,
+      "status": "established",
+      "target": "verificationselectors.Calls#p24()",
+      "exit": 0,
+      "wallSeconds": 3.639041421,
+      "usage": {},
+      "rawSha256": "e0683f6955b48378ff2f42b0a9dfcea4fad6b5558a042f128abf3ac82f3c385a",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p24/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 25,
+      "status": "established",
+      "target": "verificationselectors.Calls#p25()",
+      "exit": 0,
+      "wallSeconds": 4.071175285,
+      "usage": {},
+      "rawSha256": "0890e7648b7a608b1f6f11eef04c27867109e73a9e7fd137214d34fdb2cb64da",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p25/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 32,
+      "status": "established",
+      "target": "verificationselectors.Calls#p32()",
+      "exit": 0,
+      "wallSeconds": 1.946026001,
+      "usage": {},
+      "rawSha256": "68d682b41a6dc0f0d016bcbfc650f4b04617c376804b350cba8b0951aeb6f2dc",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p32/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 33,
+      "status": "established",
+      "target": "verificationselectors.Calls#p33()",
+      "exit": 0,
+      "wallSeconds": 2.197212493,
+      "usage": {},
+      "rawSha256": "53530fee0558a92241978fde602c96006d2447bec4decd7ce2443c47d752f4a5",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p33/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 40,
+      "status": "established",
+      "target": "verificationselectors.Calls#p40()",
+      "exit": 0,
+      "wallSeconds": 2.643766628,
+      "usage": {},
+      "rawSha256": "661749165804c7d1bbe49237642bd5e0fe881c65267c62f4de6faeba6f01f026",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p40/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 41,
+      "status": "established",
+      "target": "verificationselectors.Calls#p41()",
+      "exit": 0,
+      "wallSeconds": 3.05342904,
+      "usage": {},
+      "rawSha256": "de3a1c0ab197a82570d89e0fcc4910f8e6b779a359db6b39bec946b5a985c5b8",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p41/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 48,
+      "status": "established",
+      "target": "verificationselectors.Calls#p48()",
+      "exit": 0,
+      "wallSeconds": 2.37416861,
+      "usage": {},
+      "rawSha256": "4a49f5787033adf3d6f3b5b4fe67cfba1c2ec66650142fbe38b2172f03067e6c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p48/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 49,
+      "status": "established",
+      "target": "verificationselectors.Calls#p49()",
+      "exit": 0,
+      "wallSeconds": 2.757591768,
+      "usage": {},
+      "rawSha256": "7c81b1757aaf55ab802c3bfc9e505338e647bd4ba173288b39b9848284d6697c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p49/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 56,
+      "status": "established",
+      "target": "verificationselectors.Calls#p56()",
+      "exit": 0,
+      "wallSeconds": 3.603254219,
+      "usage": {},
+      "rawSha256": "fd16eea5de0aeb30df592b12f74722e54f55650ecba3fd5ee6852118e55903d4",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p56/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 57,
+      "status": "established",
+      "target": "verificationselectors.Calls#p57()",
+      "exit": 0,
+      "wallSeconds": 3.66315057,
+      "usage": {},
+      "rawSha256": "0c82a6d058714ef92209b4a2edc8a1c53c0bee16c53abda1ecf010d997f238a8",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p57/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 64,
+      "status": "established",
+      "target": "verificationselectors.Calls#p64()",
+      "exit": 0,
+      "wallSeconds": 2.476332758,
+      "usage": {},
+      "rawSha256": "33d3dcd04653fe9f0835a3df4c9b8cd523681a7f28387211113e035602f62c0d",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p64/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 65,
+      "status": "established",
+      "target": "verificationselectors.Calls#p65()",
+      "exit": 0,
+      "wallSeconds": 2.794684646,
+      "usage": {},
+      "rawSha256": "0add9f0cde7e77d1e2ab9a69ce55f62a617d28e91d73de50a73bb71b4d205f51",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p65/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 72,
+      "status": "established",
+      "target": "verificationselectors.Calls#p72()",
+      "exit": 0,
+      "wallSeconds": 4.101389974,
+      "usage": {},
+      "rawSha256": "0abc7eae42cab5ee24f9f82a1c295fa7db2ed90d975b14023405b8b5a6293cbb",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p72/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 73,
+      "status": "established",
+      "target": "verificationselectors.Calls#p73()",
+      "exit": 0,
+      "wallSeconds": 4.777371311,
+      "usage": {},
+      "rawSha256": "f0b48ede40348b28e158a5e205cb0dc13825aeaf4fa6a7b5845c3798db323729",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p73/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 80,
+      "status": "established",
+      "target": "verificationselectors.Calls#p80()",
+      "exit": 0,
+      "wallSeconds": 2.157134309,
+      "usage": {},
+      "rawSha256": "437533e9ffbfbd5f691b1c96324d9cebd7267ef07edf9c87a518e351e12ddac6",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p80/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 81,
+      "status": "established",
+      "target": "verificationselectors.Calls#p81()",
+      "exit": 0,
+      "wallSeconds": 2.7784933069999997,
+      "usage": {},
+      "rawSha256": "d07a501d27e2e1530d36aa722ed2f6ac8b0ac9cfc6386295943db4b1485a515f",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p81/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 88,
+      "status": "established",
+      "target": "verificationselectors.Calls#p88()",
+      "exit": 0,
+      "wallSeconds": 3.811023694,
+      "usage": {},
+      "rawSha256": "65223d40731ef296d6952c7a18756bb6f9b23662ea8e32c7724f424635586a95",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p88/native.json",
+      "reusedInBatch": true
+    },
+    {
+      "selector": 89,
+      "status": "established",
+      "target": "verificationselectors.Calls#p89()",
+      "exit": 0,
+      "wallSeconds": 4.540532517,
+      "usage": {},
+      "rawSha256": "a917debd0b124a8a36be39134f4c142d4e80fa27bcc7b702870d0e355749441a",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "Temurin 21.0.13+9 selects its default charset without an exception or application callback (all startup charset choices)"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "system properties use the standard JVM Properties table and the running JVM permits this property access"
+        }
+      ],
+      "raw": "calls/01098e3553bfb621135f/cases/p89/native.json",
+      "reusedInBatch": true
+    }
+  ],
+  "status": "established",
+  "wallSeconds": 0.1899,
+  "cost": {
+    "preparationAndCorrespondenceSeconds": 0.03054,
+    "checkerWallSeconds": 0.011,
+    "originalWitnessReplaySeconds": 0.0,
+    "endToEndSeconds": 0.22046,
+    "peakNativeRssBytes": 81788928
+  }
+}
