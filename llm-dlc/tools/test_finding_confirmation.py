@@ -98,7 +98,7 @@ class Investigation(sample.Checkout):
         (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, data))
         return data
 
-    def prior_confirmation(self, *, earlier=False, reading="other", word="matched"):
+    def prior_confirmation(self, *, earlier=False, reading="other", word="matched", **fields):
         case = Path(sample.CASE)
         if earlier:
             case /= "assessments/again"
@@ -110,7 +110,7 @@ class Investigation(sample.Checkout):
         (self.root / case / "review.json").write_text(json.dumps(sample.review(claim)))
         current = fc.polarity
         with patch.object(fc, "polarity", lambda c: reading if "outcome" in c["sides"]["fix"] else current(c)):
-            request, data = decisions.prepare(self.root, [proposal(self.a)])
+            request, data = decisions.prepare(self.root, [proposal(self.a, **fields)])
             (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, data))
             self.assertFalse(self.one("q6")["needsReview"])
         return case, request
@@ -159,6 +159,20 @@ class Investigation(sample.Checkout):
 
     def test_other_changes_of_reading_still_need_confirmation(self):
         case, _ = self.prior_confirmation(reading="contradicted")
+        self.check_confirmation(case, False)
+        # The recorded reading decides on its own, even if every other field would fit.
+        self.prior_confirmation()
+        self.check_confirmation(case, True)
+        data = rc.decisions(self.root)
+        last = data[self.a]["assessments"][-1]
+        last["binding"]["polarity"] = "contradicted"
+        last["evidenceSha256"] = fc.digest(last["binding"])
+        last["revision"] = fc.digest({k: v for k, v in last.items() if k != "revision"})
+        (self.root / rc.DECISIONS).write_text(rc.encoded(self.root, data))
+        self.check_confirmation(case, False)
+
+    def test_an_unfinished_assessment_is_not_kept_when_the_reader_changed(self):
+        case, _ = self.prior_confirmation(review="blocked")
         self.check_confirmation(case, False)
 
     def test_a_recorded_other_must_be_explained_by_an_absent_conclusion(self):
