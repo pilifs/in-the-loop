@@ -124,7 +124,9 @@ def findings(review):
         contrary = (standing(fix) == "failed" or fix.get("conclusion") == "violation"
                     or fix.get("kind") == "qualified counterexample")
         if "parent" not in sides:
-            if not contrary and not (role(claim) == "remaining defect" and fix.get("conclusion")
+            # Reassessment copies conclusion to outcome. A present conclusion, even null, wins.
+            answer = fix.get("conclusion", fix.get("outcome"))
+            if not contrary and not (role(claim) == "remaining defect" and answer
                                      in ("matched", "matched on every replayed input", "observed only")):
                 continue
             sides = {"parent": {}, "fix": fix}
