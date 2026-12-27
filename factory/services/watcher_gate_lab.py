@@ -13,7 +13,8 @@ from .watcher_gate_fixture import example, pin
 
 class Lab:
     def __init__(self):
-        self.root = Path(tempfile.mkdtemp(prefix="ordinary-gate-")).resolve()
+        self._temporary = tempfile.TemporaryDirectory(prefix="ordinary-gate-")
+        self.root = Path(self._temporary.name).resolve()
         self.env = dict(PATH="/usr/bin:/bin", HOME=str(self.root), TMPDIR=str(self.root),
                         XDG_CONFIG_HOME=str(self.root/"config"), XDG_STATE_HOME=str(self.root/"state"),
                         XDG_CACHE_HOME=str(self.root/"cache"), ITL_ORIGINALS_CACHE=str(self.root/"archive"),
@@ -21,6 +22,12 @@ class Lab:
                         GIT_AUTHOR_NAME="Trial", GIT_COMMITTER_NAME="Trial",
                         GIT_AUTHOR_EMAIL="trial@example.invalid", GIT_COMMITTER_EMAIL="trial@example.invalid")
         self.call("init", "--bare", "--quiet", "--object-format=sha1", "--template=")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *error):
+        self._temporary.cleanup()
 
     def call(self, *args, data=None):
         return subprocess.run(["git", "--no-replace-objects", *args], input=data, cwd=self.root,

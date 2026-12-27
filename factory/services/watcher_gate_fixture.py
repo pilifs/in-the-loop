@@ -36,7 +36,8 @@ class Example:
 
 def example():
     """One working pair with a second reviewer and one new documentation commit."""
-    p = dict(version=1, repository=key("repo")[:32], team="ash", round="ash-7", phase="labels",
+    p = dict(version=1, repository=key("repo")[:32], writerRepository=key("writer")[:32],
+             team="ash", round="ash-7", phase="labels",
              base=oid("line"), expectedLine=oid("line"), revision=oid("revision"), edition=key("edition"),
              assignment=key("worker"), reviewers=sorted([key("reviewer"), key("other reviewer")]),
              handoff=key("handoff")[:32], generation=8, control=oid("barrier"), policy=key("pilot"),
@@ -56,11 +57,11 @@ def example():
     writer = dict(repository=p["repository"], expectedLine=p["expectedLine"], generation=p["generation"],
                   control=p["control"], policy=p["policy"], grant=p["grant"], active=True, cancelled=False,
                   validFrom=900, validUntil=1100, scanner=key("scanner"), installed=key("installation"),
-                  runner=["tools/ordinary-runner.py"])
+                  runner=["tools/ordinary-runner.py"], pilotPaths=["docs"])
     orders = dict(owner="operator", repository=p["repository"], grant=p["grant"], policy=p["policy"],
                   complete=True, freeze=False, localStop=False, pushStop=False, idleRequired=True,
                   idleSince=800, idleFor=120, wait=[], never=[], replaced=[], superseded=[], heldResults=[])
-    request = dict(schema="itl-commit-writer/v1", kind="SubmissionRecorded", repository=p["repository"],
+    request = dict(schema="itl-commit-writer/v1", kind="SubmissionRecorded", repository=p["writerRepository"],
                    line="develop", submission=p["submission"], attempt=p["attempt"], before=p["expectedLine"],
                    candidate=p["candidate"], tree=p["tree"], parents=[p["base"]], paths=["docs/trees.md"],
                    producer="invented", policy=writer["scanner"], phase=None,
@@ -73,7 +74,7 @@ def example():
                                            writer=writer, orders=orders, holds=holds, history=history))
     paths = {"docs/trees.md":["000000", "100644"]}
     pin(x, dict(graph={p["revision"]:[p["base"]], p["base"]:[]}, edges={p["revision"]:{p["base"]:paths}},
-                tree=p["tree"], combined=deepcopy(paths)))
+                tree=p["tree"], combined=deepcopy(paths), shared=[]))
     return x
 
 
@@ -87,6 +88,7 @@ def pin(x, objects):
     facts["series"].update({k:p[k] for k in ("scope", "base", "revision")})
     facts["verdict"]["series"] = key(facts["series"])
     facts["writer"].update(expectedLine=p["expectedLine"], approved=True, subject=key(p), maxAge=15)
+    facts["writer"]["writerRepository"] = x.request["repository"] = p["writerRepository"]
     facts["objects"] = objects
     x.request.update(before=p["expectedLine"], candidate=p["candidate"], tree=p["tree"],
                      parents=list(objects["graph"][p["candidate"]]), paths=sorted(objects["combined"]))

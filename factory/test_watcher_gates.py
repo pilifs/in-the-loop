@@ -242,7 +242,7 @@ class History(unittest.TestCase):
     def test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits(self):
         from factory.services.watcher_gate_lab import Lab
         from factory.services import watcher_gate_git as objects
-        lab = Lab()
+        lab = self.enterContext(Lab())
         base = lab.commit({"docs/leaf":"one"})
         mid = lab.commit({"docs/AGENTS.md":"one"}, base)
         tip = lab.commit({"docs/leaf":("100755","one")}, mid)
@@ -459,3 +459,112 @@ class Fence(unittest.TestCase):
                 self.assertIn(field, answer["reason"])
         with patch.dict(x.facts["orders"], unexplained=True):
             self.assertEqual(examine(x.proposal, x).report["disposition"], "blocked")
+
+
+class ReviewCases(unittest.TestCase):
+    def evaluate(self, x):
+        from factory.services.watcher_gates import examine
+        return examine(x.proposal, x).report
+
+    # guards: esc-23eceecd7227402a855d19c215984d0c
+    def test_same_round_display_must_be_in_the_original_inventory(self):
+        from factory.services.watcher_gate_fixture import hold
+        import json
+        x = example()
+        old = hold(x, original=oid("old"), current=oid("other"))
+        self.assertEqual(self.evaluate(x)["disposition"], "eligible")
+        answer = x.facts["holds"]
+        row, = json.loads(answer["stdout"])
+        row["current"] = old["round"]
+        answer["stdout"] = json.dumps([row])
+        self.assertEqual(self.evaluate(x)["violationScope"], "group")
+        row["revision"] = oid("old")
+        answer["stdout"] = json.dumps([row])
+        self.assertEqual(self.evaluate(x)["disposition"], "eligible")
+
+    # guards: esc-d3f353393fc248789d7e8f330e5f882d
+    def test_an_unreported_helper_overlap_still_requires_judgment(self):
+        from factory.services.watcher_gate_git import coverage, helpers
+        x = example()
+        p, data = x.proposal, x.facts["objects"]
+        base, incoming = p["base"], p["revision"]
+        p.update(candidate=oid("join"), expectedLine=oid("advanced"))
+        line, result = p["expectedLine"], p["candidate"]
+        data["graph"].update({line:[base], result:[line,incoming]})
+        data["edges"][result] = {line:data["combined"], incoming:{}}
+        self.assertIsInstance(coverage(p, data)[1], dict)
+        helpers(data)
+        for path in ("verification/findings.md", "llm-dlc/loops/queue.jsonl",
+                     "briefs/accepted/part.md", "llm-dlc/loops/part.md"):
+            with self.subTest(path=path), patch.dict(data, shared=[path]), self.assertRaisesRegex(rules.Refusal, "helper"):
+                helpers(data)
+
+    # guards: esc-e791d7bd9d584a4aac2f438f9e588b57
+    def test_ordinary_label_and_submitted_scope_cannot_expand_pilot_paths(self):
+        from factory.services import watcher_gate_paths as paths
+        x = example()
+        def check(path):
+            scope = dict(scope=x.proposal["scope"], allowed=[path], classification={path:"ordinary"}, helpers={})
+            paths.check(x.proposal, x.facts["writer"], scope, {path:{("000000","100644")}})
+        check("docs/trees.md")
+        for path in ("briefs/inbox/auto/task.md", "json.py", "examples/tools/json.py", "verification/pipeline.py",
+                     "llm-dlc/loops/part.md", "factory/README.md", "verification/README.md", "lib/README.md",
+                     "briefs/README.md", "llm-dlc/specification.md", "llm-dlc/finding-confirmation.md",
+                     "docs/.mcp.json", ".envrc", ".cargo/config.toml", "docs/.ignore", "unknown/project.md"):
+            with self.subTest(path=path), self.assertRaises(rules.Refusal):
+                check(path)
+
+    # guards: esc-1f0594a3d967482687b5fe563a419281
+    def test_writer_and_pairs_have_independently_pinned_repository_ids(self):
+        from factory.services.watcher_gate_fixture import pin
+        x = example()
+        x.proposal["writerRepository"] = key("other writer")[:32]
+        pin(x, x.facts["objects"])
+        self.assertNotEqual(x.request["repository"], x.facts["verdict"]["repository"])
+        self.assertEqual(self.evaluate(x)["disposition"], "eligible")
+        with patch.dict(x.facts["writer"], writerRepository=key("changed")[:32]):
+            self.assertNotEqual(self.evaluate(x)["disposition"], "eligible")
+        with patch.dict(x.facts["members"], repository=x.request["repository"]):
+            self.assertNotEqual(self.evaluate(x)["disposition"], "eligible")
+
+    # guards: esc-bbb7164f0d1d4cd19efbc65e47b96eda
+    def test_line_merge_excludes_inherited_paths_but_checks_the_pairs_own_merge(self):
+        from factory.services.watcher_gate_git import coverage
+        x = example()
+        p, data = x.proposal, x.facts["objects"]
+        base, child = p["base"], p["revision"]
+        added = data["combined"]
+        tip, line = oid("merge"), oid("advanced")
+        p.update(revision=tip, candidate=tip, expectedLine=line)
+        data["graph"].update({line:[base], tip:[child,line]})
+        path = "factory/main.py"
+        data["edges"][tip] = {child:{path:["100644","100644"]}, line:added}
+        self.assertNotIn(path, coverage(p, data)[1])
+        added[path] = ["100644","100644"]
+        self.assertIn(path, coverage(p, data)[1])
+        del added[path]
+        data["edges"][child][base][path] = ["100644","000000"]
+        self.assertIn(path, coverage(p, data)[1])
+
+    # guards: esc-c15bf25710a94cb88354be4034c1cead
+    def test_line_movement_and_prior_inclusion_ask_the_runner_for_different_actions(self):
+        x = example()
+        x.facts["writer"]["expectedLine"] = oid("new line")
+        moved = self.evaluate(x)
+        self.assertEqual((moved["owner"],moved["reason"]), ("runner","writer.moved"))
+        x = example()
+        x.facts["writer"]["expectedLine"] = x.proposal["revision"]
+        landed = self.evaluate(x)
+        self.assertEqual((landed["owner"],landed["reason"]), ("runner","revision.included"))
+        self.assertNotEqual(landed["next"], moved["next"])
+
+    # guards: esc-afed037a93314bc1a464e3b6e2baa608
+    @cost("tool")
+    def test_the_lab_owns_only_its_disposable_store(self):
+        from factory.services.watcher_gate_lab import Lab
+        with Lab() as lab:
+            root = lab.root
+            self.assertTrue((root/"objects").is_dir())
+            self.assertEqual(subprocess.check_output(["git", "rev-parse", "--is-bare-repository"],
+                                                     env=lab.env, cwd=root, timeout=4), b"true\n")
+        self.assertFalse(root.exists())

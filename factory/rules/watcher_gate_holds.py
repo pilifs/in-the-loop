@@ -36,16 +36,17 @@ def response(reply, installed, length):
     except (ValueError, RecursionError):
         raise Refusal("holds.malformed", impact="group") from None
     certain(type(rows) is list, "output")
-    indexed = set()
+    indexed = {}
     for row in rows:
         fields(row, IDENTITY, "holds.row", optional=("current", "revision"), impact="group")
         ident = hold_id(row)
         certain(ident not in indexed, "duplicate")
-        indexed.add(ident)
-        # These describe the seat now. They never identify the held handoff.
+        # The current seat is evidence about the original round only while it
+        # still names that round. It is never a substitute for its history.
         certain("current" not in row or name(row["current"]), "display")
         certain("revision" not in row or "current" in row and (
             row["revision"] is None or digest(row["revision"], (length,))), "display")
+        indexed[ident] = row.get("revision") if row.get("current") == row["round"] else None
     return indexed
 
 
@@ -86,7 +87,9 @@ def history(p, members, installed, reply, inventory):
             certain(release["actor"] == "Filip" and release["verified"] is True
                     and release["document"] == expected, "release")
         retained[ident] = (binding, start["assignment"], seen, release is not None)
-    certain(visible == unresolved.keys(), "incomplete")
+    certain(visible.keys() == unresolved.keys(), "incomplete")
+    for ident, displayed in visible.items():
+        certain(not displayed or displayed in retained[ident][2].values(), "display-history")
     return unresolved, retained
 
 

@@ -43,6 +43,10 @@ def _source(source, name, probe, start):
 
 def _recovery(reason):
     area = reason.partition(".")[0]
+    if reason == "writer.moved":
+        return "runner", "Rebuild on the new writer line and examine a fresh attempt."
+    if reason == "revision.included":
+        return "runner", "Check prior inclusion and recover the writer receipt before any retry."
     if reason == "holds.active":
         return "Filip", "Only the person can lift this exact hold. Read the whole inventory again."
     if area in ("holds", "history"):
@@ -68,7 +72,8 @@ def _report(p, stage, failure, evidence, push_stop, observation=None):
         row.update(disposition=failure.disposition, violationScope=failure.impact, reason=failure.reason,
                    owner=owner, next=next_step, checkpointing="blocked")
     if p is not None:
-        row.update(deepcopy(rules.identity(p)), candidate=p["candidate"], attempt=p["attempt"])
+        row.update(deepcopy(rules.identity(p)), writerRepository=p["writerRepository"],
+                   candidate=p["candidate"], attempt=p["attempt"])
     return row
 
 
@@ -107,6 +112,7 @@ def _check(proposal, source, *, actual=None, prior=None):
         area = "git"
         objects = facts["objects"]
         added, touched = git.coverage(p, objects)
+        git.helpers(objects)
         revisions, assignments = rules.provenance(p, added, facts["owners"])
         ancestry = revisions | set(objects["graph"])
         rules.exclusions(orders, ancestry)

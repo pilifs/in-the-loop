@@ -14,7 +14,10 @@ from factory.services import writer_service
 RESERVED = ("verification/jobs", "verification/results", "verification/readiness", "verification/batches",
             "verification/setups", "verification/pipeline.toml", "briefs/accepted", "jobs", "llm-dlc/loops/queue",
             "llm-dlc/loops/queue-journal", "llm-dlc/regressions", "lib/tools", "engine/python",
-            "llm-dlc/infra", "llm-dlc/standing-sessions.json", "verification/priorities.json")
+            "llm-dlc/infra", "llm-dlc/standing-sessions.json", "verification/priorities.json",
+            "briefs/inbox", "examples/tools", "verification/pipeline.py", "llm-dlc/specification.md",
+            "llm-dlc/finding-confirmation.md", "llm-dlc/README.md", "factory/README.md",
+            "verification/README.md", "lib/README.md", "briefs/README.md")
 CONTROL = re.compile(r"(^|[./_-])(hooks?|settings|permissions?|grants?|policy|policies|rules|systemd|"
                      r"authoriz(?:ation|e)|allowlist|approvals?|redaction|reviewed-findings|delegation|"
                      r"watcher|guard|runner|service|timer|socket|target|mount|path-unit|cron)([./_-]|$)")
@@ -38,8 +41,13 @@ def reason(path, modes, runner):
         return "paths.maintenance"
     if under(folded, runner):
         return "paths.runner"
+    if (any(part.startswith(".") for part in folded.split("/"))
+            or folded.startswith("llm-dlc/loops/") and folded.endswith(".md")
+            or folded.endswith(".py") and ("/" not in folded or folded.startswith("verification/"))):
+        return "paths.protected"
     words = " ".join(re.sub(r"[\W_]+", " ", folded).split())
     if (set(folded.split("/")) & PRIVATE or CONTROL.search(folded) or blanket.PROTECTED.search(words)
+            or under(path, RESERVED)
             or blanket.RULES.search(words) or under(folded, RESERVED)):
         return "paths.protected"
     return None
@@ -48,7 +56,7 @@ def reason(path, modes, runner):
 def check(p, writer, scope, touched):
     fields(scope, "scope allowed classification helpers", "paths.shape")
     require(scope["scope"] == p["scope"], "paths.scope")
-    for paths in (writer["runner"], scope["allowed"]):
+    for paths in (writer["runner"], writer["pilotPaths"], scope["allowed"]):
         require(type(paths) is list and paths and path_scope(paths) == paths, "paths.definitions")
     runner = [unicodedata.normalize("NFKC", path).casefold() for path in writer["runner"]]
     labels, helpers = scope["classification"], scope["helpers"]
@@ -64,4 +72,5 @@ def check(p, writer, scope, touched):
         if labels[path] == "generated" and generated:
             continue
         require(labels[path] == "ordinary", "paths.uncertain", "review")
+        require(under(path, writer["pilotPaths"]), "paths.outside-pilot", "review")
         require(under(path, scope["allowed"]), "paths.outside", "review")

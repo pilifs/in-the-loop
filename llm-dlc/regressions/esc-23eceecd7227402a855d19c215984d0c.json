@@ -1,0 +1,43 @@
+{
+  "id": "esc-23eceecd7227402a855d19c215984d0c",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "paths": [
+    "factory/rules/watcher_gate_holds.py"
+  ],
+  "symptom": "The displayed tip of the same held round could be missing from the original handoff inventory.",
+  "next": "Require agreement for the same round and retain the unrelated-seat control.",
+  "evidence": "llm-dlc/loops/watcher-gates-results.md#display",
+  "classification": "escape",
+  "component": "Ordinary watcher gates",
+  "submitted": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "firstFailure": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "originalRun": "3b46ae7815234229a560a9639f8e3feb",
+  "detectingRun": "jet-q165 independent first review",
+  "expected": "A missing same-round handoff stops the group.",
+  "invariant": "A same-round display cannot contradict the original handoff inventory.",
+  "cause": "Every display value was ignored, even for the original round.",
+  "miss": "missing scenario",
+  "whyMissed": "The display control only used a later round.",
+  "lesson": "Compare the same displayed revision under the held and successor rounds.",
+  "strategy": "watcher-gates",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_gates.py::ReviewCases.test_same_round_display_must_be_in_the_original_inventory",
+      "claim": "A same-round display cannot contradict the original handoff inventory.",
+      "strategy": "unit",
+      "control": "A different round may show the same other tip. Under an unchanged round require the original record.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/watcher-gates-results.md#display"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/watcher-gates-results.md#display",
+    "failure": "The displayed tip of the same held round could be missing from the original handoff inventory.",
+    "fixed": "A missing same-round handoff stops the group."
+  }
+}

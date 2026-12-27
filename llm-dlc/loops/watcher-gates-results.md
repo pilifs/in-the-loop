@@ -78,3 +78,56 @@ also tested the common scope and series receipt with a disposable journal.
 The future runner must compare all these observations at one trustworthy
 boundary and refuse when it cannot. An eligible report never starts a landing
 or a checkpoint. Actual pilot volume remains unmeasured.
+
+## First independent review
+
+The following checks compare `8ca6e1352b05` with the subsequent corrections.
+The focused guards first failed in isolated run `a5f612521d7b46b086cf9dbf12829799`.
+The Git exercise uses a disposable bare store like the examples above.
+
+### Display
+
+A display for a successor round showed another revision. It was correctly ignored.
+Changing only the displayed round back to the held one left the inventory missing
+that revision. The original answer allowed the unrelated case. Now the disagreement
+stops the group. Recording a matching revision restores the independent case.
+
+### Helpers
+
+Two parents edited a finding relative to their merge base. The writer helper could
+join them without reporting a conflict. With an empty helper list the original
+path check accepted it. The Git reader now compares both sides and refers a
+possible finding, journal or durable brief join to the watcher.
+
+### Paths
+
+A submitted path and a positive ordinary label were enough for an unrecognized
+location. Now a separately supplied pilot root is also required. The fixture
+allows ordinary documentation in its invented scope. Agent guidance, operational
+inputs and hidden configuration stay outside the pilot.
+
+### Repositories
+
+One field had been used for both the Pairs journal and the writer. A valid
+handoff with two distinct repository identifiers failed. It now passes when
+the request matches the writer and the review matches the Pairs journal.
+Changing either binding by itself fails.
+
+### Line merge
+
+An incoming pair merged the line. The earlier rule charged it for an unchanged
+maintenance file already on the line. Comparing that merge to the admitted
+parent removed the false refusal. An extra edit, a dropped change, or an edit
+in the private parent later reverted still required judgment.
+
+### Movement
+
+A new writer tip used to ask the operator to resolve a permission problem.
+Now the runner must rebuild against the new line. A tip that already contains
+the proposed revision instead calls for checking inclusion and the receipt.
+
+### Laboratory
+
+An earlier test left the disposable bare store in the scratch directory. The
+test now owns that single directory through a context manager. Git identified
+it as a bare repository inside the context and the path was absent on exit.

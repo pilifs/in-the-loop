@@ -4,6 +4,7 @@ from __future__ import annotations
 from graphlib import CycleError, TopologicalSorter
 
 from factory.base.refs import path_scope
+from factory.landing import merge_resolution
 from factory.rules.watcher_gates import digest, fields, proposal, require, sequence
 
 
@@ -28,7 +29,8 @@ def introduced(p, graph):
         require(False, "git.cycle")
     line, incoming, result = p["expectedLine"], p["revision"], p["candidate"]
     old, new = ancestors(graph, line), ancestors(graph, incoming)
-    require(p["base"] in old & new and incoming not in old, "git.range")
+    require(incoming not in old, "revision.included", "wait")
+    require(p["base"] in old & new, "git.range")
     if result == incoming:
         require(line in new, "git.not-forward")
     else:
@@ -69,15 +71,24 @@ def inspect(call, p):
     added = introduced(p, graph)
     tree = call("show", "-s", "--no-show-signature", "--format=%T", result, "--").decode("ascii").strip()
     edges = {rev: {parent: changes(call, parent, rev) for parent in graph[rev]} for rev in sorted(added)}
-    return dict(graph=graph, edges=edges, tree=tree, combined=changes(call, line, result))
+    shared = []
+    if result != p["revision"]:
+        bases = call("merge-base", "--all", line, p["revision"]).decode("ascii").split()
+        require(len(bases) == 1 and bases[0] in graph, "git.merge-base", "review")
+        left = changes(call, bases[0], line)
+        right = changes(call, bases[0], p["revision"])
+        shared = sorted(left.keys() & right.keys())
+    return dict(graph=graph, edges=edges, tree=tree, combined=changes(call, line, result), shared=shared)
 
 
 def coverage(p, objects):
     """Reconcile every edge and the combined result. Keep intervening paths even if the net diff is empty."""
-    fields(objects, "graph edges tree combined", "git.shape")
+    fields(objects, "graph edges tree combined shared", "git.shape")
     graph, edges = objects["graph"], objects["edges"]
     added = introduced(p, graph)
     require(objects["tree"] == p["tree"] and type(edges) is dict and edges.keys() == added, "git.coverage")
+    shared = objects["shared"]
+    require(type(shared) is list and path_scope(shared) == shared, "git.shared")
     touched = {}
 
     def include(delta):
@@ -89,13 +100,24 @@ def coverage(p, objects):
 
     for rev in added:
         require(graph[rev] and type(edges[rev]) is dict and edges[rev].keys() == set(graph[rev]), "git.edges")
-        for parent, delta in edges[rev].items():
-            # The synthetic join's incoming parent also differs by unrelated, already admitted
-            # work. All incoming commits and the join against the expected line are still covered.
-            if rev != p["candidate"] or rev == p["revision"] or parent == p["expectedLine"]:
-                include(delta)
+        # A worker may itself merge the line. The diff from the admitted
+        # parent exposes every change at that merge, including dropped files.
+        # Private parent commits still have their own comparisons.
+        admitted = set(graph[rev]) - added
+        for parent in admitted or graph[rev]:
+            include(edges[rev][parent])
     include(objects["combined"])
     if p["expectedLine"] in edges[p["candidate"]]:
         require(edges[p["candidate"]][p["expectedLine"]] == objects["combined"], "git.combined")
     require(bool(touched), "git.empty", "review")
     return added, touched
+
+
+def helpers(objects):
+    shared = objects["shared"]
+    # merge_candidate may combine these inputs even with no textual conflict.
+    # A clean merge or a missing helper log cannot establish that no helper ran.
+    for path in shared:
+        brief = path.startswith(("briefs/accepted/", "llm-dlc/loops/")) and path.endswith(".md")
+        require(not brief and merge_resolution.kind(path) not in ("findings", "journal"),
+                "git.implicit-helper", "review")

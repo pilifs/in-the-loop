@@ -254,6 +254,69 @@
       "tests": [
         "factory/test_watcher_gates.py::Fence.test_an_unknown_or_missing_operator_input_is_never_a_default_no_stop"
       ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_same_round_display_must_be_in_the_original_inventory"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A same-round display cannot contradict the original handoff inventory.",
+      "reason": "A different round may show the same other tip. Under an unchanged round require the original record.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_same_round_display_must_be_in_the_original_inventory"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_an_unreported_helper_overlap_still_requires_judgment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A potential helper merge can require review without an explicit conflict record.",
+      "reason": "Vary the overlap with a finding, journal and both brief locations. The ordinary two-parent comparison stays available.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_an_unreported_helper_overlap_still_requires_judgment"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_ordinary_label_and_submitted_scope_cannot_expand_pilot_paths"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The independent pilot scope limits even a positive path classification.",
+      "reason": "Give each unusual path its own submitted scope. Keep one plain documentation control.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_ordinary_label_and_submitted_scope_cannot_expand_pilot_paths"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_writer_and_pairs_have_independently_pinned_repository_ids"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The writer and Pairs journal use independent repository IDs.",
+      "reason": "Use distinct valid IDs for a passing example. Substitute an unrelated writer and a different Pairs owner separately.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_writer_and_pairs_have_independently_pinned_repository_ids"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_line_merge_excludes_inherited_paths_but_checks_the_pairs_own_merge"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the pair's changes count when it merges an admitted line.",
+      "reason": "Vary one inherited maintenance path in the merge and again in a private parent. Only the unchanged inherited version can be omitted.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_line_merge_excludes_inherited_paths_but_checks_the_pairs_own_merge"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_line_movement_and_prior_inclusion_ask_the_runner_for_different_actions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Line movement and existing inclusion give different runner actions.",
+      "reason": "Supply a later line and the exact proposed head as current line. Neither can authorize a write.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_line_movement_and_prior_inclusion_ask_the_runner_for_different_actions"
+      ],
+      "alternative": "factory/test_watcher_gates.py::ReviewCases.test_the_lab_owns_only_its_disposable_store"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Git lab disposes its own store on scope exit.",
+      "reason": "Verify the bare Git store inside the context and the absence of its path after exit.",
+      "tests": [
+        "factory/test_watcher_gates.py::ReviewCases.test_the_lab_owns_only_its_disposable_store"
+      ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }
   ]

@@ -62,9 +62,10 @@ def scope(row):
 
 
 def proposal(p):
-    fields(p, (*IDENTITY, "version", "generation", "control", "policy", "grant", "candidate", "tree",
+    fields(p, (*IDENTITY, "version", "writerRepository", "generation", "control", "policy", "grant", "candidate", "tree",
                "submission", "attempt"), "proposal.shape")
-    require(version(p) and digest(p["repository"], (32,)) and number(p["generation"], 1), "proposal.identity")
+    require(version(p) and digest(p["repository"], (32,)) and digest(p["writerRepository"], (32,))
+            and number(p["generation"], 1), "proposal.identity")
     require(all(name(p[k]) for k in ("team", "round", "phase"))
             and all(digest(p[k]) for k in ("assignment", "edition", "policy", "grant"))
             and digest(p["handoff"], (32, 64)) and p["scope"] == scope(p), "proposal.scope")
@@ -72,7 +73,8 @@ def proposal(p):
             and p["assignment"] not in p["reviewers"], "proposal.reviewers")
     require(digest(p["revision"], (40, 64)) and all(digest(p[k], (len(p["revision"]),))
             for k in ("base", "expectedLine", "candidate", "tree", "control")), "proposal.revision")
-    require(p["revision"] not in (p["base"], p["expectedLine"]), "revision.no-change", "review")
+    require(p["revision"] != p["expectedLine"], "revision.included", "wait")
+    require(p["revision"] != p["base"], "revision.no-change", "review")
     require(all(type(p[k]) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}", p[k])
                 for k in ("submission", "attempt")), "proposal.attempt")
 
@@ -114,11 +116,14 @@ def review(p, members, verdict, series):
 
 def controls(p, state, order, now):
     """Require an explicit operator inventory, including all empty lists. Return the independent push stop."""
-    fields(state, "repository expectedLine generation control policy grant active scanner installed runner "
+    fields(state, "repository writerRepository expectedLine generation control policy grant active scanner installed runner pilotPaths "
            "validFrom validUntil cancelled approved maxAge subject", "writer.shape", impact="group")
     require(number(state["generation"], 1) and all(state[k] == p[k] for k in (
-        "repository", "expectedLine", "generation", "control", "policy", "grant")),
+        "repository", "writerRepository", "generation", "control", "policy", "grant")),
         "writer.changed", impact="group")
+    require(digest(state["expectedLine"], (len(p["revision"]),)), "writer.line", impact="group")
+    require(state["expectedLine"] != p["revision"], "revision.included", "wait")
+    require(state["expectedLine"] == p["expectedLine"], "writer.moved", "wait", "group")
     require(state["approved"] is True and state["subject"] == key(p) and number(state["maxAge"], 1),
             "writer.scope", impact="group")
     require(state["active"] is True and state["cancelled"] is False and digest(state["scanner"])
@@ -179,7 +184,8 @@ def frozen(p, writer, request, objects):
            "producer policy phase selection", "request.shape", optional=("predecessor",))
     require(request["schema"] == "itl-commit-writer/v1" and request["kind"] == "SubmissionRecorded"
             and request["line"] == "develop" and request["phase"] is None, "request.route")
-    for field in ("repository", "attempt", "submission", "candidate", "tree"):
+    require(request["repository"] == p["writerRepository"], "request.repository")
+    for field in ("attempt", "submission", "candidate", "tree"):
         require(request[field] == p[field], "request." + field)
     require(request["policy"] == writer["scanner"] and request["before"] == p["expectedLine"]
             and request["parents"] == objects["graph"][p["candidate"]]
@@ -190,7 +196,8 @@ def frozen(p, writer, request, objects):
     mode = selection["mode"]
     fields(mode, "mode version generation ref", "request.mode",
            optional=("schema", "kind", "repository", "tip", "journal", "actor", "occurred", "excluded", "replacements", "itl"))
-    require(mode.get("repository", p["repository"]) == p["repository"] and version(mode) and mode["mode"] == "active" and number(mode["generation"], 1)
+    require(mode.get("repository", p["writerRepository"]) == p["writerRepository"] and version(mode)
+            and mode["mode"] == "active" and number(mode["generation"], 1)
             and mode["generation"] == p["generation"] and mode["ref"] == p["control"], "request.mode")
     excluded = mode.get("excluded", [])
     require(sequence(excluded, lambda rev: digest(rev, (len(p["revision"]),)))

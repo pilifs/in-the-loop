@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T13:35:25.021Z",
-  "duration_seconds": 231103,
+  "ended": "2026-12-27T14:05:51.791Z",
+  "duration_seconds": 232930,
   "stats": {
     "turns": 37,
-    "api_calls": 4082,
-    "tool_calls": 7303,
-    "tool_errors": 121,
+    "api_calls": 4125,
+    "tool_calls": 7378,
+    "tool_errors": 122,
     "compactions": 9,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6545152,
-      "output_tokens": 1647016,
-      "cache_read_input_tokens": 1182708227,
+      "input_tokens": 6580635,
+      "output_tokens": 1663718,
+      "cache_read_input_tokens": 1204444378,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4028,
-    "Bash": 3116,
-    "apply_patch": 148,
+    "exec": 4071,
+    "Bash": 3146,
+    "apply_patch": 150,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -48,6 +48,7 @@
     "factory/rules/blanket.py",
     "factory/rules/campaign_dispatch.py",
     "factory/rules/pair_dispatch.py",
+    "factory/rules/watcher_gate_holds.py",
     "factory/rules/watcher_gates.py",
     "factory/services/campaign_fixture.py",
     "factory/services/dispatch_approval.py",
@@ -81,6 +82,7 @@
     "factory/services/pair_dispatch.py",
     "factory/services/watcher_gate_fixture.py",
     "factory/services/watcher_gate_git.py",
+    "factory/services/watcher_gate_lab.py",
     "factory/services/watcher_gate_paths.py",
     "factory/services/watcher_gates.py",
     "factory/test_campaign_dispatch.py",
@@ -226,24 +228,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:55:14.633Z",
-      "ended": "2026-12-27T13:35:25.021Z",
+      "ended": "2026-12-27T14:05:51.791Z",
       "turns": 2,
-      "api_calls": 468,
+      "api_calls": 511,
       "usage": {
-        "input_tokens": 494620,
-        "output_tokens": 157434,
-        "cache_read_input_tokens": 122914761,
+        "input_tokens": 530103,
+        "output_tokens": 174136,
+        "cache_read_input_tokens": 144650912,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 491176
+      "peak_context_tokens": 527035
     }
   ],
   "log": {
-    "sha256": "9dd4b58266c70157fac99dab4457cbc201ea78c81438f9400b37ef9e971532fa",
-    "bytes": 40246939,
-    "lines": 33020,
+    "sha256": "3ad48bb6971212799c5150c4f743963ad2f75bbc1c2dc7d65758a0a52f9f2742",
+    "bytes": 40564663,
+    "lines": 33362,
     "gzip_bytes": null,
-    "cutId": "ba1e00847e727d033fd8d9903a55e5f3124b3d78721fef0be2a93e8385b407ef",
+    "cutId": "7af1361c0c7347afcba0e0e69ab228b1a32a197f5a2dc130a8b43df945d9740c",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1480,6 +1482,14 @@
       "summary": "Document the ordinary watcher checks and open integration work",
       "body": "Give the collector, runner and checkpoint owners reproducible fixtures and a rule matrix. Identify trusted inputs, current operator choices and evidence that the existing display cannot provide. Nothing in this exercise activates an unattended route.\n\nChecked guide links and inventory lint. All 27 dry-selected quick cases and 228 replays passed. The changed-file dry selection still includes nine slow cases in the unconditional files and was not started.",
       "log_sha256": "9dd4b58266c70157fac99dab4457cbc201ea78c81438f9400b37ef9e971532fa"
+    },
+    {
+      "change_id": "osmnpvllymtokoovyrlnlrvzyyltzkum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both repository identities and unreported merge work",
+      "body": "Match Pairs and writer identities independently. Reconcile a displayed tip in the original held round. Require explicit pilot paths in addition to submitted scope, detect implicit helper merges from Git, and compare a worker merge with its admitted parent. Return distinct next actions for a moved line and existing inclusion.\n\nThe seven review cases failed before correction and passed in the isolated 34-case run. The Git lab now disposes its own store. All 228 replays, lint and links passed. The broad selection remained unstarted.",
+      "log_sha256": "3ad48bb6971212799c5150c4f743963ad2f75bbc1c2dc7d65758a0a52f9f2742"
     }
   ],
   "logs": {
@@ -2794,6 +2804,15 @@
       "lines": 33020,
       "gzip_bytes": null,
       "cutId": "ba1e00847e727d033fd8d9903a55e5f3124b3d78721fef0be2a93e8385b407ef",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "3ad48bb6971212799c5150c4f743963ad2f75bbc1c2dc7d65758a0a52f9f2742": {
+      "url": null,
+      "bytes": 40564663,
+      "lines": 33362,
+      "gzip_bytes": null,
+      "cutId": "7af1361c0c7347afcba0e0e69ab228b1a32a197f5a2dc130a8b43df945d9740c",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

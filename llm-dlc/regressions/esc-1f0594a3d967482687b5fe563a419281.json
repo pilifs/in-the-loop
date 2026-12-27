@@ -1,0 +1,43 @@
+{
+  "id": "esc-1f0594a3d967482687b5fe563a419281",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "paths": [
+    "factory/rules/watcher_gates.py"
+  ],
+  "symptom": "The examination required the Pairs identity and writer identity to be identical.",
+  "next": "Bind both identities independently through the trusted source and the request.",
+  "evidence": "llm-dlc/loops/watcher-gates-results.md#repositories",
+  "classification": "escape",
+  "component": "Ordinary watcher gates",
+  "submitted": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "firstFailure": "8ca6e1352b05d70fc3ce714290e96d2e3f10dc36",
+  "originalRun": "3b46ae7815234229a560a9639f8e3feb",
+  "detectingRun": "jet-q165 independent first review",
+  "expected": "The Pairs and writer identities each match their own source.",
+  "invariant": "The writer and Pairs journal use independent repository IDs.",
+  "cause": "A single repository field was used for two independent stores.",
+  "miss": "missing scenario",
+  "whyMissed": "The original fixture reused the same identifier.",
+  "lesson": "Start with two distinct repository identities and substitute one at a time.",
+  "strategy": "watcher-gates",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_gates.py::ReviewCases.test_writer_and_pairs_have_independently_pinned_repository_ids",
+      "claim": "The writer and Pairs journal use independent repository IDs.",
+      "strategy": "unit",
+      "control": "Use distinct valid IDs for a passing example. Substitute an unrelated writer and a different Pairs owner separately.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/watcher-gates-results.md#repositories"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/watcher-gates-results.md#repositories",
+    "failure": "The examination required the Pairs identity and writer identity to be identical.",
+    "fixed": "The Pairs and writer identities each match their own source."
+  }
+}
