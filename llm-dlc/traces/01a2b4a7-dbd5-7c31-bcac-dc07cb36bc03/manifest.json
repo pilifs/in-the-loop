@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T22:37:10.719Z",
-  "duration_seconds": 81591,
+  "ended": "2026-12-27T23:44:53.798Z",
+  "duration_seconds": 85654,
   "stats": {
-    "turns": 22,
-    "api_calls": 1163,
-    "tool_calls": 2141,
-    "tool_errors": 26,
+    "turns": 23,
+    "api_calls": 1232,
+    "tool_calls": 2277,
+    "tool_errors": 31,
     "compactions": 2,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 1865188,
-      "output_tokens": 415598,
-      "cache_read_input_tokens": 328634539,
+      "input_tokens": 2101054,
+      "output_tokens": 435755,
+      "cache_read_input_tokens": 342585144,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1136,
-    "Bash": 909,
-    "apply_patch": 92,
+    "exec": 1204,
+    "Bash": 971,
+    "apply_patch": 98,
     "wait": 4
   },
   "files_touched": [
@@ -49,6 +49,7 @@
     "~/code/in-the-loop-eff/lib/README.md",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/named_tests.py",
     "~/code/in-the-loop-eff/lib/tools/quick_tests.py",
     "~/code/in-the-loop-eff/lib/tools/run_evidence.py",
     "~/code/in-the-loop-eff/lib/tools/test_costs.py",
@@ -56,10 +57,12 @@
     "~/code/in-the-loop-eff/lib/tools/test_failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/test_feedback.py",
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/test_named_tests.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_draw.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/job-waits-results.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/python-retry-evidence-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-omissions-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/receipt-evidence-results.md",
@@ -67,6 +70,7 @@
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-2b8ddce4ddb44b7d96808e77552bd22b.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/esc-4df5746b4a524c7195b8ed0a53f054df.json",
+    "~/code/in-the-loop-eff/llm-dlc/regressions/esc-590ebfaf4cff4d2eb908a9bb67d65daa.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/job-waits.json",
@@ -110,24 +114,24 @@
     {
       "index": 2,
       "started": "2026-12-27T22:05:28.290Z",
-      "ended": "2026-12-27T22:37:10.719Z",
-      "turns": 2,
-      "api_calls": 103,
+      "ended": "2026-12-27T23:44:53.798Z",
+      "turns": 3,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 161753,
-        "output_tokens": 30835,
-        "cache_read_input_tokens": 12005741,
+        "input_tokens": 397619,
+        "output_tokens": 50992,
+        "cache_read_input_tokens": 25956346,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 168381
+      "peak_context_tokens": 235676
     }
   ],
   "log": {
-    "sha256": "63f5de8022b64f06059e5f999e0137bbaeea4252760ac93c89f9640fcd7ec2d8",
-    "bytes": 10520968,
-    "lines": 9503,
+    "sha256": "82b37b163d67ec0b6d6c2617c6b29faf56cde50da4868cfbcfe89b8a9839fbdb",
+    "bytes": 11155270,
+    "lines": 10050,
     "gzip_bytes": null,
-    "cutId": "f024c8ff74188cc16339749ea60b33c5922c79f4222a6c8c9db58328f1585178",
+    "cutId": "9793ac57749901a199dc7d48ac75494b73742ad940fa6288cdbf27647f99485d",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -364,6 +368,14 @@
       "summary": "Separate filtered test registrations from unmatched timing names",
       "body": "Count the final file and method pairs from the quick selector, including files that never start. Explain registration gaps and use the existing guard comparison to show which guard files still exceed a hypothetical one-second ceiling. Preserve the selected commands, draw, timing history and receipt formats.\n\nWith and without a controlled draw the original and revised runners agreed on every selected and skipped fixture method, exit status and guard result. Quick run ac60dd1f892b44e999c99c34692ff79f passed 298 Python targets and matched 240 saved cases. Register lint and guide checks passed. The isolated offline Cargo cache lacked cadical for tiers. No slow or whole run was requested.",
       "log_sha256": "63f5de8022b64f06059e5f999e0137bbaeea4252760ac93c89f9640fcd7ec2d8"
+    },
+    {
+      "change_id": "wotxmxlsxvlozozpkoqumrnrzkzsrmqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize the Python method that recovered in a failed retry",
+      "body": "Validate both attempts and the exact retry set against the writer before reporting retry-only for a recovered method. Preserve the failure of the file, the persistent mismatch and the absence of a clean first pass. Cover both orderings and conflicting evidence using the real writer with simulated results.\n\nThe new controls failed against acd0da2a3587 in bfa6fe61322642c6a7faa045c4b566e4. Quick run abccaab0321e46d591740247a2f7a026 passed 307 named targets and all 240 replays agreed separately. The changed preview stopped on a slower edited expectation. That method, three whole suites and other slower tests were omitted. Register and guide checks passed.",
+      "log_sha256": "82b37b163d67ec0b6d6c2617c6b29faf56cde50da4868cfbcfe89b8a9839fbdb"
     }
   ],
   "logs": {
@@ -580,6 +592,15 @@
       "lines": 9503,
       "gzip_bytes": null,
       "cutId": "f024c8ff74188cc16339749ea60b33c5922c79f4222a6c8c9db58328f1585178",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "82b37b163d67ec0b6d6c2617c6b29faf56cde50da4868cfbcfe89b8a9839fbdb": {
+      "url": null,
+      "bytes": 11155270,
+      "lines": 10050,
+      "gzip_bytes": null,
+      "cutId": "9793ac57749901a199dc7d48ac75494b73742ad940fa6288cdbf27647f99485d",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

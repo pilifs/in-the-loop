@@ -144,13 +144,84 @@ class Named(unittest.TestCase):
             ("skipped", "passed", ["skip", "first pass"], ["skipped"]),
             # The file ended with an error, so its passed test has no clean attempt. The answer still shows that it passed.
             ("passed", "failed passed", ["unknown", "passed on retry"], ["passed"]),
-            ("failed passed", "failed failed", ["unknown", "failure"], ["failed", "passed"]),
+            ("failed passed", "failed failed", ["passed on retry", "failure"], ["failed", "passed"]),
         ):
             with self.subTest(reads=reads, baseline=baseline):
                 self.assertEqual(self.ask(self.ran((FLOW, dict(reads=reads, baseline=baseline))), READS, BASELINE), expected)
                 self.assertEqual(self.seen(), seen)
                 self.assertEqual([r.get("problem") for r in self.shown.data["tests"]],
                                  ["it passed, and another test of its file failed in that attempt" if e == "unknown" else None for e in expected])
+
+    # guards: esc-590ebfaf4cff4d2eb908a9bb67d65daa
+    def test_the_runner_and_readers_agree_on_each_shared_retry(self):
+        selectors = [READS, BASELINE, FLOW + "::Flow.test_peer"]
+        self.write(FLOW, "import unittest\nclass Flow(unittest.TestCase):\n" + "".join(
+            f"    # guards: {KEY}\n    def test_{name}(self): pass\n" for name in ("reads", "baseline", "peer")))
+        self.write("lib/tests/costs.json", json.dumps(dict(rust=[], python=[
+            dict(file=FLOW, name=s.split("::")[1], tier="tool") for s in selectors])))
+        self.write(f"llm-dlc/regressions/{KEY}.json", json.dumps(dict(
+            id=KEY, stage="review", symptom="retry", paths=["part.py"], evidence="flow.md", next="check",
+            guards=[dict(selector=s) for s in selectors])))
+        self.commit()
+        for a, b in (("passed", "failed"), ("failed", "passed"), ("passed", "passed"), ("failed", "failed")):
+            with self.subTest(a=a, b=b):
+                run = self.ran((FLOW, dict(reads="failed " + a, baseline="failed " + b, peer="passed")),
+                               timings={FLOW: {"Flow.test_reads": [0.01]}})
+                receipt = json.loads((self.root / "runs" / run / "run.json").read_bytes())
+                suite, = receipt["suites"]
+                recovered = [s == "passed" for s in (a, b)]
+                state = "verified-retry" if all(recovered) else "failed/incomplete"
+                self.assertEqual((receipt["result"], suite["state"]), (state, state))
+                if not all(recovered):
+                    self.assertEqual(suite.get("recoveredCases", []),
+                                     ["test_flow.Flow.test_" + n for n, ok in zip(("reads", "baseline"), recovered) if ok])
+                expected = ["retry-only" if ok else "mismatch" for ok in recovered] + ["incomplete"]
+                self.assertEqual([g["status"] for g in receipt["guardSelection"]], expected)
+                guards = tests.guards(run=run, rev=self.rev, escape=KEY)
+                compare = tests.compare(KEY, run=run, rev=self.rev)
+                self.assertEqual((guards.code, compare.code), (1, 1))
+                for rows in (guards.data["guards"], compare.data["records"][0]["guards"]):
+                    self.assertEqual([g["execution"] for g in rows], expected)
+                self.assertEqual(self.ask(run, *selectors),
+                                 ["passed on retry" if ok else "failure" for ok in recovered] + ["unknown"])
+
+    # guards: esc-590ebfaf4cff4d2eb908a9bb67d65daa
+    def test_conflicting_shared_retries_never_show_a_recovery(self):
+        run = self.ran((FLOW, dict(reads="error passed", baseline="failed error", peer="passed")))
+        folder = self.root / "runs" / run
+        doc = json.loads((folder / "run.json").read_bytes())
+        link = dict(kind="python", target=FLOW, name="test_flow.Flow.test_reads", tier="unit", pending=False)
+        first, retry = doc["attempts"]
+        paths = [(folder / ref["log"]).with_name("attempt.json") for ref in (first, retry)]
+        one, two = [json.loads(path.read_bytes()) for path in paths]
+
+        def check(receipt=doc):
+            return guard_evidence.assess(folder, receipt, link, self.tree, self.root)
+
+        self.assertEqual(check(), "retry-only")
+        self.assertNotIn(check(dict(doc, selected=[FLOW, FLOW])), ("retry-only", "matched"))
+        self.assertNotIn(check(dict(doc, suites=[dict(doc["suites"][0], recoveredCases=[])])), ("retry-only", "matched"))
+        for refs in ([first], [retry], [first, retry, retry], [first, first, retry], []):
+            self.assertNotIn(check(dict(doc, attempts=refs)), ("retry-only", "matched"))
+        for path, original in zip(paths, (one, two)):
+            for change in (dict(executed=42), dict(failed=0.0), dict(exit=9, termination={"exit": 9}),
+                           dict(termination={"signal": 9}), dict(complete=False), dict(fixtureErrors=[{}]),
+                           dict(unexecuted=[link["name"]]), dict(profile={"TEST_COST": "tool"}),
+                           dict(planned=original["planned"][:-1]), dict(case=link["name"]),
+                           dict(command=original["command"][:-1] + ["wrong_module"]), dict(cwd="/wrong")):
+                path.write_text(json.dumps(dict(original, **change)))
+                self.assertNotIn(check(), ("retry-only", "matched"), change)
+            path.write_text(json.dumps(original))
+        paths[1].write_text(json.dumps(dict(two, termination={"signal": 9})))
+        self.assertEqual(self.ask(run, READS), ["unknown"])
+        self.assertIn("does not establish a valid retry", self.shown.data["tests"][0]["problem"])
+        # Even a consistent plan and total cannot substitute a different sibling or explain an exit with no failure.
+        passed, failed = two["cases"]
+        for cases in ([passed, dict(failed, status="passed")], [passed, dict(failed, name=one["planned"][2])],
+                      [passed, failed, failed], [passed], [passed, dict(failed, status="skipped")]):
+            names = [c["name"] for c in cases]
+            paths[1].write_text(json.dumps(dict(two, planned=names, order=names, cases=cases, **run_evidence.counts(cases))))
+            self.assertNotIn(check(), ("retry-only", "matched"))
 
     def test_an_attempt_that_contradicts_itself_is_unknown_whatever_the_verdict(self):
         for reads, verdict, fields in (("failed passed", "retry-only", dict(executed=5)), ("failed failed", "mismatch", dict(executed=5)),

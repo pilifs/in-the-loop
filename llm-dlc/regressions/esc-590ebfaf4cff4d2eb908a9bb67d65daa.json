@@ -26,8 +26,36 @@
   "related": [
     "esc-cbca58481e7f458e966d502bf2ffe357"
   ],
-  "gap": "Reproduced with the real runner and a made-up test file. Not repaired, because the round was about Rust retries. The answer never counts as a match.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_the_runner_and_readers_agree_on_each_shared_retry",
+      "strategy": "unit",
+      "claim": "Swapping two retry outcomes at equal totals moves retry-only to the right method in all four readers.",
+      "control": "Both or neither may recover. A sibling that passed in the failed first attempt still has no clean result.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/python-retry-evidence-results.md#before-and-after"
+      }
+    },
+    {
+      "selector": "lib/tools/test_named_tests.py::Named.test_conflicting_shared_retries_never_show_a_recovery",
+      "strategy": "unit",
+      "claim": "A shared retry after an error can establish recovery, but conflicting attempts or an unexplained exit cannot.",
+      "control": "The intact error and assertion pair recovers exactly one case. Corrupt each side in turn.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/python-retry-evidence-results.md#conflicting-evidence"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The recovered method was incomplete for either ordering and for an initial error.",
+    "fixed": "Only the recovered method is retry-only. A persistent failure remains a mismatch.",
+    "evidence": "llm-dlc/loops/python-retry-evidence-results.md#before-and-after"
+  },
+  "gap": "The four readers agree on invented attempts from the real writer. Confirmation on a natural run remains with the owner.",
   "owner": "Test tools maintainer",
-  "next": "Decide whether a passed case in a retry whose exit another failed case explains counts as recovered, as in the runner.",
+  "next": "Confirm the comparison on an ordinary mixed retry when one occurs.",
   "settledBy": "The reader and the runner agree on both cases of such a file, and an exit that no case explains still recovers nothing."
 }
