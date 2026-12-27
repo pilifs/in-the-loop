@@ -84,3 +84,7 @@ G-101 starts at 2. H takes it to 3 and R to 2. The card selects 1. Both sides pr
 All six cards with incomplete checks lack a corner comparison whenever two or three switches are on. A and F still produce the right positions throughout. B and H have complete, correct checks. D-011 needs 0 and E-011 needs 2. Obtain the corresponding insert or observe that particular print before accepting or rejecting either card. A count of one fits every possible corner.
 
 The comparison locates the 24 gaps and distinguishes six inputs missing on both sides, six missing on one side and twelve with counts alone. It cannot rank those gaps. Checking the designs against the cards identifies which two require corrections. On both wrong entries, reversing the two selected moves reproduces the incorrect corner. The observations alone cannot establish how the cards were made.
+
+## What the first review found
+
+One reviewer identified every supported correction on the first pass and correctly deferred the two decisions that needed an insert. Neither follow-up changed a decision. The contract already drew attention to position, blank measurements and the separate decision on the checks. This trial leaves open whether a focused question helps when a first pass misses something.
