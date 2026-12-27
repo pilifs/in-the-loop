@@ -4728,13 +4728,13 @@
    ],
    "pages": [
     "lib/tests/costs.json",
+    "llm-dlc/regressions/esc-54f6257861de4aa69fc057253bd26ef3.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
     "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json",
-    "llm-dlc/regressions/strategies/full-assumptions-in-the-reports.json",
-    "llm-dlc/regressions/strategies/job-declared-inputs.json"
+    "llm-dlc/regressions/strategies/full-assumptions-in-the-reports.json"
    ],
-   "pagesCount": 13,
+   "pagesCount": 14,
    "records": [
     "llm-dlc/loops/recheck-experiments-results.md",
     "verification/findings.md"
@@ -6942,6 +6942,53 @@
     "llm-dlc/loops/in-the-loop-generated-observers-and-callers-brief-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/java-shortcuts/compare.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "java-shortcuts",
+   "jobs": 12,
+   "lastJob": "20261227-113435-q126-java-shortcuts-setter-b-3f47b742",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "9c6760cae194b68e6d1aa2d19b72f1225c2b7fff",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261227-113435-q126-java-shortcuts-setter-b-3f47b742",
+    "at": "9c6760cae194b68e6d1aa2d19b72f1225c2b7fff"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "verification/java-shortcuts/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/java-shortcuts/fixtures.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "java-shortcuts",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/java-shortcuts/compare.py"
+   ],
+   "pages": [
+    "verification/java-shortcuts/README.md"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/layout.py",
@@ -12646,12 +12693,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 464,
+  "of": 466,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 20,
-   "supported campaign replay": 307,
+   "supported campaign replay": 309,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
