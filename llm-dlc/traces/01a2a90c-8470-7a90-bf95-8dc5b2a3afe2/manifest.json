@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T23:54:54.956Z",
-  "duration_seconds": 283071,
+  "ended": "2026-12-27T23:56:25.463Z",
+  "duration_seconds": 283161,
   "stats": {
     "turns": 45,
-    "api_calls": 2932,
-    "tool_calls": 5879,
+    "api_calls": 2943,
+    "tool_calls": 5905,
     "tool_errors": 58,
     "compactions": 5,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3990123,
-      "output_tokens": 969903,
-      "cache_read_input_tokens": 853620588,
+      "input_tokens": 3996692,
+      "output_tokens": 972322,
+      "cache_read_input_tokens": 858258061,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2988,
-    "exec": 2782,
+    "Bash": 3003,
+    "exec": 2793,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2026-12-27T20:39:13.026Z",
-      "ended": "2026-12-27T23:54:54.956Z",
+      "ended": "2026-12-27T23:56:25.463Z",
       "turns": 3,
-      "api_calls": 452,
+      "api_calls": 463,
       "usage": {
-        "input_tokens": 434041,
-        "output_tokens": 135861,
-        "cache_read_input_tokens": 102906607,
+        "input_tokens": 440610,
+        "output_tokens": 138280,
+        "cache_read_input_tokens": 107544080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 418735
+      "peak_context_tokens": 425185
     }
   ],
   "log": {
-    "sha256": "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674",
-    "bytes": 27216806,
-    "lines": 24087,
+    "sha256": "7e97f0420db8211499da366bfb1d37272a1df0d0a27f66cfea2c66232e94b494",
+    "bytes": 27284895,
+    "lines": 24182,
     "gzip_bytes": null,
-    "cutId": "f718e9dc27689ee0386e1f0b63f77d3efa79d835c7b8219dc4187d6b647dc456",
+    "cutId": "0aa26c53c4227868774ed5ffd458227bfa05d4da3023a4288bdf0098e2945848",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -673,6 +673,14 @@
       "summary": "Drain buffered restore input before closing gzip",
       "body": "On Python 3.14.4 a short write during GzipFile.close could leave the input buffer holding data. Its finalizer then raised a second error after losing the gzip file. Flush the input while the existing error handler can still disconnect the destination. Z_NO_FLUSH keeps the compressed bytes identical. The caller owns flushing its destination.\n\nThe new regression test exposed four unraisable errors on 022e48a2a6c6 and none with the fix. A separate isolated probe covered 96 failures at six sizes, without extra destination writes or changed gzip bytes. All 160 checks in 16 quick targets and 240 saved replays passed. The timed cases remain omitted.",
       "log_sha256": "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674"
+    },
+    {
+      "change_id": "uzusuxmovurovuyvmsnsrvsvwnkylksn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the gzip finalizer regression to its verified fix",
+      "body": "Record 54ac2ce6be00 as the fixing commit for esc-3b4ada67a80446879d222a787bbc5cac. The exact method matched its first-attempt evidence on that revision. Only the fix link changes. All 21 selected registry checks and 240 saved replays passed. The changed preview reached three suites containing slower methods, which stayed out.",
+      "log_sha256": "7e97f0420db8211499da366bfb1d37272a1df0d0a27f66cfea2c66232e94b494"
     }
   ],
   "logs": {
@@ -1258,6 +1266,15 @@
       "lines": 24087,
       "gzip_bytes": null,
       "cutId": "f718e9dc27689ee0386e1f0b63f77d3efa79d835c7b8219dc4187d6b647dc456",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "7e97f0420db8211499da366bfb1d37272a1df0d0a27f66cfea2c66232e94b494": {
+      "url": null,
+      "bytes": 27284895,
+      "lines": 24182,
+      "gzip_bytes": null,
+      "cutId": "0aa26c53c4227868774ed5ffd458227bfa05d4da3023a4288bdf0098e2945848",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
