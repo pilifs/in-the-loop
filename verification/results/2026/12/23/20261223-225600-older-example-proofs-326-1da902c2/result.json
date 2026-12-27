@@ -1,0 +1,977 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-326-1da902c2",
+  "title": "Decide 6 older tasks of example 326 again",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 2m44s, peak 435.0 MiB (estimated 6m00s, 2.0 GiB); 37 output file(s) changed; signals: example:task-as-expected×3; example:task-unexpected×3",
+  "attention": [
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-326-1da902c2.json",
+    "sha256": "cc9441f936aae05b3935d88f62ef6441b024a7888d7012b0b3cf7b8282aa88d0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-326-1da902c2",
+      "title": "Decide 6 older tasks of example 326 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 326-commons-lang-separated-duration-tokens that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "326",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "326",
+        "work": "1da902c2107148281cf143576a222b7a81d9612b008d7b7ffb2be7829ad0f3ee"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        },
+        {
+          "readiness": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "6m",
+        "timeout": "18m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "TARGETS_GIT_MIRRORS": "/home/filip/.cache/in-the-loop/git-mirrors"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 326 adjacent-fix,adjacent-parent,quoting-fix,quoting-parent,separated-fix,separated-parent 30"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/326.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-326-69ba40f5"
+    }
+  },
+  "sourceCommit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+  "runnerRoles": {
+    "source": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "871c066e19c9f6517af47d319f8b4c3d3afdbb2f",
+        "digest": "5a3e7493be210e8486aead140ef6dc693433d7262a86f63b6c9bc71476f0e114",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        },
+        {
+          "key": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-045445-resolve-5161bcdbb9e4-read-the-local-git",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "871c066e19c9f6517af47d319f8b4c3d3afdbb2f",
+        "digest": "5a3e7493be210e8486aead140ef6dc693433d7262a86f63b6c9bc71476f0e114",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T06:15:41+00:00",
+  "finishedAt": "2026-12-27T06:18:58+00:00",
+  "wallSeconds": 197.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "0f3ca355bd3144a3a8662e3a003f8b0f",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 68776255488
+        }
+      ]
+    },
+    "code": {
+      "digest": "5a3e7493be210e8486aead140ef6dc693433d7262a86f63b6c9bc71476f0e114",
+      "commit": "871c066e19c9f6517af47d319f8b4c3d3afdbb2f",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 1080.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 456134656,
+    "wallSeconds": 164.4,
+    "cpuSeconds": 147.0,
+    "memoryOfEstimate": 0.21,
+    "durationOfEstimate": 0.46
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 326 adjacent-fix,adjacent-parent,quoting-fix,quoting-parent,separated-fix,separated-parent 30",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 164.2442301659612,
+        "truncated": false
+      },
+      "timeoutSeconds": 1080.0,
+      "cancelled": false,
+      "wallSeconds": 164.444,
+      "cpuSeconds": 147.01,
+      "cpuThrottledSeconds": 0.007,
+      "peakMemoryBytes": 456134656,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 15,
+        "bytes": 1756,
+        "sha256": "9fd7f5472c97c045ca0315336c757b65f43bed1a0cbf0c0e0d184ac768e7fed9",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-unexpected": 3,
+        "example:task-as-expected": 3
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 2,
+          "text": "326-commons-lang-separated-duration-tokens: task adjacent-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/adjacent-fix/20261227T061613Z-cc0e454e/result.json",
+          "groups": [
+            "326",
+            "adjacent-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 4,
+          "text": "326-commons-lang-separated-duration-tokens: task adjacent-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/adjacent-parent/20261227T061708Z-6fb4a410/result.json",
+          "groups": [
+            "326",
+            "adjacent-parent",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 6,
+          "text": "326-commons-lang-separated-duration-tokens: task quoting-fix: established (completed; as expected), receipt receipts/quoting-fix/20261227T061803Z-41cc694e/result.json",
+          "groups": [
+            "326",
+            "quoting-fix",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 8,
+          "text": "326-commons-lang-separated-duration-tokens: task quoting-parent: established (completed; as expected), receipt receipts/quoting-parent/20261227T061806Z-f347d887/result.json",
+          "groups": [
+            "326",
+            "quoting-parent",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 10,
+          "text": "326-commons-lang-separated-duration-tokens: task separated-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/separated-fix/20261227T061816Z-e6dc1293/result.json",
+          "groups": [
+            "326",
+            "separated-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-as-expected",
+          "line": 12,
+          "text": "326-commons-lang-separated-duration-tokens: task separated-parent: refuted (completed; as expected), receipt receipts/separated-parent/20261227T061848Z-de736602/result.json",
+          "groups": [
+            "326",
+            "separated-parent",
+            "refuted"
+          ]
+        }
+      ],
+      "tail": [
+        "326-commons-lang-separated-duration-tokens: running task adjacent-fix (target route)",
+        "326-commons-lang-separated-duration-tokens: task adjacent-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/adjacent-fix/20261227T061613Z-cc0e454e/result.json",
+        "326-commons-lang-separated-duration-tokens: running task adjacent-parent (target route)",
+        "326-commons-lang-separated-duration-tokens: task adjacent-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/adjacent-parent/20261227T061708Z-6fb4a410/result.json",
+        "326-commons-lang-separated-duration-tokens: running task quoting-fix (target route)",
+        "326-commons-lang-separated-duration-tokens: task quoting-fix: established (completed; as expected), receipt receipts/quoting-fix/20261227T061803Z-41cc694e/result.json",
+        "326-commons-lang-separated-duration-tokens: running task quoting-parent (target route)",
+        "326-commons-lang-separated-duration-tokens: task quoting-parent: established (completed; as expected), receipt receipts/quoting-parent/20261227T061806Z-f347d887/result.json",
+        "326-commons-lang-separated-duration-tokens: running task separated-fix (target route)",
+        "326-commons-lang-separated-duration-tokens: task separated-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/separated-fix/20261227T061816Z-e6dc1293/result.json",
+        "326-commons-lang-separated-duration-tokens: running task separated-parent (target route)",
+        "326-commons-lang-separated-duration-tokens: task separated-parent: refuted (completed; as expected), receipt receipts/separated-parent/20261227T061848Z-de736602/result.json",
+        "",
+        "build.py exited 1",
+        "326-commons-lang-separated-duration-tokens: 3 of 6 verdicts are the same; changed or missing: adjacent-fix, adjacent-parent, separated-fix"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/326.json",
+      "change": "added",
+      "bytes": 16086,
+      "sha256": "b82845987c56bff60f186c7fa83d121aba752c53925e7e1bf9d815acc0321567",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "b3eba3372d3856595aa17b15a51a16d5c61c606d5ad0bc556c47b75562bdc50d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/plan.json",
+      "change": "added",
+      "bytes": 50161,
+      "sha256": "004efa607e036de4bca9e42b769be1d1c9fb8b613c8b0e4725b0d05aa68409b8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 10123,
+      "sha256": "379caab9f0cf58f3ab85bfbc4480472504e1e71df08dd43d0a477e9035b62d9a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/controls.json",
+      "change": "added",
+      "bytes": 28719,
+      "sha256": "ed7edb83283d6f52499779ae8271e2d3a80ef79eb2159230f4d89a147235503b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/execution.json",
+      "change": "added",
+      "bytes": 71185,
+      "sha256": "321bc687a4962a83834e8850c5e455fd1c6ff909543c0f49010bfb49306b71fd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/streams.json",
+      "change": "added",
+      "bytes": 1947,
+      "sha256": "374f31250c9d4f71327bb39b2c4fde46b8b7dd097f75927c4d5f8441e9913c46",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 106,
+      "sha256": "7428dc1f04435275f6c497f8fbbf240f788f3e43d621f92dd81f61bb9dcecc83",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.json",
+      "change": "added",
+      "bytes": 42147,
+      "sha256": "e5efe479abaecc4e6008747be14f6a6aec2f752c3c7806598f306c06f870b8b7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5410,
+      "sha256": "77b5a95260f2196755a6efc515bfe018591249625bc7fe4b3049613fb581fcab",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/result.json",
+      "change": "added",
+      "bytes": 14582,
+      "sha256": "acdc39817ce0e988e9063ffb1c81e27e975e22c37a05a43c319f76a510c562ed",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "ab46b8c7f9e9d951eb54236fd8da73e40f56d97fbfab2f554b42f1b01d7958b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/plan.json",
+      "change": "added",
+      "bytes": 50064,
+      "sha256": "cea636d3effc1d829fbabb8bb3253ec6838e2c178bf817dbf447286f3c374188",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 10079,
+      "sha256": "3b75abc56b8fe5b2d54e9f4766f3189b83109b9592d6c5d090b79b517c951517",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/controls.json",
+      "change": "added",
+      "bytes": 28708,
+      "sha256": "c6c124bd50a797fa5d3863a34e8905b3ac2e9dab1a5a88d2775cd1343782fbae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/execution.json",
+      "change": "added",
+      "bytes": 71226,
+      "sha256": "528a58cae79babb4d8046b0877f1e842f701d757f17868465e847baf1b307840",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/streams.json",
+      "change": "added",
+      "bytes": 1971,
+      "sha256": "cfa3c4951855fd707184bd3b72f4c61e189a8b3a997b7f1bde51f2e9f9297d20",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 106,
+      "sha256": "7428dc1f04435275f6c497f8fbbf240f788f3e43d621f92dd81f61bb9dcecc83",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.json",
+      "change": "added",
+      "bytes": 42217,
+      "sha256": "bd0ab8c8a3f3a8215b99af06fb0dcaf84c68c08cc8ea6eb303dd1855653e22e9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5413,
+      "sha256": "b0e64c169bd7efee33bba60ab7ee60414f392df7ea5dd4bb2b0c1c84f72459fa",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/result.json",
+      "change": "added",
+      "bytes": 14643,
+      "sha256": "f0f0bdf83eccc033dda34027bb81bc23928f2b9d1257094c0748796066d8ea60",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "9f674d7e0e42be40991ad736e0ef1274ac0c5b9b286955b4a3c7f24ae90f42c6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/plan.json",
+      "change": "added",
+      "bytes": 50172,
+      "sha256": "7c013df7d4d951d660ba3264781c0635b7ae8554808d28afcd83d32f01ee7943",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 10123,
+      "sha256": "379caab9f0cf58f3ab85bfbc4480472504e1e71df08dd43d0a477e9035b62d9a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/controls.json",
+      "change": "added",
+      "bytes": 28721,
+      "sha256": "82b64a92c4fadeb4ec9fcd5314a87181a757ad5eecc7d6c535343cc84bc1838e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/execution.json",
+      "change": "added",
+      "bytes": 71183,
+      "sha256": "efe02b7a2cbfbfaa6d6d86c68a01ae2b96b0b394d14029d1a5cfa726d9eb9b2a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/streams.json",
+      "change": "added",
+      "bytes": 1947,
+      "sha256": "6aba866fa38fe870394e42d3aabe4d28b1254b6b303f075fd80b4910fd46824c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 106,
+      "sha256": "7428dc1f04435275f6c497f8fbbf240f788f3e43d621f92dd81f61bb9dcecc83",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.json",
+      "change": "added",
+      "bytes": 42147,
+      "sha256": "493e83f75ea41ce2655055a6729c5dcc1ba7a236bf90fed970b89f2a270704ba",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5408,
+      "sha256": "caa85d0056b3ca911c387eb3197c9c6004c17268fcaa230283ffc4f5bd145e32",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/result.json",
+      "change": "added",
+      "bytes": 14588,
+      "sha256": "2a5413755ac0ab563431e13b0c65ee33855a8fbea7a9c46d2a593f9a471b5bd2",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T06:24:58+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/326.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/result.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/control-parent-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/control-parent-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/result.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/result.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/326.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-fix/20261227T061613Z-cc0e454e/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/control-parent-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/control-parent-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/adjacent-parent/20261227T061708Z-6fb4a410/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/326-commons-lang-separated-duration-tokens/separated-fix/20261227T061816Z-e6dc1293/result.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "5451d82603e02df41afe4d643b35d44ac691f6286722e174b6ee8f25a7d5cd2e",
+    "disk": {
+      "resultBytes": 1617920,
+      "retainedBytes": 4311080960
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-326-1da902c2.001.740534",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-326-1da902c2/001-740534",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    },
+    {
+      "key": "5161bcdbb9e40ed6447f3dee2444a16b56d302cb506b57e9d2ec6cc8ab9fb667",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/5161bcdbb9e40ed6",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/5161bcdbb9e40ed6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/5161bcdbb9e40ed6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-326-1da902c2/20261223-225600-older-example-proofs-326-1da902c2.001.740534/readiness/5161bcdbb9e40ed6/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T04:56:12+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-045445-resolve-5161bcdbb9e4-read-the-local-git",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/3a161afa4a93a8d29bada729043fd6eddce51997/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 31.6,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/326.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-326-1da902c2.001.740534"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 36
+      },
+      "producer": "20261223-225600-older-example-proofs-326-1da902c2.001.740534"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 285581.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 197.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 31.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 164.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 147.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 164.4
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T06:13:25+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T06:15:40+00:00",
+      "admittedAt": "2026-12-27T06:15:41+00:00",
+      "startedAt": "2026-12-27T06:15:41+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 136.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 3,
+      "unexpected": 3
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T061858Z-3331810653f43fc3",
+      "outputs": "20261227T061858Z-78396740d570cb3d",
+      "diff": "20261227T061859Z-076075ba6a1f1084",
+      "workdir": "20261227T062052Z-561053e66212f915"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-326-1da902c2.001.740534",
+    "generation": "9ce57fb752974da419ec739a2f0bd476",
+    "access": "ordinary",
+    "review": {
+      "members": 1792,
+      "bytes": 30725235,
+      "allocation": "0816405728672d9d5563709b4e6e957d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 168803459072,
+    "peakBytes": 4311044096,
+    "endBytes": 4311044096,
+    "retainedBytes": 4311044096,
+    "samples": 18,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4311023616,
+        "bytes": 4311023616,
+        "inodes": 160760
+      }
+    }
+  }
+}
