@@ -275,23 +275,26 @@ class Owner(Captures):
             return
         # Include the old associations even if a main or a child disappeared. A new
         # name or a missing alias cannot prove independence.
-        unseen = set(self._ahead)
-        for row in self.db.execute("SELECT name,session FROM inputs"):
-            name = row["name"]
-            alias = self.db.execute("SELECT alias FROM names WHERE subject=?",
-                                    (encoded(("stream", name)),)).fetchone()
-            if alias and alias[0] in self._ahead:
-                if row["session"] in sessions or name in selected:
-                    raise Refused("stream-ahead")
-                unseen.discard(alias[0])
-        if unseen:
-            raise Refused("unknown-stream")
+        for stream in self._ahead:
+            row = self.db.execute("SELECT subject FROM names WHERE alias=?", (stream,)).fetchone()
+            try:
+                kind, name = json.loads(row[0]) if row else (None, None)
+            except (TypeError, ValueError):
+                raise Refused("unknown-stream") from None
+            if kind != "stream" or not isinstance(name, str) or row[0] != encoded(("stream", name)):
+                raise Refused("unknown-stream")
+            source = self.db.execute("SELECT session FROM inputs WHERE name=?", (name,)).fetchone()
+            if not source or not source[0]:
+                raise Refused("unknown-stream")
+            if source[0] in sessions or name in selected:
+                raise Refused("stream-ahead")
 
     def capture_independent(self, producer):
         """Only the disabled recovery exercise. Keep the full producer, active and child selection."""
         with self.lock:
             self.guard()
-            if not self._ahead or not producer:
+            if (len(self._ahead) != 1 or not producer or os.environ.get("ITL_UNDER_TEST") != "1"
+                    or Path.home() != self.top / "home" or os.environ.get("ITL_HOOKS") != "off"):
                 raise Refused("requires-independent-producer")
             self.renew()
             # The producer selection calls _check_members before the first capture. The ordinary

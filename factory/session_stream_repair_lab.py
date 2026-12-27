@@ -213,7 +213,9 @@ def exercise(root, case):
         stage = example.restore()
         try:
             before = stage.owner.journal.read()
-            result = dict(case=case, initial="journal-ahead", range=example.evidence.summary(), authorized=False)
+            missing = repair.missing(stage.owner, example.snapshot)
+            need(missing == example.evidence.summary(), "wrong-reported-range")
+            result = dict(case=case, initial="journal-ahead", range=missing, authorized=False)
             if case == "interrupt":
                 stage, report = _faults(example, stage)
                 result.update(report)
@@ -248,8 +250,8 @@ def _refusals(example, stage):
     owner, e = stage.owner, example.evidence
     before, head = repair._rows(owner.db), owner.journal.read().head
     refused = {}
-    def probe(code, **options):
-        refused[code] = _expect(code, lambda: example.apply(stage, **options))
+    def probe(code, *, label=None, **options):
+        refused[label or code] = _expect(code, lambda: example.apply(stage, **options))
         need(owner.paused and repair._rows(owner.db) == before and owner.journal.read().head == head,
              "changed-after-refusal")
 
@@ -264,7 +266,7 @@ def _refusals(example, stage):
     with patch.object(owner, "current", return_value=revised):
         probe("authority-changed")
     with patch.object(owner, "current", return_value=replace(state, withdrawn=frozenset({e.cut}))):
-        probe("authority-changed")
+        probe("authority-changed", label="disposition-changed")
     target = stage.source("alpha")
     body, read = target.read_bytes(), Path.open
     alternate = body.replace(b"second", b"forged")
@@ -283,7 +285,16 @@ def _refusals(example, stage):
     # Replacing a digest in the caller's report cannot move the journal.
     wrong = replace(e, prefix=dict(e.prefix, digest=key("other")))
     probe("wrong-journal", evidence=wrong, pin=wrong.pin(example.snapshot[1]))
-    return dict(refused=sorted(refused), paused=True, incomplete=True, changed=False)
+    def late_debt(point):
+        if point == "before-repair-commit":
+            owner.db.execute("INSERT INTO owed VALUES('unrelated',1,'pending')")
+    with patch.object(owner, "fault", late_debt):
+        probe("incomplete-restoration", label="pending-work-changed")
+    refused["snapshot-mismatch"] = _expect("wrong-snapshot", lambda:
+        repair.missing(owner, (example.folder, key("other snapshot"))))
+    need(repair._rows(owner.db) == before and owner.journal.read().head == head, "changed-after-refusal")
+    return dict(refused=sorted(refused), paused=True, incomplete=True, changed=False,
+                next="Keep the original and the verified snapshot. Seek the exact missing evidence.")
 
 
 def _siblings(example, stage):
@@ -322,4 +333,5 @@ def _siblings(example, stage):
         _expect("journal-ahead", fresh.owner.establish)
         need(fresh.inspect()["journal"]["after"] == list(example.ids), "lost-refusal")
     return dict(healthy=1, incomplete=1, joint="blocked", missingMember="blocked",
-                protectedInput="unavailable", unsent=0, reopened="journal-ahead")
+                protectedInput="unavailable", unsent=0, reopened="journal-ahead",
+                next="Keep the missing stream and its joint commits on hold.")

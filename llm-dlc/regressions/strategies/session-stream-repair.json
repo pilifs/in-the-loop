@@ -15,7 +15,8 @@
       "tests": [
         "factory/test_session_stream_repair.py::Recovery.test_external_pin_changes_with_every_authority_and_range_fact",
         "factory/test_session_stream_repair.py::Recovery.test_reconstruct_prior_chain_by_exact_name_digest_length_and_order",
-        "factory/test_session_stream_repair.py::Recovery.test_fingerprint_preserves_open_work_and_excludes_only_lease_turnover"
+        "factory/test_session_stream_repair.py::Recovery.test_fingerprint_preserves_open_work_and_excludes_only_lease_turnover",
+        "factory/test_session_stream_repair.py::Recovery.test_interruption_rolls_back_every_row_and_a_replay_never_replaces_a_cut"
       ],
       "reason": "Vary each field and damage one chain link at a time. SQLite contents alone cannot prove a fresh process holds the owner or that Git still has the admitted parent.",
       "alternative": "factory/test_session_stream_repair.py::Siblings.test_surviving_stream_progresses_without_losing_the_refusal_on_reopen"

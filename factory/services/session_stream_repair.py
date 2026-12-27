@@ -29,6 +29,7 @@ def need(condition, reason):
 
 def _isolated(owner):
     top = owners._place(owner.top)
+    need(owner._lease is not None and not owner._lease.closed, "missing-lease")
     need(os.environ.get("ITL_UNDER_TEST") == "1" and os.environ.get("ITL_HOOKS") == "off"
          and os.environ.get("ITL_LANDING_RELAY") == "off"
          and Path.home() == top / "home" and artifacts.home() == top / "archive"
@@ -85,6 +86,31 @@ class Evidence:
     def summary(self):
         return dict(start=self.start, end=self.end, missingBytes=self.end-self.start,
                     firstEvent=self.prefix["seq"]-1, lastEvent=self.prefix["seq"], generation=self.generation)
+
+
+def missing(owner, snapshot):
+    """Read the missing byte and event range without relying on the survival of any supplement."""
+    with owner.lock:
+        _isolated(owner)
+        need(owner.paused, "requires-paused-restore")
+        folder, name = snapshot
+        need(folder.parent == owner.top.parent and folder.resolve() == folder, "wrong-snapshot")
+        _, manifest, _ = owners._chain([(folder, name)])
+        boundary = manifest["boundary"]
+        prefix = owner.journal.read()
+        need(boundary["repo"] == owner.repo and owners.extends(boundary["journal"], prefix), "wrong-journal")
+        after = owner.inspect()["journal"]["after"]
+        tail = list(prefix.view.events.values())[boundary["journal"]["seq"]:]
+        need([event["kind"] for event in tail] == ["CutObserved", "CutSealed"]
+             and [event["id"] for event in tail] == after, "unsupported-range")
+        new = prefix.view.cut(after[1])
+        need(new.get("previous") and new["observation"] == after[0], "missing-predecessor")
+        old = owner.lookup(new["previous"])
+        need(old.stream == new["stream"] and old.generation == new["generation"]
+             and old.boundary < new["boundary"], "different-stream")
+        owner.alive()
+        return dict(start=old.boundary, end=new["boundary"], missingBytes=new["boundary"]-old.boundary,
+                    firstEvent=prefix.seq-1, lastEvent=prefix.seq, generation=old.generation)
 
 
 def retain(owner, cut):
@@ -228,7 +254,8 @@ def repair(owner, snapshot, evidence, suffix, *, pin):
         folder, name = snapshot
         need(folder.parent == owner.top.parent and folder.resolve() == folder and
              evidence.pin(name) == pin, "wrong-repair-pin")
-        need(type(suffix) is bytes and 0 < len(suffix) == evidence.end - evidence.start <= LIMIT,
+        need(0 < evidence.start < evidence.end <= LIMIT and type(suffix) is bytes
+             and len(suffix) == evidence.end - evidence.start,
              "missing-protected-suffix")
         try:
             return _recover(owner, folder, name, evidence, suffix)
@@ -239,6 +266,7 @@ def repair(owner, snapshot, evidence, suffix, *, pin):
 
 
 def _recover(owner, folder, name, e, suffix):
+    owners._private(folder)
     _, manifest, _ = owners._chain([(folder, name)])
     boundary = manifest["boundary"]
     files = {path:digest for path, _, digest in manifest["files"]}
@@ -280,7 +308,11 @@ def _recover(owner, folder, name, e, suffix):
         owner.verify(e.cut)
         _source(owner, item["name"], e, raw, identity)
         _check_git(owner, boundary, prefix.view)
-        need(_authority(owner) == e.policy and owner.journal.read().head == prefix.head, "boundary-moved")
+        latest = owner.journal.read()
+        need(_authority(owner) == e.policy and latest.head == prefix.head
+             and owners.position(latest) == e.prefix, "boundary-moved")
+        cursor = owner.store.stream(e.stream) / "state.json"
+        need(owners._digest(cursor) == files[str(cursor.relative_to(owner.top))], "cursor-moved")
         owner.alive()
     if current == baseline:
         owner.fault("after-repair")

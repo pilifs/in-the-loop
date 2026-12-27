@@ -69,6 +69,41 @@ class Recovery(unittest.TestCase):
             self.db.rollback()
         self.assertEqual(repair._rows(self.db), initial)
 
+    def test_interruption_rolls_back_every_row_and_a_replay_never_replaces_a_cut(self):
+        raw, suffix = b"old", b"-next"
+        old, after = sha256(raw).hexdigest(), sha256(raw + suffix).hexdigest()
+        db = self.db
+        with db:
+            first = db.execute("INSERT INTO originals VALUES('alpha',3,?,NULL,?)", (old, raw)).lastrowid
+            db.execute("INSERT INTO inputs VALUES('alpha','main','main',3,?,'prior')", (old,))
+            db.execute("INSERT INTO owed VALUES('other',4,'pending')")
+            db.execute("INSERT INTO outbox VALUES('initial','{}',1)")
+        previous = dict(name="alpha", session="main", scanner="scanner", generation=1)
+        owner = SimpleNamespace(db=db, generation=1)
+        events = [dict(id="observation"), dict(id="cut")]
+        evidence = repair.Evidence("repo", "stream", 1, "prior", "cut", 3, 8, after, "descriptor",
+                                   dict(seq=3, digest="position"), "policy", "custody")
+        seal = repair.Seal("repo", "main", "stream", 1, "source", 8, "prior", "observation", "cut",
+                           "normalizer", "redaction", "decisions", 8, after)
+        def write():
+            repair._store(owner, previous, seal, events, first, suffix, evidence)
+        initial = repair._rows(db)
+        with self.assertRaises(InterruptedError), db:
+            write()
+            raise InterruptedError
+        self.assertEqual(repair._rows(db), initial)
+        with db:
+            write()
+        self.assertEqual(repair._original(db, "alpha", after, 8)[1], raw + suffix)
+        self.assertEqual(repair._original(db, "alpha", old, 3)[1], raw)
+        self.assertEqual(list(map(tuple, db.execute("SELECT * FROM owed"))), [("other",4,"pending")])
+        self.assertEqual(list(map(tuple, db.execute("SELECT id,sent FROM outbox ORDER BY rowid"))),
+                         [("initial",1), ("observation",1), ("cut",1)])
+        committed = repair._rows(db)
+        with self.assertRaises(sqlite3.IntegrityError), db:
+            write()
+        self.assertEqual(repair._rows(db), committed)
+
     def test_missing_child_and_unknown_alias_cannot_make_a_joint_group_independent(self):
         self.db.execute("INSERT INTO names VALUES(?,?)", (encoded(("stream","child")), "opaque"))
         self.db.execute("INSERT INTO inputs VALUES('child','parent','child',1,'digest','cut')")

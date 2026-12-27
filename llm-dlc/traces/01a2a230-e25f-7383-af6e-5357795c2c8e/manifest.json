@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T23:17:17.736Z",
-  "duration_seconds": 395937,
+  "ended": "2026-12-27T23:22:08.416Z",
+  "duration_seconds": 396228,
   "stats": {
     "turns": 54,
-    "api_calls": 7578,
-    "tool_calls": 15412,
+    "api_calls": 7602,
+    "tool_calls": 15467,
     "tool_errors": 183,
     "compactions": 14,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 8798745,
-      "output_tokens": 2416600,
-      "cache_read_input_tokens": 2194011866,
+      "input_tokens": 8816592,
+      "output_tokens": 2426560,
+      "cache_read_input_tokens": 2204697742,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7396,
-    "exec": 7306,
+    "Bash": 7427,
+    "exec": 7330,
     "apply_patch": 502,
     "sleep": 184,
     "send_message_to_user_async": 22,
@@ -585,24 +585,24 @@
     {
       "index": 14,
       "started": "2026-12-27T20:18:12.558Z",
-      "ended": "2026-12-27T23:17:17.736Z",
+      "ended": "2026-12-27T23:22:08.416Z",
       "turns": 2,
-      "api_calls": 460,
+      "api_calls": 484,
       "usage": {
-        "input_tokens": 433037,
-        "output_tokens": 154004,
-        "cache_read_input_tokens": 109775280,
+        "input_tokens": 450884,
+        "output_tokens": 163964,
+        "cache_read_input_tokens": 120461156,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 436808
+      "peak_context_tokens": 454433
     }
   ],
   "log": {
-    "sha256": "9213d2ef548cc280bffefb33df9ffb3da49a01786df21bd28f124e9da208f82a",
-    "bytes": 69830758,
-    "lines": 61941,
+    "sha256": "2bcabfa182bcd380d47507dbc390b363f8d9025b36c38d4a10d70c23b4de4bcf",
+    "bytes": 70023998,
+    "lines": 62150,
     "gzip_bytes": null,
-    "cutId": "398275a887c7788abca30b9b4c36c697d746bcfe6492f3a62473cd600f6ca479",
+    "cutId": "c43c3035df7c9f181b85b2654d05a8f2ee3334d2b91e0657b54dbcd96c940d03",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1927,6 +1927,14 @@
       "summary": "Restore one verified stream suffix on a paused disposable owner",
       "body": "Use a separately pinned protected suffix and logical custody witness, the original native descriptor from the verified snapshot and the exact two later journal events. Check the old bytes, rendering, policy, pending work, bindings and owner before closing a single transaction. No journal append, switch, transfer or acceptance of a gap is part of repair. A separate opt-in capture checks all producer membership against unresolved streams before writing.\n\nFive bounded examples checked cold continuation, interruption on both sides of the transaction, a competing owner, refusals and a surviving sibling. The five selected tests passed in a33c8af52fd44ab4b73d3d65cec07bd0. All 240 saved replays and 243 guide checks passed. The wider preview included nine slower methods and was not executed.",
       "log_sha256": "9213d2ef548cc280bffefb33df9ffb3da49a01786df21bd28f124e9da208f82a"
+    },
+    {
+      "change_id": "uxysuzpvunytqlsuusvlnkuuxyoqqoql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report stream gaps independently and guard recovery at commit",
+      "body": "Find the missing range from the verified snapshot and journal even without the supplement. Recheck the cursor, policy and logical journal at the transaction boundary. Bind the sibling refusal to the known missing stream and affected sessions. Keep the disabled exercise separate from normal commit admission and operator acceptance.\n\nThe five isolated examples passed, including eleven refusal controls and a cold process which preserved the earlier binding, denial and pending operation. Six tests passed in 1cace8f386f94061b54b604aeb4de71f with rollback and duplicate-write guards. All 240 replays and 244 guide checks passed. The broad preview included nine slower methods, which were left out.",
+      "log_sha256": "2bcabfa182bcd380d47507dbc390b363f8d9025b36c38d4a10d70c23b4de4bcf"
     }
   ],
   "logs": {
@@ -3313,6 +3321,15 @@
       "lines": 61941,
       "gzip_bytes": null,
       "cutId": "398275a887c7788abca30b9b4c36c697d746bcfe6492f3a62473cd600f6ca479",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "2bcabfa182bcd380d47507dbc390b363f8d9025b36c38d4a10d70c23b4de4bcf": {
+      "url": null,
+      "bytes": 70023998,
+      "lines": 62150,
+      "gzip_bytes": null,
+      "cutId": "c43c3035df7c9f181b85b2654d05a8f2ee3334d2b91e0657b54dbcd96c940d03",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
