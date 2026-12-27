@@ -52,7 +52,13 @@ def review(**fields):
 class Evidence(unittest.TestCase):
     # guards: esc-285cfe8e936846ffb09d7052e969d74d
     def test_reassessment_answers_stay_with_their_own_review_and_side(self):
-        first, later = PR + "first", PR + "again"
+        # A stale answer copied forward during file traversal is visible only
+        # when the earlier review is read first.
+        self.check_reassessment(PR + "01-first", later_path_first=False)
+        self.check_reassessment(PR + "first", later_path_first=True)
+
+    def check_reassessment(self, first, *, later_path_first):
+        later = PR + "again"
         date = "2026-12-01T01:02:03.000Z"
         old = dict(parent="a" * 40, fix="b" * 40)
         new = dict(parent="c" * 40, fix="d" * 40)
@@ -80,13 +86,13 @@ class Evidence(unittest.TestCase):
             }
             after = dict(path=later, summary="Later", revisions=new, claims=[
                 dict(id="q1", role="Intent", statement="Later", sides=expected), sibling])
-            with self.subTest(source="snapshot", sides=recorded):
+            with self.subTest(source="snapshot", first=first, sides=recorded):
                 row = collect(docs).rows["change", KEY]["data"]
                 self.assertEqual(row["verifiedAt"], date)
                 self.assertEqual(row["reviews"], [before, after])
                 wire.validator().validate_element("change", row, forbid_dev_only=True)
 
-            with self.subTest(source="affected change", sides=recorded):
+            with self.subTest(source="affected change", first=first, sides=recorded):
                 pin = Pin(docs)
                 paths = [later + "/review.json"]
                 self.assertIn("change", ledger_reader.classify_changed_paths(paths))
@@ -97,8 +103,8 @@ class Evidence(unittest.TestCase):
                 self.assertEqual((coverage, notes), ("complete", []))
                 (key, row), = rows
                 self.assertEqual((key, row["verifiedAt"]), (KEY, date))
-                # Existing IDs skip date lookup. The path order here is the reverse of introduction order.
-                self.assertEqual(row["reviews"], [after, before])
+                # Existing IDs skip date lookup and use path order.
+                self.assertEqual(row["reviews"], [after, before] if later_path_first else [before, after])
                 wire.validator().validate_element("change", row, forbid_dev_only=True)
 
     # guards: esc-285cfe8e936846ffb09d7052e969d74d

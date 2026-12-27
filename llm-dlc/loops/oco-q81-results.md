@@ -71,6 +71,12 @@ predates the answer repair. When all requested change IDs already have
 dates, the reader skips the lookup that supplies the review sort keys too.
 The repair leaves that behavior alone.
 
+The same test also names the earlier path `01-first` so it sorts before
+`again`. In a bounded experiment the reader copied the last matching fix
+forward by claim ID in file order. With `again` first the test missed the
+mistake. With `01-first` it caught both the missing and the withheld fix
+in both reads. The unchanged reader passed in both orders.
+
 The order matters for the answer. The Viewer lets the last review of a claim ID
 win, so the earlier answer can stand in for a later one, for example a match in
 front of a later difference. In the throwaway store, a full scan put both
