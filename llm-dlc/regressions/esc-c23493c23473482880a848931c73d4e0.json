@@ -1,0 +1,26 @@
+{
+  "id": "esc-c23493c23473482880a848931c73d4e0",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "pre-existing",
+  "component": "hook of a plain commit",
+  "head": "d5a1b357e61cf024b8b06a618e12446f60080160",
+  "firstFailure": "d5a1b357e61cf024b8b06a618e12446f60080160",
+  "originalRun": "unknown",
+  "detectingRun": "round zip-q94",
+  "paths": [
+    "factory/older/sync_commands/hook_commit.py"
+  ],
+  "symptom": "When an error follows a plain commit and the private hook log can't be written either, the hook ends with an uncaught exception after its answer. It then prints the detail of the failed log write.",
+  "evidence": "llm-dlc/specification.md",
+  "expected": "The hook answers as it does with a log that works, and ends normally.",
+  "invariant": "A failing private log changes nothing about a hook's answer or its end.",
+  "cause": "the handler of an error writes to the log without protection",
+  "miss": "missing scenario",
+  "whyMissed": "The hook's tests replace the log and never let it fail.",
+  "lesson": "Let the private log fail in each handler that writes to it.",
+  "gap": "Reproduced with stand-ins for a Claude Code and an Antigravity call. Not repaired, because the round was about another behavior.",
+  "owner": "Writer maintainer",
+  "next": "Protect the log call in the handler and test both kinds of hook with a failing log.",
+  "settledBy": "With an error after the commit and a failing log both kinds of hook give their usual answer and end without an exception."
+}

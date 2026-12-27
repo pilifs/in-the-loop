@@ -1,0 +1,46 @@
+{
+  "id": "esc-35e48833140a4bd3aa200713044809a9",
+  "strategy": "archive-commits",
+  "date": "2026-12-27",
+  "stage": "use",
+  "classification": "escape",
+  "head": "dbf315d1951e7c3159c0408753fc0b3c85daeed8",
+  "originalRun": "round zip-9",
+  "detectingRun": "round zip-q94",
+  "component": "writer archive",
+  "paths": [
+    "llm-dlc/tools/artifacts.py"
+  ],
+  "firstFailure": "d5a1b357e61cf024b8b06a618e12446f60080160",
+  "integrated": "d5a1b357e61cf024b8b06a618e12446f60080160",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/zip-9-results.md",
+  "evidence": "llm-dlc/README.md#run-records-that-are-not-archived-yet",
+  "symptom": "When the folder of the notes on owed run records could not be opened, the archive's status said nothing about run records, as if nothing were owed.",
+  "expected": "The status names that folder and leaves open what is owed.",
+  "invariant": "The status never answers that nothing is owed when it could not look.",
+  "cause": "a search for files in a closed folder finds none and raises nothing",
+  "miss": "missing scenario",
+  "whyMissed": "The tests closed single notes, never their folder.",
+  "lesson": "Close the folder of a list too, not only its entries.",
+  "fix": "93c3e3539d7f3b97d74bc96087b6a2f711625042",
+  "next": "Nothing is open. The quick test closes the folder.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_commit.py::Archiving.test_the_status_never_takes_what_it_cannot_read_for_nothing_owed",
+      "strategy": "unit",
+      "claim": "The status names the folder of the notes when it can't be opened.",
+      "control": "With the folder open the status names the workspace that waits.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/README.md#run-records-that-are-not-archived-yet"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The status had no line about run records.",
+    "fixed": "The status names the folder and says that a retry can't be confirmed.",
+    "evidence": "llm-dlc/README.md#run-records-that-are-not-archived-yet"
+  }
+}

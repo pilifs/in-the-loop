@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T06:11:14.419Z",
-  "duration_seconds": 462045,
+  "ended": "2026-12-27T07:01:44.490Z",
+  "duration_seconds": 465075,
   "stats": {
     "turns": 159,
-    "api_calls": 2724,
-    "tool_calls": 4204,
+    "api_calls": 2759,
+    "tool_calls": 4247,
     "tool_errors": 63,
     "compactions": 42,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5766,
-      "output_tokens": 4736865,
-      "cache_read_input_tokens": 789012390,
-      "cache_creation_input_tokens": 19543929
+      "input_tokens": 5838,
+      "output_tokens": 4800456,
+      "cache_read_input_tokens": 800858496,
+      "cache_creation_input_tokens": 19686189
     }
   },
   "tools": {
-    "Bash": 4091,
+    "Bash": 4134,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -658,24 +658,24 @@
     {
       "index": 42,
       "started": "2026-12-27T03:20:38.184Z",
-      "ended": "2026-12-27T06:11:14.419Z",
+      "ended": "2026-12-27T07:01:44.490Z",
       "turns": 4,
-      "api_calls": 59,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 68175,
-        "cache_read_input_tokens": 11492206,
-        "cache_creation_input_tokens": 233709
+        "input_tokens": 200,
+        "output_tokens": 131766,
+        "cache_read_input_tokens": 23338312,
+        "cache_creation_input_tokens": 375969
       },
-      "peak_context_tokens": 255260
+      "peak_context_tokens": 397520
     }
   ],
   "log": {
-    "sha256": "8f26edfd84e9bab99e84bb0c1cad617386b2cd1812c02161db2c3eca96f94e9f",
-    "bytes": 42505182,
-    "lines": 32626,
+    "sha256": "ec8ed545075c48242bfb768a30411ed3f3b458e8a00e7d0a1ce12ce2e6c429b9",
+    "bytes": 42938258,
+    "lines": 32935,
     "gzip_bytes": null,
-    "cutId": "d5097314964d0c70288c9eff782df135adb05c65a889e2c5705e63a3f22c54a7",
+    "cutId": "dd6a05a39baad2c9b321d45e7ec60d0b2bc0dd5e9777980d228b3db8b41fef5b",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2266,6 +2266,54 @@
       "summary": "older-example-proofs · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-225600-older-example-proofs-319-972e6d34: passed: 1 passed step(s) in 1m29s, peak 574.5 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-225600-older-example-proofs-336-81522942: passed: 1 passed step(s) in 1m34s, peak 470.4 MiB (estimated 8m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8f26edfd84e9bab99e84bb0c1cad617386b2cd1812c02161db2c3eca96f94e9f"
+    },
+    {
+      "change_id": "xrmmpzpukowosnxpvopsmuuxxrvwvxxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what a failed archive of run records can lose",
+      "body": "When a commit can't archive its workspace's private run records, a later retry reads only what it still finds. A version that was rewritten or deleted before is lost, and then the retry is quiet and the status empty. The warning only promised another try. It now says at once not to rewrite or delete the records, and in whose workspace.\n\nIf the note for the retry can't be made, the warning no longer promises one by other workspaces. The archive's status gives the same advice for each noted folder, also after a commit that was killed, leaves open what became of a folder that is gone, and names the place of the notes when it can't be read, where it said nothing before. factory change commit passes the warning on. It dropped it when the commit succeeded.\n\nWhat is archived, noted and tried again, the receipts, the exit codes and the hooks' answers are as before. The guide says what to do and when nothing warns.\n\nVerified with four quick tests on made-up records and a throwaway archive. They fail on each of the old functions and with each rule removed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "699ff24e41011247625ec6c5ed761c93d7c29031a04093fc4331fb4235a10650"
+    },
+    {
+      "change_id": "lvkpktnmmvrqnsoxszswkxltsskkpvnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record two gaps in what is said of a failed archive",
+      "body": "The short commit command dropped the warning, and the status was silent when the folder of the notes could not be opened. Both were on the line since the warning was added. The quick tests are their guards, and the strategy names what the words are checked against.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8c7980af5e179268206b1f034b2553fdc1c082c31edafe4fdeb3f74217041bd2"
+    },
+    {
+      "change_id": "xwokpxrnxxulyklplrnlozynxtmnpzxx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Claim only what is known of a failed archive",
+      "body": "The first wording still promised too much. A note can become unreadable between the failure and the warning, a private log can fail too, and after a rewrite the folder leaves the status all the same. The warning now says to keep the affected records unchanged in place until their archiving is verified. It says that a retry is noted only if the notes of all affected workspaces can be read then, and names the hook log only if it was written. The words fit any number of workspaces.\n\nThe guide names the existing report that can show a verified copy of a file, and what it can't show. The specification no longer promises a status line and a retry for each failure. The archive tests keep the list cache in their own folder too.\n\nReported by the reviewer on a draft, before the handoff. The quick tests fail on the old functions and with each of the rules removed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0738375946754bc57d396abf73f30b55b95a5586d478df3ebf47a7cc56303fc1"
+    },
+    {
+      "change_id": "tsqysktoxmqqxmuwrstlwpoqkvqprsvx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give the archive warning once in each answer to a commit",
+      "body": "When a named file was held back, factory change commit left the warning out of its JSON data, and a short output showed it twice. It is now one line and one entry in both cases. The exit code and the receipt stay as they are.\n\nFound by the reviewer on a draft. The quick test tries both exits with a short and a long output.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4618c5d03f3842ced8574cf94528d6d7613925527bfb55811bbb40b81cee6a86"
+    },
+    {
+      "change_id": "mynslrvymnsvvyvvvnllxsroktolyuul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call the pruning report a partial check of run records",
+      "body": "The guide let its answer pass for proof that the archive holds a file. It also accepts a copy in Git or in the default workspace, looks at present bytes only and leaves the default workspace out.\n\nFound by the reviewer.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c7e8bb3055c778052814dd9e88cd76bc9088a3dc7e593803c38a066983c9618e"
+    },
+    {
+      "change_id": "lmtuznnrnwswmymvrzqxytnvkwmqutov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that a failing log can end the commit hook",
+      "body": "Found by the reviewer beside this change and reproduced with stand-ins. If an error follows a plain commit and the private log fails too, the hook answers and then ends with an uncaught exception. It is recorded for its own repair and not changed here.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec8ed545075c48242bfb768a30411ed3f3b458e8a00e7d0a1ce12ce2e6c429b9"
     }
   ],
   "logs": {
@@ -3535,6 +3583,60 @@
       "lines": 32626,
       "gzip_bytes": null,
       "cutId": "d5097314964d0c70288c9eff782df135adb05c65a889e2c5705e63a3f22c54a7",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "699ff24e41011247625ec6c5ed761c93d7c29031a04093fc4331fb4235a10650": {
+      "url": null,
+      "bytes": 42763196,
+      "lines": 32778,
+      "gzip_bytes": null,
+      "cutId": "1037788ed12275adb41b16e1b27bafe1f8df6d43adb3e50970119552252a383c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "8c7980af5e179268206b1f034b2553fdc1c082c31edafe4fdeb3f74217041bd2": {
+      "url": null,
+      "bytes": 42777115,
+      "lines": 32792,
+      "gzip_bytes": null,
+      "cutId": "e8c770ae3665afbed2722d66ded3303f62e84d59272392114b3aec774d8d15c1",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "0738375946754bc57d396abf73f30b55b95a5586d478df3ebf47a7cc56303fc1": {
+      "url": null,
+      "bytes": 42882453,
+      "lines": 32878,
+      "gzip_bytes": null,
+      "cutId": "4417da26bfdbba2b76b2f297f3f4f781427128928e32ad4fbebedc69ea00b8f3",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "4618c5d03f3842ced8574cf94528d6d7613925527bfb55811bbb40b81cee6a86": {
+      "url": null,
+      "bytes": 42899573,
+      "lines": 32899,
+      "gzip_bytes": null,
+      "cutId": "9744c6be66d6d05665f2655e0a107857cdf5d2aa4ff93f74a6130e0ca660dfc9",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "c7e8bb3055c778052814dd9e88cd76bc9088a3dc7e593803c38a066983c9618e": {
+      "url": null,
+      "bytes": 42903251,
+      "lines": 32903,
+      "gzip_bytes": null,
+      "cutId": "940672bc3067dbb3d7ca59cabb73952c22d8925d8fe155a5b2eff94b30e856e7",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "ec8ed545075c48242bfb768a30411ed3f3b458e8a00e7d0a1ce12ce2e6c429b9": {
+      "url": null,
+      "bytes": 42938258,
+      "lines": 32935,
+      "gzip_bytes": null,
+      "cutId": "dd6a05a39baad2c9b321d45e7ec60d0b2bc0dd5e9777980d228b3db8b41fef5b",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

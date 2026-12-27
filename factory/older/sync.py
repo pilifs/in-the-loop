@@ -2304,13 +2304,15 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
 
     Nothing here fails a sync or a commit. What can't be sealed is counted on stderr and in `missed`, without a name since
     session logs become public. The hook log has the details. The folder stays owed in the archive (artifacts.run_records_owed),
-    also when this process is killed, and the next commit or sync of any workspace tries it again."""
-    sealed, failed = 0, []  # each failure with what it hit, and whether that is this workspace's
+    also when this process is killed, and the next commit or sync of any workspace tries it again. A retry reads only what
+    remains, and nothing shows later what was gone by then. So the text says it at once, and promises no retry without a note."""
+    own, sealed, failed, affected = None, 0, [], []  # each failure with what it hit, and whether that is this workspace's
     try:
         if folder is None and LOOP_SUMMARIES != OWN_LOOP_SUMMARIES or artifacts.off():
             return 0
         own = artifacts.run_records_id(Path(folder or LOOP_SUMMARIES))
         for each in [own, *(owed for owed in artifacts.run_records_owed() if owed != own)]:
+            before = len(failed)
             try:
                 if each and artifacts.run_records_there(each):
                     with _alone_in(each[0]) as alone:
@@ -2320,18 +2322,28 @@ def seal_run_records(folder: Path | None = None, missed: list[str] | None = None
                 failed.append((exc, each[0], each == own))
                 if each == own and not artifacts.run_records_notes(own):
                     artifacts.note_run_records(own)
+            if len(failed) > before:
+                affected.append(each)
     except Exception as exc:
         failed.append((exc, "the archive", True))
+        affected.append(None)
     if failed:
         kinds = Counter(type(exc).__name__ + ("" if own else " in another workspace") for exc, _, own in failed)
+        noted = logged = False
+        with contextlib.suppress(Exception):
+            owed = artifacts.run_records_owed()
+            noted = all(each in owed for each in affected)
+        with contextlib.suppress(Exception):
+            log("\n".join(f"{what}\n{''.join(traceback.format_exception(exc))}" for exc, what, _ in failed))
+            logged = True
         text = (f"run records NOT archived yet ({', '.join(f'{n} {kind}' for kind, n in kinds.items())}). What is committed stands. "
-                "The next commit or sync tries again, and the hook log has the details")
+                "Keep the affected run records unchanged in place until their archiving is verified: a retry reads only what remains. "
+                + ("A retry is noted (artifacts.py status)" if noted else "A retry can't be confirmed: commit or sync again in the affected workspace")
+                + (". The hook log has the details" if logged else ""))
         if missed is not None:
             missed.append(text)
         with contextlib.suppress(OSError):
             print(text, file=sys.stderr)
-        with contextlib.suppress(OSError):
-            log("\n".join(f"{what}\n{''.join(traceback.format_exception(exc))}" for exc, what, _ in failed))
     return sealed
 
 

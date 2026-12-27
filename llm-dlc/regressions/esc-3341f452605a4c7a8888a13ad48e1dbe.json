@@ -1,0 +1,46 @@
+{
+  "id": "esc-3341f452605a4c7a8888a13ad48e1dbe",
+  "strategy": "archive-commits",
+  "date": "2026-12-27",
+  "stage": "use",
+  "classification": "escape",
+  "head": "dbf315d1951e7c3159c0408753fc0b3c85daeed8",
+  "originalRun": "round zip-9",
+  "detectingRun": "round zip-q94",
+  "component": "writer archive",
+  "paths": [
+    "factory/commands/changes.py"
+  ],
+  "firstFailure": "d5a1b357e61cf024b8b06a618e12446f60080160",
+  "integrated": "d5a1b357e61cf024b8b06a618e12446f60080160",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/zip-9-results.md",
+  "evidence": "llm-dlc/README.md#run-records-that-are-not-archived-yet",
+  "symptom": "factory change commit answered a successful commit without the warning that its run records were not archived. The warning stood only in the log of the older tool.",
+  "expected": "The answer carries the warning whole, also when a named file was held back.",
+  "invariant": "A warning about something that can still be saved reaches whoever committed.",
+  "cause": "a short answer leaves out what an older tool said on stderr",
+  "miss": "missing scenario",
+  "whyMissed": "The warning was tested on sync.py commit and on the hook. The command that agents are told to use was not tried.",
+  "lesson": "For a new warning, try each command that wraps the one that prints it.",
+  "fix": "93c3e3539d7f3b97d74bc96087b6a2f711625042",
+  "next": "The queue, its keeper and setup steps also commit for someone and drop the warning. The guide says so.",
+  "guards": [
+    {
+      "selector": "factory/test_commands.py::Commits.test_a_commit_passes_on_at_once_that_run_records_are_not_archived",
+      "strategy": "unit",
+      "claim": "The warning is in the answer and in its data, whole.",
+      "control": "Without a warning the data has no entry for it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/README.md#run-records-that-are-not-archived-yet"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The answer had four lines and none of them was the warning.",
+    "fixed": "The warning is a line of its own.",
+    "evidence": "llm-dlc/README.md#run-records-that-are-not-archived-yet"
+  }
+}

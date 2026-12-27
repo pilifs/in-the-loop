@@ -1,4 +1,5 @@
 """What the first questions say, on data in the form the areas give."""
+import itertools
 import json
 import os
 import re
@@ -576,6 +577,16 @@ class Commits(unittest.TestCase):
         answer, _ = self.commit(Said(0, json.dumps(accepted), Path("/l")), m=["Do it"])
         self.assertIsNone(answer.data["left"])
         self.assertIn("refresh failed", answer.lines[-1])
+
+    # guards: esc-3341f452605a4c7a8888a13ad48e1dbe
+    def test_a_commit_passes_on_at_once_that_run_records_are_not_archived(self):
+        warning = "run records NOT archived yet (1 OSError). What is committed stands. " + "Don't rewrite or delete them. " * 20
+        for code, files in itertools.product((0, 1), (1, 9)):  # 1: made, but a named file was held back
+            said = "\n".join([warning.strip(), *(f"in the commit: {n}" for n in range(files)), json.dumps(self.RECEIPT)])
+            answer, _ = self.commit(Said(code, said, Path("/l")), m=["Do it"])
+            self.assertEqual([line for line in answer.lines if "NOT archived" in line], [warning.strip()])
+            self.assertEqual((answer.code, answer.data["notArchived"]), (code, warning.strip()))
+        self.assertNotIn("notArchived", self.commit(Said(0, json.dumps(self.RECEIPT), Path("/l")), m=["Do it"])[0].data)
 
     def test_a_refused_commit_says_so_in_the_tools_words(self):
         for text in ("no receipt\n", "{truncated\n"):
