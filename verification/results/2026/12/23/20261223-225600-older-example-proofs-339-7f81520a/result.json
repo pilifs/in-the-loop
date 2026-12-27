@@ -1,0 +1,1515 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-225600-older-example-proofs-339-7f81520a",
+  "title": "Decide 8 older tasks of example 339 again",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 19.7s, peak 163.0 MiB (estimated 5m00s, 2.0 GiB); 97 output file(s) changed; signals: example:task-unexpected×8",
+  "attention": [
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-225600-older-example-proofs-339-7f81520a.json",
+    "sha256": "13f531197658c8f31497bc3f735b40779847d71c18964f6bb5c32fa1c31a49c5",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-225600-older-example-proofs-339-7f81520a",
+      "title": "Decide 8 older tasks of example 339 again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 339-commons-csv-page-numbers that only an older checker has decided, with the current one, and compares each verdict and obligation with the stored receipt.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ]
+      },
+      "expected": "every verdict and every obligation is the same as in the stored receipt, and the script exits 0",
+      "case": "339",
+      "batch": {
+        "id": "older-example-proofs",
+        "row": "339",
+        "work": "7f81520a178ac75776c3b8172337d655bddd8828086f2eee2bebecbdeb9c47aa"
+      },
+      "submitted": {
+        "by": "the clean-up of the findings list",
+        "at": "2026-12-23T22:56:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py run 339 count-fix,count-parent,fields-fix,fields-parent,labels-fix,labels-parent,start-one-fix,start-one-parent 90"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/339.json",
+        {
+          "path": "verification/experiments/older-proofs-again/results/changed",
+          "required": false
+        }
+      ],
+      "supersedes": "20261223-225600-older-example-proofs-339-5129e2d4"
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "f92b5d2c0d30d5680eea7bba1ce6ceb78a6efb73",
+        "digest": "4f21f4b1d7df8800a38ed75bbcf35b081e7ac764e0573b77018701c08a2ebfbf",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "f92b5d2c0d30d5680eea7bba1ce6ceb78a6efb73",
+        "digest": "4f21f4b1d7df8800a38ed75bbcf35b081e7ac764e0573b77018701c08a2ebfbf",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T01:15:57+00:00",
+  "finishedAt": "2026-12-27T01:16:57+00:00",
+  "wallSeconds": 60.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "b4e6ebac4154413085a0be1d1e191048",
+      "sequence": 18,
+      "active": [
+        17
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 17,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 72864358400
+        }
+      ]
+    },
+    "code": {
+      "digest": "4f21f4b1d7df8800a38ed75bbcf35b081e7ac764e0573b77018701c08a2ebfbf",
+      "commit": "f92b5d2c0d30d5680eea7bba1ce6ceb78a6efb73",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 170913792,
+    "wallSeconds": 19.7,
+    "cpuSeconds": 16.2,
+    "memoryOfEstimate": 0.08,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py run 339 count-fix,count-parent,fields-fix,fields-parent,labels-fix,labels-parent,start-one-fix,start-one-parent 90",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 19.471666847006418,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 19.673,
+      "cpuSeconds": 16.18,
+      "cpuThrottledSeconds": 0.175,
+      "peakMemoryBytes": 170913792,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 19,
+        "bytes": 2142,
+        "sha256": "a935f6fd41682e78a0cc8645ac2fd1e2eeb5aac9e5201f4835f3cd7993629d9c",
+        "truncated": false
+      },
+      "signalCounts": {
+        "example:task-unexpected": 8
+      },
+      "signals": [
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 2,
+          "text": "339-commons-csv-page-numbers: task count-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/count-fix/20261227T011637Z-3499f3fc/result.json",
+          "groups": [
+            "339",
+            "count-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 4,
+          "text": "339-commons-csv-page-numbers: task count-parent: unresolved (completed; NOT AS EXPECTED (refuted)), receipt receipts/count-parent/20261227T011642Z-841db1ff/result.json",
+          "groups": [
+            "339",
+            "count-parent",
+            "unresolved",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 6,
+          "text": "339-commons-csv-page-numbers: task fields-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/fields-fix/20261227T011648Z-c61b56f0/result.json",
+          "groups": [
+            "339",
+            "fields-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 8,
+          "text": "339-commons-csv-page-numbers: task fields-parent: unresolved (completed; NOT AS EXPECTED (refuted)), receipt receipts/fields-parent/20261227T011649Z-9c848983/result.json",
+          "groups": [
+            "339",
+            "fields-parent",
+            "unresolved",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 10,
+          "text": "339-commons-csv-page-numbers: task labels-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/labels-fix/20261227T011650Z-4603b535/result.json",
+          "groups": [
+            "339",
+            "labels-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 12,
+          "text": "339-commons-csv-page-numbers: task labels-parent: unresolved (completed; NOT AS EXPECTED (refuted)), receipt receipts/labels-parent/20261227T011650Z-cb20f454/result.json",
+          "groups": [
+            "339",
+            "labels-parent",
+            "unresolved",
+            "refuted"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 14,
+          "text": "339-commons-csv-page-numbers: task start-one-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/start-one-fix/20261227T011652Z-97e6b8b8/result.json",
+          "groups": [
+            "339",
+            "start-one-fix",
+            "unresolved",
+            "established"
+          ]
+        },
+        {
+          "tool": "example",
+          "kind": "task-unexpected",
+          "line": 16,
+          "text": "339-commons-csv-page-numbers: task start-one-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/start-one-parent/20261227T011653Z-cf8231bc/result.json",
+          "groups": [
+            "339",
+            "start-one-parent",
+            "unresolved",
+            "established"
+          ]
+        }
+      ],
+      "tail": [
+        "339-commons-csv-page-numbers: running task count-fix (target route)",
+        "339-commons-csv-page-numbers: task count-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/count-fix/20261227T011637Z-3499f3fc/result.json",
+        "339-commons-csv-page-numbers: running task count-parent (target route)",
+        "339-commons-csv-page-numbers: task count-parent: unresolved (completed; NOT AS EXPECTED (refuted)), receipt receipts/count-parent/20261227T011642Z-841db1ff/result.json",
+        "339-commons-csv-page-numbers: running task fields-fix (target route)",
+        "339-commons-csv-page-numbers: task fields-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/fields-fix/20261227T011648Z-c61b56f0/result.json",
+        "339-commons-csv-page-numbers: running task fields-parent (target route)",
+        "339-commons-csv-page-numbers: task fields-parent: unresolved (completed; NOT AS EXPECTED (refuted)), receipt receipts/fields-parent/20261227T011649Z-9c848983/result.json",
+        "339-commons-csv-page-numbers: running task labels-fix (target route)",
+        "339-commons-csv-page-numbers: task labels-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/labels-fix/20261227T011650Z-4603b535/result.json",
+        "339-commons-csv-page-numbers: running task labels-parent (target route)",
+        "339-commons-csv-page-numbers: task labels-parent: unresolved (completed; NOT AS EXPECTED (refuted)), receipt receipts/labels-parent/20261227T011650Z-cb20f454/result.json",
+        "339-commons-csv-page-numbers: running task start-one-fix (target route)",
+        "339-commons-csv-page-numbers: task start-one-fix: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/start-one-fix/20261227T011652Z-97e6b8b8/result.json",
+        "339-commons-csv-page-numbers: running task start-one-parent (target route)",
+        "339-commons-csv-page-numbers: task start-one-parent: unresolved (completed; NOT AS EXPECTED (established)), receipt receipts/start-one-parent/20261227T011653Z-cf8231bc/result.json",
+        "",
+        "build.py exited 1",
+        "339-commons-csv-page-numbers: 0 of 8 verdicts are the same; changed or missing: count-fix, count-parent, fields-fix, fields-parent, labels-fix, labels-parent, start-one-fix, start-one-parent"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/339.json",
+      "change": "added",
+      "bytes": 7154,
+      "sha256": "c332eb9acc778eebb57b59028d95c6666302e33a5ecdd72eefaa0ea018869603",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "2302d273569dc321bd4b6b2b847d1c3152e93917d5b9cac5067ac19a73bb5377",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/plan.json",
+      "change": "added",
+      "bytes": 7019,
+      "sha256": "1ce8ff499f91b991afd6426acd8c90624d93db85ba4186c6d39f2b31eeb868ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 3914,
+      "sha256": "f497cdcbf899837182c9c538376dd5e5a4ff79b91928683a71d399d1fa7c1987",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/controls.json",
+      "change": "added",
+      "bytes": 16655,
+      "sha256": "7fe46ef4d340c450c6d7432d7277defee986f94d03632aafe077a181f221cd5e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/execution.json",
+      "change": "added",
+      "bytes": 54952,
+      "sha256": "ad070f7f638f20ba3b0c9b973fb530c86d07374ffac0f34c52814853bef1bc48",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "55a8402a89aed0a96a45b22433279c5c0d65fb312fab6a566aa518e19636136d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 259,
+      "sha256": "57f0b1a99e6453e4f6730268082814eac9939af3e6074281eb92a8674ca816ba",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.json",
+      "change": "added",
+      "bytes": 37361,
+      "sha256": "c1698e48234d0f8a3db0e9c59f73681604bfe46a1b68fcfca5941d00f661a378",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4980,
+      "sha256": "b7b03cd8b2f61c0bccb18d44126330a7b855e7a416ad31eb2ea2c2962e3ed70a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/result.json",
+      "change": "added",
+      "bytes": 14397,
+      "sha256": "6e825666adc512d8b56971a16c9f38661e74393ea59bd3b21307e5b28a9144dd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "9246d8c21759cc8695ef724435372a5cbcfaca77b413979ae15cb3a07924c35c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/plan.json",
+      "change": "added",
+      "bytes": 6924,
+      "sha256": "cc101179a7977dd7c97efd2dcced19b4a1d190cb48f6e052a92d565a283911cb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 3806,
+      "sha256": "4c7445ca17085aa408878c949201b5d78dd9471fc7b5f06f818cff3add7a372a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/controls.json",
+      "change": "added",
+      "bytes": 15628,
+      "sha256": "5994f23c7f315d5c773d83b8688e169170cb10e7e02b469d9f3a1d777cd2269d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/execution.json",
+      "change": "added",
+      "bytes": 53975,
+      "sha256": "88e25ac66f58072eb7f44c08c4004da0c6e8f266fe6b74504da6ca3af3337dbf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "3f2133c42ffbe261a0a7d20532b8914662330ac6a60c113a70f2cb91586d02b6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 259,
+      "sha256": "57f0b1a99e6453e4f6730268082814eac9939af3e6074281eb92a8674ca816ba",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.json",
+      "change": "added",
+      "bytes": 37429,
+      "sha256": "2dec207f55b7f9b61fd82b133a321bfa5a2855376f6fd79dd1f872cc330f5551",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4980,
+      "sha256": "f8806807e95cfbaa106b6c25c5f88240517b86a78561777339d89c6fc9d970f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/result.json",
+      "change": "added",
+      "bytes": 14459,
+      "sha256": "4454a556bde2e95d3d2d110500f93a9af38dd66df5a6e244467d16b502c2a5cb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "a8dd8796cb2f559802bda734ed30c15e99bbb78cb48d197a9486c9209fea2910",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/plan.json",
+      "change": "added",
+      "bytes": 7012,
+      "sha256": "eb1d66d8bfab8b418aea9dcdd6804ada6bfda2069cf974401c8dfd6f197bf5ad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 3914,
+      "sha256": "f497cdcbf899837182c9c538376dd5e5a4ff79b91928683a71d399d1fa7c1987",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/controls.json",
+      "change": "added",
+      "bytes": 16657,
+      "sha256": "ec40921e3275bebaa84156be2133191a3001f20ff9d4128400bc2e10d4974711",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/execution.json",
+      "change": "added",
+      "bytes": 54964,
+      "sha256": "5515d2b4688e7aeabc5c5cededd955325bb4a4be1ff61a8a22871afdffdc3992",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "ab832635dcf76340c65e2a43d4d3569991a47c484699abe8193371c18fead1bd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 260,
+      "sha256": "c4576ed07e94e8c8503dfe238733335aaa9429bc30dba14f461a3e6e3ee7dc1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.json",
+      "change": "added",
+      "bytes": 37375,
+      "sha256": "2b7b5453194e8b2d698168367f8417aa8c7f8e90fdd000f57d856dd2cf183310",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4984,
+      "sha256": "785d9d7ec7d13ca89fe8688c5eee548ba55ec7874f0c01c66bd966ed151ded51",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/result.json",
+      "change": "added",
+      "bytes": 14397,
+      "sha256": "b3efe737a019e64736992a6650a7c53fd0d5fe84cf8a53cbd09e690654bacce0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "fb0b12fb41d303bee8689e2758e2e5da30537c138d9e24251af2c8c7fccf9f0a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/plan.json",
+      "change": "added",
+      "bytes": 6917,
+      "sha256": "4159840f7e68d3d15ccc9b271cfa5c8ced2d05219d420272ee21851b85c8ebe2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 3806,
+      "sha256": "4c7445ca17085aa408878c949201b5d78dd9471fc7b5f06f818cff3add7a372a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/controls.json",
+      "change": "added",
+      "bytes": 15630,
+      "sha256": "264eb1f69517d53ec7f461782fdd06360755e981ccc9c1c9bf44e8cc65a359fb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/execution.json",
+      "change": "added",
+      "bytes": 53986,
+      "sha256": "a144b327c06606bde29a3ccfd8df359ddb5c7e071d11654e3cb2ece381cf184a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "47260436d4008286d91b3208fa5400a1122178e28524333585743c24eb5aded9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 260,
+      "sha256": "c4576ed07e94e8c8503dfe238733335aaa9429bc30dba14f461a3e6e3ee7dc1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.json",
+      "change": "added",
+      "bytes": 37442,
+      "sha256": "8eb8b4bbafc93db14ffd8577d798ceb1f5581d3f3bcabef021e33d75859bf12b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4982,
+      "sha256": "38f669bbc251b79b0f7a6cf3e693f8b0db75005190dff26504f4369b0c85a507",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/result.json",
+      "change": "added",
+      "bytes": 14457,
+      "sha256": "f1e9d23a3b87a083869e1d1727321b07d3b1db372992fadd2f7df8d10fa4b0a3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "39c7c574c4c04fec3ceb4c8bfc42dec72e2452258d32fcdce24e8480517d66f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/plan.json",
+      "change": "added",
+      "bytes": 7068,
+      "sha256": "0585eeb4262ca3a0487cf28446dd0e79298046a34556cca61e8da1f3f9dfe492",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 3914,
+      "sha256": "f497cdcbf899837182c9c538376dd5e5a4ff79b91928683a71d399d1fa7c1987",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/controls.json",
+      "change": "added",
+      "bytes": 16657,
+      "sha256": "398796f821860df20bcc246064177c00870e776f23497dad72db2629fcfd6421",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/execution.json",
+      "change": "added",
+      "bytes": 54963,
+      "sha256": "a9e2ea697a77cb48364ae809ea5a54e41f09e77c75f26a3c58b6cb1f312a8935",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "41cf0b864a27ce226e791a7511462e5a66a059ad04670f54126e64b85cdbdd33",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 260,
+      "sha256": "c662a6c9f83105d753d32a037131d54b0d849761fe55e5348f01f361ad2a2817",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.json",
+      "change": "added",
+      "bytes": 37374,
+      "sha256": "1a9830585b2a3472fcb18480ecddcb8a9ffb551423826005bb06449790286682",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4983,
+      "sha256": "fd92b1c98af63a6abf79428d0b14f971bac57346586733245dbf59326936d711",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/result.json",
+      "change": "added",
+      "bytes": 14423,
+      "sha256": "fc94fd0261180788855a42b285b571ea870e0fb4b500420b04b32a58930d1e85",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "afa53ef2bc537234705c6939115866b76a3a738c4fdd9a92539e00d6c8553860",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/plan.json",
+      "change": "added",
+      "bytes": 6973,
+      "sha256": "e59695d66e058f2d206a2aaed88d13e9345a75d4bed8442bf2a3f825e832b558",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 3806,
+      "sha256": "4c7445ca17085aa408878c949201b5d78dd9471fc7b5f06f818cff3add7a372a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/controls.json",
+      "change": "added",
+      "bytes": 15630,
+      "sha256": "d3087471bdd6d3c982b69fd014715d61bc2cd3e51d116a5e012f44cfeabbd56a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/execution.json",
+      "change": "added",
+      "bytes": 53988,
+      "sha256": "8a1f7460443d9d71e62a05a89fe11cac2143b985fdfc2624e2834b11bbf5ea93",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "9e88dd74b67cc60af51fe4351f83df08ac27a8e45d1342e656976f182f039c97",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 260,
+      "sha256": "c662a6c9f83105d753d32a037131d54b0d849761fe55e5348f01f361ad2a2817",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.json",
+      "change": "added",
+      "bytes": 37444,
+      "sha256": "1a761e34c015f5cc76b567004dd105dad6f94fa502d155167381fe7ff3059466",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.stdout",
+      "change": "added",
+      "bytes": 4985,
+      "sha256": "8503254d79eed4c21c5848206a7d3fac2b9868d9dc224a69773ee068eda69ab5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/result.json",
+      "change": "added",
+      "bytes": 14487,
+      "sha256": "a1b810dddfcdea4fe063aef11a0349b71190d5c57cb4782f9bd4c4b174b1ad65",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "4cc83786cd62f46a38b77a648a26ad5357dba92b5233578d58388b28688bc3a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/plan.json",
+      "change": "added",
+      "bytes": 7137,
+      "sha256": "ea33007cfa5115c0f4e6fc04db72b4f3f06d12e6c928be1fba1a12e87cb3a69c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/control-fix-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/control-fix-jdk21.stdout",
+      "change": "added",
+      "bytes": 3914,
+      "sha256": "f497cdcbf899837182c9c538376dd5e5a4ff79b91928683a71d399d1fa7c1987",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/controls.json",
+      "change": "added",
+      "bytes": 16663,
+      "sha256": "2332f2ac65361993caaee40ddbd39614d9d75731654ed22a26096138d0fbf6bd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/execution.json",
+      "change": "added",
+      "bytes": 55039,
+      "sha256": "990442d536e894d2174b85b81ca41a3b63c59f59045ddcae31046439a2b5e78f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/streams.json",
+      "change": "added",
+      "bytes": 1945,
+      "sha256": "3974412e4ceeb7ce3c62e8de2466c3ddf5587a5783a850da0266c9e1a97a3910",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 260,
+      "sha256": "c4576ed07e94e8c8503dfe238733335aaa9429bc30dba14f461a3e6e3ee7dc1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.json",
+      "change": "added",
+      "bytes": 37456,
+      "sha256": "2828bd5acc710547ef3acf33e9bb0f9f51a7f1b30ed79ccb06f43b7d7b751ef7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5018,
+      "sha256": "054c160093cb3b0d1b2f368c89a75d978e62c2eb7813d456966d4bbff7601487",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/result.json",
+      "change": "added",
+      "bytes": 14537,
+      "sha256": "236aae8faab3e1e3a8140c73e700e7114663a5827d6f71cd5c90e7e4d7fe1132",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/completion.json",
+      "change": "added",
+      "bytes": 123,
+      "sha256": "f6a86266ee1203df031893072dc844714a4190013a91e52511702119c2b9d6c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/plan.json",
+      "change": "added",
+      "bytes": 7046,
+      "sha256": "4ab7260978232d47af368254e0eb2a646104319f00647a84f84574c60e7d0386",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/control-parent-jdk21.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/control-parent-jdk21.stdout",
+      "change": "added",
+      "bytes": 3806,
+      "sha256": "4c7445ca17085aa408878c949201b5d78dd9471fc7b5f06f818cff3add7a372a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/controls.json",
+      "change": "added",
+      "bytes": 15636,
+      "sha256": "3ef1489a7ce7e0b973863eb251db60cec817bfe8ae693c5fda65c2f15b5aa9c4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/execution.json",
+      "change": "added",
+      "bytes": 54063,
+      "sha256": "6ae0bd51fedbfbfa4828f83f525b7c34d93495bfc0783c827401ad0910585441",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/streams.json",
+      "change": "added",
+      "bytes": 1969,
+      "sha256": "3cda7cf89f42198b3385b3d2c8a57d9bfbd287909b50f4369fa1080aa671d40f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier-output.txt",
+      "change": "added",
+      "bytes": 260,
+      "sha256": "c4576ed07e94e8c8503dfe238733335aaa9429bc30dba14f461a3e6e3ee7dc1b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.json",
+      "change": "added",
+      "bytes": 37525,
+      "sha256": "67f5f72c9d532d087d455a9c0ca3a7d67cda7168aa37ebad9b63446b0c9c37f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.stdout",
+      "change": "added",
+      "bytes": 5019,
+      "sha256": "820a4324c438aaa619bf02e9f89f229495479a4ae4daf8504534f6ed1a376507",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/result.json",
+      "change": "added",
+      "bytes": 14604,
+      "sha256": "25cd9a54e1653ec6a255171be250ebc083182c23d3a5dfaa7539f2ffcf960a51",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T01:37:33+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/339.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/control-parent-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/control-parent-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/control-parent-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/control-parent-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/control-parent-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/control-parent-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/control-fix-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/control-fix-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/result.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/completion.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/plan.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/control-parent-jdk21.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/control-parent-jdk21.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/controls.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/execution.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/streams.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier-output.txt",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.json",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.stderr",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.stdout",
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/result.json"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/339.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-fix/20261227T011637Z-3499f3fc/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/control-parent-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/control-parent-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/count-parent/20261227T011642Z-841db1ff/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-fix/20261227T011648Z-c61b56f0/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/control-parent-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/control-parent-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/fields-parent/20261227T011649Z-9c848983/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-fix/20261227T011650Z-4603b535/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/control-parent-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/control-parent-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/labels-parent/20261227T011650Z-cb20f454/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/control-fix-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/control-fix-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-fix/20261227T011652Z-97e6b8b8/result.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/completion.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/plan.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/control-parent-jdk21.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/control-parent-jdk21.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/controls.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/execution.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/streams.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier-output.txt": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.json": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.stderr": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/records/verifier.stdout": null,
+      "verification/experiments/older-proofs-again/results/changed/339-commons-csv-page-numbers/start-one-parent/20261227T011653Z-cf8231bc/result.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "b3127498f1118f49da272a6dbdf42e5ba765714a6d166ae3761707726fc1c741",
+    "changesDiff": {
+      "bytes": 1181736,
+      "kept": "changes.diff.gz",
+      "how": "gzipped"
+    },
+    "disk": {
+      "resultBytes": 1708032,
+      "retainedBytes": 4277866496
+    }
+  },
+  "attempt": {
+    "id": "20261223-225600-older-example-proofs-339-7f81520a.001.1f701e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-225600-older-example-proofs-339-7f81520a/001-1f701e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-339-7f81520a/20261223-225600-older-example-proofs-339-7f81520a.001.1f701e/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-339-7f81520a/20261223-225600-older-example-proofs-339-7f81520a.001.1f701e/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-339-7f81520a/20261223-225600-older-example-proofs-339-7f81520a.001.1f701e/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-225600-older-example-proofs-339-7f81520a/20261223-225600-older-example-proofs-339-7f81520a.001.1f701e/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 38.1,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/339.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-225600-older-example-proofs-339-7f81520a.001.1f701e"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/changed",
+      "required": false,
+      "state": "added",
+      "files": {
+        "added": 96
+      },
+      "producer": "20261223-225600-older-example-proofs-339-7f81520a.001.1f701e"
+    }
+  ],
+  "changesDiff": "changes.diff.gz",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 267597.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 60.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 19.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 16.2,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 19.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T01:14:55+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T01:15:57+00:00",
+      "admittedAt": "2026-12-27T01:15:57+00:00",
+      "startedAt": "2026-12-27T01:15:57+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 62.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 8
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T011657Z-99212931b7ddeca5",
+      "outputs": "20261227T011658Z-2421992ef6b94545",
+      "diff": "20261227T011658Z-401128bcc85d40d4",
+      "workdir": "20261227T012758Z-341071373d814f70"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-225600-older-example-proofs-339-7f81520a.001.1f701e",
+    "generation": "c6da4ff43eadeeb4ef52768de3ca7777",
+    "access": "ordinary",
+    "review": {
+      "members": 406,
+      "bytes": 6961979,
+      "allocation": "3125267838b348eb16bd8f24931c9250",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 180123070464,
+    "peakBytes": 4277809152,
+    "endBytes": 4277809152,
+    "retainedBytes": 4277809152,
+    "samples": 10,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4277788672,
+        "bytes": 4277788672,
+        "inodes": 158834
+      }
+    }
+  }
+}
