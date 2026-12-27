@@ -17,6 +17,16 @@
       "alternative": "llm-dlc/tools/test_capture_store.py::Cuts.test_a_new_policy_corrects_every_earlier_cut_in_one_pass"
     },
     {
+      "strategy": "deterministic test",
+      "claim": "Untracked rendering decisions require fresh work. Only consistent evidence for this record can qualify a cached segment.",
+      "tests": [
+        "llm-dlc/tools/test_capture_variants.py::Variants.test_untracked_renderers_cannot_borrow_another_rendering",
+        "llm-dlc/tools/test_capture_variants.py::Variants.test_only_consistent_evidence_for_this_record_counts"
+      ],
+      "reason": "Two invented renderers share the default scanner identity and vary their output. A separate index stand-in checks the decision without assuming a particular database layout.",
+      "alternative": "llm-dlc/tools/test_capture_decisions.py::Decisions.test_full_audit_compares_with_the_qualified_segment"
+    },
+    {
       "strategy": "real boundary",
       "claim": "An old index and checkpoint cannot establish agreement. Missing evidence prevents reuse and a full audit detects disagreement.",
       "tests": [

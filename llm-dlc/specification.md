@@ -866,8 +866,9 @@ A missing or damaged segment still fails. `check --rendered` requires the corres
 A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
 JSONL digest and length. For each rendering, the restricted index keeps keyed references to the decisions
 consulted on every marking pass. A later pass can find a value that the first pass could not see.
-Reuse checks value approvals and both forms of review ID against the current decisions. A record from an
-older index must be rendered from source before it can supply a new correction. Each rendition keeps its
+Reuse checks value approvals and both forms of review ID against the current decisions. Conflicting
+records stop the capture. A record from an older index or a renderer with unknown decision inputs
+must be rendered from source before it can supply a new cut. Each rendition keeps its
 own immutable identity. A later append or correction can reuse unchanged redacted segments.
 An explicit [offline worker capture](../factory/clients/README.md#seal-and-verify-a-private-trace) uses the same
 store for a verified provider prefix and does not register a session for publication.

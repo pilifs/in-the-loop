@@ -26,6 +26,7 @@ from capture_index import CaptureIndex
 from redactor import Redactor, unkeyed_id
 import trace_cut
 import cache_files
+from verified_bytes import SHA256_HEX
 
 FORMAT = "itl-redacted-cut/v1"
 DECISIONS = "capture-decisions/v2"
@@ -49,9 +50,22 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _reuse_scope(redact):
+    """Unknown decision inputs require a fresh render, even on a matching source checkpoint."""
+    if type(redact)._approved is not Redactor._approved or "_approved" in vars(redact):
+        return None
+    if type(redact).__call__ is Redactor.__call__:
+        return "observed" if redact.key else "unmarked"
+    # The session owner has its own renderer and fingerprints its complete policy.
+    if type(redact).fingerprint is not Redactor.fingerprint:
+        return "renderer"
+    return None
+
+
 def policy_selection(redact, marker):
     """Older checkpoints and renditions did not cover every marking decision."""
-    return key([DECISIONS, marker, sorted(redact.approved_ids()), sorted(redact.waived), sorted(redact.reviewed)])
+    return key([DECISIONS, _reuse_scope(redact), marker, sorted(redact.approved_ids()),
+                sorted(redact.waived), sorted(redact.reviewed)])
 
 
 class _RecordDecisions:
@@ -64,15 +78,9 @@ class _RecordDecisions:
     def __init__(self, redact, selection):
         self.redact = redact
         self.selection = selection
+        self.scope = _reuse_scope(redact)
         self.allowed = None
         self.rules = None
-        if redact.key and type(redact).__call__ is Redactor.__call__:
-            # Keep the caller's compiled rules and marked dictionary. Observe every
-            # pass locally, since pool workers cannot report the questions.
-            self.questions = set()
-            self.rules = copy.copy(redact)
-            self.rules._approved = self.approved
-            self.rules._pool_usable = False
 
     def token(self, fid):
         # Keep even the legacy, guessable finding ID out of the durable index.
@@ -83,19 +91,53 @@ class _RecordDecisions:
         self.questions.add(self.token(unkeyed_id(kind, value)))
         return self.redact._approved(kind, value)
 
-    def variant(self, questions):
-        if questions is None:
-            return self.selection
+    def variant(self, identity, questions):
+        if self.scope != "observed":
+            if questions is not None:
+                raise WriterError("unexpected marking decisions for this renderer")
+            return key([identity, self.selection])
+        if (not isinstance(questions, list) or not all(isinstance(q, str) and SHA256_HEX.fullmatch(q) for q in questions)
+                or questions != sorted(set(questions))):
+            raise WriterError("invalid capture decision references")
         if not questions:
-            return key([])
+            return key([identity, []])
         if self.allowed is None:
             self.allowed = {self.token(fid) for fid in self.redact.approved_ids() | self.redact.waived}
-        return key([questions, sorted(self.allowed.intersection(questions))])
+        return key([identity, questions, sorted(self.allowed.intersection(questions))])
+
+    def lookup(self, store, identity):
+        if self.scope is None:
+            return {}, None
+        try:
+            variants = store.record(identity)
+        except (TypeError, ValueError, RecursionError):
+            raise WriterError("unreadable capture variants") from None
+        if variants is None:
+            return {}, None
+        if not isinstance(variants, dict):
+            raise WriterError("invalid capture variants")
+        segment = None
+        for name, row in variants.items():
+            if (not isinstance(name, str) or not SHA256_HEX.fullmatch(name)
+                    or not isinstance(row, dict) or "questions" not in row
+                    or not isinstance(row.get("sha256"), str) or not SHA256_HEX.fullmatch(row["sha256"])):
+                raise WriterError("invalid capture variant")
+            if self.variant(identity, row["questions"]) == name:
+                if segment is not None and segment != row["sha256"]:
+                    raise WriterError("conflicting capture variants")
+                segment = row["sha256"]
+        return variants, segment
 
     def render(self, text):
-        if self.rules is None:
-            # A custom renderer can consult its own rules. Bind its result to the whole selection.
+        if self.scope != "observed":
             return self.redact(text), None
+        if self.rules is None:
+            # Keep the caller's compiled rules and marked dictionary. Observe every
+            # pass locally, since pool workers cannot report the questions.
+            self.questions = set()
+            self.rules = copy.copy(self.redact)
+            self.rules._approved = self.approved
+            self.rules._pool_usable = False
         self.questions.clear()
         self.rules.marks = 0
         data = self.rules(text)
@@ -298,7 +340,8 @@ class CaptureStore:
         # even when the two policies both have an empty decision list.
         marker = key(redact.id_of("public-ip", "capture-marker-namespace"))
         selection = policy_selection(redact, marker)
-        prior = load(directory / "cuts" / old["cutId"]) if same_source and old.get("cutId") else None
+        decisions = _RecordDecisions(redact, selection)
+        prior = load(directory / "cuts" / old["cutId"]) if decisions.scope and same_source and old.get("cutId") else None
         generation = old.get("generation", 0) + (0 if same_source or historical else 1)
         reusable = (
             not full and prior and prior.get("generation") == generation and old.get("marker") == marker
@@ -347,7 +390,6 @@ class CaptureStore:
             print(warning, file=sys.stderr)
         need_renditions = bool(prior and (prior["policySelection"], prior["scanner"]) != (selection, scanner))
         keep_chunks = return_plain or need_renditions
-        decisions = _RecordDecisions(redact, selection)
         rescanned = 0
         for index, row in enumerate(normalized):
             if self.progress and time.monotonic() >= report_at:
@@ -364,9 +406,8 @@ class CaptureStore:
             normalized_sha = digest(text.encode())
             # Leave v1 records (loose or packed) and original bindings intact. Only a fresh
             # rendering can qualify one of those records for reuse under another decision.
-            identity = key([DECISIONS, normalizer, scanner, marker, normalized_sha])
-            variants = store.record(identity) or {}
-            segment = next((v["sha256"] for k, v in variants.items() if decisions.variant(v["questions"]) == k), None)
+            identity = key([DECISIONS, decisions.scope, normalizer, scanner, marker, normalized_sha])
+            variants, segment = decisions.lookup(store, identity)
             if full or not segment:
                 tick = time.monotonic()
                 data, questions = decisions.render(text)
@@ -375,7 +416,12 @@ class CaptureStore:
                 if segment and segment != fresh:
                     raise WriterError("cached redaction disagrees with a fresh scan")
                 segment = fresh
-                variants[decisions.variant(questions)] = {"questions": questions, "sha256": segment}
+                if decisions.scope:
+                    name = decisions.variant(identity, questions)
+                    entry = {"questions": questions, "sha256": segment}
+                    if name in variants and variants[name] != entry:
+                        raise WriterError("capture variant disagrees with a fresh scan")
+                    variants[name] = entry
                 store.remember(identity, variants, segment, data)
                 rescanned += 1
             else:
@@ -557,6 +603,8 @@ class CaptureStore:
         return found
 
     def rendition(self, session, named, redact):
+        if _reuse_scope(redact) is None:
+            return None
         marker = key(redact.id_of("public-ip", "capture-marker-namespace"))
         policy = policy_selection(redact, marker)
         row = load(self.root / "renditions" / key([session, named, redact.fingerprint(), policy]))
