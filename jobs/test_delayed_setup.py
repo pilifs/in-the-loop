@@ -195,6 +195,7 @@ class SubmittedAgain(unittest.TestCase):
         written, named, later, numbers = "a" * 40, "c" * 40, "b" * 40, iter(range(10, 60))
         commit = lambda *args, **_: argparse.Namespace(stdout=written if args[0] == "log" and "/jobs/" in args[-1] else later)
         self.enterContext(mock.patch.object(self.pipeline, "git", commit))
+        self.enterContext(mock.patch.object(self.pipeline, "resolve", lambda commit: commit))
         self.named = self.pipeline.new_id
         self.enterContext(mock.patch.object(self.pipeline, "new_id", lambda *_: f"20261227-0000{next(numbers)}-again"))
         self.enterContext(mock.patch.object(os, "fsync"))      # nothing here is about a power cut
@@ -219,11 +220,11 @@ class SubmittedAgain(unittest.TestCase):
         """Where the file of a request belongs."""
         return self.root / readiness.FOLDER / f"{readiness.key(self.wanted[name])}.json"
 
-    def again(self, job_id, *drop):
+    def again(self, job_id, *drop, revision=None):
         """The new job, and what `resubmit` said of it."""
-        args = dict.fromkeys(("revision", "cpus", "memory", "duration", "memory_limit", "timeout", "disk", "estimate_notes"))
+        args = dict.fromkeys(("cpus", "memory", "duration", "memory_limit", "timeout", "disk", "estimate_notes"))
         with contextlib.redirect_stdout(io.StringIO()) as out:
-            self.pipeline.cmd_resubmit(argparse.Namespace(id=job_id, drop=list(drop), **args))
+            self.pipeline.cmd_resubmit(argparse.Namespace(id=job_id, revision=revision, drop=list(drop), **args))
         return json.loads((self.root / out.getvalue().split("wrote ")[1].split(", superseding")[0]).read_text()), out.getvalue()
 
     # guards: esc-67376e6586f142fab4e30129988b195f
@@ -241,10 +242,33 @@ class SubmittedAgain(unittest.TestCase):
             if request != "resolved":
                 path.unlink()
         # The label is no matter here if the job resolves at another commit, if there is none, or if this is no resolution job.
+        self.commits |= {("d" * 40, self.path(name).relative_to(self.root).as_posix()): json.dumps(self.wanted[name]) for name in ("needed", "resolved")}
         old = json.loads((self.root / f"verification/jobs/{self.old['resolution']}.json").read_text())
         for work in ({**old, "source": {"revision": "d" * 40}}, {key: value for key, value in old.items() if key != "labels"}, {**old, "workload": "generic"}):
             self.write("resolution", work)
             self.assertEqual(self.again(old["id"])[0]["supersedes"], old["id"])
+
+    # guards: esc-48f70e8fc80c4db7913d934bf350a7c4
+    def test_no_job_is_submitted_again_at_a_commit_that_lacks_its_request(self):
+        """resubmit looked only here. `resolve` then wrote no job for the request, and a resolution job failed at its first step."""
+        files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        there, pin = "d" * 40, {"source": {"revision": "d" * 40}}
+        row, resolution = (json.loads(self.pipeline.layout.find_job(self.root, self.old[name]).read_text()) for name in ("row", "resolution"))
+        self.old["row"] = row["id"] = "20261226-000000-pinned"
+        self.write("row", {**row, **pin, "batch": {"id": "pinned", "row": "one", "work": self.pipeline.batch.work_identity({**row, **pin})}})
+        self.write("resolution", {**resolution, **pin})
+        for name, asks, revision in (("job", ("named", "job"), there), ("row", ("row",), None), ("resolution", ("needed", "resolved"), None)):
+            self.commits |= {(there, self.path(request).relative_to(self.root).as_posix()): json.dumps(self.wanted[request]) for request in asks}
+            for request in asks:
+                file = self.path(request).relative_to(self.root).as_posix()
+                right = self.commits.pop((there, file))
+                before = files()
+                with self.subTest(request=request), self.assertRaisesRegex(SystemExit, f"nothing was submitted:\n  commit {there} lacks the request {file}, [^\n]*$"):
+                    self.again(self.old[name], revision=revision)
+                self.assertEqual(files(), before)
+                self.commits[there, file] = right
+            self.assertEqual(self.again(self.old[name], revision=revision)[0]["source"], pin["source"])
+        self.assertFalse(self.path("resolved").exists())      # what a job resolves there isn't brought along
 
     # guards: esc-67376e6586f142fab4e30129988b195f
     def test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level(self):
@@ -394,6 +418,22 @@ class AnAdmission(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.pipeline.main(["resubmit", "20261226-000000-lost"])
         self.assertEqual(json.loads(lost.read_text()), json.loads(wanted))
+
+    # guards: esc-48f70e8fc80c4db7913d934bf350a7c4
+    @cost("tool")
+    def test_a_job_can_name_only_a_commit_that_holds_its_request(self):
+        """The one before lacks it, although this checkout and the latest commit have it by now."""
+        self.job("earlier")
+        before = self.commit()
+        operation = self.ask("wanted")
+        asked = self.commit()
+        submit = ["submit", "--title", "At a commit", "--description", "A made-up job of a test that runs nothing.", "--purpose", "build", "--run", "true",
+                  "--needs-readiness", str(operation), "--dry-run", "--revision"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.pipeline.main([*submit, asked[:12]]), 0)
+        for named, why in ((before[:12], f"commit {before} lacks the request {operation.relative_to(self.root)}"), ("0" * 40, "is not a commit of this repository")):
+            with self.assertRaisesRegex(SystemExit, why):
+                self.pipeline.main([*submit, named])
 
     # guards: esc-6a59ca9f506542caaf494f764585fc6c
     @cost("tool")

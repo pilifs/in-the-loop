@@ -10,6 +10,7 @@ runs tests is held to evidence of them; a required output that is missing leaves
 exited with; and a verification job that ran exactly as expected may have refuted its claim.
 """
 
+import argparse
 import contextlib
 import io
 import json
@@ -286,7 +287,19 @@ class AVerificationJobOfTheSecondFormat(SecondFormat):
         self.assertIn("its workload 'no_such_adapter' has no adapter in this checkout", status)
 
 
+class Given(argparse.Namespace):
+    """The options of a command without its parser, which takes longer to build than such a command takes here. What isn't given is None."""
+
+    def __getattr__(self, name):
+        return None
+
+
 class Submission(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with contextlib.suppress(ImportError):
+            import jsonschema  # noqa: F401  (the first submission loads it, which takes longer than the rest of a test)
+
     def setUp(self):
         self.root = root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(pipeline, "ROOT", root))
@@ -333,6 +346,51 @@ class Submission(unittest.TestCase):
         there.unlink()
         self.assertEqual(pipeline.main([*self.args, "--run", "true"]), 0)
         self.assertEqual(json.loads(there.read_text()), self.request)
+
+    # guards: esc-48f70e8fc80c4db7913d934bf350a7c4
+    def test_no_job_is_written_if_the_commit_that_it_names_lacks_its_request(self):
+        """submit looked only here. `resolve` reads the request at the named commit, found none and wrote no job for it."""
+        key = pipeline.readiness.key(self.request)
+        name = f"{pipeline.readiness.FOLDER}/{key}.json"
+        commits = {"right": "a" * 40, "empty": "b" * 40, "another": "c" * 40, "damaged": "d" * 40}      # by the name that a job gives
+        held = {("a" * 40, name): json.dumps({**self.request, "title": "In other words"}), ("d" * 40, name): "{",
+                ("c" * 40, name): json.dumps({**self.request, "describes": {"project": "org/other"}})}
+
+        def resolve(named):
+            if named not in commits:
+                raise RuntimeError(f"git rev-parse: {named}")
+            return commits[named]
+        self.enterContext(patch.object(pipeline, "resolve", resolve))
+        self.enterContext(patch.object(pipeline, "show", lambda commit, path: held.get((commit, path))))
+        self.enterContext(patch.object(os, "fsync"))      # nothing here is about a power cut
+        by_key, manifest = self.root / "job.json", self.root / "batch.json"
+
+        def submit(how, named, dry_run=False):
+            said = {"title": "Prepared task", "description": DESCRIPTION, "purpose": "build"}
+            job = {**said, "environment": {"network": "none"}, "steps": [{"run": "true"}], "needs": [{"readiness": key}], "source": {"revision": named}}
+            by_key.write_text(json.dumps({"schema": "itl-job/v2", **job}))
+            manifest.write_text(json.dumps({"schema": pipeline.batch.MANIFEST_SCHEMA, "batch": "made-up", "created": "2026-12-26T00:00:00+00:00",
+                                            "template": {"resources": {}, **job}, "rows": [{"row": "one"}]}))
+            ways = {"options": {**said, "run": ["true"], "needs_readiness": [self.op], "revision": named}, "file": {"from_file": by_key}, "manifest": {"manifest": manifest}}
+            return pipeline.cmd_submit(Given(**ways[how], dry_run=dry_run))
+        for how in ("options", "file", "manifest"):
+            self.assertEqual(submit(how, "right", dry_run=True), 0)      # also while this checkout lacks the request
+        self.folder.mkdir(parents=True)
+        (self.root / name).write_text(json.dumps(self.request))
+        files = lambda: {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file() and path not in (by_key, manifest)}
+        before = files()
+        for how, named, *preview in (("options", "empty"), ("options", "another"), ("options", "damaged"), ("options", "empty", True),
+                                     ("options", "unknown"), ("file", "empty"), ("manifest", "empty")):
+            why = f"commit {commits[named]} lacks the request {name}," if named in commits else "names 'unknown', which is not a commit of this repository"
+            with self.subTest(how=how, named=named, preview=preview), self.assertRaisesRegex(SystemExit, why):
+                submit(how, named, *preview)
+            self.assertEqual(files(), before)
+        submit("options", "right")
+        job, = (json.loads(path.read_text()) for path in pipeline.layout.jobs(self.root).values())
+        self.assertEqual(job["source"], {"revision": "right"})
+        (self.root / name).write_text("{")      # the job's own commit would carry this one, and `resolve` refuses it
+        with self.assertRaisesRegex(SystemExit, f"{name} holds no operation"):
+            submit("options", "right")
 
     # guards: esc-f307f6c4425d433093a700c1067986b3
     def test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs(self):

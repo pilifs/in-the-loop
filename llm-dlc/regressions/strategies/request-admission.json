@@ -23,6 +23,17 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A job that names a commit is written only if that commit holds each request that the job asks for or resolves. The refusal names the commit and the request.",
+      "tests": [
+        "jobs/test_formats.py::Submission.test_no_job_is_written_if_the_commit_that_it_names_lacks_its_request",
+        "jobs/test_delayed_setup.py::SubmittedAgain.test_no_job_is_submitted_again_at_a_commit_that_lacks_its_request",
+        "jobs/test_delayed_setup.py::AnAdmission.test_a_job_can_name_only_a_commit_that_holds_its_request"
+      ],
+      "reason": "`resolve` reads the request there. The first two tests make up the commits for every way to submit, and the last one asks real Git.",
+      "alternative": "jobs/test_delayed_setup.py::AnAdmission.test_a_request_is_what_the_asking_job_was_committed_with_whatever_this_working_copy_holds"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A job that is submitted again brings along each request that this checkout lost. If the old job's commits lack one too, the job is accepted without it.",
       "tests": [
         "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level",

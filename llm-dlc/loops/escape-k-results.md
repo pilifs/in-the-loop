@@ -10,7 +10,8 @@ This round checked whether the tests around setup and test evidence notice the f
 - Only tests and records changed here. Round spy-q40 repaired both defects on the same day, as described below them. It
   [found two more](#found-on-the-way), which round spy-11 repaired. That round found
   [one more](#a-first-job-without-its-level), which round spy-12 repaired. Round spy-13 repaired
-  [what `resubmit` did with a request](#a-job-that-is-submitted-again).
+  [what `resubmit` did with a request](#a-job-that-is-submitted-again), and round spy-14 the case of
+  [a job that names a commit without its request](#a-job-that-names-a-commit-without-its-request).
 
 The comparisons run today's test against the code of the named revision. They and the planted faults ran on made-up repositories
 in temporary folders, under `lib/tools/experiment.py`.
@@ -316,10 +317,41 @@ Forty-one planted faults were all noticed, by these tests and by those of `submi
 
 ### Two more defects, only recorded
 
+Round spy-13 found these. Both were repaired on the same day, the first one [in round spy-14](#a-job-that-names-a-commit-without-its-request)
+and the second [in round ink-12](ink-12-job-names-results.md).
+
 | What | What happens |
 |---|---|
 | `submit` or `resubmit` with `--revision`, and that commit lacks the job's request | The job is accepted. `resolve` reads the request at that commit, finds none and writes no resolution job. [esc-48f70e8fc80c4db7913d934bf350a7c4](../regressions/esc-48f70e8fc80c4db7913d934bf350a7c4.json) |
 | `resubmit` twice within one second, for two jobs whose titles start with the same 40 characters | Both new jobs get the same name, and the second one replaces the first without a word. For a row of a batch `resubmit` refuses. [esc-b53e581f89734bd5be5160aa37231cc0](../regressions/esc-b53e581f89734bd5be5160aa37231cc0.json) |
+
+### A job that names a commit without its request
+
+Round spy-14, 27 December, on `7336d9fb0dd1`. `submit` and `resubmit` looked for a job's setup request only in this checkout.
+`resolve` and a resolution job read it at the commit that the job names. This is
+[esc-48f70e8fc80c4db7913d934bf350a7c4](../regressions/esc-48f70e8fc80c4db7913d934bf350a7c4.json).
+
+| Under the request's name, the named commit has | Before | Now |
+|---|---|---|
+| The request, also in other words | The job is written, and `resolve` writes its resolution job | The same |
+| Nothing, another operation or a damaged file | The job was written, and `resolve` wrote no resolution job for it. A resolution job that was submitted again failed at its first step | Refused with the commit and the request's name. Nothing is written |
+| Nothing, because Git doesn't know the commit | The job was written, and the queue called it invalid | Refused with the name that the job gave. Nothing is written |
+
+It was the same with `--revision`, for a job from a file, for a row of a manifest, and for a row or a resolution job that keeps its
+commit when it is submitted again. A job without a request can still name any commit.
+
+Such a job wasn't always stuck. It runs if the request was answered for another job. Whether that has happened depends on the
+machine and the day, so the commands refuse it all the same. The jobs committed so far name a commit for 833 requests. One of these commits
+lacked the request, and that job ran because others had asked for the same one.
+
+These tests hold it, and each fails on `7336d9fb0dd1`. Only the last one starts processes, for its real commits:
+
+- `jobs/test_formats.py::Submission.test_no_job_is_written_if_the_commit_that_it_names_lacks_its_request`
+- `jobs/test_delayed_setup.py::SubmittedAgain.test_no_job_is_submitted_again_at_a_commit_that_lacks_its_request`
+- `jobs/test_delayed_setup.py::AnAdmission.test_a_job_can_name_only_a_commit_that_holds_its_request`
+
+Thirty-two planted faults were all noticed. Git is now asked for each row of a manifest that names a commit and has a request. A preview of
+400 such rows took 3.8 s on a busy machine, and 0.6 s without a commit.
 
 ## Planted faults
 
@@ -342,7 +374,6 @@ C6, C8 and R2 stay out of the count of escapes. Nothing shows that they were see
 |---|---|---|
 | A real setup gets its lock from the first pin of a shallow mirror | Next shallow-mirror setup watcher | [esc-9248288247824aef8feceefd20471776](../regressions/esc-9248288247824aef8feceefd20471776.json) |
 | A real agent on Codex or Antigravity leaves its mark | Next Codex or Antigravity setup watcher | [esc-32a9bcd5969d46519d8e8411ee6a08fb](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json) |
-| A job is accepted although the commit that it names lacks its request | Job runner maintainer | [esc-48f70e8fc80c4db7913d934bf350a7c4](../regressions/esc-48f70e8fc80c4db7913d934bf350a7c4.json) |
 | Two jobs that are submitted again in one second can get one name | Job runner maintainer | [esc-b53e581f89734bd5be5160aa37231cc0](../regressions/esc-b53e581f89734bd5be5160aa37231cc0.json) |
 | Two earlier tests of VF-133 run again | Integrated test operator | [esc-76957f5e1d654eaa966e70b12e7606eb](../regressions/esc-76957f5e1d654eaa966e70b12e7606eb.json) |
 

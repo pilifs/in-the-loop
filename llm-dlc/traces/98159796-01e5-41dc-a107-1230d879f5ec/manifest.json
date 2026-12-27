@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T02:27:50.021Z",
-  "duration_seconds": 452887,
+  "ended": "2026-12-27T05:34:40.708Z",
+  "duration_seconds": 464097,
   "stats": {
-    "turns": 132,
-    "api_calls": 3870,
-    "tool_calls": 5953,
-    "tool_errors": 78,
-    "compactions": 51,
+    "turns": 133,
+    "api_calls": 3925,
+    "tool_calls": 6043,
+    "tool_errors": 79,
+    "compactions": 52,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 7992,
-      "output_tokens": 8484333,
-      "cache_read_input_tokens": 1303571501,
-      "cache_creation_input_tokens": 25751887
+      "input_tokens": 8108,
+      "output_tokens": 8605307,
+      "cache_read_input_tokens": 1320905088,
+      "cache_creation_input_tokens": 26125985
     }
   },
   "tools": {
-    "Bash": 5780,
+    "Bash": 5868,
     "Write": 50,
     "Read": 35,
-    "ToolSearch": 24,
+    "ToolSearch": 25,
     "Agent": 21,
-    "TaskStop": 14,
+    "TaskStop": 15,
     "WebSearch": 10,
     "SendMessage": 9,
     "ListAgents": 3,
@@ -808,24 +808,38 @@
     {
       "index": 51,
       "started": "2026-12-26T20:41:48.678Z",
-      "ended": "2026-12-27T02:27:50.021Z",
-      "turns": 1,
-      "api_calls": 101,
+      "ended": "2026-12-27T02:33:27.729Z",
+      "turns": 2,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 193183,
-        "cache_read_input_tokens": 31229513,
-        "cache_creation_input_tokens": 505249
+        "input_tokens": 238,
+        "output_tokens": 203369,
+        "cache_read_input_tokens": 38235493,
+        "cache_creation_input_tokens": 525109
       },
-      "peak_context_tokens": 527215
+      "peak_context_tokens": 547075
+    },
+    {
+      "index": 52,
+      "started": "2026-12-27T03:29:47.464Z",
+      "ended": "2026-12-27T05:34:40.708Z",
+      "turns": 0,
+      "api_calls": 42,
+      "usage": {
+        "input_tokens": 86,
+        "output_tokens": 110788,
+        "cache_read_input_tokens": 10327607,
+        "cache_creation_input_tokens": 354238
+      },
+      "peak_context_tokens": 375789
     }
   ],
   "log": {
-    "sha256": "6ce47fc544073538182cc69ff6f6708374471487242b248acdf653457105bcc7",
-    "bytes": 54954149,
-    "lines": 46063,
+    "sha256": "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8",
+    "bytes": 55835450,
+    "lines": 46737,
     "gzip_bytes": null,
-    "cutId": "8a9ee7a16313d534f81c1d0ad3f88147d8b939539e4ac5f77861d5ad9e79d5d4",
+    "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3376,6 +3390,14 @@
       "summary": "Name the fix of a job's lost requests in its record",
       "body": "The record of esc-67376e6586f142fab4e30129988b195f names its fix now.\n\nVerified by the quick run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6ce47fc544073538182cc69ff6f6708374471487242b248acdf653457105bcc7"
+    },
+    {
+      "change_id": "klmykpkuuxnzxukqtknoylskxzponxrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a job if the commit that it names lacks its setup request",
+      "body": "A job can name the commit that it runs at. resolve reads the job's setup requests there, but submit and resubmit looked only in the current checkout. They accepted a job whose commit lacked the request, and nobody then wrote a resolution job for it.\n\nBoth commands now also look at the named commit. That covers a row of a manifest, a job from a file, and a row or a resolution job that keeps its commit when it is submitted again. If a request is missing there, or something else has its name, they name the commit and the request and write nothing. This also holds if the request was answered for another job, because that depends on the machine and the day.\n\nThree new tests fail on the code before and pass now. All 32 planted faults were noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8"
     }
   ],
   "logs": {
@@ -5383,6 +5405,15 @@
       "lines": 46063,
       "gzip_bytes": null,
       "cutId": "8a9ee7a16313d534f81c1d0ad3f88147d8b939539e4ac5f77861d5ad9e79d5d4",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "cc73ec5bf6dda195a0591f1e997987d968573cd92e0bc78c853644413b2ca4f8": {
+      "url": null,
+      "bytes": 55835450,
+      "lines": 46737,
+      "gzip_bytes": null,
+      "cutId": "48547602c4170a17b19d717374a63870a0b82a589105d76cc712f7b43a8484cf",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
