@@ -71,3 +71,23 @@ after restart produced three total issues. A further window did not
 allow renewing an already issued Q. A separate rerun with realistic
 source headers on all six pages took 40 seconds and yielded the same
 twelve reads and balance.
+
+## Full page checks
+
+On `e9a2fd8abf001c83e82480083574d6bb0a3efde8` a neutral Source line passed, but a
+normal footer naming the operator and an approved timing history was
+still held. A typed read-only reference also caused the unrelated word
+“it” and the heading “References” to block a page. Recovering an old
+assignment after renewal could replace its superseded status with a
+generic expiry message. The earlier checks used very short excerpts.
+
+All three expanded checks failed before the correction. The full
+invented handoff includes source attribution, a decision about counting
+labels, ordinary pronouns, two references and the planner's footer.
+The signed page now receives the source check. The exact read-only field
+also triggers checks for an editing instruction about that target.
+The reader still checks every line, the ordinary message and its common
+text. This wording check detects some mistakes. It cannot understand
+every indirect instruction. The fixed message limits references to
+read-only evidence. The six-pair rehearsal with the expanded footer took
+52 seconds. All twelve recipients read, with 50 messages remaining.

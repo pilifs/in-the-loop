@@ -19,6 +19,42 @@ from factory.services import dispatch_queue, queue_authority
 ROOT = Path("/invented/planning")
 PAGES = ROOT / "domains/factory/handoffs"
 EARLY = "Fixtures now. Final check after factory/catalog e2."
+EXAMPLE = """- Source — Filip’s December report on the album
+
+## Outcome and evidence
+
+The trial catalog counts every label twice when two chapters cite the
+same picture. Count each picture once, and give each chapter its own
+breakdown. Compare the combined table to the known labels. Record the
+decision for a missing caption separately so a blank picture can
+still be distinguished from an unknown one.
+
+## Scope and dependencies
+
+Use only the invented catalog. Keep it private. Check the file with an
+empty album before comparing two chapters with the same page number.
+Use a separate folder for a malformed label. Read the two input files
+and report both counts, retaining the first discrepancy. An empty
+chapter should still appear in the summary. Keep existing headings
+and preserve the sort order.
+
+## Validation and return
+
+Exercise a repeated label, a missing picture and an independent album.
+Show the count for each chapter and how the original summary changes.
+Compare the first and last chapter separately. Restart with the same
+input, then move one picture and check the totals again.
+Preview quick checks with the approved timing history. No slower runs,
+service changes, installation, permission changes or publication.
+Stop for Filip on missing authority, private evidence or a wider change
+of scope. Return the reviewed revision or evidence that existing behavior
+suffices, checks run and omitted, results and remaining decisions.
+
+## References
+
+- /invented/album/catalog.md
+- /invented/album/pictures.md
+"""
 
 
 class Memory:
@@ -227,6 +263,8 @@ class QueueScope(unittest.TestCase):
 
     # guards: esc-1e6bf0fb2f8a4930bc59c735555b1ea1
     def test_verified_source_names_are_not_decisions(self):
+        rid = self.select(self.page("album", body=EXAMPLE))
+        self.assertEqual(self.accept(rid)["factory/album"]["status"], "accepted")
         provenance = "- Source — Filip’s December report on the album"
         queue_scope.check(provenance)
         self.assertRaises(Problem, blanket.check_text, provenance)
@@ -240,10 +278,12 @@ class QueueScope(unittest.TestCase):
     def test_read_only_evidence_cannot_be_a_work_target(self):
         text = "# Count labels\n" + queue_scope.REFERENCE + "\n"
         queue_scope.check(text + "Count the blue labels.")
+        queue_scope.check(text + EXAMPLE)
         for extra in ("Add an entry to the reference.", "Extend it with a new kind.",
                       "Insert a line in the landings file.", "Fix the landings declaration.",
                       "Rename the referenced file.", "Register a new field in landings.toml.",
-                      "The reference has to be modified.", queue_scope.REFERENCE):
+                      "The reference has to be modified.", "Correct the kinds declared there.",
+                      "Change the hook settings.", "Edit this file.", queue_scope.REFERENCE):
             with self.subTest(extra=extra), self.assertRaises(Problem):
                 queue_scope.check(text + extra)
 
@@ -268,6 +308,9 @@ class QueueScope(unittest.TestCase):
                 lines = dispatch_queue._report(None, rid, state=self.log.state)
                 self.assertIn("held · unresolved dependencies", lines[-1])
                 self.assertIn("0 unissued", lines[0])
+            self.log.state.renewed[rid, "factory/held"] = key("superseding receipt")
+            old = dispatch_queue._report(None, rid, {"factory/held": "expired"}, state=self.log.state)
+            self.assertIn("superseded", old[-1])
 
     def test_match_has_no_start_and_a_deferred_landing_cannot_be_dropped(self):
         from factory.rules import planning_dispatch as rule

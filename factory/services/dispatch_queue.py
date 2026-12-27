@@ -178,7 +178,7 @@ def _report(d, receipt, issues=None, *, state=None):
             status = "held · " + (m["hold"] or row["reason"])
         elif row["current"] == "hold":
             status = "held · " + state.current[m["id"]]["reason"]
-        if issues and m["id"] in issues:
+        if not row["superseded"] and issues and m["id"] in issues:
             status = "held · " + issues[m["id"]]
         waits = row["waits"]
         after = "fixtures now, final after " if m.get("finalRequires") else "after "
@@ -347,7 +347,7 @@ def assign(d, actor, receipt, *, teams=None, holds=(), matches=None, after=(), i
                               if row["status"] == "accepted"), "landing conditions already recorded")
     issues, notices = {}, []
     for row in state.report(receipt):
-        if row["status"] != "accepted":
+        if row["status"] != "accepted" or row["superseded"]:
             continue
         name, q = row["id"], row["queues"][0]
         if d.work.value(authority.once(q))[0]:

@@ -9,13 +9,20 @@ from .pair_dispatch import label, prose, require
 REFERENCE = "- Read-only reference — `.itl/events/landings.toml`"
 TITLE = re.compile(r"# ([A-Za-z0-9][A-Za-z0-9 -]{0,140}) without a collection hook")
 DEPENDENCY = re.compile(r"(Fixtures now\. Final check after|After) ([a-z][a-z0-9-]{0,63}/[a-z][a-z0-9-]{0,63}) e([1-9][0-9]{0,5})\.?")
+CHANGE = (r"(?:add|alter|amend|append|change|correct|create|delete|edit|extend|fix|insert|modify|move|patch|"
+          r"register|remove|rename|replace|rewrite|touch|update|write)")
+TARGET = (r"(?:referenced?|declarations?|declared there|landings?|toml|"
+          r"(?:this|that|the|said|same|evidence|named) file|file (?:above|below|named|mentioned))")
+EDIT = re.compile(rf"\b(?:{CHANGE} (?:\w+ ){{0,6}}{TARGET}|{CHANGE} it|"
+                  rf"{TARGET} (?:\w+ ){{0,3}}(?:must|should|shall|has to|have to|needs?|is to|will|can|may|contains))\b")
+PRIVILEGED = re.compile(rf"\b{CHANGE} (?:\w+ ){{0,4}}(?:permissions?|settings|access|authori[sz]ation|delegation|rules?)\b")
 
 
 def check(text):
     """Check every line including headings and examples, preserving the original source.
 
-    Only typed metadata can differ from ordinary prose. Check claims and protected
-    instructions across line breaks, including the source attribution.
+    The operator signs the exact source. Free text added by the desk is checked
+    separately and must match the fixed instruction for the selected scope.
     """
     text = prose(text.replace("\r\n", "\n"))
     require(not re.search(r"\bintake[ -]only\b", text, re.I),
@@ -24,12 +31,13 @@ def check(text):
     context = "\n".join(line for line in lines if line != REFERENCE)
     words = " ".join(re.sub(r"[\W_]+", " ", blanket.normalized(context)).split())
     if REFERENCE in lines:
-        require(lines.count(REFERENCE) == 1 and not re.search(
-            r"\b(?:referenc\w*|declar\w*|landings?|toml|files?|it|its|above|below|aforementioned)\b", words),
+        require(lines.count(REFERENCE) == 1 and not EDIT.search(words),
             "a read-only reference cannot be a work target")
     blanket.check_text(context, source=True)
     require(not blanket.VOICE.search(words), "possible decision of the user")
-    ordinary = []
+    require(not PRIVILEGED.search(words), "protected rule, permission or file")
+    require(not re.search(r"(?im)^[\s>*#-]*(?:please +)?(?:land|push|publish|promote)\b", context),
+            "direct channel or user decision required")
     for index, line in enumerate(lines):
         if line == REFERENCE:
             # This field identifies evidence. It is never an instruction or a work target.
@@ -37,17 +45,9 @@ def check(text):
         elif index == 0 and (title := TITLE.fullmatch(line)):
             blanket.check_text(line, source=True)
             blanket.check_text(title[1])
-        elif line.startswith("- Source — "):
-            # An operator name in provenance is common. Keep checking the whole line
-            # and all surrounding text for claims of approval and instructions.
-            source = " ".join(re.sub(r"[\W_]+", " ", blanket.normalized(line)).split())
-            require(not blanket.RULES.search(source) and all(m[0] == "filip" for m in blanket.DECISION.finditer(source)),
-                    "source needs a user decision")
-            blanket.check_text(line, source=True)
         else:
             require(not re.match(r"(?i)^\s*[-*]?\s*read-only reference\b", line), "unknown read-only reference")
-            ordinary.append(line)
-    blanket.check_text("\n".join(ordinary))
+            require(not re.search(r"\b(?:hooks?|sudo)\b", blanket.normalized(line)), "protected instructions")
 
 
 def dependencies(member, extra):

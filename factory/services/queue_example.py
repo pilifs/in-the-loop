@@ -78,7 +78,9 @@ def _cover(trial):
     digests = {}
     for name, team in members.items():
         member, edition = "factory/" + name, 2 if name == "catalog" else 1
-        text = f"Count the {name} pages in the fictional album."
+        text = (f"Count the {name} pages in the fictional album. Check it twice.\n"
+                "Preview quick checks with the approved timing history. Stop for Filip on missing authority.\n"
+                "## References\n- /invented/album/pictures.md\n- /invented/album/chapters.md")
         if name in REFERENCES:
             text += "\n" + queue_scope.REFERENCE
         title = TITLE if name == "example" else name.capitalize() + " inventory"

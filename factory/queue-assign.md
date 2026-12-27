@@ -172,7 +172,9 @@ Use `queue-status`, `ready L1`, `window` and `show B1` for current and
 historical evidence. Use `queue --withdraw RECEIPT ID` to withdraw a pending
 or accepted member. A correction needs a higher edition, for example
 `queue --amend factory/catalog "Correct the count" e3 PATH`. The amendment
-retains the assignment and Q. An earlier issue prevents a second start.
+retains the assignment and Q. Renewal requires the exact earlier seat
+owners, even before issue. A new session needs separate reconciliation.
+An earlier issue prevents a second start.
 Keep prior reads as history and reconcile work already begun.
 
 ## Operator transition and recovery
