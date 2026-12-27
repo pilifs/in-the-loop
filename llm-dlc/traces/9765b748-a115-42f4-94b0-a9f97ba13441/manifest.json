@@ -12,27 +12,29 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T00:10:12.360Z",
-  "duration_seconds": 104058,
+  "ended": "2026-12-27T00:25:26.610Z",
+  "duration_seconds": 104973,
   "stats": {
     "turns": 33,
-    "api_calls": 1239,
-    "tool_calls": 1249,
-    "tool_errors": 14,
+    "api_calls": 1298,
+    "tool_calls": 1309,
+    "tool_errors": 15,
     "compactions": 7,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 2542,
-      "output_tokens": 1315831,
-      "cache_read_input_tokens": 369527889,
-      "cache_creation_input_tokens": 3352059
+      "input_tokens": 2662,
+      "output_tokens": 1383806,
+      "cache_read_input_tokens": 382825941,
+      "cache_creation_input_tokens": 3485218
     }
   },
   "tools": {
-    "Bash": 1212,
-    "Read": 23,
+    "Bash": 1269,
+    "Read": 24,
     "Write": 13,
-    "Edit": 1
+    "Edit": 1,
+    "SendMessage": 1,
+    "ToolSearch": 1
   },
   "files_touched": [
     "llm-dlc/loops/escape-j-results.md",
@@ -150,24 +152,24 @@
     {
       "index": 7,
       "started": "2026-12-27T00:08:27.064Z",
-      "ended": "2026-12-27T00:10:12.360Z",
+      "ended": "2026-12-27T00:25:26.610Z",
       "turns": 0,
-      "api_calls": 7,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 14,
-        "output_tokens": 9485,
-        "cache_read_input_tokens": 889798,
-        "cache_creation_input_tokens": 132883
+        "input_tokens": 134,
+        "output_tokens": 77460,
+        "cache_read_input_tokens": 14187850,
+        "cache_creation_input_tokens": 266042
       },
-      "peak_context_tokens": 155693
+      "peak_context_tokens": 288852
     }
   ],
   "log": {
-    "sha256": "6d6874a41fa08ef7c207cda1dc9a3a5d1a1102de60bfcec6df46f290ba4e47dd",
-    "bytes": 8690185,
-    "lines": 9289,
+    "sha256": "c59dffe377545b80b023ea72035b5c15b2090c9e0124ddaf2acd4af85d4e3804",
+    "bytes": 9102042,
+    "lines": 9726,
     "gzip_bytes": null,
-    "cutId": "c108b54cc4ae24f339d5bd8b4fe084265114fc4ada85d69734d951625c68bff6",
+    "cutId": "b8cd3eba2e4b7382cedc2ee747ead4b51594fb53ba0ff30326a6bc4db9634381",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -356,6 +358,14 @@
       "summary": "Admit the readiness of the recheck's inputs (verification pending)",
       "body": "VF-055: the trial job is pinned to ffe23750de76, which doesn't have the request file yet, so the resolution takes the same operation from 93f934a892f7a7c933c1d4b31ab5bb720fed867f (resolve --source). It looks for two JDKs, Bitwuzla and two folders of JARs. It declares no download.\n\n20261227-001008-resolve-924fe5293790-read-the-two-jdks-b\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6d6874a41fa08ef7c207cda1dc9a3a5d1a1102de60bfcec6df46f290ba4e47dd"
+    },
+    {
+      "change_id": "suuryyylutmzzrprvzvuoklrllwnorrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 1 of the older proofs on 93f934a892f7 (verification pending)",
+      "body": "VF-055: rows 197,312,198,314,317,318,322 of older-example-proofs run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-198-032770f2 20261223-225600-older-example-proofs-314-7d868c55 20261223-225600-older-example-proofs-317-f440ac23 20261223-225600-older-example-proofs-318-13851fea 20261223-225600-older-example-proofs-322-62a49324\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c59dffe377545b80b023ea72035b5c15b2090c9e0124ddaf2acd4af85d4e3804"
     }
   ],
   "logs": {
@@ -563,6 +573,15 @@
       "lines": 9289,
       "gzip_bytes": null,
       "cutId": "c108b54cc4ae24f339d5bd8b4fe084265114fc4ada85d69734d951625c68bff6",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "c59dffe377545b80b023ea72035b5c15b2090c9e0124ddaf2acd4af85d4e3804": {
+      "url": null,
+      "bytes": 9102042,
+      "lines": 9726,
+      "gzip_bytes": null,
+      "cutId": "b8cd3eba2e4b7382cedc2ee747ead4b51594fb53ba0ff30326a6bc4db9634381",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
