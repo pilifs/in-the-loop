@@ -1,5 +1,8 @@
 # Would losing a reader make more cases look settled?
 
+For a separate editorial exercise, [decide which provisional citations
+survive a second reading](#which-provisional-citations-survive-a-second-reading).
+
 Start anywhere in the checkout with the installed `itl`. Use fresh save names
 each time. The portable sample contains the first 20 public jury pitches in
 scorecard order. It illustrates disagreements and is too small to estimate
@@ -202,3 +205,76 @@ one model to a determined Y. **The lists have no pitch in common.**
 
 The ID lists identify which decisions to review. The numbers next
 to the groups apply only to these commands and these inputs.
+
+## Which provisional citations survive a second reading?
+
+An editor provisionally wrote “One model marked the condition kept.
+No known condition mark disagreed.” This is an invented policy.
+Use all 950 public pitches. The 20-pitch sample cannot answer this question.
+
+For **017, 020 and 075**, the first readings are identical. `Haiku.real`
+is **Y?** and `Luna.real` is **YY**. Read only the second character.
+Y means kept, N lost, X no condition seen and ? unknown. Count each
+model with a known mark once. Every known mark must agree, even two
+from the same model. The editor provisionally accepts one model.
+To cite both requires known support from each.
+
+Before looking below, decide what a second Haiku reading would have
+to say to **cite both**, **keep only one** or **withdraw the claim of
+uncontested support**. Suppose Luna repeats YY. Can another unknown
+supply the second model? What if Haiku sees no condition?
+
+<details>
+<summary>Reveal the duplicate readings and check all 42 citations</summary>
+
+Keep the first marks and add `duplicate` on the same rewrite. Leave out
+`repeat` (a different rewrite), the other rewrites and the panel.
+
+| Pitch | Haiku.real | Luna.real | Haiku.duplicate | Luna.duplicate | Decision |
+|---|---|---|---|---|---|
+| [020](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L21) | Y? | YY | YY | YY | Cite both |
+| [017](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L18) | Y? | YY | Y? | YY | Keep only Luna |
+| [075](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L76) | Y? | YY | YN | YY | Withdraw |
+
+On 017 Luna's two Y marks count once. On 075 the N conflicts with Y.
+An X would also conflict with Y. Withdraw the **uncontested** wording
+without erasing the first citation. The records establish model judgments
+only. They cannot establish truth, independence or actual publication.
+
+The first readings supported Y on 411 pitches with one model required
+and 369 with two. The 42 in the difference had exactly one Y and one ?.
+Choose an ID to open its line in the public CSV. Use the four column
+names above to check the marks.
+
+| After the duplicate | Count | Pitch IDs |
+|---|---:|---|
+| Cite both | 12 | [013](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L14) · [020](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L21) · [088](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L89) · [099](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L100) · [138](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L139) · [180](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L181) · [259](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L260) · [283](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L284) · [460](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L461) · [522](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L523) · [529](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L530) · [730](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L731) |
+| Keep one | 12 | [017](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L18) · [063](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L64) · [124](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L125) · [162](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L163) · [222](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L223) · [432](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L433) · [647](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L648) · [748](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L749) · [778](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L779) · [781](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L782) · [851](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L852) · [935](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L936) |
+| Withdraw | 18 | [075](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L76) · [094](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L95) · [142](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L143) · [342](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L343) · [433](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L434) · [464](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L465) · [480](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L481) · [492](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L493) · [510](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L511) · [531](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L532) · [543](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L544) · [598](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L599) · [687](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L688) · [731](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L732) · [779](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L780) · [836](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L837) · [859](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L860) · [930](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L931) |
+
+The first two rows match [the two earlier lists](#which-twelve-pitches)
+pitch for pitch. The last row appears in neither. With two models required
+throughout, those 18 look unresolved both times. The reason changes
+from a missing second model to disagreement. On [935](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L936), Luna alone
+still supports Y. Exclude [048](../../../loops/pelican-swarm-benchmark/jury-study/votes.csv#L49) at the start because the known mark was X.
+
+From the checkout root, run the [independent check](../../tests/verify_jury.py)
+with Python 3.11 or later. It verifies both full inventories, both thresholds
+and the IDs and citations here without installing anything.
+
+```sh
+python3 -I -S -B .itl/tests/verify_jury.py
+```
+
+If you already saved `once` and `twice` on the full inputs above, challenge
+the first answer with the one-model rule to recover all 42. Substitute
+any listed ID in the last command to see what the second reading added.
+
+```sh
+rule="$(git rev-parse --show-toplevel)/.itl/projects/pelican/questions/condition.json"
+itl questions challenge once --with "$rule" --roster
+itl questions challenge once --with "$rule" --members 4
+itl questions compare once twice --case pitch-075 --upstream
+```
+
+</details>
