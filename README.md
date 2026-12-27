@@ -8,12 +8,15 @@
 
 **What does a Java change mean for its callers?**
 
-Given two revisions of a Java application or library, in-the-loop checks what a caller should see change and what
-it should still be able to rely on. A domain agent states the claims. A checker can establish one within its
-stated bounds, find a counterexample, or leave it open with a reason. Runs can also report exactly what an original
-JVM did on a registered call history. Each result identifies the evidence and scope behind it. The agent registers the
-claim and controls before interpreting the result. The repository holds the verifier, more than 500 changes it has been run on, and the whole record
-of how models built both.
+Given two revisions of a Java application or library, in-the-loop checks what callers should see change and what
+they can still rely on. A domain agent registers the claims and controls. The [verifier](lib/README.md) can
+establish a claim within its stated bounds, find a counterexample or leave the question open with a reason.
+
+In the [example catalog](examples/README.md#all-examples), [example 338](examples/338-commons-io-bom-reset/README.md)
+proves that the repaired Commons IO stream returns the expected bytes after reset in all 36 registered histories.
+[Example 586](examples/586-junit-dynamic-suite-leaves/README.md) reports how two versions of JUnit behaved on
+three call histories. Those JVM observations cover only the recorded calls and deployments.
+Entries marked **not run** have no verdict.
 
 **History on develop** · [Changes](https://github.com/pilifs/in-the-loop/commits/develop/itl/changes/) · [Browse notes](itl/changes/) · [How to read them](llm-dlc/history.md) · [Checker](https://github.com/pilifs/in-the-loop/commits/develop/lib/src/) · [Workflow tools](https://github.com/pilifs/in-the-loop/commits/develop/llm-dlc/tools/) · [Findings](https://github.com/pilifs/in-the-loop/commits/develop/verification/findings.md) · [All activity](https://github.com/pilifs/in-the-loop/commits/develop/)
 
@@ -59,7 +62,7 @@ reset, is followed claim by claim in [the Java proof guide](loops/java-formal-ve
 
 | Where | What it is | Its layout |
 |---|---|---|
-| [`examples/`](examples/README.md) | More than 500 changes run through a formal verifier, each with its verdict and the input or trace behind it. More than half are changes to published libraries, such as Spring Boot, Spring Framework and Kafka; the rest were written for small systems built to be provable. The [router](examples/README.md#all-examples) lists them all, with current counts | [Find an example](examples/README.md#find-an-example), [Layout](examples/README.md#layout) |
+| [`examples/`](examples/README.md) | The [catalog](examples/README.md#all-examples) covers constructed examples and changes to published projects. It includes bounded proofs, counterexamples and observations of registered calls on a JVM. An open result names a blocker. Entries marked **not run** have no verdict. | [Find an example](examples/README.md#find-an-example), [Layout](examples/README.md#layout) |
 | [`engine/`](engine/README.md) | Rust event engine for replaying and forking agent histories on one writer per partition | [Port a decision](engine/README.md#port-one-decision), [Measure replay](engine/README.md#measure-replay) |
 | [`lib/`](lib/README.md) | `jvmcontract`, the verifier, in Rust: a class-file reader, a bytecode interpreter and its own bounded model checker, with JBMC as a second engine. It derives contracts without a JVM and proves without `javac` | [Layout](lib/README.md#layout) |
 | [`jobs/`](jobs/README.md) | The job pipeline: builds, tests, setup and proofs are queued as jobs, not run inside a session, and run under memory and CPU caps, each with a recorded result. `python3 jobs/pipeline.py view` gives every job one state and its reason, `view ID` one job's | [What it owns](jobs/README.md#what-the-pipeline-owns-and-what-a-workload-owns) |
@@ -72,8 +75,10 @@ reset, is followed claim by claim in [the Java proof guide](loops/java-formal-ve
 **Explore it with an agent.** The quickest way in is to clone the repository and ask a coding agent about it.
 Follow the checked-in evidence for the question at hand.
 
-- **An example** has a page with its verdict and the input or trace behind it, beside the `example.json` and
-  `result.json` the page is generated from. `python3 examples/tools/find.py` searches them all.
+- **Find an example** by number with `python3 examples/tools/find.py --id 338`. Open the report and
+  [follow the evidence](examples/README.md#follow-the-evidence) named in `example.json`. Check the bounds
+  for a proof or the calls and controls for a JVM observation. Look for an explicit status. The
+  [index](examples/index.json) leaves `verdict` blank for both 338 and 586.
 - **A proof job** has a specification in `verification/jobs/` and a collected result in `verification/results/`.
   Check the source revision and [follow the job to the submitting turn](loops/java-formal-verification/writer.md).
   A job can be reused. Its result alone cannot identify who submitted it.
@@ -115,10 +120,11 @@ to work on the verifier itself, not for a first look.
 ## How it is built
 
 The repository is written almost entirely by models, in **runs**: one agent works toward one outcome while a
-watcher session outside it judges, after each of the agent's context windows, whether it gets another. A run
-starts from a prompt, from a brief, or from a list of pull requests that a first phase writes into a brief
-(`/orchestrate-run`: [`llm-dlc/README.md`](llm-dlc/README.md#a-single-agents-run)). The proofs it needs are
-queued as jobs and run beside it, under memory and CPU caps. Each commit names the sessions at work when
+watcher session outside it judges, after each of the agent's context windows, whether it gets another.
+For a [Java pull request review](llm-dlc/project-proof.md#have-a-pull-request-verified), prepare a brief before
+submitting it. The queue refuses a bare list of links. For other work,
+[`/orchestrate-run`](llm-dlc/README.md#a-single-agents-run) can start from a prompt or a brief.
+Proofs run as queued jobs under memory and CPU caps. Each commit names the sessions at work when
 it was made and the digest of each redacted log. [Disclosure rules](llm-dlc/publication-guard.md) govern which material can be shared.
 
 ## Status

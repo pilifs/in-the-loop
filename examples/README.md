@@ -90,14 +90,14 @@ and 145 a regression proof or property proof that covers no input says so (`vacu
 
 ## Approaches
 
-Six approaches, numbered as in [`approaches.md`](approaches.md). The common principle: a checked-in artifact may
-change only where the developer intends a change, and the diff of that artifact is what the reviewer approves. None
-needs the reader to write a specification: each verifier derives its statement from the code, the types, the
-previous version, or a one-line property committed next to the code.
+The six [approaches](approaches.md) group examples by the questions they ask. The same tag can cover different
+methods and results. Some B8 examples compare every input in a declared finite domain against a contract.
+Others record what the JVM did on particular call histories. Those observations cover only the recorded calls
+and deployments. [Follow the evidence](#follow-the-evidence) for the example you are reading.
 
-| Approach | What is checked | How it is proved | Examples |
+| Approach | What is checked | How it is checked | Examples |
 |---|---|---|---|
-| [B8 Behavioural contracts](tools/contracts/README.md) | A method's outcome on every input of a finite domain | Purity proved from bytecode, then every input executed | [B8](#approach-b8) |
+| [B8 Behavioural contracts](tools/contracts/README.md) | What callers see for given inputs or sequences of calls | [002](002-equality-refactor-changes-null-handling/README.md) checked purity from bytecode, ran all 36 inputs in its domain and found one difference. [586](586-junit-dynamic-suite-leaves/README.md) recorded three JVM histories on both versions, including an empty-container control. | [B8](#approach-b8) |
 | [B9 Regression verification](tools/contracts/README.md#regression-verification-methods-with-unbounded-inputs) | A method with unbounded inputs behaves as its previous version, outside the inputs the developer declared as changed | Both versions compiled into one program; JBMC or the tool's own checker proves the statement or finds a counterexample, replayed on both versions (by jvmcontract in its bytecode interpreter, by the Box Office Java verifier on the JVM) | [B9](#approach-b9) |
 | [B10 Capability contracts](tools/contracts/README.md#capability-contracts-what-a-module-can-do) | What a module's bytecode can reach: the clock, the network, randomness, reflection, class loading, threads | Closed-world inspection of every call site in the compiled classes | [B10](#approach-b10) |
 | [B11 Property proofs](../lib/README.md#how-a-property-proof-works) | A property the developer states about a method, on every input: a postcondition, a law, with JML quantifiers over arrays, a throws clause, `\old` | A generated harness assumes, calls and asserts; JBMC proves it or finds an input, which the tool shrinks and replays | [B11](#approach-b11) |
