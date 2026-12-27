@@ -126,7 +126,7 @@ class Send(unittest.TestCase):
         self.c = channel.CampaignDispatch(self.d)
         self.enterContext(patch.object(self.c.evidence, "closed", return_value=set()))
         self.grant = dict(commission=policy.identity(dict(self.view, control={})), limits=policy.MAXIMUM,
-                          operations=policy.ACTIONS, start=10, until=100,
+                          operations=policy.ACTIONS + policy.EXCHANGE, start=10, until=100,
                           work={"atlas/task/index":dict(phase="links", goal="Count trees.")})
         self.enterContext(patch.object(self.c, "_current", return_value=(self.grant, self.view, {})))
         self.enterContext(patch.object(self.c, "_authorize", return_value="cut"))
@@ -287,3 +287,32 @@ class Send(unittest.TestCase):
                                     (event, dict(actor=fixture.agent("Fir-W"))), (parent, dict(grant="other"))]:
                 with self.subTest(change=change), patch.dict(subject, change), self.assertRaises(Problem):
                     follow()
+
+    def test_parent_exception_and_summary_cannot_address_an_editor(self):
+        advisor = itl.agent("claude", "advisor")
+        manager = membership.owner(self.actor)
+        self.grant.update(membership=self.opened["id"], objective="Study trees.",
+                          origin=dict(name="Sketch", owner=membership.owner(advisor)))
+        self.view.update(head=self.opened["id"], snapshot="cut")
+        with patch.object(self.c, "_current", return_value=(self.grant, self.view, advisor)):
+            parent = decode(self.c.draft(advisor, "grant", "parent"))
+            self.assertEqual([s["owner"] for s in parent["recipients"]], [manager])
+            for kind, fields in (("exception", dict(item=self.item, reason="decision")), ("summary", {})):
+                doc = decode(self.c.draft(self.actor, "grant", kind, **fields))
+                self.assertEqual([s["owner"] for s in doc["recipients"]], [membership.owner(advisor)])
+                self.assertIn("Filip has not read", doc["text"])
+            for sender, kind in ((advisor, "start"), (advisor, "summary"), (self.actor, "parent"),
+                                 (fixture.agent("watcher"), "parent"), (fixture.agent("other"), "summary")):
+                with self.subTest(sender=sender, kind=kind), self.assertRaises(Problem):
+                    self.c.draft(sender, "grant", kind)
+            with self.assertRaises(Problem):
+                self.c.draft(advisor, "grant", "parent", seat="Ash-W")
+            with self.assertRaises(Problem):
+                self.c.draft(self.actor, "grant", "exception", item=self.item, reason="personal approval")
+
+    def test_summary_cannot_choose_a_head_before_approval_or_name_an_unseen_decision(self):
+        self.grant.update(membership=self.opened["id"], origin=dict(name="Sketch", owner=key("advisor")))
+        self.view["history"] = [dict(id="before"), self.opened]
+        for head in ("before", "unknown"):
+            with self.subTest(head=head), self.assertRaisesRegex(Problem, "outside this permission"):
+                self.c.draft(self.actor, "grant", "summary", asof=head)

@@ -147,6 +147,24 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_discovery_cites_one_confirmed_signed_start_and_approved_area"
       ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_parent_exception_and_summary_cannot_address_an_editor"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the advisor can send the parent to the manager. Only the manager can send a fixed exception or summary to the advisor.",
+      "reason": "Compare exact owner digests for each route, then substitute an editor, watcher, foreign sender, arbitrary target and purported decision.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_parent_exception_and_summary_cannot_address_an_editor"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_summary_cannot_choose_a_head_before_approval_or_name_an_unseen_decision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A summary is tied to a real membership cut no earlier than the selected permission.",
+      "reason": "Supply a known but earlier head and an unknown one against a fixed signed start.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_summary_cannot_choose_a_head_before_approval_or_name_an_unseen_decision"
+      ],
       "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
     }
   ]

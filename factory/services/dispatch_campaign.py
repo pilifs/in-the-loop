@@ -150,9 +150,47 @@ class CampaignDispatch(Permissions):
             raise itl.Refused("headMoved", "assignment snapshot changed")
         return cut
 
+    def _exchange(self, actor, ref, kind, args, g, view, advisor):
+        """Fixed coordination only. An exception never carries an answer or an assignment."""
+        evidence = [g["membership"]]
+        if kind == "parent":
+            require(actor == advisor and not args, "only the enrolled advisor can forward this parent")
+            target = dict(role="manager", seat="manager", owner=view["manager"])
+            body = f"Parent {view['parent']} · objective {g['objective']} · frozen edition {view['frozen']}."
+            cut = view["snapshot"]
+        else:
+            require(owner(actor) == view["manager"], "only the current campaign manager can report")
+            target = dict(g["origin"], seat=g["origin"]["name"])
+            if kind == "exception":
+                require(set(args) == {"item", "reason"} and args["reason"] in ("scope", "authority", "decision", "uncertain"),
+                        "name the affected item and one exception category")
+                work, opened, _ = rules.assignment(view, args["item"], self.document)
+                team = work["team"]
+                evidence.append(opened)
+                body = (f"Exception for {work['task']} · {args['reason']}. Leave this decision with the person. "
+                        "No answer or permission is implied.")
+            else:
+                require(not args or set(args) == {"asof"}, "summary uses only the recorded history")
+                at = args.get("asof", view["head"])
+                ids = [e["id"] for e in view["history"]]
+                require(at in ids and ids.index(at) >= ids.index(g["membership"]), "summary outside this permission")
+                events = view["history"][:ids.index(at)+1]
+                starts = sum(e.get("action") == "open" for e in events)
+                settled = sum(e.get("action") == "settle" for e in events)
+                args = dict(asof=at)
+                if at not in evidence:
+                    evidence.append(at)
+                body = f"Summary at {at}. Items opened {starts}. Settled {settled}. Outstanding {starts-settled}."
+                # The manager's authorization also checks all retained reservations.
+                team = view["retained"][0]
+            cut = self._authorize(view, actor, team)
+        return rules.message(g, ref, actor, kind, args, [target], body, evidence=evidence), g, cut
+
     def _build(self, actor, grant, kind, args, *, delivery=None):
         g, view, advisor = self._current(grant)
         require(isinstance(kind, str) and kind in g["operations"], "operation outside this permission")
+        if kind in rules.EXCHANGE:
+            return self._exchange(actor, grant, kind, args, g, view, advisor)
         require(owner(actor) == view["manager"], "only the selected campaign manager can author this message")
         require("item" in args, "name the exact outstanding item")
         item = args["item"]
