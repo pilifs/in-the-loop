@@ -39,7 +39,6 @@ import json
 import os
 import posixpath
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -389,66 +388,6 @@ def due(root: Path) -> str | None:
     text = render(root)
     page = root / PAGE
     return None if page.is_file() and page.read_text() == text else text
-
-
-def uncommitted(root: Path, paths: list[str]) -> list[str] | None:
-    """Which of PATHS the working copy holds a change of beyond its last commit; None where jj cannot say."""
-    try:
-        asked = subprocess.run(["jj", "diff", "-r", "@", "--name-only", "--", *(f"root-file:{json.dumps(p)}" for p in paths)],
-                               cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    except OSError:
-        return None
-    return asked.stdout.split() if asked.returncode == 0 else None
-
-
-NOTHING_TO_COMMIT = "no commit was made: no path named after --only has a change that a commit could take"   # sync.cmd_commit's own words
-
-
-def commit(root: Path, paths: list[str], summary: str, body: str, left=uncommitted) -> str | None:
-    """Commit PATHS alone, beside whatever else the working copy holds. None when it went through. Otherwise what
-    was said, beginning "committed" when the commit stands and only the check after it reported (sync.py exits 1
-    then too) and "not committed" when the files are still uncommitted."""
-    sync = root / "llm-dlc" / "tools" / "sync.py"
-    if not sync.exists():
-        return None
-    made = subprocess.run([sys.executable, str(sync), "commit", "--only", *paths, "-m", summary, "-m", body],
-                          cwd=root, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if made.returncode == 0:
-        return None
-    said = (made.stderr or made.stdout).strip()[-500:]
-    # sync.py's words where the named paths held no change: nothing was owed. The whole sentence: `commit` says "no
-    # commit was made" for other refusals too (such as an unclear path), and
-    # those are refusals of a commit that was owed.
-    if NOTHING_TO_COMMIT in said:
-        return None
-    return (f"committed; the check after the commit reported: {said}" if left(root, paths) == []
-            else f"not committed: {said}")
-
-
-def at_landing(root: Path, record=commit, dirty=uncommitted) -> dict | None:
-    """Render and record a checkout's page. Return None where the checkout has no reviews.
-    The canonical writer uses writer_projections.candidate_outputs on the admitted tree."""
-    if not (root / PROJECTS).is_dir():
-        return None
-    try:
-        text = due(root)
-        page = root / PAGE
-        if text is None and not dirty(root, [PAGE]):
-            return {"changed": False}
-        if text is not None and not page.is_file() and not ID.search(text):
-            return {"changed": False}  # no page yet and no candidate to put on one: a landing makes no commit for that
-        before = page.read_text() if page.is_file() and text is not None else ""
-        if text is not None:
-            write_text(page, text)
-        new = sorted(set(ID.findall(text)) - set(ID.findall(before))) if text is not None else []
-        said = record(root, [PAGE], "Bring the review candidates up to the landed reviews",
-                      f"The landing brought reviews whose findings {PAGE} did not list yet, or no longer lists as they "
-                      f"are: review_candidates.py rendered it again from every published review ({len(new)} candidate(s) "
-                      f"new to the page). The page is generated; what was decided about a candidate is in {DECISIONS}.")
-        return {"changed": True, "new": new, **({"problem": f"the page is rendered and {said}"} if said else {})}
-    except Exception as exc:  # whatever a record holds: the landing has landed, and says what is still due
-        return {"changed": None, "problem": f"the list of review candidates is still due ({type(exc).__name__}: {exc}); "
-                                            f"`review_candidates.py render` says what is wrong"}
 
 
 def who() -> str:

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T06:06:08.766Z",
-  "duration_seconds": 18967,
+  "ended": "2026-12-27T09:28:12.929Z",
+  "duration_seconds": 31091,
   "stats": {
-    "turns": 7,
-    "api_calls": 261,
-    "tool_calls": 449,
+    "turns": 8,
+    "api_calls": 320,
+    "tool_calls": 552,
     "tool_errors": 14,
     "compactions": 0,
-    "peak_context_tokens": 345568,
+    "peak_context_tokens": 417733,
     "usage": {
-      "input_tokens": 339253,
-      "output_tokens": 80473,
-      "cache_read_input_tokens": 54454777,
+      "input_tokens": 748228,
+      "output_tokens": 98080,
+      "cache_read_input_tokens": 77043862,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 254,
-    "Bash": 174,
+    "exec": 313,
+    "Bash": 218,
     "apply_patch": 21
   },
   "files_touched": [
@@ -55,24 +55,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T06:06:08.766Z",
-      "turns": 7,
-      "api_calls": 261,
+      "ended": "2026-12-27T09:28:12.929Z",
+      "turns": 8,
+      "api_calls": 320,
       "usage": {
-        "input_tokens": 339253,
-        "output_tokens": 80473,
-        "cache_read_input_tokens": 54454777,
+        "input_tokens": 748228,
+        "output_tokens": 98080,
+        "cache_read_input_tokens": 77043862,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 345568
+      "peak_context_tokens": 417733
     }
   ],
   "log": {
-    "sha256": "b97b060a4e71132755cd391ba85c43b565aba418d4a4dc1991b8e5fb11d11bac",
-    "bytes": 2888255,
-    "lines": 2045,
+    "sha256": "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546",
+    "bytes": 3615326,
+    "lines": 2515,
     "gzip_bytes": null,
-    "cutId": "4f3e07735b147bc0afd5983e81f621ecda213441a908d5e491645dc7c5e96088",
+    "cutId": "62264054caedecf641cde2c252fc572b9a7ec1d75aaf84319fd5a7c79936c807",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -181,6 +181,14 @@
       "summary": "Release portion M2 of the older proofs",
       "body": "VF-055, at the user's word: rows 319,326,335,336,346 of older-example-proofs with local mirrors, on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b97b060a4e71132755cd391ba85c43b565aba418d4a4dc1991b8e5fb11d11bac"
+    },
+    {
+      "change_id": "mluwvsvwquyvrxpkzrswppuulzpzyxmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the obsolete checkout commit for review candidates",
+      "body": "Run landings require the canonical writer. Its candidate projection renders the admitted revision, while manual merge resolution still uses the render command. The checkout commit, dirty-file probe and commit diagnostic had no supported callers beyond their own tests.\n\nKeep coverage of malformed reviews alongside usable rows and exercise the manual check on a stale page. In isolated Git trees, the projection, manual renderer and merge command produced identical page bytes before and after. Decision files including an existing human decline and diagnostics also matched. The Viewer still refused to reuse an inventory with changed reader inputs.\n\nQuick run 61da2c2a738c4d07bfc44ebe40a063d8 passed all 241 selected targets and 222 saved replays. Slower tests and full replay history were left out.",
+      "log_sha256": "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546"
     }
   ],
   "logs": {
@@ -271,6 +279,15 @@
       "lines": 2045,
       "gzip_bytes": null,
       "cutId": "4f3e07735b147bc0afd5983e81f621ecda213441a908d5e491645dc7c5e96088",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "b48619fa9312b274a8050a89ac4892a28a8d5ea978fdc0c92106806a2ef0e546": {
+      "url": null,
+      "bytes": 3615326,
+      "lines": 2515,
+      "gzip_bytes": null,
+      "cutId": "62264054caedecf641cde2c252fc572b9a7ec1d75aaf84319fd5a7c79936c807",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }
