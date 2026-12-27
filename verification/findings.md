@@ -21,50 +21,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-212: L1/34 landing · the JVM default charset blocks the proof
-
-- **Importance**: 2
-- **Status**: open
-- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The checker stops where the builder returns the JVM default charset. All 1,323 JVM points passed.
-- **Diagnosis, 2026-12-27**. The earlier checker at `5f6cad3a0f8d` returned UTF-8 for every default. VF-167 removed that assumption. The [native checker](../lib/src/bmc/runtime.rs) now carries one unknown reference for the JVM's choice. The [transport check](../lib/src/bmc/observed.rs) stops at the reference return in `AbstractStreamBuilder.getCharset`.
-- **Why returning the reference alone was insufficient**. The [registered opener](experiments/proof-03-stateful-io/cases/L1/Streams.java) passes UTF-8 explicitly. In the [pinned JAR](experiments/proof-03-stateful-io/runs/merged/L1/result.json), the builder first calls that getter, checks the returned charset for null, creates its encoder and sets both error actions to `REPLACE`. Only afterwards does `setCharset` replace the encoder. Allowing the return alone would leave those operations unaccounted for. Discarding the encoder does not establish that its construction always succeeds without observable effects.
-- **Control**. On Temurin 21.0.13+9 with `LC_ALL=C`, `CharSequenceInputStream.builder().getCharset() == StandardCharsets.UTF_8` was true with `-Dfile.encoding=UTF-8` and false with `-Dfile.encoding=COMPAT`. The checker refused the claim. The [sample sweep](experiments/proof-03-stateful-io/measure.py) selects UTF-8 for its JVM.
-- **Scope**. The proof must cover every default charset the pinned image can select, including the first encoder's effects and exceptional exits. A deployment-specific proof would need explicit premises and would cover only those launches. VF-211, VF-210 and VF-209 share this constructor. VF-209 still has its earlier counterexample.
-- **2026-12-27**. The [checker](../lib/src/bmc/default_charset.rs) now keeps the first encoder opaque across all default charsets on the pinned Temurin 21 image. A strict local check proved `encodedSkips` with the registered guard. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) still refuse observations of that encoder.
-- **Needs**: Confirm this answer in the prepared four-question repeat. The local check leaves the earlier receipt unchanged.
-- **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
-
-### VF-211: L1/35 landing · the JVM default charset blocks the proof
-
-- **Importance**: 2
-- **Status**: open
-- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The checker stops where the builder returns the JVM default charset. All 188 JVM points passed.
-- **2026-12-27**. The same repair as VF-212 proved `encodedEmpties` with the registered guard in a strict local check.
-- **Needs**: Confirm this answer in the prepared four-question repeat. The local check leaves the earlier receipt unchanged.
-- **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
-
-### VF-210: L1/36 landing · the JVM default charset blocks the proof
-
-- **Importance**: 2
-- **Status**: open
-- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The checker stops where the builder returns the JVM default charset. All 12,400 JVM points passed.
-- **2026-12-27**. The same repair as VF-212 proved `encodedResets` with the registered guard in a strict local check.
-- **Needs**: Confirm this answer in the prepared four-question repeat. The local check leaves the earlier receipt unchanged.
-- **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
-
-### VF-209: L1/37 landing · the JVM default charset blocks the refutation
-
-- **Importance**: 2
-- **Status**: open
-- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
-- **Found**: refuted → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The checker stops where the builder returns the JVM default charset. The JVM still fails at 146 of 188 points. The earlier counterexample stands.
-- **2026-12-27**. The same repair as VF-212 refuted `encodedUnmarked` with the registered guard. The checker returned one character of value 20 and `p = 1`. A fresh Temurin 21 JVM for each of the 60 defaults returned false on this input.
-- **Needs**: Confirm this answer in the prepared four-question repeat. The local check leaves the earlier receipt unchanged.
-- **Closes when**: The original claim has a reviewed answer across the admitted charset choices or a documented reason to remain open.
-
 ### VF-208: L1/66 landing · the proof now reaches the time limit
 
 - **Importance**: 2
@@ -805,6 +761,40 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-212: L1/34 landing · the JVM default charset blocks the proof
+
+- **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` restored the proof of [`L1.encoded-skips`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
+- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
+- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The merged checker stopped when the builder returned the JVM default charset. All 1,323 JVM points passed.
+- **Question**. [`encodedSkips`](experiments/proof-03-stateful-io/cases/L1/Streams.java) must return true under `text.length <= 4 && p >= 0 && p <= text.length && n >= 0`. After `p` reads, the skip count is nonnegative and cannot exceed either `n` or the remaining byte count. The next read agrees with that count.
+- **Cause**. The earlier checker at `5f6cad3a0f8d` fixed the default at UTF-8. VF-167 removed that assumption. The merged checker then stopped at `AbstractStreamBuilder.getCharset`. The builder creates and configures an encoder from the default before replacing it with the caller’s explicit UTF-8 encoder. The [repair](../lib/src/bmc/default_charset.rs) in `efbaa6ecd708` keeps that first encoder opaque. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) still refuse observations that depend on the choice.
+- **Scope of L1/34–37**. The [registration](experiments/proof-03-stateful-io/registration.json) changed elsewhere after the earlier job. Its L1 section, source digests, fix-side Commons IO JAR, guards, assertions and JVM points match across all three runs. The [opener](experiments/proof-03-stateful-io/cases/L1/Streams.java) masks each character to seven bits. The native checks use strict mode, non-null `text`, array bound 8 and unwind bound 32. They assume successful JDK class initialization and cover all default charsets Temurin 21.0.13+9 can select without an exception or application callback. The [sample sweep](experiments/proof-03-stateful-io/measure.py) uses a JVM launched with UTF-8.
+- **Repeat**. The strict proof was complete and non-vacuous with no assumed or contracted gaps. All 1,323 JVM samples passed again.
+
+### VF-211: L1/35 landing · the JVM default charset blocks the proof
+
+- **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` restored the proof of [`L1.encoded-empties`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
+- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
+- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The merged checker stopped when the builder returned the JVM default charset. All 188 JVM points passed.
+- **Question**. [`encodedEmpties`](experiments/proof-03-stateful-io/cases/L1/Streams.java) must return true under `text.length <= 4 && p >= 0 && p <= text.length + 1`. After `p` reads, a zero-length read returns zero. The next read agrees with the unchanged position, including at end of input.
+- **Repeat**. Under the startup conditions in VF-212, the strict proof was complete and non-vacuous with no assumed or contracted gaps. All 188 JVM samples passed again.
+
+### VF-210: L1/36 landing · the JVM default charset blocks the proof
+
+- **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` restored the proof of [`L1.encoded-resets`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
+- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
+- **Found**: proof → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The merged checker stopped when the builder returned the JVM default charset. All 12,400 JVM points passed.
+- **Question**. [`encodedResets`](experiments/proof-03-stateful-io/cases/L1/Streams.java) must return true under `text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0`. After `p` reads, a mark, `q` more reads and an optional skip, reset may throw `IOException`. If it succeeds, the remaining bytes and end of input must agree from the mark.
+- **Repeat**. Under the startup conditions in VF-212, the strict proof was complete and non-vacuous with no assumed or contracted gaps. All 12,400 JVM samples passed again.
+
+### VF-209: L1/37 landing · the JVM default charset blocks the refutation
+
+- **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` reproduced the refutation of [`L1.encoded-unmarked`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
+- **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
+- **Found**: refuted → open against [`20261225-023200-proof-03-buffers-law-l1-dc71c623`](../verification/results/2026/12/25/20261225-023200-proof-03-buffers-law-l1-dc71c623/result.json). The merged checker stopped when the builder returned the JVM default charset. The JVM still failed at 146 of 188 points. The earlier counterexample stands.
+- **Question**. [`encodedUnmarked`](experiments/proof-03-stateful-io/cases/L1/Streams.java) must return true under `text.length <= 4 && p >= 0 && p <= text.length + 1`. With no mark, reset must throw `IOException` or allow the entire input to be read again from the start.
+- **Repeat**. Under the startup conditions in VF-212, the strict checker found the same witness as the earlier job, `text = [20]` and `p = 1`. That input satisfies the guard. The JVM replay returned false without throwing. The sweep again returned false at 146 of 188 points. A separate local check reproduced the witness under all 60 defaults. This closes the loss of checker coverage. The claim remains false.
 
 ### VF-213: U4/16 landing · a proof across the formatting and loop rules
 

@@ -1,0 +1,37 @@
+{
+  "id": "esc-a8fdfd5908384b0cb6c27303b2afcba1",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "verification findings",
+  "vf": "VF-212",
+  "head": "3e857469adf61006d7b24179431504948f359772",
+  "submitted": "3e857469adf61006d7b24179431504948f359772",
+  "firstFailure": "3e857469adf61006d7b24179431504948f359772",
+  "originalRun": "sha-17",
+  "detectingRun": "sha-17 review",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/merged-proof-answers.md",
+  "paths": [
+    "verification/findings.md"
+  ],
+  "symptom": "Moving VF-209 through VF-212 to the closed section with new titles broke seven existing fragment links from merged-proof-answers.md and recheck-portions-results.md.",
+  "evidence": "llm-dlc/loops/merged-proof-answers.md",
+  "invariant": "A finding remains reachable from the original results after closure.",
+  "cause": "The finding IDs stayed the same but the full Markdown headings changed.",
+  "miss": "missing integration",
+  "whyMissed": "The guide check passed without checking the seven incoming references from these two reports.",
+  "lesson": "Keep the published headings when closing findings and check the incoming links in the reports that cite them.",
+  "owner": "Verification documentation maintainers",
+  "gap": "The seven references were checked directly. The regular guide scan does not include the two source reports.",
+  "next": "Include incoming finding links from the two reports in a maintained check when the documentation checks are next extended.",
+  "settledBy": "A registered check detects the seven broken references at 3e857469adf6 and resolves all seven at b4fbb10adf2b.",
+  "fix": "b4fbb10adf2b6723b42da5908e9c6aafd214acbe",
+  "expected": "All four original titles still resolve the seven incoming links after the findings move.",
+  "differential": {
+    "kind": "historical",
+    "failure": "All seven references resolved at 764b404d49e7. At 3e857469adf6 four failed in merged-proof-answers.md lines 95–98 and three in recheck-portions-results.md lines 72–74.",
+    "fixed": "At b4fbb10adf2b the four original headings resolve all seven links in the closed section, checked directly against the Markdown anchors.",
+    "evidence": "verification/findings.md#vf-212-l134-landing--the-jvm-default-charset-blocks-the-proof"
+  }
+}
