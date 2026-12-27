@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-27T05:06:13.330Z",
-  "duration_seconds": 335428,
+  "ended": "2026-12-27T05:07:10.732Z",
+  "duration_seconds": 335485,
   "stats": {
     "turns": 83,
-    "api_calls": 1709,
-    "tool_calls": 2334,
+    "api_calls": 1710,
+    "tool_calls": 2336,
     "tool_errors": 26,
     "compactions": 19,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3610,
-      "output_tokens": 3042518,
-      "cache_read_input_tokens": 550602181,
-      "cache_creation_input_tokens": 9784838
+      "input_tokens": 3612,
+      "output_tokens": 3044127,
+      "cache_read_input_tokens": 550828584,
+      "cache_creation_input_tokens": 9789243
     }
   },
   "tools": {
-    "Bash": 2258,
+    "Bash": 2260,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 14,
@@ -325,24 +325,24 @@
     {
       "index": 19,
       "started": "2026-12-26T20:35:21.440Z",
-      "ended": "2026-12-27T05:06:13.330Z",
+      "ended": "2026-12-27T05:07:10.732Z",
       "turns": 0,
-      "api_calls": 32,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 43531,
-        "cache_read_input_tokens": 4549131,
-        "cache_creation_input_tokens": 255972
+        "input_tokens": 68,
+        "output_tokens": 45140,
+        "cache_read_input_tokens": 4775534,
+        "cache_creation_input_tokens": 260377
       },
-      "peak_context_tokens": 226405
+      "peak_context_tokens": 230810
     }
   ],
   "log": {
-    "sha256": "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6",
-    "bytes": 22664255,
-    "lines": 18525,
+    "sha256": "1c62cb48d887c68d5a4e2f10288f09f3ef39aadd8b69b9d145e0e821d0da4697",
+    "bytes": 22679239,
+    "lines": 18535,
     "gzip_bytes": null,
-    "cutId": "5bb79e1aa94260d48edea324c7020afaf9de7f820932af75b867e0aad5e955d7",
+    "cutId": "32d4d7c91cc23d8a359cc0e51a1f1c1f9005bfcd64d3325d99effcaea54a1f9d",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -2058,6 +2058,14 @@
       "summary": "Refuse a taken name for every job that is submitted again",
       "body": "A new job is named after the second and its title. resubmit looked whether the name was taken only for a row of a batch, so of two jobs with one title in the same second the first was lost without a word. resolve did the same with the jobs that answer readiness requests.\n\nBoth now look under the lock that submit already takes and write nothing if a job has the name. resubmit says to try again in the next second. resolve skips that request, also in its preview, and goes on with the others.\n\nThree new quick tests fail on the old code and pass with the repair. Fourteen deliberate faults are noticed. Eight simultaneous processes in a throwaway repository lost seven of eight jobs before and none now. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2e99480673f5e4cd394eac328503219d6353b0868370478a69d64aa2e4ae7ab6"
+    },
+    {
+      "change_id": "nkqxuknkutrrkwwzowzmxlplwytrrvtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the two records of taken job names",
+      "body": "Both defect records now name ebdb3f29ffb9 as their fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1c62cb48d887c68d5a4e2f10288f09f3ef39aadd8b69b9d145e0e821d0da4697"
     }
   ],
   "logs": {
@@ -3507,6 +3515,15 @@
       "lines": 18525,
       "gzip_bytes": null,
       "cutId": "5bb79e1aa94260d48edea324c7020afaf9de7f820932af75b867e0aad5e955d7",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1c62cb48d887c68d5a4e2f10288f09f3ef39aadd8b69b9d145e0e821d0da4697": {
+      "url": null,
+      "bytes": 22679239,
+      "lines": 18535,
+      "gzip_bytes": null,
+      "cutId": "32d4d7c91cc23d8a359cc0e51a1f1c1f9005bfcd64d3325d99effcaea54a1f9d",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
