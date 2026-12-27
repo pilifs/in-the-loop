@@ -1,0 +1,148 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are L-C-5, the worker of team lc-5. Read and follow ~/.cache/in-the-loop/reports/lc-pairs-intro-2026-12-27.md and join round lc-5-1. There is no work for you yet, so stop after joining. Work comes",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-carbon"
+  ],
+  "started": "2026-12-27T08:13:32Z",
+  "ended": "2026-12-27T09:21:16Z",
+  "duration_seconds": 4064,
+  "stats": {
+    "turns": 1,
+    "api_calls": 116,
+    "tool_calls": 170,
+    "tool_errors": 8,
+    "compactions": 1,
+    "peak_context_tokens": 510953,
+    "usage": {
+      "input_tokens": 818427,
+      "output_tokens": 257990,
+      "cache_read_input_tokens": 26923572,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 79,
+    "Bash": 56,
+    "Write": 14,
+    "Edit": 9,
+    "update_steps": 9,
+    "manage_task": 3
+  },
+  "files_touched": [
+    "verification/experiments/lean-trial-jvm/CycleReference.java",
+    "verification/experiments/lean-trial-jvm/README.md",
+    "verification/experiments/lean-trial-jvm/check_trial.py",
+    "verification/experiments/lean-trial-jvm/probe_driver.rs",
+    "verification/experiments/lean-trial-jvm/run_trial.py",
+    "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-2.txt",
+    "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason-3.txt",
+    "~/.cache/in-the-loop/lean-trial-jvm-lc5/adopt-reason.txt",
+    "~/.cache/in-the-loop/reports/lc-5-q118-L-C-5.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T08:13:32Z",
+      "ended": "2026-12-27T09:00:07Z",
+      "turns": 1,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 576095,
+        "output_tokens": 205536,
+        "cache_read_input_tokens": 21630760,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 510953
+    },
+    {
+      "index": 1,
+      "started": "2026-12-27T09:00:07Z",
+      "ended": "2026-12-27T09:21:16Z",
+      "turns": 0,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 242332,
+        "output_tokens": 52454,
+        "cache_read_input_tokens": 5292812,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 199726
+    }
+  ],
+  "log": {
+    "sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974",
+    "bytes": 1900062,
+    "lines": 303,
+    "gzip_bytes": null,
+    "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
+    "generation": 1,
+    "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "zlsvrzuqknkyxorxukyxxtplmnlylpro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q118 differential JVM test suite for Blaster::cycled",
+      "body": "Add a self-contained differential comparison under verification/experiments/lean-trial-jvm/ (CycleReference.java, probe_driver.rs, run_trial.py, check_trial.py, results.json, and README.md) comparing jvmcontract's Blaster::cycled at offset 0 and offset i64::MAX and its Whole.java and Cycles.java callers against an independent BigInteger floor-division reference and real-JVM bytecode execution on identical .class files.\n\nVerified base equivalence to trial reference 3452baff566016cbe55e4701094d2ba9606e7d02, 4 GiB-capped complete probe execution (54.843 s, 1805.73 MiB peak RSS, 451 sampled inputs, 22 caller checks, 15 real-JVM witness replays, primary no-origin-guard mutation and boundary/blind-spot controls), check_trial.py (6/6 OK), run_trial.py --verify-only (FRESH), doc_links.py --changed, test_costs.py lint, and quick tests/replays (218/218 replays and 17/18 suites passed in sandbox; nested-bwrap test_workflow_replay and 67 --slow tests noted for handoff).",
+      "log_sha256": "22f13e6c7a24744d5a6b768dcfb0c2f02d0d2df2dd480bd78975a2a9708f825b"
+    },
+    {
+      "change_id": "mwspxnqspoozvntltustkrswlxylzmzk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clarify Q118 README probe counts, warm timing scope, and verify-only",
+      "body": "Update verification/experiments/lean-trial-jvm/README.md per reviewer lc-r-5 checkpoint feedback: state the exact 27 native caller probes plus 2 CLI transcript invocations, clarify that 1.924 s measures the warm pair of direct requests while 54.843 s used cached Cargo dependencies after the initial cold build, note 1 - (5/6)^256 rounding vs exact certainty, and document that --verify-only checks locked source digests and live rustc/Java versions without recompiling .class files.",
+      "log_sha256": "de8d32dbc7748052ee6808eed1d71a6fd1f01fc4fb5e926b5ec68d9adbc159b2"
+    },
+    {
+      "change_id": "mslxqzlmonkyvyvzkzwzppzqotywpsyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix Q118 README control row breakdown and (5/6)^256 mantissa",
+      "body": "Separate the 5 direct Rust control runs (4 * 451 + 256 = 2,060 rows) from the 1 synthetic contradictory TSV row (2,061 control observations total) and correct 1 - (5/6)^256 to ~ 1 - 5.37e-21 in verification/experiments/lean-trial-jvm/README.md.",
+      "log_sha256": "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974"
+    }
+  ],
+  "logs": {
+    "22f13e6c7a24744d5a6b768dcfb0c2f02d0d2df2dd480bd78975a2a9708f825b": {
+      "url": null,
+      "bytes": 1838462,
+      "lines": 272,
+      "gzip_bytes": null,
+      "cutId": "316de796b42edd58935c5fa80b8d0b20747015516473d38c8f73df4df92f3bee",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "de8d32dbc7748052ee6808eed1d71a6fd1f01fc4fb5e926b5ec68d9adbc159b2": {
+      "url": null,
+      "bytes": 1857068,
+      "lines": 280,
+      "gzip_bytes": null,
+      "cutId": "3ec527e896d815b4d883e6411ac6b86e64be6f594734a77c229ba3c4e310222d",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "08c81493f3c0f506c105cc56eb272dca9e1d3853b1f86c1a3557b41089b51974": {
+      "url": null,
+      "bytes": 1900062,
+      "lines": 303,
+      "gzip_bytes": null,
+      "cutId": "2eede75a74cd852ffb2e2219fe507ea954e6e6b1e59d9b929e3f3abbf0640521",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-lc-5"
+}
