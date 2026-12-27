@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T07:22:21.281Z",
-  "duration_seconds": 470558,
+  "ended": "2026-12-27T07:25:44.493Z",
+  "duration_seconds": 470761,
   "stats": {
     "turns": 135,
-    "api_calls": 4067,
-    "tool_calls": 6229,
+    "api_calls": 4072,
+    "tool_calls": 6234,
     "tool_errors": 79,
     "compactions": 54,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8406,
-      "output_tokens": 9024078,
-      "cache_read_input_tokens": 1375685347,
-      "cache_creation_input_tokens": 27147735
+      "input_tokens": 8416,
+      "output_tokens": 9035944,
+      "cache_read_input_tokens": 1377309669,
+      "cache_creation_input_tokens": 27165985
     }
   },
   "tools": {
-    "Bash": 6052,
+    "Bash": 6057,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 26,
@@ -850,24 +850,24 @@
     {
       "index": 54,
       "started": "2026-12-27T07:01:42.428Z",
-      "ended": "2026-12-27T07:22:21.281Z",
+      "ended": "2026-12-27T07:25:44.493Z",
       "turns": 0,
-      "api_calls": 38,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 90394,
-        "cache_read_input_tokens": 8853309,
-        "cache_creation_input_tokens": 296510
+        "input_tokens": 86,
+        "output_tokens": 102260,
+        "cache_read_input_tokens": 10477631,
+        "cache_creation_input_tokens": 314760
       },
-      "peak_context_tokens": 318061
+      "peak_context_tokens": 336311
     }
   ],
   "log": {
-    "sha256": "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a",
-    "bytes": 57827690,
-    "lines": 48240,
+    "sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba",
+    "bytes": 57872592,
+    "lines": 48280,
     "gzip_bytes": null,
-    "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
+    "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3538,6 +3538,14 @@
       "summary": "Name the completed repair in both records of round spy-q89",
       "body": "The records of the moved commit and its level now name e5066d565c67 as their fix. It has the guards for a submission that is cut off and for a failed read too.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4abfc384b40fc05d97caa578d3d3bae8ad357ce4e037922f988942f4507fea8a"
+    },
+    {
+      "change_id": "ykstlssnrzkvkomwzmzpqmonrwqsxlmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Work out a manifest's digest only once when its jobs are written",
+      "body": "The commits that a manifest's names meant are kept before its first job. The look at their file worked out the digest of the whole manifest again for every job, which is quadratic in the number of rows. Now it happens once for a submission. sp-r found it by counting.\n\nThe test of the merged-proof manifests names a made-up commit. Its stand-in for that commit now reads nothing, and before it took this checkout's request files.\n\nWriting 400 made-up rows takes as long as before the round. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba"
     }
   ],
   "logs": {
@@ -5644,6 +5652,15 @@
       "lines": 48240,
       "gzip_bytes": null,
       "cutId": "1e0da9d7a950d62cfa0ff6c5aaf3d6739fdf1be7a6e2730a840a235db2d7b885",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "69f4f6d1607884593cba2c358cf6c2baeb442e95bb14737df41008faf0f451ba": {
+      "url": null,
+      "bytes": 57872592,
+      "lines": 48280,
+      "gzip_bytes": null,
+      "cutId": "46f42ab6a34d951e6970b2a507ab54e2b09da52e7f19307fde4a9d749553331c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

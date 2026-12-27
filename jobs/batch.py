@@ -171,16 +171,14 @@ def manifest_digest(manifest: dict) -> str:
     return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 
-def names_file(manifest: dict, p) -> Path:
-    """What the names of commits in this very manifest meant at its first submission. A name that is the start of an ID always means the same one
-    and isn't kept."""
-    return p.ROOT / FOLDER / "history" / manifest["batch"] / "commits" / f"{manifest_digest(manifest)}.json"
+def names_file(root: Path, batch: str, digest: str) -> Path:
+    """What the names of commits in the manifest with this DIGEST meant at its first submission."""
+    return root / FOLDER / "history" / batch / "commits" / f"{digest}.json"
 
 
-def keep_names(manifest: dict, p, names: dict) -> None:
-    """Keep the commits by their NAMES, so that a submission that is cut off can go on with them."""
+def keep_names(file: Path, names: dict) -> None:
+    """Keep the commits by their NAMES, so that a submission that is cut off can go on with them. The start of an ID is no name that moves."""
     moving = {name: commit for name, commit in names.items() if not commit.startswith(name.lower())}
-    file = names_file(manifest, p)
     if file.is_file() and json.loads(file.read_bytes()) != moving:
         raise Problem(["another submission of this manifest was first, and the name of a commit has moved since. Submit it again"])
     if moving and not file.is_file():
@@ -242,7 +240,7 @@ def expand(manifest: dict, p, names: dict | None = None) -> list[dict]:
             raise Problem(["the registered project parent needs a matching domain submission"])
     before = functools.cache(lambda: rows_before(manifest, p))
     names = {} if names is None else names
-    if (file := names_file(manifest, p)).is_file():
+    if (file := names_file(p.ROOT, batch, manifest_digest(manifest))).is_file():
         names.update(json.loads(file.read_bytes()))
 
     def look(name):      # one question and one answer for a name, however many rows give it
@@ -462,9 +460,11 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             if observation is not None:
                 observation.record(item, rows[item["row"]], action, path)
 
+        keep = functools.cache(lambda: keep_names(names_file(root, batch, manifest_hash), names))      # once, before anything else is written
+
         def write(path, job):
             if not dry_run:
-                keep_names(manifest, p, names)
+                keep()
                 p.write_json(path, p.ordered({"$schema": p.schema_ref(path, "job.schema.json", True), **job}))
 
         journal = root / FOLDER / "history" / batch
@@ -534,7 +534,7 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
                     **({"withdrawn": sorted(gone)} if gone else {})}
         if not dry_run:
             if not entry.is_file():
-                keep_names(manifest, p, names)
+                keep()
                 immutable.publish(entry, immutable.encoded({"manifest": manifest_hash, "batch": batch,
                                   "previous": (earlier or {}).get("manifest"), "rows": order,
                                   "jobs": {r: rows[r]["current"] for r in order}}))
