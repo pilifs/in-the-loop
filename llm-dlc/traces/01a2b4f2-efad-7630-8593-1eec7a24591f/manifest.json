@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T19:59:25.749Z",
-  "duration_seconds": 68964,
+  "ended": "2026-12-27T20:32:47.928Z",
+  "duration_seconds": 70966,
   "stats": {
-    "turns": 16,
-    "api_calls": 966,
-    "tool_calls": 1772,
-    "tool_errors": 33,
-    "compactions": 1,
-    "peak_context_tokens": 548623,
+    "turns": 18,
+    "api_calls": 1104,
+    "tool_calls": 2042,
+    "tool_errors": 35,
+    "compactions": 2,
+    "peak_context_tokens": 550112,
     "usage": {
-      "input_tokens": 2078994,
-      "output_tokens": 304015,
-      "cache_read_input_tokens": 272306102,
+      "input_tokens": 2284876,
+      "output_tokens": 360039,
+      "cache_read_input_tokens": 313449173,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 950,
-    "Bash": 747,
-    "apply_patch": 75
+    "exec": 1085,
+    "Bash": 871,
+    "apply_patch": 86
   },
   "files_touched": [
     "~/code/in-the-loop-tec/engine/cli/src/provenance/collaboration.rs",
@@ -42,6 +42,8 @@
     "~/code/in-the-loop-tec/factory/base/pairing.py",
     "~/code/in-the-loop-tec/factory/campaign-dispatch.md",
     "~/code/in-the-loop-tec/factory/campaigns.md",
+    "~/code/in-the-loop-tec/factory/commands/dispatch.py",
+    "~/code/in-the-loop-tec/factory/dispatch-mailbox.md",
     "~/code/in-the-loop-tec/factory/landing/finding_numbers.py",
     "~/code/in-the-loop-tec/factory/landing/prune_workspaces.py",
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
@@ -51,7 +53,9 @@
     "~/code/in-the-loop-tec/factory/services/campaign_preview.py",
     "~/code/in-the-loop-tec/factory/services/campaign_retention.py",
     "~/code/in-the-loop-tec/factory/services/campaign_workspaces.py",
+    "~/code/in-the-loop-tec/factory/services/dispatch_recipient.py",
     "~/code/in-the-loop-tec/factory/test_campaign_preview.py",
+    "~/code/in-the-loop-tec/factory/test_dispatch_mailbox.py",
     "~/code/in-the-loop-tec/jobs/README.md",
     "~/code/in-the-loop-tec/jobs/job_times.py",
     "~/code/in-the-loop-tec/jobs/pipeline.py",
@@ -73,6 +77,7 @@
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-b5ae3976eb1648809414670931007059.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-preview.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/campaign-retention.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/dispatch-mailbox.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/job-announcement.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/reviewer-checkpoint.json",
@@ -103,24 +108,38 @@
     {
       "index": 1,
       "started": "2026-12-27T13:09:13.058Z",
-      "ended": "2026-12-27T19:59:25.749Z",
-      "turns": 3,
-      "api_calls": 514,
+      "ended": "2026-12-27T20:22:36.427Z",
+      "turns": 5,
+      "api_calls": 585,
       "usage": {
-        "input_tokens": 782957,
-        "output_tokens": 150436,
-        "cache_read_input_tokens": 132728395,
+        "input_tokens": 875569,
+        "output_tokens": 187141,
+        "cache_read_input_tokens": 167857451,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 457887
+      "peak_context_tokens": 550112
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T20:22:36.572Z",
+      "ended": "2026-12-27T20:32:47.928Z",
+      "turns": 0,
+      "api_calls": 67,
+      "usage": {
+        "input_tokens": 113270,
+        "output_tokens": 19319,
+        "cache_read_input_tokens": 6014015,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 119435
     }
   ],
   "log": {
-    "sha256": "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a",
-    "bytes": 8892998,
-    "lines": 7791,
+    "sha256": "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12",
+    "bytes": 10665779,
+    "lines": 8892,
     "gzip_bytes": null,
-    "cutId": "f81f43087aee76d44ba877db93a275818256d13f3a9cc93ea03b366535dcc34f",
+    "cutId": "9bc7e4a6229ff8d103b722ebb434aa1b4c63580d9c2b31ab09df23d5e09369dd",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -341,6 +360,14 @@
       "summary": "Record the verified root, range and guide correction",
       "body": "Link both new controls and the expanded documentation check to their verified correction. All three guards matched that revision. The record update passed 29 quick tests and 236 saved replays.",
       "log_sha256": "4fadf570014af4015b793784808e3f7abcbcf4403b31689becc2aff33636b61a"
+    },
+    {
+      "change_id": "mzlnnpnvvzzvklszqkmzllnonywuwnvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Collect verified Pairs instructions without a delivery ID",
+      "body": "Give the protected inbox an owner-scoped availability probe and let read --next prefer unread work or recover a previous read. Preserve direct attribution, native ticket gates and explicit acknowledgment. A failed presentation can leave a durable receipt, so stop after one delivery and use the original reader for recovery.\n\nCompared the isolated bundle for all three clients, signed intake trials, changed owners, races, a conditional landing and earlier receipt and paste guards. Quick tests passed across 281 targets and 238 saved replays agreed. The final named selection excluded slower tests, including the previously exercised bundle case. No deployment or client change.",
+      "log_sha256": "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12"
     }
   ],
   "logs": {
@@ -557,6 +584,15 @@
       "lines": 7791,
       "gzip_bytes": null,
       "cutId": "f81f43087aee76d44ba877db93a275818256d13f3a9cc93ea03b366535dcc34f",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "511a6481bc2729d5afda434c890f8f00b3415617f03074795f96389d70619d12": {
+      "url": null,
+      "bytes": 10665779,
+      "lines": 8892,
+      "gzip_bytes": null,
+      "cutId": "9bc7e4a6229ff8d103b722ebb434aa1b4c63580d9c2b31ab09df23d5e09369dd",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

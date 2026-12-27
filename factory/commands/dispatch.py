@@ -251,10 +251,48 @@ def status(desk, actor, batch):
     return Answer(progress(rows), rows, whole=True)
 
 
+def _mailbox(desk, actor, *, collect=False, recover=False, cursor="", limit=16, seconds=0):
+    import time
+    from ..services.dispatch_recipient import mailbox
+    if not 0 <= seconds <= 300:
+        raise Refused("Use a probe budget of at most 300 seconds.")
+    page = mailbox(desk, actor, collect=collect, recover=recover, cursor=cursor, limit=limit,
+                   deadline=time.monotonic() + seconds if seconds else None)
+    lines = []
+    if page["held"]:
+        lines.append("Waiting on a delivery condition.")
+    if page["status"] == "ownership-changed":
+        lines.append("Mailbox binding changed. Check your registration and start a fresh lookup.")
+    elif page["gap"]:
+        lines.append("Mailbox check incomplete. Only verified items can be shown.")
+    if page["more"]:
+        action = "read --next" if collect else "inbox --available"
+        lines.append(f"Continue with {action} --cursor {page['cursor']}")
+    if collect and "text" in page:
+        if page["items"][0]["state"] == "read":
+            lines.append("Already read and awaiting acknowledgment. Check progress before continuing.")
+        lines.append(page["text"])
+    else:
+        lines.extend(f"{i['state']} · Delivery {i['identity']}" for i in page["items"])
+    if not lines and recover:
+        lines.append("No earlier read on this page awaits acknowledgment.")
+    if not lines:
+        lines.append("No messages." if page["empty"] else "End of mailbox page.")
+    return Answer(lines, page, code=LATER if page["status"] in ("unavailable", "ownership-changed") else 0, whole=True)
+
+
 @command("dispatch inbox")
 @participant
-def inbox(desk, actor):
-    """List messages for this exact conversation awaiting acknowledgment."""
+def inbox(desk, actor, *, available=False, cursor="", limit=16, seconds=0):
+    """List messages for this exact conversation awaiting acknowledgment.
+
+    --available checks one page without a read. Continue with --cursor, using
+    --limit 1 to 64 candidates per page. --seconds rejects late probe results.
+    """
+    if available:
+        return _mailbox(desk, actor, cursor=cursor, limit=limit, seconds=seconds)
+    if cursor or seconds or limit != 16:
+        raise Refused("Use --available for a mailbox page.")
     found = desk.inbox(actor)
     return Answer(found or ["No messages."], found)
 
@@ -321,8 +359,16 @@ def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
 
 @command("dispatch read", CHANGE)
 @participant
-def read(desk, actor, delivery):
-    """Collect the verified message, including any prior acknowledgment time. Acknowledge separately."""
+def read(desk, actor, delivery="", *, next_=False, recover=False, cursor="", limit=16):
+    """Collect one verified message by ID or use --next in this conversation. Acknowledge separately.
+
+    --next prefers unread instructions. --next --recover selects only unacknowledged
+    reads. Use the returned --cursor to continue. --limit bounds each scan to 1 to 64 candidates.
+    """
+    if next_ and not delivery:
+        return _mailbox(desk, actor, collect=True, recover=recover, cursor=cursor, limit=limit)
+    if not delivery or next_ or recover or cursor or limit != 16:
+        raise Refused("Use a delivery ID alone or --next.")
     text = desk.read(delivery, actor, with_receipt=True)
     return Answer([text], dict(text=text), whole=True)
 
