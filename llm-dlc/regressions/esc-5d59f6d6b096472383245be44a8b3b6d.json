@@ -1,0 +1,45 @@
+{
+  "id": "esc-5d59f6d6b096472383245be44a8b3b6d",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "use",
+  "component": "proof cache",
+  "paths": [
+    "lib/src/closure.rs",
+    "lib/src/spec/cache.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "lc-3-q180",
+  "head": "eade98198b2824190c5d5251d51e54ccf634721f",
+  "firstFailure": "eade98198b2824190c5d5251d51e54ccf634721f",
+  "integrated": "b76e348064293bf50b98a3449b5f40fb48d71003",
+  "vf": "VF-NEW-callback-only-cache-closure",
+  "symptom": "A stored property proof was served again and impact reported unchanged after an application callback method changed behind a JDK library call (Objects.hashCode) or a virtual/interface method reference (o::get), even though a fresh JVM and cold solver refuted the claim.",
+  "expected": "A stored proof is served only when every application method the checked code can reach—directly, through virtual or interface handles and dynamic constants, or via non-inert library callbacks—is unchanged, pre-repair cache entries are never served, and impact never reports unchanged when a reachable callback changed.",
+  "invariant": "Every application method reachable from a checked target, including through non-inert library calls and method handles, is part of the version closure digested by the cache key and compared by impact; pre-repair projection keys never match.",
+  "cause": "closure::Walk stopped at non-application call targets without accounting for callbacks back into application overrides/implementations of non-application supertypes, pushed InvokeDynamic method handles onto work without virtual/interface dispatch resolution or Ldc/Dynamic handle traversal, and used projection 1 keys that omitted those dependencies.",
+  "miss": "missing scenario",
+  "whyMissed": "Existing proof-cache and impact tests exercised direct calls, direct interface dispatch, input constructors, and Class.forName/resource lookups, but did not mutate application methods invoked indirectly via JDK callbacks or virtual/interface method handles.",
+  "lesson": "Test proof-cache invalidation and impact against indirect execution paths—library callbacks (hashCode, equals, compareTo, toString, iterators, comparators), virtual/interface method handles, and pre-repair cache entries—requiring fresh refutation on falsified builds while keeping unchanged repeats and unrelated edits cached.",
+  "evidence": "verification/experiments/callback-cache/README.md",
+  "next": "Traverse virtual/interface/static/special/field method handles and dynamic constants, include application overrides of non-application supertypes whenever a non-inert library call or bootstrap can invoke callbacks, bump spec::cache::PROJECTION to projection 2, and guard with warm/cold native solver and impact tests.",
+  "guards": [
+    {
+      "selector": "lib/tests/reuse.rs::callback_and_handle_changes_invalidate_stored_proofs_and_reject_old_projections",
+      "strategy": "tool",
+      "claim": "Callback-only edits behind Objects.hashCode, virtual/interface method references, Comparable/Arrays.sort callbacks, and direct dispatch miss the proof cache, report invalidated in impact, and refute falsified builds, while pre-repair projection-1 entries are never served and unrelated edits and unchanged repeats still hit.",
+      "control": "Unchanged repeats and unrelated sibling-class edits on the same cache hit Reuse::Exact with search == None and impact == unchanged, proving misses come from reachable code changes rather than blanket cache disabling.",
+      "reason": "Exercises real javac bytecode, spec::cache lookup/store, impact::impact, and the native solver end to end across all six required cases and a pre-repair projection-1 cache record.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "verification/experiments/callback-cache/README.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "verification/experiments/callback-cache/README.md",
+    "failure": "On b76e348064293bf50b98a3449b5f40fb48d71003, changing K.hashCode() behind Objects.hashCode(new K(n)) or A.get() behind IntSupplier s = o::get kept Closure.digest and ClaimKey identical, reported unchanged in impact, and served Build A's stored verified proof on Build B.",
+    "fixed": "Repaired closure::Walk includes reachable callback overrides and virtual/interface handle dispatch targets, impact reports invalidated, projection-1 entries miss under projection 2, and warm runs on falsified callback builds miss and refute."
+  }
+}

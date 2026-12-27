@@ -48,7 +48,7 @@ pub enum Reuse {
 
 /// The first line of every digested claim: a change to what the projection covers changes it, so that no key made
 /// before such a change can name a claim after it.
-pub const PROJECTION: &str = "jvmcontract canonical claim, projection 1";
+pub const PROJECTION: &str = "jvmcontract canonical claim, projection 2";
 
 /// Every field of a claim the projection knows, as a path from the claim's root, `[]` standing for an array's
 /// elements. A variant's fields are listed under the field that holds it; its `kind` is digested with them.
