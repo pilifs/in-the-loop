@@ -195,7 +195,7 @@ def _case(attempts, target, name):
     for number in (1, 2):
         for row in attempts.get((target, number), ()):
             seen = row.get("cases", {}).get(name, [])
-            if number == 2 and not seen and not row["problem"] and result and result[0]["status"] not in FAILED:
+            if number == 2 and not seen and result and result[0]["status"] in ("passed", "skipped", "case absent"):
                 continue  # A sibling's retry.
             status = row["problem"] or (seen[0] if seen else "case absent")
             part = dict(number=number, status=status, profile=row.get("profile", {}))
@@ -212,7 +212,7 @@ def _order(before, after):
             return "uncertain"
         if b < a:
             return "reversed"
-        return "overlapping" if (b - a).total_seconds() < before.get("elapsedSeconds", 0) else "later"
+        return "overlapping" if (b - a).total_seconds() < before["elapsedSeconds"] else "later"
     except (ValueError, KeyError, TypeError, OverflowError):
         return "uncertain"
 
@@ -235,7 +235,7 @@ def compare(original, later):
             "same" if all(p == tiers[0] for p in tiers) else "different")
         outcome = new[0]["status"]
         if len(new) > 1:
-            if len(new) == 2 and outcome in FAILED:
+            if len(new) == 2 and outcome in FAILED and new[1]["status"] != "case absent":
                 outcome = "retry-only" if new[1]["status"] == "passed" else new[1]["status"]
             else:
                 outcome = "conflicting"

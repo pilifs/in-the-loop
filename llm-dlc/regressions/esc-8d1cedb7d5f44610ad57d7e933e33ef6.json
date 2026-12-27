@@ -1,0 +1,37 @@
+{
+  "id": "esc-8d1cedb7d5f44610ad57d7e933e33ef6",
+  "paths": [
+    "lib/tools/failed_again.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-27",
+  "head": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "submitted": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "firstFailure": "e00825e5a285713ce424235c44e8ea91ca362448",
+  "originalRun": "eff-q90",
+  "detectingRun": "eff-q90 review",
+  "component": "test failures",
+  "symptom": "A later first pass was reported as conflicting when a different failed method crashed on its retry.",
+  "invariant": "An unfinished sibling retry cannot erase the result of a completed case.",
+  "lesson": "Keep a passed case beside the failure whose retry has no observations.",
+  "miss": "missing scenario",
+  "evidence": "itl/changes/2026/12/failed-again-831df255166e07d6.md",
+  "next": "Keep a passed case beside the failure whose retry has no observations.",
+  "strategy": "failed-again",
+  "guards": [
+    {
+      "selector": "lib/tools/test_failed_again.py::Failures.test_lost_or_conflicting_evidence_cannot_hide_a_neighbor",
+      "claim": "An unfinished sibling retry cannot erase the result of a completed case.",
+      "control": "Keep a passed case beside the failure whose retry has no observations.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "itl/changes/2026/12/failed-again-831df255166e07d6.md"
+      }
+    }
+  ],
+  "differential": {
+    "failure": "conflicting",
+    "fixed": "passed"
+  }
+}

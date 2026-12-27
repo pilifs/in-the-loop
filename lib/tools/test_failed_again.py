@@ -74,6 +74,7 @@ class Failures(unittest.TestCase):
         later["attempts"].pop()
         self.assertEqual([f["outcome"] for f in self.compare().data["failures"]], ["target left out"]*2)
 
+    # guards: esc-c3348f006621432db59cad210dc23844
     def test_both_attempts_survive_a_retry_changed_tree_and_tier(self):
         for run, tier in ((self.a, "tool"), (self.b, "unit")):
             self.attempt(run, {self.name: "error"}, tier=tier)
@@ -96,7 +97,15 @@ class Failures(unittest.TestCase):
         self.receipts[self.b].pop("suites")
         self.attempt(self.b, {self.name: "failed"}, number=2)
         self.assertEqual(self.compare().data["failures"][0]["outcome"], "failed")
+        self.receipts[self.b]["attempts"].pop()
+        self.attempt(self.b, {self.other: "passed"}, number=2)
+        wrong = self.compare()
+        row, = wrong.data["failures"]
+        self.assertEqual(row["later"][0]["status"], "error")
+        self.assertEqual(row["outcome"], "conflicting")
+        self.assertEqual(wrong.code, 1)
 
+    # guards: esc-8d1cedb7d5f44610ad57d7e933e33ef6
     def test_lost_or_conflicting_evidence_cannot_hide_a_neighbor(self):
         other = "tests/test_sibling.py"
         for file in (self.file, other):
@@ -122,6 +131,13 @@ class Failures(unittest.TestCase):
         shown = self.compare()
         self.assertEqual(shown.data["failures"][0]["target"], other)
         self.assertIn("unavailable", cli.render(shown))
+        self.receipts[self.b]["attempts"].clear()
+        self.attempt(self.b, {self.name: "passed", self.other: "failed"}, file=other)
+        self.attempt(self.b, {}, file=other, number=2, case=self.other, complete=False, exit=-9)
+        sibling = self.compare()
+        result, = sibling.data["failures"]
+        self.assertIn("attempt 2 incomplete", cli.render(sibling))
+        self.assertEqual((result["outcome"], len(result["later"])), ("passed", 1))
 
     def test_unidentified_failures_unsupported_targets_and_quiet_control(self):
         path = self.attempt(self.a, {self.name: "passed"})
@@ -145,6 +161,7 @@ class Failures(unittest.TestCase):
         partial = self.compare().data["failures"][0]["original"][0]
         self.assertEqual((partial["status"], partial["observed"]), ("incomplete", ["error"]))
 
+    # guards: esc-8f5a84d9e91c4146adbe535ce4ecb5ea
     def test_order_ids_and_the_private_read_boundary(self):
         self.attempt(self.a, {self.name: "failed"})
         path = self.attempt(self.b, {self.name: "passed"})
@@ -159,6 +176,13 @@ class Failures(unittest.TestCase):
             self.assertEqual(self.compare().data["chronology"], "uncertain")
         self.receipts[self.b]["started"] = "2026-01-01T00:00:00.50Z"
         self.assertEqual(self.compare().data["chronology"], "overlapping")
+        for elapsed in (None, -1, "0", False, 0):
+            with self.subTest(elapsed=elapsed):
+                if elapsed is None:
+                    del self.receipts[self.a]["elapsedSeconds"]
+                else:
+                    self.receipts[self.a]["elapsedSeconds"] = elapsed
+                self.assertEqual(self.compare().data["chronology"], "later" if type(elapsed) is int and elapsed == 0 else "uncertain")
         indirect = path.rename(self.home / "other")
         path.symlink_to(indirect)
         self.assertEqual(self.compare().data["failures"][0]["outcome"], "unavailable")
