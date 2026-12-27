@@ -164,7 +164,7 @@ const HELP: &str = "itl  ·  local agent history
   itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
   itl why [REV] --origins [--json]  Inspect recorded turns, attempts and integration for this commit
-  itl why [REV] --collaboration    Show Git facts, makers, rewrites and pair review coverage
+  itl why [REV] --collaboration    Show Git facts, makers, contribution links, rewrites and pair review coverage
                                     In a registered jj workspace without .git, use jj:@- or a full ID
   itl why [REV] --json=v2 [--tools]  Pin writer, shared and private provenance in one report
   itl why --job ID [--json=v2]     Show verified worker submissions of a returned job

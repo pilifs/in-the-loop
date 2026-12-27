@@ -69,6 +69,13 @@ impl Machine {
 
     fn json(&self, repo: &Path, args: &[&str]) -> Value { serde_json::from_str(&self.read(repo, args)).unwrap() }
 
+    // Render the very report whose fields the test checked.
+    fn collaboration(&self, repo: &Path, report: &Value) -> String {
+        let saved = self.path("reading.json");
+        fs::write(&saved, report.to_string()).unwrap();
+        self.read(repo, &["why", report["commit"].as_str().unwrap(), "--collaboration", "--as-of", saved.to_str().unwrap()])
+    }
+
     fn settings(&self) -> String { fs::read_to_string(self.path(".claude/settings.json")).unwrap() }
 
     /// One hook call as Claude Code makes it.
@@ -995,7 +1002,13 @@ fn pinned_provenance_checks_repository_and_withdrawals_across_worktrees() {
     let live = |repo: &Path| machine.read(repo, &["why", &commit, "--json=v2"]);
     let saved = machine.path("answer.json");
     let replay = |repo: &Path| machine.itl(repo, &["why", &commit, "--as-of", saved.to_str().unwrap()]);
-    machine.read(&b, &["run", "--", "true"]);
+    let withheld = || {
+        for refused in [replay(&a), machine.itl(&a, &["why", &commit, "--collaboration", "--as-of", saved.to_str().unwrap()])] {
+            assert_eq!(refused.status.code(), Some(3));
+            assert!(refused.stdout.is_empty() && String::from_utf8_lossy(&refused.stderr).contains("withheld"));
+        }
+    };
+    machine.read(&b, &["run", "--label", "private-label", "--", "true", "private-argument"]);
     let sessions = machine.json(&b, &["sessions", "--json"]);
     let session = &sessions["sessions"][0];
     machine.read(&b, &["link", session["id"].as_str().unwrap(), &commit]);
@@ -1003,8 +1016,13 @@ fn pinned_provenance_checks_repository_and_withdrawals_across_worktrees() {
     assert_eq!(first, live(&b));
     let one: Value = serde_json::from_str(&first).unwrap();
     assert_eq!(one["assertions"].as_array().unwrap().len(), 1, "{one}");
+    let broad = machine.collaboration(&a, &one);
+    assert!(broad.contains("whole session") && !broad.contains("command "));
+    assert!(broad.contains("No writer record") && broad.contains("Maker      not on record"));
     fs::write(&saved, &first).unwrap();
-    machine.read(&b, &["link", "--invocation", session["invocations"][0]["id"].as_str().unwrap(), &commit]);
+    let invocation = session["invocations"][0]["id"].as_str().unwrap();
+    let link = || machine.read(&b, &["link", "--invocation", invocation, &commit]);
+    link();
     let second = live(&a);
     let mut two: Value = serde_json::from_str(&second).unwrap();
     assert_eq!(two["assertions"].as_array().unwrap().len(), 2, "{two}");
@@ -1014,15 +1032,36 @@ fn pinned_provenance_checks_repository_and_withdrawals_across_worktrees() {
     fs::write(&saved, two.to_string()).unwrap();
     assert_eq!(replay(&a).status.code(), Some(2));
     fs::write(&saved, &second).unwrap();
-    for i in [1, 0] {
-        machine.read(&b, &["withdraw", two["assertions"][i]["id"].as_str().unwrap()]);
-        let now: Value = serde_json::from_str(&live(&a)).unwrap();
-        assert!(now["assertions"][i]["withdrawn_by"].is_string(), "{now}");
-        let refused = replay(&a);
-        assert_eq!(refused.status.code(), Some(3));
-        assert!(refused.stdout.is_empty() && String::from_utf8_lossy(&refused.stderr).contains("withheld"));
-        fs::write(&saved, &first).unwrap();
-    }
+    let direct = two["assertions"][1]["id"].as_str().unwrap();
+    machine.read(&b, &["withdraw", direct]);
+    let now: Value = serde_json::from_str(&live(&a)).unwrap();
+    assert_eq!(now["assertions"][0], one["assertions"][0]);
+    let withdrawal = now["assertions"][1]["withdrawn_by"].as_str().unwrap();
+    let text = machine.collaboration(&a, &now);
+    assert_eq!(text, machine.read(&a, &["why", &commit, "--collaboration"]));
+    assert!(text.contains("1 active  ·  1 withdrawn") && !text.contains("private-"), "{text}");
+    assert!(text.lines().any(|s| s.contains("active") && s.contains("whole session") && s.contains(&session["id"].as_str().unwrap()[..12])));
+    assert!(text.lines().any(|s| s.contains(&direct[..12]) && s.contains("withdrawn") && s.contains(&invocation[..12])
+        && s.contains(&withdrawal[..12])), "{text}");
+    assert_eq!(machine.collaboration(&a, &one), broad);
+    withheld();
+
+    machine.read(&b, &["run", "--", "true"]);
+    assert_eq!(machine.collaboration(&b, &now), text);
+    link();
+    let again: Value = serde_json::from_str(&live(&a)).unwrap();
+    let fresh = &again["assertions"][2];
+    assert_eq!(fresh["invocation"], invocation);
+    assert_ne!(fresh["id"], direct);
+    let relinked = machine.collaboration(&a, &again);
+    assert!(relinked.lines().any(|s| s.contains("active") && s.contains(&fresh["id"].as_str().unwrap()[..12])));
+    assert!(relinked.lines().any(|s| s.contains("withdrawn") && s.contains(&direct[..12])));
+    assert_eq!(machine.collaboration(&a, &now), text);
+    withheld();
+    fs::write(&saved, &first).unwrap();
+    machine.read(&b, &["withdraw", one["assertions"][0]["id"].as_str().unwrap()]);
+    assert!(machine.json(&a, &["why", &commit, "--json=v2"])["assertions"][0]["withdrawn_by"].is_string());
+    withheld();
 }
 
 #[test]
@@ -1556,6 +1595,15 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     fs::rename(saved, detail).unwrap();
     let restored = machine.json(&repo, &["why", &two, "--json=v2"]);
     assert_eq!(restored["gaps"], json!([]));
+    assert_eq!(indexed["assertions"], json!([]));
+    assert_eq!(restored["assertions"], json!([]));
+    let partial = machine.collaboration(&repo, &indexed);
+    let complete = machine.collaboration(&repo, &restored);
+    assert!(partial.contains("lookup incomplete") && partial.contains("Could not check journal"), "{partial}");
+    assert!(!complete.contains("lookup incomplete") && complete.contains("none found in available records"));
+    for text in [partial, complete] {
+        assert!(text.contains(&format!("committing call {}", &after["call"].as_str().unwrap()[..12])), "{text}");
+    }
 
     // A stopped turn is not evidence that the earlier client exited.
     begin("resume");
@@ -1933,7 +1981,9 @@ fn a_reviewed_incoming_change_does_not_certify_a_recorded_merge_resolution() {
     assert_eq!(result["changes"],json!([]));
     assert_eq!(result["merges"].as_array().unwrap().len(),2);
     assert!(result["merges"].as_array().unwrap().iter().all(|m| m["review"] == "not on record"));
-    assert!(p.text(&merged).contains("recorded merge resolution"));
+    let text = m.collaboration(&p.repo, &result);
+    assert!(text.contains("recorded merge resolution") && text.contains("incoming change"), "{text}");
+    assert!(text.contains("Review status  not on record") && text.contains("Maker      not on record"));
     p.status(REVIEWER,"reviewed","resolve",&line,&resolution);
     let result = p.why(&merged);
     assert_eq!(result["coverage"]["review"],"not on record");
@@ -2008,6 +2058,9 @@ fn a_review_call_in_another_checkout_is_pending_until_its_hook_finishes() {
     assert_eq!(recorded["id"], pending["id"]);
     assert_eq!(recorded["journal"], pending["journal"]);
     assert!(recorded["turn"].is_string());
+    let text = m.collaboration(&p.repo, &ready);
+    assert!(text.contains("Review status  reviewed") && text.contains("Maker      not on record"), "{text}");
+    assert!(!text.contains(&recorded["id"].as_str().unwrap()[..12]));
 }
 
 #[test]

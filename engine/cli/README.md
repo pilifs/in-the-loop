@@ -457,6 +457,22 @@ Use `itl why REV --json=v2` to save the same evidence with the rest of the priva
 To read the earlier answer after work continues, run `itl why FULL_ID --collaboration --as-of REPORT`.
 Snapshots from before collaboration was recorded still replay as JSON.
 
+Read **Contribution links** separately from **Maker**. Each link names a whole session
+or one command (an invocation) in it. If someone withdraws the command link, the whole
+session can still explain why the command appears in history. The session link alone
+doesn't single out that step. Linking the command again creates a new ID.
+`Position` is where the link was recorded in its journal. Use the full IDs in
+`assertions` in the saved JSON for an exact reference. A snapshot that relied on a
+withdrawn link stays [withheld](#pin-and-replay-a-commit-report) even after a new link.
+
+The snapshot describes what the reader could check at that time. A current read can
+have partial capture. A writer restart limits continuous history to the period since
+the restart. The receipt can independently lack a caller. A recorded maker session
+alone leaves the committing call unknown. A link, a prepared change or a review call
+cannot supply that missing call. An incomplete link lookup leaves other evidence
+visible, and even an empty result speaks only for the available records.
+This view cannot certify which tests ran, approval or readiness to land.
+
 A review line gives the reviewer, round, phase, recorded state, shared sequence, event and full `base..head`.
 The base is excluded. An interior commit can be in a reviewed range without being the head.
 A `reviewed` report records completion. The pair events carry no approval verdict. For the report itself,

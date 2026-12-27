@@ -1,7 +1,7 @@
 //! Render only the collaboration facts already selected at the report's pins.
 use crate::Result;
 use serde_json::Value;
-use std::io::Write;
+use std::{collections::BTreeMap, io::Write};
 
 fn rows(value: &Value) -> &[Value] { value.as_array().map(Vec::as_slice).unwrap_or_default() }
 
@@ -28,6 +28,127 @@ fn status(value: &Value) -> &str {
     }
 }
 
+fn makers(report: &Value, out: &mut impl Write) -> Result<()> {
+    // A source gap names a journal. It need not apply to every receipt in it.
+    let show_journals = rows(&report["gaps"]).iter().any(|g| g["scope"] == "origin" && g["reason"] == "source-unverified");
+    let mut known = false;
+    for origin in rows(&report["origins"]) {
+        let caller = &origin["receipt"]["caller"];
+        if !caller["session"].is_string() { continue; }
+        known = true;
+        write!(out, "Maker      {} session {}  ·  ", name(&caller["client"]), short(&caller["session"]))?;
+        if show_journals && caller["journal"].is_string() {
+            write!(out, "receipt cites journal {}  ·  ", short(&caller["journal"]))?;
+        }
+        match caller["basis"].as_str() {
+            Some("observed-call") => writeln!(out, "observed committing call {}", short(&caller["call"]))?,
+            Some("worker-checkpoint") => {
+                writeln!(out, "worker checkpoint  ·  committing call {}", short(&caller["call"]))?;
+                worker(caller, out)?;
+            }
+            Some("managed-attempt") => writeln!(out, "managed attempt  ·  committing call unknown")?,
+            _ => {
+                let limit = match caller["gap"].as_str() {
+                    Some("call-unconfirmed") => "unconfirmed",
+                    Some("call-unavailable") => "unavailable",
+                    _ => "unknown",
+                };
+                writeln!(out, "session only  ·  committing call {limit}")?;
+            }
+        }
+        for turn in rows(&origin["turns"]) { writeln!(out, "  Turn     {}", short(turn))?; }
+        match caller["gap"].as_str() {
+            Some("launch-incomplete") => writeln!(out, "  Gap      Incomplete recording of this launch.")?,
+            Some("turn-unavailable") => writeln!(out, "  Gap      Turn unavailable.")?,
+            _ => {}
+        }
+    }
+    if !known { writeln!(out, "Maker      not on record")?; }
+    for origin in rows(&report["origins"]) {
+        if origin["receipt"]["caller"]["basis"] == "unavailable" {
+            writeln!(out, "  Writer receipt {}  ·  caller unavailable", short(&origin["record"]))?;
+        }
+    }
+    for gap in rows(&report["gaps"]) {
+        match (gap["scope"].as_str(), gap["reason"].as_str()) {
+            (Some("writer"), Some("record-restarted")) =>
+                writeln!(out, "Writer     Continuous history starts at the last restart.")?,
+            (Some("writer"), Some("no-writer-record")) => writeln!(out, "Writer     No writer record found.")?,
+            (Some("writer"), Some("writer-record-unavailable")) => writeln!(out, "Writer     Could not read the writer record.")?,
+            (Some("writer"), Some("no-origin-receipt")) => writeln!(out, "Writer     No origin receipt for this commit.")?,
+            (Some("writer"), Some("previous-boundary-unknown")) =>
+                writeln!(out, "Writer     Previous boundary for recorded turns unknown.")?,
+            (Some("writer"), _) => writeln!(out, "  Writer gap  {}", name(&gap["reason"]))?,
+            (Some("origin"), Some("source-unverified")) =>
+                writeln!(out, "  Gap      Could not verify a receipt against journal {}.", short(&gap["id"]))?,
+            (Some("origin"), Some("worker-link-not-on-record")) =>
+                writeln!(out, "  Gap      Worker call could not be verified.")?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+// A link is local to its journal. Expand colliding abbreviations without
+// combining rows, even when the same command was linked again.
+fn link_refs<'a>(report: &'a Value) -> impl Fn(&'a Value) -> &'a str {
+    fn checked(value: &Value) -> &str {
+        value.as_str().filter(|s| matches!(s.len(), 32 | 64) && s.bytes().all(|b| b.is_ascii_hexdigit())).unwrap_or("unknown")
+    }
+    let mut prefixes = BTreeMap::new();
+    let fields = ["journal", "id", "session", "invocation", "withdrawn_by"];
+    let ids = rows(&report["assertions"]).iter().flat_map(|link| fields.map(|key| &link[key]));
+    let missing = rows(&report["gaps"]).iter().filter(|g| g["scope"] == "assertions").map(|g| &g["id"]);
+    for id in ids.chain(missing).map(checked) {
+        let Some(prefix) = id.get(..12) else { continue };
+        let unique = prefixes.entry(prefix).or_insert(Some(id));
+        if *unique != Some(id) { *unique = None; }
+    }
+    move |value| {
+        let id = checked(value);
+        let Some(prefix) = id.get(..12) else { return id };
+        if prefixes.get(prefix).is_some_and(Option::is_some) { prefix } else { id }
+    }
+}
+
+fn links(report: &Value, out: &mut impl Write) -> Result<()> {
+    let links = rows(&report["assertions"]);
+    let incomplete = rows(&report["gaps"]).iter().any(|gap|
+        matches!(gap["scope"].as_str(), Some("assertions" | "journal" | "registry")));
+    write!(out, "Contribution links  ")?;
+    if incomplete { write!(out, "lookup incomplete  ·  ")?; }
+    if links.is_empty() {
+        writeln!(out, "none found in available records")?;
+    } else {
+        let withdrawn = links.iter().filter(|a| !a["withdrawn_by"].is_null()).count();
+        writeln!(out, "{} active  ·  {withdrawn} withdrawn", links.len() - withdrawn)?;
+    }
+    let id = link_refs(report);
+    for gap in rows(&report["gaps"]) {
+        if gap["scope"] == "assertions" {
+            writeln!(out, "  Could not check journal {} for links.", id(&gap["id"]))?;
+        }
+    }
+    if links.is_empty() { return Ok(()); }
+    for group in links.chunk_by(|a, b| a["journal"] == b["journal"]) {
+        writeln!(out, "  Journal  {}", id(&group[0]["journal"]))?;
+        for link in group {
+            let withdrawal = &link["withdrawn_by"];
+            let state = if withdrawal.is_null() { "active" } else { "withdrawn" };
+            write!(out, "    Position {}  ·  link {}  ·  {state:<9}  ", link["offset"].as_u64().unwrap_or_default(), id(&link["id"]))?;
+            if link["invocation"].is_null() {
+                write!(out, "whole session {}", id(&link["session"]))?;
+            } else {
+                write!(out, "command {} in session {}", id(&link["invocation"]), id(&link["session"]))?;
+            }
+            if !withdrawal.is_null() { write!(out, "  ·  withdrawal {}", id(withdrawal))?; }
+            writeln!(out)?;
+        }
+    }
+    writeln!(out, "  Contribution links do not identify the committing call.")?;
+    Ok(())
+}
+
 fn object(report: &Value, out: &mut impl Write) -> Result<()> {
     let git = &report["git"];
     if git.is_object() {
@@ -38,18 +159,9 @@ fn object(report: &Value, out: &mut impl Write) -> Result<()> {
                 short(&entry["operation"]), short(&entry["journal"]), short(&entry["record"]))?;
         }
     } else { writeln!(out, "Git object unavailable")?; }
-    let mut known = false;
-    for origin in rows(&report["origins"]) {
-        let caller = &origin["receipt"]["caller"];
-        if !caller["session"].is_string() { continue; }
-        known = true;
-        write!(out, "Maker      {} {}  ·  {}", name(&caller["client"]), short(&caller["session"]), name(&caller["basis"]))?;
-        if caller["call"].is_string() { write!(out, "  ·  call {}", short(&caller["call"]))?; }
-        writeln!(out)?;
-        if caller["basis"] == "worker-checkpoint" { worker(caller, out)?; }
-        for turn in rows(&origin["turns"]) { writeln!(out, "  Turn     {}", short(turn))?; }
-    }
-    if !known { writeln!(out, "Maker      not on record")?; }
+    let coverage = &report["coverage"];
+    writeln!(out, "Snapshot   {} read  ·  {} capture", name(&coverage["freshness"]), name(&coverage["capture"]))?;
+    makers(report, out)?;
     if rows(&report["predecessors"]).is_empty() { writeln!(out, "Predecessor  not on record")?; }
     for row in rows(&report["predecessors"]) {
         let (action, record) = match row["basis"].as_str() {
@@ -166,7 +278,10 @@ fn submissions(report: &Value, out: &mut impl Write) -> Result<()> {
 pub(crate) fn print(report: &Value, out: &mut impl Write) -> Result<()> {
     if report["job"].is_string() { return submissions(report, out); }
     writeln!(out, "{}  ·  collaboration", oid(&report["commit"]))?;
-    if report["snapshot"]["rules"].as_u64().unwrap_or(0) >= 3 { object(report, out)?; }
+    if report["snapshot"]["rules"].as_u64().unwrap_or(0) >= 3 {
+        object(report, out)?;
+        links(report, out)?;
+    }
     reviews(report, out)?;
     changes(report, out)?;
     for contribution in rows(&report["contributions"]) {
@@ -195,4 +310,72 @@ pub(crate) fn print(report: &Value, out: &mut impl Write) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn text(report: &Value) -> String {
+        let mut out = vec![];
+        print(report, &mut out).unwrap();
+        String::from_utf8(out).unwrap()
+    }
+
+    #[test]
+    fn links_keep_journal_and_assertion_identity_when_prefixes_collide() {
+        let journal = |n: u64| format!("{n:064x}");
+        let id = |n: u64| format!("{n:032x}");
+        let link = |stream, offset, key, withdrawal: Option<String>| json!({
+            "journal":journal(stream),"offset":offset,"id":id(key),"invocation":id(3),
+            "session":id(4),"withdrawn_by":withdrawal,"label":"private-label"
+        });
+        let report = json!({"snapshot":{"rules":3}, "assertions":[
+            link(1, 6, 1, Some(id(5))), link(1, 9, 2, None), link(2, 6, 1, None)
+        ], "gaps":[{"scope":"assertions","id":journal(3),"reason":"unverified-suffix"}]});
+        let shown = text(&report);
+        assert!(shown.contains("lookup incomplete") && shown.contains("2 active  ·  1 withdrawn"), "{shown}");
+        assert!(shown.contains(&format!("Could not check journal {}", journal(3))));
+        for n in [1, 2] { assert!(shown.contains(&format!("Journal  {}", journal(n)))); }
+        assert_eq!(shown.matches(&format!("Position 6  ·  link {}", id(1))).count(), 2);
+        assert!(shown.contains(&format!("link {}  ·  active", id(2))));
+        assert!(shown.contains(&format!("withdrawal {}", id(5))));
+        assert!(!shown.contains("private-"));
+    }
+
+    #[test]
+    fn an_observed_session_leaves_the_call_open_even_with_a_recorded_review_call() {
+        let report = json!({"snapshot":{"rules":3}, "coverage":{"review":"reviewed",
+            "freshness":"incomplete","capture":"partial"},
+            "origins":[{"receipt":{"caller":{"basis":"observed-session","session":"a".repeat(32),
+                "client":"codex","gap":"call-unconfirmed","journal":"b".repeat(64)}}}],
+            "reviews":[{"seq":1,"reviewer":"Checker","round":"r","phase":"one","state":"reviewed",
+                "base":"1".repeat(40),"head":"2".repeat(40),"event":"3".repeat(32),"relation":"head","call":"c".repeat(32)}],
+            "calls":[{"state":"recorded","id":"c".repeat(32)}],"assertions":[],
+            "gaps":[{"scope":"origin","reason":"source-unverified","id":"b".repeat(64)},
+                {"scope":"journal","reason":"unavailable","id":"d".repeat(64)}]});
+        let shown = text(&report);
+        assert!(shown.contains("session only  ·  committing call unconfirmed") && !shown.contains("cccccccccccc"));
+        assert!(shown.contains("Could not verify a receipt against journal bbbbbbbbbbbb."));
+        assert!(shown.contains("lookup incomplete") && shown.contains("Review status  reviewed"));
+    }
+
+    #[test]
+    fn a_current_read_can_have_a_restart_and_a_receipt_without_a_caller() {
+        let mut report = json!({"commit":"a".repeat(40),"snapshot":{"rules":3},
+            "coverage":{"freshness":"current","capture":"partial","review":"not on record"},
+            "origins":[{"record":"b".repeat(40),"receipt":{"caller":{"basis":"unavailable","gap":"unavailable"}}}],
+            "assertions":[], "gaps":[{"scope":"writer","reason":"record-restarted"},
+                {"scope":"origin","reason":"incomplete-caller","id":"b".repeat(40)}]});
+        let shown = text(&report);
+        assert!(shown.contains("current read  ·  partial capture") && shown.contains("Maker      not on record"));
+        assert!(shown.contains("Writer receipt bbbbbbbbbbbb  ·  caller unavailable"));
+        assert!(shown.contains("Continuous history starts at the last restart."));
+        assert!(!shown.contains("lookup incomplete"));
+
+        // The earlier rules only rendered review evidence, even with writer facts in the snapshot.
+        report["snapshot"]["rules"] = 2.into();
+        assert_eq!(text(&report), format!("{}  ·  collaboration\nReview status  not on record\n", "a".repeat(40)));
+    }
 }
