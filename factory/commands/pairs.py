@@ -161,6 +161,62 @@ def inbox(room):
     return answer
 
 
+@command("pairs receive", CHANGE)
+@participant
+def receive(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "PAGE" = ""):
+    """Receive ordinary peer updates and open advice for your current assignment.
+
+    No name is needed. --wait SECONDS watches up to 300 seconds without opening
+    notes or declaring a break. For a real checkpoint, handoff or stop give
+    the point and --id NAME. Use start only at an authorized return from a
+    stop. Retry a break with its original point and ID. Use --after PAGE to
+    continue released advice. --full and --json include exact report evidence.
+    Signed dispatch is separate. See factory/pair-receive.md.
+    """
+    from ..services import pair_receive
+    data = pair_receive.receive(room, point, request=id_ or None, wait=wait, after=after)
+    lines, details = ["Peer receive · " + data["result"]], []
+    if who := data["recipient"]:
+        lines.append(f"{who['seat']}  {who['role']}  {who['team']}/{who['round']}")
+        details.append(f"Assignment {who['assignment']} · owner generation {who['ownerGeneration']} · {who['workspace']}")
+    if view := data["round"]:
+        for partner in view["partners"]:
+            p = partner["report"] or {}
+            lines.append("  ".join(filter(None, [partner["seat"], partner["state"], p.get("phase"),
+                                                 p.get("revision", "")[:12], partner["watch"]])))
+            details.append(f"{partner['seat']} · assignment {partner['assignment']}")
+            details.extend(f"  {name} {p[name]}" for name in ("id", "phase", "base", "revision") if name in p)
+        if hand := view["handoff"]:
+            lines.append(f"Handoff {hand['phase']} · {hand['revision'][:12]} · review {view['review']['state']}")
+            details.append(f"Report {hand['id']} · base {hand['base']} · revision {hand['revision']}")
+        if view["summary"]:
+            lines.append(view["summary"])
+        if view["next"]:
+            lines.append("Next report · " + ", ".join(view["next"]))
+    if boundary := data["boundary"]:
+        lines.append(f"Break {boundary['point']} · {boundary['request']} · cutoff {boundary.get('cutoff', 'unconfirmed')}")
+        if "retry-boundary" in data["gaps"]:
+            lines.append(f"Retry python3 factory pairs receive {boundary['point']} --id {boundary['request']}")
+    if data["checkpoint"]:
+        lines.append(f"Checkpoint notes waiting for your next real break · {data['checkpoint']}")
+    if data["gaps"]:
+        lines.append("Incomplete peer evidence · " + ", ".join(data["gaps"]))
+        if data["recipient"] is None:
+            lines.append("Check the current session, assignment and workspace. No private advice shown.")
+        elif "round-overflow" in data["gaps"]:
+            lines.append("The round history exceeded the bounded lookup. Check the existing Pairs desk.")
+        if "note-unavailable" in data["gaps"]:
+            lines.append("Leave unreadable offers undecided. Retry with python3 factory pairs inbox.")
+    lines.append("Signed dispatch unavailable here. Use the existing trusted reader separately.")
+    if data["advice"]:
+        lines.extend(digest(data["advice"]).lines)
+    elif data["offers"]:
+        lines.append(f"Released advice · {data['offers']} · use python3 factory pairs receive")
+    if data["after"]:
+        lines.append("Continue with python3 factory pairs receive --after " + data["after"])
+    return Answer(lines, data, code=LATER if data["gaps"] else 0, whole=True, details=tuple(details))
+
+
 @command("pairs decide", CHANGE)
 @participant
 def decide(room, advice, decision, *, reason="", rev="", until=""):
