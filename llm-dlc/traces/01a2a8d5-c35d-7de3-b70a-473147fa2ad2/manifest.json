@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T22:45:34.618Z",
-  "duration_seconds": 264112,
+  "ended": "2026-12-27T22:47:00.933Z",
+  "duration_seconds": 264199,
   "stats": {
     "turns": 46,
-    "api_calls": 4840,
-    "tool_calls": 8725,
+    "api_calls": 4849,
+    "tool_calls": 8740,
     "tool_errors": 142,
     "compactions": 11,
     "peak_context_tokens": 550226,
     "usage": {
-      "input_tokens": 7503107,
-      "output_tokens": 1922650,
-      "cache_read_input_tokens": 1401357492,
+      "input_tokens": 7506568,
+      "output_tokens": 1923724,
+      "cache_read_input_tokens": 1403557775,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4774,
-    "Bash": 3752,
+    "exec": 4783,
+    "Bash": 3758,
     "apply_patch": 187,
     "send_message_to_user_async": 5,
     "wait": 4,
@@ -272,24 +272,24 @@
     {
       "index": 11,
       "started": "2026-12-27T21:15:01.973Z",
-      "ended": "2026-12-27T22:45:34.618Z",
+      "ended": "2026-12-27T22:47:00.933Z",
       "turns": 2,
-      "api_calls": 197,
+      "api_calls": 206,
       "usage": {
-        "input_tokens": 238871,
-        "output_tokens": 60952,
-        "cache_read_input_tokens": 29333690,
+        "input_tokens": 242332,
+        "output_tokens": 62026,
+        "cache_read_input_tokens": 31533973,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242839
+      "peak_context_tokens": 246215
     }
   ],
   "log": {
-    "sha256": "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4",
-    "bytes": 47358130,
-    "lines": 38989,
+    "sha256": "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72",
+    "bytes": 47393952,
+    "lines": 39059,
     "gzip_bytes": null,
-    "cutId": "1da17bcd9e627c529036575f4f44d87f8e05d8c41be5d2fc91c2b647722c8f38",
+    "cutId": "04371f3eda309d80939913c1512e6e32a74c1a0e301dcf64b5c355a66cffcd6d",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1662,6 +1662,14 @@
       "summary": "Keep each handoff gap and the reason a pass lacks credit",
       "body": "A pass in a failing file was shown without the named reader's explanation. Keep its controlled reasons and use a fixed fallback for any other diagnostic. Preserve distinct missing attempts with safe target identities, including an unnamed issue for every unusable label.\n\nBoth new regression tests failed against 28d3b0be82b8 in 0fca8fb4d0a44e1398a7b244f8883492 and passed after the fix in 1091409cbcae4d998388ac367dc3206c. Added controls for damaged summaries, unknown profiles, names, limits and guard status. All 299 selected quick suites and 240 replays passed with lint and guide links. The time filter left 2,363 slower registrations out.",
       "log_sha256": "b53dfee4c00f837afde4b890dcfa1657e45238d630fde72ff6eda9dad0d4acb4"
+    },
+    {
+      "change_id": "oznsyvlmqkrwznxqkomzxlksmsuopmtp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the two test handoff regressions to their correction",
+      "body": "Preserve the submitted revision and the failing controls. Both records now name 6bb80610a320 as the fix. The metadata check passed the three automatic suites, 240 replays, lint and guide checks. No other slow test ran.",
+      "log_sha256": "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72"
     }
   ],
   "logs": {
@@ -3129,6 +3137,15 @@
       "lines": 38989,
       "gzip_bytes": null,
       "cutId": "1da17bcd9e627c529036575f4f44d87f8e05d8c41be5d2fc91c2b647722c8f38",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "714aca58ab6331f83adcfe8e06823b33362053f4fa1f130326dbcf99df4bfe72": {
+      "url": null,
+      "bytes": 47393952,
+      "lines": 39059,
+      "gzip_bytes": null,
+      "cutId": "04371f3eda309d80939913c1512e6e32a74c1a0e301dcf64b5c355a66cffcd6d",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
