@@ -221,6 +221,18 @@ To ask one run about Python tests that no record links, name them:
 It uses the same checks as `test guards` and tells a first pass, a pass on retry, a failure, a skip and an absent case or
 file apart. Anything else is `unknown` with what is missing, and only a first pass of every test returns 0. A test that passed
 in an attempt in which another test of its file failed is `unknown` too. It is the evidence of somebody else's run and replaces no review.
+
+With `--json`, `tree` belongs to the requested revision. `invocation` gives the receipt scope, tested and ending trees,
+verification and coverage. Keep `uncreditedAttempts` separate from `attempts`. For example, a pass on a different,
+uncovered tree still shows what happened there. A missing attempt keeps its `slot` if the receipt has a valid reference.
+The run ID and slot identify the private attempt record without printing its path.
+
+For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), read each method's `selection`.
+`filtered` means the quick filter excluded it, even when the whole file disappeared. `drawn` means remeasurement.
+`included` gives another reason, such as an edit or an unconditional file. `unknown` names the gap.
+`invocation.drawCount` counts the entire draw. A missing count leaves the draw unknown.
+Selection establishes neither launch nor permission. Use the attempts for execution and the assignment for permission.
+
 `python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
 run ID. Broken [guard references](../llm-dlc/regressions/README.md#link-a-guard) fail the metadata check.
 Ordinary replay differences and slower tests left out of the quick selection remain advisory.

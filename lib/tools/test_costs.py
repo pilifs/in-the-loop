@@ -1717,6 +1717,7 @@ def run_tier(
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     reached = runs
     again = None  # No quick selection. An empty list means the selector drew nothing.
+    selection = None
     if tier == "default" and part and not slow:
         # selected_runs appends discovery rows, including empty placeholders for unregistered files.
         # Decide before creating even an empty receipt or starting the Rust and replay workers.
@@ -1726,7 +1727,10 @@ def run_tier(
                                        known, problems, Path(root), files or changed, parents)
         if not stop:
             try:
-                runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known, quick_tests.quick_once() if here else {})
+                selection = {} if not dry_run else None
+                runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
+                                                     quick_tests.quick_once() if here else {},
+                                                     record=(registered, selection) if selection is not None else None)
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")
@@ -1751,7 +1755,8 @@ def run_tier(
 
                 identity = default_run.tree_of("@", root)
                 empty = run_evidence.Run(
-                    root, changed_scope, [], identity[0] if identity else None, {}, lock_wait, workload=workload
+                    root, changed_scope, [], identity[0] if identity else None, {}, lock_wait, workload=workload,
+                    quick_selection=selection
                 )
                 empty.doc["selectionSeconds"] = empty.begin - selection_start
                 empty.finish([], [], [], guards, remeasurement=again)
@@ -1798,6 +1803,7 @@ def run_tier(
         {"rust": 1 if serial or tier in ("proof", "timing") else max(1, rust_jobs), "python": max(1, python_jobs), "testThreads": test_threads},
         lock_wait,
         workload="fixture" if Path(root) != ROOT and workload == "ordinary" else workload,
+        quick_selection=selection,
     )
     journal.doc["selectionSeconds"] = journal.begin - selection_start
     journal.doc["context"] = os.environ.get("ITL_TEST_CONTEXT", "command")

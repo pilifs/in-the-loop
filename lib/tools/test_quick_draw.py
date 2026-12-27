@@ -169,6 +169,52 @@ class QuickDraw(unittest.TestCase):
             list(self.answers(result, [], files=files))
         self.assertEqual(self.workers, [[self.a]])
 
+    def test_the_private_selection_is_saved_before_launch_and_never_replaces_attempts(self):
+        initial = []
+        def stop(runs, journal, *args, **kwargs):
+            journal.stopped.set()
+            journal.sampler.join()
+            initial.append(json.loads((journal.folder / "run.json").read_bytes()))
+            raise InterruptedError
+        self.invoke([0, 1], preview=True)
+        self.assertFalse(run_evidence.home().exists())
+        with patch.object(test_costs, "python_results", stop), self.assertRaises(InterruptedError):
+            self.invoke([1, 0])
+        doc, = initial
+        self.assertEqual((doc["result"], doc.get("attempts")), ("incomplete", None))
+        q = doc["quickSelection"]
+        self.assertEqual((q["run"], q["tree"], q["scope"]), (doc["id"], doc["tree"], "changed-quick"))
+        self.assertEqual(q["drawCount"], 1)
+        self.assertEqual([q["files"][key][0][0] for _, key, _ in
+                          quick_tests.roster(json.loads(self.inventory.read_bytes())["python"], self.chosen)],
+                         ["filtered", "drawn"])
+
+    def test_both_answers_keep_the_original_draw_but_the_receipt_also_keeps_the_basis(self):
+        fixed = quick_tests.EVERYWHERE[0]
+        self.chosen[fixed] = "always"
+        self.times[fixed] = {self.name:[0.61, 0.32, 0.9]}
+        self.outcomes[self.b] = "skipped"
+        with patch.object(quick_tests, "rewritten", return_value={self.name}) as edit:
+            result = self.invoke([0], changed=[self.a])
+        edit.assert_called_once()
+        self.assertEqual(self.workers, [sorted(self.chosen)])
+        list(self.answers(result, [self.b + "::" + self.name]))
+        answer = tests.account(result.text)
+        self.assertNotIn("quickSelection", answer)
+        doc = json.loads((run_evidence.home()/answer["run"]/"run.json").read_bytes())
+        rows = json.loads(self.inventory.read_bytes())["python"]
+        by_file = {file:doc["quickSelection"]["files"][key] for file, key, _ in quick_tests.roster(rows,self.chosen)}
+        self.assertEqual(by_file, {self.a:[["edited",3,0.4]], self.b:[["drawn",3,0.4]],
+                                   fixed:[["unconditional",3,0.32]]})
+
+    def test_even_a_completely_filtered_run_has_its_own_empty_draw(self):
+        result = self.invoke([1, 1])
+        answer = tests.account(result.text)
+        doc = json.loads((run_evidence.home()/answer["run"]/"run.json").read_bytes())
+        self.assertEqual((self.workers, doc["selected"], doc["attempts"]), ([], [], []))
+        self.assertEqual(doc["quickSelection"]["drawCount"], 0)
+        self.assertEqual(list(doc["quickSelection"]["files"].values()), [[["filtered",3,0.4]]]*2)
+
     def test_missing_and_legacy_reports_cannot_turn_console_text_into_a_draw(self):
         noise = "  usually left out, now measured again: test_decoy.py::False.test_case\n"
         report = dict(schema="test-evidence/v2", run="old", suites=[])

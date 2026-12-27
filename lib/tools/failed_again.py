@@ -93,9 +93,9 @@ def _summaries(doc, targets, wanted, attempts, failures, unsupported, issues):
             attempts[target, 2].append(dict(problem="unavailable"))
 
 
-def _read(run, wanted=None):
+def _read(run, wanted=None, *, receipt=None):
     """The first run supplies candidates. Only their targets need attempts from the second."""
-    folder, doc = guard_evidence._receipt(run)
+    folder, doc = receipt if receipt is not None else guard_evidence._receipt(run)
     issues, unsupported, failures = [], set(), set()
     meta = dict(id=run, issues=issues, unsupported=[])
     attempts = defaultdict(list)
@@ -155,6 +155,9 @@ def _read(run, wanted=None):
             attempt = _attempt(row)
         except (AttributeError, KeyError, TypeError, OSError, ValueError):
             attempt = dict(problem="unavailable")
+        slot = ref.get("log")
+        if isinstance(slot, str) and re.fullmatch("[0-9a-f]{32}/output.log", slot):
+            attempt["slot"] = slot[:32]
         attempts[target, number].append(attempt)
         if number == 1:
             failures.update((target, name) for name, statuses in attempt.get("cases", {}).items()
@@ -193,7 +196,7 @@ def _read(run, wanted=None):
     return meta, attempts, failures
 
 
-def _case(attempts, target, name):
+def _case(attempts, target, name, *, references=False):
     result = []
     for number in (1, 2):
         for row in attempts.get((target, number), ()):
@@ -202,6 +205,8 @@ def _case(attempts, target, name):
                 continue  # A sibling's retry.
             status = row["problem"] or (seen[0] if seen else "case absent")
             part = dict(number=number, status=status, profile=row.get("profile", {}))
+            if references and "slot" in row:
+                part["slot"] = row["slot"]
             if seen and row["problem"]:
                 part["observed"] = seen
             result.append(part)

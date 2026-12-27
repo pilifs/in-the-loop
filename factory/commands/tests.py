@@ -235,8 +235,9 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
 
     They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
     pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
-    what is missing. Exit 0 needs a first pass of every test. It is the evidence of somebody else's run. It can't
-    say why a test is absent or which lines ran. --json has the details. No log or other run is read, and nothing runs."""
+    what is missing. Recorded quick choices and timings describe selection only. --json includes the tested tree,
+    coverage and attempt references. Uncovered observations give no credit. Exit 0 needs a first pass of every test.
+    No log or other run is read, and nothing runs."""
     if not tests:
         raise Refused("name at least one test as FILE.py::Class.test", WRONG)
     try:
@@ -248,8 +249,22 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     lines = [f"Run {run}  revision {data.get('revision', rev)}", f"Named tests  {totals}"]
     if data.get("problem"):
         lines.append(f"  {data['problem']}")
+    info = data.get("invocation", {})
+    if info:
+        draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
+        lines.append(f"  {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · {draw}")
     for row in rows:
         lines.append(" · ".join(filter(None, (f"  {row['evidence']}", row.get("tier"), row["selector"], _attempts(row["attempts"]), row.get("problem")))))
+        if parts := row.get("uncreditedAttempts"):
+            lines.append("    Run only, no credit · " + _attempts(parts))
+        for part in row["attempts"] + row.get("uncreditedAttempts", []):
+            if part["status"] == "unavailable" and part.get("slot"):
+                lines.append(f"    Missing or unreadable · attempt {part['number']} · {part['slot']}")
+        choice = row["selection"]
+        if choice["reason"] != info.get("selectionGap"):
+            why = "" if choice["state"] == choice["reason"] else " · " + choice["reason"]
+            timing = f" · minimum {choice['minimumSeconds']} s in {choice['samples']}" if choice.get("samples") else ""
+            lines.append(f"    Selection {choice['state']}{why}{timing}")
     return Answer(lines, data, code=0 if all(r["evidence"] == "first pass" for r in rows) else NO)
 
 

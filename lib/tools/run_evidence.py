@@ -150,7 +150,7 @@ def wall_seconds(rows):
 
 
 class Run:
-    def __init__(self, root, scope, targets, tree, workers, lock_wait=0, *, workload="ordinary"):
+    def __init__(self, root, scope, targets, tree, workers, lock_wait=0, *, workload="ordinary", quick_selection=None):
         self.id = uuid.uuid4().hex
         self.folder = home() / self.id
         self.folder.mkdir(parents=True, mode=0o700)
@@ -185,6 +185,9 @@ class Run:
             availableCpus=len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count(),
             result="incomplete",
         )
+        if quick_selection is not None:
+            # An interrupted invocation can still tell us its selection. This is never a launch receipt.
+            self.doc["quickSelection"] = dict(quick_selection, run=self.id, tree=tree, scope=scope)
         save(self.folder / "run.json", self.doc)
         print(BEGIN + self.id, flush=True)
 

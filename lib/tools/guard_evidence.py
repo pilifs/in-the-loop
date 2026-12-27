@@ -320,6 +320,11 @@ def compare(root, ids, run, rev, anchors):
 
 def results(root, run, rev, links, data):
     """Give each of LINKS its execution in RUN or its own problem, and DATA the commit, its tree and a problem that all of them share."""
+    return results_and_receipt(root, run, rev, links, data)[0]
+
+
+def results_and_receipt(root, run, rev, links, data):
+    """Keep the exact receipt used for coverage available to the private named-test reader."""
     try:
         _check_run(run)
         if not rev:
@@ -330,14 +335,14 @@ def results(root, run, rev, links, data):
         data.update(revision=commit, tree=tree)
         folder, doc = _receipt(run)
     except (ValueError, OSError) as error:
-        return dict(data, problem=str(error))
+        return dict(data, problem=str(error)), None
     status, problem = _coverage(folder, doc, tree, root)
     if problem:
         data["problem"] = problem
     for link in links:
         if "problem" not in link:
             link["execution"] = status or _execution(folder, doc, link)
-    return data
+    return data, (folder, doc)
 
 
 def _definitions(root, rev, links):

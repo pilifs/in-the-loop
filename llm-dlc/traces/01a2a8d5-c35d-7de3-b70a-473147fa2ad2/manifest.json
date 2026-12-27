@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T18:45:08.387Z",
-  "duration_seconds": 249686,
+  "ended": "2026-12-27T20:12:07.164Z",
+  "duration_seconds": 254905,
   "stats": {
-    "turns": 40,
-    "api_calls": 4356,
-    "tool_calls": 7807,
-    "tool_errors": 127,
+    "turns": 42,
+    "api_calls": 4460,
+    "tool_calls": 8006,
+    "tool_errors": 130,
     "compactions": 10,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6984920,
-      "output_tokens": 1739697,
-      "cache_read_input_tokens": 1251981346,
+      "input_tokens": 7097602,
+      "output_tokens": 1784192,
+      "cache_read_input_tokens": 1286212416,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4298,
-    "Bash": 3340,
-    "apply_patch": 158,
+    "exec": 4400,
+    "Bash": 3426,
+    "apply_patch": 169,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -39,10 +39,12 @@
   },
   "files_touched": [
     "docs/architecture.md",
+    "factory/README.md",
     "factory/campaign-dispatch.md",
     "factory/campaigns.md",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
+    "factory/commands/tests.py",
     "factory/dispatch_bundle.py",
     "factory/pairs.md",
     "factory/rules/blanket.py",
@@ -94,6 +96,15 @@
     "factory/test_run.py",
     "factory/test_watcher_gates.py",
     "factory/watcher-gates.md",
+    "lib/README.md",
+    "lib/tools/failed_again.py",
+    "lib/tools/guard_evidence.py",
+    "lib/tools/named_tests.py",
+    "lib/tools/quick_tests.py",
+    "lib/tools/run_evidence.py",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_named_tests.py",
+    "lib/tools/test_quick_draw.py",
     "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
@@ -245,24 +256,24 @@
     {
       "index": 10,
       "started": "2026-12-27T14:22:59.597Z",
-      "ended": "2026-12-27T18:45:08.387Z",
-      "turns": 3,
-      "api_calls": 201,
+      "ended": "2026-12-27T20:12:07.164Z",
+      "turns": 5,
+      "api_calls": 305,
       "usage": {
-        "input_tokens": 381021,
-        "output_tokens": 63461,
-        "cache_read_input_tokens": 31362801,
+        "input_tokens": 493703,
+        "output_tokens": 107956,
+        "cache_read_input_tokens": 65593871,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 272698
+      "peak_context_tokens": 384728
     }
   ],
   "log": {
-    "sha256": "83d2c0eadb82fe0a5b9d1ee972f59bcc3c2d16ed0c23b21e01c3d8611e3cdc23",
-    "bytes": 43016108,
-    "lines": 35143,
+    "sha256": "06cfd142bd29514815b9ca523e7f64bb9e5b94dc56538efb9ac0038fb0d50c05",
+    "bytes": 43978488,
+    "lines": 35975,
     "gzip_bytes": null,
-    "cutId": "b4b8048649b2e7e7a1bca677d3271dc55d8318238e266fe662331289c1f6398a",
+    "cutId": "88f4a9a383615732f542238837e35fc83828daf629cfd62085b22f0267949833",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1571,6 +1582,14 @@
       "summary": "Locate the run receipt and distinguish it from the saved draw",
       "body": "Neither named nor added prints the scope. Point to the recorded run and the coverage reader. Explain why the draw must come from the compact answer and why a missing method alone gives no reason for its absence. Identify the extra selection and launch records as part of the invented exercise.\n\nVerified the storage paths and fields in the writer and readers. All 236 replays, lint and link checks passed. The broad preview included six slower cases and was left unstarted.",
       "log_sha256": "83d2c0eadb82fe0a5b9d1ee972f59bcc3c2d16ed0c23b21e01c3d8611e3cdc23"
+    },
+    {
+      "change_id": "sxwzmqswkqtxonollnyorokzzsnvymqp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep quick selection facts with the run for named test review",
+      "body": "Capture the quick filter's decisions, timing counts and minima before launch. A digest of the file and sorted registered identities ties each slot to its method without repeating the names. No second draw or timing read is needed. The compact answer and execution policy stay unchanged.\n\nShow the tested tree, scope and private attempt references through test named. Keep observations outside revision coverage separate from credited evidence. Treat incomplete, foreign or legacy selections as gaps.\n\nCompared controlled disposable invocations with simulated execution before and after. All 65 scoped quick tests, 236 replays, lint and links passed. The broad dry selection included slower tests and was left unstarted.",
+      "log_sha256": "06cfd142bd29514815b9ca523e7f64bb9e5b94dc56538efb9ac0038fb0d50c05"
     }
   ],
   "logs": {
@@ -2966,6 +2985,15 @@
       "lines": 35143,
       "gzip_bytes": null,
       "cutId": "b4b8048649b2e7e7a1bca677d3271dc55d8318238e266fe662331289c1f6398a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "06cfd142bd29514815b9ca523e7f64bb9e5b94dc56538efb9ac0038fb0d50c05": {
+      "url": null,
+      "bytes": 43978488,
+      "lines": 35975,
+      "gzip_bytes": null,
+      "cutId": "88f4a9a383615732f542238837e35fc83828daf629cfd62085b22f0267949833",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

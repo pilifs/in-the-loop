@@ -3,12 +3,82 @@
 The verdict is that of guard_evidence, so a linked test has the same one in `factory test guards`. What each attempt recorded comes
 from failed_again. Both read the run's receipt and the attempts of the named files, never a log or another run."""
 import json
+import math
 from pathlib import Path
+import re
 
 import failed_again
 import guard_evidence
 import guard_links
+import quick_tests
 import test_costs
+
+
+def _tree(value):
+    return value if isinstance(value, str) and re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?", value) else None
+
+
+def _invocation(doc, covered):
+    """Only disclose known fields of a receipt, never paths, command arguments or unrelated selectors."""
+    scope = doc.get("scope")
+    quick = ("files-quick", "changed-quick")
+    other = ("full-default", "changed", *(tier + "-selection" for tier in test_costs.RUN_TIERS))
+    result = doc.get("result")
+    info = dict(scope=scope if scope in quick + other else None, testedTree=_tree(doc.get("tree")),
+                endTree=_tree(doc.get("endTree")), covered=covered,
+                treeVerified=doc.get("treeVerified") if type(doc.get("treeVerified")) is bool else None,
+                result=result if result in ("clean-pass", "verified-retry", "failed/incomplete", "incomplete") else None)
+    if "quickSelection" not in doc:
+        info["selectionGap"] = "not a quick selection" if scope in other else "selection not recorded"
+        return info, {}
+    q = doc["quickSelection"]
+    if (not isinstance(q, dict) or type(q.get("version")) is not int or q["version"] != 1
+            or scope not in quick or "tree" not in q or "tree" not in doc or doc["tree"] != info["testedTree"]
+            or (q.get("run"), q.get("tree"), q.get("scope")) != (doc["id"], info["testedTree"], scope)
+            or q.get("limit") != 0.2 or q.get("tries") != 3
+            or type(q.get("drawCount")) is not int or q["drawCount"] < 0 or not isinstance(q.get("files"), dict)):
+        info["selectionGap"] = "invalid or mismatched selection"
+        return info, {}
+    info.update(drawCount=q["drawCount"], limitSeconds=q["limit"], tries=q["tries"])
+    return info, q["files"]
+
+
+def _unknown(reason):
+    return dict(state="unknown", reason=reason)
+
+
+def _selection(info, files, group, row, selected):
+    if "selectionGap" in info:
+        return _unknown(info["selectionGap"])
+    key, names = group
+    choices = files.get(key)
+    if choices is None:
+        return _unknown("no matching roster for this file")
+    method = row["selector"].partition("::")[2]
+    pos = names.index(method)
+    if not isinstance(choices, list) or len(choices) != len(names):
+        return _unknown("incomplete selection for this file")
+    item = choices[pos]
+    if not isinstance(item, list) or len(item) != 3:
+        return _unknown("invalid selection record")
+    why, count, least = item
+    if (type(count) is not int or not 0 <= count <= info["tries"]
+            or (count == 0 and least is not None)
+            or (count and (type(least) not in (int, float) or not 0 <= least < math.inf))):
+        return _unknown("invalid timing basis")
+    high = least > info["limitSeconds"] if count == info["tries"] else None
+    if (why not in ("filtered", "drawn", "unconditional", "edited", "timing", "unknown")
+            or why in ("filtered", "drawn", "edited") and not high
+            or why == "timing" and high
+            or why in ("drawn", "edited") and info["scope"] != "changed-quick"
+            or why == "drawn" and not info["drawCount"]
+            or not isinstance(selected, list) or why != "filtered" and row["target"] not in selected):
+        return _unknown("inconsistent selection record")
+    state = why if why in ("filtered", "drawn", "unknown") else "included"
+    if why == "timing":
+        why = "no usable samples" if not count else "short history" if high is None else "within limit"
+    return dict(state=state, reason=why, samples=count, minimumSeconds=least, overLimit=high,
+                roster=key, position=pos)
 
 
 def read(root, run, rev, selectors):
@@ -26,13 +96,29 @@ def read(root, run, rev, selectors):
         except (ValueError, OSError, SyntaxError, KeyError, TypeError, AttributeError) as error:
             row["problem"] = str(error) if type(error) is ValueError else "the test file or its registration can't be read"
     found = [row for row in rows if "problem" not in row]
-    data = guard_evidence.results(root, run, rev, found, dict(run=run, requestedRevision=rev, tests=rows))
-    if "problem" in data:
+    data, receipt = guard_evidence.results_and_receipt(root, run, rev, found,
+                                                       dict(run=run, requestedRevision=rev, tests=rows))
+    for row in rows:
+        row["selection"] = _unknown("method identity unavailable" if "problem" in row else "receipt unavailable")
+    if not receipt:
         return data
+    _, doc = receipt
+    if not isinstance(doc, dict) or doc.get("id") != run or doc.get("schema") != "test-run/v1":
+        return data
+    info, files = _invocation(doc, "problem" not in data)
+    data["invocation"] = info
     found = [row for row in found if "problem" not in row]
-    _, attempts, _ = failed_again._read(run, {row["target"] for row in found})
+    targets = {row["target"] for row in found}
+    groups = {f: (key, names) for f, key, names in quick_tests.roster(inventory["python"], targets)}
+    _, attempts, _ = failed_again._read(run, targets, receipt=receipt)
     for row in found:
-        row["attempts"] = failed_again._case(attempts, row["target"], row["name"])
+        row["selection"] = _selection(info, files, groups[row["target"]], row, doc.get("selected"))
+        observed = failed_again._case(attempts, row["target"], row["name"], references=True)
+        if not info["covered"]:
+            # Keep observations on the run's own tree apart from evidence for the requested revision.
+            row["uncreditedAttempts"] = observed
+            continue
+        row["attempts"] = observed
         row["evidence"] = _evidence(row["execution"], [a["status"] for a in row["attempts"]])
         if row["evidence"] == "unknown":
             row["problem"] = _doubt(row["execution"], row["attempts"])

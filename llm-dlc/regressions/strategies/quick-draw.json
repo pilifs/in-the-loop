@@ -5,7 +5,8 @@
     "lib/tools/test_costs.py",
     "lib/tools/run_evidence.py",
     "factory/commands/tests.py",
-    "factory/commands/changes.py"
+    "factory/commands/changes.py",
+    "lib/tools/quick_tests.py"
   ],
   "blocker": "Earlier summaries omitted the draw. Replaying a finished attempt would assume why a case was selected and miss the boundary between a preview and execution. The tests supply invented timings, decisions and worker results to the selector and compact evidence writer.",
   "claims": [
@@ -38,6 +39,25 @@
       ],
       "reason": "Count random calls, then alter only the optional field and console text. An absent field and an explicit empty list can have the same test counts.",
       "alternative": "lib/tools/test_quick_tests.py::QuickTests.test_a_quick_test_left_out_on_a_busy_machine_returns_and_a_slow_one_stays_out"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The original selection exists before launch, including an invocation that filters every method.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_private_selection_is_saved_before_launch_and_never_replaces_attempts",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_even_a_completely_filtered_run_has_its_own_empty_draw"
+      ],
+      "reason": "Stop after the first receipt write, invert a previous draw and compare with an empty run. Neither selection proves a launch.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_selection_survives_an_unstarted_target_but_proves_no_pass"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An edit, a draw and an unconditional file remain distinct without changing either Factory answer.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_both_answers_keep_the_original_draw_but_the_receipt_also_keeps_the_basis"
+      ],
+      "reason": "Control random choices and timing minima in a single invocation, then check its private choices and both real summaries.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_the_invocation_draw_survives_a_different_preview_and_a_skip"
     }
   ]
 }
