@@ -180,8 +180,9 @@ Use `python3 factory test escapes --needs-work` to [reconcile open reports](../l
 `change check` shows the guard comparison beside the test verdict. If related records name guards
 and the runner supplied no comparison, it says **Guard comparison missing**. An empty list with no
 guards to check needs no warning. Link health alone cannot establish execution. Use `--full` for
-the changed IDs and exceptions or `--json` for the per-selector results when supplied. These advisories
-preserve the check's exit code.
+the changed IDs and exceptions or `--json` for the per-selector results when supplied. A refused replay
+keeps `refused` beside its record and selector. The [guard results](../lib/README.md#tests) also
+distinguish missing evidence and a failed tree coverage check. These advisories preserve the check's exit code.
 `python3 factory test strategy PATH` joins [reviewed claims](../llm-dlc/regressions/README.md#choose-a-strategy)
 with saved cases, test sources and tiers. Use a path, behavior ID, VF or exact selector. Add `--full` to
 see the remaining checks and unreviewed scope. `python3 factory test guards --run RUN_ID --escape VF-150` checks actual execution from one

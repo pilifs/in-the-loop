@@ -253,8 +253,8 @@ class Escapes(unittest.TestCase):
             with mock.patch.object(changes, "tool", return_value=tests.Said(1, "failed", Path("log"))):
                 self.assertEqual(changes.check().code, 1)
 
-    def rendered_check(self, file, *, failed=False, **evidence):
-        suites = [dict(state="verified-retry", target=f"test_{i}.py") for i in range(17)]
+    def rendered_check(self, file, *, failed=False, crowded=True, **evidence):
+        suites = [dict(state="verified-retry", target=f"test_{i}.py") for i in range(17)] if crowded else []
         if failed:
             suites.append(dict(state="failed/incomplete", target="test_bad.py", firstFailure=dict(names=["Bad.test_one"])))
         receipt = dict(run="r1", suites=suites, **evidence)
@@ -269,7 +269,8 @@ class Escapes(unittest.TestCase):
             diff.assert_called_once()
             self.assertEqual(sum(c.args[0] == changes.RUNNER for c in tools.call_args_list), 1)
         self.assertEqual(check.code, int(failed))
-        self.assertIn("more lines with --full", render(check))
+        if crowded:
+            self.assertIn("more lines with --full", render(check))
         self.assertNotIn("private details", render(check, full=True))
         return check
 
@@ -299,6 +300,78 @@ class Escapes(unittest.TestCase):
         failed = self.rendered_check(file, failed=True)
         for line in ("STOP  tests", "Guard comparison missing", "failed: test_bad.py", "Bad.test_one"):
             self.assertIn(line, render(failed))
+
+    def test_replay_refusal_follows_the_exact_case_even_at_equal_totals(self):
+        import default_run
+        import guard_evidence
+        import run_evidence
+
+        folder = self.root / "replays/example"
+        folder.mkdir(parents=True)
+        (folder / "component.py").touch()
+        component = SimpleNamespace(name="example", folder=folder, broken=None)
+        for key in "abc":
+            case = dict(id=key, input=key, answer=True)
+            (folder / f"{key}.json").write_text(json.dumps(case))
+            guard = dict(selector=f"replays/example/{key}.json", caseId=key, digest=replay.case_digest(case))
+            capture(self.root, id="esc-" + key*32, guards=[guard])
+        file = "jobs/read.py"
+        plan = guard_evidence.planned(self.root, [file], dict(python=[], rust=[]), [], [], True)
+        run = SimpleNamespace(folder=self.root / "r1", doc=dict(schema="test-run/v1", id="r1", result="clean-pass",
+                              treeVerified=True, tree="d"*40, endTree="d"*40))
+        path = self.root / "outcomes.json"
+        for refused in "ab":
+            def answer(_, key):
+                if key == refused:
+                    raise replay.Refused("private details")
+                return True if key == "c" else {"raises": "ValueError", "says": "private details"}
+
+            with mock.patch.object(replay, "ROOT", self.root), mock.patch.object(replay, "components", return_value=[component]), \
+                    mock.patch.object(replay, "ask", side_effect=answer):
+                _, complete = replay.run(outcomes=(cases := []))
+            path.write_text(json.dumps(dict(schema="saved-replays/v1", complete=complete, history="not requested", cases=cases)))
+            run_evidence.Run.saved_replays(run, path, 0)
+            selected = guard_evidence.selection(self.root, plan, run)
+            self.assertEqual(run.doc["replaySummary"]["counts"], {"refused": 1, "unavailable": 1, "matched": 1})
+            for failed in (False, True):
+                shown = self.rendered_check(file, failed=failed, crowded=failed, guardSelection=selected,
+                                            replaySummary=run.doc["replaySummary"])
+                short, full = render(shown), render(shown, full=True)
+                verdict = short.splitlines()[0]
+                self.assertTrue(verdict.startswith("STOP" if failed else "ok"))
+                for status in ("refused", "unavailable", "matched"):
+                    self.assertIn("1 " + status, verdict)
+                for key in "ab":
+                    status = "refused" if key == refused else "unavailable"
+                    line = f"Guard {status}  esc-{key*32}  replays/example/{key}.json"
+                    self.assertIn(line, full.splitlines())
+                    if not failed:
+                        self.assertIn(line, short.splitlines())
+                self.assertEqual(json.loads(render(shown, as_json=True))["tests"]["guardSelection"], selected)
+
+        missing = self.rendered_check(file)
+        self.assertNotIn("guardSelection", missing.data["tests"])
+        self.assertIn("Guard comparison missing", render(missing).splitlines()[0])
+        passed = next(row for row in selected if row["status"] == "matched")
+        for rows, expected in (([], "unavailable"), ([passed, passed], "ambiguous"),
+                               ([dict(passed, selector="other")], "unavailable"),
+                               ([dict(passed, escape=selected[0]["escape"])], "unavailable"),
+                               ([dict(passed, status="private details differ")], "unavailable"),
+                               ([dict(passed, status="planned")], "unavailable"),
+                               ([dict(passed, status="left out")], "unavailable"),
+                               ([dict(passed, status=["matched"])], "unavailable")):
+            check = self.rendered_check(file, guardSelection=rows)
+            self.assertEqual([g["status"] for g in check.data["tests"]["guardSelection"]], ["unavailable", "unavailable", expected])
+
+        # The runner checked the end tree once. Guard selection checks it again and may lose the diff.
+        run.doc["endTree"] = "e"*40
+        with mock.patch.object(default_run, "_out", side_effect=["verification/results/example"] + [None] * len(plan)):
+            run.doc["treeVerified"] = default_run.covers(run.doc["tree"], run.doc["endTree"], self.root)
+            stale = guard_evidence.selection(self.root, plan, run)
+        self.assertEqual([g["status"] for g in stale], ["stale tree"] * 3)
+        shown = self.rendered_check(file, guardSelection=stale)
+        self.assertIn("3 stale tree", render(shown).splitlines()[0])
+        self.assertEqual(shown.data["tests"]["guardSelection"], stale)
 
     @cost("tool")
     def test_two_independent_captures_survive_merge_numbering_and_replay_maintenance(self):

@@ -75,6 +75,13 @@
       "alternative": "replay:escape-review:made-up/partial"
     },
     {
+      "strategy": "deterministic test",
+      "claim": "A replay refusal follows its record and selector through the short verdict, full details and JSON when two outcomes trade places at fixed totals.",
+      "tests": ["lib/tools/test_escapes.py::Escapes.test_replay_refusal_follows_the_exact_case_even_at_equal_totals"],
+      "reason": "The saved follow-up cases lack runner evidence and rendered answers. Compare invented producer outcomes with the exact displayed rows and simulate the loss of an end-tree comparison.",
+      "alternative": "lib/tools/test_escapes.py::Escapes.test_handoff_uses_the_existing_diff_and_keeps_the_check_verdict"
+    },
+    {
       "strategy": "real boundary",
       "claim": "Losing a marker or a heading invalidates the corresponding proof.",
       "tests": ["lib/tools/test_escapes.py::Escapes.test_each_guard_and_each_landing_fact_needs_its_own_current_evidence"],

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T12:39:23.095Z",
-  "duration_seconds": 45723,
+  "ended": "2026-12-27T12:41:58.159Z",
+  "duration_seconds": 45878,
   "stats": {
     "turns": 11,
-    "api_calls": 419,
-    "tool_calls": 741,
+    "api_calls": 432,
+    "tool_calls": 765,
     "tool_errors": 12,
     "compactions": 0,
-    "peak_context_tokens": 468873,
+    "peak_context_tokens": 477685,
     "usage": {
-      "input_tokens": 811002,
-      "output_tokens": 141066,
-      "cache_read_input_tokens": 116075931,
+      "input_tokens": 820013,
+      "output_tokens": 145519,
+      "cache_read_input_tokens": 122223270,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 409,
-    "Bash": 296,
-    "apply_patch": 36
+    "exec": 422,
+    "Bash": 305,
+    "apply_patch": 38
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
@@ -58,24 +58,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T12:39:23.095Z",
+      "ended": "2026-12-27T12:41:58.159Z",
       "turns": 11,
-      "api_calls": 419,
+      "api_calls": 432,
       "usage": {
-        "input_tokens": 811002,
-        "output_tokens": 141066,
-        "cache_read_input_tokens": 116075931,
+        "input_tokens": 820013,
+        "output_tokens": 145519,
+        "cache_read_input_tokens": 122223270,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 468873
+      "peak_context_tokens": 477685
     }
   ],
   "log": {
-    "sha256": "ae3bb48eb992bce80368cce20ebe38f15321c449044a93f981c76b62694ef3e7",
-    "bytes": 3881447,
-    "lines": 3368,
+    "sha256": "d2acdb7d6f901cd73874664dde51686d8b1169328215e3015681031e601c8345",
+    "bytes": 3945390,
+    "lines": 3477,
     "gzip_bytes": null,
-    "cutId": "3ee1e23c8a7353d9cb8e3c565a7c8b0d210bbe0a7098c79fe7458a6b5d523831",
+    "cutId": "204b69849f22fbfa06fdba77911af024769bb731abb8c5163bbba5211549c33e",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -232,6 +232,14 @@
       "summary": "Job results · 2 passed, 3 failed",
       "body": "Outputs applied for 0 of the 3 job(s); 3 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-316-e9efb0f5: failed: 1 failed step(s) in 1m19s, peak 560.8 MiB (estimated 5m00s, 2.0 GiB); 25 output file(s) changed; signals: example:task-as-expected×4; example:task-unexpected×2 20261223-225600-older-example-proofs-339-93bac2a9: failed: 1 failed step(s) in 36.6s, peak 204.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 20261225-225700-older-answers-outsid-347-fc0f7ff8: failed: 1 failed step(s) in 10m23s, peak 367.4 MiB (estimated 30m00s, 3.0 GiB); 57 output file(s) changed 2 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261223-225600-older-example-proofs-326-468de7e3, 20261225-230500-older-experiment-sta-370-6556578a. Collected by the shared verification keeper.",
       "log_sha256": "ae3bb48eb992bce80368cce20ebe38f15321c449044a93f981c76b62694ef3e7"
+    },
+    {
+      "change_id": "qklpvvtkmyvmpnurxzoyyvvswkouopps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep replay refusals and stale tree results on exact guards",
+      "body": "A change check collapsed refused replays into unavailable results, hiding which selector had refused. Accept the two additional statuses emitted by a finished comparison. The end-tree check can lose its diff after the runner's initial verification. Continue to withhold matches for planning-only, unknown, duplicate and mismatched rows.\n\nReproduced the collapse on invented inputs, swapped two outcomes at fixed totals and checked short, full and structured answers with both test verdicts. The quick series passed 252 targets and 226 saved cases. Inventory lint and guide links passed. Slower tests stayed out.",
+      "log_sha256": "d2acdb7d6f901cd73874664dde51686d8b1169328215e3015681031e601c8345"
     }
   ],
   "logs": {
@@ -250,6 +258,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fe5f223500f474ee4b7e32e55d209b2624cf501850b21bd61b88728169b89540",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "5f19cd82dae5b736e02daabf3bca4b38431e281a40dd6007fb57c4d3fa815152": {
+      "bytes": 3679225,
+      "lines": 3228,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b651739d54df1b8fb9e8cbdfd0685e8520cba6118e5573802aaea720d004e5e7",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     },
@@ -298,6 +315,15 @@
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     },
+    "ae3bb48eb992bce80368cce20ebe38f15321c449044a93f981c76b62694ef3e7": {
+      "bytes": 3881447,
+      "lines": 3368,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3ee1e23c8a7353d9cb8e3c565a7c8b0d210bbe0a7098c79fe7458a6b5d523831",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
     "b5a0d1359ef6460187c4ada07b79fc6b670c6dd656bc01701862f031367b9a8f": {
       "bytes": 2190222,
       "lines": 1576,
@@ -313,6 +339,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7be9ac67644e4e7b1d29e791546999274a292b1821c71816cd5ca2a2c231a7bd",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "d2acdb7d6f901cd73874664dde51686d8b1169328215e3015681031e601c8345": {
+      "bytes": 3945390,
+      "lines": 3477,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "204b69849f22fbfa06fdba77911af024769bb731abb8c5163bbba5211549c33e",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     },
@@ -340,24 +375,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3772ce0faf62a47d04279280226d18ae441068dc6b5d57b2bc254615bdcd855c",
-      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
-      "generation": 1
-    },
-    "5f19cd82dae5b736e02daabf3bca4b38431e281a40dd6007fb57c4d3fa815152": {
-      "url": null,
-      "bytes": 3679225,
-      "lines": 3228,
-      "gzip_bytes": null,
-      "cutId": "b651739d54df1b8fb9e8cbdfd0685e8520cba6118e5573802aaea720d004e5e7",
-      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
-      "generation": 1
-    },
-    "ae3bb48eb992bce80368cce20ebe38f15321c449044a93f981c76b62694ef3e7": {
-      "url": null,
-      "bytes": 3881447,
-      "lines": 3368,
-      "gzip_bytes": null,
-      "cutId": "3ee1e23c8a7353d9cb8e3c565a7c8b0d210bbe0a7098c79fe7458a6b5d523831",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }

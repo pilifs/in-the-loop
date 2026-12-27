@@ -189,8 +189,9 @@ def account(text: str) -> dict:
 
 def guard_selection(records, reported):
     """Only report an observed result for the exact record and selector named in this check."""
+    # Finished guard_evidence.selection rows only. A plan or arbitrary diagnostic proves nothing.
     statuses = ("matched", "mismatch", "retry-only", "timed out", "skipped", "incomplete", "ambiguous",
-                "unavailable", "file not reached", "time filter", "other tier")
+                "refused", "unavailable", "stale tree", "file not reached", "time filter", "other tier")
     seen = {}
     for item in reported if isinstance(reported, list) else ():
         if not isinstance(item, dict) or not all(isinstance(item.get(k), str) for k in ("escape", "selector")):

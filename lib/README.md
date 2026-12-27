@@ -1634,6 +1634,8 @@ the run also says what it did with the guards. It lists each one that it didn't 
 | `time filter` | The guard takes over 0.2 seconds and waits for the slower tests. |
 | `other tier` | It is a proof or timing test, which this run never starts. |
 | `mismatch`, `retry-only` | It failed, or passed only when repeated. |
+| `refused` | The replay reader refused this saved case. |
+| `stale tree` | The guard check could not confirm that the run covers the required tree, including the tree at the end of the run. |
 | `unavailable`, `incomplete`, `skipped` and others | It was planned, and the receipt doesn't prove a result. |
 
 Only `matched` is a pass. A guard comment above a test doesn't start it. The list is advice and never changes the exit code. `--dry-run` shows it before
