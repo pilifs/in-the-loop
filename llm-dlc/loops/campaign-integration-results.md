@@ -1,0 +1,77 @@
+# CAM-05 · tested private history · 27 December 2026
+
+At `c2ba61af9c9bfb2f8c9883d1611d89ac10524ac6`, the [workshop](../../factory/campaign-integration.md)
+ran with two invented pairs, a real disposable jj and Git repository, a private
+integration workspace and an ITL Work journal. The membership protections, actors,
+delivery observations and writer disposition were synthetic. No canonical writer,
+checkpoint, dispatcher, job or real campaign ran.
+
+## A local receipt
+
+One of three private advances was recorded before the manager lost its reply.
+The queue refused to continue while its pin was missing. A fresh client found
+the committed decision, finished the pin and returned this ID on two retries.
+
+| Field | Recorded value |
+|---|---|
+| Advance event | `42ccab37a2f3fd04ee7704ef49e12dc14f9a88bfe45e82df3272752c0d4186aa` |
+| Previous head | `4bee37b59b849f88e2c323f25bee49c26936a131` |
+| Tested head | `be6af02a3ee7b8ddf5ab2b597b3a845f808bfc60` |
+| Local receipt digest | `8a4f5bb3f87c3e0fc039c51764d3cd1d1abd24c2e0c72afca6d9d9c993040880` |
+| Result | `units` and `whole` passed on the tested head |
+
+The exact local receipt was
+
+```json
+{
+  "attempt": 1,
+  "base": "4bee37b59b849f88e2c323f25bee49c26936a131",
+  "campaign": "atlas",
+  "checks": "3482f7f733b895b06f72e264717130e682d617150fbf843f45fff46085fddab8",
+  "edition": 1,
+  "frozen": "766b9c30eabe5d5ea6cf3ccc25462aa67f52be7e9d8655299943e5d18bb9e907",
+  "generation": 1,
+  "kind": "local-acceptance",
+  "manager": "a3020068cd51468c5c5c22023fcfe90db657e4be96a6b3dc1c0a424fea61f9c7",
+  "membership": "982a0f2ceb484d3e2dff360bbfde7483ce020345c5cd6b7f4f2a21cac8572c55",
+  "parent": "Q801",
+  "phase": "part",
+  "review": "ad77a3ae737b3ad824bc76f9736d8c4a021286b615cac17d283fe3cdba0939a4",
+  "revision": "c508f476146169859a4458291f8fb73c9061114a",
+  "round": "one",
+  "task": "atlas/task/units",
+  "team": "Ash",
+  "version": 1
+}
+```
+
+The advance also named the trial, members, named outcomes and both heads.
+The fixture removed the disposable repository and journal afterwards. These
+identifiers illustrate the relationships and grant no authority.
+
+## Merges and recovery
+
+Ash supplied five units. Birch supplied a rate of three from the same starting
+head. Each edit passed alone. Git combined them without a conflict, but the
+product exceeded the limit of ten. The branch stayed at Ash's accepted head.
+Birch supplied a newly reviewed rate of two. That combination passed.
+
+After the first freeze, an invented ordinary change set the pace to three.
+Five units at that pace broke the units check. The combined return was stale.
+An uncertain writer reply prevented reopening. Once the writer reported
+refusal, the manager still could not reopen. The dispatcher reopened units
+once. A fresh round for Birch was refused. Ash reduced units to three, the
+repaired combination passed and the original rate receipt remained current.
+The new freeze required a new independent verdict.
+
+There were five trials, three advances and one reopening. The disposable
+canonical parent remained at the ordinary edit, with zero writer refs and
+zero ordinary deliveries. The prospective combined revision was
+`017802a1714c3f64f88e946f2b3016566ad63857`.
+
+[Focused checks](../../factory/test_campaign_integration.py) also distinguish
+a textual conflict, a missing check, late evidence, a hold during acceptance
+and a moved line before the first freeze. The [saved case](../../replays/campaign-integration/made-up-correction.json)
+shows the dispatcher decision with and without an established refusal.
+The [rehearsal](../../factory/campaign_rehearsal/README.md) still needs the
+real adapters and CAM-06 exclusion before it can demonstrate the workflow.

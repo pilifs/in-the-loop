@@ -100,6 +100,7 @@ protections, so the fixture needs fresh evidence before any work can resume.
 | `open`, `settle` | Record an unresolved `item` digest against a retained `team` while active. Settle by exact item with evidence. Only the dispatcher can reconcile inactive work. |
 | `hold`, `clear` | Either actor can record a hold by `item`. Only the dispatcher can clear it. Holds block start, resume, work, consolidation, closure and release. |
 | `consolidate` | Either actor freezes new work on an active campaign after reconciling outstanding items. |
+| `reopen` | Only the fixture dispatcher through [a settled, failed return](campaign-integration.md#freeze-and-respond-to-line-movement). One correction stays with the original pair. An ordinary membership call cannot reopen. |
 | `close` | The dispatcher records closure from protected consolidation with evidence and no unresolved work. |
 | `abandon` | The dispatcher can end a nonterminal campaign with holds and outstanding items intact. |
 | `release` | After closure or abandonment and reconciliation, the dispatcher explicitly releases one `team`. The final release frees the manager too. |
@@ -181,8 +182,8 @@ dispatch, workspace movement, integration or canonical admission.
   candidate, expected canonical base, current included receipt digests, review and
   submission. The canonical writer still checks those facts and records its own
   admission. No example or membership decision establishes ancestry or admission.
-- **CAM-05.** Make and test the merge in the integration workspace, then call `accept`
-  with its commit and the `local-acceptance`. The call checks the receipt's scope, manager
+- **CAM-05.** Use [the tested private head](campaign-integration.md). The underlying CAM-03 fixture checks
+  the merge commit and the `local-acceptance`. It checks the receipt's scope, manager
   generation and membership, that the base is a head which the worker's round really had,
   and that the merge contains the contribution and descends from the current head. It refuses mainline
   commits that the branch hasn't recorded, and everything else besides the merge commit that the receipt doesn't name. A newer mainline comes in by a `mainline-acceptance`,
