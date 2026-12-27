@@ -126,6 +126,8 @@ def operator(args):
             cli.add_argument("--list", metavar="L1", help="queue snapshot for --blanket")
             cli.add_argument("--hold-queue", nargs="+", default=[], metavar="Q1", help="exclude listed entries from blanket release")
             cli.add_argument("--hold-landings", action="store_true", help="wait for your release of each blanket start")
+            cli.add_argument("--collect-decisions", action="store_true",
+                             help="defer interactive questions for this blanket window only, without answering them")
             cli.add_argument("--messages", type=int, help="blanket message cap, at most 60")
             cli.add_argument("--rounds", type=int, help="new rounds per pair, at most 3")
             cli.add_argument("--per-source", type=int, help="sections per source, at most 2")
@@ -133,14 +135,15 @@ def operator(args):
             selected = cli.parse_args(words)
             overrides = {k: v for k, v in dict(messages=selected.messages, rounds=selected.rounds,
                                                perSource=selected.per_source).items() if v is not None}
-            require(selected.blanket or not (selected.list is not None or selected.hold_landings or selected.hold_queue or overrides),
+            require(selected.blanket or not (selected.list is not None or selected.hold_landings
+                                             or selected.collect_decisions or selected.hold_queue or overrides),
                     "these options require --blanket")
             if selected.blanket:
                 from . import dispatch_blanket as blanket
                 from factory.rules.blanket import LIMITS
                 blanket.authorize(connect(), selected.hours if selected.hours is not None else 12, selected.seats,
                                   number=selected.list, hold=selected.hold_landings, limits=dict(LIMITS, **overrides),
-                                  excluded=selected.hold_queue)
+                                  excluded=selected.hold_queue, collect=selected.collect_decisions)
             elif selected.standing is not None:
                 from .dispatch_list import authorize
                 require(selected.seats is None, "standing seats come from the list")

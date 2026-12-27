@@ -1,0 +1,44 @@
+{
+  "id": "esc-c8e66c80d7c649f784bf14dbabddee92",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "use",
+  "component": "Pairs review source",
+  "paths": [
+    "factory/services/dispatch_sources.py",
+    "factory/rules/blanket.py"
+  ],
+  "head": "29df764744e040b6cf3cc74c5e284323223a1fa6",
+  "firstFailure": "29df764744e040b6cf3cc74c5e284323223a1fa6",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 synthetic review at line 13",
+  "symptom": "A report about omitted tests received a generic refusal without the location or the type of match.",
+  "expected": "Identify the matched field and line without an excerpt or any change of authority.",
+  "invariant": "An explanation cannot grant permission. A statement about completed work is not a verified approval.",
+  "cause": "The whole report became one normalized string before the error was described.",
+  "miss": "weak assertion",
+  "whyMissed": "Earlier tests checked refusal and field but not the line or nature of the match.",
+  "lesson": "Use a statement about omitted tests, a nearby instruction and a claimed approval as separate controls.",
+  "next": "Keep the sentence and the adjacent instruction cases. Any permission to recognize a structured test field needs a separate decision.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#the-reported-test-disposition",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftSource.test_test_disposition_is_located_without_an_excerpt_or_an_exception",
+      "strategy": "unit",
+      "claim": "A reported test disposition receives a location and no excerpt while remaining a refusal.",
+      "control": "Check line thirteen alone and with a following instruction. Require the source field and line without either sentence in the reason.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#the-reported-test-disposition"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#the-reported-test-disposition",
+    "failure": "The refusal identified the review but omitted line 13 and the disposition.",
+    "fixed": "The answer names the source, line and disposition without revealing text or authorizing the message."
+  },
+  "fix": "03766c7fc38a43fd249eab63a797a03367f6939c"
+}

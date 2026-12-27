@@ -1,0 +1,43 @@
+{
+  "id": "esc-89bc2344bdf74bce8e91cbf4732c6273",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Pairs source attribution",
+  "paths": [
+    "factory/services/dispatch_sources.py"
+  ],
+  "head": "03766c7fc38a43fd249eab63a797a03367f6939c",
+  "firstFailure": "03766c7fc38a43fd249eab63a797a03367f6939c",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 unrelated revision rehearsal",
+  "symptom": "The dispatcher blamed the writer line for a source absent only from the named reviewed change.",
+  "expected": "Distinguish missing assignment fields, an unverified start and a record missing or changed in the named revision.",
+  "invariant": "The current record and its origin must both be established without guessing from prose.",
+  "cause": "The error for the historical Git lookup described a lookup on the current line.",
+  "miss": "weak assertion",
+  "whyMissed": "A missing start had been checked without checking which historical lookup failed.",
+  "lesson": "Keep the source on the current line and change only the revision that brought it.",
+  "next": "Exercise the same record against an exact reviewed revision and an unrelated one.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#the-source-of-later-work",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftOrigin.test_a_present_record_can_be_missing_from_the_named_review_or_can_have_changed",
+      "strategy": "unit",
+      "claim": "Evidence about a record present today must identify which earlier revision fails to match.",
+      "control": "Vary assignment presence, bytes in the review and bytes in the bringing merge, then confirm the identical historical records pass.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#the-source-of-later-work"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#the-source-of-later-work",
+    "failure": "The refusal blamed the current line when the earlier review was the missing link.",
+    "fixed": "The refusal names the assignment, reviewed revision or bringing merge that cannot establish the source."
+  },
+  "fix": "3a748832a55abe0f194b5d8b99fa280272bcef68"
+}

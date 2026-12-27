@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T08:40:08.525Z",
-  "duration_seconds": 348202,
+  "ended": "2026-12-27T08:47:49.353Z",
+  "duration_seconds": 348663,
   "stats": {
-    "turns": 108,
-    "api_calls": 1958,
-    "tool_calls": 2607,
+    "turns": 111,
+    "api_calls": 1974,
+    "tool_calls": 2622,
     "tool_errors": 42,
     "compactions": 21,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 4148,
-      "output_tokens": 3122705,
-      "cache_read_input_tokens": 603481961,
-      "cache_creation_input_tokens": 10873493
+      "input_tokens": 4188,
+      "output_tokens": 3137775,
+      "cache_read_input_tokens": 610045339,
+      "cache_creation_input_tokens": 10912136
     }
   },
   "tools": {
-    "Bash": 2549,
+    "Bash": 2564,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -346,24 +346,24 @@
     {
       "index": 21,
       "started": "2026-12-27T08:12:20.527Z",
-      "ended": "2026-12-27T08:40:08.525Z",
-      "turns": 5,
-      "api_calls": 70,
+      "ended": "2026-12-27T08:47:49.353Z",
+      "turns": 8,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 150,
-        "output_tokens": 148863,
-        "cache_read_input_tokens": 21210846,
-        "cache_creation_input_tokens": 377114
+        "input_tokens": 190,
+        "output_tokens": 163933,
+        "cache_read_input_tokens": 27774224,
+        "cache_creation_input_tokens": 415757
       },
-      "peak_context_tokens": 398665
+      "peak_context_tokens": 437308
     }
   ],
   "log": {
-    "sha256": "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb",
-    "bytes": 23394669,
-    "lines": 20737,
+    "sha256": "e0482d8cf0ba68bf0880feb6b61251116a655db2cc62c0896e5cdcac6af63382",
+    "bytes": 23523983,
+    "lines": 20876,
     "gzip_bytes": null,
-    "cutId": "755648959103b82b0b2cb335c00518aafb62b7ecb50b1a1508f8cfbd1cca2afd",
+    "cutId": "7fd2a9960d381af9b0d68c68972889c38063cdbec94bafdfcc1e45359ee04d8b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2048,6 +2048,14 @@
       "summary": "Give everybody their own copy of a commit's files",
       "body": "The small repository remembers the files of a commit since 81a818f56a2e and handed out the remembered object itself. Somebody who prepared a repair changed the failed commit in memory, and its check passed although Git still had the wrong file. The other way round, a good commit could fail. la-r found it. files() and commit() copy now.\n\nA new test covers both directions. It fails without either of the two copies. The quick series over the whole round passed on this tree, 10 of 10 test files with 218 replays and both guards of esc-9a0f71b9579745b9bf2e10b001edd77b. The 73 tests over 0.2 seconds haven't run, none of them is from this round.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "51ddae34558e2ed55c06de05aa071d421f8a40f3f01d546bc4803fe6048fd3bb"
+    },
+    {
+      "change_id": "qprlwkyzmqrzzrqtxqkuoooyrxmwwmls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line with the campaign membership contract",
+      "body": "fac-q107 and lab-q113 both added a paragraph under Interactive pairs in factory/README.md. Both stay, word for word. The test costs are estimated again. Nothing else conflicted.\n\nThe quick tests of the campaign rehearsal, the campaign membership, the areas and the brief queue passed on the merged files, and the guide links resolve.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e0482d8cf0ba68bf0880feb6b61251116a655db2cc62c0896e5cdcac6af63382"
     }
   ],
   "logs": {
@@ -3641,6 +3649,15 @@
       "lines": 20737,
       "gzip_bytes": null,
       "cutId": "755648959103b82b0b2cb335c00518aafb62b7ecb50b1a1508f8cfbd1cca2afd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e0482d8cf0ba68bf0880feb6b61251116a655db2cc62c0896e5cdcac6af63382": {
+      "url": null,
+      "bytes": 23523983,
+      "lines": 20876,
+      "gzip_bytes": null,
+      "cutId": "7fd2a9960d381af9b0d68c68972889c38063cdbec94bafdfcc1e45359ee04d8b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

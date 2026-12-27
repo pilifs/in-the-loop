@@ -1,0 +1,45 @@
+{
+  "id": "esc-edf58f14482e40599fe70796f6b0eeab",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign membership",
+  "paths": [
+    "factory/services/campaigns.py"
+  ],
+  "head": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "firstFailure": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "submitted": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "originalRun": "fac-q107",
+  "detectingRun": "fac-q107 review",
+  "symptom": "A second commission using an occupied parent or frozen digest raised the same generation error as a concurrent write.",
+  "expected": "Distinguish a known commission collision from a conflict that arose after inspection.",
+  "invariant": "Distinguish a known commission collision from a conflict that arose after inspection.",
+  "cause": "The service unconditionally expected generation zero for permanent claims.",
+  "miss": "weak assertion",
+  "whyMissed": "The check only required rejection and accepted a retryable answer for an already occupied parent.",
+  "lesson": "Compare a known duplicate with a race between two observations of a free identifier.",
+  "evidence": "llm-dlc/loops/campaign-membership-results.md#commission-conflicts",
+  "next": "Keep the control with the campaign ownership checks when the other campaign components replace their stand-ins.",
+  "strategy": "campaign-membership",
+  "guards": [
+    {
+      "selector": "factory/test_campaigns.py::Ownership.test_known_commission_conflicts_differ_from_a_race",
+      "strategy": "tool",
+      "claim": "A known duplicate commission is a permanent conflict.",
+      "control": "Race two first admissions on a free Q, then retry the loser and try the same edition under another Q.",
+      "reason": "Only competing journal observations distinguish the two cases.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-membership-results.md#commission-conflicts"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-membership-results.md#commission-conflicts",
+    "failure": "A second commission using an occupied parent or frozen digest raised the same generation error as a concurrent write.",
+    "fixed": "Two simultaneous proposals for one parent produced one winner and one conditional refusal. Reusing either occupied identity after inspection raised a commission conflict without reserving a seat."
+  },
+  "fix": "c5b65d667399622539fb7094acb5a309a44d688c"
+}

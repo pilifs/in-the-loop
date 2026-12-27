@@ -1,0 +1,150 @@
+{
+ "id": "made-up/hold",
+ "why": "Abandoning work keeps its holds. A dispatcher can release Ash once after explicitly clearing the last hold.",
+ "input": {
+  "before": {
+   "state": "active",
+   "manager": "2b9ecbacf6389a9ddcb8bfd3c4078c18d6e7b69efc04d012cefeb5d5b15c7539",
+   "generation": 1,
+   "members": [
+    {
+     "owner": "a8b3ce6f8502b96ac70f8b4c5752d5783e4abd979217c734df799c4dc87f6ea1"
+    },
+    {
+     "owner": "9a961b18ccfa01de4799ff86a443d3f08c82dcc826eaf66601992bde5ec2bb86"
+    },
+    {
+     "owner": "12664faaaae115bd2136449da3adc68d4cbaa705eed49e2a6753cc5168bea16b"
+    },
+    {
+     "owner": "d1d3f24eb07dedc646375899d720e32a98f144d1bcc1d8832e1c56629f8c627c"
+    }
+   ],
+   "retained": [
+    "Ash",
+    "Elm"
+   ],
+   "holds": [],
+   "outstanding": {}
+  },
+  "steps": [
+   {
+    "actor": {
+     "kind": "agent",
+     "client": "codex",
+     "id": "invented-first",
+     "known": "session"
+    },
+    "generation": 1,
+    "action": "hold",
+    "evidence": "9cddc6a0fc51655602c7da500d349386bf6ecbfdb4972a2f0751ae4fb9c30940",
+    "item": "fe82cb229e29dfc87a309c8d1679ff9f58be239c8e6f3ff52bc431efb3709b6b"
+   },
+   {
+    "actor": {
+     "kind": "service",
+     "id": "campaign-fixture-dispatcher",
+     "known": "process"
+    },
+    "generation": 1,
+    "action": "abandon",
+    "evidence": "5a676ba94b50d0fe39ac85ba1c4773051cab594c1520339bee5adaba0f3cbc93"
+   },
+   {
+    "actor": {
+     "kind": "service",
+     "id": "campaign-fixture-dispatcher",
+     "known": "process"
+    },
+    "generation": 1,
+    "action": "release",
+    "evidence": "847dbd914599c4e12e39663e80a07a220b686f10c6d24132ba1c964980541456",
+    "team": "Ash"
+   },
+   {
+    "actor": {
+     "kind": "service",
+     "id": "campaign-fixture-dispatcher",
+     "known": "process"
+    },
+    "generation": 1,
+    "action": "clear",
+    "evidence": "0cd2ab3859aa33eeebc0eab56898584130df70be3a0b19d9985b20ce5340d352",
+    "item": "fe82cb229e29dfc87a309c8d1679ff9f58be239c8e6f3ff52bc431efb3709b6b"
+   },
+   {
+    "actor": {
+     "kind": "service",
+     "id": "campaign-fixture-dispatcher",
+     "known": "process"
+    },
+    "generation": 1,
+    "action": "release",
+    "evidence": "847dbd914599c4e12e39663e80a07a220b686f10c6d24132ba1c964980541456",
+    "team": "Ash"
+   },
+   {
+    "actor": {
+     "kind": "service",
+     "id": "campaign-fixture-dispatcher",
+     "known": "process"
+    },
+    "generation": 1,
+    "action": "release",
+    "evidence": "847dbd914599c4e12e39663e80a07a220b686f10c6d24132ba1c964980541456",
+    "team": "Ash"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "state": "active",
+   "generation": 1,
+   "retained": [
+    "Ash",
+    "Elm"
+   ],
+   "holds": [
+    "fe82cb229e29dfc87a309c8d1679ff9f58be239c8e6f3ff52bc431efb3709b6b"
+   ],
+   "outstanding": {}
+  },
+  {
+   "state": "abandoned",
+   "generation": 1,
+   "retained": [
+    "Ash",
+    "Elm"
+   ],
+   "holds": [
+    "fe82cb229e29dfc87a309c8d1679ff9f58be239c8e6f3ff52bc431efb3709b6b"
+   ],
+   "outstanding": {}
+  },
+  {
+   "refusal": "unresolved hold"
+  },
+  {
+   "state": "abandoned",
+   "generation": 1,
+   "retained": [
+    "Ash",
+    "Elm"
+   ],
+   "holds": [],
+   "outstanding": {}
+  },
+  {
+   "state": "abandoned",
+   "generation": 1,
+   "retained": [
+    "Elm"
+   ],
+   "holds": [],
+   "outstanding": {}
+  },
+  {
+   "refusal": "team is not reserved"
+  }
+ ]
+}

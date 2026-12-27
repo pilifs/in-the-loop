@@ -1,0 +1,52 @@
+{
+  "id": "session-cuts",
+  "behavior": "Which exact session cut does a revision require, and what evidence applies?",
+  "paths": ["factory/services/session_events.py", "factory/services/session-events.toml", "factory/services/session_journal.py"],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Only the matching preparation and outcome permit a join, independently of a later stream head.",
+      "tests": ["replay:session-cuts:made-up/pin"],
+      "rule": "factory/services/session_events.py::replay",
+      "origin": "synthetic",
+      "expected": "Only the first stream advances. The two cuts still belong to the original preparation. One join is due and none has been recorded."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check ordering, identical visible digests, failure and recovery against the exact cut and Git pins.",
+      "tests": [
+        "factory/test_session_events.py::SessionEvents.test_git_outcomes_in_either_order_recover_exact_pins_and_keep_ambiguity",
+        "factory/test_session_events.py::SessionEvents.test_recovery_joins_a_revision_once_and_does_not_choose_between_different_pins",
+        "factory/test_session_events.py::SessionEvents.test_a_gap_accounts_for_a_missing_generation",
+        "factory/test_session_events.py::SessionEvents.test_gaps_stop_a_seal_and_stale_writers_cannot_move_the_head",
+        "factory/test_session_events.py::SessionEvents.test_closed_fields_exact_envelopes_and_no_previous_body_in_a_turn",
+        "factory/test_session_events.py::SessionEvents.test_revising_an_earlier_cut_moves_neither_its_binding_nor_the_head"
+      ],
+      "reason": "Alternate arrival orders, missing facts, incompatible pins and changing only one input require more than one successful sequence.",
+      "alternative": "replay:session-cuts:made-up/pin"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Verify only an exact live target and keep withdrawn access closed.",
+      "tests": [
+        "factory/test_session_events.py::SessionEvents.test_an_old_or_wrong_target_cannot_verify_a_new_operation",
+        "factory/test_session_events.py::SessionEvents.test_a_candidate_does_not_authorize_a_public_read_or_a_raw_copy",
+        "factory/test_session_events.py::SessionEvents.test_a_withdrawal_is_terminal_even_without_a_prior_grant"
+      ],
+      "reason": "Vary each descriptor field and the order of permission changes independently.",
+      "alternative": "factory/test_session_events.py::SessionEvents.test_exact_receipts_survive_journal_replay_without_a_second_send"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The ITL engine validates, orders, fences and rebuilds these events separately from the original landing kinds.",
+      "tests": [
+        "factory/test_session_events.py::SessionEvents.test_exact_receipts_survive_journal_replay_without_a_second_send",
+        "factory/test_session_events.py::SessionEvents.test_a_racing_seal_is_fenced_and_only_the_declared_fields_enter_itl",
+        "factory/test_session_events.py::SessionEvents.test_existing_landing_reader_keeps_its_two_files_and_old_events"
+      ],
+      "reason": "A list of facts would assume schema acceptance, atomic concurrent writes and index recovery.",
+      "alternative": "replay:session-cuts:made-up/pin",
+      "shrink": "Keep one disposable journal per boundary. Check field combinations and missing facts in the pure reader."
+    }
+  ]
+}

@@ -33,6 +33,9 @@ The runner, keeper and dark comparisons continue to read their own inputs.
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
+For an offline [session-log comparison](session-parity.md), supply frozen inventories and an independent release plan.
+The baseline works before the receiving store exists.
+
 Use `python3 factory redaction list` for waiting and kept holds, or add `--all` for cleared decisions.
 `python3 factory redaction show H7` explains one number, including sessions another hold still covers.
 `python3 factory redaction impact` compares the writer line with local tracking refs and saves counts.
@@ -88,6 +91,10 @@ To try the [briefing preview](operational/README.md#compare-the-factory-briefing
 continues to read its live providers and does not depend on the store.
 
 ## Interactive pairs
+
+The [campaign membership fixture](campaigns.md) reserves invented teams across
+rounds in a disposable ITL journal. It includes the common queue, sender and writer
+example for isolated tests.
 
 [The campaign rehearsal](campaign_rehearsal/README.md) has the scenarios, the small repositories and the judge
 for several pairs that return one reviewed change. No campaign exists yet and nothing in it is live.
@@ -203,6 +210,9 @@ An agent with the limit can measure its own scripts, and nobody else's: `python3
 superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
 
 ## What a decision looked at
+
+The [session-cut rehearsal](session-events.md) has its own disposable journal and event kinds.
+It can reconstruct a commit's exact pins without changing the landing comparison.
 
 The runner, the brief queue and the run loop keep what a decision rested on together with its answer, so that anyone can ask the same
 question again later. A dark run of ITL is compared with these rows. **Nothing decides from them.** They are private to this machine:

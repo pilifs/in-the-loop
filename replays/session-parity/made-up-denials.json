@@ -1,0 +1,20 @@
+{
+  "id": "made-up/denials",
+  "why": "An address and a put do not authorize release. A later upload cannot lift a withdrawal and an alias alone cannot publish its successor.",
+  "input": [
+    [{"disposition": "address"}, {"disposition": "attempted"}],
+    [{"disposition": "withdrawn"}, {"disposition": "public"}],
+    [{"disposition": "unpublished"}],
+    [{"disposition": "resealed", "successor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+    [{"disposition": "public"}],
+    [{"disposition": "withheld"}, {"disposition": "public"}]
+  ],
+  "answer": [
+    ["pending", null, false],
+    ["withdrawn", null, true],
+    ["unpublished", null, false],
+    ["resealed", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", false],
+    ["public", null, false],
+    ["withheld", null, true]
+  ]
+}

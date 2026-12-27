@@ -1,0 +1,44 @@
+{
+  "id": "esc-3e1485518af34d90b7d343c6a6890abc",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs decision review",
+  "paths": [
+    "factory/services/dispatch_decisions.py"
+  ],
+  "head": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "firstFailure": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "submitted": "9c1f227d6a05a6746912d7764d191ac220a3c8ad",
+  "originalRun": "unknown",
+  "detectingRun": "jet-12 first handoff review",
+  "symptom": "A question from a final review could only survive in the advisor\u2019s memory.",
+  "expected": "The latest authenticated report can be noted even if the pair is finishing. A discussion note is never a decision.",
+  "invariant": "The latest authenticated report can be noted even if the pair is finishing. A discussion note is never a decision.",
+  "cause": "Only waiting and blocked reports were recognized.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier two-pair rehearsal did not check this boundary.",
+  "lesson": "Park a question from a final review and check its history after closing.",
+  "next": "Keep this case with the dispatcher window checks.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#questions-from-completed-reviews",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_blanket.py::ShiftReview.test_an_authenticated_review_can_have_an_open_decision",
+      "strategy": "unit",
+      "claim": "A current editor review can be the source of an unresolved decision.",
+      "control": "Vary the state of an authenticated editor report and then change the reporting actor. Inspect the actual report ID and status.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#questions-from-completed-reviews"
+      }
+    }
+  ],
+  "strategy": "dispatch-window",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-12-results.md#questions-from-completed-reviews",
+    "failure": "A question from a final review could only survive in the advisor\u2019s memory.",
+    "fixed": "The latest authenticated report can be noted even if the pair is finishing. A discussion note is never a decision."
+  },
+  "fix": "134d0afd6342c39c48dd54e8fe45c20e010b2877"
+}

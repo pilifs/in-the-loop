@@ -454,7 +454,19 @@ work from specified evidence. The person has not seen its messages. The text can
 be wrong even if the source is genuine. Authority, standing rules, permissions,
 product direction and decisions between alternatives stay with the person.
 
-For a queue, first use `dispatch list FILE` to prepare a [work list](#sign-a-standing-work-list)
+Before signing, the person or enrolled actions advisor can run
+`dispatch ready --file FILE` on a proposed queue, then
+`dispatch ready L1 --seats Birch-W Birch-R` on the frozen list. Omit the
+number for a window without a list. Use the same seats and `--hold-queue`
+numbers as the proposed opening. Without `--seats` it checks all editor seats.
+This read-only preview cannot approve work. It identifies changed pages,
+earlier assignments, current roles, open rounds, conditional sends and
+independent permissions. Use `--full` to inspect each seat, Q and batch.
+Remaining entries count each Q once before checking
+whether a pair is free. A client listing or installed queue cannot show
+that the member will read the notice. Treat unknown delivery as unresolved.
+
+For a queue, use `dispatch list FILE` to prepare a [work list](#sign-a-standing-work-list)
 with the agreed numbers, titles, eligible teams and pages. Use the resulting list
 number when opening. Without `--list` no queue entries qualify. The other source
 categories remain available. Opening the blanket window does not open the list
@@ -471,6 +483,74 @@ sender, seats, end, list, waiting group and limits on screen before signing.
 The window may cover more than 32 seats. Each message can reach at most 32.
 Replacing a window ends its pending offers. It never extends a prior decision.
 
+#### Defer interactive decisions for one window
+
+The person can add `--collect-decisions` to `open --blanket`. This signs
+a preference about conversation timing. It adds no authority. The person
+can give main:18 this instruction before leaving.
+
+> While this window says “Collect decisions”, record each unresolved
+> question with `dispatch park B1 FILE`, using the actual window number.
+> Leave that work waiting. Continue independent eligible work. Keep one
+> landing wait running. After compaction or restart check `dispatch window`
+> and `dispatch decisions B1` first. Resume interactive review when I ask,
+> when collection stops or when this window ends or is replaced.
+
+Use the source number in the window, a direct item such as `12-direct-1`,
+or the exact ID of the latest authenticated editor report, including a
+handoff or review. The pair can close without losing an open question
+in that final report. For a new direct item without a recipient, give
+`dispatch group FILE` a file such as
+`{"messages":[],"windows":{},"yours":["Which color?"]}`. This does not
+replace a pending group. Then supply one JSON file to `dispatch park`.
+
+```json
+{"source":"12-2","reason":"Two colors are possible","decision":"Which color?","resume":"Choose the color for Birch"}
+```
+
+The window and source give the question its stable ID. Repeating identical
+notes changes nothing. To add context, use the same source with new text.
+`dispatch decisions B1 --full` preserves earlier versions and shows the
+latest evidence, including a withdrawn message or a superseding report.
+The notes are the advisor's words. They cannot sign an answer, change
+a hold or affect release. Do not release a question awaiting a decision.
+Check `dispatch show B1` for the original frozen selection. Other queues
+keep their own procedure.
+
+The overview distinguishes recorded and open questions. A new window
+names earlier unresolved questions separately. A repeated report counts
+only in the newest window that recorded it. A waiting editor outside
+the selected seats can be noted by report ID. That editor stays outside
+the permission. If a report has no text, ask for it through the normal
+review procedure. Do not infer an answer from missing evidence.
+
+For a direct item or editor report, the same advisor can note where the discussion
+took place, even after the deadline. Use `dispatch park B1 FILE` with
+`{"source":"12-direct-1","followup":"Discussed in the morning review"}`.
+This removes it from the open count. A note about a discussion cannot
+substitute for the person's decision or act on it.
+
+On request the person or advisor can run `dispatch resume B1` to restore
+interactive review early. This leaves permissions unchanged. Check older
+questions by their original window number. A replacement starts in
+interactive mode unless the person chooses collection anew. The CLI
+cannot resume a conversation already waiting inside a dialog. The person
+must dismiss that dialog or answer it before the advisor can continue.
+
+#### At the end of a window
+
+Read `dispatch window B1` for the closing counts. Use `dispatch show B1`
+to reconcile them against the batch, delivery and receipt IDs. A signed
+message counts once even if it is later cancelled or never offered. A
+pending conditional notice cannot first go out after expiry. A member
+who received an offer in time can still read and acknowledge within the
+message deadline. Never repeat an uncertain notice.
+
+The list and chat permissions have independent end times. A previously
+scheduled list close can still go out when its own conditions hold.
+Never switch grants to retry a refusal. A hold, integration on the writer
+line, arrival on develop and publication are separate facts.
+
 By default window 0's existing landing procedure applies. With `--hold-landings`,
 only starts released by this blanket window require the person's separate release.
 Before every landing, window 0 must run `dispatch holds`. Require a successful,
@@ -481,10 +561,16 @@ This removes no review requirement and performs no landing.
 
 #### For main:18 during the window
 
-1. Use `dispatch show blanket` to see the current window, waiting items and
-   questions. Stay in the enrolled actions conversation. Keep a single
+1. Use `dispatch window` for counts, active rounds, available entries and
+   missing evidence. Check `dispatch window B1 --group 12` for the individual
+   numbers, `dispatch show 12` for their text and `dispatch show blanket` for
+   the full history. A candidate still needs the normal release checks.
+   Stay in the enrolled actions conversation. Keep a single
    `dispatch wait --landings --seconds 28800` running in the background.
-   Restart it after each result. For a round started here, it reports a waiting
+   Each return ends that wait, including a timeout without a new event.
+   Follow its last line. After compaction or a restart check `dispatch window`
+   first. Leave a running wait alone. A wait proves nothing about the
+   advisor's attention. For a round started here, it reports a waiting
    or blocked member's question ID, matching review and landing, and when both
    members have closed. It also reports Pairs notes. Check the review before a
    close and confirm availability before assigning the next item.
@@ -525,6 +611,12 @@ deadline, team, number and signed list. Use seat and team names exactly as
 Use repository-relative paths for work targets. A bare file name must identify
 a single file on the line. A landing may change a work file at that path.
 Attach instructions only as frozen pages.
+
+A source refusal identifies the field, line and type of match. A test
+disposition in prose can mention restricted operations without instructing
+anyone to run them. The report has no verified field for that distinction.
+Leave it for personal review. Never remove evidence, rephrase a report or
+switch permissions to get a release.
 
 ```json
 {
@@ -571,6 +663,23 @@ requires proof of the original assignment. Both members must have read a
 structured start from the person, a signed list or this window before joining.
 A name in prose, a report from a self-assigned round, an earlier blanket window
 or a newly numbered finding that cannot be traced this way needs personal approval.
+
+For future work, identify the start before asking for a personal approval
+as well. For example, freeze one section naming the two assigned members,
+their exact new round, category, reference and `sensitive` value. The team
+comes from those enrolled seats. A personal approval of that selection can
+establish the start. Have both members read it before joining. Save the
+batch ID and check the two reads with `dispatch status BATCH`.
+
+When Birch's reviewed change introduces a new defect, include
+`"assignment":{"team":"Birch","round":"Birch-q1","revision":"FULL_SHA","reviewer":"Birch-R"}`
+in the new defect section. Substitute the exact recorded review and
+use the full defect ID as `reference`. Keep the new target round separate.
+For a missing assignment, check the source review and submit a new
+selection with those fields. For a missing structured start or read,
+leave the decision with the person. For a differing record, check the
+exact revision and bringing merge. Never reconstruct a past approval
+from a round name or modify historical evidence.
 
 After one unconfirmed message the seat must catch up. An unknown outcome or
 changed owner stops its pair. Three blocked pairs or three consecutive misses
