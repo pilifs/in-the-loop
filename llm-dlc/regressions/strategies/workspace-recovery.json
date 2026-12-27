@@ -1,0 +1,27 @@
+{
+  "id": "workspace-recovery",
+  "behavior": "Which workspace recovery files have been copied when a person decides about deletion?",
+  "paths": ["factory/landing/prune_workspaces.py", "llm-dlc/tools/prune_workspaces.py"],
+  "blocker": "An audit report cannot establish the order of terminal output, filesystem writes and verification. Observe those effects in temporary folders with forgetting and removal disabled.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "The audit and a refused destination leave no new files. Refuse the old bare placeholder and directories inside any selected workspace.",
+      "tests": ["llm-dlc/tools/test_prune_workspaces.py::OwnersInTheAudit.test_an_audit_and_a_refused_recovery_destination_write_nothing"],
+      "reason": "Resolving a relative path in advance loses the distinction between DIR and an explicit path to that directory.",
+      "shrink": "Use two invented workspaces under a temporary root and compare the directory entries before and after.",
+      "alternative": "llm-dlc/tools/test_prune_workspaces.py::PruneTest.test_a_gitignored_file_found_nowhere_blocks_and_archive_keeps_it"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Print the resolved path before copying, verify the bytes and keep the original and copy when deletion is declined.",
+      "tests": [
+        "llm-dlc/tools/test_prune_workspaces.py::OwnersInTheAudit.test_recovery_destination_precedes_copy_and_declining_keeps_both_files",
+        "llm-dlc/tools/test_prune_workspaces.py::OwnersInTheAudit.test_a_different_recovery_copy_is_reported_and_blocks_deletion"
+      ],
+      "reason": "An in-memory decision assumes the copy succeeded. Observe the output at the copy and prompt and supply different bytes as a negative control.",
+      "shrink": "Copy a single invented file. Replace the owner sources, deletion and forgetting in the fixture.",
+      "alternative": "llm-dlc/tools/test_prune_workspaces.py::PruneTest.test_a_gitignored_file_found_nowhere_blocks_and_archive_keeps_it"
+    }
+  ]
+}

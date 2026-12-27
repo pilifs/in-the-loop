@@ -3,7 +3,7 @@ them loses nothing. It only reports, and prints the command that deletes the saf
 person to run.
 
 Usage: python3 llm-dlc/tools/prune_workspaces.py [--into REV] [--prefix PREFIX ...] [--older-than DAYS] [--json] [NAME|PATH ...]
-       python3 llm-dlc/tools/prune_workspaces.py --delete [--into REV] [--archive DIR] NAME ...
+       python3 llm-dlc/tools/prune_workspaces.py --delete [--into REV] NAME ...
 
 Run from the default workspace. Without names it considers every workspace but the
 default: the ones jj still lists, and the directories of forgotten ones, siblings of the
@@ -40,9 +40,9 @@ says why.
    stale or forgotten workspace's) count like any other. Gitignored files are never in
    history, so outside the build outputs they must match a file of the default workspace;
    llm-dlc/loop-summaries/, verification/.state/, .env files and the like usually do once a
-   reconcile has copied them, and otherwise block. --archive DIR copies the files that
-   would be lost to DIR/NAME/PATH, checks each copy, and then counts them as recoverable; it
-   writes, so it goes with --delete only.
+   reconcile has copied them, and otherwise block. With --delete, give --archive a directory
+   you choose. The tool shows its resolved path, copies the files under each workspace's name
+   and verifies the copies before asking about deletion. Declining leaves the copies in place.
 
 --delete is a person's, from their own terminal, as sync.py's `allow approve` is: it refuses
 without a terminal, or in Claude Code's environment. It takes the workspaces by name, checks
@@ -124,6 +124,7 @@ class Workspace:
     total_bytes: int = 0  # total apparent bytes under the workspace directory (including metadata and build outputs)
     age_days: float = 0.0
     sessions: Path | None = None
+    recovery_copies: int = 0  # files copied and verified by this invocation of --archive
 
 
 class Repo:
@@ -558,11 +559,12 @@ def check(repo: Repo, ws: Workspace, archive: Path | None, owners: Owners) -> No
             else:
                 shutil.copy2(p, dest)
             if file_blob(dest) == blob:
+                ws.recovery_copies += 1
                 continue
             ws.problems.append(f"the archived copy of {rel} differs from it")
         ws.lost.append((rel, size, rel in flags))
     if ws.lost:
-        ws.problems.append(f"{len(ws.lost)} file(s) recoverable from nowhere (listed below; --archive DIR keeps them)")
+        ws.problems.append(f"{len(ws.lost)} file(s) recoverable from nowhere (listed below)")
 
 
 def human(n: int) -> str:
@@ -580,8 +582,10 @@ def report(ws: Workspace) -> None:
     kind = "listed" if ws.listed else "forgotten"
     size_age = f", {human(ws.total_bytes)}, {ws.age_days:.1f}d old" if ws.total_bytes or ws.age_days else ""
     print(f"\n{ws.name} ({kind}, {ws.path}{size_age}): {'BLOCKED' if ws.problems else 'safe to delete'}")
-    print(f"  {ws.files} file(s) checked, each in history or the default workspace" if not ws.lost and not ws.archived
-          else f"  {ws.files} file(s) checked")
+    elsewhere = "" if ws.lost or ws.archived or ws.recovery_copies else ", each in history or the default workspace"
+    print(f"  {ws.files} file(s) checked{elsewhere}")
+    if ws.recovery_copies:
+        print(f"  Recovery files copied and verified  {ws.recovery_copies}")
     if ws.archived:
         print(f"  {ws.archived} of them are kept by the private archive alone, verified in the store (artifacts.py list, fetch)")
     if ws.regenerated:
@@ -603,12 +607,10 @@ def as_json(ws: Workspace) -> dict:
             "lostCount": len(ws.lost), "lost": [{"path": r, "bytes": s, "gitignored": ign} for r, s, ign in ws.lost[:50]]}
 
 
-def command(names: list[str], into: str, archive: bool = False) -> str:
+def command(names: list[str], into: str) -> str:
     parts = ["python3", "llm-dlc/tools/prune_workspaces.py", "--delete"]
     if into != "@-":
         parts += ["--into", shlex.quote(into)]
-    if archive:
-        parts += ["--archive", "DIR"]
     return " ".join(parts + [shlex.quote(n) for n in names])
 
 
@@ -620,7 +622,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--older-than", type=float, default=None, metavar="DAYS", help="only consider workspaces at least DAYS old")
     ap.add_argument("--json", action="store_true", help="emit a dry-run JSON audit report (cannot be combined with --delete)")
     ap.add_argument("--delete", action="store_true", help="forget and delete the named workspaces that are safe: a person only, from their own terminal")
-    ap.add_argument("--archive", type=Path, help="with --delete: copy files that would be lost to ARCHIVE/NAME/PATH first, then count them as kept")
+    ap.add_argument("--archive", metavar="PATH", help="with --delete, choose a recovery directory outside the selected workspaces. "
+                    "Files are copied and verified before confirmation and remain if you decline deletion.")
     args = ap.parse_args(argv)
     if args.older_than is not None and args.older_than < 0:
         print("--older-than must be non-negative", file=sys.stderr)
@@ -630,6 +633,9 @@ def main(argv: list[str]) -> int:
         return 2
     if args.archive is not None and not args.delete:
         print("--archive writes files, so it goes with --delete only; without it the script only reports", file=sys.stderr)
+        return 2
+    if args.archive == "DIR":
+        print("Choose a recovery directory for --archive. The bare placeholder DIR is refused.", file=sys.stderr)
         return 2
     if args.delete and not args.workspaces:
         print("--delete takes the workspaces to delete by name, as the report's command lists them", file=sys.stderr)
@@ -664,7 +670,7 @@ def main(argv: list[str]) -> int:
         now = time.time()
         spaces = [s for s in spaces if workspace_age_days(s.path, now) >= args.older_than]
     if args.archive is not None:
-        args.archive = args.archive.resolve()
+        args.archive = Path(args.archive).resolve()
         if any(args.archive == s.path or s.path in args.archive.parents for s in spaces):
             print("--archive must be outside the workspaces it may delete", file=sys.stderr)
             return 2
@@ -672,6 +678,8 @@ def main(argv: list[str]) -> int:
     owners = all_owners(root)
     if not args.json:
         print(f"merged means reachable from {args.into} ({', '.join(c[:12] for c in repo.intos)})")
+    if args.archive is not None:
+        print(f"Recovery destination  {args.archive}\nFiles are copied under each workspace name before you confirm deletion.", flush=True)
     for ws in spaces:
         check(repo, ws, args.archive, owners)
         if not args.json:
@@ -695,14 +703,22 @@ def main(argv: list[str]) -> int:
             print(f"  {command([ws.name for ws in safe], args.into)}")
         keep = [ws for ws in blocked if ws.lost and all(p.startswith(f"{len(ws.lost)} file(s)") for p in ws.problems)]
         if keep:
-            print("Blocked only by files found nowhere else; to copy them to DIR first, then delete:")
-            print(f"  {command([ws.name for ws in keep], args.into, archive=True)}")
+            print("Blocked only by files found nowhere else  " + shlex.join([ws.name for ws in keep]))
+            print("Choose a recovery directory outside the selected workspaces. In your terminal, run this tool with "
+                  "--delete and give --archive the quoted path, followed by the workspace names above.")
+            if args.into != "@-":
+                print(f"Keep --into {shlex.quote(args.into)}.")
+            print("Copies are made and verified before deletion confirmation. They remain if you decline.")
         return 1 if blocked else 0
 
     if not safe:
         print("nothing to delete")
         return 1
     print("\nTo forget and delete: " + ", ".join(f"{ws.name} ({ws.path})" for ws in safe))
+    if args.archive is not None:
+        copied = sum(ws.recovery_copies for ws in spaces)
+        noun = "file" if copied == 1 else "files"
+        print(f"Already copied and verified {copied} recovery {noun} under {args.archive}. Copies remain if you decline.")
     if input(f'Type "{CONFIRMATION}" to delete {len(safe)} workspace(s): ').strip() != CONFIRMATION:
         print("nothing deleted")
         return 1
