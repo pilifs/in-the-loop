@@ -31,7 +31,7 @@ class Example:
                     value=deepcopy(self.objects() if name == 'objects' and self.objects else self.facts[name]))
 
     def current(self, probe, evidence):
-        return self.stable
+        return self.stable is True and evidence == key([probe, self.facts])
 
 
 def example():
@@ -86,11 +86,16 @@ def pin(x, objects):
         facts[name].update(deepcopy(identity(p)))
     facts["series"].update({k:p[k] for k in ("scope", "base", "revision")})
     facts["verdict"]["series"] = key(facts["series"])
-    facts["writer"]["expectedLine"] = p["expectedLine"]
+    facts["writer"].update(expectedLine=p["expectedLine"], approved=True, subject=key(p), maxAge=15)
     facts["objects"] = objects
     x.request.update(before=p["expectedLine"], candidate=p["candidate"], tree=p["tree"],
                      parents=list(objects["graph"][p["candidate"]]), paths=sorted(objects["combined"]))
     x.request["selection"]["incoming"] = p["revision"]
+    facts["request"] = deepcopy(x.request)
+    facts["preview"] = dict(request=key(x.request), objects=key(objects), state="planned", heldLine=True, owners=True, resolutions=True,
+                            integrity=dict(status="passed", errors=0, commits=len(added), bindings=1),
+                            guardAdvice=dict(state="clean", history="checked", issues=[], errors=0, tree=p["tree"]),
+                            bindings=[key("session binding")], custody=[key("session binding")])
     facts["owners"] = {oid:dict(kind="join" if oid == p["candidate"] != p["revision"] else "ordinary",
                                assignment=p["assignment"], scope=p["scope"], predecessors=[]) for oid in added}
     facts["paths"] = dict(scope=p["scope"], allowed=["docs"], classification=dict.fromkeys(touched,"ordinary"),

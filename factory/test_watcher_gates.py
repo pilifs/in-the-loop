@@ -251,3 +251,159 @@ class History(unittest.TestCase):
         self.assertEqual(added, {mid,tip})
         self.assertIn("docs/AGENTS.md", touched)
         self.assertIn(("100644","100755"), touched["docs/leaf"])
+
+
+class Fence(unittest.TestCase):
+    def plan(self, x):
+        from factory.services.watcher_gates import examine
+        plan = examine(x.proposal, x)
+        self.assertEqual(plan.report["disposition"], "eligible", plan.report)
+        self.assertEqual(plan.report["stage"], "plan")
+        self.assertIs(plan.report["authorized"], False)
+        return plan
+
+    def refused(self, plan, request, expected=None):
+        reason = plan.fence(request)
+        self.assertIsInstance(reason, str)
+        self.assertTrue(reason)
+        self.assertNotEqual(plan.last["disposition"], "eligible")
+        if expected:
+            self.assertEqual(plan.last["reason"], expected)
+        self.assertIs(plan.last["authorized"], False)
+
+    def test_check_the_exact_writer_request_once_and_refresh_every_source(self):
+        x = example()
+        plan = self.plan(x)
+        self.assertIsNone(plan.fence(x.request))
+        self.assertEqual(plan.last["stage"], "writer")
+        self.assertNotEqual(plan.last["evidence"], plan.report["evidence"])
+        self.assertEqual(plan.last["checkpointing"], "separate")
+        for name in x.facts:
+            probes = [stamp for kind, stamp in x.reads if kind == name]
+            self.assertEqual(len(probes), 2)
+            self.assertNotEqual(*probes)
+        self.refused(plan, x.request, "plan.unavailable")
+
+    def test_every_actual_writer_field_is_compared_including_a_retry(self):
+        for k in example().request:
+            x = example()
+            plan = self.plan(x)
+            del x.request[k]
+            with self.subTest(field=k):
+                self.refused(plan, x.request, "request.changed")
+        for change in (dict(before=oid(7)), dict(tree=oid(5)), dict(phase={}), dict(parents=[]),
+                       dict(paths=[]), dict(candidate=oid("other")), dict(predecessor=key("prior"))):
+            x = example()
+            plan = self.plan(x)
+            with self.subTest(change=change):
+                self.refused(plan, dict(x.request, **change), "request.changed")
+
+    def test_a_hold_added_after_a_clear_plan_stops_this_attempt_and_the_next(self):
+        from factory.services.watcher_gate_fixture import hold
+        from factory.services.watcher_gates import examine
+        x = example()
+        plan = self.plan(x)
+        hold(x, original=x.proposal["revision"], current=oid("replacement"))
+        self.refused(plan, x.request, "holds.active")
+        self.assertEqual(plan.last["violationScope"], "revision")
+        retry = examine(x.proposal, x)
+        self.assertEqual(retry.report["disposition"], "wait")
+        retry.report["disposition"] = "eligible"
+        self.refused(retry, x.request, "plan.unavailable")
+
+    def test_an_unrelated_hold_allows_only_proven_independent_work(self):
+        from factory.services.watcher_gate_fixture import hold
+        x = example()
+        hold(x, original=oid("other"), current=x.proposal["revision"])
+        plan = self.plan(x)
+        self.assertIsNone(plan.fence(x.request))
+        plan = self.plan(x)
+        x.facts["holds"]["stdout"] = "[]"
+        x.facts["history"]["starts"] = []
+        self.refused(plan, x.request, "holds.missing-history")
+        self.assertEqual(plan.last["violationScope"], "group")
+
+    def test_changed_approval_or_owner_is_refused_even_after_earlier_success(self):
+        for name, field, value in (
+                ("writer", "generation", 9), ("writer", "grant", key(1)), ("writer", "cancelled", True),
+                ("writer", "policy", key(2)), ("writer", "approved", False), ("members", "generation", 8),
+                ("members", "cancelled", True), ("members", "head", key(2)), ("orders", "localStop", True),
+                ("orders", "freeze", True), ("orders", "idleSince", 999), ("verdict", "nextCheck", False)):
+            x = example()
+            plan = self.plan(x)
+            x.facts[name][field] = value
+            with self.subTest(name=name, field=field):
+                self.refused(plan, x.request)
+        x = example()
+        plan = self.plan(x)
+        x.facts["orders"]["pushStop"] = True
+        self.assertIsNone(plan.fence(x.request))
+        self.assertEqual(plan.last["checkpointing"], "blocked")
+
+    def test_missing_or_replayed_observations_and_lost_last_lock_fail_closed(self):
+        for name in example().facts:
+            x = example()
+            plan = self.plan(x)
+            del x.facts[name]
+            with self.subTest(name=name):
+                self.refused(plan, x.request)
+        x = example()
+        plan = self.plan(x)
+        old = x.read("holds", x.reads[-1][1])
+        read = x.read
+        x.read = lambda k, stamp: old if k == "holds" else read(k, stamp)
+        self.refused(plan, x.request, "holds.stale")
+        self.assertEqual(plan.last["violationScope"], "group")
+        for unreliable in (False, 1, None, "true"):
+            x = example()
+            plan = self.plan(x)
+            x.stable = unreliable
+            self.refused(plan, x.request, "evidence.moved")
+
+    def test_integrity_custody_resolution_and_guard_history_each_matter(self):
+        for change in (dict(request=key(4)), dict(state="stale"), dict(bindings=[]), dict(custody=[key(6)]),
+                       dict(resolutions=False), dict(owners=False), dict(heldLine=False), dict(integrity={})):
+            x = example()
+            plan = self.plan(x)
+            x.facts["preview"].update(change)
+            with self.subTest(change=change):
+                self.refused(plan, x.request)
+        for change in (dict(state="unknown"), dict(history="unknown"), dict(tree=oid("different")),
+                       dict(issues=[{}]), dict(strategyIssue="open"), dict(errors=1)):
+            x = example()
+            plan = self.plan(x)
+            x.facts["preview"]["guardAdvice"].update(change)
+            with self.subTest(change=change):
+                self.refused(plan, x.request, "preview.guards")
+            self.assertEqual(plan.last["disposition"], "review")
+
+    def test_a_slow_or_moving_last_capture_is_never_current(self):
+        x = example()
+        plan = self.plan(x)
+        def stall(probe, evidence):
+            x.time += 16
+            return True
+        x.current = stall
+        self.refused(plan, x.request, "evidence.expired")
+        x = example()
+        plan = self.plan(x)
+        def move(probe, evidence):
+            x.request["tree"] = oid("unexpected")
+            return True
+        x.current = move
+        self.refused(plan, x.request, "request.changed")
+
+    def test_missing_intermediate_path_and_late_cancellation_do_not_match_the_cut(self):
+        from factory.services.watcher_gates import examine
+        x = example()
+        x.facts["objects"]["edges"][x.proposal["revision"]][x.proposal["base"]].clear()
+        self.assertEqual(examine(x.proposal, x).report["reason"], "preview.history")
+        x = example()
+        plan = self.plan(x)
+        read = x.read
+        def cancelling(name, probe):
+            if name == "holds":
+                x.facts["writer"]["cancelled"] = True
+            return read(name, probe)
+        x.read = cancelling
+        self.refused(plan, x.request, "evidence.moved")

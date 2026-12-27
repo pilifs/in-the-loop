@@ -113,10 +113,12 @@ def review(p, members, verdict, series):
 def controls(p, state, order, now):
     """Require an explicit operator inventory, including all empty lists. Return the independent push stop."""
     fields(state, "repository expectedLine generation control policy grant active scanner installed runner "
-           "validFrom validUntil cancelled", "writer.shape", impact="group")
+           "validFrom validUntil cancelled approved maxAge subject", "writer.shape", impact="group")
     require(number(state["generation"], 1) and all(state[k] == p[k] for k in (
         "repository", "expectedLine", "generation", "control", "policy", "grant")),
         "writer.changed", impact="group")
+    require(state["approved"] is True and state["subject"] == key(p) and number(state["maxAge"], 1),
+            "writer.scope", impact="group")
     require(state["active"] is True and state["cancelled"] is False and digest(state["scanner"])
             and digest(state["installed"]) and number(state["validFrom"]) and number(state["validUntil"])
             and state["validFrom"] <= now < state["validUntil"], "writer.inactive", impact="group")
@@ -167,3 +169,52 @@ def exclusions(orders, ancestry):
     for field in ("never", "replaced", "heldResults", "wait"):
         require(ancestry.isdisjoint(orders[field]), "orders." + field,
                 "wait" if field in ("wait", "heldResults") else "blocked")
+
+
+def frozen(p, writer, request, objects):
+    """Compare the locked SubmissionRecorded body with the reviewed input and actual object evidence."""
+    fields(request, "schema kind repository line submission attempt before candidate tree parents paths "
+           "producer policy phase selection", "request.shape", optional=("predecessor",))
+    require(request["schema"] == "itl-commit-writer/v1" and request["kind"] == "SubmissionRecorded"
+            and request["line"] == "develop" and request["phase"] is None, "request.route")
+    for field in ("repository", "attempt", "submission", "candidate", "tree"):
+        require(request[field] == p[field], "request." + field)
+    require(request["policy"] == writer["scanner"] and request["before"] == p["expectedLine"]
+            and request["parents"] == objects["graph"][p["candidate"]]
+            and request["paths"] == sorted(objects["combined"]), "request.objects")
+    selection = request["selection"]
+    fields(selection, "incoming mode", "request.selection")
+    require(selection["incoming"] == p["revision"], "request.incoming")
+    mode = selection["mode"]
+    fields(mode, "mode version generation ref", "request.mode",
+           optional=("schema", "kind", "repository", "tip", "journal", "actor", "occurred", "excluded", "replacements", "itl"))
+    require(mode.get("repository", p["repository"]) == p["repository"] and version(mode) and mode["mode"] == "active" and number(mode["generation"], 1)
+            and mode["generation"] == p["generation"] and mode["ref"] == p["control"], "request.mode")
+    producer = request["producer"]
+    require(producer is None or type(producer) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}", producer),
+            "request.producer")
+    if "predecessor" in request:
+        require(type(request["predecessor"]) is str and request["predecessor"]
+                and request["predecessor"] != p["attempt"], "request.retry")
+
+
+def preview(p, request, value, added, objects):
+    """Evidence missing from the ordinary display must be supplied by a trusted, current preview."""
+    fields(value, "request objects state integrity guardAdvice bindings custody heldLine owners resolutions", "preview.shape")
+    require(value["request"] == key(request) and value["state"] == "planned", "preview.stale")
+    require(value["objects"] == key(objects), "preview.history")
+    for check in ("heldLine", "owners", "resolutions"):
+        require(value[check] is True, "preview."+check)
+    result = value["integrity"]
+    fields(result, "status errors commits bindings", "preview.integrity")
+    require(result["status"] == "passed" and number(result["errors"]) and result["errors"] == 0
+            and number(result["commits"], 1) and result["commits"] == len(added), "preview.integrity")
+    require(number(result["bindings"], 1) and sequence(value["bindings"], digest)
+            and len(value["bindings"]) == result["bindings"], "preview.bindings")
+    require(sequence(value["custody"], digest) and set(value["custody"]) == set(value["bindings"]),
+            "preview.custody")
+    advice = value["guardAdvice"]
+    require(type(advice) is dict and advice.get("state") == "clean" and advice.get("history") == "checked"
+            and advice.get("issues") == [] and advice.get("tree") == p["tree"]
+            and number(advice.get("errors")) and advice["errors"] == 0
+            and advice.keys() == {"tree", "history", "state", "issues", "errors"}, "preview.guards", "review")

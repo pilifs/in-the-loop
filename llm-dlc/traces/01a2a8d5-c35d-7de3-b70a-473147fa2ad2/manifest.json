@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T13:22:39.055Z",
-  "duration_seconds": 230337,
+  "ended": "2026-12-27T13:26:46.844Z",
+  "duration_seconds": 230585,
   "stats": {
     "turns": 37,
-    "api_calls": 4034,
-    "tool_calls": 7216,
+    "api_calls": 4049,
+    "tool_calls": 7242,
     "tool_errors": 120,
     "compactions": 9,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 6498385,
-      "output_tokens": 1620728,
-      "cache_read_input_tokens": 1160220868,
+      "input_tokens": 6511957,
+      "output_tokens": 1629317,
+      "cache_read_input_tokens": 1166991628,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3980,
-    "Bash": 3081,
-    "apply_patch": 144,
+    "exec": 3995,
+    "Bash": 3091,
+    "apply_patch": 145,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -48,6 +48,7 @@
     "factory/rules/blanket.py",
     "factory/rules/campaign_dispatch.py",
     "factory/rules/pair_dispatch.py",
+    "factory/rules/watcher_gates.py",
     "factory/services/campaign_fixture.py",
     "factory/services/dispatch_approval.py",
     "factory/services/dispatch_blanket.py",
@@ -78,6 +79,8 @@
     "factory/services/dispatch_wait.py",
     "factory/services/dispatch_window.py",
     "factory/services/pair_dispatch.py",
+    "factory/services/watcher_gate_fixture.py",
+    "factory/services/watcher_gates.py",
     "factory/test_campaign_dispatch.py",
     "factory/test_dispatch_blanket.py",
     "factory/test_dispatch_groups.py",
@@ -85,6 +88,7 @@
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
     "factory/test_run.py",
+    "factory/test_watcher_gates.py",
     "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
@@ -220,24 +224,24 @@
     {
       "index": 9,
       "started": "2026-12-27T09:55:14.633Z",
-      "ended": "2026-12-27T13:22:39.055Z",
+      "ended": "2026-12-27T13:26:46.844Z",
       "turns": 2,
-      "api_calls": 420,
+      "api_calls": 435,
       "usage": {
-        "input_tokens": 447853,
-        "output_tokens": 131146,
-        "cache_read_input_tokens": 100427402,
+        "input_tokens": 461425,
+        "output_tokens": 139735,
+        "cache_read_input_tokens": 107198162,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 444777
+      "peak_context_tokens": 458230
     }
   ],
   "log": {
-    "sha256": "f1cea2f09333aba3661998d62282f657570189f1f3ba0711727ec9372e696d1c",
-    "bytes": 39879388,
-    "lines": 32612,
+    "sha256": "9d3e7e774d570d7732684d0b27e5b356e928011c882ca87409c00a398ced13d8",
+    "bytes": 39993617,
+    "lines": 32741,
     "gzip_bytes": null,
-    "cutId": "d779bff90dd3caf11a39c2f0c186978721cdc87107939ead2adae765a70e487e",
+    "cutId": "5600312b235a80a95665e4b77c2789cb9c7dd4a6f019eac3c16999fb1f37d7f3",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1450,6 +1454,14 @@
       "summary": "Inspect the ordinary pilot’s introduced Git history and path scope",
       "body": "Compare every incoming commit with its parents and inspect the combined result against the expected line. Keep renamed and reverted paths, modes, the owner of each private ancestor and preparations before rewrites. Derive service and generated file coverage from trusted definitions.\n\nAll 15 scoped tests and 228 replays passed in isolation. The disposable Git check compared the introduced revisions with Git's own range and found the intermediate instruction file and final executable bit. The broad dry selection remained deferred.",
       "log_sha256": "f1cea2f09333aba3661998d62282f657570189f1f3ba0711727ec9372e696d1c"
+    },
+    {
+      "change_id": "mxkznwuklrmkynntnpsqwspxrvkpnnmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck ordinary eligibility against the actual writer request",
+      "body": "Separate a provisional examination from a one-use predicate compatible with the writer’s final lock. Collect a new installed hold result, historical attribution, controls, ownership, Git objects and preview through trusted interfaces each time. Recheck the capture through the final boundary and require a new examination even for a retry.\n\nOnly the in-memory fixture and disposable Git transport implement the contract here. No writer invokes it. The isolated quick selection passed 24 checks and all 228 replays. Removing each of 202 fields in turn gave no eligible answer.",
+      "log_sha256": "9d3e7e774d570d7732684d0b27e5b356e928011c882ca87409c00a398ced13d8"
     }
   ],
   "logs": {
@@ -2737,6 +2749,15 @@
       "lines": 32612,
       "gzip_bytes": null,
       "cutId": "d779bff90dd3caf11a39c2f0c186978721cdc87107939ead2adae765a70e487e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "9d3e7e774d570d7732684d0b27e5b356e928011c882ca87409c00a398ced13d8": {
+      "url": null,
+      "bytes": 39993617,
+      "lines": 32741,
+      "gzip_bytes": null,
+      "cutId": "5600312b235a80a95665e4b77c2789cb9c7dd4a6f019eac3c16999fb1f37d7f3",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

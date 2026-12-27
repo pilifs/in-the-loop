@@ -8,7 +8,8 @@
     "factory/services/watcher_gate_fixture.py",
     "factory/services/watcher_gate_git.py",
     "factory/services/watcher_gate_lab.py",
-    "factory/services/watcher_gate_paths.py"
+    "factory/services/watcher_gate_paths.py",
+    "factory/services/watcher_gates.py"
   ],
   "blocker": "The pilot has no live reader or grant. A production replay cannot establish present authority, private holds or the current writer lock. Use synthetic observations and a disposable Git repository.",
   "claims": [
@@ -144,6 +145,87 @@
       "reason": "Use a bare disposable repository with three invented commits. Assertions inspect both edge coverage and combined modes.",
       "tests": [
         "factory/test_watcher_gates.py::History.test_real_git_scan_rejects_a_buried_rename_and_observes_executable_bits"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_check_the_exact_writer_request_once_and_refresh_every_source"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An eligibility plan is distinct from a fresh, one-use successful writer predicate.",
+      "reason": "Count probes per input and compare the two evidence IDs. A second callback must refuse.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_check_the_exact_writer_request_once_and_refresh_every_source"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_every_actual_writer_field_is_compared_including_a_retry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The final call compares every actual field in the frozen request.",
+      "reason": "Remove one field, substitute the actual tree, parents or candidate, and add a retry link. None may use the old plan.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_every_actual_writer_field_is_compared_including_a_retry"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_a_hold_added_after_a_clear_plan_stops_this_attempt_and_the_next"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A held ancestor introduced after examination follows the candidate through a retry.",
+      "reason": "Change the installed and historical records between probes. A second examination cannot be made eligible by editing the report.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_a_hold_added_after_a_clear_plan_stops_this_attempt_and_the_next"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_an_unrelated_hold_allows_only_proven_independent_work"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A known unrelated hold need not block an independently owned handoff.",
+      "reason": "Keep the displayed revision equal to the proposed one, then remove both histories before the last check.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_an_unrelated_hold_allows_only_proven_independent_work"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_changed_approval_or_owner_is_refused_even_after_earlier_success"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed writer, approval, control, ownership or cancellation prevents a local yes.",
+      "reason": "Change each fact after an initial pass. A restriction on push alone must leave local eligibility unchanged.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_changed_approval_or_owner_is_refused_even_after_earlier_success"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_missing_or_replayed_observations_and_lost_last_lock_fail_closed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing, replayed or unstable observations cannot open the fence.",
+      "reason": "Omit each evidence channel, replay the earlier hold probe and return truthy non-Boolean stability claims.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_missing_or_replayed_observations_and_lost_last_lock_fail_closed"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_integrity_custody_resolution_and_guard_history_each_matter"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fresh successful preview must cover the whole proposal including trace custody and advice.",
+      "reason": "Vary the tree, issue count, history and proof of custody separately. Guard advice refers this pilot to judgment.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_integrity_custody_resolution_and_guard_history_each_matter"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_a_slow_or_moving_last_capture_is_never_current"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The evidence must still be current when the last check returns.",
+      "reason": "Advance time or change the actual request during the final source confirmation. Neither can reuse approval.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_a_slow_or_moving_last_capture_is_never_current"
+      ],
+      "alternative": "factory/test_watcher_gates.py::Fence.test_missing_intermediate_path_and_late_cancellation_do_not_match_the_cut"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Incomplete intermediate history and a cancellation during a probe cannot use an older preview.",
+      "reason": "Remove one edge path without changing the total diff. Change cancellation after the writer was read but before the hold check returned.",
+      "tests": [
+        "factory/test_watcher_gates.py::Fence.test_missing_intermediate_path_and_late_cancellation_do_not_match_the_cut"
       ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }
