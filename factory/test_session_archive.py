@@ -314,3 +314,201 @@ class SessionArchive(unittest.TestCase):
         with self.assertRaises(Denied):
             self.origin.get(None, "parts-" + digest(b"allowed"))
         self.assertFalse(list(self.origin._bucket.list("")))
+
+    def test_performed_attempt_is_verified_by_a_reader_without_a_writer_or_source(self):
+        req = self.history.request(b"read once")
+        op = dict(attempt=ref(700), receipt=ref(701), occurred="2026-12-27T00:00:00.000Z")
+        tried, checked = self.writer.perform(req, BytesIO(b"read once"), self.lease, **op)
+        self.history.view._add(tried)
+        with self.assertRaises(Denied):
+            self.reader.verified(req)
+        puts = self.origin.counts["PUT receipts"]
+        self.assertEqual(checked, self.reader.readback(req, op["receipt"], op["occurred"]))
+        self.history.view._add(checked)
+        self.assertEqual(self.history.view.verification(self.history.target(req)), op["receipt"])
+        self.assertEqual(self.writer.perform(req, None, self.lease, **op), ())
+        self.assertEqual(self.origin.counts["PUT receipts"], puts)
+        self.history.event("CutCorrected", receipt=op["receipt"], reason="invalid-proof")
+        with self.assertRaises(Denied):
+            self.reader.verified(req)
+        retry = dict(op, attempt=ref(702), receipt=ref(703))
+        events = self.writer.perform(req, None, self.lease, **retry)
+        self.assertEqual(events[0]["data"]["previous"], op["attempt"])
+        self.history.view = cuts.replay(ref(8), [*self.history.view.events.values(), *events])
+        self.assertEqual(self.restored(req), b"read once")
+
+    def test_old_authority_late_verification_and_relocation_are_not_custody(self):
+        req = self.history.request(b"same")
+        tried, checked = self.writer.perform(req, BytesIO(b"same"), self.lease,
+                                           attempt=ref(300), receipt=ref(301), occurred="2026-12-27T00:00:00.000Z")
+        self.history.view._add(tried)
+        old = self.history.target(req)
+        fresh = dict(old, descriptor=ref(500), storeGeneration=2, permission=2)
+        decision = self.history.event("CutPermission", target=fresh, allow=True, authority=ref(25),
+                                      binding=next(iter(self.history.view.bindings.values())),
+                                      previous=self.history.view.permissions[old["cut"], "ordinary"])
+        pending = self.history.event("CutEffectRequested", decision=decision, descriptor=fresh["descriptor"])
+        self.history.classes[fresh["descriptor"]] = "ordinary"
+        self.history.view._add(checked)
+        self.assertIsNone(self.history.view.verification(fresh))
+        with self.assertRaises(Denied):
+            self.reader.verified(req)
+        with self.assertRaises(Denied):
+            self.writer.transfer(pending, None, self.lease)
+        second = self.enterContext(rehearsal(layout(2)))
+        writer = archive.Writer(layout(2), second, second.reader, second.writer, self.history)
+        with self.assertRaises(cuts.Gap):
+            writer.transfer(pending, None, writer.claim(10))
+        self.assertEqual(list(second._bucket.list("")), [])
+
+    def test_six_ordinary_occurrences_match_the_independent_parity_store(self):
+        from factory import session_parity_fixture as fixture
+        from factory.landing.session_parity import audit
+
+        docs, blobs = fixture.example()
+        items = docs["plan-archive"]["items"]
+        requests = {}
+        for n, item in enumerate(items, 1):
+            name = item["occurrence"]
+            req = self.store(blobs["ordinary", name], stream=100+n)
+            requests[name] = req
+            receipt = self.reader.verified(req)
+            self.assertEqual((receipt["target"]["digest"], receipt["target"]["length"]),
+                             (item["sha256"], item["bytes"]))
+            # Keep Q99's independent plan and compare the actual decoded output at each historical name.
+            blobs["archive", name] = self.restored(req)
+        self.assertEqual(self.origin.counts["PUT parts"], 5)  # alpha and beta share the bytes
+        directory = Path(os.environ["HOME"]).parent / "parity"
+        result = audit(directory, fixture.write(directory, docs, blobs))
+        self.assertEqual(result["status"], "agrees")
+        self.assertEqual(result["stores"]["archive"]["verified"], 6)
+        self.history.withdraw(requests["alpha"])
+        with self.assertRaises(Denied):
+            self.restored(requests["alpha"])
+        self.assertEqual(self.restored(requests["beta"]), blobs["ordinary", "beta"])
+
+    def test_legacy_gzip_uses_its_own_explicit_location_and_cannot_satisfy_a_new_request(self):
+        import artifacts
+
+        data = b"invented redacted line\n"
+        req = self.history.request(data, where=layout().originals, receipt="legacy-v1")
+        self.history.confirm(req)
+        packed = gzip.compress(data, mtime=0)
+        old = artifacts.DirStore(Path(os.environ["HOME"]).parent / "store", layout().originals.bucket)
+        src = Path(os.environ["TMPDIR"]) / "whole"
+        src.write_bytes(packed)
+        key = artifacts.object_key(digest(data), "gzip")
+        old.put_if_absent(key, src)
+        src.unlink()
+        def legacy(location, request, target):
+            self.assertEqual((location, request, target), (layout().originals, req, self.history.target(req)))
+            self.assertEqual(artifacts.read_verified(old, key, target["digest"], "gzip", target["length"]), "ok")
+            return old.open(key)
+        out = BytesIO()
+        self.reader.restore_legacy(req, out, legacy)
+        self.assertEqual(out.getvalue(), packed)
+        self.assertFalse(self.origin.counts)
+        with self.assertRaises(Denied):
+            self.reader.verified(req)
+        new = self.store(data, stream=11)
+        with self.assertRaises(Denied):
+            self.reader.restore_legacy(new, BytesIO(), legacy)
+        old.faults["get"] = True
+        self.assertEqual(self.restored(new, compressed=True), data)
+        self.history.closed.add(digest(data))
+        with self.assertRaises(Denied):
+            self.reader.restore_legacy(req, BytesIO(), legacy)
+
+    def test_first_local_cut_after_a_withdrawal_or_legacy_copy_needs_no_old_store(self):
+        first = self.history.request(b"never sent")
+        self.history.withdraw(first)
+        prior = self.history.request(b"old", stream=11, receipt="legacy-v1", where=layout().originals)
+        self.history.confirm(prior)
+        for stream in (9, 11):
+            item = self.store(b"new", stream=stream)
+            self.assertEqual(self.restored(item), b"new")
+        self.assertEqual(self.origin.counts["PUT current"], 2)
+        self.assertEqual(self.origin.counts["GET current"], 4)
+
+    def test_a_renewed_historical_request_keeps_the_newer_head_and_both_histories(self):
+        earlier = self.store(b"first")
+        later = self.store(b"first and last")
+        raw = self.path("current").read_bytes()
+        t = self.history.target(earlier)
+        self.history.event("CutCorrected", receipt=self.history.view.verification(t), reason="invalid-proof")
+        prior = self.history.view.permissions[t["cut"], "ordinary"]
+        fresh = dict(t, descriptor=ref(600), permission=2)
+        decision = self.history.event("CutPermission", target=fresh, allow=True, authority=ref(700),
+                                      binding=self.history.view.events[prior]["data"]["binding"], previous=prior)
+        req = self.history.event("CutEffectRequested", decision=decision, descriptor=fresh["descriptor"])
+        self.history.classes[fresh["descriptor"]] = "ordinary"
+        self.writer.transfer(req, BytesIO(b"first"), self.lease)
+        self.history.confirm(req)
+        self.assertEqual(self.path("current").read_bytes(), raw)
+        self.assertEqual(self.restored(req), b"first")
+        self.assertEqual(self.restored(later), b"first and last")
+        with self.assertRaises(Denied):
+            self.restored(earlier)
+
+    def test_three_planned_cuts_advance_once_only_after_all_three_are_recoverable(self):
+        data = [b"1", b"12", b"123"]
+        pending = [self.history.request(d) for d in data]
+        with self.assertRaises(cuts.Gap):
+            self.writer.transfer(pending[2], BytesIO(data[2]), self.lease)
+        for n, (req, payload) in enumerate(zip(pending, data)):
+            self.writer.transfer(req, BytesIO(payload), self.lease)
+            self.history.confirm(req)
+            self.assertEqual(self.origin.counts["PUT current"], int(n == 2))
+            self.assertEqual(self.restored(req), payload)
+        self.assertEqual(self.origin.octets["PUT parts"], 3)
+        self.assertEqual(json.loads(self.path("current").read_bytes())["request"], pending[-1])
+        self.origin.counts.clear()
+        self.assertEqual(self.restored(pending[-1]), b"123")
+        self.assertEqual(self.origin.counts["GET cuts"], 3)
+        self.assertEqual(self.origin.counts["GET receipts"], 3)
+        self.assertEqual(self.origin.counts["GET parts"], 6)
+
+    def test_same_descriptor_key_with_different_facts_does_not_overwrite(self):
+        first = self.store(b"saved")
+        elsewhere = History()
+        second = elsewhere.request(b"other")
+        self.assertEqual(self.history.target(first)["descriptor"], elsewhere.target(second)["descriptor"])
+        competing = archive.Writer(layout(), self.origin, self.origin.reader, self.origin.writer, elsewhere)
+        before = self.origin.counts["PUT parts"]
+        with self.assertRaises(cuts.Gap):
+            competing.transfer(second, BytesIO(b"other"), self.lease)
+        self.assertEqual(self.origin.counts["PUT parts"], before)
+        self.assertEqual(self.restored(first), b"saved")
+
+    def test_expired_writer_stops_even_when_the_other_writer_stored_an_identical_part(self):
+        data = b"a" * archive.PART + b"b"
+        req = self.history.request(data)
+        def replace_owner(when, verb, kind):
+            if (when, verb, kind) == ("before", "PUT", "parts"):
+                self.origin.hook = lambda *_: None
+                winner = self.open_writer()
+                winner.transfer(req, BytesIO(data), winner.claim(20))
+                self.origin.counts.clear()
+        self.origin.hook = replace_owner
+        with self.assertRaises(cuts.Conflict):
+            self.writer.transfer(req, BytesIO(data), self.lease)
+        self.assertFalse(self.origin.counts)
+
+    def test_a_verified_parent_with_a_missing_or_corrupt_ancestor_cannot_prove_new_custody(self):
+        self.store(b"a")
+        object_path = self.path("parts")
+        self.store(b"ab")
+        head = self.path("current").read_bytes()
+        req = self.history.request(b"abc")
+        object_path.unlink()
+        for writer in (self.writer, self.open_writer()):
+            with self.assertRaises(cuts.Gap):
+                writer.perform(req, BytesIO(b"abc"), self.lease, attempt=ref(810), receipt=ref(811),
+                               occurred="2026-12-27T00:00:00.000Z")
+            self.assertEqual(self.path("current").read_bytes(), head)
+            self.assertEqual(self.origin.counts["PUT receipts"], 2)
+            object_path.write_bytes(b"z")
+        object_path.write_bytes(b"a")
+        self.open_writer().transfer(req, BytesIO(b"abc"), self.lease)
+        self.history.confirm(req)
+        self.assertEqual(self.restored(req), b"abc")

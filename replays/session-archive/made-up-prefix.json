@@ -1,0 +1,24 @@
+{
+  "id": "made-up/prefix",
+  "why": "Only the literal ab prefix from this stream and rendition can carry over. A repeated cut has no new payload.",
+  "input": [
+    ["abc", {}],
+    ["ab", {}],
+    ["ax", {}],
+    ["axc", {}],
+    ["abc", {"generation": 2}],
+    ["abc", {"redaction": "new"}],
+    ["abc", {"decisions": "second"}],
+    ["abc", {"normalizer": "changed"}]
+  ],
+  "answer": [
+    [2, true, [1]],
+    [2, true, []],
+    [0, false, [2]],
+    [0, false, [3]],
+    [0, false, [3]],
+    [0, false, [3]],
+    [0, false, [3]],
+    [0, false, [3]]
+  ]
+}

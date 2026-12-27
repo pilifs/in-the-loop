@@ -155,21 +155,25 @@ class _Origin:
         self.hook("before", verb, kind)
         return kind
 
+    def _read(self, key, kind):
+        limit = PART if kind == "parts" else METADATA
+        stream = self._bucket.open(key)
+        body = None
+        if stream:
+            with stream:
+                body = stream.read(limit + 1)
+            if len(body) > limit:
+                raise Gap("oversized object")
+        version = None if body is None else digest(body)
+        if kind == "current" and self._versions.get(key) != version:
+            raise Conflict("current pointer disappeared or rolled back")
+        return body, version
+
     def get(self, identity, key):
         with self._lock:
             kind = self._request(identity, "GET", key)
-            limit = PART if kind == "parts" else METADATA
-            stream = self._bucket.open(key)
-            body = None
-            if stream:
-                with stream:
-                    body = stream.read(limit + 1)
-                self.octets["GET " + kind] += len(body)
-                if len(body) > limit:
-                    raise Gap("oversized object")
-            version = None if body is None else digest(body)
-            if kind == "current" and self._versions.get(key) != version:
-                raise Conflict("current pointer disappeared or rolled back")
+            body, version = self._read(key, kind)
+            self.octets["GET " + kind] += len(body or b"")
             return body, version
 
     def inventory(self, identity, key):
@@ -179,6 +183,17 @@ class _Origin:
             if not self.listed:
                 raise Gap("inventory unavailable")
             return self._bucket.size(key)
+
+    def unchanged(self, identity, key, expected):
+        """Model a conditional HEAD against the immutable version proven by readback.
+
+        Compute the simulated version at the origin. No object body crosses the boundary.
+        A real adapter must prove equivalent version semantics or re-read the object.
+        """
+        with self._lock:
+            kind = self._request(identity, "HEAD", key)
+            if not self.listed or self._read(key, kind)[1] != expected:
+                raise Gap("inherited object missing or changed")
 
     def put(self, identity, key, body, *, expected, lease, check):
         # If-None-Match: * for every create. If-Match: observed version only on the pointer.
@@ -192,7 +207,7 @@ class _Origin:
             check()
             self.fence(identity, lease)
             if kind == "current":
-                _, actual = self.get(self.reader, key)
+                _, actual = self._read(key, kind)
                 if actual != expected:
                     raise Conflict("conditional pointer write lost")
             self._bucket.install(key, body, expected is not None)

@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import re
 from secrets import token_hex
+from typing import Callable
 
 from factory.services import session_events as cuts
 from factory.services.session_archive_store import (
@@ -12,6 +13,8 @@ from factory.services.session_archive_store import (
 )
 
 
+CACHE = 2 << 20                   # Encoded inventories retained only during one restore.
+PIN_LIMIT = 8192
 MAX_PARTS = 1024                    # Per delta, never per stream.
 CONTINUITY = ("session", "stream", "generation", "normalizer", "redaction", "decisions")
 
@@ -35,8 +38,8 @@ class Authority:
     """A fresh trusted service snapshot. Missing classification or either closure check denies access."""
     view: cuts.View
     classes: dict                 # descriptor -> approved input class
-    legacy_closed: object         # digest -> bool (including permanent withdrawals)
-    sessions_closed: object       # digest -> bool
+    legacy_closed: Callable[[str], bool]         # digest -> bool (including permanent withdrawals)
+    sessions_closed: Callable[[str], bool]       # digest -> bool
 
     def check(self, subject, *, read=False):
         target = subject["target"]
@@ -124,6 +127,7 @@ class Reader:
         self._origin, self._reader = origin, reader
         self._authority = authority
         self._where = layout.sessions
+        self._old = layout.originals
 
     def _admit(self, request, *, read=False, pinned=None):
         authority = self._authority()
@@ -167,28 +171,32 @@ class Reader:
         return doc, receipt
 
     def _chain(self, subject, *, proof):
-        """Backwards metadata pass keeps only references. Read parts forwards, one at a time."""
+        """Walk back once. Keep bounded metadata per call, never payload or a cross-request cache."""
         chain = []
-        s = subject
+        s, pin, budget = subject, None, CACHE
         while True:
             _require(len(chain) < cuts.LIMIT, "too many ancestors")
             doc, receipt = self._record(s, proof=proof or bool(chain))
-            if chain:
-                _require(receipt["inventory"] == chain[-1][1]["inventory"])
-            chain.append((s, doc["parent"], receipt["inventory"]))
+            if pin is not None:
+                _require(receipt["inventory"] == pin)
+            budget -= receipt["bytes"]
+            chain.append((s, receipt, doc["parts"] if budget >= 0 else None))
             if doc["parent"] is None:
-                return reversed(chain)
+                return chain
+            pin = doc["parent"]["inventory"]
             old = _subject(self._authority().view, doc["parent"]["request"], self._where)
             _require(_compatible(old["occurrence"], s["occurrence"])
                      and old["target"]["length"] == doc["start"])
             s = old
 
-    def _blocks(self, subject, *, proof=True):
+    def _blocks(self, chain):
         running = sha256()
-        for s, _, pin in self._chain(subject, proof=proof):
-            doc, receipt = self._record(s, proof=proof or s != subject)
-            _require(receipt["inventory"] == pin)
-            for part in doc["parts"]:
+        for s, receipt, parts in reversed(chain):
+            if parts is None:
+                doc, fetched = self._record(s)
+                _require(fetched == receipt)
+                parts = doc["parts"]
+            for part in parts:
                 data = self._get(_key(s, "parts", part["sha256"]))
                 _require(len(data) == part["bytes"] and digest(data) == part["sha256"], "part mismatch")
                 running.update(data)
@@ -196,33 +204,76 @@ class Reader:
             _require(running.hexdigest() == s["target"]["digest"], "prefix mismatch")
 
     def _verify(self, s, *, proof=True):
-        for _ in self._blocks(s, proof=proof):
+        chain = self._chain(s, proof=proof)
+        for _ in self._blocks(chain):
             pass
-        return self._record(s, proof=proof)[1]
+        return chain
+
+    def readback(self, request, receipt_id, occurred):
+        """Recover a performed attempt independently, without a producer, cache or write identity."""
+        s = self._admit(request)
+        view = self._authority().view
+        attempt = view.attempts.get(request)
+        if view.status(s["target"]["cut"], "ordinary") != "performed" or not attempt:
+            raise cuts.Conflict("no performed attempt awaiting verification")
+        self._verify(s)
+        self._admit(request, pinned=s)
+        if self._authority().view.attempts.get(request) != attempt:
+            raise cuts.Conflict("a later attempt superseded this readback")
+        return _verified_event(s, attempt, receipt_id, occurred)
 
     def verified(self, request):
         """The observer requires both the current ITL receipt and the remote inventory and bytes."""
         s = self._admit(request, read=True)
-        receipt = self._verify(s)
+        receipt = self._verify(s)[0][1]
         self._admit(request, read=True, pinned=s)
         return receipt
 
     def restore(self, request, out, *, compressed=False):
         """Preflight before exposing bytes. A caller discards an interrupted output."""
         s = self._admit(request, read=True)
-        self._verify(s)
+        chain = self._verify(s)
         self._admit(request, read=True, pinned=s)
         if compressed:
             with gzip.GzipFile(fileobj=out, filename="", mode="wb", mtime=0) as packed:
-                self._copy(s, packed)
+                self._copy(s, chain, packed)
         else:
-            self._copy(s, out)
+            self._copy(s, chain, out)
         self._admit(request, read=True, pinned=s)
 
-    def _copy(self, s, out):
-        for block in self._blocks(s):
+    def restore_legacy(self, request, out, resolve):
+        """Use only the protected legacy resolver for this exact grant. Never fall back on a failed v1 read.
+
+        The old custodian checks the pinned occurrence, complete receipt, inventory and withdrawals
+        under its existing rules. It supplies a verified whole-log gzip in a seekable context.
+        """
+        auth = self._authority()
+        s = _subject(auth.view, request, self._old, legacy=True)
+        auth.check(s, read=True)
+        target = s["target"]
+        with resolve(self._old, request, dict(target)) as source:
+            running, length = sha256(), 0
+            with gzip.GzipFile(fileobj=source, mode="rb") as decoded:
+                while data := decoded.read(PART):
+                    length += len(data)
+                    _require(length <= target["length"])
+                    running.update(data)
+            _require((length, running.hexdigest()) == (target["length"], target["digest"]))
+            source.seek(0)
+            while data := source.read(PART):
+                self._authority().check(s, read=True)
+                _require(out.write(data) == len(data), "short restore write")
+        self._authority().check(s, read=True)
+
+    def _copy(self, s, chain, out):
+        for block in self._blocks(chain):
             self._admit(s["request"], read=True, pinned=s)
             _require(out.write(block) == len(block), "short restore write")
+
+
+def _verified_event(s, attempt, receipt_id, occurred):
+    return cuts.event("CutReceipt", receipt_id, repo=s["repo"], occurred=occurred, actor={"kind": "unknown"},
+                      request=s["request"], attempt=attempt, target=s["target"], observed="verified")
 
 
 class Writer(Reader):
@@ -231,6 +282,40 @@ class Writer(Reader):
         if writer is not origin.writer or writer is reader:
             raise Denied("separate scoped writer required")
         self._writer = writer
+        self._prefix = (None, ())
+
+    @staticmethod
+    def _versions(s, receipt, parts):
+        yield _key(s, "cuts", s["target"]["descriptor"]), receipt["inventory"]
+        yield _key(s, "receipts", s["request"]), digest(encode(receipt))
+        for part in parts:
+            yield _key(s, "parts", part["sha256"]), part["sha256"]
+
+    def _inherited(self, parent):
+        """One bounded, location-specific version list. Never trust the list for object presence."""
+        if parent is None:
+            return
+        inventory, pins = self._prefix
+        if parent["inventory"] == inventory:
+            yield from pins
+            return
+        prior = _subject(self._authority().view, parent["request"], self._where)
+        chain = self._chain(prior, proof=True)
+        _require(chain[0][1]["inventory"] == parent["inventory"])
+        for s, receipt, parts in chain:
+            if parts is None:
+                doc, fetched = self._record(s)
+                _require(fetched == receipt)
+                parts = doc["parts"]
+            yield from self._versions(s, receipt, parts)
+
+    def _check_prefix(self, parent):
+        pins = []
+        for key, version in self._inherited(parent):
+            self._origin.unchanged(self._reader, key, version)
+            if len(pins) <= PIN_LIMIT:
+                pins.append((key, version))
+        return pins
 
     def claim(self, seconds):
         return self._origin.claim(self._writer, seconds)
@@ -245,29 +330,93 @@ class Writer(Reader):
             self._origin.put(self._writer, key, data, expected=expected, lease=lease,
                              check=lambda: self._admit(s["request"], pinned=s))
         except (LostReply, cuts.Conflict):
+            self._origin.fence(self._writer, lease)
             if self._origin.get(self._reader, key)[0] != data:
                 raise
         _require(self._get(key) == data, "readback mismatch")
 
+    def _local(self, view, cut):
+        decision = view.permissions.get((cut, "ordinary"))
+        if not decision:
+            raise cuts.Gap("missing predecessor disposition")
+        if view.status(cut, "ordinary") in ("held", "withdrawn"):
+            return None
+        target = view.events[decision]["data"]["target"]
+        if not self._where.matches(target) or target["receiptFormat"] != "v1":
+            return None
+        _require(decision in view.requests, "predecessor has no request")
+        return _subject(view, view.requests[decision], self._where)
+
     def _predecessor(self, s, key):
-        raw, version = self._origin.get(self._reader, key)
+        """Pin the actual pointer and reconcile required cuts in journal order, including skipped locations."""
         cut = s["occurrence"]
-        if raw is None:
-            _require("previous" not in cut, "missing predecessor")
-            return None, None, 0
-        head = _decode(raw)
-        prior = _subject(self._authority().view, head["request"], self._where)
-        if prior["occurrence"]["stream"] != cut["stream"]:
-            raise cuts.Conflict("wrong stream")
-        if prior["request"] == s["request"]:
-            return None, version, head["generation"]
-        old = prior["occurrence"]["cut"]
-        renewed = old == cut["cut"] and prior["target"]["permission"] < s["target"]["permission"]
-        if old != cut.get("previous") and not renewed:
-            raise cuts.Conflict("head has advanced")
-        _, receipt = self._record(prior)
-        _require(head["inventory"] == receipt["inventory"])
-        return receipt, version, head["generation"]
+        if "revises" in cut:
+            return None, False, None, 0, None
+        view = self._authority().view
+        raw, version = self._origin.get(self._reader, key)
+        current, generation = None, 0
+        if raw is not None:
+            head = _decode(raw)
+            prior = _subject(view, head["request"], self._where)
+            current, generation = prior["target"]["cut"], head["generation"]
+            if prior["occurrence"]["stream"] != cut["stream"]:
+                raise cuts.Conflict("wrong stream")
+            if prior["request"] == s["request"]:
+                return None, True, version, generation, head["inventory"]
+            if current == cut["cut"]:
+                _require(prior["target"]["permission"] < s["target"]["permission"])
+                return None, True, version, generation, None
+            # Backfill or renew an older occurrence without displacing its successor.
+            ancestor = None if current == cut.get("previous") else view.cut(current).get("previous")
+            while ancestor:
+                if ancestor == cut["cut"]:
+                    return None, False, None, 0, None
+                ancestor = view.cut(ancestor).get("previous")
+
+        # When several cuts are already requested, store every inventory and proof,
+        # then update the pointer once. A retry must still find the earlier receipts.
+        newest = view.heads[cut["stream"]]
+        move = (newest == cut["cut"] or (newest, "ordinary") not in view.permissions
+                or self._local(view, newest) is None)
+        parent = None
+        previous = cut.get("previous")
+        while previous:
+            local = self._local(view, previous)
+            if local is not None:
+                _require(view.verification(local["target"]), "earlier local cut not yet verified")
+                _, pinned = self._record(local)
+                if previous == current and local["request"] == head["request"]:
+                    _require(pinned["inventory"] == head["inventory"])
+                if previous == cut.get("previous"):
+                    parent = pinned
+            if previous == current:
+                break
+            previous = view.cut(previous).get("previous")
+        _require(previous == current, "unexpected current predecessor")
+        return parent, move, version, generation, None
+
+    def perform(self, request, source, lease, *, attempt, receipt, occurred):
+        """Return Q100 facts to append against the caller's pinned prefix. No journal writes here."""
+        s = self._admit(request)
+        view = self._authority().view
+        t = s["target"]
+        state = view.status(t["cut"], "ordinary")
+        if state == "verified":
+            self.verified(request)
+            return ()
+        if state == "performed":
+            return (self.readback(request, receipt, occurred),)
+        previous = view.attempts.get(request)
+        prior = dict(previous=previous) if previous else {}
+        tried = cuts.event("CutEffectAttempted", attempt, repo=s["repo"], occurred=occurred, actor={"kind": "unknown"},
+                           request=request, descriptor=t["descriptor"], result="performed", **prior)
+        readback = _verified_event(s, attempt, receipt, occurred)
+        if attempt == receipt or attempt in view.events or receipt in view.events:
+            raise cuts.Conflict("event identifier already allocated")
+        proof = self.transfer(request, source, lease)
+        if encode(proof["target"]) != encode(t) or self._authority().view.attempts.get(request) != previous:
+            raise cuts.Conflict("request moved during transfer")
+        return tried, readback
 
     def transfer(self, request, source, lease):
         """One attempt, outside the commit path. A durable inventory permits a source-free retry."""
@@ -276,17 +425,17 @@ class Writer(Reader):
         cut = s["occurrence"]
         receipt_key = _key(s, "receipts", request)
         if self._origin.inventory(self._reader, receipt_key) is not None:
-            result = self._verify(s)
+            result = self._verify(s)[0][1]
             self._admit(request, pinned=s)
             return result
 
         # A correction is historical. It cannot displace the current stream head.
-        move = "revises" not in cut
         head_key = _key(s, "current", [cut["stream"], s["target"]["encoding"]])
-        prior, version, generation = self._predecessor(s, head_key) if move else (None, None, 0)
+        prior, move, version, generation, resumed = self._predecessor(s, head_key)
         key = _key(s, "cuts", s["target"]["descriptor"])
         if self._origin.inventory(self._reader, key) is not None:
-            receipt = self._verify(s, proof=False)
+            receipt = self._verify(s, proof=False)[0][1]
+            pins = None
         else:
             _require(source is not None, "no rendered source or inventory")
             doc = _plan(s, source, prior)
@@ -297,14 +446,15 @@ class Writer(Reader):
                 body = _block(source, part["bytes"])
                 _require(digest(body) == part["sha256"], "source changed")
                 self._put(s, lease, _key(s, "parts", part["sha256"]), body)
+            pins = self._check_prefix(doc["parent"])
             self._put(s, lease, key, raw)
             receipt = _receipt(s, raw)
 
         if move:
-            if prior is None and version is not None:
+            if resumed is not None:
                 # Crash after moving, before the immutable receipt.
                 raw, now = self._origin.get(self._reader, head_key)
-                _require(now == version and _decode(raw)["inventory"] == receipt["inventory"])
+                _require(now == version and resumed == receipt["inventory"])
             else:
                 head = dict(schema="session-current/v1", generation=generation + 1, nonce=token_hex(16),
                             owner=lease.generation, request=request, inventory=receipt["inventory"])
@@ -312,4 +462,8 @@ class Writer(Reader):
         self._put(s, lease, receipt_key, encode(receipt))
         self._origin.fence(self._writer, lease)
         self._admit(request, pinned=s)
+        if pins is not None:
+            pins.extend(self._versions(s, receipt, doc["parts"]))
+            if len(pins) <= PIN_LIMIT:
+                self._prefix = (receipt["inventory"], tuple(pins))
         return receipt

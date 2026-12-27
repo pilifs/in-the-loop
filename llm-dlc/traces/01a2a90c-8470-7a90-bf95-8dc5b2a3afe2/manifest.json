@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T09:07:58.965Z",
-  "duration_seconds": 229855,
+  "ended": "2026-12-27T09:23:32.606Z",
+  "duration_seconds": 230788,
   "stats": {
     "turns": 29,
-    "api_calls": 1511,
-    "tool_calls": 3143,
-    "tool_errors": 23,
+    "api_calls": 1570,
+    "tool_calls": 3243,
+    "tool_errors": 25,
     "compactions": 3,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 2683572,
-      "output_tokens": 497693,
-      "cache_read_input_tokens": 415999804,
+      "input_tokens": 2740650,
+      "output_tokens": 528754,
+      "cache_read_input_tokens": 431898245,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1655,
-    "exec": 1381,
+    "Bash": 1696,
+    "exec": 1440,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2026-12-26T15:55:19.475Z",
-      "ended": "2026-12-27T09:07:58.965Z",
+      "ended": "2026-12-27T09:23:32.606Z",
       "turns": 6,
-      "api_calls": 196,
+      "api_calls": 255,
       "usage": {
-        "input_tokens": 345318,
-        "output_tokens": 53230,
-        "cache_read_input_tokens": 25645351,
+        "input_tokens": 402396,
+        "output_tokens": 84291,
+        "cache_read_input_tokens": 41543792,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 238405
+      "peak_context_tokens": 294844
     }
   ],
   "log": {
-    "sha256": "2d93f4257f10198455d62909e3f84483a35c0d4a26aa2e6845bdfb49cc0f887e",
-    "bytes": 15284325,
-    "lines": 12351,
+    "sha256": "b1bb516035d3953c7f5c13dbb8ae37813156828256ee07b6cea828606fe52335",
+    "bytes": 15748226,
+    "lines": 12878,
     "gzip_bytes": null,
-    "cutId": "1cafb840c52dad38b1dc49ce2de7ecf936516146cdf2cffd383b400d2ad2fbf7",
+    "cutId": "ca22824b4c5d557a095ca7d85da7910d9c98162e4edfa9cdf78b54b0d0a5ad26",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -429,6 +429,14 @@
       "summary": "Store rendered session cuts as immutable deltas in a private fixture",
       "body": "Require a scoped service reader and writer, the exact requested target and current authority. Check the rendered prefix, read back each new part and inventory, and conditionally advance the stream pointer. Keep historical and gzip restore independent of the source. The disposable transport models failure and ownership changes without changing the originals adapter or any production path. All 41 affected quick checks passed and 222 saved cases agreed.",
       "log_sha256": "2d93f4257f10198455d62909e3f84483a35c0d4a26aa2e6845bdfb49cc0f887e"
+    },
+    {
+      "change_id": "kzrnotmnzkxtpvolkqmrrnwrkxsrqupq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify session custody across recovery, relocation and withdrawals",
+      "body": "Connect physical readback to the session events contract. Preserve every cut before moving a shared head, allow historical renewals and check inherited versions before proposing custody. Exercise independent observation, legacy gzip and the parity example. The rehearsal restored 10, 12 and 15 MiB after sending 15 MiB in total. Version probes still grow with history. The changed quick series passed 201 tests and 223 saved replays. No live adapter or switch is included.",
+      "log_sha256": "b1bb516035d3953c7f5c13dbb8ae37813156828256ee07b6cea828606fe52335"
     }
   ],
   "logs": {
@@ -780,6 +788,15 @@
       "lines": 12351,
       "gzip_bytes": null,
       "cutId": "1cafb840c52dad38b1dc49ce2de7ecf936516146cdf2cffd383b400d2ad2fbf7",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "b1bb516035d3953c7f5c13dbb8ae37813156828256ee07b6cea828606fe52335": {
+      "url": null,
+      "bytes": 15748226,
+      "lines": 12878,
+      "gzip_bytes": null,
+      "cutId": "ca22824b4c5d557a095ca7d85da7910d9c98162e4edfa9cdf78b54b0d0a5ad26",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
