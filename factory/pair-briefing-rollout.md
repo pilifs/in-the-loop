@@ -122,7 +122,9 @@ command, expected status and independent reversal before proceeding.
    a preconfigured exact origin, separate scope and a 0600 Unix socket in its
    own 0700 directory outside the checkout. Use an absolute path without links,
    at most 107 bytes. Check identity, publication time, holds and denial before
-   connecting. Refuse uncertain disclosure. Leave the board-only viewer in
+   connecting. Refuse uncertain disclosure. A read must not wait for a write.
+   In the invented source it does, and [a slow disk](../llm-dlc/loops/pairs-briefing-mat-11-results.md#a-read-behind-a-slow-write)
+   leaves the page empty until the next check. Leave the board-only viewer in
    place if any check fails. Withdraw the new read grant and stop only the
    new source.
 

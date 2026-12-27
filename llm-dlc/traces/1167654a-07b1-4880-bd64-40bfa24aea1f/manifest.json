@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-27T05:13:15.070Z",
-  "duration_seconds": 216246,
+  "ended": "2026-12-27T07:21:23.112Z",
+  "duration_seconds": 223934,
   "stats": {
-    "turns": 179,
-    "api_calls": 1509,
-    "tool_calls": 2007,
+    "turns": 183,
+    "api_calls": 1540,
+    "tool_calls": 2047,
     "tool_errors": 28,
     "compactions": 16,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 3380,
-      "output_tokens": 1882667,
-      "cache_read_input_tokens": 407203663,
-      "cache_creation_input_tokens": 6762339
+      "input_tokens": 3452,
+      "output_tokens": 1917293,
+      "cache_read_input_tokens": 415268089,
+      "cache_creation_input_tokens": 7108636
     }
   },
   "tools": {
-    "Bash": 1926,
+    "Bash": 1965,
     "Monitor": 23,
     "TaskStop": 20,
-    "ToolSearch": 12,
+    "ToolSearch": 13,
     "SendMessage": 7,
     "CronCreate": 5,
     "CronDelete": 5,
@@ -275,24 +275,24 @@
     {
       "index": 16,
       "started": "2026-12-27T03:20:38.123Z",
-      "ended": "2026-12-27T05:13:15.070Z",
-      "turns": 0,
-      "api_calls": 40,
+      "ended": "2026-12-27T07:21:23.112Z",
+      "turns": 4,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 80,
-        "output_tokens": 52883,
-        "cache_read_input_tokens": 6037613,
-        "cache_creation_input_tokens": 203765
+        "input_tokens": 152,
+        "output_tokens": 87509,
+        "cache_read_input_tokens": 14102039,
+        "cache_creation_input_tokens": 550062
       },
-      "peak_context_tokens": 225316
+      "peak_context_tokens": 314322
     }
   ],
   "log": {
-    "sha256": "7b5641a88f453b8e60d760fde5386f2a6edef6f57930e49d6aba90878bb781ce",
-    "bytes": 17113102,
-    "lines": 16721,
+    "sha256": "0c65ad157b9614c247053ca4eb12c2a25cf35fd5705c796c299985da05829850",
+    "bytes": 17406483,
+    "lines": 17040,
     "gzip_bytes": null,
-    "cutId": "ae883f9588dcee6ed627f2cafb21881deb73471e4585f370cb66935731f3fe86",
+    "cutId": "5e523a8adbcd9eecf1d907db89361c1afd9345e54d7ee121c2832b3a83909019",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -1257,6 +1257,14 @@
       "summary": "Let a restarted briefing wait for every command of the old one",
       "body": "A command can outlive its caller and its socket. The restart gave up on it after four seconds and opened the ledger again, and the late command then wrote over the newer state. A review that had ended showed as queued after the next restart. MAT found this with a delayed acceptance.\n\nEverything that writes to the ledger now runs in one pool, and leaving the pool waits for all of it. MAT's reproduction keeps its one result, and the new quick test fails on the earlier draft. The random trial ran again on this code: 53 accepted reviews in six sources, 36 of them met by a restart, no second delivery, no gap on the board. The signal check no longer waits without a limit.\n\nQuick tests and 218 saved cases passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7b5641a88f453b8e60d760fde5386f2a6edef6f57930e49d6aba90878bb781ce"
+    },
+    {
+      "change_id": "klnxryosotwlnpntqzkvtvvwkzlonmro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain the slow list request of the joint briefing rehearsal",
+      "body": "The viewer saw one list request take 1.9 seconds. That is the time that the listener gives an exchange. A read waits while the source writes a document, and a write waits about six times for the disk. With 0.4 seconds added to each wait the same delay appears, the reader gets nothing and no old content. Withdrawal closes at once even then.\n\nThe page for going live now asks that a read must not wait for a write. The number of comparisons is given in all, as the viewer reported it. Only two pages change. Quick tests and 218 saved cases passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0c65ad157b9614c247053ca4eb12c2a25cf35fd5705c796c299985da05829850"
     }
   ],
   "logs": {
@@ -2139,6 +2147,15 @@
       "lines": 16721,
       "gzip_bytes": null,
       "cutId": "ae883f9588dcee6ed627f2cafb21881deb73471e4585f370cb66935731f3fe86",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "0c65ad157b9614c247053ca4eb12c2a25cf35fd5705c796c299985da05829850": {
+      "url": null,
+      "bytes": 17406483,
+      "lines": 17040,
+      "gzip_bytes": null,
+      "cutId": "5e523a8adbcd9eecf1d907db89361c1afd9345e54d7ee121c2832b3a83909019",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

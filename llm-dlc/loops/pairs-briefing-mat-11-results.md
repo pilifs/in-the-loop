@@ -27,8 +27,8 @@ following browser results come from the viewer team's 27 December report
 
 For each visible briefing, the viewer compared the document in the tab with
 the source's digest for the same publication. It then read the rendered fields
-back against that document. **All 99 comparisons matched**, 33 per engine,
-with no misses or unchecked documents. Four times a version advanced between
+back against that document. **All 99 comparisons matched**, with no misses
+or unchecked documents. Four times a version advanced between
 reads and the viewer obtained a fresh pair. The checks covered ordering, seats,
 words, marks, times, reasons, ownership, gates, groups, coverage and the advisor.
 Overview and Work updates matched the same v2 board after every step.
@@ -61,7 +61,8 @@ All 1,171 document comparisons across twelve runs matched. Three runs stopped
 early. The viewer team corrected two script errors involving a retired ID and
 a previous tab document. WebKit stalled opening a board page in another run.
 One earlier list request took 1.9 seconds. The step was unknown and the delay
-did not recur in the next nine runs.
+did not recur in the next nine runs. A [slow disk](#a-read-behind-a-slow-write)
+has the same effect.
 
 The joint run did not exercise 429 or timed session and review expiry against
 Factory. The viewer tested those with its own stand-in. The page computes the
@@ -90,6 +91,23 @@ trailing newline. Comparisons used the same scope, epoch and version.
 Across 142 exchanges the maximum observed socket time was 119 ms.
 See the [64-pair timings](pairs-briefing-mat-10-results.md#measurements)
 for the earlier source. Those measurements exclude browser polling.
+
+### A read behind a slow write
+
+The listener gives each exchange 1.9 seconds. A read waits while the source writes a new
+document, and one such write waits about six times for the disk. Factory delayed each of
+these waits on purpose while a client kept reading.
+
+| Added to each wait | Longest read during a write | What the reader got |
+|---|---|---|
+| nothing | 0.14 s | the document |
+| 0.1 s | 0.92 s | the document |
+| 0.4 s | 1.92 s | nothing, or 503 |
+
+This reproduces the 1.9 seconds that the viewer saw once on a busy machine. It doesn't
+prove that this was the reason there. No old or wrong content appeared, the page only has
+nothing to show until its next check. Withdrawal doesn't wait for the disk: with 0.4 and
+1 second added, no read that began after `access withheld` got any content.
 
 ## Restarts and switching off
 
