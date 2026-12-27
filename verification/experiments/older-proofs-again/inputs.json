@@ -62,29 +62,73 @@
    "286-1": "its step for the constructed mutant downloads a sources JAR from Maven Central by its URL, and the local cache doesn't have it. The row's other steps reach the checker once the pinned JARs are laid from the cache",
    "287-1": "its step for the constructed mutant downloads a sources JAR from Maven Central by its URL, and the local cache doesn't have it. The row's other steps reach the checker once the pinned JARs are laid from the cache",
    "289-1": "its step for the constructed mutant downloads a sources JAR from Maven Central by its URL, and the local cache doesn't have it. The row's other steps reach the checker once the pinned JARs are laid from the cache",
-   "290-1": "its step for the constructed mutant downloads a sources JAR from Maven Central by its URL, and the local cache doesn't have it. The row's other steps reach the checker once the pinned JARs are laid from the cache",
-   "307-1": "its script's preparation fetches a pinned commit from github.com/spring-projects/spring-security",
-   "307-2": "its script's preparation fetches a pinned commit from github.com/spring-projects/spring-security"
+   "290-1": "its step for the constructed mutant downloads a sources JAR from Maven Central by its URL, and the local cache doesn't have it. The row's other steps reach the checker once the pinned JARs are laid from the cache"
   },
   "older-example-proofs": {
-   "105": "3 of 3 tasks stop in their preparation (fix-property, fix-property-before, regression): it fetches a pinned commit from github.com/apache/commons-numbers",
-   "285": "1 of 4 tasks stop in their preparation (mutant-security): it fetches a pinned commit from github.com/spring-projects/spring-boot",
-   "309": "4 of 4 tasks stop in their preparation (powers-fix, powers-parent, zero-fix, zero-parent): it fetches a pinned commit from github.com/apache/commons-math",
-   "310": "7 of 7 tasks stop in their preparation (clock-fix-observed, clock-fix-short-crossings, clock-parent-observed, clock-parent-short-crossings, reversal-fix-observed, reversal-parent-observed, same-day-observed): it fetches a pinned commit from github.com/ThreeTen/threetenbp",
-   "311": "5 of 5 tasks stop in their preparation (absent-fix, absent-parent, last-match-fix, last-match-parent, single-unit): it fetches a pinned commit from github.com/apache/commons-lang",
-   "313": "4 of 4 tasks stop in their preparation (numeric-fix, numeric-parent, raw-bits-fix, raw-bits-parent): it fetches a pinned commit from github.com/apache/commons-lang",
-   "315": "6 of 6 tasks stop in their preparation (format-fix, format-parent, parse-fix, parse-parent, round-trip-fix, round-trip-parent): it fetches a pinned commit from github.com/ThreeTen/threeten-extra",
-   "316": "6 of 6 tasks stop in their preparation (equals-fix, equals-parent, hash-contract-fix, hash-contract-parent, rows-fix, rows-parent): it fetches a pinned commit from github.com/apache/commons-csv",
-   "319": "8 of 8 tasks stop in their preparation (entries-fix, entries-parent, lookup-fix, lookup-parent, size-fix, size-parent, unique-fix, unique-parent): it fetches a pinned commit from github.com/google/guava",
-   "320": "6 of 6 tasks stop in their preparation (membership-fix, membership-parent, other-count-fix, other-count-parent, total-fix, total-parent): it fetches a pinned commit from github.com/apache/commons-collections",
-   "321": "8 of 8 tasks stop in their preparation (lower-fix-observed, lower-parent-observed, populated-lower-fix-observed, populated-lower-parent-observed, populated-upper-fix-observed, populated-upper-parent-observed, upper-fix-observed, upper-parent-observed): it fetches a pinned commit from github.com/jfree/jfreechart",
-   "326": "6 of 6 tasks stop in their preparation (adjacent-fix, adjacent-parent, quoting-fix, quoting-parent, separated-fix, separated-parent): it fetches a pinned commit from github.com/apache/commons-lang",
-   "327": "10 of 10 tasks stop in their preparation (days-fix-observed, days-parent-observed, march-fix-observed, march-parent-observed, normal-fix-observed, normal-parent-observed, reversal-fix-observed, reversal-on-returns-fix-observed, reversal-on-returns-parent-observed, reversal-parent-observed): it fetches a pinned commit from github.com/JodaOrg/joda-time",
-   "328": "6 of 6 tasks stop in their preparation (bits-fix, bits-parent, normal-fix, normal-parent, small-fix, small-parent): it fetches a pinned commit from github.com/apache/commons-math",
-   "329": "4 of 4 tasks stop in their preparation (point-fix, point-parent, presence-fix, presence-parent): it fetches a pinned commit from github.com/apache/commons-geometry",
-   "335": "2 of 4 tasks stop in their preparation (mean-32-mutant, mean-64-mutant): it fetches a pinned commit from github.com/google/guava",
-   "336": "4 of 8 tasks stop in their preparation (first-64-last, first-8-last, frame-64-last, frame-8-last): it fetches a pinned commit from github.com/google/guava",
-   "346": "4 of 8 tasks stop in their preparation (first-64-last, first-8-last, frame-64-last, frame-8-last): it fetches a pinned commit from github.com/google/guava"
+   "105": "its preparation builds the project itself (route upstream-build, Maven with JDK 11, no captured build). The pinned commits are in the local mirror commons-numbers.git, but the build takes Maven, its plugins and the project's dependencies from Maven Central, and JDK 11 is not among the declared inputs"
+  }
+ },
+ "mirrors": {
+  "operation": {
+   "schema": "itl-readiness-operation/v1",
+   "title": "Read the local git mirrors that the pinned commits of the older examples are taken from",
+   "consumer": "older-proofs-again",
+   "describes": {
+    "project": "in-the-loop",
+    "finding": "VF-055",
+    "task": "local git mirrors for the recheck of older proofs",
+    "platform": "linux-x86_64"
+   },
+   "level": "readable",
+   "base": {
+    "path": "/usr/share/base-files",
+    "why": "Nothing is fetched and nothing is built here. A job of the recheck whose preparation needs a pinned commit of a project takes it from the project's bare mirror in this folder (TARGETS_GIT_MIRRORS; examples/tools/targets/runtime_upstream.py, `mirror`). The folder is read as it is, with no digest: a mirror grows when it is fetched, and what pins the bytes is the commit's ID, which the checkout checks, and the tree it records. A mirror that is missing, belongs to another project or lacks the commit stops the task."
+   },
+   "repositories": [],
+   "reads": [
+    "~/.cache/in-the-loop/git-mirrors"
+   ],
+   "task": {
+    "steps": [
+     {
+      "name": "Confirm the folder of local git mirrors",
+      "run": "set -eu\ntest -d \"$HOME/.cache/in-the-loop/git-mirrors\""
+     }
+    ]
+   },
+   "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "2m"
+   }
+  },
+  "variables": {
+   "TARGETS_GIT_MIRRORS": "~/.cache/in-the-loop/git-mirrors"
+  },
+  "rows": {
+   "older-example-proofs": {
+    "285": "https://github.com/spring-projects/spring-boot",
+    "309": "https://github.com/apache/commons-math",
+    "310": "https://github.com/ThreeTen/threetenbp",
+    "311": "https://github.com/apache/commons-lang",
+    "313": "https://github.com/apache/commons-lang",
+    "315": "https://github.com/ThreeTen/threeten-extra",
+    "316": "https://github.com/apache/commons-csv",
+    "319": "https://github.com/google/guava",
+    "320": "https://github.com/apache/commons-collections",
+    "321": "https://github.com/jfree/jfreechart",
+    "326": "https://github.com/apache/commons-lang",
+    "327": "https://github.com/JodaOrg/joda-time",
+    "328": "https://github.com/apache/commons-math",
+    "329": "https://github.com/apache/commons-geometry",
+    "335": "https://github.com/google/guava",
+    "336": "https://github.com/google/guava",
+    "346": "https://github.com/google/guava"
+   },
+   "older-answers-beside-the-route": {
+    "307-1": "https://github.com/spring-projects/spring-security",
+    "307-2": "https://github.com/spring-projects/spring-security"
+   }
   }
  }
 }
