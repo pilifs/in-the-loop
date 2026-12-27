@@ -138,6 +138,8 @@ first commit on the queue head's first-parent history containing the job and all
 Later edits to the checker leave that source unchanged. The verification workload builds or reuses
 `jvmcontract` from the selected commit's `lib` tree. Ordinary priorities and the runner's minimum still apply.
 Job format 13 keeps an earlier runner from admitting the job. A batch retry keeps the condition.
+The [offline checker build comparison](../verification/experiments/checker-builds/README.md) examines
+which rebuilds a narrower rule could identify in advance and why the full tree still matters.
 
 ### Rehearsing a release
 
