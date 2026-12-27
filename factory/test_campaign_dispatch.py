@@ -241,20 +241,27 @@ class Send(unittest.TestCase):
             with self.assertRaises(Problem):
                 self.c.manifest(batch)
 
-    def test_a_revoke_only_compares_the_grant_slot(self):
+    def test_a_revoke_compares_the_grant_and_campaign_together(self):
         d = self.d
         d.scope = key("scope")
         prior = key("first")
         raw = self.c.cancellation("atlas", prior)
         d.verifier.verify.return_value = decode(raw)
         d.vault.save.return_value = key("saved")
+        state = dict(self.view, state="active")
+        head = state["head"]
+        selected = {channel.permission_slot("atlas"): (prior, 3), "campaign/v1/atlas": (head, 2)}
         with (patch.object(d.work, "show", return_value=None),
-              patch.object(d.work, "value", return_value=(prior, 3)) as value,
+              patch("factory.services.campaigns._fold", return_value=(state, head, [1, 2], 1)),
+              patch.object(d.work, "value", side_effect=selected.__getitem__),
               patch.object(d.work, "apply") as apply):
-            self.c.commit(raw, b"trial")
+            ref = self.c.commit(raw, b"trial")
             self.assertIsNone(apply.call_args.kwargs.get("expect"))
             self.assertIn(itl.put(channel.permission_slot("atlas"), None, 3), apply.call_args.args)
-            value.return_value = (key("other"), 4)
+            pause = apply.call_args.args[2]["record"]
+            self.assertEqual(pause["data"], dict(campaign="atlas", action="pause", previous=head, generation=1, evidence=ref))
+            self.assertIn(itl.put("campaign/v1/atlas", pause["id"], 2), apply.call_args.args)
+            selected[channel.permission_slot("atlas")] = (key("other"), 4)
             with self.assertRaises(Problem):
                 self.c.commit(raw, b"trial")
             apply.assert_called_once()

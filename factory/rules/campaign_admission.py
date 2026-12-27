@@ -10,7 +10,10 @@ FINAL = ("checks", "owner", "parent", "published", "ended")
 def attempt(document):
     """What one attempt is about. CAM-05's submission ID already binds the freeze, the verdict, the checks and the manager's tenure.
     Its digest is the evidence of what was sent, and the writer's own name for the attempt."""
-    return {name: document[name] for name in ("submission", "freeze", "expectedBase", "revision")}
+    fields = {name: document[name] for name in ("submission", "freeze", "expectedBase", "revision")}
+    if "grant" in document:  # Previous receipts keep their original identity.
+        fields["grant"] = document["grant"]
+    return fields
 
 
 def answered(sent, receipt):

@@ -20,6 +20,7 @@ from factory.rules.campaigns import DISPATCHER, TERMINAL, require
 from factory.rules.pair_dispatch import decode
 from . import campaign_trials as trials, campaigns, pair_evidence, pair_moves
 from .campaign_integration import Integration, WRITER, _last
+from .dispatch_campaign import execution
 
 
 class Returning:
@@ -31,7 +32,8 @@ class Returning:
     def __call__(self, request):
         a = self.admission
         with a.i.deciding():
-            require(a.document(self.document["freeze"], sent=True) == self.document, "the return changed after it was sent")
+            document = a.document(self.document["freeze"], sent=True)
+            require(document == self.document, "the return changed after it was sent")
             require((request["submission"], request["attempt"], request["before"], request["candidate"]) == (
                 self.document["submission"], key(rules.attempt(self.document)), self.document["expectedBase"], self.document["revision"]),
                 "the writer has another attempt")
@@ -71,13 +73,17 @@ class Admission:
         """The one return that can be admitted now, with who answers for each commit in it. With SENT it has to be the attempt
         that was recorded before the writer heard of it. A new verdict on the same freeze makes another one."""
         ready = self.i.ready(frozen, sent=sent)
-        require(not sent or rules.attempt(ready) == self._sent(frozen), "this is another attempt than the one that was sent")
         rules.complete(ready)
         view = self.i.branch.inspect(self.name)
         seats = campaign_line.kept(self.authority, key(self.name))[campaign_line.SEATS]
         seats = campaign_line.seats(self.authority, seats)
         require(seats["campaign"] == self.name and seats["workspaces"].keys() == self._reserved(view), "the writer has other reservations")
-        return dict(ready, coverage=self._coverage(ready), replaces=self._replaces(frozen))
+        document = dict(ready, coverage=self._coverage(ready), replaces=self._replaces(frozen))
+        prior = self._sent(frozen) if sent else None
+        # Returning asks again after the writer's checks, under both locks.
+        document["grant"] = execution(self.work, view, returning=True, members=ready["members"])
+        require(not sent or rules.attempt(document) == prior, "this is another attempt than the one that was sent")
+        return document
 
     def _replaces(self, frozen):
         """What became of the freeze before this one, and the writer's attempt if one was sent. None for the first."""
@@ -132,6 +138,10 @@ class Admission:
         require(actor == WRITER, "only the canonical watcher submits")
         self.authority.settle_before_retry()
         reply, stale = self._reply(frozen), None
+        if reply == "unknown":
+            found = self.settle(actor, frozen)
+            if found["result"] != "unknown":
+                return found
         if reply in (None, "unknown"):
             try:
                 with self.i.deciding():

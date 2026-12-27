@@ -123,6 +123,34 @@ receive it. Revocation names one exact grant. A replacement needs a
 new signature and can follow expiry or explicit revocation. No grant
 renews itself.
 
+Revocation and the [campaign pause](campaigns.md) share one Work transaction.
+The permission and membership generations fence it independently of other
+campaigns. An existing pause keeps its previous phase. A terminal campaign
+stays terminal. If a final decision already holds the campaign lock, retry
+the same signed revocation after the decision. Repeating a committed
+revocation returns its original ID and cannot revoke a later grant.
+
+To continue after revocation, restore the protections and obtain a fresh
+signature for the current manager while paused. The dispatcher then
+records a separate `resume`. Neither step substitutes for the other.
+The workshop keeps the dispatcher that verifies the grant and supplies
+its clock. After reopening a journal, bind that trusted dispatcher with
+`journal.bind_dispatch(dispatch)` before relying on the selected grant.
+A missing verifier stops progress.
+
+The same order applies during consolidation. [Return admission](campaign-admission.md)
+requires a current permission even when all earlier checks passed.
+If a standalone workshop has already finished its private work, the operator
+can sign its first grant during protected consolidation. This also works
+while paused. An unprotected campaign or one on hold cannot get a grant.
+An expired permission cannot authorize that decision. Reading the clock
+does not record a pause.
+
+Once an accepted return has been reconciled, close the campaign before
+revoking its grant. Revoking earlier preserves the receipt but pauses
+closure too. Closing then requires a new grant and a dispatcher resume.
+Abandonment remains available. Expiry alone does not prevent closure.
+
 If another writer advances the journal during approval, the dispatcher
 can recheck the same bytes and signature up to four more times. A change
 to the signed document itself requires the operator to review it again.
@@ -183,7 +211,8 @@ operating decision.
 
 A global stop invalidates the old protections. Restore them through
 CAM-01, retire any active permission and obtain a new signature over
-the current control generations. The same manager can then resume
+the current control generations. After a revocation the dispatcher must
+also resume the campaign. The same manager can then resume
 the original round if the rest of the commission, advisor, objective
 and allowed work are unchanged. Reconcile each missed delivery as
 above. A stop never issues a replacement automatically.

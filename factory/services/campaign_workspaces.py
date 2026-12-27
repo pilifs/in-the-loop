@@ -214,7 +214,7 @@ class Branches:
 
     def reconcile(self, actor, campaign):
         """Finish what the last recorded decision began. It moves the ref by that one step and makes the new workspace, nothing else."""
-        with pairing.lock(pairing.common_dir(self.root), "campaign-state-" + campaign):
+        with campaigns.decision_lock(self.work, campaign):
             return self._reconcile(actor, campaign)
 
     def _reconcile(self, actor, campaign):
@@ -337,6 +337,10 @@ class Round(Private):
     def settle(self, identity):
         view, work, data = self.view, self.branches.work, self.data
         require(view["eligible"], "campaign work is inactive")
+        from .dispatch_campaign import execution, permission_slot
+        grant_slot = permission_slot(self.campaign)
+        generation = work.value(grant_slot)[1]
+        execution(work, view)
         if repair := view.get("correction"):
             from .campaign_queue import CampaignQueue
             task = CampaignQueue(work).inspect(self.campaign)["tasks"][repair["task"]]
@@ -345,6 +349,7 @@ class Round(Private):
                     "only the assigned correction round may join")
         _, decision, history = self.branches._fold(self.campaign)
         names = {campaigns.PREFIX + self.campaign: len(view["history"]), self.branches._pointer(self.campaign): len(history),
+                 grant_slot: generation,
                  "dispatch/stopped": view["control"]["dispatchGeneration"]}
         claimed = [pairing.reservation(field, data[field]) for field in ("seat", "team", "workspace", "folder")]
         claimed.append(pairing.reservation("owner", owner(self.actor)))

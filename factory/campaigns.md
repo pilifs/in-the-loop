@@ -130,7 +130,7 @@ protections, so the fixture needs fresh evidence before any work can resume.
 | `start` | The dispatcher can activate an admitted, protected campaign. |
 | `pause` | Either actor stops new work and retains the prior phase, work, holds and all reservations. |
 | `replace` | While paused, the dispatcher gives a new session digest as `replacement`. Ownership changes atomically, the generation advances and the old protections lapse. |
-| `resume` | The dispatcher restores the previous phase after rechecking ownership and protections. Resuming a paused admission still requires start. |
+| `resume` | The dispatcher restores the previous phase after rechecking ownership, protections and any [execution grant](campaign-dispatch.md). A revoked grant must first be replaced. Resuming a paused admission still requires start. |
 | `open`, `settle` | Record an unresolved `item` digest against a retained `team` while active. Settle by exact item with evidence. Only the dispatcher can reconcile inactive work. |
 | `hold`, `clear` | Either actor can record a hold by `item`. Only the dispatcher can clear it. Holds block start, resume, work, consolidation, closure and release. |
 | `consolidate` | Either actor freezes new work on an active campaign after reconciling outstanding items. |

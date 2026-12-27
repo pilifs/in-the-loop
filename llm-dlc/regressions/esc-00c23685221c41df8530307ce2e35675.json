@@ -1,0 +1,40 @@
+{
+  "id": "esc-00c23685221c41df8530307ce2e35675",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory campaign revocation",
+  "paths": [
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "head": "3c4b6f8690000b24b4c5f5460b0b6897fad6788b",
+  "submitted": "3c4b6f8690000b24b4c5f5460b0b6897fad6788b",
+  "firstFailure": "3c4b6f8690000b24b4c5f5460b0b6897fad6788b",
+  "originalRun": "mat-q177",
+  "detectingRun": "mat-q177, ma-r first review",
+  "symptom": "A protected workshop that finished its private work before its first signature could neither get permission nor submit the return.",
+  "evidence": "llm-dlc/loops/campaign-revocation-results.md#first-permission-at-consolidation",
+  "expected": "A first signed grant is possible during protected consolidation. A pause still needs an independent dispatcher resume.",
+  "invariant": "An unsigned return must be blocked without making a valid later signature impossible.",
+  "cause": "The signing rule required an earlier permission generation to authorize the first one after consolidation.",
+  "miss": "missing case",
+  "whyMissed": "The workshop acquired the initial permission before assignment and exercised only renewals at consolidation.",
+  "lesson": "Test first authorization at the last protected phase as well as renewal.",
+  "strategy": "campaign-revocation",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_revocation.py::Revocation.test_first_permission_at_consolidation_requires_protection_and_resume_if_paused",
+      "strategy": "unit",
+      "claim": "A protected first grant can cover the completed work. It does not resume a paused campaign.",
+      "control": "Refuse a missing protection, sign after restoration and require a separate resume.",
+      "reason": "A renewal already has a prior generation, hiding the failure of first authorization.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-revocation-results.md#first-permission-at-consolidation"
+      }
+    }
+  ],
+  "owner": "Factory campaigns",
+  "next": "Keep the first signature and renewal in the same recovery controls.",
+  "fix": "e18355f60b11f559d0fffcbc9764b4e6f7d69d13"
+}
