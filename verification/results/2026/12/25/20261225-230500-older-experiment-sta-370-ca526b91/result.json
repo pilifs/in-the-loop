@@ -1,0 +1,869 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-230500-older-experiment-sta-370-ca526b91",
+  "title": "Ask 38 older statements of example 370's experiments again",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 20.3s, peak 162.6 MiB (estimated 10m00s, 3.0 GiB); 34 output file(s) changed",
+  "attention": [
+    "step 1 (run and compare) exited 1, expected 0"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-230500-older-experiment-sta-370-ca526b91.json",
+    "sha256": "64eb342428901a85c459ca9ad1b01c7f5150540b5badc677f226e0037bc83267",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-230500-older-experiment-sta-370-ca526b91",
+      "title": "Ask 38 older statements of example 370's experiments again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 370-spring-role-hierarchy rests on 38 answers that an older checker gave in experiments outside its tasks' receipts (3 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "370"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+      "case": "370",
+      "batch": {
+        "id": "older-experiment-statements",
+        "row": "370",
+        "work": "ca526b9172c963c7ec1ce85ef19ce0220dc2a34bce70886f264250bb21904118"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T23:05:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "10m",
+        "timeout": "45m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py experiments 370"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/experiments/370.json",
+        "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:30:51+00:00",
+  "finishedAt": "2026-12-27T04:31:50+00:00",
+  "wallSeconds": 59.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 48,
+      "active": [
+        44,
+        45,
+        46,
+        47
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 44,
+          "cpus": 2.0,
+          "memoryBytes": 4294967296
+        },
+        {
+          "sequence": 45,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 46,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 47,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71381090304
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 2700.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 600.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 170483712,
+    "wallSeconds": 20.3,
+    "cpuSeconds": 31.8,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 370",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 20.06831886403961,
+        "truncated": false
+      },
+      "timeoutSeconds": 2700.0,
+      "cancelled": false,
+      "wallSeconds": 20.269,
+      "cpuSeconds": 31.776,
+      "cpuThrottledSeconds": 2.377,
+      "peakMemoryBytes": 170483712,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 28,
+        "bytes": 2486,
+        "sha256": "ecf43bdd91347c1f84322d5f59a62b7d5a02b00c536918b1687263aa3a043c26",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "32 original reachable-name and manager comparisons on each of LF, CRLF and pipe",
+        "",
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_witness.py\", line 187, in <module>",
+        "    measure(cli.parse_args().replay)",
+        "    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_witness.py\", line 173, in measure",
+        "    qualify_proof((DEST / p[\"stdout\"]).read_bytes(), method, prior[\"proofs\"][1][\"assumptions\"])",
+        "    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_witness.py\", line 111, in qualify_proof",
+        "    launch.require(native_selectors.disposition(row, target, lines.BOUNDS, 0) == (\"established\", None)",
+        "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   and not row[\"throws\"] and not row[\"counterexample\"] and not row[\"problem\"]",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   and row[\"stated\"][\"checker\"][\"fallback\"] is None",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                   and row[\"stated\"][\"assumptions\"] == assumptions, \"incomplete or differently scoped witness proof\")",
+        "                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_launch.py\", line 26, in require",
+        "    raise ValueError(detail)",
+        "ValueError: incomplete or differently scoped witness proof",
+        "A alone grants on LF and CRLF. On pipe the reachable names contain three pipe-suffixed or joined terms and D is denied.",
+        "",
+        "before | ROLE_ 5 | CUSTOM_PREFIX_ 5",
+        "landed | ROLE_ 5 | CUSTOM_PREFIX_ 5",
+        "",
+        "build.py exited 1",
+        "370-spring-role-hierarchy: 37 of 38 verdicts are the same; changed or missing: fluent-counterexample/decision.stdout"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370.json",
+      "change": "added",
+      "bytes": 20156,
+      "sha256": "dc516e9dad5258771e3e1c27d97933095ada4b5a42b02dc6bfea4cca020b41be",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/HierarchyEdge.jvm-bytecode",
+      "change": "added",
+      "bytes": 1291,
+      "sha256": "869e1bec07f37cec2f184cc12e85c42c271c343b243dadcf9bc4f3200d0f03a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/custom.json",
+      "change": "added",
+      "bytes": 5783,
+      "sha256": "f8886025d4bf05e429a6ca24d4e8263a45b2031a12f9563a06eb66e6f13a91f7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/jvm.stdout",
+      "change": "added",
+      "bytes": 25,
+      "sha256": "daff055eb3dc3105434ecf179faa3ced3a0ba7b1b9193e08eda92c172c834b49",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/measurement.json",
+      "change": "added",
+      "bytes": 7897,
+      "sha256": "d022c10c23157960e27599588c063bdcc1c61684d2653b0b4d7bbb2571701066",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/role.json",
+      "change": "added",
+      "bytes": 5775,
+      "sha256": "c386e280cc05e68d52aaf5f9c5e3d389b94f8f9b032d50360c02e242473b0c96",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/HierarchyEdge.jvm-bytecode",
+      "change": "added",
+      "bytes": 1291,
+      "sha256": "869e1bec07f37cec2f184cc12e85c42c271c343b243dadcf9bc4f3200d0f03a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/custom.json",
+      "change": "added",
+      "bytes": 5782,
+      "sha256": "0fd3c712d2ea6d6ff81197d5f7c9c142af5142e1b42418e3e54aacc346d455f3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/jvm.stdout",
+      "change": "added",
+      "bytes": 25,
+      "sha256": "daff055eb3dc3105434ecf179faa3ced3a0ba7b1b9193e08eda92c172c834b49",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/measurement.json",
+      "change": "added",
+      "bytes": 7897,
+      "sha256": "37323d4d8f3edab5fee5aabf557ec48a0e9c345626020c6cb2e24eb1f326a7e7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/role.json",
+      "change": "added",
+      "bytes": 5773,
+      "sha256": "7591cfdd829f06b31c08edd760b2ecfc87ffd0d118f14ab40cc41950dc279b70",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentDecisionReplay.java",
+      "change": "added",
+      "bytes": 438,
+      "sha256": "5aa6b343f83906bc3c01a9019b1f51820826d7bf7ecfdfebb0dddc37bf289cf0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentDecisionReplay.jvm-bytecode",
+      "change": "added",
+      "bytes": 642,
+      "sha256": "cfadcfd5d5a40fedaa70fd6bb658bdf078ab52be41e3fa50df22b32dcf534ee7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentNamesReplay.java",
+      "change": "added",
+      "bytes": 432,
+      "sha256": "1231b5a618b5458c072416c56617a02700bfd9b2fc4d77b3b022b2359539c0fe",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentNamesReplay.jvm-bytecode",
+      "change": "added",
+      "bytes": 636,
+      "sha256": "46ad36235b7157c9fd8effa471f645bd677c6cf29a832985c71ced21704f4e90",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentWitness.jvm-bytecode",
+      "change": "added",
+      "bytes": 2057,
+      "sha256": "6a7ccc6519b15ead506e732adba27a31c7ece950e4d81f44e88035144f2187a8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf-decision.stdout",
+      "change": "added",
+      "bytes": 8,
+      "sha256": "3e181f09921c3234ea0bb4494460014d466b5d427625a9a2d933d99bae6f0c81",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf-names.stdout",
+      "change": "added",
+      "bytes": 8,
+      "sha256": "3e181f09921c3234ea0bb4494460014d466b5d427625a9a2d933d99bae6f0c81",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf.stdout",
+      "change": "added",
+      "bytes": 102,
+      "sha256": "d401c7d78825e9d587db495ea07571efbd3894f49b8d14b8f6cf0623e6c3d1e9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default-decision.stdout",
+      "change": "added",
+      "bytes": 5,
+      "sha256": "a93f1571782f8417b59d54581630ad251043e1750a52bd5250ab5175fad576b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default-names.stdout",
+      "change": "added",
+      "bytes": 5,
+      "sha256": "a93f1571782f8417b59d54581630ad251043e1750a52bd5250ab5175fad576b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default.stdout",
+      "change": "added",
+      "bytes": 99,
+      "sha256": "33b7b814eefb985432d9393569786208e4a3710082aa8d66515c105d830c7528",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/names.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/names.stdout",
+      "change": "added",
+      "bytes": 5776,
+      "sha256": "f2d65e226ac93fb80fff5ebc80a62866414eb4f970847ab60723fbe079b1ffff",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe-decision.stdout",
+      "change": "added",
+      "bytes": 6,
+      "sha256": "81040986c23d635981088f64009d35804f8d6085f5781809b42826801244245c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe-names.stdout",
+      "change": "added",
+      "bytes": 6,
+      "sha256": "81040986c23d635981088f64009d35804f8d6085f5781809b42826801244245c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe.stdout",
+      "change": "added",
+      "bytes": 116,
+      "sha256": "b489db6890e7eb600c6d3d3dbcdc99b7b6705ce2f585365a708645da089fe281",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 1759,
+      "sha256": "4206ac1db941fff198da2b3100b295ccc0acfa607e1669051fdbf9a1570e3a2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/FluentLines.jvm-bytecode",
+      "change": "added",
+      "bytes": 1454,
+      "sha256": "ef3131b79702f0a4bf302c5e245f424c268beaef169b263b21dbb505dd185a05",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/cases.tar.gz",
+      "change": "added",
+      "bytes": 6667,
+      "sha256": "b958010deb2a7bd082533190827dfba59674546f1eaf152bf22162dc70d1ce23",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/crlf.stdout",
+      "change": "added",
+      "bytes": 294,
+      "sha256": "065fef97effe78a06c682712a947c49e361807451e2f78321327d2f603286383",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/default.stdout",
+      "change": "added",
+      "bytes": 291,
+      "sha256": "1e170a9416f243ec4e6e1a9117dfaeb883a8a9dc4543039d37a9ef423ccc6b67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/measurement.json",
+      "change": "added",
+      "bytes": 53442,
+      "sha256": "5b288db62b1bab27882c4e5f3ab747c5de46e4c7319172ab53130c95de713f49",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/pipe.stdout",
+      "change": "added",
+      "bytes": 292,
+      "sha256": "531e0a2774d369be6083ff7cefa7b6db1ec2bd65e94272e4b11e92f1685549b9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:38:44+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "verification/experiments/older-proofs-again/results/experiments/370.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/HierarchyEdge.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/custom.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/jvm.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/role.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/HierarchyEdge.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/custom.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/jvm.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/role.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentDecisionReplay.java",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentDecisionReplay.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentNamesReplay.java",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentNamesReplay.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentWitness.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf-decision.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf-names.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default-decision.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default-names.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/names.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/names.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe-decision.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe-names.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/FluentLines.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/crlf.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/default.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/pipe.stdout"
+    ],
+    "before": {
+      "verification/experiments/older-proofs-again/results/experiments/370.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/HierarchyEdge.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/custom.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/jvm.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/before/role.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/HierarchyEdge.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/custom.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/jvm.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/edge-control/landed/role.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentDecisionReplay.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentDecisionReplay.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentNamesReplay.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentNamesReplay.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/FluentWitness.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf-decision.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf-names.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/crlf.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default-decision.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default-names.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/default.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/names.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/names.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe-decision.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe-names.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-counterexample/pipe.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/FluentLines.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/crlf.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/default.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy/fluent-lines/pipe.stdout": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "9f513b4244db8aa5024f34e47816829047c2b4607ff9ded53b6a116e330a075b",
+    "disk": {
+      "resultBytes": 471040,
+      "retainedBytes": 4267610112
+    }
+  },
+  "attempt": {
+    "id": "20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-230500-older-experiment-sta-370-ca526b91/001-a42c5b",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 38.0,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 33
+      },
+      "producer": "20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "run and compare",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "step",
+        "step": 1,
+        "why": "exit 1, expected 0"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 105951.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 20.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 31.8,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 20.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T04:30:03+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:30:50+00:00",
+      "admittedAt": "2026-12-27T04:30:51+00:00",
+      "startedAt": "2026-12-27T04:30:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 48.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T043150Z-461409508f2b8e9f",
+      "outputs": "20261227T043150Z-6385291bac32491f",
+      "diff": "20261227T043150Z-717924bf777e52c7",
+      "workdir": "20261227T043458Z-381947bea5b8bb64"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b",
+    "generation": "e8c233e7c2656f0ee9176e0e9ec0df5f",
+    "access": "ordinary",
+    "review": {
+      "members": 69,
+      "bytes": 151056,
+      "allocation": "562e435a7b7e4141e55d95ca2f138dd0",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177512796160,
+    "peakBytes": 4267577344,
+    "endBytes": 4267577344,
+    "retainedBytes": 4267577344,
+    "samples": 6,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267556864,
+        "bytes": 4267556864,
+        "inodes": 158278
+      }
+    }
+  }
+}

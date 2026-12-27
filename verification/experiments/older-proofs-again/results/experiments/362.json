@@ -1,0 +1,188 @@
+{
+ "example": "362-avro-buffered-encoder-cursor",
+ "buildExit": 0,
+ "tasks": {
+  "encoder-paths/fix/buffered-cursor.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
+   }
+  },
+  "encoder-paths/fix/buffered-repeated.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
+   }
+  },
+  "encoder-paths/fix/channel-cursor.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "same": true
+  },
+  "encoder-paths/fix/channel-repeated.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "same": true
+  },
+  "encoder-paths/parent/buffered-cursor.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
+   }
+  },
+  "encoder-paths/parent/buffered-repeated.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
+   }
+  },
+  "encoder-paths/parent/channel-cursor.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#cursor",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "same": true
+  },
+  "encoder-paths/parent/channel-repeated.native.json": {
+   "before": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "after": [
+    {
+     "target": "organic.EncoderWindow#repeated",
+     "domain": "code: int",
+     "assume": "code == 11 || code == 15",
+     "assert": "result == 1",
+     "verdict": "unverifiable"
+    }
+   ],
+   "same": true
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

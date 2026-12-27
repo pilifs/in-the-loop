@@ -1,0 +1,1591 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365.json
+@@ -0,0 +1,104 @@
++{
++ "example": "365-jackson-async-token-offsets",
++ "buildExit": 0,
++ "tasks": {
++  "ready-parser/fix/followup-grid.stdout": {
++   "before": [
++    {
++     "target": "campaign.WindowSchedules#closing",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 128",
++     "assert": "result == 5",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "campaign.WindowSchedules#closing",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 128",
++     "assert": "result == 5",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
++   }
++  },
++  "ready-parser/fix/followup-padded.stdout": {
++   "before": [
++    {
++     "target": "campaign.ReadyTokens#offsets",
++     "domain": "code: int",
++     "assume": "code == 32",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "campaign.ReadyTokens#offsets",
++     "domain": "code: int",
++     "assume": "code == 32",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
++   }
++  },
++  "ready-parser/parent/followup-grid.stdout": {
++   "before": [
++    {
++     "target": "campaign.WindowSchedules#closing",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 128",
++     "assert": "result == 5 + (code >> 5)",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "campaign.WindowSchedules#closing",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 128",
++     "assert": "result == 5 + (code >> 5)",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
++   }
++  },
++  "ready-parser/parent/followup-padded.stdout": {
++   "before": [
++    {
++     "target": "campaign.ReadyTokens#offsets",
++     "domain": "code: int",
++     "assume": "code == 32",
++     "assert": "result == 1",
++     "verdict": "violation"
++    }
++   ],
++   "after": [
++    {
++     "target": "campaign.ReadyTokens#offsets",
++     "domain": "code: int",
++     "assume": "code == 32",
++     "assert": "result == 1",
++     "verdict": "violation"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
++   }
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/ReadyTokens.java
+@@ -0,0 +1,58 @@
++package campaign;
++
++import java.io.IOException;
++import com.fasterxml.jackson.core.JsonFactory;
++import com.fasterxml.jackson.core.JsonParser;
++import com.fasterxml.jackson.core.JsonToken;
++import com.fasterxml.jackson.core.async.ByteArrayFeeder;
++import com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase;
++
++public final class ReadyTokens {
++    // Three triples, the total number of tokens, and the terminal state (1 for final EOF).
++    static long[] trace(int mask, int padding) throws IOException {
++        byte[] document = {'[', 't', 'r', 'u', 'e', ']'};
++        long[] result = new long[11];
++        try (JsonParser parser = ReadyParser.INSTANCE) {
++            ByteArrayFeeder feeder = (ByteArrayFeeder) parser.getNonBlockingInputFeeder();
++            int start = 0;
++            for (int end = 1; end <= document.length; end++) {
++                boolean last = end == document.length;
++                if (!last && (mask & (1 << (end - 1))) == 0) continue;
++                int width = end - start;
++                byte[] bytes = new byte[padding + width + 1];
++                for (int i = 0; i < padding; i++) bytes[i] = '!';
++                bytes[bytes.length - 1] = '?';
++                System.arraycopy(document, start, bytes, padding, width);
++                feeder.feedInput(bytes, padding, padding + width);
++                if (last) feeder.endOfInput();
++                while (true) {
++                    JsonToken token = ((NonBlockingUtf8JsonParserBase) parser).nextToken();
++                    if (token == null) {
++                        result[10] = last ? 1 : -1;
++                        return result;
++                    }
++                    if (token == JsonToken.NOT_AVAILABLE) break;
++                    int n = (int) result[9]++;
++                    if (n >= 3) return result;
++                    result[3 * n] = token.id();
++                    result[3 * n + 1] = parser.currentTokenLocation().getByteOffset();
++                    result[3 * n + 2] = parser.currentLocation().getByteOffset();
++                }
++                start = end;
++            }
++        }
++        return result;
++    }
++
++    static boolean correctOffsets(long[] t) {
++        return t[0] == 3 && t[1] == 1 && t[2] == 1 && t[3] == 9 && t[4] == 2 && t[5] == 5
++            && t[6] == 4 && t[7] == 5 && t[8] == 6 && t[9] == 3 && t[10] == 1;
++    }
++    public static int offsets(int code) throws IOException {
++        return correctOffsets(trace(code & 31, code >> 5)) ? 1 : 0;
++    }
++    public static int tokens(int code) throws IOException {
++        long[] t = trace(code & 31, code >> 5);
++        return t[0] == 3 && t[3] == 9 && t[6] == 4 && t[9] == 3 && t[10] == 1 ? 1 : 0;
++    }
++}
+Binary file verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/WindowSchedules.jvm-bytecode changed
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stdout
+@@ -0,0 +1,185 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "campaign.WindowSchedules#closing",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 128",
++    "assert": "result == 5",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.5 s; loops unwound 512 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/jackson-ready-w2acbfgk/followup-grid/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ campaign.WindowSchedules#closing satisfies `result == 5` on every input where code >= 0 && code < 128 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.5 s; loops unwound 512 times with unwinding assertions)\n  not vacuous: closing(code=15) reaches the calls\n",
++    "work": "/tmp/jackson-ready-w2acbfgk/followup-grid",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.47655045,
++      "properties": 1,
++      "unwind": 512,
++      "max_array_length": 16384,
++      "stage": null,
++      "native": {
++        "paths": 130,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 3,
++        "inputs_tried": 128,
++        "calls_tried": 128,
++        "solving_seconds": 0.000019387,
++        "gates_evaluated": 110,
++        "evaluating_seconds": 0.000143907,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 73,
++        "clauses": 142,
++        "seconds": 0.229048516,
++        "loading_seconds": 0.002949955,
++        "decoding_seconds": 0.000659377,
++        "encoding_seconds": 0.010736031,
++        "witness_seconds": 0.0,
++        "assumed": [
++          "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++        ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 59.754,
++          "seconds": 0.229,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.001,
++            "symbolic": 0.215,
++            "encoding": 0.011,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 73,
++            "clauses": 142
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 59.523,
++          "seconds": 0.009,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.0,
++            "symbolic": 0.006,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 115,
++            "clauses": 247
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.498,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.238,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.26
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 128",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer].",
++          "basis": "engine",
++          "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:eb39b0b6c14fe3fb3f0208fb9331445ae76cac8ba333b9ae5560290d1fc0b258"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 5",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 512,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found closing(code=15).",
++        "witness": "closing(code=15)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stdout
+@@ -0,0 +1,184 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "campaign.ReadyTokens#offsets",
++    "domain": "code: int",
++    "assume": "code == 32",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.3 s; loops unwound 512 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/jackson-ready-w2acbfgk/followup-padded/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ campaign.ReadyTokens#offsets satisfies `result == 1` on every input where code == 32 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.3 s; loops unwound 512 times with unwinding assertions)\n  not vacuous: offsets(code=32) reaches the calls\n",
++    "work": "/tmp/jackson-ready-w2acbfgk/followup-padded",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.264230996,
++      "properties": 1,
++      "unwind": 512,
++      "max_array_length": 16384,
++      "stage": null,
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "conflicts": 1,
++        "inputs_tried": 1,
++        "solving_seconds": 0.000014227,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 8.205e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.010497372,
++        "loading_seconds": 0.002608726,
++        "decoding_seconds": 0.000367172,
++        "encoding_seconds": 0.000121991,
++        "witness_seconds": 0.0,
++        "assumed": [
++          "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++        ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 59.747,
++          "seconds": 0.01,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.0,
++            "symbolic": 0.007,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 59.736,
++          "seconds": 0.007,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.002,
++            "lowering": 0.0,
++            "symbolic": 0.004,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 164,
++            "clauses": 394
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.281,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.017,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.264
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code == 32",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer].",
++          "basis": "engine",
++          "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:6ef5997fefd981f7a9e489b7511595bdf84ae421c3be5f8985503200dc854ccd"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 512,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found offsets(code=32).",
++        "witness": "offsets(code=32)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/measurement.json
+@@ -0,0 +1,155 @@
++{
++  "binding": {
++    "build": "examples/365-jackson-async-token-offsets/records/qualified-build/build-fix.json",
++    "buildSha256": "8da0f36f15d8702d9bd64430d354543e467b04a542e0bb7636e2b0fb0a792e21",
++    "orderedJars": [
++      "c192c74ad67290633866a01efec660f04875d8c011ee07557f265986e01c931b",
++      "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
++    ],
++    "revision": "596fd82955080ba7207b4adc54100781b5024a61"
++  },
++  "classHashes": {
++    "ReadyParser": "65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169",
++    "ReadyTokens": "fa51981aa09c037e051aafa891f6167808a89317306ee87913521fe37aa10ed7",
++    "ReadyTrace": "8c34bf0cda0818f798acad27d0a17730db74ad8a2bc18759dc8546717011a61a",
++    "WindowSchedules": "12b777641696f4c4de3484a73ef55ff6f71b2eba3fc31183ab4b885265a2f8b1"
++  },
++  "companionSourceSha256": "51ecdfb11f576a8b0778e93aac26cd5c6aa1e1bbd737c68ae88d73afa06c486f",
++  "counts": {
++    "matchingOffsets": 128,
++    "matchingTokensAndEof": 128,
++    "schedules": 128
++  },
++  "followup": {
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "proofs": {
++      "grid": {
++        "assertion": "result == 5",
++        "assumptions": [
++          {
++            "basis": "stated",
++            "kind": "precondition",
++            "text": "code >= 0 && code < 128"
++          },
++          {
++            "basis": "engine",
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
++          },
++          {
++            "basis": "engine",
++            "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:eb39b0b6c14fe3fb3f0208fb9331445ae76cac8ba333b9ae5560290d1fc0b258",
++            "kind": "library",
++            "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++          }
++        ],
++        "blocker": null,
++        "bounds": [
++          512,
++          16384
++        ],
++        "exit": 0,
++        "guard": "code >= 0 && code < 128",
++        "log": "followup-grid.stdout",
++        "observedRoots": [
++          "campaign.ReadyParser"
++        ],
++        "peakRssBytes": 131989504,
++        "seconds": 0.511621,
++        "states": {
++          "campaign.ReadyParser": "eb39b0b6c14fe3fb3f0208fb9331445ae76cac8ba333b9ae5560290d1fc0b258"
++        },
++        "stderr": "followup-grid.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stdout": "followup-grid.stdout",
++        "stdoutSha256": "69241acfb4b5c550e175c34ceb04e8d96149582550fb918b816d69b3251e3f69",
++        "target": "campaign.WindowSchedules#closing",
++        "verdict": "verified"
++      },
++      "padded": {
++        "assertion": "result == 1",
++        "assumptions": [
++          {
++            "basis": "stated",
++            "kind": "precondition",
++            "text": "code == 32"
++          },
++          {
++            "basis": "engine",
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
++          },
++          {
++            "basis": "engine",
++            "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:6ef5997fefd981f7a9e489b7511595bdf84ae421c3be5f8985503200dc854ccd",
++            "kind": "library",
++            "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++          }
++        ],
++        "blocker": null,
++        "bounds": [
++          512,
++          16384
++        ],
++        "exit": 0,
++        "guard": "code == 32",
++        "log": "followup-padded.stdout",
++        "observedRoots": [
++          "campaign.ReadyParser"
++        ],
++        "peakRssBytes": 62713856,
++        "seconds": 0.285856,
++        "states": {
++          "campaign.ReadyParser": "6ef5997fefd981f7a9e489b7511595bdf84ae421c3be5f8985503200dc854ccd"
++        },
++        "stderr": "followup-padded.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stdout": "followup-padded.stdout",
++        "stdoutSha256": "dd79fcd62c86e3478a530090f681ec73dcd7aa7e51b2229cf15fc04b9be960a5",
++        "target": "campaign.ReadyTokens#offsets",
++        "verdict": "verified"
++      }
++    },
++    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
++  },
++  "jdkModules": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++  "oracleSha256": "07c64133d332261cff9618123842b506bf8793774175d4d85ea7c5f55420352f",
++  "ordinary": "examples/365-jackson-async-token-offsets/records/opening-bound/replay/20261122T121845Z-118eed9c/records/control-fix-jdk21.stdout",
++  "ordinarySha256": "b1f1567fa3d123e4126496f1ebae727fee23c6d21b0f5705ec669d1efe530491",
++  "originalAdapterSha256": "06e1c9eee95e7efab1d4ae0f55f2c854d680d55f0ee375f33d4434f6ed7b77e7",
++  "physical": {
++    "exit": 0,
++    "log": "physical.stdout",
++    "peakRssBytes": 338214912,
++    "seconds": 3.700841,
++    "stderr": "physical.stderr",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "stdout": "physical.stdout",
++    "stdoutSha256": "5b747a5b60c81dda2691d8d219c39fea17ffa7849f42d9429798328fb1ba8f95"
++  },
++  "runtime": {
++    "captureObjects": [
++      "com.fasterxml.jackson.core.StreamReadConstraints",
++      "com.fasterxml.jackson.core.io.ContentReference",
++      "com.fasterxml.jackson.core.io.IOContext",
++      "com.fasterxml.jackson.core.json.JsonReadContext",
++      "com.fasterxml.jackson.core.json.async.NonBlockingJsonParser",
++      "com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer",
++      "com.fasterxml.jackson.core.util.BufferRecycler",
++      "com.fasterxml.jackson.core.util.JacksonFeatureSet",
++      "com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer",
++      "com.fasterxml.jackson.core.util.TextBuffer"
++    ],
++    "emptyEnvironment": true,
++    "preinitializeTogether": true,
++    "processors": 2,
++    "rootWorkingDirectory": true
++  },
++  "selectorCodeSha256": "51ccab1efc5a0ebac90024437618e1567151fae94a7ba32222d5731ed98b5b7e",
++  "side": "fix",
++  "target": {
++    "classSha256": "23c4657233ceaa0658aa4dcfebdb0e9d9d0cae47bfce8b2eb02611b107d48971",
++    "entry": "com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.class",
++    "jar": "c192c74ad67290633866a01efec660f04875d8c011ee07557f265986e01c931b"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stdout
+@@ -0,0 +1,128 @@
++0	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++1	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++2	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++3	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++4	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++5	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++6	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++7	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++8	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++9	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++10	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++11	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++12	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++13	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++14	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++15	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++16	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++17	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++18	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++19	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++20	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++21	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++22	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++23	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++24	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++25	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++26	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++27	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++28	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++29	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++30	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++31	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++32	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++33	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++34	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++35	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++36	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++37	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++38	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++39	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++40	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++41	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++42	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++43	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++44	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++45	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++46	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++47	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++48	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++49	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++50	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++51	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++52	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++53	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++54	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++55	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++56	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++57	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++58	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++59	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++60	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++61	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++62	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++63	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++64	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++65	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++66	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++67	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++68	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++69	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++70	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++71	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++72	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++73	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++74	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++75	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++76	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++77	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++78	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++79	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++80	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++81	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++82	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++83	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++84	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++85	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++86	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++87	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++88	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++89	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++90	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++91	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++92	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++93	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++94	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++95	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++96	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++97	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++98	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++99	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++100	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++101	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++102	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++103	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++104	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++105	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++106	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++107	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++108	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++109	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++110	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++111	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++112	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++113	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++114	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++115	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++116	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++117	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++118	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++119	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++120	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++121	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++122	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++123	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++124	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++125	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++126	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++127	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/ReadyTokens.java
+@@ -0,0 +1,58 @@
++package campaign;
++
++import java.io.IOException;
++import com.fasterxml.jackson.core.JsonFactory;
++import com.fasterxml.jackson.core.JsonParser;
++import com.fasterxml.jackson.core.JsonToken;
++import com.fasterxml.jackson.core.async.ByteArrayFeeder;
++import com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase;
++
++public final class ReadyTokens {
++    // Three triples, the total number of tokens, and the terminal state (1 for final EOF).
++    static long[] trace(int mask, int padding) throws IOException {
++        byte[] document = {'[', 't', 'r', 'u', 'e', ']'};
++        long[] result = new long[11];
++        try (JsonParser parser = ReadyParser.INSTANCE) {
++            ByteArrayFeeder feeder = (ByteArrayFeeder) parser.getNonBlockingInputFeeder();
++            int start = 0;
++            for (int end = 1; end <= document.length; end++) {
++                boolean last = end == document.length;
++                if (!last && (mask & (1 << (end - 1))) == 0) continue;
++                int width = end - start;
++                byte[] bytes = new byte[padding + width + 1];
++                for (int i = 0; i < padding; i++) bytes[i] = '!';
++                bytes[bytes.length - 1] = '?';
++                System.arraycopy(document, start, bytes, padding, width);
++                feeder.feedInput(bytes, padding, padding + width);
++                if (last) feeder.endOfInput();
++                while (true) {
++                    JsonToken token = ((NonBlockingUtf8JsonParserBase) parser).nextToken();
++                    if (token == null) {
++                        result[10] = last ? 1 : -1;
++                        return result;
++                    }
++                    if (token == JsonToken.NOT_AVAILABLE) break;
++                    int n = (int) result[9]++;
++                    if (n >= 3) return result;
++                    result[3 * n] = token.id();
++                    result[3 * n + 1] = parser.currentTokenLocation().getByteOffset();
++                    result[3 * n + 2] = parser.currentLocation().getByteOffset();
++                }
++                start = end;
++            }
++        }
++        return result;
++    }
++
++    static boolean correctOffsets(long[] t) {
++        return t[0] == 3 && t[1] == 1 && t[2] == 1 && t[3] == 9 && t[4] == 2 && t[5] == 5
++            && t[6] == 4 && t[7] == 5 && t[8] == 6 && t[9] == 3 && t[10] == 1;
++    }
++    public static int offsets(int code) throws IOException {
++        return correctOffsets(trace(code & 31, code >> 5)) ? 1 : 0;
++    }
++    public static int tokens(int code) throws IOException {
++        long[] t = trace(code & 31, code >> 5);
++        return t[0] == 3 && t[3] == 9 && t[6] == 4 && t[9] == 3 && t[10] == 1 ? 1 : 0;
++    }
++}
+Binary file verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/WindowSchedules.jvm-bytecode changed
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/candidate.json
+@@ -0,0 +1,10 @@
++{
++  "inputs": [
++    {
++      "name": "code",
++      "type": "int",
++      "value": 32
++    }
++  ],
++  "sourceReceiptSha256": "8bc4af5bd78429ab82b00803df83ded8d8c3dcedb7178dd312b082e57a714e59"
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stdout
+@@ -0,0 +1,185 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "campaign.WindowSchedules#closing",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 128",
++    "assert": "result == 5 + (code >> 5)",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.6 s; loops unwound 512 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/jackson-ready-bgqf9pca/followup-grid/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ campaign.WindowSchedules#closing satisfies `result == 5 + (code >> 5)` on every input where code >= 0 && code < 128 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.6 s; loops unwound 512 times with unwinding assertions)\n  not vacuous: closing(code=15) reaches the calls\n",
++    "work": "/tmp/jackson-ready-bgqf9pca/followup-grid",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.562928237,
++      "properties": 1,
++      "unwind": 512,
++      "max_array_length": 16384,
++      "stage": null,
++      "native": {
++        "paths": 130,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 3,
++        "inputs_tried": 128,
++        "calls_tried": 256,
++        "solving_seconds": 0.000020188,
++        "gates_evaluated": 191,
++        "evaluating_seconds": 0.001040083,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 73,
++        "clauses": 142,
++        "seconds": 0.285704068,
++        "loading_seconds": 0.002839731,
++        "decoding_seconds": 0.000594305,
++        "encoding_seconds": 0.015059039,
++        "witness_seconds": 0.0,
++        "assumed": [
++          "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++        ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 59.724,
++          "seconds": 0.286,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.001,
++            "symbolic": 0.267,
++            "encoding": 0.015,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 73,
++            "clauses": 142
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 59.437,
++          "seconds": 0.01,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.0,
++            "symbolic": 0.007,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 115,
++            "clauses": 247
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.583,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.296,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.287
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 128",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer].",
++          "basis": "engine",
++          "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:fabdd7404dccb924f4df7511a4ec23656c76290e9639beb20811e84826267ee0"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 5 + (code >> 5)",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 512,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found closing(code=15).",
++        "witness": "closing(code=15)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stdout
+@@ -0,0 +1,198 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "violation",
++    "target": "campaign.ReadyTokens#offsets",
++    "domain": "code: int",
++    "assume": "code == 32",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": {
++      "input": "offsets(code=32)",
++      "outcome": "throws JsonParseException(\"Already closed, can not feed more input\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 7]\")",
++      "values": [
++        "32"
++      ],
++      "shrink_runs": 0,
++      "inputs": [
++        {
++          "name": "code",
++          "type": "int",
++          "value": 32
++        }
++      ],
++      "call": {
++        "class": "campaign.ReadyTokens",
++        "class_file": "campaign/ReadyTokens.class",
++        "classes": "after",
++        "method": "offsets",
++        "descriptor": "(I)I",
++        "static": true,
++        "arguments": [
++          {
++            "name": "code",
++            "type": "int",
++            "value": 32,
++            "from": "code"
++          }
++        ]
++      }
++    },
++    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.3 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int",
++    "problem": null,
++    "statement": "/tmp/jackson-ready-bgqf9pca/followup-padded/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "property-violated",
++        "message": "Property of campaign.ReadyTokens#offsets violated: `result == 1` where code == 32:\n  offsets(code=32)\n    outcome: throws JsonParseException(\"Already closed, can not feed more input\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 7]\")",
++        "uri": null,
++        "line": 52
++      }
++    ],
++    "output": "✗ Property of campaign.ReadyTokens#offsets violated: `result == 1` where code == 32:\n  offsets(code=32)\n    outcome: throws JsonParseException(\"Already closed, can not feed more input\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 7]\")\n  (found by jvmcontract's own checker (CaDiCaL) in 0.3 s searching inputs in [-100000:100000], run on a JVM (JDK 21.0.13), since the interpreter cannot run it; domain code: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
++    "work": "/tmp/jackson-ready-bgqf9pca/followup-padded",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.266341205,
++      "properties": 1,
++      "unwind": 512,
++      "max_array_length": 16384,
++      "stage": "[-100000:100000]",
++      "native": {
++        "paths": 2,
++        "merges": 0,
++        "solver_calls": 1,
++        "conflicts": 1,
++        "inputs_tried": 1,
++        "calls_tried": 3,
++        "solving_seconds": 7.965e-6,
++        "gates_evaluated": 63,
++        "evaluating_seconds": 0.000043812,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 64,
++        "clauses": 94,
++        "seconds": 0.013709698,
++        "loading_seconds": 0.003695964,
++        "decoding_seconds": 0.000556566,
++        "encoding_seconds": 0.000168251,
++        "witness_seconds": 0.000034664,
++        "assumed": [
++          "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++        ]
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 60.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 59.749,
++          "seconds": 0.014,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.004,
++            "lowering": 0.001,
++            "symbolic": 0.009,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 64,
++            "clauses": 94
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.397,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.014,
++        "replay": 0.011,
++        "jvm": 0.105,
++        "other": 0.267
++      }
++    },
++    "replay": {
++      "by": "jvm",
++      "reproduced": true
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code == 32",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        },
++        {
++          "kind": "library",
++          "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer].",
++          "basis": "engine",
++          "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:e41c9ba48128e99b07e3226269a6639c3afa4b920cb2ec39132b911e97588606"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 512,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/measurement.json
+@@ -0,0 +1,160 @@
++{
++  "binding": {
++    "build": "examples/365-jackson-async-token-offsets/records/qualified-build/build-parent.json",
++    "buildSha256": "353c2b38d584c0ddb09510a39b574a343778b756df50d288d30ae52aeb42d44d",
++    "orderedJars": [
++      "77b7eca8ee8dc5d5765eba888be829a20d7f18d8baa0165584c2bfe38b0d50ec",
++      "e06f1063e1df20b187ef5d06c56c0a3feed079dfaf85a01a6948f3dcb602472f"
++    ],
++    "revision": "99f749d958a55013724571d825625e1032af9d4b"
++  },
++  "classHashes": {
++    "ReadyParser": "65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169",
++    "ReadyTokens": "fa51981aa09c037e051aafa891f6167808a89317306ee87913521fe37aa10ed7",
++    "ReadyTrace": "8c34bf0cda0818f798acad27d0a17730db74ad8a2bc18759dc8546717011a61a",
++    "WindowSchedules": "12b777641696f4c4de3484a73ef55ff6f71b2eba3fc31183ab4b885265a2f8b1"
++  },
++  "companionSourceSha256": "51ecdfb11f576a8b0778e93aac26cd5c6aa1e1bbd737c68ae88d73afa06c486f",
++  "counts": {
++    "matchingOffsets": 32,
++    "matchingTokensAndEof": 128,
++    "schedules": 128
++  },
++  "followup": {
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "proofs": {
++      "grid": {
++        "assertion": "result == 5 + (code >> 5)",
++        "assumptions": [
++          {
++            "basis": "stated",
++            "kind": "precondition",
++            "text": "code >= 0 && code < 128"
++          },
++          {
++            "basis": "engine",
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
++          },
++          {
++            "basis": "engine",
++            "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:fabdd7404dccb924f4df7511a4ec23656c76290e9639beb20811e84826267ee0",
++            "kind": "library",
++            "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++          }
++        ],
++        "blocker": null,
++        "bounds": [
++          512,
++          16384
++        ],
++        "exit": 0,
++        "guard": "code >= 0 && code < 128",
++        "log": "followup-grid.stdout",
++        "observedRoots": [
++          "campaign.ReadyParser"
++        ],
++        "peakRssBytes": 132571136,
++        "seconds": 0.596244,
++        "states": {
++          "campaign.ReadyParser": "fabdd7404dccb924f4df7511a4ec23656c76290e9639beb20811e84826267ee0"
++        },
++        "stderr": "followup-grid.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stdout": "followup-grid.stdout",
++        "stdoutSha256": "258242c9b55fb42f0788673447387e417f711e5aaec64b150c403ce9edca04f9",
++        "target": "campaign.WindowSchedules#closing",
++        "verdict": "verified"
++      },
++      "padded": {
++        "assertion": "result == 1",
++        "assumptions": [
++          {
++            "basis": "stated",
++            "kind": "precondition",
++            "text": "code == 32"
++          },
++          {
++            "basis": "engine",
++            "kind": "initialization",
++            "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
++          },
++          {
++            "basis": "engine",
++            "id": "observed-initializer:campaign.ReadyParser:65d718a8ab30ed6926ed8943c6b6cf071aca8dae2e65545c92d019bdf3810169:e41c9ba48128e99b07e3226269a6639c3afa4b920cb2ec39132b911e97588606",
++            "kind": "library",
++            "text": "the class initializer of campaign.ReadyParser was not run by the checker: its static state is the one a JVM (JDK 21.0.13, Eclipse Adoptium) left after initializing the selected roots on the check's class path, from the class file the check reads (sha256 65d718a8ab30), in a JVM whose default locale was en-US (formatting en-US, display en-US) and default time zone Etc/UTC; it read the system properties com.fasterxml.jackson.core.util.BufferRecyclers.trackReusableBuffers, not set, and the result holds where each is as it was; Runtime.availableProcessors() was pinned to 2 (-XX:ActiveProcessorCount=2) throughout initialization, with an empty process environment throughout initialization, with the process working directory and JVM absolute-path base both at the Unix root /; before the checked entry, one JVM snapshot supplies this class and 37 other initialized application classes [com.fasterxml.jackson.core.ErrorReportConfiguration, com.fasterxml.jackson.core.JsonFactory, com.fasterxml.jackson.core.JsonFactory$Feature, com.fasterxml.jackson.core.JsonGenerator$Feature, com.fasterxml.jackson.core.JsonParser, com.fasterxml.jackson.core.JsonParser$Feature, com.fasterxml.jackson.core.JsonStreamContext, com.fasterxml.jackson.core.StreamReadCapability, com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.StreamWriteConstraints, com.fasterxml.jackson.core.TokenStreamFactory, com.fasterxml.jackson.core.base.ParserBase, com.fasterxml.jackson.core.base.ParserMinimalBase, com.fasterxml.jackson.core.io.CharTypes, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.io.JsonStringEncoder, com.fasterxml.jackson.core.io.SerializedString, com.fasterxml.jackson.core.json.JsonParserBase, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.json.async.NonBlockingJsonParserBase, com.fasterxml.jackson.core.json.async.NonBlockingUtf8JsonParserBase, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer, com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.BufferRecyclers, com.fasterxml.jackson.core.util.InternCache, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.JsonRecyclerPools, com.fasterxml.jackson.core.util.JsonRecyclerPools$ThreadLocalPool, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.RecyclerPool, com.fasterxml.jackson.core.util.RecyclerPool$ThreadLocalPoolBase, com.fasterxml.jackson.core.util.TextBuffer], including their cross-class static writes and shared object identities; and it is taken to leave that state in every run (it reads nothing a run could have changed before it, and its noncanonical objects have no aliases outside that snapshot and unrecorded external effects do not affect the checked call) The joint heap includes requested objects of classes [com.fasterxml.jackson.core.StreamReadConstraints, com.fasterxml.jackson.core.io.ContentReference, com.fasterxml.jackson.core.io.IOContext, com.fasterxml.jackson.core.json.JsonReadContext, com.fasterxml.jackson.core.json.async.NonBlockingJsonParser, com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer, com.fasterxml.jackson.core.util.BufferRecycler, com.fasterxml.jackson.core.util.JacksonFeatureSet, com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer, com.fasterxml.jackson.core.util.TextBuffer]."
++          }
++        ],
++        "blocker": null,
++        "bounds": [
++          512,
++          16384
++        ],
++        "exit": 1,
++        "guard": "code == 32",
++        "log": "followup-padded.stdout",
++        "observedRoots": [
++          "campaign.ReadyParser"
++        ],
++        "peakRssBytes": 61902848,
++        "seconds": 0.402202,
++        "states": {
++          "campaign.ReadyParser": "e41c9ba48128e99b07e3226269a6639c3afa4b920cb2ec39132b911e97588606"
++        },
++        "stderr": "followup-padded.stderr",
++        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++        "stdout": "followup-padded.stdout",
++        "stdoutSha256": "8bc4af5bd78429ab82b00803df83ded8d8c3dcedb7178dd312b082e57a714e59",
++        "target": "campaign.ReadyTokens#offsets",
++        "verdict": "violation"
++      }
++    },
++    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
++  },
++  "jdkModules": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++  "oracleSha256": "07c64133d332261cff9618123842b506bf8793774175d4d85ea7c5f55420352f",
++  "ordinary": "examples/365-jackson-async-token-offsets/records/opening-bound/replay/20261122T121845Z-118eed9c/records/control-parent-jdk21.stdout",
++  "ordinarySha256": "00acc837dec516562b489d5af7af8a471ca2eb8904c9b69e92a89e7930026fca",
++  "originalAdapterSha256": "06e1c9eee95e7efab1d4ae0f55f2c854d680d55f0ee375f33d4434f6ed7b77e7",
++  "originalWitness": {
++    "claimKey": "3451a7e7f8f361d0",
++    "file": "receipts/offsets-parent/executions/20261227T043135Z-6266bbed/replay.json",
++    "sha256": "0eee13ac23f9a138c1ce2dba39fb401b13dc7702941b847645476393f2c00381"
++  },
++  "physical": {
++    "exit": 0,
++    "log": "physical.stdout",
++    "peakRssBytes": 343965696,
++    "seconds": 3.768428,
++    "stderr": "physical.stderr",
++    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
++    "stdout": "physical.stdout",
++    "stdoutSha256": "535bd70853747fd0df406026c38b2bc94271a04d7e85c5c0ed68a28afdb64113"
++  },
++  "runtime": {
++    "captureObjects": [
++      "com.fasterxml.jackson.core.StreamReadConstraints",
++      "com.fasterxml.jackson.core.io.ContentReference",
++      "com.fasterxml.jackson.core.io.IOContext",
++      "com.fasterxml.jackson.core.json.JsonReadContext",
++      "com.fasterxml.jackson.core.json.async.NonBlockingJsonParser",
++      "com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer",
++      "com.fasterxml.jackson.core.util.BufferRecycler",
++      "com.fasterxml.jackson.core.util.JacksonFeatureSet",
++      "com.fasterxml.jackson.core.util.ReadConstrainedTextBuffer",
++      "com.fasterxml.jackson.core.util.TextBuffer"
++    ],
++    "emptyEnvironment": true,
++    "preinitializeTogether": true,
++    "processors": 2,
++    "rootWorkingDirectory": true
++  },
++  "selectorCodeSha256": "51ccab1efc5a0ebac90024437618e1567151fae94a7ba32222d5731ed98b5b7e",
++  "side": "parent",
++  "target": {
++    "classSha256": "de63294fd5c43b5cf05bbe77da5ae15026accd47f59735dce88e56b32db17383",
++    "entry": "com/fasterxml/jackson/core/json/async/NonBlockingUtf8JsonParserBase.class",
++    "jar": "77b7eca8ee8dc5d5765eba888be829a20d7f18d8baa0165584c2bfe38b0d50ec"
++  }
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stdout
+@@ -0,0 +1,128 @@
++0	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++1	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++2	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++3	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++4	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++5	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++6	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++7	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++8	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++9	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++10	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++11	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++12	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++13	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++14	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++15	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++16	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++17	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++18	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++19	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++20	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++21	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++22	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++23	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++24	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++25	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++26	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++27	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++28	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++29	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++30	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++31	[3, 1, 1, 9, 2, 5, 4, 5, 6, 3, 1]
++32	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++33	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++34	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++35	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++36	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++37	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++38	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++39	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++40	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++41	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++42	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++43	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++44	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++45	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++46	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++47	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++48	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++49	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++50	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++51	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++52	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++53	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++54	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++55	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++56	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++57	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++58	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++59	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++60	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++61	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++62	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++63	[3, 1, 1, 9, 2, 5, 4, 6, 6, 3, 1]
++64	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++65	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++66	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++67	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++68	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++69	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++70	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++71	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++72	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++73	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++74	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++75	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++76	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++77	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++78	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++79	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++80	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++81	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++82	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++83	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++84	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++85	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++86	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++87	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++88	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++89	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++90	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++91	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++92	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++93	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++94	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++95	[3, 1, 1, 9, 2, 5, 4, 7, 6, 3, 1]
++96	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++97	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++98	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++99	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++100	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++101	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++102	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++103	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++104	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++105	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++106	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++107	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++108	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++109	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++110	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++111	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++112	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++113	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++114	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++115	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++116	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++117	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++118	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++119	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++120	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++121	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++122	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++123	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++124	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++125	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++126	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]
++127	[3, 1, 1, 9, 2, 5, 4, 8, 6, 3, 1]

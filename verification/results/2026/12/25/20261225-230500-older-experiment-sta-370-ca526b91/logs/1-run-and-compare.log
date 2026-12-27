@@ -1,0 +1,28 @@
+32 original reachable-name and manager comparisons on each of LF, CRLF and pipe
+
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_witness.py", line 187, in <module>
+    measure(cli.parse_args().replay)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_witness.py", line 173, in measure
+    qualify_proof((DEST / p["stdout"]).read_bytes(), method, prior["proofs"][1]["assumptions"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_witness.py", line 111, in qualify_proof
+    launch.require(native_selectors.disposition(row, target, lines.BOUNDS, 0) == ("established", None)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   and not row["throws"] and not row["counterexample"] and not row["problem"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   and row["stated"]["checker"]["fallback"] is None
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   and row["stated"]["assumptions"] == assumptions, "incomplete or differently scoped witness proof")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-370-ca526b91/20261225-230500-older-experiment-sta-370-ca526b91.001.a42c5b/work/lib/benchmark/spring-java-data/fluent_launch.py", line 26, in require
+    raise ValueError(detail)
+ValueError: incomplete or differently scoped witness proof
+A alone grants on LF and CRLF. On pipe the reachable names contain three pipe-suffixed or joined terms and D is denied.
+
+before | ROLE_ 5 | CUSTOM_PREFIX_ 5
+landed | ROLE_ 5 | CUSTOM_PREFIX_ 5
+
+build.py exited 1
+370-spring-role-hierarchy: 37 of 38 verdicts are the same; changed or missing: fluent-counterexample/decision.stdout

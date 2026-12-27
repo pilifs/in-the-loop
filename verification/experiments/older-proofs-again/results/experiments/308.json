@@ -1,0 +1,32 @@
+{
+ "example": "308-commons-text-longest-common-subsequence",
+ "buildExit": 0,
+ "tasks": {
+  "score/release-score-native.json": {
+   "before": [
+    {
+     "target": "score.LcsScore#score",
+     "domain": "left: int \u00d7 right: int",
+     "assume": "left >= 0 && left < 15 && right >= 0 && right < 15",
+     "assert": "result == score.ScoreOracle.expected(score.LcsScore.word(left), score.LcsScore.word(right))",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "score.LcsScore#score",
+     "domain": "left: int \u00d7 right: int",
+     "assume": "left >= 0 && left < 15 && right >= 0 && right < 15",
+     "assert": "result == score.ScoreOracle.expected(score.LcsScore.word(left), score.LcsScore.word(right))",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/308-commons-text-longest-common-subsequence/score"
+   }
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

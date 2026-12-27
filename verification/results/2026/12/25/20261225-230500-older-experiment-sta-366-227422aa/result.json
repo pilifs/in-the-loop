@@ -1,0 +1,1049 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-230500-older-experiment-sta-366-227422aa",
+  "title": "Ask 14 older statements of example 366's experiments again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 9.3s, peak 129.6 MiB (estimated 6m00s, 3.0 GiB); 59 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-230500-older-experiment-sta-366-227422aa.json",
+    "sha256": "76388c706cb9a208799e9d6075b615b48ec1696f154b9876350e749d73085843",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-230500-older-experiment-sta-366-227422aa",
+      "title": "Ask 14 older statements of example 366's experiments again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 366-commons-csv-delimiter-lookahead rests on 14 answers that an older checker gave in experiments outside its tasks' receipts (1 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "366"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+      "case": "366",
+      "batch": {
+        "id": "older-experiment-statements",
+        "row": "366",
+        "work": "227422aad9bf9fe9c12654698bb9cfe26399f83b358ec7fac706c51c68184792"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T23:05:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "6m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py experiments 366"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/experiments/366.json",
+        "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:30:51+00:00",
+  "finishedAt": "2026-12-27T04:31:25+00:00",
+  "wallSeconds": 34.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 47,
+      "active": [
+        44,
+        45,
+        46
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 44,
+          "cpus": 2.0,
+          "memoryBytes": 4294967296
+        },
+        {
+          "sequence": 45,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        },
+        {
+          "sequence": 46,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71346798592
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 360.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 135901184,
+    "wallSeconds": 9.3,
+    "cpuSeconds": 14.5,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 366",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 9.092400390014518,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 9.293,
+      "cpuSeconds": 14.46,
+      "cpuThrottledSeconds": 1.528,
+      "peakMemoryBytes": 135901184,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 2,
+        "bytes": 69,
+        "sha256": "6f1ee39cc3a627237ec5dd52e4d8a5e81c2cb5448fb3eca10bbb37c0815c3928",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "366-commons-csv-delimiter-lookahead: 14 of 14 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366.json",
+      "change": "added",
+      "bytes": 8507,
+      "sha256": "b1515166384f37288a0ac3a2e494914837b764dbd325c53b458201f18b59d3ae",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/CappedFields.java",
+      "change": "added",
+      "bytes": 2992,
+      "sha256": "81b256226a12d8f9bc1d87a5123965a93749321a82bf733943649bcf0f5859ef",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/Cases.java",
+      "change": "added",
+      "bytes": 1364,
+      "sha256": "6937b5193c0bc2ee86ee509856625a7fb0ca93cfa49c81dce26cee7e0700a636",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/controls.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/controls.stdout",
+      "change": "added",
+      "bytes": 2859,
+      "sha256": "ccc9c9dceaf2fd3084a3397f9391780ded5a883cea9ce1605070f983dae33046",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/experiment.json",
+      "change": "added",
+      "bytes": 4388,
+      "sha256": "cc322b8df7f66c4fa661ab9a391c03226c0e2496d37e5c7ecfa0559e3fd05d31",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/fields.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/fields.stdout",
+      "change": "added",
+      "bytes": 5883,
+      "sha256": "6764cbed6360c017c42d4694f82cc46957bb0a44a997c3ab46111e0d656c1e3a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/prefixes.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/prefixes.stdout",
+      "change": "added",
+      "bytes": 5410,
+      "sha256": "a67b3e1c75c84844a2c47ff2cca00265ea0ef4032cfc80fa0de2a4f738446d7a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/short-read-contract.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/short-read-contract.stdout",
+      "change": "added",
+      "bytes": 5408,
+      "sha256": "e9587f9aae346e7cb450e010aa6c43b43fafda5dac05381a50a98e6d4ebbbc04",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/CappedFields.java",
+      "change": "added",
+      "bytes": 2992,
+      "sha256": "4085e450717909965543f01d795bc0a45af57b24d15fca7618b7efe30f79daaf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/Cases.java",
+      "change": "added",
+      "bytes": 1364,
+      "sha256": "340cc7feaa86e9ba281d535c0af7b64bab0fe16848133ce779f3db93684577b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/controls.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/controls.stdout",
+      "change": "added",
+      "bytes": 2853,
+      "sha256": "ba89c0f6abf43701d90f44c406b25f28b568fa719b735a656fcf70c1ffec79f2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/experiment.json",
+      "change": "added",
+      "bytes": 3223,
+      "sha256": "d4da807635fa9ac8410b38d8ce8ee0d154035e244bbb0d955c3d5fe8b0f53295",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/fields.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/fields.stdout",
+      "change": "added",
+      "bytes": 5873,
+      "sha256": "53ebb6bac6206df94f05723a2e035b8225daaebd63a4922a1fada32158727d58",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/prefixes.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/prefixes.stdout",
+      "change": "added",
+      "bytes": 5405,
+      "sha256": "c6d47d6dceef486cc1689a218fb8d82077223945a76609bbc3b76a273e431dff",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/CappedFields.java",
+      "change": "added",
+      "bytes": 2992,
+      "sha256": "694870922b00a8a575e5ef49c385b9fb70d9c92adf14b9edd5fe85121605cef7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/Cases.java",
+      "change": "added",
+      "bytes": 1364,
+      "sha256": "9a11aa201e2c35613d781dd53587a4e8b799ee5bd661bce114a11f1a962ac3e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/controls.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/controls.stdout",
+      "change": "added",
+      "bytes": 2859,
+      "sha256": "667eb253c970271b111e31a61165ffc2773f7f354d8c94e87bc1b455926f95a9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/experiment.json",
+      "change": "added",
+      "bytes": 3336,
+      "sha256": "a5e6df3e08d85fccbe41a3278142d550b7970ccc693abaf7e999b72b556c3c89",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/fields.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/fields.stdout",
+      "change": "added",
+      "bytes": 5880,
+      "sha256": "d86f98961ab04d5483aa9f8d41bcab837715a3b26442eda4bb968d107b873313",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/prefixes.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/prefixes.stdout",
+      "change": "added",
+      "bytes": 5409,
+      "sha256": "ec8a64b02d1061026138952fb7a28ca25504cc59936e508477cdbbea0f1b9b13",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/CappedFields.java",
+      "change": "added",
+      "bytes": 2992,
+      "sha256": "81b256226a12d8f9bc1d87a5123965a93749321a82bf733943649bcf0f5859ef",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/Cases.java",
+      "change": "added",
+      "bytes": 1364,
+      "sha256": "6937b5193c0bc2ee86ee509856625a7fb0ca93cfa49c81dce26cee7e0700a636",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/controls.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/controls.stdout",
+      "change": "added",
+      "bytes": 2847,
+      "sha256": "5a615e59abfb2a7055fe9fe0239a80a93ea7cc2634af64cbd4d0258cc520b601",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/experiment.json",
+      "change": "added",
+      "bytes": 4445,
+      "sha256": "a4fdb970b8f5110ae6aeee8f6164061770158c78067d7d8e554fbadc2ca133e7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/fields.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/fields.stdout",
+      "change": "added",
+      "bytes": 5872,
+      "sha256": "e3918218390c53863aab4213cfd1e3e9e7eda8949199e34fbb827590b419a380",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/prefixes.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/prefixes.stdout",
+      "change": "added",
+      "bytes": 5405,
+      "sha256": "4b5b62de8fd942f06fe6fa5a5da891e9aa650c43d0c118ee4602f6b3a0b6a215",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/short-read-contract.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/short-read-contract.stdout",
+      "change": "added",
+      "bytes": 5410,
+      "sha256": "dad717bca3074f45b9d4664c9f2ab089b79f9ae65c3a50f25267ad6bb4970d56",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/CappedFields.java",
+      "change": "added",
+      "bytes": 2992,
+      "sha256": "4085e450717909965543f01d795bc0a45af57b24d15fca7618b7efe30f79daaf",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/Cases.java",
+      "change": "added",
+      "bytes": 1364,
+      "sha256": "340cc7feaa86e9ba281d535c0af7b64bab0fe16848133ce779f3db93684577b4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/controls.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/controls.stdout",
+      "change": "added",
+      "bytes": 2831,
+      "sha256": "f0df902cd7c0c82bad98758b82b92fe607d348615be9a25a5079067bd0d4049a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/experiment.json",
+      "change": "added",
+      "bytes": 3317,
+      "sha256": "82eee15a080abb3f785c0b7ab35ca9af396c72f89db16495d8b65e4ba5a14cce",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/fields.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/fields.stdout",
+      "change": "added",
+      "bytes": 5874,
+      "sha256": "1b4f2d00669d1db1f8cbeadb61d23a1492f93fdf583394e922585a7b9310a93d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/prefixes.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/prefixes.stdout",
+      "change": "added",
+      "bytes": 5409,
+      "sha256": "738d090207fb4287e7f886431041fe81d71c16b058e5a8164114e2a316b50e50",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/CappedFields.java",
+      "change": "added",
+      "bytes": 2992,
+      "sha256": "694870922b00a8a575e5ef49c385b9fb70d9c92adf14b9edd5fe85121605cef7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/Cases.java",
+      "change": "added",
+      "bytes": 1364,
+      "sha256": "9a11aa201e2c35613d781dd53587a4e8b799ee5bd661bce114a11f1a962ac3e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/controls.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/controls.stdout",
+      "change": "added",
+      "bytes": 2841,
+      "sha256": "2834b485d0495a0e51e29226a553a971dd412c04496f56c1fbcb93d00e2c571a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/experiment.json",
+      "change": "added",
+      "bytes": 3392,
+      "sha256": "a7191aa40f30d88107bdccfdd1856f3d84de493a2c7d25712f56bf42e4a5d0c2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/fields.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/fields.stdout",
+      "change": "added",
+      "bytes": 5873,
+      "sha256": "0a6e5a90658ff6512f9d5e9edf1631101f4905fc0974e5216e9c345aad0e8252",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/prefixes.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/prefixes.stdout",
+      "change": "added",
+      "bytes": 5409,
+      "sha256": "2627f26fd9f34c0ff4909cef132d5426aa9390485a3fb3cd09055f79bd5898d3",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:38:43+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/experiments/366.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/CappedFields.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/Cases.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/controls.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/controls.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/experiment.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/fields.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/fields.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/prefixes.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/prefixes.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/short-read-contract.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/short-read-contract.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/CappedFields.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/Cases.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/controls.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/controls.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/experiment.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/fields.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/fields.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/prefixes.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/prefixes.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/CappedFields.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/Cases.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/controls.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/controls.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/experiment.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/fields.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/fields.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/prefixes.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/prefixes.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/CappedFields.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/Cases.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/controls.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/controls.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/experiment.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/fields.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/fields.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/prefixes.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/prefixes.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/short-read-contract.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/short-read-contract.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/CappedFields.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/Cases.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/controls.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/controls.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/experiment.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/fields.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/fields.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/prefixes.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/prefixes.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/CappedFields.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/Cases.java",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/controls.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/controls.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/experiment.json",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/fields.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/fields.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/prefixes.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/prefixes.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/experiments/366.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/CappedFields.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/Cases.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/controls.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/controls.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/experiment.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/fields.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/fields.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/prefixes.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/prefixes.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/short-read-contract.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/1/short-read-contract.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/CappedFields.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/Cases.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/controls.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/controls.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/experiment.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/fields.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/fields.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/prefixes.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/2/prefixes.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/CappedFields.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/Cases.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/controls.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/controls.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/experiment.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/fields.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/fields.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/prefixes.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/fix/3/prefixes.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/CappedFields.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/Cases.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/controls.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/controls.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/experiment.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/fields.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/fields.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/prefixes.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/prefixes.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/short-read-contract.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/1/short-read-contract.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/CappedFields.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/Cases.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/controls.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/controls.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/experiment.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/fields.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/fields.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/prefixes.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/2/prefixes.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/CappedFields.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/Cases.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/controls.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/controls.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/experiment.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/fields.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/fields.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/prefixes.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead/input-segmentation/parent/3/prefixes.stdout": null
+    },
+    "why": null,
+    "staged": "f279f5923ff37df91106196f1033e3d57db1a93841191ed832388514a8d8b108",
+    "disk": {
+      "resultBytes": 233472,
+      "retainedBytes": 4267655168
+    }
+  },
+  "attempt": {
+    "id": "20261225-230500-older-experiment-sta-366-227422aa.001.394a19",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-230500-older-experiment-sta-366-227422aa/001-394a19",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-366-227422aa/20261225-230500-older-experiment-sta-366-227422aa.001.394a19/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-366-227422aa/20261225-230500-older-experiment-sta-366-227422aa.001.394a19/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-366-227422aa/20261225-230500-older-experiment-sta-366-227422aa.001.394a19/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-366-227422aa/20261225-230500-older-experiment-sta-366-227422aa.001.394a19/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 24.0,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-366-227422aa.001.394a19"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 58
+      },
+      "producer": "20261225-230500-older-experiment-sta-366-227422aa.001.394a19"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 105951.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 34.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 9.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 14.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 9.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T04:30:02+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:30:50+00:00",
+      "admittedAt": "2026-12-27T04:30:51+00:00",
+      "startedAt": "2026-12-27T04:30:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 49.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T043125Z-368904c4ba38bb67",
+      "outputs": "20261227T043125Z-532660d06dcb3281",
+      "diff": "20261227T043125Z-5971947eed75e91b"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-230500-older-experiment-sta-366-227422aa.001.394a19",
+    "generation": "3c746144bdd308d71cd730482258586b",
+    "access": "ordinary",
+    "review": {
+      "members": 94,
+      "bytes": 167180,
+      "allocation": "808d0adcbd0cbb2c2077a491161149dd",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177512841216,
+    "peakBytes": 4267618304,
+    "endBytes": 4267618304,
+    "retainedBytes": 4267618304,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267597824,
+        "bytes": 4267597824,
+        "inodes": 158336
+      }
+    }
+  }
+}

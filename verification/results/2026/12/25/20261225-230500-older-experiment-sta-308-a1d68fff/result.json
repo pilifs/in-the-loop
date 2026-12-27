@@ -1,0 +1,554 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-230500-older-experiment-sta-308-a1d68fff",
+  "title": "Ask 1 older statements of example 308's experiments again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.7s, peak 100.0 MiB (estimated 5m00s, 2.0 GiB); 2 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-230500-older-experiment-sta-308-a1d68fff.json",
+    "sha256": "586c91e3b9b26eed4eedff01c8d515b816ed23ff283a68557d0e3ae4a2cc76a6",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-230500-older-experiment-sta-308-a1d68fff",
+      "title": "Ask 1 older statements of example 308's experiments again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 308-commons-text-longest-common-subsequence rests on 1 answers that an older checker gave in experiments outside its tasks' receipts (1 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "308"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+      "case": "308",
+      "batch": {
+        "id": "older-experiment-statements",
+        "row": "308",
+        "work": "a1d68fffbffddf8709be86530d1c2425d1d0f674880c15c20ebe79f30ffe25e3"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T23:05:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "memoryLimit": "4G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py experiments 308"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/experiments/308.json",
+        "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:30:51+00:00",
+  "finishedAt": "2026-12-27T04:31:22+00:00",
+  "wallSeconds": 31.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 44,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4294967296,
+          "availableBytes": 71353155584
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4294967296,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 104824832,
+    "wallSeconds": 6.7,
+    "cpuSeconds": 10.5,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 308",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 6.459209077002015,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 6.66,
+      "cpuSeconds": 10.506,
+      "cpuThrottledSeconds": 0.755,
+      "peakMemoryBytes": 104824832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 85,
+        "bytes": 2155,
+        "sha256": "feca315252d3923e7f5c2a4f4b2e73461584436ec6107128a3d04fc44b4729b8",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "      \"pairs\": 225,",
+        "      \"disagreements\": 0,",
+        "      \"abAaScore\": 1,",
+        "      \"classSha256\": \"df9436b5b379c4fa6035322395cace19acd5699276039097f348f1f927a6927f\",",
+        "      \"allocationOffset\": 18",
+        "    },",
+        "    \"shared-row\": {",
+        "      \"pairs\": 225,",
+        "      \"disagreements\": 44,",
+        "      \"abAaScore\": 2,",
+        "      \"classSha256\": \"0825807cec3eaff4a61b71b7dc4023eb3c74a901aa5bf19639b29ca1536391d4\",",
+        "      \"allocationOffset\": 18",
+        "    }",
+        "  },",
+        "  \"native\": {",
+        "    \"checkerSha256\": \"b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71\",",
+        "    \"bounds\": {",
+        "      \"maxArrayLength\": 4,",
+        "      \"unwind\": 18",
+        "    },",
+        "    \"verdict\": \"verified\",",
+        "    \"firstBlocker\": null,",
+        "    \"seconds\": 1.484,",
+        "    \"peakMiB\": 76.4,",
+        "    \"outcomeSha256\": \"b237ea4c541b7ef21745916d4985ad19985e4c13176421fbb23fbcd89711a8c4\",",
+        "    \"phases\": {",
+        "      \"seconds\": 1.454,",
+        "      \"setup\": 0.0,",
+        "      \"harness\": 0.0,",
+        "      \"gaps\": 0.0,",
+        "      \"contracts\": 0.0,",
+        "      \"runs\": 0.194,",
+        "      \"replay\": 0.0,",
+        "      \"jvm\": 0.0,",
+        "      \"other\": 1.26",
+        "    }",
+        "  }",
+        "}",
+        "",
+        "308-commons-text-longest-common-subsequence: 1 of 1 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/308.json",
+      "change": "added",
+      "bytes": 952,
+      "sha256": "a4b6d51b86988f0c1d1b399edc73988eb97858532156c63d4277a92a0533716a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence/score/release-score-native.json",
+      "change": "added",
+      "bytes": 6972,
+      "sha256": "b237ea4c541b7ef21745916d4985ad19985e4c13176421fbb23fbcd89711a8c4",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:38:40+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/experiments/308.json",
+      "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence/score/release-score-native.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/experiments/308.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence/score/release-score-native.json": null
+    },
+    "why": null,
+    "staged": "6ab81fec646b8e14ded09ed77ab4dcd9a99156827ccb315fceb714308bd6840c",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 4267184128
+    }
+  },
+  "attempt": {
+    "id": "20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-230500-older-experiment-sta-308-a1d68fff/001-75933f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-308-a1d68fff/20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-308-a1d68fff/20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-308-a1d68fff/20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-308-a1d68fff/20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 24.1,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/308.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 105951.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 31.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 10.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 6.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T04:30:00+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:30:50+00:00",
+      "admittedAt": "2026-12-27T04:30:51+00:00",
+      "startedAt": "2026-12-27T04:30:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 51.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T043122Z-18398784a2546f08",
+      "outputs": "20261227T043122Z-2699022bfcfb57eb",
+      "diff": "20261227T043122Z-3299472845cc3064"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-230500-older-experiment-sta-308-a1d68fff.001.75933f",
+    "generation": "3d527829ecb01855a9862fc3e5f14c98",
+    "access": "ordinary",
+    "review": {
+      "members": 43,
+      "bytes": 194482,
+      "allocation": "5649fe0f59d996631180073979fe6b07",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177512943616,
+    "peakBytes": 4267163648,
+    "endBytes": 4267163648,
+    "retainedBytes": 4267163648,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267143168,
+        "bytes": 4267143168,
+        "inodes": 158216
+      }
+    }
+  }
+}

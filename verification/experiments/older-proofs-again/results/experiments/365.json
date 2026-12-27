@@ -1,0 +1,104 @@
+{
+ "example": "365-jackson-async-token-offsets",
+ "buildExit": 0,
+ "tasks": {
+  "ready-parser/fix/followup-grid.stdout": {
+   "before": [
+    {
+     "target": "campaign.WindowSchedules#closing",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 128",
+     "assert": "result == 5",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "campaign.WindowSchedules#closing",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 128",
+     "assert": "result == 5",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
+   }
+  },
+  "ready-parser/fix/followup-padded.stdout": {
+   "before": [
+    {
+     "target": "campaign.ReadyTokens#offsets",
+     "domain": "code: int",
+     "assume": "code == 32",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "campaign.ReadyTokens#offsets",
+     "domain": "code: int",
+     "assume": "code == 32",
+     "assert": "result == 1",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
+   }
+  },
+  "ready-parser/parent/followup-grid.stdout": {
+   "before": [
+    {
+     "target": "campaign.WindowSchedules#closing",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 128",
+     "assert": "result == 5 + (code >> 5)",
+     "verdict": "verified"
+    }
+   ],
+   "after": [
+    {
+     "target": "campaign.WindowSchedules#closing",
+     "domain": "code: int",
+     "assume": "code >= 0 && code < 128",
+     "assert": "result == 5 + (code >> 5)",
+     "verdict": "verified"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
+   }
+  },
+  "ready-parser/parent/followup-padded.stdout": {
+   "before": [
+    {
+     "target": "campaign.ReadyTokens#offsets",
+     "domain": "code: int",
+     "assume": "code == 32",
+     "assert": "result == 1",
+     "verdict": "violation"
+    }
+   ],
+   "after": [
+    {
+     "target": "campaign.ReadyTokens#offsets",
+     "domain": "code: int",
+     "assume": "code == 32",
+     "assert": "result == 1",
+     "verdict": "violation"
+    }
+   ],
+   "same": true,
+   "statistics": {
+    "kept": "results/experiments/365-jackson-async-token-offsets/ready-parser"
+   }
+  }
+ },
+ "changed": [],
+ "withoutStatistics": []
+}

@@ -1,0 +1,605 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-230500-older-experiment-sta-362-30789c1a",
+  "title": "Ask 8 older statements of example 362's experiments again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 6.9s, peak 92.4 MiB (estimated 5m00s, 2.0 GiB); 11 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-230500-older-experiment-sta-362-30789c1a.json",
+    "sha256": "1b056e5113ed19d2db5d66267e8388c8665a935133223b3d1a5292c03270985d",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-230500-older-experiment-sta-362-30789c1a",
+      "title": "Ask 8 older statements of example 362's experiments again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 362-avro-buffered-encoder-cursor rests on 8 answers that an older checker gave in experiments outside its tasks' receipts (1 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "362"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+      "case": "362",
+      "batch": {
+        "id": "older-experiment-statements",
+        "row": "362",
+        "work": "30789c1a5446b1c858e056f2088bbb8ea00bf1299f98247e16842fccf9538e9e"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T23:05:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "5m",
+        "timeout": "15m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py experiments 362"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/experiments/362.json",
+        "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:30:51+00:00",
+  "finishedAt": "2026-12-27T04:31:22+00:00",
+  "wallSeconds": 31.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 45,
+      "active": [
+        44
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 44,
+          "cpus": 2.0,
+          "memoryBytes": 4294967296
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 71355113472
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 900.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 300.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 96878592,
+    "wallSeconds": 6.9,
+    "cpuSeconds": 10.4,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 362",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 6.660339742025826,
+        "truncated": false
+      },
+      "timeoutSeconds": 900.0,
+      "cancelled": false,
+      "wallSeconds": 6.864,
+      "cpuSeconds": 10.357,
+      "cpuThrottledSeconds": 0.795,
+      "peakMemoryBytes": 96878592,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 2,
+        "bytes": 64,
+        "sha256": "c65d17703961567eb9ed36ca9a95f6a5910834f3c2b7f18d305f0a68bce9cc9b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "362-avro-buffered-encoder-cursor: 8 of 8 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362.json",
+      "change": "added",
+      "bytes": 4733,
+      "sha256": "fb24a62293e1b74efe458f782ae41ea44c51df1247efcdc7475dae13b24123e3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-cursor.native.json",
+      "change": "added",
+      "bytes": 5493,
+      "sha256": "b6f45f39d27fd2936e2a51566b23cf69dafd1329a4072a9b5f09e2bb9ae2da12",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-repeated.native.json",
+      "change": "added",
+      "bytes": 5507,
+      "sha256": "64e2c89462c83ed119b40ca976520becb8db6945e0d60506332188914d5dd10d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-cursor.native.json",
+      "change": "added",
+      "bytes": 6479,
+      "sha256": "23bd1aa8783818de7768bd0259408d7d7105fa3439c4810112f8105414dc3562",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-repeated.native.json",
+      "change": "added",
+      "bytes": 6489,
+      "sha256": "9484ccb28f3a3486f4e5a8ebdfd296b76e87a619f8cd52c1bf0ae24defc3cd75",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/evidence.json",
+      "change": "added",
+      "bytes": 5795,
+      "sha256": "668ed3ec7b223bff10c7d040241b07f3703e62a3ad77fa6d33a2a67ab0746598",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-cursor.native.json",
+      "change": "added",
+      "bytes": 5495,
+      "sha256": "7171a75b6db7b5787b59803be91a5e170289aa5a05e4fec407b6992d2a4f99bc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-repeated.native.json",
+      "change": "added",
+      "bytes": 5509,
+      "sha256": "9f7e0607a225eb2851c849c0b31da4016b950f3e8d8e98506573c01a0a0d12fd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-cursor.native.json",
+      "change": "added",
+      "bytes": 6485,
+      "sha256": "7699e274cb6613a94ce89b3127d51fb9868337459c8336d4ea3f6aa87f0a0d9f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-repeated.native.json",
+      "change": "added",
+      "bytes": 6489,
+      "sha256": "8a1808f2a0bd2eec5398e321989412780e556a1cafefed2409e5ff8a5d59e0d9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/evidence.json",
+      "change": "added",
+      "bytes": 5802,
+      "sha256": "72568055cc52a824777a09416dbf529faa4bc63b648e4fcb9fc387457034e2f0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:38:41+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/experiments/362.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-cursor.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-repeated.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-cursor.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-repeated.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/evidence.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-cursor.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-repeated.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-cursor.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-repeated.native.json",
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/evidence.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/experiments/362.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-cursor.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-repeated.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-cursor.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-repeated.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/evidence.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-cursor.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-repeated.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-cursor.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-repeated.native.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/evidence.json": null
+    },
+    "why": null,
+    "staged": "c82c5a836804e9c816773e0da8463c32b67a3c2ce666ef1c5167ad9fb8a39519",
+    "disk": {
+      "resultBytes": 106496,
+      "retainedBytes": 4267212800
+    }
+  },
+  "attempt": {
+    "id": "20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-230500-older-experiment-sta-362-30789c1a/001-a3445e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-362-30789c1a/20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-362-30789c1a/20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-362-30789c1a/20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-362-30789c1a/20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 24.1,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 10
+      },
+      "producer": "20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 105951.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 31.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 24.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 6.9,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 10.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 6.9
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T04:30:01+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:30:50+00:00",
+      "admittedAt": "2026-12-27T04:30:51+00:00",
+      "startedAt": "2026-12-27T04:30:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 50.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T043122Z-502529628d2fbb5c",
+      "outputs": "20261227T043122Z-631527ff466d3d74",
+      "diff": "20261227T043122Z-7993677e8164a83c"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-230500-older-experiment-sta-362-30789c1a.001.a3445e",
+    "generation": "fa025788fbd85e33f00bc9f2108d59e4",
+    "access": "ordinary",
+    "review": {
+      "members": 46,
+      "bytes": 79102,
+      "allocation": "4d822e8da14c3abd7d00e44cb0c6c860",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177512910848,
+    "peakBytes": 4267192320,
+    "endBytes": 4267192320,
+    "retainedBytes": 4267192320,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267171840,
+        "bytes": 4267171840,
+        "inodes": 158228
+      }
+    }
+  }
+}

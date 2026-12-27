@@ -1,0 +1,1879 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362.json
+@@ -0,0 +1,188 @@
++{
++ "example": "362-avro-buffered-encoder-cursor",
++ "buildExit": 0,
++ "tasks": {
++  "encoder-paths/fix/buffered-cursor.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
++   }
++  },
++  "encoder-paths/fix/buffered-repeated.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
++   }
++  },
++  "encoder-paths/fix/channel-cursor.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "same": true
++  },
++  "encoder-paths/fix/channel-repeated.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "same": true
++  },
++  "encoder-paths/parent/buffered-cursor.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
++   }
++  },
++  "encoder-paths/parent/buffered-repeated.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++     "assert": "result == 1",
++     "verdict": "verified"
++    }
++   ],
++   "same": true,
++   "statistics": {
++    "kept": "results/experiments/362-avro-buffered-encoder-cursor/encoder-paths"
++   }
++  },
++  "encoder-paths/parent/channel-cursor.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#cursor",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "same": true
++  },
++  "encoder-paths/parent/channel-repeated.native.json": {
++   "before": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "after": [
++    {
++     "target": "organic.EncoderWindow#repeated",
++     "domain": "code: int",
++     "assume": "code == 11 || code == 15",
++     "assert": "result == 1",
++     "verdict": "unverifiable"
++    }
++   ],
++   "same": true
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-cursor.native.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "organic.EncoderWindow#cursor",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/encoder-paths-xy065l81/buffered-cursor/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ organic.EncoderWindow#cursor satisfies `result == 1` on every input where code >= 0 && code < 16 && code != 11 && code != 15 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions)\n  not vacuous: cursor(code=4) reaches the calls\n",
++    "work": "/tmp/encoder-paths-xy065l81/buffered-cursor",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.025524472,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 18,
++        "merges": 0,
++        "solver_calls": 4,
++        "conflicts": 4,
++        "inputs_tried": 14,
++        "calls_tried": 15,
++        "solving_seconds": 0.00002153,
++        "gates_evaluated": 201,
++        "evaluating_seconds": 0.000039142,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 147,
++        "clauses": 343,
++        "seconds": 0.02341276,
++        "loading_seconds": 0.001281556,
++        "decoding_seconds": 0.000446585,
++        "encoding_seconds": 0.000539527,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.023,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.001,
++            "lowering": 0.0,
++            "symbolic": 0.021,
++            "encoding": 0.001,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 147,
++            "clauses": 343
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 599.974,
++          "seconds": 0.009,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.008,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 182,
++            "clauses": 448
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.055,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.032,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.023
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 16 && code != 11 && code != 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found cursor(code=4).",
++        "witness": "cursor(code=4)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/buffered-repeated.native.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "organic.EncoderWindow#repeated",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/encoder-paths-xy065l81/buffered-repeated/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ organic.EncoderWindow#repeated satisfies `result == 1` on every input where code >= 0 && code < 16 && code != 11 && code != 15 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions)\n  not vacuous: repeated(code=4) reaches the calls\n",
++    "work": "/tmp/encoder-paths-xy065l81/buffered-repeated",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.038511514,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 18,
++        "merges": 0,
++        "solver_calls": 4,
++        "conflicts": 4,
++        "inputs_tried": 14,
++        "calls_tried": 33,
++        "solving_seconds": 0.000029236,
++        "gates_evaluated": 201,
++        "evaluating_seconds": 0.000089184,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 147,
++        "clauses": 343,
++        "seconds": 0.03479859,
++        "loading_seconds": 0.002744987,
++        "decoding_seconds": 0.00040566,
++        "encoding_seconds": 0.00147933,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.035,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.0,
++            "symbolic": 0.03,
++            "encoding": 0.001,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 147,
++            "clauses": 343
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 599.961,
++          "seconds": 0.006,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.006,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 182,
++            "clauses": 448
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.081,
++        "setup": 0.0,
++        "harness": 0.001,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.041,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.039
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 16 && code != 11 && code != 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found repeated(code=4).",
++        "witness": "repeated(code=4)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-cursor.native.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "organic.EncoderWindow#cursor",
++    "domain": "code: int",
++    "assume": "code == 11 || code == 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/encoder-paths-xy065l81/channel-cursor/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "organic.EncoderWindow#cursor cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 25
++      }
++    ],
++    "output": "✗ organic.EncoderWindow#cursor cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/encoder-paths-xy065l81/channel-cursor",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.013836256,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 1,
++        "inputs_tried": 2,
++        "solving_seconds": 0.000025858,
++        "gates_evaluated": 92,
++        "evaluating_seconds": 6.232e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 94,
++        "clauses": 184,
++        "seconds": 0.01190912,
++        "loading_seconds": 0.002044232,
++        "decoding_seconds": 0.000357051,
++        "encoding_seconds": 0.000281223,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "jdk.internal.access.SharedSecrets.getJavaLangAccess()",
++          "sites": [
++            "java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.012,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.002,
++            "lowering": 0.0,
++            "symbolic": 0.009,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 94,
++            "clauses": 184
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.033,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.012,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.021
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code == 11 || code == 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/channel-repeated.native.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "organic.EncoderWindow#repeated",
++    "domain": "code: int",
++    "assume": "code == 11 || code == 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/encoder-paths-xy065l81/channel-repeated/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "organic.EncoderWindow#repeated cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 31
++      }
++    ],
++    "output": "✗ organic.EncoderWindow#repeated cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/encoder-paths-xy065l81/channel-repeated",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.025445944,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 1,
++        "inputs_tried": 2,
++        "solving_seconds": 0.00028819,
++        "gates_evaluated": 92,
++        "evaluating_seconds": 6.522e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 94,
++        "clauses": 184,
++        "seconds": 0.023588129,
++        "loading_seconds": 0.003558622,
++        "decoding_seconds": 0.000422504,
++        "encoding_seconds": 0.000313992,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "jdk.internal.access.SharedSecrets.getJavaLangAccess()",
++          "sites": [
++            "java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.024,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.004,
++            "lowering": 0.0,
++            "symbolic": 0.019,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 94,
++            "clauses": 184
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.068,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.024,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.044
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code == 11 || code == 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/fix/evidence.json
+@@ -0,0 +1,145 @@
++{
++  "build": {
++    "build": "examples/362-avro-buffered-encoder-cursor/records/build-packaged/build-fix.json",
++    "buildSha256": "f29a2211e7a515deaee1893d443dc7be76d849a4cf2fdd3dc316212304a9d86d",
++    "orderedJars": [
++      "177b4e010899f6549ba4c773bdaaace55143a4c58d798abfa2e5a973366e38bb",
++      "db890c7d06267cd5297a1dd33cccf0add708d3a587034979ff8268d8e9636954",
++      "1e651066ed9ae35d7e3001d635d1dbba1c2965db0e4e33e2c14ad610543f225c",
++      "440a9cb5ca95b215f953d3a20a6b1a10da1f09b529a9ddea5f8a4905ddab4f5a",
++      "74e7a07a76f2edbade29312a5a2ebccfa019128bc021ece3856d76197e9be0c2",
++      "688cb118a6021d819138e855208c956031688be4b47a24bb615becc63acedf07",
++      "61f7bc4076be0320ab4ef076fb6d83e3f649c3caf9ffb6031654a73f9c23732f",
++      "2a8c2b97cd33211589197fb807d4461f75d80086c21271d62b8feb2df9651b98",
++      "a594643d73cc01928cf6ca5ce100e094ea9d73af760a5d4fb6b75fa673ecec96",
++      "2bcac56802ec8d6f16941ef8a8d5fee4032902ba9937549be220f0a06eb9f503",
++      "3a4cd4969015f3beb4b5b4d81dbafc01765fb60b8a439955ca64d8476fef553e",
++      "7605dbb722c612623ac7a61a2e8c0e03dce5e4385705934a6d13028ce85edaf9"
++    ],
++    "revision": "c9f2c49241397fb3967bd281225f7cce353c32fc"
++  },
++  "checkerSha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++  "claims": {
++    "buffered-cursor": {
++      "firstOutstanding": null,
++      "guard": "code >= 0 && code < 16 && code != 11 && code != 15",
++      "raw": "buffered-cursor.native.json",
++      "sha256": "b6f45f39d27fd2936e2a51566b23cf69dafd1329a4072a9b5f09e2bb9ae2da12",
++      "target": "organic.EncoderWindow#cursor",
++      "vacuity": {
++        "basis": "probe",
++        "status": "non-vacuous",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found cursor(code=4).",
++        "witness": "cursor(code=4)"
++      },
++      "verdict": "verified"
++    },
++    "buffered-repeated": {
++      "firstOutstanding": null,
++      "guard": "code >= 0 && code < 16 && code != 11 && code != 15",
++      "raw": "buffered-repeated.native.json",
++      "sha256": "64e2c89462c83ed119b40ca976520becb8db6945e0d60506332188914d5dd10d",
++      "target": "organic.EncoderWindow#repeated",
++      "vacuity": {
++        "basis": "probe",
++        "status": "non-vacuous",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found repeated(code=4).",
++        "witness": "repeated(code=4)"
++      },
++      "verdict": "verified"
++    },
++    "channel-cursor": {
++      "firstOutstanding": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "guard": "code == 11 || code == 15",
++      "raw": "channel-cursor.native.json",
++      "sha256": "23bd1aa8783818de7768bd0259408d7d7105fa3439c4810112f8105414dc3562",
++      "target": "organic.EncoderWindow#cursor",
++      "vacuity": null,
++      "verdict": "unverifiable"
++    },
++    "channel-repeated": {
++      "firstOutstanding": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "guard": "code == 11 || code == 15",
++      "raw": "channel-repeated.native.json",
++      "sha256": "9484ccb28f3a3486f4e5a8ebdfd296b76e87a619f8cd52c1bf0ae24defc3cd75",
++      "target": "organic.EncoderWindow#repeated",
++      "vacuity": null,
++      "verdict": "unverifiable"
++    }
++  },
++  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++  "physical": [
++    {
++      "code": 3,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 0
++    },
++    {
++      "code": 3,
++      "exit": "returned",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 0
++    },
++    {
++      "code": 10,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 16,
++      "outputBytes": 16,
++      "position": 0
++    },
++    {
++      "code": 10,
++      "exit": "returned",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 16,
++      "outputBytes": 16,
++      "position": 0
++    },
++    {
++      "code": 11,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 0
++    },
++    {
++      "code": 11,
++      "exit": "java.nio.channels.ClosedByInterruptException",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 0
++    },
++    {
++      "code": 15,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 19,
++      "outputBytes": 17,
++      "position": 2
++    },
++    {
++      "code": 15,
++      "exit": "java.nio.channels.ClosedByInterruptException",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 19,
++      "outputBytes": 17,
++      "position": 2
++    }
++  ]
++}
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-cursor.native.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "organic.EncoderWindow#cursor",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/encoder-paths-w9ndhuux/buffered-cursor/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ organic.EncoderWindow#cursor satisfies `result == 1` on every input where code >= 0 && code < 16 && code != 11 && code != 15 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions)\n  not vacuous: cursor(code=4) reaches the calls\n",
++    "work": "/tmp/encoder-paths-w9ndhuux/buffered-cursor",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.031443616,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 18,
++        "merges": 0,
++        "solver_calls": 4,
++        "conflicts": 4,
++        "inputs_tried": 14,
++        "calls_tried": 15,
++        "solving_seconds": 0.000041449,
++        "gates_evaluated": 201,
++        "evaluating_seconds": 0.000043751,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 147,
++        "clauses": 343,
++        "seconds": 0.0276235,
++        "loading_seconds": 0.003852178,
++        "decoding_seconds": 0.001213685,
++        "encoding_seconds": 0.000946644,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.028,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.004,
++            "lowering": 0.001,
++            "symbolic": 0.022,
++            "encoding": 0.001,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 147,
++            "clauses": 343
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 599.969,
++          "seconds": 0.008,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.008,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 182,
++            "clauses": 448
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.078,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.036,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.042
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 16 && code != 11 && code != 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found cursor(code=4).",
++        "witness": "cursor(code=4)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/buffered-repeated.native.json
+@@ -0,0 +1,176 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "verified",
++    "target": "organic.EncoderWindow#repeated",
++    "domain": "code: int",
++    "assume": "code >= 0 && code < 16 && code != 11 && code != 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions",
++    "problem": null,
++    "statement": "/tmp/encoder-paths-w9ndhuux/buffered-repeated/harness/PropertyHarness.java",
++    "findings": [],
++    "output": "✓ organic.EncoderWindow#repeated satisfies `result == 1` on every input where code >= 0 && code < 16 && code != 11 && code != 15 (jvmcontract's own checker (CaDiCaL): 1 properties proved over code: int in 0.0 s; loops unwound 64 times with unwinding assertions)\n  not vacuous: repeated(code=4) reaches the calls\n",
++    "work": "/tmp/encoder-paths-w9ndhuux/buffered-repeated",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.039007154,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 18,
++        "merges": 0,
++        "solver_calls": 4,
++        "conflicts": 4,
++        "inputs_tried": 14,
++        "calls_tried": 33,
++        "solving_seconds": 0.000049314,
++        "gates_evaluated": 201,
++        "evaluating_seconds": 0.000096705,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 147,
++        "clauses": 343,
++        "seconds": 0.035766906,
++        "loading_seconds": 0.003548506,
++        "decoding_seconds": 0.000590941,
++        "encoding_seconds": 0.00172672,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.036,
++          "ended": "verified",
++          "ending": "verified",
++          "phases": {
++            "loading": 0.004,
++            "lowering": 0.001,
++            "symbolic": 0.03,
++            "encoding": 0.002,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 147,
++            "clauses": 343
++          }
++        },
++        {
++          "checker": "native",
++          "purpose": "probe",
++          "stage": null,
++          "budget_seconds": 599.961,
++          "seconds": 0.008,
++          "ended": "violation",
++          "ending": "counterexample",
++          "phases": {
++            "loading": 0.0,
++            "lowering": 0.0,
++            "symbolic": 0.008,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 182,
++            "clauses": 448
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.072,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.044,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.028
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code >= 0 && code < 16 && code != 11 && code != 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": true
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null,
++      "vacuity": {
++        "status": "non-vacuous",
++        "basis": "probe",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found repeated(code=4).",
++        "witness": "repeated(code=4)"
++      }
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-cursor.native.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "organic.EncoderWindow#cursor",
++    "domain": "code: int",
++    "assume": "code == 11 || code == 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/encoder-paths-w9ndhuux/channel-cursor/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "organic.EncoderWindow#cursor cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 25
++      }
++    ],
++    "output": "✗ organic.EncoderWindow#cursor cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/encoder-paths-w9ndhuux/channel-cursor",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.025753161,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 1,
++        "inputs_tried": 2,
++        "solving_seconds": 0.000056587,
++        "gates_evaluated": 92,
++        "evaluating_seconds": 0.000012854,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 94,
++        "clauses": 184,
++        "seconds": 0.022155642,
++        "loading_seconds": 0.004260985,
++        "decoding_seconds": 0.000710073,
++        "encoding_seconds": 0.000453283,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "jdk.internal.access.SharedSecrets.getJavaLangAccess()",
++          "sites": [
++            "java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.022,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.004,
++            "lowering": 0.001,
++            "symbolic": 0.017,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 94,
++            "clauses": 184
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.055,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.022,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.033
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code == 11 || code == 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/channel-repeated.native.json
+@@ -0,0 +1,166 @@
++[
++  {
++    "wire_version": 1,
++    "verdict": "unverifiable",
++    "target": "organic.EncoderWindow#repeated",
++    "domain": "code: int",
++    "assume": "code == 11 || code == 15",
++    "assert": "result == 1",
++    "throws": [],
++    "throws_checked": [],
++    "counterexample": null,
++    "proof": null,
++    "problem": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++    "statement": "/tmp/encoder-paths-w9ndhuux/channel-repeated/harness/PropertyHarness.java",
++    "findings": [
++      {
++        "rule_id": "unverifiable",
++        "message": "organic.EncoderWindow#repeated cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++        "uri": null,
++        "line": 31
++      }
++    ],
++    "output": "✗ organic.EncoderWindow#repeated cannot be verified: the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)\n",
++    "work": "/tmp/encoder-paths-w9ndhuux/channel-repeated",
++    "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.020926055,
++      "properties": 1,
++      "unwind": 64,
++      "max_array_length": 128,
++      "stage": null,
++      "native": {
++        "paths": 3,
++        "merges": 0,
++        "solver_calls": 2,
++        "conflicts": 1,
++        "inputs_tried": 2,
++        "solving_seconds": 0.00003702,
++        "gates_evaluated": 92,
++        "evaluating_seconds": 9.699e-6,
++        "divisions": 0,
++        "divisions_built": 0,
++        "multiplications": 0,
++        "multiplications_built": 0,
++        "variables": 94,
++        "clauses": 184,
++        "seconds": 0.017952017,
++        "loading_seconds": 0.003212718,
++        "decoding_seconds": 0.000498435,
++        "encoding_seconds": 0.000490291,
++        "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "gaps": [
++        {
++          "id": "jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13",
++          "kind": "jdk-static-method",
++          "call": "jdk.internal.access.SharedSecrets.getJavaLangAccess()",
++          "sites": [
++            "java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209"
++          ],
++          "approximation": "has no approximation: its value could only be made up, so it is refused under --gaps assume too, and only a contract closes it (--gaps advised)",
++          "treatment": "refused"
++        }
++      ],
++      "deadline_seconds": 600.0,
++      "runs": [
++        {
++          "checker": "native",
++          "purpose": "proof",
++          "stage": null,
++          "budget_seconds": 600.0,
++          "seconds": 0.018,
++          "ended": "no-verdict",
++          "ending": "no-verdict",
++          "phases": {
++            "loading": 0.003,
++            "lowering": 0.0,
++            "symbolic": 0.014,
++            "encoding": 0.0,
++            "solving": 0.0,
++            "trace": 0.0,
++            "other": 0.0
++          },
++          "formula": {
++            "variables": 94,
++            "clauses": 184
++          }
++        }
++      ],
++      "phases": {
++        "seconds": 0.052,
++        "setup": 0.0,
++        "harness": 0.0,
++        "gaps": 0.0,
++        "contracts": 0.0,
++        "runs": 0.018,
++        "replay": 0.0,
++        "jvm": 0.0,
++        "other": 0.034
++      }
++    },
++    "stated": {
++      "kind": "property",
++      "domain": {
++        "parameters": [
++          {
++            "name": "code",
++            "type": "int",
++            "kind": "primitive",
++            "null": false
++          }
++        ],
++        "shared_arrays": false,
++        "text": "code: int"
++      },
++      "assumptions": [
++        {
++          "kind": "precondition",
++          "text": "code == 11 || code == 15",
++          "basis": "stated"
++        },
++        {
++          "kind": "initialization",
++          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
++          "basis": "engine"
++        }
++      ],
++      "observations": {
++        "result": "the result and the parameters, against result == 1",
++        "exceptions": "none may be thrown"
++      },
++      "bounds": {
++        "unwind": 64,
++        "max_array_length": null,
++        "complete": false
++      },
++      "models": {
++        "used": true,
++        "digest": "sha256:12d4954aa00a7b393ca1e3a99ffb34880e4c41ddb7eda3fc0c205f892e54b812",
++        "classes": 40,
++        "jdk": "21.0.13"
++      },
++      "checker": {
++        "engine": "native",
++        "name": "jvmcontract's own checker (CaDiCaL)",
++        "solver": "CaDiCaL 1.9.5 (bundled)",
++        "fallback": null,
++        "sat": {
++          "solver": "CaDiCaL",
++          "version": "1.9.5",
++          "source": "bundled by the Rust crate cadical 0.1.16",
++          "configuration": [
++            "CaDiCaL's default options",
++            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
++            "the run's deadline through CaDiCaL's terminate callback",
++            "native per-call conflict limits, with deterministic termination polls for scheduling"
++          ]
++        }
++      },
++      "gap_mode": "strict",
++      "confirmation": null
++    }
++  }
++]
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor/encoder-paths/parent/evidence.json
+@@ -0,0 +1,145 @@
++{
++  "build": {
++    "build": "examples/362-avro-buffered-encoder-cursor/records/build-packaged/build-parent.json",
++    "buildSha256": "b3a6b0e2868827d2da73eda7f79de688fce49cb8ed42b7cd61449a45b62b822f",
++    "orderedJars": [
++      "d4728a000318587a727f958117c82598a50d9027e0b7537f882b2406691d291e",
++      "064095af8f83306d1b9e57dc8c725674162e661b0957cb2a43abe31b28e1e0d0",
++      "1e651066ed9ae35d7e3001d635d1dbba1c2965db0e4e33e2c14ad610543f225c",
++      "440a9cb5ca95b215f953d3a20a6b1a10da1f09b529a9ddea5f8a4905ddab4f5a",
++      "74e7a07a76f2edbade29312a5a2ebccfa019128bc021ece3856d76197e9be0c2",
++      "688cb118a6021d819138e855208c956031688be4b47a24bb615becc63acedf07",
++      "61f7bc4076be0320ab4ef076fb6d83e3f649c3caf9ffb6031654a73f9c23732f",
++      "2a8c2b97cd33211589197fb807d4461f75d80086c21271d62b8feb2df9651b98",
++      "a594643d73cc01928cf6ca5ce100e094ea9d73af760a5d4fb6b75fa673ecec96",
++      "2bcac56802ec8d6f16941ef8a8d5fee4032902ba9937549be220f0a06eb9f503",
++      "3a4cd4969015f3beb4b5b4d81dbafc01765fb60b8a439955ca64d8476fef553e",
++      "7605dbb722c612623ac7a61a2e8c0e03dce5e4385705934a6d13028ce85edaf9"
++    ],
++    "revision": "0b74bd5e7a37ccdb42918a0ab7768e9292df5dab"
++  },
++  "checkerSha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++  "claims": {
++    "buffered-cursor": {
++      "firstOutstanding": null,
++      "guard": "code >= 0 && code < 16 && code != 11 && code != 15",
++      "raw": "buffered-cursor.native.json",
++      "sha256": "7171a75b6db7b5787b59803be91a5e170289aa5a05e4fec407b6992d2a4f99bc",
++      "target": "organic.EncoderWindow#cursor",
++      "vacuity": {
++        "basis": "probe",
++        "status": "non-vacuous",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found cursor(code=4).",
++        "witness": "cursor(code=4)"
++      },
++      "verdict": "verified"
++    },
++    "buffered-repeated": {
++      "firstOutstanding": null,
++      "guard": "code >= 0 && code < 16 && code != 11 && code != 15",
++      "raw": "buffered-repeated.native.json",
++      "sha256": "9f7e0607a225eb2851c849c0b31da4016b950f3e8d8e98506573c01a0a0d12fd",
++      "target": "organic.EncoderWindow#repeated",
++      "vacuity": {
++        "basis": "probe",
++        "status": "non-vacuous",
++        "text": "Some input in the domain reaches the calls: the tool's own checker found repeated(code=4).",
++        "witness": "repeated(code=4)"
++      },
++      "verdict": "verified"
++    },
++    "channel-cursor": {
++      "firstOutstanding": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "guard": "code == 11 || code == 15",
++      "raw": "channel-cursor.native.json",
++      "sha256": "7699e274cb6613a94ce89b3127d51fb9868337459c8336d4ea3f6aa87f0a0d9f",
++      "target": "organic.EncoderWindow#cursor",
++      "vacuity": null,
++      "verdict": "unverifiable"
++    },
++    "channel-repeated": {
++      "firstOutstanding": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:jdk.internal.access.SharedSecrets.getJavaLangAccess()Ljdk/internal/access/JavaLangAccess;@jdk-21.0.13 (jdk.internal.access.SharedSecrets.getJavaLangAccess() at java.nio.channels.spi.AbstractInterruptibleChannel.blockedOn:209). It has no approximation under --gaps assume, since its value could only be made up: only a contract closes it (--gaps advised)",
++      "guard": "code == 11 || code == 15",
++      "raw": "channel-repeated.native.json",
++      "sha256": "8a1808f2a0bd2eec5398e321989412780e556a1cafefed2409e5ff8a5d59e0d9",
++      "target": "organic.EncoderWindow#repeated",
++      "vacuity": null,
++      "verdict": "unverifiable"
++    }
++  },
++  "jdkModulesSha256": "a5fd7c311fbd96adcbd43757dbb94461e14df353b6ae9f5c029c45805a39782c",
++  "physical": [
++    {
++      "code": 3,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 0
++    },
++    {
++      "code": 3,
++      "exit": "returned",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 0
++    },
++    {
++      "code": 10,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 16,
++      "outputBytes": 16,
++      "position": 0
++    },
++    {
++      "code": 10,
++      "exit": "returned",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 16,
++      "outputBytes": 16,
++      "position": 0
++    },
++    {
++      "code": 11,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 17
++    },
++    {
++      "code": 11,
++      "exit": "java.nio.channels.ClosedByInterruptException",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 17,
++      "outputBytes": 17,
++      "position": 17
++    },
++    {
++      "code": 15,
++      "exit": "returned",
++      "finalInterruptFlag": false,
++      "initiallyInterrupted": false,
++      "limit": 19,
++      "outputBytes": 17,
++      "position": 19
++    },
++    {
++      "code": 15,
++      "exit": "java.nio.channels.ClosedByInterruptException",
++      "finalInterruptFlag": true,
++      "initiallyInterrupted": true,
++      "limit": 19,
++      "outputBytes": 17,
++      "position": 19
++    }
++  ]
++}

@@ -1,0 +1,692 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-230500-older-experiment-sta-365-4ae817d3",
+  "title": "Ask 4 older statements of example 365's experiments again",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13.7s, peak 355.8 MiB (estimated 8m00s, 4.0 GiB); 20 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-230500-older-experiment-sta-365-4ae817d3.json",
+    "sha256": "a9a6ab494bdac9a4e72f91beb3d8828f5c24ce3b45f4fd573f524d0b7a3a86fd",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-230500-older-experiment-sta-365-4ae817d3",
+      "title": "Ask 4 older statements of example 365's experiments again",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of 365-jackson-async-token-offsets rests on 4 answers that an older checker gave in experiments outside its tasks' receipts (1 of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "365"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+      "case": "365",
+      "batch": {
+        "id": "older-experiment-statements",
+        "row": "365",
+        "work": "4ae817d362844e94cfd1879f2c9fd820e2eded54faada11e04bbde15650c5dd1"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T23:05:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "4G",
+        "duration": "8m",
+        "timeout": "20m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py experiments 365"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/experiments/365.json",
+        "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:30:51+00:00",
+  "finishedAt": "2026-12-27T04:31:43+00:00",
+  "wallSeconds": 52.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 46,
+      "active": [
+        44,
+        45
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 44,
+          "cpus": 2.0,
+          "memoryBytes": 4294967296
+        },
+        {
+          "sequence": 45,
+          "cpus": 2.0,
+          "memoryBytes": 3221225472
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 71386529792
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 1200.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 373067776,
+    "wallSeconds": 13.7,
+    "cpuSeconds": 20.1,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.03
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py experiments 365",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 13.524789015005808,
+        "truncated": false
+      },
+      "timeoutSeconds": 1200.0,
+      "cancelled": false,
+      "wallSeconds": 13.725,
+      "cpuSeconds": 20.114,
+      "cpuThrottledSeconds": 0.784,
+      "peakMemoryBytes": 373067776,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 2,
+        "bytes": 63,
+        "sha256": "bbdb62b536fb6b0b64cec6db127e244b47e50196da09249c6c7072ccb4b54a55",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "",
+        "365-jackson-async-token-offsets: 4 of 4 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365.json",
+      "change": "added",
+      "bytes": 2460,
+      "sha256": "9a8a144a1c13df09bcf576049f65b8a095baada4dfb9832a6b3cd8b425df28b0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/ReadyTokens.java",
+      "change": "added",
+      "bytes": 2689,
+      "sha256": "51ecdfb11f576a8b0778e93aac26cd5c6aa1e1bbd737c68ae88d73afa06c486f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/WindowSchedules.jvm-bytecode",
+      "change": "added",
+      "bytes": 2448,
+      "sha256": "12b777641696f4c4de3484a73ef55ff6f71b2eba3fc31183ab4b885265a2f8b1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stdout",
+      "change": "added",
+      "bytes": 13086,
+      "sha256": "69241acfb4b5c550e175c34ceb04e8d96149582550fb918b816d69b3251e3f69",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stdout",
+      "change": "added",
+      "bytes": 13002,
+      "sha256": "dd79fcd62c86e3478a530090f681ec73dcd7aa7e51b2229cf15fc04b9be960a5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/measurement.json",
+      "change": "added",
+      "bytes": 13596,
+      "sha256": "36bf82b6ec20b5043684687c0b1f55501f4bc1cad3b81f400dbb221245b322a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stdout",
+      "change": "added",
+      "bytes": 4754,
+      "sha256": "5b747a5b60c81dda2691d8d219c39fea17ffa7849f42d9429798328fb1ba8f95",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/ReadyTokens.java",
+      "change": "added",
+      "bytes": 2689,
+      "sha256": "51ecdfb11f576a8b0778e93aac26cd5c6aa1e1bbd737c68ae88d73afa06c486f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/WindowSchedules.jvm-bytecode",
+      "change": "added",
+      "bytes": 2448,
+      "sha256": "12b777641696f4c4de3484a73ef55ff6f71b2eba3fc31183ab4b885265a2f8b1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/candidate.json",
+      "change": "added",
+      "bytes": 188,
+      "sha256": "422505780411be8364d516a7a203dd4f61dbe0e126c0076834c6e93804550e60",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stdout",
+      "change": "added",
+      "bytes": 13129,
+      "sha256": "258242c9b55fb42f0788673447387e417f711e5aaec64b150c403ce9edca04f9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stdout",
+      "change": "added",
+      "bytes": 14043,
+      "sha256": "8bc4af5bd78429ab82b00803df83ded8d8c3dcedb7178dd312b082e57a714e59",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/measurement.json",
+      "change": "added",
+      "bytes": 13852,
+      "sha256": "a7b0c7804f6d5ab73bfbe545a0e69a559dfa641f68e0e103d183b0d2eeee5df2",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stderr",
+      "change": "added",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stdout",
+      "change": "added",
+      "bytes": 4754,
+      "sha256": "535bd70853747fd0df406026c38b2bc94271a04d7e85c5c0ed68a28afdb64113",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:38:42+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/experiments/365.json",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/ReadyTokens.java",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/WindowSchedules.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/ReadyTokens.java",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/WindowSchedules.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/candidate.json",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stdout",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/measurement.json",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stderr",
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stdout"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/experiments/365.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/ReadyTokens.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/WindowSchedules.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-grid.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/followup-padded.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/fix/physical.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/ReadyTokens.java": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/WindowSchedules.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/candidate.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-grid.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/followup-padded.stdout": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/measurement.json": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stderr": null,
+      "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets/ready-parser/parent/physical.stdout": null
+    },
+    "why": null,
+    "staged": "7cdd5d1f83969fd3e2fddb4afb110865f0f1da5e2179541259d6274a0986fb9b",
+    "disk": {
+      "resultBytes": 143360,
+      "retainedBytes": 4267339776
+    }
+  },
+  "attempt": {
+    "id": "20261225-230500-older-experiment-sta-365-4ae817d3.001.113360",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-230500-older-experiment-sta-365-4ae817d3/001-113360",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-365-4ae817d3/20261225-230500-older-experiment-sta-365-4ae817d3.001.113360/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-365-4ae817d3/20261225-230500-older-experiment-sta-365-4ae817d3.001.113360/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-365-4ae817d3/20261225-230500-older-experiment-sta-365-4ae817d3.001.113360/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-230500-older-experiment-sta-365-4ae817d3/20261225-230500-older-experiment-sta-365-4ae817d3.001.113360/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 38.1,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-230500-older-experiment-sta-365-4ae817d3.001.113360"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 19
+      },
+      "producer": "20261225-230500-older-experiment-sta-365-4ae817d3.001.113360"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 105951.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 52.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 38.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 13.7,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 20.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 13.7
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T04:30:01+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:30:50+00:00",
+      "admittedAt": "2026-12-27T04:30:51+00:00",
+      "startedAt": "2026-12-27T04:30:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 50.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T043143Z-619536e471637b3a",
+      "outputs": "20261227T043143Z-749163d0b8b02a85",
+      "diff": "20261227T043143Z-8168698b7143b46c"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-230500-older-experiment-sta-365-4ae817d3.001.113360",
+    "generation": "fe45e516807c2b2bc8ea83c531bc899f",
+    "access": "ordinary",
+    "review": {
+      "members": 59,
+      "bytes": 127203,
+      "allocation": "26b0e50d28a8c9b55d936a46826f5773",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177512873984,
+    "peakBytes": 4267315200,
+    "endBytes": 4267315200,
+    "retainedBytes": 4267315200,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4267294720,
+        "bytes": 4267294720,
+        "inodes": 158251
+      }
+    }
+  }
+}
