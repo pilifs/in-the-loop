@@ -868,8 +868,9 @@ def review(base):
 def code_of(revision):
     """The tools as they were at REVISION, in a folder of their own."""
     with tempfile.TemporaryDirectory() as folder:
-        # The turn and verdict adapters also load helpers by checkout-relative path. Older revisions can predate a folder.
-        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "engine/python", "lib/python"],
+        # Some adapters also load helpers or the result schema by checkout-relative path. Older revisions can predate them.
+        there = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", revision, "--", "factory", "engine/python", "lib/python",
+                                "examples/schema/result.schema.json"],
                                capture_output=True, check=True, text=True)
         packed = subprocess.run(["git", "-C", str(ROOT), "archive", revision, "--", *CODE, *there.stdout.split(), ":(glob)verification/*.py"],
                                 capture_output=True, check=True)

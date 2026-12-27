@@ -483,7 +483,7 @@ class HistoricalCode(unittest.TestCase):
             return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
 
         git("init", "-q")
-        dependencies = ("engine/python/itl_events.py", "lib/python/slot_permission.py")
+        dependencies = ("engine/python/itl_events.py", "lib/python/slot_permission.py", "examples/schema/result.schema.json")
         for name in (*dependencies, "llm-dlc/tools/agent_client.py", "verification/layout.py",
                      "llm-dlc/tools/writer_projections.py", "llm-dlc/tools/writer_review_inputs.py",
                      "jobs/pipeline.py", "lib/tools/replay.py", "examples/tools/build.py"):

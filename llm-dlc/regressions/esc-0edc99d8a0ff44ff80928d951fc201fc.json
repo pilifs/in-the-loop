@@ -1,0 +1,85 @@
+{
+  "id": "esc-0edc99d8a0ff44ff80928d951fc201fc",
+  "date": "2026-12-27",
+  "stage": "use",
+  "classification": "escape",
+  "component": "example result validation",
+  "paths": [
+    "examples/schema/result.schema.json",
+    "examples/tools/checker_output.py",
+    "lib/src/deadline.rs",
+    "lib/src/bmc/mod.rs"
+  ],
+  "vf": "VF-055",
+  "head": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "firstFailure": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "detectingRun": "VF-055 recheck of older example proofs, rows 287 and 338",
+  "symptom": "The receipt check refused attempt on both tasks in 287 and expected a number for needsJvm on bytes-parent in 338.",
+  "evidence": "llm-dlc/loops/checker-result-schema.md#first-refusal",
+  "invariant": "A search that the current checker reports can pass through the example reader and the result schema with its types intact.",
+  "cause": "The checker added both fields in 0abbbd90b87e. The reader copied them into the example without matching definitions in the schema. Earlier additions had the same risk. The checker gained calls_as_written in 979cac743e and the native pass records in f0a459968e.",
+  "miss": "missing integration",
+  "whyMissed": "The stored examples and the schema tests did not exercise the new optional fields through the reader.",
+  "lesson": "Check the projection of every serialized search field against the result schema, including fields absent from routine proofs.",
+  "next": "The format repair is covered. Any new run of the two rows is a separate decision.",
+  "expected": "Keep the checker evidence in both search positions, with unknown fields and wrong types refused.",
+  "strategy": "checker-search",
+  "guards": [
+    {
+      "selector": "replays/searches/made-up-attempt.json",
+      "caseId": "made-up/attempt",
+      "digest": "15fee691d71d5d5f72ff6bbfad036810f985381e1f2a1686b0b1bd5b6f8a0871",
+      "strategy": "replay",
+      "claim": "A run retains all three fields of its attempt.",
+      "control": "The surrounding run was valid before adding the attempt. Dropping it differs from the saved answer.",
+      "demonstration": {
+        "kind": "historical",
+        "digest": "15fee691d71d5d5f72ff6bbfad036810f985381e1f2a1686b0b1bd5b6f8a0871",
+        "evidence": "llm-dlc/loops/checker-result-schema.md#checks-against-the-first-failure"
+      }
+    },
+    {
+      "selector": "replays/searches/made-up-jvm.json",
+      "caseId": "made-up/jvm",
+      "digest": "bdfd1674b3b7a54a5c15e79b487e861e67861b68c986f6dbf3524af16d4f7e65",
+      "strategy": "replay",
+      "claim": "The native record keeps needsJvm as a Boolean.",
+      "control": "The count alone passed the earlier schema. Dropping the flag differs from the saved answer.",
+      "demonstration": {
+        "kind": "historical",
+        "digest": "bdfd1674b3b7a54a5c15e79b487e861e67861b68c986f6dbf3524af16d4f7e65",
+        "evidence": "llm-dlc/loops/checker-result-schema.md#checks-against-the-first-failure"
+      }
+    },
+    {
+      "selector": "examples/tools/test_search.py::SearchFormat.test_every_serialized_search_field_has_a_place",
+      "strategy": "unit",
+      "claim": "All serialized search fields have a named place in closed records.",
+      "control": "A new optional count on each of five types separately is detected.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/checker-result-schema.md#checks-against-the-first-failure"
+      }
+    },
+    {
+      "selector": "examples/tools/test_search.py::SearchFormat.test_optional_evidence_survives_and_invalid_neighbors_fail",
+      "strategy": "unit",
+      "claim": "The reader retains optional lists and pass data and the schema accepts the result.",
+      "control": "An added count, a Boolean time and an invalid nested pass each fail validation.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/checker-result-schema.md#checks-against-the-first-failure"
+      }
+    }
+  ],
+  "integrated": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "landedAtDetection": "yes",
+  "landingEvidence": "llm-dlc/loops/checker-result-schema.md#first-refusal",
+  "differential": {
+    "kind": "historical",
+    "failure": "On 93f934a892f7 the attempt and Boolean searches both fail validation. The reader also discards native lists and whole-check phases.",
+    "fixed": "Both searches validate and retain their evidence. The reader keeps the structured lists and phases.",
+    "evidence": "llm-dlc/loops/checker-result-schema.md#checks-against-the-first-failure"
+  },
+  "fix": "f5a64b17bcf57f3d00cf0f480bc816f9867218f3"
+}

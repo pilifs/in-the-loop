@@ -1,0 +1,37 @@
+{
+  "id": "checker-search",
+  "behavior": "Can the examples keep the search behind a proof, a counterexample or an unresolved check?",
+  "paths": [
+    "examples/tools/checker_output.py",
+    "examples/schema/result.schema.json",
+    "examples/tools/test_search.py",
+    "replays/searches/component.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Keep a run's attempt and the native JVM flag as typed evidence in a valid search.",
+      "tests": ["replay:searches:made-up/attempt", "replay:searches:made-up/jvm"],
+      "rule": "examples/tools/checker_output.py::search_record",
+      "origin": "synthetic",
+      "expected": "The original rejected fields follow the definitions of Attempt and Stats. The synthetic envelopes isolate them from other optional evidence and omit the full answers."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Cover the fields in the checker declarations, including those no saved example exercises.",
+      "tests": [
+        "examples/tools/test_search.py::SearchFormat.test_every_serialized_search_field_has_a_place",
+        "examples/tools/test_search.py::SearchFormat.test_other_structured_checker_records_match_the_example_fields"
+      ],
+      "reason": "The named Rust declarations reveal fields omitted from both replays. They cannot show the behavior of a custom serializer or an arbitrary string.",
+      "alternative": "replay:searches:made-up/attempt"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preserve structured native and JBMC evidence and reject invalid siblings.",
+      "tests": ["examples/tools/test_search.py::SearchFormat.test_optional_evidence_survives_and_invalid_neighbors_fail"],
+      "reason": "The declared types and the two existing spellings of the gap give independent controls. No actual proof has to emit the combination of optional evidence under test.",
+      "alternative": "replay:searches:made-up/jvm"
+    }
+  ]
+}

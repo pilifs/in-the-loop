@@ -172,35 +172,35 @@ def equivalence_counterexamples(outcome, classes=None, *, replay=None, revisions
 
 
 def search_record(outcome):
-    """The checker run a verdict comes from, from the outcome's `search`: the engine, the checker, its settings and
-    time, the input range the verdict was found in, and the own checker's numbers. None when no checker ran."""
+    """Keep the whole search, including structured native statistics and every run.
+    The result schema checks field names and types after conversion to camelCase."""
     s = (outcome or {}).get("search")
     if not s:
         return None
-    record = {"engine": s["engine"], "checker": s["checker"], "seconds": round(s["seconds"], 3), "properties": s["properties"],
-              "unwind": s["unwind"], "maxArrayLength": s["max_array_length"], "stage": s.get("stage")}
+    record = camel(s)
+    # Rounding a Boolean would turn it into an apparently valid number.
+    if isinstance(s.get("seconds"), float):
+        record["seconds"] = round(s["seconds"], 3)
+    record.setdefault("stage", None)
+    # Older clients can give null for a missing optional block. Keep explicit
+    # nulls inside the blocks (e.g. a full-range stage or unknown formula size).
+    for key in ("native", "fallback", "gapMode", "gaps", "staging", "confirmation", "phases", "runs"):
+        if record.get(key) is None:
+            record.pop(key, None)
+    for gap in record.get("gaps", []):
+        for key in ("checker", "contract"):
+            if gap.get(key) is None:
+                gap.pop(key, None)
     if outcome.get("shared"):
         record["sharedCallees"] = outcome["shared"]
-    if s.get("fallback"):
-        record["fallback"] = s["fallback"]
-    if s.get("runs"):
-        record["deadlineSeconds"] = s["deadline_seconds"]
-        record["runs"] = camel(s["runs"])
-    if s.get("native"):
-        # Its numbers; what it says in words has fields of its own (a receipt with a loop covered by an invariant
-        # was refused at check_result while these were copied with the numbers: example 287's fixed-guard).
-        record["native"] = {re.sub(r"_(\w)", lambda m: m.group(1).upper(), k): v for k, v in s["native"].items() if not isinstance(v, list)}
-        if s["native"].get("loops"):
-            record["loopsCoveredByInvariants"] = s["native"]["loops"]
-        if s["native"].get("assumed"):
-            record["modelsAssume"] = s["native"]["assumed"]
-    if s.get("gap_mode"):
-        record["gapMode"] = s["gap_mode"]
-    if s.get("gaps"):
-        record["gaps"] = [{"id": g["id"], "kind": g["kind"], "call": g["call"], "sites": g["sites"],
-                           "approximation": g["approximation"], "treatment": g["treatment"],
-                           **({"checker": g["checker"]} if g.get("checker") else {}),
-                           **({"contract": camel(g["contract"])} if g.get("contract") else {})} for g in s["gaps"]]
+    # These two lists have dedicated names in existing results. Other lists remain
+    # with the native statistics, including the loops that exhausted the bound.
+    native = record.get("native")
+    if isinstance(native, dict):
+        for field, name in (("loops", "loopsCoveredByInvariants"), ("assumed", "modelsAssume")):
+            values = native.pop(field, None)
+            if values is not None and values != []:
+                record[name] = values
     return record
 
 
