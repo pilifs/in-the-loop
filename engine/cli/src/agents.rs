@@ -255,25 +255,61 @@ fn hook(client: &'static Client, program: &Path) -> Result<String> {
 #[serde(rename_all = "camelCase")]
 struct Running { cwd: PathBuf, session_id: String, started_at: u64 }
 
-fn running() -> Option<Vec<Running>> {
+struct RunningList { rows: Vec<Running>, incomplete: bool }
+
+fn running() -> Option<RunningList> {
     let out = Command::new(on_path("claude", None)?).args(["agents", "--json"]).stdin(Stdio::null()).output().ok()?;
     if !out.status.success() { return None; }
-    let list: Vec<serde_json::Value> = serde_json::from_slice(&out.stdout).ok()?;
-    let empty = list.is_empty();
-    let rows: Vec<_> = list.into_iter().filter_map(|row| serde_json::from_value(row).ok()).collect();
-    (empty || !rows.is_empty()).then_some(rows)
+    // Read each object directly. Going through Value would silently keep
+    // the last of two conflicting cwd or sessionId fields.
+    let list: Vec<&serde_json::value::RawValue> = serde_json::from_slice(&out.stdout).ok()?;
+    let total = list.len();
+    let rows: Vec<_> = list.into_iter().map(|row| row.get()).filter(|text| text.starts_with('{'))
+        .filter_map(|text| serde_json::from_str::<Running>(text).ok())
+        .filter(|row| row.cwd.is_absolute() && !row.session_id.trim().is_empty()).collect();
+    if total > 0 && rows.is_empty() { return None; }
+    Some(RunningList { incomplete: rows.len() != total, rows })
+}
+
+/// No Git marker anywhere means a session outside a repository. An unreadable
+/// marker could belong to a linked worktree, so keep that uncertainty.
+fn session_root(cwd: &Path, git: &Path) -> Result<Option<PathBuf>> {
+    let cwd = cwd.canonicalize()?;
+    for dir in cwd.ancestors() {
+        match dir.join(".git").symlink_metadata() {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e.into()),
+            Ok(_) => {
+                let (root, shared) = checkout(dir)?;
+                return Ok((shared == git).then_some(root));
+            }
+        }
+    }
+    Ok(None)
 }
 
 /// When each running session of Claude Code was last heard from. That it was once does not mean that it
 /// still is, so this leaves the judgment to the reader.
 fn sessions(git: &Path, current: &Worktree) -> Vec<String> {
-    let Some(list) = running() else { return vec!["cannot list its running sessions (claude agents --json)".into()] };
+    let Some(RunningList { rows, mut incomplete }) = running() else {
+        return vec!["cannot list its running sessions (claude agents --json)".into()];
+    };
     // A conversation stays with the worktree it started in, and that is the folder Claude Code lists.
-    let mut here: Vec<_> = list.into_iter().filter_map(|row| {
-        let (root, shared) = checkout(&row.cwd).ok()?;
-        (shared == git).then(|| ((root, hooks::session("claude", &row.session_id)), row))
-    }).collect();
-    if here.is_empty() { return vec!["no session is running here".into()]; }
+    let mut here = Vec::new();
+    for row in rows {
+        match session_root(&row.cwd, git) {
+            Ok(Some(root)) => here.push(((root, hooks::session("claude", &row.session_id)), row)),
+            Ok(None) => (),
+            Err(_) => incomplete = true,
+        }
+    }
+    if here.is_empty() {
+        return vec![if incomplete {
+            "incomplete session list (some entries or checkouts could not be read)"
+        } else {
+            "no session is running here"
+        }.into()];
+    }
     here.sort_by_key(|(_, row)| Reverse(row.started_at));
     // One conversation can be open twice. In another worktree it has another history.
     let mut seen = HashSet::new();
@@ -299,6 +335,7 @@ fn sessions(git: &Path, current: &Worktree) -> Vec<String> {
         format!("  started {start} in {}, {last}", row.cwd.display())
     }).collect();
     let mut summary = format!("{} running", here.len());
+    if incomplete { summary = format!("incomplete session list, at least {summary}"); }
     if silent > 0 {
         summary += &format!(", {silent} without an event since the start");
         lines.push("Such a session joins when it next does something. If it doesn't, restart it.".into());

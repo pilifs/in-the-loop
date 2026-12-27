@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:11.558Z",
-  "ended": "2026-12-27T23:18:19.664Z",
-  "duration_seconds": 84068,
+  "ended": "2026-12-27T23:51:25.596Z",
+  "duration_seconds": 86054,
   "stats": {
     "turns": 18,
-    "api_calls": 920,
-    "tool_calls": 1641,
+    "api_calls": 990,
+    "tool_calls": 1772,
     "tool_errors": 18,
     "compactions": 2,
     "peak_context_tokens": 550054,
     "usage": {
-      "input_tokens": 1360424,
-      "output_tokens": 320603,
-      "cache_read_input_tokens": 288380114,
+      "input_tokens": 1412839,
+      "output_tokens": 338125,
+      "cache_read_input_tokens": 296211740,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 901,
-    "Bash": 707,
-    "apply_patch": 33
+    "exec": 971,
+    "Bash": 762,
+    "apply_patch": 39
   },
   "files_touched": [
     "engine/cli/README.md",
+    "engine/cli/src/agents.rs",
     "engine/cli/src/init.rs",
     "engine/cli/src/init/guide.md",
     "engine/cli/src/main.rs",
@@ -80,24 +81,24 @@
     {
       "index": 2,
       "started": "2026-12-27T23:12:17.554Z",
-      "ended": "2026-12-27T23:18:19.664Z",
+      "ended": "2026-12-27T23:51:25.596Z",
       "turns": 0,
-      "api_calls": 47,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 78822,
-        "output_tokens": 9635,
-        "cache_read_input_tokens": 2799932,
+        "input_tokens": 131237,
+        "output_tokens": 27157,
+        "cache_read_input_tokens": 10631558,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 84004
+      "peak_context_tokens": 136035
     }
   ],
   "log": {
-    "sha256": "f0a88c122120994bbe5bb2cf525838a02fde9f6f068695398516c2c10d6165b0",
-    "bytes": 10030511,
-    "lines": 7044,
+    "sha256": "6a7a83c4760255c18a879a332091b3170b0fcb2548d638226e14ef3f5c283d3b",
+    "bytes": 10518575,
+    "lines": 7565,
     "gzip_bytes": null,
-    "cutId": "4649e21778d4bf255419e0771d3bba5bd12c4763380c6873f2bf70a175be0fad",
+    "cutId": "fde79e2485f1deb09f38c51b799bc53d296f824da59aa2fea7c80da05d342557",
     "generation": 1,
     "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406"
   },
@@ -278,6 +279,14 @@
       "summary": "Ask which changed files a run exercised before linking in itl init",
       "body": "A successful check from the parent can be relevant or completely unrelated. Put the coverage question at the invocation choice in the checklist that returning maintainers actually see. Keep the inspection route, the committed reference example and existing project guides.\n\nChecked both binaries in disposable setup and update histories, including an older guide, pre-commit checks and unfinished edits. All 469 engine tests, 20 quick Python cases, 240 replays and guide link checks passed. Nine slower cases in the preview were left out.",
       "log_sha256": "f0a88c122120994bbe5bb2cf525838a02fde9f6f068695398516c2c10d6165b0"
+    },
+    {
+      "change_id": "svxuqkwrztvlyqnpmnnowokwpmwozvsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Warn when Claude session rows or checkouts cannot be read",
+      "body": "A valid row for another repository could hide a malformed local entry behind a definitive empty result. Keep usable sessions, warn once when the count may be incomplete, and distinguish unreadable checkouts from directories outside any repository. Keep rejected details private and preserve the complete-list summary and per-worktree history reports.\n\nChecked with a fake Claude in disposable repositories, including linked worktrees, conflicting fields, duplicate sessions, a failed query and damaged history. All 469 quick engine tests, four linked guards, 20 selected Python cases, 240 replays and guide checks passed. The preview identified nine slower automatic cases to omit.",
+      "log_sha256": "6a7a83c4760255c18a879a332091b3170b0fcb2548d638226e14ef3f5c283d3b"
     }
   ],
   "logs": {
@@ -458,6 +467,15 @@
       "lines": 7044,
       "gzip_bytes": null,
       "cutId": "4649e21778d4bf255419e0771d3bba5bd12c4763380c6873f2bf70a175be0fad",
+      "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
+      "generation": 1
+    },
+    "6a7a83c4760255c18a879a332091b3170b0fcb2548d638226e14ef3f5c283d3b": {
+      "url": null,
+      "bytes": 10518575,
+      "lines": 7565,
+      "gzip_bytes": null,
+      "cutId": "fde79e2485f1deb09f38c51b799bc53d296f824da59aa2fea7c80da05d342557",
       "stream": "01a2b4a7-bc11-7f41-95f0-466b33705406",
       "generation": 1
     }
