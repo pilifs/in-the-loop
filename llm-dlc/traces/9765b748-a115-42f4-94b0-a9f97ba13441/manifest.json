@@ -12,30 +12,30 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-27T04:27:51.452Z",
-  "duration_seconds": 119517,
+  "ended": "2026-12-27T04:59:16.588Z",
+  "duration_seconds": 121402,
   "stats": {
-    "turns": 43,
-    "api_calls": 1461,
-    "tool_calls": 1462,
-    "tool_errors": 16,
-    "compactions": 7,
+    "turns": 44,
+    "api_calls": 1519,
+    "tool_calls": 1522,
+    "tool_errors": 17,
+    "compactions": 8,
     "peak_context_tokens": 565933,
     "usage": {
-      "input_tokens": 3034,
-      "output_tokens": 1540077,
-      "cache_read_input_tokens": 452837027,
-      "cache_creation_input_tokens": 3757254
+      "input_tokens": 3164,
+      "output_tokens": 1607792,
+      "cache_read_input_tokens": 465157106,
+      "cache_creation_input_tokens": 3993159
     }
   },
   "tools": {
-    "Bash": 1413,
+    "Bash": 1469,
     "Read": 24,
     "Write": 13,
-    "SendMessage": 9,
+    "SendMessage": 12,
+    "ToolSearch": 2,
     "Edit": 1,
-    "ListAgents": 1,
-    "ToolSearch": 1
+    "ListAgents": 1
   },
   "files_touched": [
     "llm-dlc/loops/escape-j-results.md",
@@ -153,24 +153,38 @@
     {
       "index": 7,
       "started": "2026-12-27T00:08:27.064Z",
-      "ended": "2026-12-27T04:27:51.452Z",
+      "ended": "2026-12-27T04:28:21.621Z",
       "turns": 10,
-      "api_calls": 229,
+      "api_calls": 232,
       "usage": {
-        "input_tokens": 506,
-        "output_tokens": 233731,
-        "cache_read_input_tokens": 84198936,
-        "cache_creation_input_tokens": 538078
+        "input_tokens": 514,
+        "output_tokens": 237026,
+        "cache_read_input_tokens": 85886685,
+        "cache_creation_input_tokens": 541819
       },
-      "peak_context_tokens": 561474
+      "peak_context_tokens": 565215
+    },
+    {
+      "index": 8,
+      "started": "2026-12-27T04:28:23.228Z",
+      "ended": "2026-12-27T04:59:16.588Z",
+      "turns": 1,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 122,
+        "output_tokens": 64420,
+        "cache_read_input_tokens": 10632330,
+        "cache_creation_input_tokens": 232164
+      },
+      "peak_context_tokens": 254974
     }
   ],
   "log": {
-    "sha256": "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf",
-    "bytes": 10038436,
-    "lines": 10938,
+    "sha256": "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b",
+    "bytes": 10437593,
+    "lines": 11428,
     "gzip_bytes": null,
-    "cutId": "2a926f00dc043487d9d5c95d0945647b661e1bb9a1401eb09bc749f6726a1c51",
+    "cutId": "dd2cb5b760920f3981f6db6167db650ff04f5ff775308083a6f29d4cc4d4f0f4",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -559,6 +573,14 @@
       "summary": "older-experiment-statements 373 · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-230500-older-experiment-sta-373-fc200d7d: passed: 1 passed step(s) in 2.2s, peak 132.4 MiB (estimated 5m00s, 2.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
       "log_sha256": "9c345c459291f4e149ec987cdf53b1ad5bedc3647b42195aedf50e5fa1a9feaf"
+    },
+    {
+      "change_id": "nxowmryzukormmnpvwswknwupkpvpytm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run an example's recheck scripts as one run and compare assumptions",
+      "body": "Round prf-4, repair of the recheck tool (verification/experiments/older-proofs-again/again.py) after portion 8b. The job of row 370 of older-experiment-statements failed on 93f934a892f7: its second script, fluent_witness.py, holds each proof to a file that the script before it writes, and the tool had put the stored copy of 23 November back right after the first script. That copy states the class-path assumption in the words from before eb98793d52, so the script refused today's proof of names and never asked decision. The script was right and is unchanged.\n\nThe new files of every script that writes in place now stay there until all scripts of the example have run. Then they go to results/experiments and the stored ones come back, also when a script raises or the run is stopped from outside: SIGTERM ends the tool as an exit does while a run is open. A kill that can't be caught is still handled at the next run.\n\nThe comparison of experiment outputs now also holds the assumptions that each new proof states (kind, basis, words) against the stored ones. Another assumption fails the run under its own list, otherAssumptions, with its own line. A sentence known to say the same in other words is listed under rewordedAssumptions and is no difference; the table REWORDED has one entry, the sentence of eb98793d52. The list changed means what it meant.\n\nTwo new unit tests, each shown to fail under planted faults (seven faults, in llm-dlc/loops/recheck-experiments-results.md), while the older test passes under all of them. The repaired comparison over the real stored and new outputs of the seven experiment rows gives what two counts by hand gave: 37 outputs of row 370 reworded only, all others the same. Escape record esc-e2cf521361904f8189960d6c0ee8f175 with the first failure, strategy experiment-scripts-in-one-run. Quick tests ran clean. No job was submitted or released, the checker did not run, and row 370 has not run again.",
+      "log_sha256": "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b"
     }
   ],
   "logs": {
@@ -928,6 +950,15 @@
       "lines": 10938,
       "gzip_bytes": null,
       "cutId": "2a926f00dc043487d9d5c95d0945647b661e1bb9a1401eb09bc749f6726a1c51",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "1e65daecfba8ef6afd1c2f0ac28bead5b2328b24053aa7b11fadb0128379e47b": {
+      "url": null,
+      "bytes": 10437593,
+      "lines": 11428,
+      "gzip_bytes": null,
+      "cutId": "dd2cb5b760920f3981f6db6167db650ff04f5ff775308083a6f29d4cc4d4f0f4",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

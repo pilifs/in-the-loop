@@ -61,10 +61,14 @@ Some pages rest a label or the proof of a part on what an experiment script prin
 part 2). experiments.json names them, an example at a time: the script as its job of November ran it, and the folder
 with the stored outputs. `experiments NNN` runs each script and compares every stored file that holds what the checker
 printed (also inside a pack) with the new file of the same name: the target, the domain, the assumption, the assertion
-and the verdict. A script that takes no folder writes where the stored outputs are, so those are moved aside for the
-run and put back after it. Either way the new outputs go to results/experiments, and a decided one without the
-checker's statistics fails the run. An experiment runs with the checker's own solver unless the table names the one
-its job set (308, whose pilot.py takes the cached jars, the JDK and the checker as arguments).
+and the verdict. A script that takes no folder writes where the stored outputs are, so those are moved aside before
+it runs. Its new files stay there until every script of the example has run, because a later script can read what an
+earlier one wrote (370). Then they go to results/experiments and the stored ones come back, also when a script fails
+or the run is stopped from outside. A decided output without the checker's statistics fails the run. Beside the
+verdict, the assumptions that each new proof states are held against the stored ones: another assumption fails the
+run under its own name (`otherAssumptions`), and a sentence that is known to say the same in other words (REWORDED)
+is listed (`rewordedAssumptions`) and is no difference. An experiment runs with the checker's own solver unless the
+table names the one its job set (308, whose pilot.py takes the cached jars, the JDK and the checker as arguments).
 
 A job's step starts with an empty home folder and no more than its job declares (jobs/README.md, "An ordinary job on
 routed storage starts each step with an empty home"). The first three jobs of the recheck declared only tools and
@@ -94,12 +98,14 @@ as for a task. (The effect and joint runs, 170 to 172 and 190 to 195, have none:
 It then puts the example's own files back, so that a second run compares with the stored answer too.
 """
 import collections
+import contextlib
 import fnmatch
 import functools
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -123,6 +129,12 @@ LAYOUT_AFTER = ["proof-01-arithmetic", "proof-03-stateful-io"]
 # What the text of a domain says since November and always held: the harness reads every array's length first and makes
 # each array on its own.
 SAID_SINCE = (", not null", "; no two the same array")
+# An assumption that a proof states in other words since a commit, and what it said before. The checker has kept one
+# class loader for each of the two deployments it compares since then (lib/src/bmc/runtime.rs, CLASS_PATH_ASSUMPTION).
+# For one class path that is what the sentence said before, and a comparison assumes less than before.
+ONE_LOADER = ("the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK "
+              "and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)")
+REWORDED = {"within each original deployment " + ONE_LOADER: {"then": ONE_LOADER, "since": "eb98793d52"}}
 SOLVER, BITWUZLA = "JVMCONTRACT_SOLVER", "JVMCONTRACT_BITWUZLA"  # lib/src/bmc/sat.rs and bitwuzla.rs
 OUTSIDE = "older-answers-outside-receipts"
 STORED, SELECTORS = "stored", "selectors"  # the two kinds of that batch, and their folders under results/
@@ -374,13 +386,25 @@ def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dic
     changed = [t for t, r in rows.items() if not r["same"]]
     # An effect or joint run of the older layout has no such key: the checker prints no statistics for it.
     blind = [t for t, r in rows.items() if r["after"] and "statistics" in r and not r["statistics"]]
-    ((to or HERE / "results") / f"{folder.name[:3]}.json").write_text(json.dumps(
-        {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed, "withoutStatistics": blind}, indent=1) + "\n")
+    # Only an experiment's outputs are held to the assumptions their proofs state (compare_assumptions).
+    assumes = {t: r["assumptions"] for t, r in rows.items() if r.get("assumptions")}
+    other = [t for t, a in assumes.items() if a["differ"]]
+    reworded = [t for t, a in assumes.items() if a["reworded"]]
+    said = {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed, "withoutStatistics": blind}
+    if assumes:
+        said |= {"otherAssumptions": other, "rewordedAssumptions": reworded}
+    ((to or HERE / "results") / f"{folder.name[:3]}.json").write_text(json.dumps(said, indent=1) + "\n")
     print(f"{folder.name}: {len(rows) - len(changed)} of {len(rows)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else "")
           + (f"; decided without statistics of the checker: {', '.join(blind)}" if blind else ""))
+    if other:
+        print(f"{folder.name}: proved under other assumptions than the stored ones: {', '.join(other)}")
+    if reworded:
+        since = sorted({w["since"] for t in reworded for w in assumes[t]["reworded"]})
+        print(f"{folder.name}: {len(reworded)} of {len(assumes)} outputs state an assumption in the words it has since {', '.join(since)}, "
+              f"which is no difference: {', '.join(reworded)}")
     if build.returncode:
         print(f"build.py exited {build.returncode}", file=sys.stderr)
-    return int(bool(changed or blind or build.returncode))
+    return int(bool(changed or blind or other or build.returncode))
 
 
 def run_layout(number: str) -> int:
@@ -579,13 +603,43 @@ def outputs(where: Path) -> dict[str, list[dict]]:
     return found
 
 
+def assumed(check: dict) -> list[dict] | None:
+    """The assumptions a proof states: their kind, their basis and their words. An ID can also name what one run
+    observed, so it is left out. None for an output that states none, as a checker of before 22 November did."""
+    said = (check.get("stated") or {}).get("assumptions")
+    return None if said is None else [{k: a.get(k) for k in ("kind", "basis", "text")} for a in said]
+
+
+def compare_assumptions(before: list[dict], after: list[dict]) -> dict:
+    """What the proofs of a new output assume, held against the stored ones, check by check. A sentence that is known
+    to say the same in other words (REWORDED) is named under `reworded` and is no difference. Anything else is one
+    under `differ`: the same verdict under another assumption is another answer."""
+    reworded, differ = [], []
+    for index, (then, now) in enumerate(zip(before, after)):
+        old, new = assumed(then), assumed(now)
+        if old is None:  # nothing stored to hold the new one against
+            continue
+        known = [a["text"] for a in new or [] if a["text"] in REWORDED]
+        as_then = new and [{**a, "text": REWORDED[a["text"]]["then"]} if a["text"] in REWORDED else a for a in new]
+        if as_then != old:
+            differ.append({"check": index, "then": [a for a in old if a not in (as_then or [])],
+                           "now": "none stated" if new is None else [a for a in as_then if a not in old]})
+        elif known:
+            reworded += [{"check": index, "since": REWORDED[text]["since"], "now": text} for text in known]
+    return {"same": not reworded and not differ, "reworded": reworded, "differ": differ}
+
+
 def compare_outputs(before: list[dict], after: list[dict] | None) -> dict:
-    """One stored output against the new one of the same name."""
+    """One stored output against the new one of the same name: what each check asked and said, and beside that what
+    its proof assumes."""
     def stated(checks):
         return [{k: c.get(k) for k in ("target", "domain", "assume", "assert", "verdict")} for c in checks]
 
     row = {"before": stated(before), "after": after and stated(after)}
-    return {**row, "same": bool(after) and row["before"] == row["after"]}
+    row["same"] = bool(after) and row["before"] == row["after"]
+    if after and len(before) == len(after):
+        row["assumptions"] = compare_assumptions(before, after)
+    return row
 
 
 def command(run: list[str], new: Path) -> list[str]:
@@ -618,6 +672,24 @@ def asked(experiment: dict) -> dict[str, list[dict]]:
             if not any(fnmatch.fnmatch(file, pattern) for pattern in experiment.get("without", []))}
 
 
+@contextlib.contextmanager
+def stopped_as_exit():
+    """While this is open, a stop from outside (SIGTERM, as a time limit sends it) ends the program as an exit does, so
+    that what a run has moved aside is put back on the way out. A kill that can't be caught leaves it to the next run."""
+    def stop(number, frame):
+        raise SystemExit(128 + number)
+
+    try:
+        earlier = signal.signal(signal.SIGTERM, stop)
+    except ValueError:  # not the main thread: only that one may take a signal
+        yield
+        return
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, earlier)
+
+
 def run_experiments(number: str) -> int:
     example = next((e for e in experiments() if e.startswith(number + "-")), None)
     if example is None:
@@ -634,25 +706,39 @@ def run_experiments(number: str) -> int:
             shutil.move(aside(name), ROOT / experiment["stored"])
     shutil.rmtree(out / example, ignore_errors=True)
     (out / example).mkdir(parents=True)
-    rows, runs = {}, []
-    for name, experiment in table.items():
-        stored, new = ROOT / experiment["stored"], out / example / name
-        before, argv = asked(experiment), command(experiment["run"], new)
-        here = not any("{output}" in a for a in experiment["run"])  # the script writes where the stored outputs are
-        if here:
-            shutil.move(stored, aside(name))
-        else:
-            new.mkdir()
-        try:
-            runs.append(subprocess.run(argv, cwd=ROOT, env=environment(experiment.get("solver")), stdout=subprocess.PIPE, text=True))
-        finally:
-            if here:
+    before, runs, here = {}, [], []
+    # A script can read what the one before it has just written (370: the witness is held to the measurement that the
+    # script of the lines writes). So the new files of each stay where the stored ones were until every script of the
+    # example has run. Only then they go to the results and the stored ones come back, whatever ended the run.
+    try:
+        with stopped_as_exit():
+            for name, experiment in table.items():
+                stored, new = ROOT / experiment["stored"], out / example / name
+                before[name], argv = asked(experiment), command(experiment["run"], new)
+                if any("{output}" in a for a in experiment["run"]):
+                    new.mkdir()
+                else:  # the script writes where the stored outputs are
+                    shutil.move(stored, aside(name))
+                    here.append(name)
+                runs.append(subprocess.run(argv, cwd=ROOT, env=environment(experiment.get("solver")), stdout=subprocess.PIPE, text=True))
+                print(runs[-1].stdout, flush=True)
+    finally:
+        failed = []
+        for name in here:
+            stored = ROOT / table[name]["stored"]
+            try:
                 if stored.exists():
-                    shutil.move(stored, new)
+                    shutil.move(stored, out / example / name)
                 shutil.move(aside(name), stored)
+            except OSError as error:  # the other experiments still get theirs back
+                failed.append(error)
+        if failed:
+            raise failed[0]
+    rows = {}
+    for name, said_before in before.items():
+        new = out / example / name
         after = outputs(new) if new.exists() else {}
-        print(runs[-1].stdout, flush=True)
-        for file, said in before.items():
+        for file, said in said_before.items():
             now = after.get(file)
             rows[f"{name}/{file}"] = row = compare_outputs(said, now)
             if now and any(c["verdict"] in ("verified", "violation") for c in now):

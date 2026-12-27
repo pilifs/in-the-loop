@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import signal
 import subprocess
 import sys
 import tarfile
@@ -750,6 +751,115 @@ class Compare(unittest.TestCase):
         self.assertEqual((row["row"], row["vars"], row["override"]["requires"][-1]), ("123", {"example": "123-sample", "count": "3", "scripts": "2"}, "maven"))
         self.assertEqual(row["override"]["outputs"], ["./results/experiments/123.json", "./results/experiments/123-sample"])
         self.assertEqual(row["override"]["resources"], {"cpus": 2.0, "memory": "2G", "duration": "5m"})
+
+    def experiment_tree(self, root, stored):
+        """A made-up example whose two experiments write where their stored outputs are, the second after the first."""
+        example = root / "examples/123-sample"
+        for name, files in stored.items():
+            for file, text in files.items():
+                (example / "records" / name / file).parent.mkdir(parents=True, exist_ok=True)
+                (example / "records" / name / file).write_text(text)
+        (root / "experiments.json").write_text(json.dumps({"123-sample": {"resources": {}, "experiments": {
+            name: {"run": ["python3", "-B", f"{name}.py"], "stored": f"examples/123-sample/records/{name}"} for name in stored}}}))
+        return example
+
+    @staticmethod
+    def proof(*assumptions, verdict="verified"):
+        return json.dumps([{"target": "A#b", "domain": "", "assume": None, "assert": "result == 1", "verdict": verdict, "search": {"native": {"paths": 1}},
+                            "stated": {"assumptions": [{"kind": "library", "basis": "engine", "text": text, "id": f"made-up-{i}"} for i, text in enumerate(assumptions)]}}])
+
+    # guards: esc-e2cf521361904f8189960d6c0ee8f175
+    def test_a_later_script_reads_what_the_one_before_it_has_just_written_and_the_stored_files_come_back_whatever_ends_the_run(self):
+        def tree(folder):
+            return {str(p.relative_to(folder)): p.read_text() for p in sorted(folder.rglob("*")) if p.is_file()}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            example = self.experiment_tree(root, {"lines": {"measurement.json": "of November", "a.stdout": self.proof()},
+                                                  "witness": {"names.stdout": self.proof(), "decision.stdout": self.proof()}})
+            before, read, how = tree(example), [], {}
+
+            def script(argv, env, **kwargs):
+                if argv[-1] == "lines.py":
+                    how["handler"] = signal.getsignal(signal.SIGTERM)
+                    (example / "records/lines").mkdir()
+                    (example / "records/lines/measurement.json").write_text("of today")
+                    (example / "records/lines/a.stdout").write_text(self.proof())
+                    if how.get("end") == "stopped from outside":  # what a SIGTERM does while the run is open
+                        how["handler"](signal.SIGTERM, None)
+                    return subprocess.CompletedProcess([], 0, stdout="")
+                read.append((example / "records/lines/measurement.json").read_text())  # as fluent_witness.py reads the lines' measurement
+                (example / "records/witness").mkdir()
+                (example / "records/witness/names.stdout").write_text(self.proof())
+                if read[-1] != "of today":  # the script's own guard: a proof is held to what the run before it wrote
+                    return subprocess.CompletedProcess([], 1, stdout="")
+                if how.get("end") == "the script raises":
+                    raise OSError("made up")
+                (example / "records/witness/decision.stdout").write_text(self.proof())
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            earlier = signal.getsignal(signal.SIGTERM)
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", script),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                report = json.loads((root / "results/experiments/123.json").read_text())
+                self.assertEqual((read, report["changed"], sorted(report["tasks"])),
+                                 (["of today"], [], ["lines/a.stdout", "witness/decision.stdout", "witness/names.stdout"]))
+                self.assertEqual(tree(example), before)  # November's files are back
+                self.assertEqual(tree(root / "results/experiments/123-sample/lines")["measurement.json"], "of today")  # and today's are kept
+                self.assertFalse(list((root / "results/experiments/123-sample").glob("*.stored")))
+                for how["end"], error in (("the script raises", OSError), ("stopped from outside", SystemExit)):
+                    with self.assertRaises(error) as raised:
+                        again.main(["experiments", "123"])
+                    if error is SystemExit:
+                        self.assertEqual(raised.exception.code, 128 + signal.SIGTERM)
+                    self.assertEqual(tree(example), before, how["end"])  # both experiments have theirs back
+                    self.assertFalse(list((root / "results/experiments/123-sample").glob("*.stored")), how["end"])
+                    self.assertIs(signal.getsignal(signal.SIGTERM), earlier)  # and the program takes a stop as before
+            self.assertTrue(callable(how["handler"]) and how["handler"] is not earlier)
+
+    # guards: esc-e2cf521361904f8189960d6c0ee8f175
+    def test_a_proof_under_another_assumption_is_a_difference_of_its_own_and_a_known_rewording_is_named_and_is_none(self):
+        (now, known), = again.REWORDED.items()
+        then = known["then"]
+        cases = {"the stored ones": ((then, "other"), 0, [], []),
+                 "the known rewording": ((now, "other"), 0, [], ["witness/names.stdout"]),
+                 "one more": ((then, "other", "a third"), 1, ["witness/names.stdout"], []),
+                 "one fewer": ((then,), 1, ["witness/names.stdout"], []),
+                 "other words that nobody has looked at": (("within every deployment " + then, "other"), 1, ["witness/names.stdout"], []),
+                 "the known rewording and another": ((now, "another"), 1, ["witness/names.stdout"], [])}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            example = self.experiment_tree(root, {"witness": {"names.stdout": self.proof(then, "other"), "old.stdout": json.dumps(
+                [{"target": "A#old", "domain": "", "assume": None, "assert": "result == 1", "verdict": "verified", "search": {"native": {"paths": 1}}}])}})
+            said, printed = {}, io.StringIO()
+
+            def script(argv, env, **kwargs):
+                (example / "records/witness").mkdir()
+                (example / "records/witness/names.stdout").write_text(self.proof(*said["assumptions"]))
+                (example / "records/witness/old.stdout").write_text(self.proof("anything", verdict="verified").replace("A#b", "A#old"))
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", script),
+                  contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO())):
+                for name, (assumptions, code, other, reworded) in cases.items():
+                    said["assumptions"] = assumptions
+                    self.assertEqual(again.main(["experiments", "123"]), code, name)
+                    report = json.loads((root / "results/experiments/123.json").read_text())
+                    # The verdict line is as it was in every case: what a proof assumes has lists of its own.
+                    self.assertEqual((report["changed"], report["otherAssumptions"], report["rewordedAssumptions"]), ([], other, reworded), name)
+                    row = report["tasks"]["witness/names.stdout"]
+                    self.assertEqual((row["same"], row["assumptions"]["same"]), (True, not other and not reworded), name)
+            # An output of a checker that stated no assumptions has nothing to be held against.
+            self.assertEqual(report["tasks"]["witness/old.stdout"]["assumptions"], {"same": True, "reworded": [], "differ": []})
+            self.assertEqual(row["assumptions"]["differ"], [{"check": 0, "then": [{"kind": "library", "basis": "engine", "text": "other"}],
+                                                             "now": [{"kind": "library", "basis": "engine", "text": "another"}]}])
+        lines = printed.getvalue()
+        self.assertIn("123-sample: proved under other assumptions than the stored ones: witness/names.stdout", lines)
+        self.assertIn(f"123-sample: 1 of 2 outputs state an assumption in the words it has since {known['since']}, which is no difference: witness/names.stdout", lines)
+        # A new output that states none where the stored one did is a difference too.
+        gone = again.compare_outputs(json.loads(self.proof(then)), [{k: v for k, v in json.loads(self.proof(then))[0].items() if k != "stated"}])
+        self.assertEqual((gone["same"], gone["assumptions"]["differ"][0]["now"]), (True, "none stated"))
 
     def test_an_experiment_gets_the_solver_of_its_job_and_the_arguments_its_script_takes(self):
         with tempfile.TemporaryDirectory() as directory:

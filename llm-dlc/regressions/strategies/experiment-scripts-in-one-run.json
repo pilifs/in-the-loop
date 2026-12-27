@@ -1,0 +1,28 @@
+{
+  "id": "experiment-scripts-in-one-run",
+  "behavior": "Does the recheck run an example's experiment scripts as one run, give the stored outputs back, and notice a proof that stands under another assumption than the stored one?",
+  "paths": [
+    "verification/experiments/older-proofs-again/again.py"
+  ],
+  "blocker": "No replay: the fault was the order in which the tool moves folders around real scripts, and the saved record of the failed job holds the scripts' outputs, not the moves. The new comparison was run once over the real stored and new outputs of all seven rows, see the results page.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A script that writes in place leaves its new files there for the scripts after it. When every script has run, when one raises, or when the run is stopped from outside, the stored files are back and nothing stays aside.",
+      "tests": [
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_later_script_reads_what_the_one_before_it_has_just_written_and_the_stored_files_come_back_whatever_ends_the_run"
+      ],
+      "reason": "Two made-up scripts, the second reading what the first wrote and refusing November's file as fluent_witness.py does. The stop is the handler the tool installs, called as a signal would call it. A real script and a real signal from another process are not in it.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_an_experiment_script_runs_again_and_every_stored_output_of_the_checker_is_held_against_the_new_one"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A new proof that states another assumption than the stored one fails the run under otherAssumptions and leaves the verdict line alone. The one known rewording is listed under rewordedAssumptions and fails nothing. Other words that nobody has looked at count as another assumption.",
+      "tests": [
+        "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_proof_under_another_assumption_is_a_difference_of_its_own_and_a_known_rewording_is_named_and_is_none"
+      ],
+      "reason": "Made-up outputs that differ from the stored one in one assumption each, with the expected lists written out by hand. Whether a rewording really says the same is a person's reading of the checker's source and is not tested.",
+      "alternative": "verification/experiments/older-proofs-again/test_again.py::Compare.test_a_later_script_reads_what_the_one_before_it_has_just_written_and_the_stored_files_come_back_whatever_ends_the_run"
+    }
+  ]
+}
