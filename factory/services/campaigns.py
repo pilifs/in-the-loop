@@ -14,8 +14,8 @@ def protection(state, part):
     return PREFIX + "fixture/" + state["campaign"] + "/" + part
 
 
-def binding(state):
-    return key([state[k] for k in ("campaign", "parent", "frozen", "base", "manager", "generation")])
+def binding(state, control):
+    return key([[state[k] for k in ("campaign", "parent", "frozen", "base", "manager", "generation")], control])
 
 
 def _values(work, names):
@@ -33,7 +33,13 @@ def _roster(work, state):
         return
     members = {m["seat"]: m for m in state["members"] if m["team"] in teams}
     expected = {"pairs/session/" + state["manager"]: None, "dispatch/standing/entry/" + state["parent"]: None}
-    assignments = {r["event"]["data"]["seat"]: r["event"] for r in work.events(kind="PairAssigned")}
+    assignments, rounds = {}, {}
+    for row in work.events(kind="PairAssigned"):
+        event = row["event"]
+        data = event["data"]
+        assignments[data["seat"]] = event
+        if data["role"] in pairing.EDITORS:
+            rounds.setdefault((data["team"], data["round"]), {})[data["seat"]] = event
     closed = {r["event"]["data"]["member"]: r["event"] for r in work.events(kind="PairHandoff")}
     owners = {state["manager"]}
     # An open partner can keep the round busy even after the first seat closed.
@@ -55,9 +61,15 @@ def _roster(work, state):
         expected.update({pairing.active(name): None, "pairs/owner/" + name: session, session: name,
                          "pairs/home/" + name: m["folder"], "pairs/workspace/" + m["workspace"]: name,
                          "pairs/moving/" + name: None})
-    for team in teams:
-        source = key({n: m["assignment"] for n, m in members.items() if m["team"] == team})
-        expected["dispatch/standing/start/" + source] = None
+    # Standing dispatch reserved the original editor IDs, before any regrouping.
+    sources = [{n: m["assignment"] for n, m in members.items() if m["team"] == t} for t in teams]
+    for previous in prior:
+        editors = rounds.get(previous, {})
+        require(sorted(e["data"]["role"] for e in editors.values()) == sorted(pairing.EDITORS),
+                "ambiguous previous pair")
+        sources.append({name: event["id"] for name, event in editors.items()})
+    for source in sources:
+        expected["dispatch/standing/start/" + key(source)] = None
     # Approval can outlive a round. A receipt alone does not settle an assignment.
     for row in work.events(kind="DispatchDelivery"):
         if row["event"]["data"]["owner"] in owners:
@@ -103,24 +115,27 @@ class Campaigns:
         status, stopped, selected = cut["answers"]
         state, head, history = _fold(self.work, campaign)
         require((head, len(history)) == (selected["value"], selected["generation"]), "campaign history changed")
-        online = not status["paused"] and stopped["value"] is None
+        control = dict(paused=status["paused"], stopped=stopped["value"] is not None,
+                       journalGeneration=status["generation"], dispatchGeneration=stopped["generation"])
         if state:
             claims = rules.resources(state) | _commission(state)
             require(all(r["value"] == campaign for r in _values(self.work, claims).values()),
                     "inconsistent campaign ownership")
             _roster(self.work, state)
-        return cut["head"], online, state, head, history
+        return cut["head"], control, state, head, history
 
-    def _ready(self, state):
+    def _ready(self, state, control):
+        if control["paused"] or control["stopped"]:
+            return False
         names = [protection(state, p) for p in rules.PROTECTIONS]
-        return all(r["value"] == binding(state) for r in _values(self.work, names).values())
+        return all(r["value"] == binding(state, control) for r in _values(self.work, names).values())
 
     def inspect(self, campaign):
-        cut, online, state, head, history = self._snapshot(campaign)
+        cut, control, state, head, history = self._snapshot(campaign)
         require(state, "unknown campaign")
-        ready = online and self._ready(state)
+        ready = self._ready(state, control)
         require(cut == self.work.ask({"status": {}})["head"], "journal changed during inspection")
-        return dict(state, head=head, history=history, snapshot=cut, protected=ready,
+        return dict(state, head=head, history=history, snapshot=cut, control=control, protected=ready,
                     eligible=ready and state["state"] == "active" and not state["holds"])
 
     def lookup(self, field, value):
@@ -153,22 +168,25 @@ class Campaigns:
     def _write(self, actor, kind, data):
         campaign = data["campaign"]
         identity = rules.event_id(actor, kind, data)
-        cut, online, state, head, history = self._snapshot(campaign)
+        cut, control, state, head, history = self._snapshot(campaign)
         if any(entry["id"] == identity for entry in history):
             return identity
-        require(online, "journal or dispatch paused")
+        require(not control["paused"], "journal paused")
+        require(not control["stopped"] or data.get("action") in ("pause", "hold", "abandon"), "dispatch stopped")
         changes = []
         if kind == "CampaignAdmitted":
             require(state is None, "campaign ID already commissioned")
             after = rules.admission(data, actor)
             require(data["base"] == self.work.base, "commission needs the exact starting revision")
-            changes.extend(itl.put(name, campaign, 0) for name in sorted(_commission(data)))
-            inputs = [m["assignment"] for m in data["members"]]
+            for name, row in _values(self.work, _commission(data)).items():
+                require(row["generation"] == 0, "parent Q or frozen edition already commissioned")
+                changes.append(itl.put(name, campaign, 0))
+            inputs = sorted(m["assignment"] for m in data["members"])
         else:
             require(state and head == data["previous"], "stale campaign decision")
             after = rules.decide(state, actor, **{k: v for k, v in data.items() if k not in ("campaign", "previous")})
             if data["action"] in ("start", "resume", "open", "consolidate", "close"):
-                require(self._ready(after), "dispatch, workspace and writer protections required")
+                require(self._ready(after, control), "dispatch, workspace and writer protections required")
             inputs = [head]
         before_keys, after_keys = rules.resources(state), rules.resources(after)
         if after_keys - before_keys:

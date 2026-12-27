@@ -103,7 +103,7 @@ class Journal(pairing.ReservationJournal):
     def protect(self, view, parts=rules.PROTECTIONS):
         """Stand-ins only. These markers are bound to the selected edition and manager generation."""
         names = [campaigns.protection(view, part) for part in parts]
-        self.apply(*(itl.put(row["name"], campaigns.binding(view), row["generation"])
+        self.apply(*(itl.put(row["name"], campaigns.binding(view, view["control"]), row["generation"])
                      for row in pairing.values(self, *names)), expect=view["snapshot"])
 
     def offer(self, m, parent="Q899"):

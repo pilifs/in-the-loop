@@ -13,7 +13,10 @@
     {
       "strategy": "replay",
       "claim": "Manager replacement fences the old session and generation. A hold survives abandonment and release is explicit.",
-      "tests": ["replay:campaigns:made-up/rotation", "replay:campaigns:made-up/hold"],
+      "tests": [
+        "replay:campaigns:made-up/rotation",
+        "replay:campaigns:made-up/hold"
+      ],
       "rule": "factory/rules/campaigns.py::decide",
       "origin": "synthetic",
       "expected": "The successor alone can pause after resumption. A held pair stays reserved until explicit clearance and cannot be released twice."
@@ -47,6 +50,36 @@
       "reason": "An in-memory snapshot cannot check journal identity, recorded actors, atomicity or an intervening write.",
       "alternative": "replay:campaigns:made-up/rotation",
       "shrink": "Only Work and the temporary repository are real. Use invented identities, protection inputs and receipt references."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A standing start still covers the reviewer after regrouping.",
+      "tests": [
+        "factory/test_campaigns.py::Ownership.test_a_regrouped_reviewer_keeps_the_prior_standing_reservation"
+      ],
+      "reason": "Only competing journal observations distinguish the two cases.",
+      "alternative": "factory/test_campaigns.py::Rules.test_missing_and_duplicate_identities",
+      "shrink": "Keep the standing marker and submit a disjoint roster."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A dispatch stop permits recording containment while work stays disabled.",
+      "tests": [
+        "factory/test_campaigns.py::Ownership.test_a_dispatch_stop_allows_containment_without_reopening_work"
+      ],
+      "reason": "Only competing journal observations distinguish the two cases.",
+      "alternative": "replay:campaigns:made-up/hold",
+      "shrink": "Try new work before pause, hold and abandonment. Restart and check the retained reservations."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A known duplicate commission is a permanent conflict.",
+      "tests": [
+        "factory/test_campaigns.py::Ownership.test_known_commission_conflicts_differ_from_a_race"
+      ],
+      "reason": "Only competing journal observations distinguish the two cases.",
+      "alternative": "factory/test_campaigns.py::Rules.test_missing_and_duplicate_identities",
+      "shrink": "Race two first admissions on a free Q, then retry the loser and try the same edition under another Q."
     }
   ]
 }

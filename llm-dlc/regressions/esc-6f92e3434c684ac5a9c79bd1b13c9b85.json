@@ -1,0 +1,44 @@
+{
+  "id": "esc-6f92e3434c684ac5a9c79bd1b13c9b85",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign membership",
+  "paths": [
+    "factory/services/campaigns.py"
+  ],
+  "head": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "firstFailure": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "submitted": "daf30d06af32cd1fc4781a94277325de70be0f32",
+  "originalRun": "fac-q107",
+  "detectingRun": "fac-q107 review",
+  "symptom": "An active campaign could not record a pause, hold or abandonment while dispatch was stopped and the journal was writable.",
+  "expected": "A dispatch stop blocks work while preserving the ability to record containment.",
+  "invariant": "A dispatch stop blocks work while preserving the ability to record containment.",
+  "cause": "The same eligibility test guarded new work and recording that work should stop.",
+  "miss": "missing scenario",
+  "whyMissed": "The stop check tested refusal to open work without trying to preserve the stop.",
+  "lesson": "Check the actions that must remain possible during a stop as well as the actions it excludes.",
+  "evidence": "llm-dlc/loops/campaign-membership-results.md#recording-a-stop",
+  "next": "Keep the control with the campaign ownership checks when the other campaign components replace their stand-ins.",
+  "strategy": "campaign-membership",
+  "guards": [
+    {
+      "selector": "factory/test_campaigns.py::Ownership.test_a_dispatch_stop_allows_containment_without_reopening_work",
+      "strategy": "tool",
+      "claim": "A dispatch stop permits recording containment while work stays disabled.",
+      "control": "Try new work before pause, hold and abandonment. Restart and check the retained reservations.",
+      "reason": "Only competing journal observations distinguish the two cases.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-membership-results.md#recording-a-stop"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-membership-results.md#recording-a-stop",
+    "failure": "An active campaign could not record a pause, hold or abandonment while dispatch was stopped and the journal was writable.",
+    "fixed": "The stopped sender could not take fresh work. Pause, hold and abandonment succeeded. Restoring dispatch left the protections expired, the hold present and the roster intact."
+  }
+}

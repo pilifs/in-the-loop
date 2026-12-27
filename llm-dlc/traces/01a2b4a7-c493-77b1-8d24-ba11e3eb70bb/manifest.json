@@ -12,30 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T08:20:31.946Z",
-  "duration_seconds": 30198,
+  "ended": "2026-12-27T08:30:24.153Z",
+  "duration_seconds": 30791,
   "stats": {
     "turns": 5,
-    "api_calls": 166,
-    "tool_calls": 289,
-    "tool_errors": 4,
+    "api_calls": 195,
+    "tool_calls": 339,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 217756,
+    "peak_context_tokens": 239573,
     "usage": {
-      "input_tokens": 300567,
-      "output_tokens": 57116,
-      "cache_read_input_tokens": 19511202,
+      "input_tokens": 322670,
+      "output_tokens": 67250,
+      "cache_read_input_tokens": 26124583,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 162,
-    "Bash": 114,
-    "apply_patch": 13
+    "exec": 191,
+    "Bash": 132,
+    "apply_patch": 16
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
+    "~/code/in-the-loop-fac/factory/campaigns.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-fac/factory/services/campaigns.py",
@@ -46,24 +47,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:13.580Z",
-      "ended": "2026-12-27T08:20:31.946Z",
+      "ended": "2026-12-27T08:30:24.153Z",
       "turns": 5,
-      "api_calls": 166,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 300567,
-        "output_tokens": 57116,
-        "cache_read_input_tokens": 19511202,
+        "input_tokens": 322670,
+        "output_tokens": 67250,
+        "cache_read_input_tokens": 26124583,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 217756
+      "peak_context_tokens": 239573
     }
   ],
   "log": {
-    "sha256": "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0",
-    "bytes": 1760297,
-    "lines": 1356,
+    "sha256": "fe89e3a9159e17db6c10531624d95d03ca920171c80d8d592f9bf5911fa4afec",
+    "bytes": 1946487,
+    "lines": 1592,
     "gzip_bytes": null,
-    "cutId": "7e99a4c8ae7b34cef3aef6a67a10626508369b2799f69136ecc9a0516b17e133",
+    "cutId": "90f04a7984fcaa5eb8968600722644729eda896e0b9218d8e5cde87dd84cc21c",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -116,6 +117,14 @@
       "summary": "Keep campaign reservations on batched rehearsal writes",
       "body": "The standard batch context creates a plain Work client. An ordinary join using that client could no longer see the fixture's reservation checks. Keep the disposable journal for the whole batch and test that the reserved reviewer cannot take the ordinary assignment. Live clients retain their existing behavior.\n\nInventory lint passed. Quick series run 349789bf7deb423f97cf99d79003134a passed 241 targets and matched all 220 replays. Slower tests were excluded.",
       "log_sha256": "59d377307515ea649ea942b1bbce857596dac0c9d85b015e9b073f57aab31ba0"
+    },
+    {
+      "change_id": "xmowzvmnstmwypmnxtwlpmzlwtmvmtqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check original campaign reservations and preserve stops",
+      "body": "Regrouping seats must respect a standing start for either original pair. Check the original editor assignments as well as the proposed grouping. Treat an occupied parent or edition as a commission conflict, preserving a conditional refusal for a racing write.\n\nLet a writable journal record a pause, hold or abandonment during a dispatch stop without releasing claims. Tie the rehearsal protections to the journal and dispatch generations so a restart cannot restore earlier authority.\n\nThree new guards reproduced the first handoff failures in 0b51111ade4f4aa3b445845a372eab91. The corrected quick series c75a5d0dc0494efc8422379782fb7df4 matched those guards, 241 targets and 220 replays. Inventory and link checks passed. No slower tests or live activation.",
+      "log_sha256": "fe89e3a9159e17db6c10531624d95d03ca920171c80d8d592f9bf5911fa4afec"
     }
   ],
   "logs": {
@@ -170,6 +179,15 @@
       "lines": 1356,
       "gzip_bytes": null,
       "cutId": "7e99a4c8ae7b34cef3aef6a67a10626508369b2799f69136ecc9a0516b17e133",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "fe89e3a9159e17db6c10531624d95d03ca920171c80d8d592f9bf5911fa4afec": {
+      "url": null,
+      "bytes": 1946487,
+      "lines": 1592,
+      "gzip_bytes": null,
+      "cutId": "90f04a7984fcaa5eb8968600722644729eda896e0b9218d8e5cde87dd84cc21c",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

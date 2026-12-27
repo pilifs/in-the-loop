@@ -195,9 +195,48 @@ class Ownership(unittest.TestCase):
         self.assertEqual(len(self.view()["history"]), 1)
         with self.assertRaises(Problem):
             self.c.admit(DESK, dict(self.p, edition=2))
-        with self.assertRaises(itl.Refused):
-            self.c.admit(DESK, lab.proposal(self.j, lab.TEAMS[3:5], campaign="extra"))
-        self.assertIsNone(self.j.value(pairing.reservation("team", "Elm"))[0])
+    # guards: esc-2d2220338bdf4e3e88af079c8723eb43
+    @cost("tool")
+    def test_a_regrouped_reviewer_keeps_the_prior_standing_reservation(self):
+        other = lab.proposal(self.j, ("Elm", "Fir"), campaign="extra", parent="Q802")
+        other["members"][1] = dict(self.p["members"][1], team="Elm")
+        source = key({m["seat"]: m["assignment"] for m in self.p["members"][:2]})
+        marker = "dispatch/standing/start/" + source
+        self.j.apply(itl.put(marker, REF, 0))
+        with self.assertRaisesRegex(Problem, "reservation"):
+            self.c.admit(DESK, other)
+        self.assertEqual(self.j.value(marker), (REF, 1))
+        self.assertIsNone(self.c.lookup("seat", "Elm-W"))
+        self.c.admit(DESK, lab.proposal(self.j, ("Elm", "Fir")))
+
+    # guards: esc-6f92e3434c684ac5a9c79bd1b13c9b85
+    @cost("tool")
+    def test_a_dispatch_stop_allows_containment_without_reopening_work(self):
+        self.start()
+        self.j.apply(itl.put("dispatch/stopped", True, 0))
+        with self.assertRaises(Problem):
+            self.change("open", MANAGER, team="Ash", item=REF)
+        self.change("pause", MANAGER)
+        self.change("hold", item=REF)
+        with self.assertRaises(Problem):
+            self.change("resume")
+        self.change("abandon")
+        self.j.apply(itl.put("dispatch/stopped", None, 1))
+        view = self.view()
+        self.assertFalse(view["protected"])
+        self.assertEqual((view["state"], view["holds"]), ("abandoned", [REF]))
+        self.assertEqual(len(view["retained"]), 3)
+
+    # guards: esc-edf58f14482e40599fe70796f6b0eeab
+    @cost("tool")
+    def test_known_commission_conflicts_differ_from_a_race(self):
+        other = lab.proposal(self.j, lab.TEAMS[3:5], campaign="extra")
+        won = self.race(lambda: self.c.admit(DESK, self.p), lambda: self.c.admit(DESK, other))
+        winner, loser = (self.p, other) if won else (other, self.p)
+        for duplicate in (loser, dict(loser, parent="Q802", frozen=winner["frozen"])):
+            with self.subTest(field=duplicate["parent"]), self.assertRaisesRegex(Problem, "commissioned"):
+                self.c.admit(DESK, duplicate)
+        self.assertIsNone(self.c.lookup("seat", loser["members"][0]["seat"]))
 
     @cost("tool")
     def test_pause_restart_replace_stale_manager_and_stale_work(self):

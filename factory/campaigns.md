@@ -27,12 +27,15 @@ with lab.rehearsal() as journal:
 
 The [tests](test_campaigns.py) exercise the fixture with
 `python3 factory test run factory/test_campaigns.py factory/test_pairs.py`.
+This runs the quick selection. Once timings are known it can omit journal tests
+above 0.2 seconds. Check the omission count before using a run as evidence.
 Only the repository and journal are real. The earlier closed assignments,
 offer, protections and writer receipts are synthetic. A test that needs an active state
 can call `journal.protect(admitted)` and then
 `desk.change(DISPATCHER, "atlas", receipt, 1, "start", evidence)`, where `evidence`
 is a SHA-256 digest of its invented decision record. Each protection is a separate
-stand-in bound to the commission, starting revision, manager session and generation.
+stand-in bound to the commission, starting revision, manager session and generation,
+and the current journal and dispatch control generations.
 
 ## Read or recover ownership
 
@@ -56,7 +59,9 @@ alone cannot establish availability. A new reservation checks the ordinary roste
 
 Admission checks the latest assignments and their confirmed closures, both directions
 of session and workspace ownership, pending moves, standing start and parent-Q
-reservations, and ordinary delivery commands. A non-withdrawn delivery for an owner
+reservations, and ordinary delivery commands. Each prior round's worker and reviewer
+still identify its standing reservation if the proposal regroups the seats.
+A non-withdrawn delivery for an owner
 is conservatively unresolved here. A receipt alone cannot show whether work was taken.
 Where an owner changed or the journal disagrees with its claims, stop and reconcile
 the evidence. Never repair a marker by hand or infer release from inactivity.
@@ -64,6 +69,8 @@ the evidence. Never repair a marker by hand or infer release from inactivity.
 The [ITL transaction](../engine/work/README.md#what-a-caller-can-rely-on) compares the
 journal head read before these observations. It records the event, current pointer and
 all changed reservations together. Concurrent changes can require a fresh inspection.
+An already commissioned parent Q or frozen edition is a conflict to resolve.
+A competing write after inspection can instead invalidate the transaction.
 On a lost reply, repeat the identical input including actor, prior ID and evidence.
 The returned ID identifies the original decision, even if later decisions have followed.
 Inspect again before acting.
@@ -74,6 +81,11 @@ Use `change(actor, campaign, previous, generation, action, evidence, **fields)`.
 Pass the exact observed `head` as `previous`. The [rules](rules/campaigns.py) accept
 only the invented dispatcher or the current manager. Evidence references are digests.
 Keep reasons, conditions for resumption and message bodies outside the journal.
+
+A paused journal blocks new decisions. While only dispatch is stopped, the fixture
+still accepts `pause`, `hold` and `abandon`. These preserve reservations and can only
+restrict work. Other decisions wait. Restarting dispatch invalidates the old
+protections, so the fixture needs fresh evidence before any work can resume.
 
 | Action | Caller and effect |
 | --- | --- |
@@ -102,7 +114,9 @@ dispatch, workspace movement, integration or canonical admission.
   effect, call `authorize(actor, campaign, previous, generation, team)` and pass the
   returned cut as `expect` to the same journal's `apply`. A pause or replacement
   between the two invalidates the write. Delivery permissions and actual recipient
-  checks remain with CAM-02. An ordinary sender must include the fixture journal's
+  checks remain with CAM-02. Keep campaign deliveries in a distinct event kind.
+  The ownership check treats `DispatchDelivery` as an ordinary offer on every read.
+  An ordinary sender must include the fixture journal's
   `ordinary_checks` in its issuance transaction, as `Journal.offer` demonstrates.
 - **CAM-03.** Inspect retained teams, folder digests, workspace names and manager
   tenure even between rounds. An ordinary join in this journal checks the same
