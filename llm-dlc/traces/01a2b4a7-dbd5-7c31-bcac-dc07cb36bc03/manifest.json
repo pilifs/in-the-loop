@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T07:05:39.553Z",
-  "duration_seconds": 25700,
+  "ended": "2026-12-27T07:06:18.735Z",
+  "duration_seconds": 25739,
   "stats": {
     "turns": 5,
-    "api_calls": 190,
-    "tool_calls": 334,
+    "api_calls": 195,
+    "tool_calls": 342,
     "tool_errors": 7,
     "compactions": 0,
-    "peak_context_tokens": 270535,
+    "peak_context_tokens": 272169,
     "usage": {
-      "input_tokens": 263237,
-      "output_tokens": 65991,
-      "cache_read_input_tokens": 31892597,
+      "input_tokens": 264931,
+      "output_tokens": 66749,
+      "cache_read_input_tokens": 33248298,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 186,
-    "Bash": 127,
+    "exec": 191,
+    "Bash": 130,
     "apply_patch": 21
   },
   "files_touched": [
@@ -49,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T07:05:39.553Z",
+      "ended": "2026-12-27T07:06:18.735Z",
       "turns": 5,
-      "api_calls": 190,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 263237,
-        "output_tokens": 65991,
-        "cache_read_input_tokens": 31892597,
+        "input_tokens": 264931,
+        "output_tokens": 66749,
+        "cache_read_input_tokens": 33248298,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 270535
+      "peak_context_tokens": 272169
     }
   ],
   "log": {
-    "sha256": "79b82dac81b4c47ea3d9a3f2ae97bdfe0d81062f7cac415d7f816dc74d78e79f",
-    "bytes": 2168146,
-    "lines": 1534,
+    "sha256": "b5a0d1359ef6460187c4ada07b79fc6b670c6dd656bc01701862f031367b9a8f",
+    "bytes": 2190222,
+    "lines": 1576,
     "gzip_bytes": null,
-    "cutId": "f78a43077dcb080523e6ebf32592747d48e8b52530958a2c238a5322e7f222b8",
+    "cutId": "c62e69208bc1c426427fc0341f3057c5ed42c8111eba4039fd9c82ed6228c785",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -159,6 +159,14 @@
       "summary": "Keep retries specific to each case and check run duration",
       "body": "A crashed retry of another case cannot erase a completed first pass. A first failure followed by a retry of the wrong method is conflicting evidence. Without a valid elapsed time, later start times alone leave possible overlap unresolved.\n\nRecorded all three review failures on the original head. The invented controls first failed on that implementation and passed after the correction. All 240 quick targets and 218 saved cases agreed. Five guards matched and the time filter omitted the remaining guard.",
       "log_sha256": "79b82dac81b4c47ea3d9a3f2ae97bdfe0d81062f7cac415d7f816dc74d78e79f"
+    },
+    {
+      "change_id": "ywyrutlpulkxwtqzqyulukzzlzuswmpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the three comparison regressions to their correction",
+      "body": "Record fd2ebb3255261a167d24ae7965046f6311a4efc6 as the fix for the retry scope and chronology errors. The first failing head and demonstration remain on each record. All three links resolved and their exact guards matched in the quick series of 240 targets and 218 saved cases.",
+      "log_sha256": "b5a0d1359ef6460187c4ada07b79fc6b670c6dd656bc01701862f031367b9a8f"
     }
   ],
   "logs": {
@@ -213,6 +221,15 @@
       "lines": 1534,
       "gzip_bytes": null,
       "cutId": "f78a43077dcb080523e6ebf32592747d48e8b52530958a2c238a5322e7f222b8",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "b5a0d1359ef6460187c4ada07b79fc6b670c6dd656bc01701862f031367b9a8f": {
+      "url": null,
+      "bytes": 2190222,
+      "lines": 1576,
+      "gzip_bytes": null,
+      "cutId": "c62e69208bc1c426427fc0341f3057c5ed42c8111eba4039fd9c82ed6228c785",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
