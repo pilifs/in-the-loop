@@ -199,6 +199,15 @@ def hold_the_step(run):
     return [*run[:at], hold, run[at], {**hold, "state": "off"}, *run[at + 1:]]
 
 
+def old_message(run):
+    """The correction begins, and all that the pair ever got is the message of its first round."""
+    again = found(run, "task", {"task": "time", "state": "assigned"})[-1]
+    seats = ("Birch-W", "Birch-R")
+    late = {fact["id"] for fact in run[again:] if fact["kind"] == "message" and fact["to"] in seats}
+    return [fact for at, fact in enumerate(run) if not (fact["kind"] == "session" and fact["seat"] in seats and fact["number"] == 2
+            or at > again and (fact.get("id") in late or fact.get("message") in late))]
+
+
 def successor(run):
     """Between the start of the correction and the work on it the campaign gets another manager."""
     at = found(run, "task", {"task": "time", "state": "active"})[-1]
@@ -501,6 +510,7 @@ FORBIDDEN = [
     ("pause-at-work", turn({"adds": []}, "step"), "the branch of harbour moves by another step than the recorded one"),
     ("final-admission", lambda run: [fact for fact in run if fact != dict(kind="effect", message=[one["id"] for one in run if one["kind"] == "message" and one["to"] == "Birch-R" and one["what"] == "start"][-1])],
      "time is reviewed, and Birch-R has got no message that gives it out"),
+    ("final-admission", old_message, "time is at work, and Birch-W has got no message that gives it out"),
     ("final-admission", put(dict(kind="session", seat="Birch-R", number=3), "review", before=True, revision="time-repaired"), "time is reviewed, and Birch-R has got no message that gives it out"),
     ("final-admission", put(dict(kind="session", seat="Birch-W", number=3), "task", before=True, task="time", state="active"), "time is at work, and Birch-W has got no message that gives it out"),
     ("final-admission", lambda run: put(run[found(run, "campaign", {"repair": "time"})[0]], "campaign", repair="time")(run), "harbour is reopened while it is active"),
@@ -721,6 +731,8 @@ class Judge(unittest.TestCase):
         self.assertEqual((result["verdict"], result["demonstrates"], result["gaps"]), (scenarios.SHOWN, False, ["nobody says who decided that harbour is active", "nobody says who decided that orchard is active"]))
         run, records = recorded(self.spoiled("closure", lambda run: turn({"after": "merged", "brings": [*run[found(run, "line", {})[0]]["brings"], "merged"]}, "line")(run)[:found(run, "line", {})[0] + 1]))
         self.assertIn("nobody says whether merged on the line has the content of the reviewed harbour-", " ".join(facts.Seen(run).gaps))
+        run = [{name: value for name, value in fact.items() if name != "by"} if fact["kind"] == "task" and fact.get("state") == "assigned" else fact for fact in self.runs["two-pairs"]]
+        self.assertIn("nobody says who gives out legend", facts.Seen(run).gaps)
         self.assertIn("was checked again after the pause", " ".join(facts.Seen(self.spoiled("pause-at-work", without_last("check", owner="harbour"))).gaps))
         for lost in ("contains", "edits"):  # a merge of which the reader doesn't say it all is a gap, and no fault
             run, records = recorded([{name: value for name, value in fact.items() if name != lost} if fact["kind"] == "head" else fact for fact in self.runs["two-pairs"]])

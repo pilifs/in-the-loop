@@ -70,7 +70,7 @@ class Reader:
             kind, action = source["kind"], source["data"].get("action")
             if action in QUIET.get(kind, ()) or kind in ("PairMove", "PairMoveChecked"):
                 continue
-            if kind == "CampaignBranch" or not hasattr(type(self), kind):
+            if not hasattr(type(self), kind):
                 raise Unknown(f"nobody reads {kind} {action or ''}".strip())
             getattr(self, kind)(source)
         return self.facts

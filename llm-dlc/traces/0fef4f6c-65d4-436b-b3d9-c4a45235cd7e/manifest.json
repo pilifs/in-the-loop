@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T12:55:31.392Z",
-  "duration_seconds": 363525,
+  "ended": "2026-12-27T13:03:17.440Z",
+  "duration_seconds": 363991,
   "stats": {
     "turns": 115,
-    "api_calls": 2148,
-    "tool_calls": 2845,
-    "tool_errors": 45,
-    "compactions": 23,
-    "peak_context_tokens": 567004,
+    "api_calls": 2157,
+    "tool_calls": 2856,
+    "tool_errors": 46,
+    "compactions": 24,
+    "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 4552,
-      "output_tokens": 3540888,
-      "cache_read_input_tokens": 677356162,
-      "cache_creation_input_tokens": 12475309
+      "input_tokens": 4570,
+      "output_tokens": 3551768,
+      "cache_read_input_tokens": 679057601,
+      "cache_creation_input_tokens": 12626992
     }
   },
   "tools": {
-    "Bash": 2787,
+    "Bash": 2798,
     "TaskStop": 23,
     "ToolSearch": 14,
     "Write": 7,
@@ -374,24 +374,38 @@
     {
       "index": 23,
       "started": "2026-12-27T12:10:09.002Z",
-      "ended": "2026-12-27T12:55:31.392Z",
+      "ended": "2026-12-27T12:56:30.345Z",
       "turns": 0,
-      "api_calls": 77,
+      "api_calls": 78,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 218246,
-        "cache_read_input_tokens": 30144788,
-        "cache_creation_input_tokens": 542877
+        "input_tokens": 156,
+        "output_tokens": 221000,
+        "cache_read_input_tokens": 30709214,
+        "cache_creation_input_tokens": 545551
       },
-      "peak_context_tokens": 564428
+      "peak_context_tokens": 567102
+    },
+    {
+      "index": 24,
+      "started": "2026-12-27T12:56:31.700Z",
+      "ended": "2026-12-27T13:03:17.440Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 8126,
+        "cache_read_input_tokens": 1137013,
+        "cache_creation_input_tokens": 149009
+      },
+      "peak_context_tokens": 170560
     }
   ],
   "log": {
-    "sha256": "f75896d11dfa6c76ecb3b088daa9dfcf4746c6f06243e9087e247ec0b0763f7d",
-    "bytes": 26345872,
-    "lines": 22685,
+    "sha256": "764a0ff4a6d56891541309f422c474471accc68a24eb6c91843a6fa10a5a1286",
+    "bytes": 26433410,
+    "lines": 22799,
     "gzip_bytes": null,
-    "cutId": "e6d5e82deece2f417ed0b7efa9ef7b0cf8a452097f02005681287a66b5951d05",
+    "cutId": "fcaabb4cfd1acd0399b819815dc4ced0ff42cac29c1af3c9e535426635a96796",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2148,6 +2162,14 @@
       "summary": "Prepare the campaign rehearsal for corrections and pauses",
       "body": "The campaign rehearsal gets edition 2 of its assignment (Q113). No scenario has run, and a campaign still exists only in isolated tests.\n\nThree new scenarios cover an input that changes after its acceptance, a pause during work and a pause around the writer's decision. The last admission now goes through a new line that breaks nothing and one that breaks the whole, with the dispatcher's reopening as Q111 built it. The judge accepts a refused step only if the one thing that the scenario is about stood in its way.\n\nA run counts as a demonstration only if its facts can be read from its records again and Git knows the revision of each part. A reader turns the records of Q107 to Q111 into facts. Two sequences of single steps went through these parts in throwaway folders. The judge has nothing against what they did, except for two ordinary changes that no writer has accepted, and it refuses the same eight calls that they refused. Their records are kept as a test. Q112 is missing, so nothing can count yet.\n\nAn operator guide says how somebody would run a campaign, and what is open before a real one. The results page names three gaps between the parts: a pair's round can't be closed after a private acceptance, no message can ask for a correction after a good review, and a revoked grant doesn't stop a waiting merge or the return.\n\nThree faults of the first edition were on the line already and have their own records. Reviewed so far in parts by la-r. Verified with the quick series ac81c4fa646144a29ca505f662db5d50 (53 targets, 544 tests, 228 saved cases, 14 guards) and by taking out each rule by itself. No slower test, proof or job ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f75896d11dfa6c76ecb3b088daa9dfcf4746c6f06243e9087e247ec0b0763f7d"
+    },
+    {
+      "change_id": "mwmuoqyqlywpllspyurknoztnpqtmxyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair of three rehearsal faults and close two test gaps",
+      "body": "The three records of faults in the first edition of the campaign rehearsal name their repair, e5651aa7aec0.\n\nThe message of that commit says that taking out each rule by itself had been verified. That was too early, the run hadn't finished. It then showed two rules of the judge that no test noticed: an old start message must not count for a second round of the same task, and a task that nobody is said to have given out is a gap. Both have a test now. A third cut changed nothing, because the reader's condition was redundant, and that half of it is gone. All 69 cuts are noticed now, and the run without a cut passes.\n\nVerified with the quick series df3e0a557c714336a9ffb5daf8da6b37 (53 targets, 547 tests, 228 saved cases, 14 guards) and 3,780 damaged runs without a crash. No slower test, proof or job ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "764a0ff4a6d56891541309f422c474471accc68a24eb6c91843a6fa10a5a1286"
     }
   ],
   "logs": {
@@ -3795,6 +3817,15 @@
       "lines": 22685,
       "gzip_bytes": null,
       "cutId": "e6d5e82deece2f417ed0b7efa9ef7b0cf8a452097f02005681287a66b5951d05",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "764a0ff4a6d56891541309f422c474471accc68a24eb6c91843a6fa10a5a1286": {
+      "url": null,
+      "bytes": 26433410,
+      "lines": 22799,
+      "gzip_bytes": null,
+      "cutId": "fcaabb4cfd1acd0399b819815dc4ced0ff42cac29c1af3c9e535426635a96796",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
