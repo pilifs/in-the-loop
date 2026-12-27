@@ -135,6 +135,9 @@ class ProviderCuts(Fixture):
         self.main.write_bytes(b"{")
         with self.assertRaisesRegex(events.Gap, "truncated"):
             self.owner.reconcile()
+        self.main.write_bytes(say("other"))
+        self.assertEqual(next(s.seal for s in self.owner.reconcile() if s.role == "main"), next_cut)
+        self.main.write_bytes(b"{")
         child.unlink()
         self.assertEqual(self.owner.coverage(), {"missing": 1, "truncated": 1})
         with self.assertRaises(events.Gap):
@@ -151,6 +154,7 @@ class ProviderCuts(Fixture):
         second, = self.owner.reconcile()
         self.assertEqual(second.seal.previous, first.seal.cut)
         self.assertEqual(self.owner.work["scans"], 1)
+        self.assertEqual(self.owner.work["originalRead"], len(say("next")) - len(b'{"ty'))
         self.state = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
         revised, = self.owner.reconcile()
         self.assertEqual(revised.seal.revises, second.seal.cut)
@@ -300,7 +304,148 @@ class Preparation(CommitFixture):
     def test_admission_keeps_file_and_policy_checks(self):
         request = self.plain({".env": b"only a fixture\n"})
         self.assertEqual(self.book.admit(request["attempt"])[0]["state"], "blocked")
-        request = self.plain()
+        snapshot = self.shop.snapshot({"a": b"edit\n"})
+        request = self.book.prepare(snapshot, "alpha")
+        self.main.write_bytes(self.main.read_bytes() + say("late"))
+        self.assertEqual(self.book.prepare(snapshot, "alpha"), request)
         self.state = replace(self.state, policy=replace(self.state.policy, edition=capture.opaque()))
         self.assertEqual(self.book.admit(request["attempt"])[0]["state"], "blocked")
         self.assertEqual(self.git.ref(LINE), self.shop.base)
+        new = self.book.prepare(snapshot, "alpha")
+        self.assertEqual(request["submission"], new["submission"])
+        self.assertEqual(self.book.admit(new["attempt"])[0]["state"], "accepted")
+        view = self.book.recover().view
+        self.assertEqual(set(view.bindings), {new["candidate"]})
+        self.assertEqual(view.events[view.git[request["attempt"]]]["data"]["outcome"], "refused")
+
+
+class Recovery(CommitFixture):
+    @cost("tool")
+    def test_both_sides_of_preparation_leave_no_false_landing(self):
+        with self.interrupt("before-binding"), self.assertRaises(InterruptedError):
+            self.plain()
+        self.assertFalse(self.book.recover().view.prepared)
+        for point in ("after-binding", "after-request"):
+            with self.interrupt(point), self.assertRaises(InterruptedError):
+                self.plain({point: b"fixture\n"}, private=True)
+            prefix = self.book.recover()
+            self.assertFalse(prefix.view.git or prefix.view.bindings)
+            self.assertEqual(self.book.recover().head, prefix.head)
+        self.assertEqual(len(prefix.view.prepared), 2)
+        self.assertEqual(self.git.ref(LINE), self.shop.base)
+
+    @cost("tool")
+    def test_recover_a_merge_and_all_parents_after_the_producer_is_gone(self):
+        from factory.services.session_commits import Commits
+        from factory.landing.commit_writer import Authority
+        left = self.plain({"left": b"first\n"}, private=True)["candidate"]
+        self.main.write_bytes(self.main.read_bytes() + say("second"))
+        right = self.plain({"right": b"second\n"}, private=True)["candidate"]
+        snapshot = self.shop.snapshot({"right": b"second\n"}, parents=[left, right])
+        req = self.book.prepare(snapshot, "alpha")
+        rev = req["candidate"]
+        self.assertEqual(self.paths(rev), ["handwritten.md", "left", "right"])
+        self.assertEqual(req["parents"], [left, right])
+        # The two private parents have not been admitted. Submit the whole reachability
+        # range against the actual base, as an integrator would.
+        req = self.book.submit_prepared(rev)
+        with self.interrupt("before-admission"), self.assertRaises(InterruptedError):
+            self.book.admit(req["attempt"])
+        self.assertFalse(self.book.recover().view.bindings)
+        with self.interrupt("after-admission"), self.assertRaises(InterruptedError):
+            self.book.admit(req["attempt"])
+        self.assertEqual(self.git.ref(LINE), rev)
+        self.assertFalse(self.owner.journal.read().view.bindings)
+        shutil.rmtree(self.clients.root)
+        with closing(sqlite3.connect(self.owner.top / "custody.sqlite")) as db, patch.object(self.owner, "db", db):
+            db.row_factory = sqlite3.Row
+            reader = Commits(self.owner, Authority(self.shop.root), self.shop.services)
+            for point in ("before-outcome", "before-join", "after-join"):
+                with self.interrupt(point), self.assertRaises(InterruptedError):
+                    reader.recover()
+            prefix = reader.recover()
+            self.assertEqual(set(prefix.view.bindings), {left, right, rev})
+            self.assertEqual(prefix.view.required(rev)["outcome"], "accepted")
+            for commit in (left, right):
+                bound = prefix.view.required(commit)
+                self.assertEqual((bound["outcome"], bound["line"]), ("satisfied", rev))
+                self.assertEqual(bound["pins"], reader.details(commit)["pins"])
+            first = prefix.view.required(left)["pins"][0]["cut"]
+            second = prefix.view.required(right)["pins"][0]["cut"]
+            self.assertNotEqual(first, second)
+            self.assertEqual(self.owner.verify(first, materialize=True), trace_cut.serialize(json.loads(say("first"))).encode())
+            self.assertEqual(reader.recover().head, prefix.head)
+
+    @cost("tool")
+    def test_refused_retried_and_satisfied_are_not_three_landings(self):
+        req = self.plain()
+        rev, attempt = req["candidate"], req["attempt"]
+        seal = self.book.details(rev)["pins"][0]["cut"]
+        row = self.owner.db.execute("SELECT * FROM sealed WHERE cut=?", (seal,)).fetchone()
+        path = self.owner.store.stream(row["stream"]) / "cuts" / row["descriptor"]
+        path.rename(path.with_suffix(".held"))
+        try:
+            self.assertEqual(self.book.admit(attempt)[0]["state"], "blocked")
+            view = self.book.recover().view
+            self.assertEqual(view.events[view.git[attempt]]["data"]["outcome"], "refused")
+            self.assertFalse(view.bindings)
+        finally:
+            path.with_suffix(".held").rename(path)
+        new = self.book.submit_prepared(rev, replaces=attempt)["attempt"]
+        accepted, _ = self.book.admit(new)
+        self.assertEqual(accepted["state"], "accepted")
+        before = self.book.recover().view
+        self.assertEqual(before.required(rev)["attempt"], new)
+        again = self.book.submit_prepared(rev)["attempt"]
+        self.assertEqual(self.book.admit(again)[0]["state"], "satisfied")
+        result = self.book.recover()
+        self.assertEqual(result.view.events[result.view.git[again]]["data"]["outcome"], "satisfied")
+        self.assertEqual(result.view.bindings, before.bindings)
+        self.assertEqual(self.book.admit(new)[0]["descriptor"], accepted["descriptor"])
+        self.assertEqual(self.book.recover().head, result.head)
+
+    @cost("tool")
+    def test_only_a_separate_verified_archive_request_can_restore_this_occurrence(self):
+        from io import BytesIO
+        from factory.services import session_archive as archive, session_archive_store as store
+        req = self.plain()
+        self.book.admit(req["attempt"])
+        prefix = self.book.recover()
+        binding = prefix.view.required(req["candidate"])
+        self.assertFalse(prefix.view.permissions or list(prefix.view.effects()))
+        cut = binding["pins"][0]["cut"]
+        seal = self.owner.lookup(cut)
+        layout = store.Layout(*(store.Location(capture.opaque(), capture.opaque(), 1, "fixture-" + role)
+                                for role in ("sessions", "originals", "restricted", "public")))
+        where = layout.sessions
+        target = dict(cut=cut, access="ordinary", purpose="archive", permission=1, descriptor=capture.opaque(),
+                      representation=capture.opaque(), encoding="rendered", length=seal.length, digest=seal.digest,
+                      destination=where.destination, environment=where.environment, storeGeneration=1, receiptFormat="v1")
+
+        def fact(kind, **values):
+            return events.event(kind, capture.opaque(), repo=self.owner.repo, actor={"kind":"unknown"},
+                                occurred=capture.now(), **values)
+
+        grant = fact("CutPermission", binding=binding["binding"], target=target, allow=True, authority=capture.opaque())
+        request = fact("CutEffectRequested", decision=grant["id"], descriptor=target["descriptor"])
+        prefix = self.owner.journal.append(grant, request, expect=prefix.head)
+        def current():
+            return archive.Authority(prefix.view, {target["descriptor"]: "ordinary"}, lambda _: False, lambda _: False)
+
+        origin = self.enterContext(store.rehearsal(layout))
+        writer = archive.Writer(layout, origin, origin.reader, origin.writer, current)
+        lease = writer.claim(30)
+        self.main.unlink()
+        source = self.book.archive_source(request["id"], current, where)
+        ack = writer.perform(request["id"], source, lease, attempt=capture.opaque(), receipt=capture.opaque(),
+                             occurred=capture.now())
+        prefix = self.owner.journal.append(*ack, expect=prefix.head)
+        output = BytesIO()
+        writer.restore(request["id"], output)
+        self.assertEqual(output.getvalue(), source.getvalue())
+        with self.assertRaises(events.Gap):
+            self.book.archive_source(request["id"], current, where)
+        self.assertFalse(list(self.book.recover().view.effects()))
+        self.assertFalse(writer.perform(request["id"], None, lease, attempt=capture.opaque(), receipt=capture.opaque(),
+                                        occurred=capture.now()))
+        self.assertEqual(prefix.head, self.book.recover().head)

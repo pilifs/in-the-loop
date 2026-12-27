@@ -74,6 +74,7 @@ class Captures:
         self.checkpoints = capture_store.CaptureStore(top / "offline-segments")
         self.lock = RLock()
         self.work = Counter()
+        self._prefixes = {}
         self.fault = lambda where: None
         self.db = sqlite3.connect(top / "custody.sqlite", check_same_thread=False)
         self.db.row_factory = sqlite3.Row
@@ -102,34 +103,37 @@ class Captures:
             batch = [json.loads(row[0]) for row in self.db.execute("SELECT event FROM outbox WHERE sent=0 ORDER BY rowid")]
             if batch:
                 self.fault("before-journal")
-                self.journal.append(*batch)
+                prefix = self.journal.append(*batch)
                 self.fault("after-journal")
                 with self.db:
                     self.db.executemany("UPDATE outbox SET sent=1 WHERE id=?", [(e["id"],) for e in batch])
+                return prefix
 
-    def _raw(self, name, raw):
+    def _raw(self, name, raw, *, extension=None):
         """Retain only the new bytes. A failed original never changes the result of sealing."""
-        digest = sha256(raw).hexdigest()
-        self.work["sourceHashed"] += len(raw)
+        if extension is None:
+            running, size, prior = sha256(raw), len(raw), None
+            self.work["sourceHashed"] += size
+        else:
+            running, size, prior = extension
+        digest = running.hexdigest()
         if self.db.execute("SELECT 1 FROM originals WHERE name=? AND digest=?", (name, digest)).fetchone():
             return digest
-        with self.db:
-            self.db.execute("INSERT OR IGNORE INTO owed VALUES(?,?,?)", (name, len(raw), digest))
+        noted = False
         try:
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO owed VALUES(?,?,?)", (name, size, digest))
+            noted = True
             self.fault("original")
             with self.db:
-                previous = self.db.execute("SELECT rowid,* FROM originals WHERE name=? ORDER BY rowid DESC LIMIT 1",
-                                           (name,)).fetchone()
-                offset, prior = 0, None
-                if previous and previous["size"] < len(raw):
-                    self.work["sourceHashed"] += previous["size"]
-                    if sha256(memoryview(raw)[:previous["size"]]).hexdigest() == previous["digest"]:
-                        offset, prior = previous["size"], previous["rowid"]
-                self.db.execute("INSERT INTO originals VALUES(?,?,?,?,?)", (name, len(raw), digest, prior, raw[offset:]))
+                row = self.db.execute("INSERT INTO originals VALUES(?,?,?,?,?)", (name, size, digest, prior, raw))
                 self.db.execute("DELETE FROM owed WHERE name=? AND digest=?", (name, digest))
-                self.work["originalWritten"] += len(raw) - offset
+            self._prefixes[name] = (running, size, row.lastrowid)
+            self.work["originalWritten"] += len(raw)
         except (OSError, sqlite3.Error):
             self.work["missed"] += 1
+            if not noted:
+                self.work["unnoted"] += 1
         return digest
 
     def _covered(self, name, digest):
@@ -212,6 +216,21 @@ class Captures:
         if native and self.db.execute("SELECT 1 FROM originals WHERE name=? AND digest=?",
                                       (name, native["sourceSha256"])).fetchone():
             return native["sourceSha256"]
+        # The native store independently hashes the entire mutable source. Only that
+        # fresh result can certify an extension of the last private, immutable prefix.
+        if native and name in self._prefixes:
+            running, end, prior = self._prefixes[name]
+            if end < info[2] and self.db.execute(
+                    "SELECT 1 FROM originals WHERE rowid=? AND name=? AND digest=?",
+                    (prior, name, running.hexdigest())).fetchone():
+                with item.path.open("rb") as src:
+                    src.seek(end)
+                    suffix = src.read()
+                self.work.update(originalRead=len(suffix), sourceHashed=len(suffix))
+                running = running.copy()
+                running.update(suffix)
+                if running.hexdigest() == native["sourceSha256"]:
+                    return self._raw(name, suffix, extension=(running, info[2], prior))
         raw = item.path.read_bytes()
         self.work["originalRead"] += len(raw)
         require(stamp(item.path) == info, "producer changed during capture")
@@ -252,7 +271,9 @@ class Captures:
     def lookup(self, cut):
         row = self.db.execute("SELECT seal FROM sealed WHERE cut=?", (cut,)).fetchone()
         require(row, "missing sealed occurrence")
-        return Seal(**json.loads(row[0]))
+        seal = Seal(**json.loads(row[0]))
+        require(seal.cut == cut and seal.repo == self.repo, "different sealed occurrence")
+        return seal
 
     def verify(self, cut, *, materialize=False):
         """Resolve only a pinned occurrence. A later head with identical bytes cannot fill a gap."""
@@ -315,6 +336,11 @@ class Captures:
                 for old in self.db.execute("SELECT name, session FROM inputs WHERE role='child'"):
                     require(old["session"] not in active or old["name"] in found, "missing required child")
             frozen = {k: stamp(s.path) for k, s in found.items()}
+            known = {r["name"]: r for r in self.db.execute("SELECT * FROM inputs")}
+            for name, item in found.items():
+                old = known.get(name)
+                require(not old or old["role"] == item.role, "provider changed role")
+                require(not old or frozen[name][2] >= old["size"], "truncated provider source")
             staged = []
             for name, item in sorted(found.items()):
                 cut = native = seal = None
@@ -324,11 +350,9 @@ class Captures:
                     cut, native = self._render(item.path, item.session, stream, scanner)
                 digest = self._original(name, item, frozen[name], native)
                 require(stamp(item.path) == frozen[name], "producer moved")
-                old = self.db.execute("SELECT size,cut,role FROM inputs WHERE name=?", (name,)).fetchone()
-                require(not old or old["role"] == item.role, "provider changed role")
-                require(not old or frozen[name][2] >= old["size"], "truncated provider source")
+                old = known.get(name)
                 if not item.restricted and (producer is not None or old and old["cut"]):
-                    require(cut["sourceEnd"], "no complete provider record")
+                    require(cut["sourceEnd"] and cut["segments"], "no complete provider record")
                 staged.append((name, item, digest, cut, native))
 
             # Private source custody is independent. The complete batch of shared facts and
@@ -337,12 +361,14 @@ class Captures:
             with self.db:
                 for name, item, digest, cut, native in staged:
                     seal = None
-                    if cut and cut["sourceEnd"]:
+                    if cut and cut["sourceEnd"] and cut["segments"]:
                         seal = self._save(name, item, cut, native, scanner)
                         self._allowed(seal, state)
                         results.append(Frozen(name, item.session, item.role, seal))
                     self.db.execute("INSERT OR REPLACE INTO inputs VALUES(?,?,?,?,?,?)",
                                     (name, item.session, item.role, frozen[name][2], digest, seal and seal.cut))
+                    if item.session == producer and item.role == "main":
+                        self.db.execute("INSERT OR REPLACE INTO active VALUES(?,?)", (producer, frozen[name][3] / 1e9))
                 again = self.providers.list()
                 if producer is not None:
                     again = {k: s for k, s in again.items() if s.session in active}

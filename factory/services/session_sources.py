@@ -44,7 +44,7 @@ class Providers:
             folder.mkdir(parents=True)
 
     def _ours(self, path):
-        if not path:
+        if not path or not Path(path).is_absolute():
             return False
         location = Path(path).resolve()
         return location.is_relative_to(self.workspace) and not location.is_relative_to(self.workspace / ".scratch")
@@ -97,10 +97,12 @@ class Providers:
                 continue
             with path.open("rb") as src:
                 meta = json.loads(src.readline())["payload"]
+            if meta.get("id", sid) != sid:
+                raise Gap("rollout identity changed")
             parent = meta.get("session_id")
             origin = meta.get("source")
-            helper = (isinstance(origin, dict) and "subagent" in origin or
-                      isinstance(parent, str) and parent != sid and codex.SESSION_ID.fullmatch(parent))
+            helper = (origin == "subagent" or isinstance(origin, dict) and "subagent" in origin
+                      or parent is not None and parent != sid)
             add(path, "codex", sid, "helper" if helper else "main")
         for path, sid, role in self._conversations():
             add(path, "agy", sid, role)
