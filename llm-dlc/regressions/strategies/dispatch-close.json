@@ -170,6 +170,60 @@
       "tests": [
         "factory/test_dispatch_standing.py::ClosingReceipt.test_a_blanket_close_result_cannot_be_used_as_a_new_offer_or_read"
       ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_finish_the_second_pair_after_the_first_has_closed"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An entirely finished section cannot block a personal approval for a different open pair.",
+      "reason": "Compare the same two sections under personal and automatic authority and remove the only active recipient.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_finish_the_second_pair_after_the_first_has_closed"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_displace_only_an_untouched_automatic_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A personal close can take over an untouched automatic request only under atomic command guards.",
+      "reason": "Compare pending, attempted, offered, read, unknown, completed and personal decisions. Inspect the exact command state precondition.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_displace_only_an_untouched_automatic_close"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_sync_and_a_return_to_the_same_reason_cannot_repeat_a_close_wake"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A workspace move cannot generate a new partial close and a repeated reason must stay silent.",
+      "reason": "Keep the same member, introduce another reason and return to the first. A moving workspace is an independent control.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_sync_and_a_return_to_the_same_reason_cannot_repeat_a_close_wake"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_only_a_fresh_standing_signature_can_schedule_a_known_unread_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A separate standing signature permits a known unread close from a replaced list only.",
+      "reason": "Hold command states constant across list, personal and blanket approvals. An unknown or attempted outcome and a real read still block replacement.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_only_a_fresh_standing_signature_can_schedule_a_known_unread_close"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_replaced_close_is_refused_at_the_last_gate"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A different shared seat reservation invalidates the old delivery before offer.",
+      "reason": "Keep the pair reservation and change only one of the two per-seat claims.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_replaced_close_is_refused_at_the_last_gate"
+      ],
+      "alternative": "factory/test_dispatch_standing.py::ClosingPersonal.test_standing_idle_accounting_omits_three_independently_finished_closes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Three independently fulfilled standing closes do not cause the idle stop.",
+      "reason": "Keep ownership, acceptance, initial deadline and idle periods fixed. Remove the actual closure events and the stop must return.",
+      "tests": [
+        "factory/test_dispatch_standing.py::ClosingPersonal.test_standing_idle_accounting_omits_three_independently_finished_closes"
+      ],
       "alternative": "factory/test_dispatch_standing.py::Closing.test_first_offer_excludes_the_member_that_already_closed"
     }
   ]

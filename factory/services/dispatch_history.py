@@ -54,7 +54,7 @@ def stamps(work, member):
 
 def observations(d, current, *, today=False):
     """Read one view of the command states. Never interpret an ordinary approval as standing."""
-    from .dispatch_close import retired
+    from .dispatch_close import replaced, retired
     if not d.work.value(SERIAL)[1]:
         return []
     now = d.clock()
@@ -81,6 +81,7 @@ def observations(d, current, *, today=False):
         info = m["standing"]
         req = info["request"]
         live = current == info["grant"]
+        superseded = replaced(d.work, m, batch)
         selected = next(replies)["value"] == batch
         msg = dict(batch=batch, at=info["at"], request=req, members=[], live=live, selected=selected,
                    problem="", lapsed=False, late=False, offered=False, confirmed=True, sent=None, expires=m["expires"])
@@ -109,6 +110,9 @@ def observations(d, current, *, today=False):
                 pass
             elif not selected:
                 detail = "cancelled"
+            elif superseded and pending:
+                detail = "close replaced"
+                waiting = False
             elif live and (state == "unknown" or
                            state == "attempting" and when is not None and now - when >= 600):
                 detail = "unknown"

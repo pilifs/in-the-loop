@@ -1,0 +1,44 @@
+{
+  "id": "esc-2af97aa8ce404bd18734e8571735fff3",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs partial closes",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_standing.py"
+  ],
+  "head": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "firstFailure": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "submitted": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 second handoff review",
+  "symptom": "An untouched automatic close blocked a fresh personal approval even after a new report invalidated its evidence.",
+  "expected": "An approved personal close can replace an untouched automatic reservation. A real attempt cannot be taken over.",
+  "invariant": "An approved personal close can replace an untouched automatic reservation. A real attempt cannot be taken over.",
+  "cause": "The common reservation treated a pending automatic close as an irrevocable offer.",
+  "miss": "missing scenario",
+  "whyMissed": "Two real competing actions had not been combined in that order in the quick controls.",
+  "lesson": "Compare an untouched close with a real offer and change the delivery between observation and write.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#personal-approval-and-concurrent-closure",
+  "next": "Keep the paired controls with the automatic and personal close checks.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_displace_only_an_untouched_automatic_close",
+      "strategy": "unit",
+      "claim": "A personal close can take over an untouched automatic request only under atomic command guards.",
+      "control": "Compare pending, attempted, offered, read, unknown, completed and personal decisions. Inspect the exact command state precondition.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#personal-approval-and-concurrent-closure"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#personal-approval-and-concurrent-closure",
+    "failure": "A wholly untouched automatic reservation stopped the personal close.",
+    "fixed": "All affected command states are guarded through the replacement. An actual attempt still prevents takeover."
+  }
+}

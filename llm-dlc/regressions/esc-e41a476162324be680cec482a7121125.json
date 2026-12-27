@@ -1,0 +1,44 @@
+{
+  "id": "esc-e41a476162324be680cec482a7121125",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Pairs partial closes",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_groups.py"
+  ],
+  "head": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "firstFailure": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "submitted": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 second handoff review",
+  "symptom": "A finished pair prevented personal approval of the same message for another active pair.",
+  "expected": "Preserve a person's approval for the active recipients even if another pair has finished.",
+  "invariant": "Preserve a person's approval for the active recipients even if another pair has finished.",
+  "cause": "The indivisible automatic close policy was also applied to a personal selection.",
+  "miss": "missing scenario",
+  "whyMissed": "Two real competing actions had not been combined in that order in the quick controls.",
+  "lesson": "Include an entirely finished section beside the recipient requiring action.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#personal-approval-and-concurrent-closure",
+  "next": "Keep the paired controls with the automatic and personal close checks.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingPersonal.test_a_person_can_finish_the_second_pair_after_the_first_has_closed",
+      "strategy": "unit",
+      "claim": "An entirely finished section cannot block a personal approval for a different open pair.",
+      "control": "Compare the same two sections under personal and automatic authority and remove the only active recipient.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#personal-approval-and-concurrent-closure"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#personal-approval-and-concurrent-closure",
+    "failure": "A completely closed pair blocked personal approval for the open pair.",
+    "fixed": "The personal route preserves the active section. The automatic route still refuses an indivisible message."
+  }
+}

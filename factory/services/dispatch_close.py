@@ -170,13 +170,19 @@ def retired(work, m, seat):
             and pairing.session(event["actor"]) == "pairs/session/" + seat["owner"])
 
 
-def reusable(d, state, prior):
+def reusable(d, prior, *, personal=False, standing=None):
     event = d.work.show(prior)["event"]
     old = decode(d.vault.read(event["data"]["manifest"]))
-    commands = d.work.ask(*({"show": s["delivery"]} for s in old["recipients"]
-                            if s["name"] in state.members))["answers"]
+    deliveries = [s["delivery"] for s in old["recipients"]]
+    commands = d.work.ask(*({"show": delivery} for delivery in deliveries))["answers"]
     states = [row["command"]["state"] for row in commands]
-    require(states and all(s in ("pending", "withdrawn") for s in states),
+    allowed = {"pending", "withdrawn"}
+    # Replacing a list ends unread notices from it. Only a separately
+    # signed standing grant can reuse this existing list rule.
+    if (standing and "standing" in old and old["standing"]["grant"] != standing
+            and d.work.value(lists.GRANT)[0] == standing):
+        allowed.update(("accepted", "offered"))
+    require(states and all(s in allowed for s in states),
             "a close was already offered or its outcome is uncertain · check receipts")
     ended = old["expires"] <= d.clock() or d.work.value(slot(old["draft"]))[0] != prior
     if "standing" in old:
@@ -187,7 +193,12 @@ def reusable(d, state, prior):
     if "chat" in old:
         from .dispatch_permission import PERMISSION
         ended |= d.work.value(PERMISSION)[0] != old["chat"]["permission"] or old["chat"]["until"] <= d.clock()
-    require(ended or all(s == "withdrawn" for s in states), "a close is pending · check dispatch overview")
+    if not ended and "pending" in states:
+        require(personal and ("standing" in old or "blanket" in old),
+                "a close is pending · check dispatch overview")
+    # Even after cancellation, an earlier offer may have raced the snapshot.
+    return [itl.check(command=delivery, state=[status])
+            for delivery, status in zip(deliveries, states, strict=True)]
 
 
 def earlier_closes(d, state, seats):
@@ -209,32 +220,48 @@ def earlier_closes(d, state, seats):
                 yield data["batch"]
 
 
-def claim(d, state, batch, name=None):
-    """Share the existing standing reservation with blanket and personal group approvals."""
-    name = name or state.reservation
-    prior, generation = d.work.value(name)
-    if prior:
-        reusable(d, state, prior)
-    return itl.put(name, batch, generation)
+def claim(d, state, batch, *, personal=False, standing=None, seats=()):
+    """A personal close may supersede an untouched automatic one, never an attempt."""
+    slots = {name: d.work.value(name) for name in state.reservations}
+    earlier = {prior for prior, _ in slots.values() if prior}
+    if not slots[state.reservation][0]:
+        earlier.update(earlier_closes(d, state, seats))
+    changes = []
+    for prior in sorted(earlier):
+        changes.extend(reusable(d, prior, personal=personal, standing=standing))
+    changes.extend(itl.put(name, batch, gen) for name, (_, gen) in slots.items())
+    return changes
 
 
 def reserve(d, m, batch):
-    changes = []
+    personal = "blanket" not in m and "standing" not in m
+    changes, finished = [], set()
     for state in current(d, m, landed="standing" not in m):
         if not state.remaining:
-            raise Finished(state.describe())
-        if not d.work.value(state.reservation)[0]:
-            people = [s for s in m["recipients"] if s["name"] in state.members]
-            for prior in earlier_closes(d, state, people):
-                reusable(d, state, prior)
+            if not personal:
+                raise Finished(state.describe())
+            finished.update(state.members)
+            continue
+        people = [s for s in m["recipients"] if s["name"] in state.members]
         changes.extend(state.checks)
-        changes.extend(claim(d, state, batch, k) for k in state.reservations)
+        changes.extend(claim(d, state, batch, personal=personal, standing=m.get("standing", {}).get("grant"), seats=people))
+    if finished and finished == {s["name"] for s in m["recipients"]}:
+        raise Finished(COMPLETE)
     return changes
+
+
+def replaced(work, m, batch):
+    if "standing" not in m and "blanket" not in m:
+        return False
+    return any(work.value("dispatch/close/seat/" + s["assignment"])[0] not in (None, batch)
+               for seats, _, _ in sections(m) for s in seats)
 
 
 def gate(d, m, batch, name):
     checks = []
     for state in current(d, m, batch):
+        if name not in state.members and "blanket" not in m and "standing" not in m:
+            continue
         if name in state.closed:
             raise Finished(f"{name} · {OBSOLETE} · {state.describe()}. Nothing to do.")
         checks.extend(state.checks)
@@ -247,6 +274,8 @@ def gate(d, m, batch, name):
 
 
 def availability(d, m, batch):
+    if replaced(d.work, m, batch):
+        return {s["name"]: "close replaced" for s in m["recipients"]}
     result = {}
     try:
         for state in current(d, m, batch, landed="standing" not in m):
@@ -309,6 +338,8 @@ def half_closed(d, pairs, *, delayed=False):
             else:
                 reason = "reviewed and landed " + state.revision + " · check review, then send close"
         except Problem as exc:
+            if str(exc).startswith("workspace moving"):
+                continue
             reason = "close unavailable · " + str(exc)
         yield active[name], label + " · " + reason, recorded
 
@@ -317,12 +348,11 @@ def notices(d, pairs):
     """The same transition may belong to two grants or two concurrent waits."""
     lines, changes = [], []
     for member, text, recorded in half_closed(d, pairs, delayed=True):
-        marker = "dispatch/close/notice/" + key([d.scope, member])
-        old, generation = d.work.value(marker)
-        if old == key(text) or old and recorded:
+        marker = "dispatch/close/notice/" + key([d.scope, member, text])
+        if d.work.value(marker)[0]:
             continue
         lines.append(text)
-        changes.append(itl.put(marker, key(text), generation))
+        changes.append(itl.put(marker, True, 0))
     return lines, changes
 
 

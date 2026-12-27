@@ -72,7 +72,7 @@ def inspect(d, g, ref, *, latch=False):
     now = d.clock()
     outstanding, attempts = {}, []
     for batch, m in decisions:
-        selected = next(rows)["value"] == batch
+        selected = next(rows)["value"] == batch and not closing.replaced(d.work, m, batch)
         first, late, confirmed = None, False, True
         for seat in m["recipients"]:
             row, when = next(rows), next(rows)["value"]

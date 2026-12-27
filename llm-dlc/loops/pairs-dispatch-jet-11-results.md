@@ -123,3 +123,41 @@ only for an existing queue or relay attempt. It cannot offer or read a
 notice. The eight disposable cases covered one or both members closing after
 a relay, both closing during a queue call, and a changed Claude destination
 under each permission. A changed destination still recorded unknown.
+
+## Personal approval and concurrent closure
+
+The second handoff `914835eb18c5` refused an ordinary personal message
+for two pairs when the first pair had already closed both seats. The second
+pair could still receive it. A separate personal approval for a stranded
+automatic close was refused as pending although nobody had seen an offer.
+The earlier reviewer had resumed work after signing the automatic close.
+
+## Moving an open seat
+
+In the same handoff, synchronizing the remaining member's workspace changed
+the partial-close notice to an unavailable state. Completion of the move
+then repeated the previous advice to send a close. The assignment, handoff,
+review, closure and landing had all stayed the same.
+
+## A freshly signed list
+
+The second handoff refused to schedule a close under a new signed list
+when the previous list's notice had been accepted but never read. The
+previous notice became unreadable on replacement, as the standing rules
+require. No new request should reuse an uncertain outcome.
+
+The original guard refused every fresh request on an accepted notice.
+With a new signed list, the earlier notice remained unreadable, but the
+new request delivered once. An actual read and an unknown client result
+each prevented a second delivery.
+
+## Checks after the second handoff
+
+Both personal approval paths reached the still-active pair when the other
+pair was finished. They also replaced the stuck automatic close while both
+commands remained untouched. A real offer inserted between the state check
+and the write defeated the takeover, leaving the personal draft unsigned.
+The offered notice remained unique under both automatic paths.
+
+Moving the active member and then completing the move produced no wake.
+A later return to a previously reported reason stayed quiet as well.

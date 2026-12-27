@@ -608,6 +608,9 @@ class Closing(unittest.TestCase):
                 self.ticket("R")
         with patch.dict(self.events[member][0]["event"], inputs=[]), self.assertRaises(Problem):
             self.ticket("R")
+        for event in (self.events[member][0], self.events[self.people["R"]["assignment"]][0]):
+            with patch.dict(event["event"], actor="different session"), self.assertRaises(Problem):
+                self.ticket("R")
         self.close("R")
         self.assertEqual(set(closing.availability(self.d, self.m, "batch").values()), {"already closed"})
 
@@ -618,7 +621,7 @@ class Closing(unittest.TestCase):
         second = closing.inspect(self.d, self.m["recipients"])
         self.assertEqual(first.reservation, second.reservation)
         self.assertEqual(second.remaining, ["R"])
-        self.assertEqual(closing.claim(self.d, second, "next")["put"]["expect"], 0)
+        self.assertEqual(closing.claim(self.d, second, "next")[0]["put"]["expect"], 0)
         self.d.work.value.side_effect = lambda name: ("old", 1)
         self.rows["old"] = dict(event=dict(data=dict(manifest=key("decision"))))
         self.d.vault.read.return_value = canonical(self.m)
@@ -748,8 +751,11 @@ class Closing(unittest.TestCase):
             missing.return_value = []
             lines, changes = poll()
             self.assertIn("reviewed and landed", lines[0])
-            self.assertEqual(changes[0]["put"]["expect"], 1)
+            self.assertEqual(changes[0]["put"]["expect"], 0)
+            self.assertNotEqual(changes[0]["put"]["name"], marker["name"])
             self.assertEqual(closing.notices(self.d, [dict(worker=pair["worker"]), dict(reviewer=pair["reviewer"])]), ([], []))
+        for seat in self.people.values():
+            self.assertEqual(closing.window_pairs(dict(seats={seat["name"]: seat})), [])
 
     def test_a_landing_hold_prevents_automatic_close_until_released(self):
         from factory.services import dispatch_close as closing, dispatch_blanket_audit as audit
@@ -921,3 +927,141 @@ class ClosingReceipt(unittest.TestCase):
             with self.assertRaisesRegex(Problem, "transport receipt"):
                 desk.transition(result, action, "reader")
         desk.work.apply.assert_called_once()
+
+
+class ClosingPersonal(unittest.TestCase):
+    def setUp(self):
+        from factory.services import dispatch_close as closing
+        self.d = Mock(scope="trial")
+        self.d.clock.return_value = 50
+        self.d.work.value.return_value = (None, 0)
+        self.d.work.events.return_value = []
+        self.d.work.show.return_value = dict(seq=1, event=dict(data=dict(manifest=key(1))))
+        self.first = closing.State("oak", "red", "", "", {"A": key(1)}, frozenset(["A"]), ())
+        self.second = closing.State("elm", "blue", "", "", {"B": key(2)}, frozenset(), ())
+        self.m = dict(recipients=[dict(name=n, assignment=key(i), owner=n, delivery=key(n))
+                                  for i, n in enumerate(("A", "B"), 1)])
+
+    # guards: esc-e41a476162324be680cec482a7121125
+    def test_a_person_can_finish_the_second_pair_after_the_first_has_closed(self):
+        from factory.services import dispatch_close as closing
+        states = [self.first, self.second]
+        with patch.object(closing, "current", return_value=states):
+            changes = closing.reserve(self.d, self.m, "personal")
+            self.assertEqual({c["put"]["name"] for c in changes}, set(self.second.reservations))
+            with self.assertRaises(closing.Finished):
+                closing.reserve(self.d, dict(self.m, blanket={}), "automatic")
+            states.pop()
+            with self.assertRaises(closing.Finished):
+                closing.reserve(self.d, dict(self.m, recipients=self.m["recipients"][:1]), "settled")
+
+    # guards: esc-2af97aa8ce404bd18734e8571735fff3
+    def test_a_person_can_displace_only_an_untouched_automatic_close(self):
+        from factory.services import dispatch_close as closing
+        self.d.work.value.return_value = ("old", 1)
+        prior = dict(self.m, recipients=self.m["recipients"][1:], expires=500, draft=key(7))
+        self.d.vault.read.return_value = canonical(dict(prior, standing=dict(grant="old", until=500)))
+        command = dict(state="pending")
+        self.d.work.ask.return_value = dict(answers=[dict(command=command)])
+        with patch.object(closing, "current", return_value=[self.second]):
+            changes = closing.reserve(self.d, self.m, "personal")
+            pinned = [c["check"] for c in changes if "check" in c]
+            self.assertIn(dict(command=key("B"), state=["pending"]), pinned)
+            with self.assertRaises(Problem):
+                closing.reserve(self.d, dict(self.m, blanket={}), "automatic")
+            for state in ("attempting", "accepted", "read", "unknown", "completed"):
+                command["state"] = state
+                with self.subTest(state=state), self.assertRaises(Problem):
+                    closing.reserve(self.d, self.m, "personal")
+            command["state"] = "pending"
+            self.d.vault.read.return_value = canonical(prior)
+            with self.assertRaises(Problem):
+                closing.reserve(self.d, self.m, "another-personal")
+
+    # guards: esc-99a739fa144048c9bd6148bf2a6f8128
+    def test_sync_and_a_return_to_the_same_reason_cannot_repeat_a_close_wake(self):
+        from factory.services import dispatch_close as closing
+        values = {}
+        self.d.work.value.side_effect = lambda name: values.get(name, (None, 0))
+        def poll(text):
+            with patch.object(closing, "half_closed", return_value=[("member", text, False)]):
+                lines, changes = closing.notices(self.d, [])
+            for update in changes:
+                saved = update["put"]
+                values[saved["name"]] = saved["value"], saved["expect"]+1
+            return lines
+        self.assertTrue(poll("ready"))
+        self.assertTrue(poll("blocked"))
+        self.assertFalse(poll("ready"))
+        pair = {role: dict(name=name, owner=name) for name, role in (("A", "worker"), ("B", "reviewer"))}
+        self.d.work.ask.return_value = dict(answers=[dict(value="first"), dict(value=None)])
+        self.d.work.show.side_effect = [dict(event=dict(kind="PairAssigned", data=dict(team="elm", round="red"))),
+                                        dict(recorded=dict(at=0))]
+        self.d.clock.return_value = 300
+        with patch.object(closing, "roster", side_effect=Problem("workspace moving for A")):
+            self.assertEqual(closing.notices(self.d, [pair]), ([], []))
+
+    # guards: esc-1b644eceb0574c03b7eb8504c4e29b4d
+    def test_only_a_fresh_standing_signature_can_schedule_a_known_unread_close(self):
+        from factory.services import dispatch_close as closing
+        prior = dict(self.m, recipients=self.m["recipients"][1:], expires=500, draft=key(7))
+        self.d.work.value.side_effect = lambda n: ("fresh", 2) if n == lists.GRANT else ("old", 1)
+        command = dict(state="accepted")
+        self.d.work.ask.return_value = dict(answers=[dict(command=command)])
+        self.d.vault.read.return_value = canonical(dict(prior, standing=dict(grant="old", until=500)))
+        fresh = dict(self.m, standing=dict(grant="fresh"))
+        with patch.object(closing, "current", return_value=[self.second]):
+            for state in ("accepted", "offered"):
+                command["state"] = state
+                self.assertTrue(closing.reserve(self.d, fresh, "next"))
+                for method in (self.m, dict(self.m, blanket={}), dict(self.m, standing=dict(grant="old"))):
+                    with self.assertRaises(Problem):
+                        closing.reserve(self.d, method, "next")
+            for state in ("attempting", "unknown", "read", "completed"):
+                command["state"] = state
+                with self.assertRaises(Problem):
+                    closing.reserve(self.d, fresh, "next")
+            self.d.vault.read.return_value = canonical(dict(prior, blanket=dict(grant="old", until=30)))
+            for state in ("unknown", "accepted"):
+                command["state"] = state
+                with self.assertRaises(Problem):
+                    closing.reserve(self.d, fresh, "next")
+
+    def test_replaced_close_is_refused_at_the_last_gate(self):
+        from factory.services import dispatch_close as closing
+        self.d.work.value.side_effect = lambda name: ("other", 2) if name == self.second.reservations[-1] else ("old", 1)
+        with patch.object(closing, "current", return_value=[self.second]):
+            with self.assertRaisesRegex(Problem, "replaced"):
+                closing.gate(self.d, dict(self.m, standing={}), "old", "B")
+
+    def test_standing_idle_accounting_omits_three_independently_finished_closes(self):
+        from factory.services import dispatch_history as history
+        from factory.base import pairing
+        from engine.python import itl_work as itl
+        actors = {str(i): itl.agent("codex", str(i)) for i in range(3)}
+        approvals, values, messages, assignments, closed = [], [], {}, {}, {}
+        for name, actor in actors.items():
+            owner = pairing.session(actor)
+            member = key(["member", name])
+            assignments[name] = dict(event=dict(id=member))
+            data = dict(member=member, state="closed")
+            closed[key(["closed", member])] = dict(event=dict(actor=actor, kind="PairHandoff", inputs=[member], data=data))
+            seat = dict(name=name, delivery=key(name), assignment=member, owner=owner.split("/")[-1])
+            info = dict(request=dict(kind="close"), at=2, grant="list", revision="b"*40)
+            messages[name] = canonical(dict(draft=key(name), recipients=[seat], standing=info, expires=4000))
+            approvals.append(dict(event=dict(id=name, data=dict(manifest=name))))
+            values.extend([dict(value=name), dict(command=dict(state="accepted")), dict(value=3),
+                           dict(value=owner), dict(value=None)])
+        self.d.clock.return_value = 2000
+        self.d.work.value.return_value = (None, 1)
+        self.d.work.ask.return_value = dict(answers=values)
+        self.d.work.show.side_effect = closed.get
+        self.d.vault.read.side_effect = messages.__getitem__
+        self.d.work.events.side_effect = lambda kind, **kw: iter(approvals if kind == history.APPROVAL else [assignments[kw["seat"]]])
+        with patch.object(history, "stamps", return_value=[(1, True)]):
+            rows = history.observations(self.d, "list")
+            self.assertEqual(len(rows), 3)
+            self.assertTrue(all(not r["late"] and r["members"][0]["detail"] == "already closed" for r in rows))
+            self.assertFalse(history.problem(self.d, "list", rows))
+            closed.clear()
+            self.assertIn("three consecutive", history.problem(self.d, "list", history.observations(self.d, "list")))

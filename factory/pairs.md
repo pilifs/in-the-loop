@@ -665,6 +665,14 @@ has moved or the review has been superseded, stop automatic delivery and
 leave the decision with the person. An ordinary personal close does not
 remove a hold or waive review.
 
+A personal approval can replace a pending automatic close only while
+every earlier delivery is untouched or withdrawn. A pair that already
+finished gets no further notice and does not block a separate pair in the
+same personal message. After the person signs a new standing list, the
+old list's unread notices cease to work. A fresh request under the new
+list can replace a known accepted or offered close from the earlier list.
+An unresolved attempt, unknown result or actual read still prevents it.
+
 ### Sign a standing work list
 
 The enrolled actions advisor can prepare a list with `dispatch list FILE`. Each queue

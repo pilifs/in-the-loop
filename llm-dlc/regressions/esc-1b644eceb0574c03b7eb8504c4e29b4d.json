@@ -1,0 +1,44 @@
+{
+  "id": "esc-1b644eceb0574c03b7eb8504c4e29b4d",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs standing close",
+  "paths": [
+    "factory/services/dispatch_close.py",
+    "factory/services/dispatch_standing.py"
+  ],
+  "head": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "firstFailure": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "submitted": "914835eb18c54d0394ad87ec74506e2e2b66c2e9",
+  "originalRun": "unknown",
+  "detectingRun": "jet-11 independent second handoff review",
+  "symptom": "After a new list was signed an unread earlier close blocked the replacement even though the old notice was no longer readable.",
+  "expected": "A fresh standing list can schedule the same unread close once under its own scope. Unknown results and actual reads still hold it.",
+  "invariant": "A fresh signature can replace a dead unread offer under a prior list, never an uncertain attempt.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-freshly-signed-list",
+  "cause": "The new close reservation applied the same prohibition to known unread offers under a replaced list as to unresolved attempts.",
+  "miss": "missing scenario",
+  "whyMissed": "Approval races had no intervening change of signed list.",
+  "lesson": "Change the selected list after acceptance and before the first read. Compare with a known read and uncertain delivery.",
+  "next": "Keep the prior-list control alongside shared reservations.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_standing.py::ClosingPersonal.test_only_a_fresh_standing_signature_can_schedule_a_known_unread_close",
+      "strategy": "unit",
+      "claim": "A separate standing signature permits a known unread close from a replaced list only.",
+      "control": "Hold command states constant across list, personal and blanket approvals. An unknown or attempted outcome and a real read still block replacement.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-freshly-signed-list"
+      }
+    }
+  ],
+  "strategy": "dispatch-close",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-11-results.md#a-freshly-signed-list",
+    "failure": "An unread acceptance under the replaced list prevented the new authorized request.",
+    "fixed": "Only a fresh standing signature can replace a known unread offer under the old list."
+  }
+}
