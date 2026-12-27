@@ -265,6 +265,9 @@ FORBIDDEN = [
      "signs is assigned while harbour is inactive"),
     ("final-admission", turn({"by": "manager"}, "campaign", repair="time"), "harbour goes from consolidating to active"),
     ("final-admission", turn({"result": "unknown"}, "submit", why="the line has moved"), "harbour goes from consolidating to active"),
+    ("final-admission", lambda run: put({**next(row for row in run if row.get("why") == "the line has moved"),
+                                         "result": "never-sent"}, "campaign", repair="time")(run),
+     "changes a settled outcome"),
     ("final-admission", drop("head", result="refused"), "harbour goes from consolidating to active"),
     ("final-admission", drop("hold", state="off"), "harbour goes from consolidating to active"),
     ("final-admission", turn({"result": "skipped"}, "check", result="failed"), "harbour goes from consolidating to active"),
@@ -383,7 +386,7 @@ class Judge(unittest.TestCase):
         every = {(name, text) for name, one in scenarios.SCENARIOS.items() for text in one.sees if text != scenarios.TAKE_PART}
         self.assertEqual(every - {(name, expected) for name, _, expected in UNSEEN}, set())
 
-    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d
+    # guards: esc-19203d6993a34a7da9de423ba096248c esc-14ae3ffcad3b4eb39018615ab92d13fe esc-c0cea30be063489f90e6668acc41900d esc-9e0d0895276c44d0bd9c0bd173ce3179
     @cost("tool")
     def test_every_general_rule_notices_its_spoiled_run(self):
         rules, words, wrong, objections = set(), set(), facts.Seen.wrong, facts.Seen.objections

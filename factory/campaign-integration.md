@@ -131,6 +131,15 @@ a fresh start. The queue marker is never an assignment. Preserve all grant, limi
 revocation and delivery checks. A failed combination does not turn a positive review
 into a negative one. The dispatcher files are unchanged.
 
+The ordinary campaign close still needs a CAM-05 reader. In LAB's joint
+fixture, CAM-02 looks for its stand-in `CampaignEvidence` review and receipt
+after `advance` has recorded `CampaignIntegration` instead. The close is refused
+and a second ordinary task cannot start. The reader must match the original
+delivery and both assigned members to the latest positive verdict, exact item,
+revision, checks and current private acceptance. A second stand-in receipt
+cannot replace this evidence. Preserve all existing grant and close checks.
+Rehearse closure and a second start together before considering operational use.
+
 **CAM-06.** Exclude private rounds, child revisions, trial pins and unapproved descendants
 on every ordinary admission path. Read the exact freeze, current combined answer,
 membership, all included receipt digests and the full trial evidence. Recheck the

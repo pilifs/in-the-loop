@@ -154,3 +154,12 @@ Let the dispatcher reconcile the recorded pin for terminal cleanup without grant
 
 A different final report after acceptance made the prior contribution unusable even after both members closed.
 Keep the accepted contribution and disclose a later closed handoff as outside that acceptance.
+
+## Settled answer in the rehearsal
+
+LAB reported a failure of the general rule coverage check on
+`99ff95216c6cde9f0ab8c6c1d9ccc9754643f089` and the preceding handoff.
+The direct check of the unknown outcome ran, but the scenario table never
+reached the new refusal for changing a settled outcome. The worker's quick
+selection had omitted that coverage check. LAB reported 20 of 21 passing
+before adding a contradictory second answer and 21 of 21 with that case.
