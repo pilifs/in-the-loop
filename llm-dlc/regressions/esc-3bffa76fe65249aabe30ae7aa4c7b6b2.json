@@ -9,7 +9,10 @@
   ],
   "symbols": [
     "factory/briefs/brief_queue.py::cmd_hold_entry",
-    "factory/briefs/brief_queue.py::give_back"
+    "factory/briefs/brief_queue.py::give_back",
+    "factory/briefs/brief_queue.py::movable",
+    "factory/briefs/brief_queue.py::cli_remove",
+    "factory/briefs/brief_queue.py::run_states"
   ],
   "head": "b179311b833a906f842bae2bf7b484030599ebc2",
   "integrated": "b179311b833a906f842bae2bf7b484030599ebc2",
@@ -23,9 +26,45 @@
   "miss": "missing scenario",
   "whyMissed": "The tests of these commands replace the reader of the state or use whole files.",
   "lesson": "A command that refuses while a run is at work has to refuse as well when nobody can tell.",
-  "guards": [],
-  "gap": "hold, move and remove still take an unreadable state for a run that isn't at work.",
-  "owner": "Brief queue maintainer",
-  "next": "Let the three commands and give_back read the state strictly and refuse with the name of the file.",
-  "settledBy": "With a cut off state all three commands are refused and the reservation stays. With a whole state of a stopped run they work as today."
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_brief_keeps_its_place_while_nobody_can_say_whether_its_agent_is_at_work",
+      "strategy": "deterministic test",
+      "claim": "With a state that is cut off, empty or no object, hold, move and remove are refused, name the file and change nothing.",
+      "control": "A run at work is refused with its own reason.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_each_read_of_a_command_can_fail_without_a_change",
+      "strategy": "deterministic test",
+      "claim": "Whichever read of a command fails, nothing is given back, written or logged.",
+      "control": "With all reads whole the brief is set aside.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_launch_that_cannot_be_read_keeps_a_brief_that_has_not_begun",
+      "strategy": "deterministic test",
+      "claim": "A launch that can't be read keeps a brief from moving.",
+      "control": "One that can be read is named as before.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    }
+  ],
+  "next": "Nothing is open.",
+  "strategy": "setup-reservation",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the states read as for a display all three guards fail.",
+    "fixed": "All of them pass.",
+    "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+  },
+  "fix": "d0ea702dbcc46e1f95cc50bf1fa6ed64e023953b"
 }

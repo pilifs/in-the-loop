@@ -5,12 +5,16 @@
   "stage": "review",
   "component": "Early setup",
   "paths": [
+    "factory/briefs/brief_queue.py",
     "factory/briefs/early_dispatch.py",
     "factory/briefs/single_run.py"
   ],
   "symbols": [
     "factory/briefs/early_dispatch.py::_observed",
-    "factory/briefs/single_run.py::_start"
+    "factory/briefs/single_run.py::_start",
+    "factory/briefs/early_dispatch.py::released",
+    "factory/briefs/brief_queue.py::give_back",
+    "factory/briefs/brief_queue.py::land_phase"
   ],
   "head": "b179311b833a906f842bae2bf7b484030599ebc2",
   "integrated": "b179311b833a906f842bae2bf7b484030599ebc2",
@@ -24,9 +28,85 @@
   "miss": "missing scenario",
   "whyMissed": "No test looks at the queue while a leg is being started.",
   "lesson": "Compare the leg that has ended with the one that holds the reservation.",
-  "guards": [],
-  "gap": "The window is short, from the writer's reservation to the first save of the new leg. In it a look still gives the reservation back.",
-  "owner": "Early setup maintainer",
-  "next": "The user decides whether the release rule may change. If so, keep the reservation while the writer has an open launch other than the one that the ended leg names.",
-  "settledBy": "A look between the two steps keeps the reservation, and a look after the end of the same leg still gives it back."
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::Released.test_only_an_open_launch_of_another_leg_keeps_the_reservation",
+      "strategy": "deterministic test",
+      "claim": "Any open launch of another leg keeps the reservation, whatever its state.",
+      "control": "The end of the same leg, a launch that is over and one that was cancelled give it back.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::Released.test_no_launch_comes_between_the_question_and_the_release",
+      "strategy": "deterministic test",
+      "claim": "The ledger is locked while the budget releases, and a ledger that doesn't answer releases nothing.",
+      "control": "Once the ledger answers, the reservation goes back.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_leg_that_is_being_started_keeps_its_reservation",
+      "strategy": "deterministic test",
+      "claim": "A look between the reservation and the entry in the state changes only the reason.",
+      "control": "The end of that leg gives its reservation back.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_setup_is_not_accepted_while_its_next_leg_starts_and_a_skip_takes_nothing_from_it",
+      "strategy": "deterministic test",
+      "claim": "Accepting is refused, and a skip leaves the new reservation.",
+      "control": "Once the launch is cancelled, the setup can be skipped.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_launch_without_an_answer_keeps_its_reservation_if_the_writer_knows_of_it",
+      "strategy": "deterministic test",
+      "claim": "A launch whose answer was lost keeps its reservation if the writer knows of it.",
+      "control": "One that the writer doesn't know of gives it back.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_landing_gives_back_only_what_the_landed_leg_held",
+      "strategy": "deterministic test",
+      "claim": "A leg started during the landing keeps its reservation.",
+      "control": "Without one the landing gives the reservation back.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_brief_that_leaves_its_turn_keeps_the_reservation_of_a_leg_that_is_being_started",
+      "strategy": "deterministic test",
+      "claim": "A brief that leaves its turn keeps the reservation of a new leg, also if the state names it already but has no process yet.",
+      "control": "A leg that has ended or whose process is gone gives it back.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+      }
+    }
+  ],
+  "next": "Nothing is open.",
+  "strategy": "setup-reservation",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "Without the rule six of the seven guards fail. Without the shared transaction the other one fails too.",
+    "fixed": "All of them pass.",
+    "evidence": "llm-dlc/loops/setup-reservation-rules-lab-14-results.md#each-repair-taken-out"
+  },
+  "fix": "d0ea702dbcc46e1f95cc50bf1fa6ed64e023953b"
 }

@@ -60,6 +60,8 @@ optional argument.
 
 ## Three more defects, only recorded
 
+Round [lab-14](setup-reservation-rules-lab-14-results.md) repaired all three on the same day.
+
 - **A brief at work can be set aside while its state can't be read.** `brief_queue.py hold NAME` refuses while the brief's agent
   is at work. With a state that was cut off it went through and gave back the agent's share of the machine. `move` and `remove`
   ask in the same way. Recorded as [esc-3bffa76fe65249aabe30ae7aa4c7b6b2](../regressions/esc-3bffa76fe65249aabe30ae7aa4c7b6b2.json).

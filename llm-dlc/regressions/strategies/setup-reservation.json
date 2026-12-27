@@ -2,6 +2,7 @@
   "id": "setup-reservation",
   "behavior": "When does an early setup lose its reservation, its place or its permit?",
   "paths": [
+    "factory/briefs/brief_queue.py",
     "factory/briefs/early_dispatch.py",
     "factory/briefs/machine_budget.py"
   ],
@@ -49,6 +50,49 @@
       ],
       "reason": "Without these two, keeping everything for ever would pass as well.",
       "alternative": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_withdrawn_setup_drains_only_once_its_end_can_be_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the end of the leg that a reservation was made for gives it back.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::Released.test_only_an_open_launch_of_another_leg_keeps_the_reservation",
+        "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_leg_that_is_being_started_keeps_its_reservation",
+        "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_setup_is_not_accepted_while_its_next_leg_starts_and_a_skip_takes_nothing_from_it",
+        "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_landing_gives_back_only_what_the_landed_leg_held",
+        "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_launch_without_an_answer_keeps_its_reservation_if_the_writer_knows_of_it",
+        "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_brief_that_leaves_its_turn_keeps_the_reservation_of_a_leg_that_is_being_started"
+      ],
+      "reason": "The ledger and the queue are the real ones. The budget, the agent and the landing are made up.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::Released.test_no_launch_comes_between_the_question_and_the_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The writer can't reserve between the question and the release.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::Released.test_no_launch_comes_between_the_question_and_the_release"
+      ],
+      "reason": "A second connection to the real ledger is refused while the budget releases. It takes the same lock as the writer's `reserve`, which itself isn't run here.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::NextLeg.test_a_leg_that_is_being_started_keeps_its_reservation"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A brief leaves its place only if every state of its runs can be read, and a refused command changes nothing.",
+      "tests": [
+        "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_brief_keeps_its_place_while_nobody_can_say_whether_its_agent_is_at_work",
+        "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_each_read_of_a_command_can_fail_without_a_change",
+        "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_launch_that_cannot_be_read_keeps_a_brief_that_has_not_begun"
+      ],
+      "reason": "The commands and the reader are the real ones, and each read fails by itself.",
+      "alternative": "llm-dlc/tools/test_queue_order.py::UnreadRuns.test_a_stopped_run_and_one_without_a_state_let_the_brief_go"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A handoff adopts only the state that was checked.",
+      "tests": [
+        "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_state_that_is_gone_or_replaced_after_its_check_refuses_the_handoff"
+      ],
+      "reason": "The file is taken away or replaced right after the check, and `next` is the real one.",
+      "alternative": "llm-dlc/tools/test_early_setup.py::UnreadState.test_a_prepared_setup_waits_for_its_turn_while_its_state_cannot_be_read"
     }
   ]
 }

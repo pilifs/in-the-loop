@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import uuid
 
@@ -39,6 +40,7 @@ class _Unread(Problem):
 
 
 UNREAD = "its place is kept while "  # the reason follows: the run's state can't be read
+NEXT_LEG = "its next leg is being started, or the writer's ledger doesn't answer. If neither is so, single_run.py stop {}"
 
 
 def _controller(api, root, run):
@@ -140,14 +142,39 @@ def _receipt(api, root, entry, p, budget):
             "attempts": store.digest(jobs.get("attempts", {})), "session": info["session"]}
 
 
-def _unresolved(root, run):
+def _unresolved(root, run, ledger=None):
+    """The launch that the writer has open for this run, from its reservation to the end of its leg. False if there is none.
+    By the LEDGER that the caller has open, if any."""
     from factory.landing.writer_workspace import configured
-    if authority := configured(root):
+    if ledger is None:
+        if not (authority := configured(root)):
+            return False
         with authority.ledger() as ledger:
-            command = ledger.selected("run/" + run)["command"]
-            if command:
-                return ledger.command(command)["state"] in ("launching", "launch_unknown", "started")
-    return False
+            return _unresolved(root, run, ledger)
+    command = ledger.selected("run/" + run)["command"]
+    return command if command and ledger.command(command)["state"] in ("launching", "launch_unknown", "started") else False
+
+
+def released(root, run, budget, info=None):
+    """Give back what a stopped run holds, and say whether that was done. Everything stays while the writer has another launch open
+    than the one whose loop the state INFO shows: the reservation is the next leg's then. A leg that is being started has no loop
+    yet, although the state may name its launch. Without INFO any open launch keeps the reservation, and so does a ledger that
+    doesn't answer. The writer reserves in the same transaction, so no launch comes between the question and the release."""
+    from factory.landing.writer_workspace import configured
+    loop = (info or {}).get("loop") or {}
+    leg = (loop.get("launchIntent") or info.get("launchIntent")) if loop else None
+    with contextlib.ExitStack() as still:
+        ledger = None
+        try:
+            if authority := configured(root):
+                ledger = still.enter_context(authority.ledger())
+                still.enter_context(ledger.transaction())
+            if _unresolved(root, run, ledger) not in (False, leg):
+                return False
+        except sqlite3.OperationalError:
+            return False
+        budget.release(run)
+        return True
 
 
 def _observe_run(budget, p, ended):
@@ -172,17 +199,15 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
     if p.get("draining"):
         if (p.get("attention") or "").startswith(UNREAD):
             early.change(entry, p["state"], attention=None)
-        if state != "running" and not _unresolved(root, run):
-            budget.release(run)
+        if state != "running" and released(root, run, budget):
             early.change(entry, p["state"], draining=False)
         return
     if p["state"] not in early.BUSY:
         return
     if state == "none":
-        if _unresolved(root, run):
+        if not released(root, run, budget):
             early.change(entry, "reserved", attention="reconcile the ambiguous writer launch")
             return
-        budget.release(run)
         if p["state"] == "reserved":
             # The early poll lock covers launch. Only an interrupted poll can
             # leave a reservation with no matching controller for the next look.
@@ -202,12 +227,14 @@ def _observed(api, root, entry, budget, observations=None, *, data=None):
         return
     end = api.run_end(root, run, info)
     if end.get("status") is None or not end.get("ended"):
-        if _unresolved(root, run):
+        if not released(root, run, budget):
             early.change(entry, "reserved", attention="reconcile the ambiguous writer launch")
             return
-        budget.release(run)
         raise Problem("controller stopped without a confirmed exit")
-    budget.release(run)
+    if not released(root, run, budget, info):
+        # The state still shows the leg before. Its end decides nothing any more.
+        early.change(entry, p["state"], attention=NEXT_LEG.format(run))
+        return
     if end.get("signIn") or end.get("stopAsked") or end["status"]:
         raise Problem(end.get("signIn") or "setup stopped. Inspect the run before retrying")
     if observations is None:
@@ -419,11 +446,9 @@ def _launch(api, root, candidate, budget):
         # reservation until the next look can recover the controller or writer intent.
         attention = "reconcile the ambiguous writer launch"
         try:
-            ambiguous = _controller(api, root, run)[0] == "running" or _unresolved(root, run)
+            ambiguous = _controller(api, root, run)[0] == "running" or not released(root, run, budget)
         except _Unread as unread:
             ambiguous, attention = True, UNREAD + str(unread)
-        if not ambiguous:
-            budget.release(run)
         with api.locked(root) as current:
             e = _entry(current, candidate["name"])
             if e and e.get("preparation", {}).get("run") == run and e["preparation"]["state"] == "reserved":
@@ -484,6 +509,7 @@ def accept(api, root, name):
         raise Problem(why)
     try:
         budget = machine_budget.HostBudget(root)
+        _, info = _controller(api, root, name)
         proof = _receipt(api, root, e, p, budget)
     except ERRORS as exc:
         raise Problem(f"{name}: {exc}") from None
@@ -491,8 +517,9 @@ def accept(api, root, name):
         current = _entry(fresh, e["name"])
         if current != e or early.barrier(fresh, current):
             raise Problem("the setup owner or turn changed. Review the current record")
+        if not released(root, name, budget, info):
+            raise Problem(f"{name}: {NEXT_LEG.format(name)}")
         early.change(current, "ready", readyAt=api.now(), receipt=proof, jobs=[], attention=None, queueReadRetry=None)
-    budget.release(name)
     api.commit(root, [api.LOG], "Accept a private setup handoff", f"The watcher accepted {name} for its brief's ordinary turn.")
     limitations = [r["evidence"]["case"] for r in (p.get("withheldDecisions") or {}).values()]
     return {"prepared": name, "next": "the queue will land the setup on its own turn",
@@ -517,7 +544,13 @@ def take(api, root, data, e):
         receipt = _receipt(api, root, e, p, machine_budget.HostBudget(root))
         if receipt != p["receipt"]:
             raise Problem("setup evidence changed after preparation")
-        _, record = _controller(api, root, p["run"])
+        state, record = _controller(api, root, p["run"])
+        if (state != "stopped" or not early.owns((record.get("queue") or {}).get("earlySetup"), p) or record.get("workspace") != p["workspace"]
+                or (record.get("session"), len(record.get("legs") or [])) != (receipt["session"], receipt["legs"])):
+            # Nothing is blocked by it. The next look checks everything from the start.
+            path = run_common.portable(str(run_record.Run(root, p["run"]).path), root)
+            return {"waitingFor": p["run"], "next": f"the state of {p['run']} {'has changed' if record else 'is gone'} since its check: {path}. "
+                                                    "Look at it, then run brief_queue.py next again"}
     except _Unread as exc:
         return {"waitingFor": p["run"], "next": str(exc)}
     except machine_budget.QueueReadError as exc:
@@ -670,7 +703,7 @@ def cli(api, root, args):
             result = configure(api, root, data, args)
         if skipped_run:
             with contextlib.suppress(ERRORS):
-                machine_budget.HostBudget(root).release(skipped_run)
+                released(root, skipped_run, machine_budget.HostBudget(root))
         api.commit(root, [api.LOG], "Update the advance setup policy",
                    "Keep the foreground turn and apply the preparation decision at the next watcher poll.")
     else:
