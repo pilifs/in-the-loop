@@ -12,39 +12,44 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T14:33:37Z",
-  "duration_seconds": 22924,
+  "ended": "2026-12-27T18:11:27Z",
+  "duration_seconds": 35994,
   "stats": {
-    "turns": 1,
-    "api_calls": 220,
-    "tool_calls": 302,
-    "tool_errors": 10,
+    "turns": 2,
+    "api_calls": 288,
+    "tool_calls": 406,
+    "tool_errors": 11,
     "compactions": 2,
     "peak_context_tokens": 511410,
     "usage": {
-      "input_tokens": 1790035,
-      "output_tokens": 407355,
-      "cache_read_input_tokens": 61437105,
+      "input_tokens": 2192131,
+      "output_tokens": 529860,
+      "cache_read_input_tokens": 82924705,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 128,
-    "Bash": 108,
-    "update_steps": 21,
-    "manage_task": 17,
-    "Edit": 15,
-    "Write": 13
+    "Read": 170,
+    "Bash": 144,
+    "update_steps": 32,
+    "Edit": 20,
+    "Write": 20,
+    "manage_task": 20
   },
   "files_touched": [
     "lib/tests/reuse_summaries.rs",
     "llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json",
+    "verification/experiments/callback-cache/README.md",
+    "verification/experiments/callback-cache/check_callback_cache.py",
+    "verification/experiments/callback-cache/diagnose.py",
+    "verification/experiments/callback-cache/static_inspector.rs",
     "verification/experiments/lean-trial-hybrid/README.md",
     "verification/experiments/lean-trial-hybrid/check.rs",
     "verification/experiments/lean-trial-hybrid/evidence.json",
     "verification/experiments/lean-trial-hybrid/kani/cycled_harness.rs",
     "verification/experiments/lean-trial-hybrid/lean/CyclesHybrid.lean",
     "verification/experiments/lean-trial-hybrid/lean/recipe.json",
+    "~/.cache/in-the-loop/lc-3-q180-worker-model-note.md",
     "~/.cache/in-the-loop/reports/lc-3-q116-L-C-3.md",
     "~/.cache/in-the-loop/reports/lc-3-q142-L-C-3.md"
   ],
@@ -80,24 +85,24 @@
     {
       "index": 2,
       "started": "2026-12-27T14:24:13Z",
-      "ended": "2026-12-27T14:33:37Z",
-      "turns": 0,
-      "api_calls": 18,
+      "ended": "2026-12-27T18:11:27Z",
+      "turns": 1,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 150963,
-        "output_tokens": 23078,
-        "cache_read_input_tokens": 1807750,
+        "input_tokens": 553059,
+        "output_tokens": 145583,
+        "cache_read_input_tokens": 23295350,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 137295
+      "peak_context_tokens": 473812
     }
   ],
   "log": {
-    "sha256": "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3",
-    "bytes": 3109099,
-    "lines": 582,
+    "sha256": "f82726b613283fb72ab7919bd332edeeec0e1cf5b9bd396969e7d262e2a2ba9b",
+    "bytes": 4064755,
+    "lines": 769,
     "gzip_bytes": null,
-    "cutId": "06cb0c629e5e429d3e5e35209c2795fa1346a2ffcd0abd9883aee7592b8d7cdf",
+    "cutId": "469943c4240c07b409a72c35fcdc1e60ed60f918b148b373bfdf1781bd40780d",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -206,6 +211,14 @@
       "summary": "Link summary call-site escape record to its guard fix",
       "body": "Record fix commit ac20f422716c3848a36cdab4321cd273dd5f14a7 in llm-dlc/regressions/esc-095aacecb9754c8cb27469f30b424021.json and verify zero open escape items and full guard matching across the series.",
       "log_sha256": "c89b58592fd5e4b00cd75cfeea83eaafd306bc21d8cd828587a616f93124ecc3"
+    },
+    {
+      "change_id": "qznqqnmsxmnwunmwnltoymrwpkolmuop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add Q180 callback-only Java property cache diagnostic",
+      "body": "Add an isolated, zero-repair diagnostic under verification/experiments/callback-cache/ (README.md, diagnose.py, static_inspector.rs, check_callback_cache.py, and results.json) evaluating whether changing only an indirectly called callback body in Java (Objects.hashCode(new K(n)) and Op o = new A(); IntSupplier s = o::get; s.getAsInt()) leaves a cached native scalar property proof standing, alongside direct-dispatch, unrelated-edit, and unchanged-repeat controls.\n\nSeparate physical JVM observations, independent JVMS section 4 bytecode and BootstrapMethods dependency derivation against production closure::closure parts, jvmcontract impact and gaps CLI checks, production CanonicalClaim and ClaimKey projection (plus 8 non-code key-sensitivity mutations), and 4-stage fresh-process warm-vs-cold classification enforcing the prescribed 4 GiB / 300 s systemd-run user scope without unscoped fallback. Verified with check_callback_cache.py (6/6 passed), doc_links.py --changed, test_costs.py lint, test_costs.py run --changed (run d1ddff4c21e243d58f7eef668a982f1d: 17/18 quick Python suites, 190 tests, 236 replays; nested bwrap limitation on test_workflow_replay.py), pipeline.py submit --dry-run, factory result answer, and sync.py scan.",
+      "log_sha256": "f82726b613283fb72ab7919bd332edeeec0e1cf5b9bd396969e7d262e2a2ba9b"
     }
   ],
   "logs": {
@@ -323,6 +336,15 @@
       "lines": 582,
       "gzip_bytes": null,
       "cutId": "06cb0c629e5e429d3e5e35209c2795fa1346a2ffcd0abd9883aee7592b8d7cdf",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "f82726b613283fb72ab7919bd332edeeec0e1cf5b9bd396969e7d262e2a2ba9b": {
+      "url": null,
+      "bytes": 4064755,
+      "lines": 769,
+      "gzip_bytes": null,
+      "cutId": "469943c4240c07b409a72c35fcdc1e60ed60f918b148b373bfdf1781bd40780d",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
