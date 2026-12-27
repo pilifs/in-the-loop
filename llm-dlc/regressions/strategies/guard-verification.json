@@ -43,6 +43,16 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "Read a Rust retry as the harness classifies it, and recover nothing if the first failure, the command or the only retry is in doubt.",
+      "tests": [
+        "lib/tools/test_guard_evidence.py::Guards.test_a_rust_retry_counts_as_the_harness_counts_it",
+        "lib/tools/test_guard_evidence.py::Guards.test_a_rust_retry_without_its_own_first_failure_or_command_recovers_nothing"
+      ],
+      "reason": "The real harness and receipt writer record made-up processes, since receipts written by hand had a plan that the harness never saves.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Vary source attributes, metadata types and identifiers.",
       "tests": [
         "lib/tools/test_guard_links.py::Links.test_test_names_must_agree_in_source_inventory_and_both_directions",

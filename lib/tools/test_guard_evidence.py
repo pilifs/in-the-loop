@@ -13,6 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guard_evidence as evidence
 import replay
+import rust_test_run
 from factory import run as cli
 from factory.commands import tests
 
@@ -278,6 +279,10 @@ class Guards(unittest.TestCase):
         self.assertEqual(self.query().data["guards"][0]["execution"], "mismatch")
         self.attempt(2)
         self.assertEqual(self.query().data["guards"][0]["execution"], "retry-only")
+        self.attempt()  # it had passed at once
+        self.assertEqual(self.query().data["guards"][0]["execution"], "ambiguous")
+        del self.doc["attempts"][0]
+        self.assertEqual(self.query().data["guards"][0]["execution"], "incomplete")
 
         keys = self.shared_guards()
         file, name = self.another_target()
@@ -288,6 +293,128 @@ class Guards(unittest.TestCase):
         mixed = self.compare(*keys)
         self.assertEqual([g["execution"] for g in mixed.data["records"][0]["guards"]], ["matched", "left out", "retry-only"])
         self.assertEqual(mixed.code, 1)
+
+    def rust(self, first, again, *, only=False, crash=()):
+        """Let the real harness and receipt writer record one Rust test binary. Only its processes are made up.
+
+        FIRST says how each case ends, AGAIN how it ends when repeated. A case in CRASH kills its retry.
+        The answer has the run's folder and what the harness says about it: the suite's state and the cases it cleared."""
+        binary, source = self.root / "lib/target/debug/deps/read-0123456789abcdef", self.root / "lib/tests/read.rs"
+        words, ran = dict(passed="ok", failed="FAILED"), set()
+
+        def start(argv, *, stdout, **_):
+            asked = [word for word in argv[argv.index("--exact") + 1:] if word != "--list"] if "--exact" in argv else [*first]
+            if argv[0] == "cargo":
+                said, code = json.dumps(dict(reason="compiler-artifact", executable=str(binary), profile=dict(test=True), target=dict(src_path=str(source)))), 0
+            elif "--list" in argv:
+                said, code = "".join(f"{name}: test\n" for name in asked) + f"\n{len(asked)} tests, 0 benchmarks\n", 0
+            elif ran.issuperset(asked) and ran.intersection(asked, crash):
+                said, code = "\nrunning 1 test\n", -9
+            else:
+                ends = {name: (again if name in ran else first)[name] for name in asked}
+                ran.update(ends)
+                bad = [name for name, end in ends.items() if end == "failed"]
+                said = f"\nrunning {len(ends)} tests\n" + "".join(f"test {name} ... {words[end]}\n" for name, end in ends.items())
+                if bad:
+                    said += "\nfailures:\n\n" + "".join(f"---- {name} stdout ----\nthread '{name}' panicked at tests/read.rs:3:5:\n\n" for name in bad)
+                said += f"\ntest result: {'FAILED' if bad else 'ok'}. {len(ends) - len(bad)} passed; {len(bad)} failed; 0 ignored; 0 measured\n"
+                code = 101 if bad else 0
+            stdout.write(said.encode())
+            return SimpleNamespace(returncode=code)
+
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(evidence.run_evidence.subprocess, "run", start), \
+                patch.object(evidence.run_evidence, "tree_rss", return_value=0):
+            journal = evidence.run_evidence.Run(self.root, "fixture", [], self.tree, {})
+            passed, cleared, suites = rust_test_run.run(["cargo", "test", "--test", "read"], {"JVMCONTRACT_TEST_TIER": "unit"}, self.root / "lib", 1, {},
+                                                        self.root, journal, True, "times.json", only_cases={"lib/tests/read.rs": [*first]} if only else None)
+            journal.doc.update(treeVerified=True, endTree=self.tree)
+            journal.finish(suites, [] if passed else ["cargo test"], cleared)
+        return journal.folder, suites[0]["state"], cleared
+
+    def rust_guards(self, *names):
+        """One Rust test file with a guard of the same record on each test."""
+        self.write("lib/tests/costs.json", dict(python=[], rust=[dict(file="lib/tests/read.rs", name=name, tier="unit") for name in names]))
+        (self.root / "lib/tests/read.rs").write_text("".join(f"// guards: {self.key}\n#[test]\nfn {name}() {{}}\n" for name in names))
+        record = f"llm-dlc/regressions/{self.key}.json"
+        self.write(record, {**json.loads((self.root / record).read_bytes()), "guards": [dict(selector="lib/tests/read.rs::" + name) for name in names]})
+
+    def answers(self, folder):
+        """What the single check and the comparison of records both say about each guard."""
+        return [g["execution"] for g in self.compare(self.key, run=folder.name).data["records"][0]["guards"]]
+
+    # guards: esc-cbca58481e7f458e966d502bf2ffe357
+    def test_a_rust_retry_counts_as_the_harness_counts_it(self):
+        self.rust_guards("reads", "writes", "closes")
+        ok, bad = dict.fromkeys(("reads", "writes", "closes"), "passed"), dict(reads="failed", writes="failed", closes="passed")
+        # The binary failed, so a case that passed in it proves nothing by itself.
+        one = {**ok, "reads": "failed"}
+        for first, again, how, state, cleared, expected in (
+            (ok, ok, {}, "clean-pass", [], ["matched"] * 3),
+            (bad, ok, {}, "verified-retry", ["reads", "writes"], ["retry-only", "retry-only", "incomplete"]),
+            (bad, one, {}, "failed/incomplete", ["writes"], ["mismatch", "retry-only", "incomplete"]),
+            (bad, one, dict(only=True), "failed/incomplete", ["writes"], ["mismatch", "retry-only", "incomplete"]),
+            (bad, ok, dict(crash=["reads"]), "failed/incomplete", ["writes"], ["mismatch", "retry-only", "incomplete"]),
+        ):
+            with self.subTest(first=first, again=again, how=how):
+                folder, *said = self.rust(first, again, **how)
+                self.assertEqual(said, [state, cleared])
+                self.assertEqual(self.answers(folder), expected)
+
+    # guards: esc-cbca58481e7f458e966d502bf2ffe357
+    def test_a_rust_retry_without_its_own_first_failure_or_command_recovers_nothing(self):
+        self.rust_guards("reads", "writes")
+        folder, *_ = self.rust(dict(reads="failed", writes="failed"), dict(reads="passed", writes="passed"))
+        doc, links = json.loads((folder / "run.json").read_bytes()), tests.guards(run=folder.name).data["guards"]
+        saved = {ref["log"]: json.loads((folder / ref["log"]).with_name("attempt.json").read_bytes()) for ref in doc["attempts"]}
+        first, reads, writes = (next(log for log, row in saved.items() if (row["build"], row["number"], row["case"]) == key)
+                                for key in ((False, 1, None), (False, 2, "reads"), (False, 2, "writes")))
+
+        def answers(changes=(), refs=None):
+            """The answers for both cases after CHANGES to single attempts, with only REFS in the run's record."""
+            for log, row in saved.items():
+                (folder / log).with_name("attempt.json").write_text(json.dumps({**row, **dict(changes).get(log, {})}))
+            listed = [ref for ref in doc["attempts"] if ref["log"] in (saved if refs is None else refs)]
+            return [evidence.assess(folder, {**doc, "attempts": listed}, link, self.tree, self.root) for link in links]
+
+        passed, failed = (lambda name: dict(name=name, status="passed")), (lambda name: dict(name=name, status="failed"))
+        command, both = saved[reads]["command"], ["retry-only"] * 2
+        self.assertEqual(answers(), both)
+        self.assertNotIn("planned", saved[reads])
+        self.assertEqual(answers({reads: dict(planned=["reads"])}), both)
+        for what, change in {
+            "it failed again": dict(cases=[failed("reads")], exit=101, failed=1, failureKind="assertion"),
+            "it was asked for another case": dict(case="writes"), "its command names another case": dict(command=[*command[:-1], "writes"]),
+            "its command names two cases": dict(command=[*command, "writes"]), "it has no command": dict(command=None),
+            "another executable": dict(command=[command[0] + "0", *command[1:]]), "another option": dict(command=[command[0], "--ignored", *command[1:]]),
+            "another profile": dict(profile={**saved[reads]["profile"], "JVMCONTRACT_TEST_TIER": "tool"}), "another folder": dict(cwd="elsewhere"),
+            "another plan": dict(planned=["writes"]), "a case too many": dict(cases=[passed("reads"), passed("closes")], executed=2),
+            "a third attempt": dict(number=3), "it was killed": dict(complete=False, exit=-9, failureKind="signal"), "it never ended": dict(complete=False, exit=None),
+            "it ran out of time": dict(complete=False, exit=124), "it ended with an error": dict(exit=1, failureKind="incomplete"),
+        }.items():
+            with self.subTest(what):
+                if "number" in change:
+                    doc["attempts"] = [{**ref, **change} if ref["log"] == reads else ref for ref in doc["attempts"]]
+                found = answers({reads: change})
+                doc["attempts"] = [dict(ref, number=saved[ref["log"]]["number"]) for ref in doc["attempts"]]
+                self.assertIn(found[0], ("mismatch", "incomplete", "timed out", "ambiguous"))
+                # A record that names the other case is a second retry of that one.
+                self.assertEqual(found[1], "ambiguous" if "writes" in (change.get("case"), *(change.get("command") or ())) else "retry-only")
+        for what, change in {
+            "it passed at first": dict(cases=[passed("reads"), failed("writes")], failed=1), "it wasn't in the first attempt": dict(cases=[failed("writes")], planned=["writes"], failed=1, executed=1),
+            "the first attempt ended early": dict(complete=False, unexecuted=["reads"]), "the first attempt has another plan": dict(planned=["writes"]),
+            "the first attempt has no plan": dict(planned=None), "the first attempt ended well": dict(exit=0), "the first attempt was killed": dict(exit=-6),
+        }.items():
+            with self.subTest(what):
+                self.assertEqual(answers({first: change})[0], "incomplete")
+        self.assertEqual(answers(refs=[reads, writes]), ["incomplete"] * 2)
+        self.assertEqual(answers(refs=[first, writes]), ["mismatch", "retry-only"])
+        # The same retry twice, and once more after one that was killed before it got to the case.
+        doc["attempts"].append(doc["attempts"][[ref["log"] for ref in doc["attempts"]].index(reads)] | dict(log="f" * 32 + "/output.log"))
+        (folder / ("f" * 32)).mkdir()
+        gone = dict(cases=[], complete=False, exit=-9)
+        for change in (dict(), gone, dict(gone, case="closes"), dict(gone, command=command[:1])):
+            saved["f" * 32 + "/output.log"] = {**saved[reads], "log": "f" * 32 + "/output.log", **change}
+            self.assertEqual(answers(), ["ambiguous", "retry-only"])
 
     # guards: esc-e5304c40406e4de3a1921b693261706b
     def test_tool_and_pending_guards_need_the_profile_that_runs_them(self):

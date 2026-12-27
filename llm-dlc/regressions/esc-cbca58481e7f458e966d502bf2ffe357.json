@@ -1,0 +1,59 @@
+{
+  "id": "esc-cbca58481e7f458e966d502bf2ffe357",
+  "strategy": "guard-verification",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "use",
+  "component": "test guards",
+  "paths": [
+    "lib/tools/guard_evidence.py"
+  ],
+  "symbols": [
+    "lib/tools/guard_evidence.py::_attempt"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "planning handoff efficiency/retry-evidence",
+  "head": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "firstFailure": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "symptom": "A Rust guard that failed and passed only on retry was called incomplete. A made-up retry with a plan was called retry-only without any first failure.",
+  "expected": "The reader says retry-only exactly when the receipt shows the first failure and the harness's own retry of that case.",
+  "evidence": "llm-dlc/loops/rust-retry-evidence-results.md#what-went-wrong",
+  "invariant": "Only a clean retry after a failed attempt counts as retry-only.",
+  "cause": "failure classification",
+  "miss": "unfaithful fixture",
+  "whyMissed": "The test receipts were written by hand and gave the retry a plan that the Rust harness never saves.",
+  "lesson": "Let the real producer write the receipts that a reader is tested with.",
+  "next": "Take the saved command as evidence for what a Rust retry was to run, and always require the first failure.",
+  "related": [
+    "esc-298578a76ffb41e1a799a7988159e74d",
+    "esc-590ebfaf4cff4d2eb908a9bb67d65daa"
+  ],
+  "guards": [
+    {
+      "selector": "lib/tools/test_guard_evidence.py::Guards.test_a_rust_retry_counts_as_the_harness_counts_it",
+      "strategy": "unit",
+      "claim": "Each guard has the answer that the harness gives for its case, also if a sibling fails again or its retry is killed.",
+      "control": "A clean first pass is matched, and a case that passed in a failed binary stays incomplete.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/rust-retry-evidence-results.md#how-it-was-checked"
+      }
+    },
+    {
+      "selector": "lib/tools/test_guard_evidence.py::Guards.test_a_rust_retry_without_its_own_first_failure_or_command_recovers_nothing",
+      "strategy": "unit",
+      "claim": "Without the first failure, or with another case, command, executable, profile, folder, number, plan or end, a retry recovers nothing. A second one is ambiguous.",
+      "control": "The unchanged receipt gives retry-only for both cases, and the sibling keeps it.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/rust-retry-evidence-results.md#how-it-was-checked"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "['incomplete', 'incomplete', 'incomplete'] != ['retry-only', 'retry-only', 'incomplete']",
+    "fixed": "Both cases are retry-only.",
+    "evidence": "llm-dlc/loops/rust-retry-evidence-results.md#before-and-after"
+  }
+}

@@ -89,7 +89,7 @@ def _attempt(folder, doc, link):
     if not isinstance(targets, list):
         return "unavailable"
     selected = target in targets
-    first, retries = [], []
+    first, again = [], []
     for ref in doc["attempts"]:
         if ref["target"] != target:
             continue
@@ -100,23 +100,43 @@ def _attempt(folder, doc, link):
             return "incomplete"
         cases = [c["status"] for c in row["cases"] if c["name"] == name]
         if row["number"] == 1:
-            first.append(_outcome(row, cases, link))
-        elif row["number"] > 1 and cases:
-            retries.append(_outcome(row, cases, link))
+            first.append((row, cases))
+        elif row["number"] > 1 and (cases or name in (row.get("case"), *(row.get("command") or ()))):
+            again.append((row, cases))
         elif row["number"] < 1:
             return "incomplete"
-    if len(first) > 1 or len(retries) > 1:
+    if len(first) > 1 or len(again) > 1:
         return "ambiguous"
-    if retries:
-        if retries[0] != "matched":
-            return retries[0]
-        return "retry-only" if first != ["matched"] else "ambiguous"
-    if not first:
-        return "unavailable" if selected else "left out"
-    return first[0]
+    before = _outcome(*first[0], link, first[0][0].get("planned")) if first else "unavailable" if selected else "left out"
+    if not again or not again[0][1]:  # a retry that never got to the case leaves the first result as it is
+        return before
+    (row, cases), = again
+    after = _outcome(row, cases, link, row.get("planned") if link["kind"] == "python" else _repeated(first, row, name))
+    if after != "matched":
+        return after
+    return {"mismatch": "retry-only", "matched": "ambiguous"}.get(before, "incomplete")
 
 
-def _outcome(row, cases, link):
+def _repeated(first, row, name):
+    """The one case that ROW was to run again, if its record shows a retry as the Rust harness makes it, or None.
+
+    The harness repeats each failed case alone and saves no plan for that. What it saves is the command: the one of the first
+    attempt, in the same executable, with this case alone. The executable is known by its path only."""
+    if not first or row["number"] != 2 or row.get("case") != name:
+        return None
+    before = first[0][0]
+    command = before["command"]
+    alone = [*command[:command.index("--exact") if "--exact" in command else None], "--exact", name]
+    same = row["command"] == alone and all(row[k] == before[k] for k in ("cwd", "profile"))
+    return row.get("planned", [name]) if same and before["exit"] == 101 and _ran(before.get("planned"), before) else None
+
+
+def _ran(plan, row):
+    return isinstance(plan, list) and Counter(plan) == Counter(c["name"] for c in row["cases"])
+
+
+def _outcome(row, cases, link, plan):
+    """What an attempt shows about its CASES of one name. PLAN has the names that it was to run, or None if nothing shows them."""
     if row.get("failureKind") == "timeout" or row["exit"] == 124:
         return "timed out"
     if row["complete"] is not True or row.get("unexecuted") or row.get("fixtureErrors"):
@@ -127,10 +147,8 @@ def _outcome(row, cases, link):
         return "ambiguous"
     if cases[0] != "passed":
         return {"skipped": "skipped", "failed": "mismatch", "error": "mismatch"}.get(cases[0], "incomplete")
-    plan = row.get("planned")
     if (type(row["exit"]) is not int or row["exit"] != 0 or row.get("failureKind")
-            or not isinstance(plan, list) or Counter(plan) != Counter(c["name"] for c in row["cases"])
-            or any(row.get(k) != n for k, n in run_evidence.counts(row["cases"]).items())):
+            or not _ran(plan, row) or any(row.get(k) != n for k, n in run_evidence.counts(row["cases"]).items())):
         return "incomplete"
     return "matched" if _in_tier(link, row.get("profile") or {}) else "left out"
 

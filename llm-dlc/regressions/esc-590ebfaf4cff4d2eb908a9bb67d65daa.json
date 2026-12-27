@@ -1,0 +1,33 @@
+{
+  "id": "esc-590ebfaf4cff4d2eb908a9bb67d65daa",
+  "strategy": "guard-verification",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "test guards",
+  "paths": [
+    "lib/tools/guard_evidence.py"
+  ],
+  "symbols": [
+    "lib/tools/guard_evidence.py::_outcome"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "round ink-q134",
+  "head": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "firstFailure": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "symptom": "Two Python cases of one file failed and were repeated together. One passed. The runner counted it as recovered, and the guard reader called it incomplete.",
+  "expected": "The reader says retry-only for the case that the runner counts as recovered.",
+  "evidence": "llm-dlc/loops/rust-retry-evidence-results.md#found-not-repaired",
+  "invariant": "Only a clean retry after a failed attempt counts as retry-only.",
+  "cause": "failure classification",
+  "miss": "missing scenario",
+  "whyMissed": "No test repeats two failed cases of one file with different ends.",
+  "lesson": "Vary the ends of siblings that share one process.",
+  "related": [
+    "esc-cbca58481e7f458e966d502bf2ffe357"
+  ],
+  "gap": "Reproduced with the real runner and a made-up test file. Not repaired, because the round was about Rust retries. The answer never counts as a match.",
+  "owner": "Test tools maintainer",
+  "next": "Decide whether a passed case in a retry whose exit another failed case explains counts as recovered, as in the runner.",
+  "settledBy": "The reader and the runner agree on both cases of such a file, and an exit that no case explains still recovers nothing."
+}
