@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T01:34:14.962Z",
-  "ended": "2026-12-25T19:04:22.593Z",
-  "duration_seconds": 63008,
+  "ended": "2026-12-27T01:06:18.739Z",
+  "duration_seconds": 171124,
   "stats": {
-    "turns": 9,
-    "api_calls": 273,
-    "tool_calls": 446,
+    "turns": 12,
+    "api_calls": 382,
+    "tool_calls": 662,
     "tool_errors": 3,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 297839,
     "usage": {
-      "input_tokens": 734076,
-      "output_tokens": 136627,
-      "cache_read_input_tokens": 44290898,
+      "input_tokens": 1373000,
+      "output_tokens": 208573,
+      "cache_read_input_tokens": 63259250,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 212,
-    "Bash": 207,
+    "Bash": 318,
+    "exec": 317,
     "followup_task": 18,
     "list_agents": 3,
     "spawn_agent": 3,
@@ -57,24 +57,38 @@
     {
       "index": 1,
       "started": "2026-12-25T16:45:26.760Z",
-      "ended": "2026-12-25T19:04:22.593Z",
+      "ended": "2026-12-25T22:06:51.511Z",
       "turns": 6,
-      "api_calls": 133,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 268778,
-        "output_tokens": 65590,
-        "cache_read_input_tokens": 19587695,
+        "input_tokens": 268947,
+        "output_tokens": 68541,
+        "cache_read_input_tokens": 19855727,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 267128
+      "peak_context_tokens": 268201
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T22:06:51.529Z",
+      "ended": "2026-12-27T01:06:18.739Z",
+      "turns": 3,
+      "api_calls": 108,
+      "usage": {
+        "input_tokens": 638755,
+        "output_tokens": 68995,
+        "cache_read_input_tokens": 18700320,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 281923
     }
   ],
   "log": {
-    "sha256": "6bb4a63c31ece045f06ca8edf9c3e99d589038fcbe0d1f8b6b5bb7ce6bad3a6e",
-    "bytes": 4864535,
-    "lines": 2119,
+    "sha256": "077bc9adea2d692d907f32d960972d8431e3c15a6b72265a4833ac2deb6f328e",
+    "bytes": 7577959,
+    "lines": 2998,
     "gzip_bytes": null,
-    "cutId": "1a51c7b3111fa360fd91baa1ce0dca68c51f03ac3bb70e9e8fe2f60ae61acbbb",
+    "cutId": "b51f4541db7bb8ac11e5c182917c56dff68f17bbd57cfc2d877a6fdf2a76663a",
     "generation": 1,
     "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
   },
@@ -143,6 +157,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9: passed: 1 passed step(s) in 1m46s, peak 75.5 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "6bb4a63c31ece045f06ca8edf9c3e99d589038fcbe0d1f8b6b5bb7ce6bad3a6e"
+    },
+    {
+      "change_id": "uoltllzrqkwtuysvnzynvqrowwqrykns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 3 of the older proofs on 93f934a892f7 (verification pending)",
+      "body": "VF-055: rows 197,312,198,314,317,318,322,287,323,324,325,330,331,332,338,339,340,353,354,355,356,357,358,359,360,361,371,373,375 of older-example-proofs run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-338-9d9e5217 20261223-225600-older-example-proofs-339-7f81520a 20261223-225600-older-example-proofs-340-e53603ef 20261223-225600-older-example-proofs-353-1a317a0a 20261223-225600-older-example-proofs-354-53cdb0bb 20261223-225600-older-example-proofs-355-ba138c17 20261223-225600-older-example-proofs-356-a69f83b7 20261223-225600-older-example-proofs-357-40f15880 20261223-225600-older-example-proofs-358-76ef8328 20261223-225600-older-example-proofs-359-743111de 20261223-225600-older-example-proofs-360-ed859e99 20261223-225600-older-example-proofs-361-2004b19d 20261223-225600-older-example-proofs-371-abe31808 20261223-225600-older-example-proofs-373-881c57a2 20261223-225600-older-example-proofs-375-6664f5f3\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "077bc9adea2d692d907f32d960972d8431e3c15a6b72265a4833ac2deb6f328e"
     }
   ],
   "logs": {
@@ -188,6 +210,15 @@
       "lines": 2119,
       "gzip_bytes": null,
       "cutId": "1a51c7b3111fa360fd91baa1ce0dca68c51f03ac3bb70e9e8fe2f60ae61acbbb",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    },
+    "077bc9adea2d692d907f32d960972d8431e3c15a6b72265a4833ac2deb6f328e": {
+      "url": null,
+      "bytes": 7577959,
+      "lines": 2998,
+      "gzip_bytes": null,
+      "cutId": "b51f4541db7bb8ac11e5c182917c56dff68f17bbd57cfc2d877a6fdf2a76663a",
       "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
       "generation": 1
     }

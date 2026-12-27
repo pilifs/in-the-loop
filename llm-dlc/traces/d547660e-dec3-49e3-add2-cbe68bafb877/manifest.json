@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-27T00:58:18Z",
-  "duration_seconds": 106037,
+  "ended": "2026-12-27T01:11:12Z",
+  "duration_seconds": 106811,
   "stats": {
     "turns": 12,
-    "api_calls": 939,
-    "tool_calls": 1566,
-    "tool_errors": 66,
-    "compactions": 7,
+    "api_calls": 967,
+    "tool_calls": 1624,
+    "tool_errors": 70,
+    "compactions": 8,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 6661535,
-      "output_tokens": 1062190,
-      "cache_read_input_tokens": 274742450,
+      "input_tokens": 6870600,
+      "output_tokens": 1108088,
+      "cache_read_input_tokens": 279356435,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 873,
-    "Read": 481,
-    "manage_task": 109,
-    "Write": 62,
-    "Edit": 21,
+    "Bash": 917,
+    "Read": 490,
+    "manage_task": 110,
+    "Write": 65,
+    "Edit": 22,
     "update_steps": 19,
     "schedule": 1
   },
@@ -45,6 +45,7 @@
     "~/.cache/in-the-loop/prf-4-pr-r/eval_portion.py",
     "~/.cache/in-the-loop/prf-4-pr-r/note-portion-0-line.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-portion-0.md",
+    "~/.cache/in-the-loop/prf-4-pr-r/note-portion-2.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-protocol.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-review-1.md",
     "~/.cache/in-the-loop/prf-4-pr-r/note-reviewed.md",
@@ -78,6 +79,7 @@
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0-second.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-1.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-2.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-repair.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-trial-197.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/draft-again-bugs.md",
@@ -198,24 +200,38 @@
     {
       "index": 7,
       "started": "2026-12-27T00:06:01Z",
-      "ended": "2026-12-27T00:58:18Z",
+      "ended": "2026-12-27T01:03:47Z",
       "turns": 0,
-      "api_calls": 117,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 593931,
-        "output_tokens": 117217,
-        "cache_read_input_tokens": 34621628,
+        "input_tokens": 616552,
+        "output_tokens": 119701,
+        "cache_read_input_tokens": 36593324,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 491582
+      "peak_context_tokens": 510821
+    },
+    {
+      "index": 8,
+      "started": "2026-12-27T01:03:47Z",
+      "ended": "2026-12-27T01:11:12Z",
+      "turns": 0,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 186444,
+        "output_tokens": 43414,
+        "cache_read_input_tokens": 2642289,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 176721
     }
   ],
   "log": {
-    "sha256": "5bf2bb28c8bfa4a7bf174f3d8602d361f7df03f944b907c886cdf5c4b13ca424",
-    "bytes": 11092350,
-    "lines": 2706,
+    "sha256": "40053307007de50e194f57d67596a384fcb0e2db42634309763d76e964e01151",
+    "bytes": 11628059,
+    "lines": 2794,
     "gzip_bytes": null,
-    "cutId": "3b909dc39dfcde14017562e61d67dbea4ebf350cd65f88707767925c5cdc9a4c",
+    "cutId": "183d7533126e52f4ae049acdf1c4665b4ad2dcac906be963cb332433ebbb44a7",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -452,6 +468,14 @@
       "summary": "older-example-proofs · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261223-225600-older-example-proofs-287-1c43efbe: failed: 1 failed step(s) in 20m07s, peak 3.9 GiB (estimated 24m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "5bf2bb28c8bfa4a7bf174f3d8602d361f7df03f944b907c886cdf5c4b13ca424"
+    },
+    {
+      "change_id": "uoltllzrqkwtuysvnzynvqrowwqrykns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put portion 3 of the older proofs on 93f934a892f7 (verification pending)",
+      "body": "VF-055: rows 197,312,198,314,317,318,322,287,323,324,325,330,331,332,338,339,340,353,354,355,356,357,358,359,360,361,371,373,375 of older-example-proofs run on 93f934a892f7a7c933c1d4b31ab5bb720fed867f, at the user's word. They stay at priority -1 until their release.\n\nNew jobs of this portion: 20261223-225600-older-example-proofs-338-9d9e5217 20261223-225600-older-example-proofs-339-7f81520a 20261223-225600-older-example-proofs-340-e53603ef 20261223-225600-older-example-proofs-353-1a317a0a 20261223-225600-older-example-proofs-354-53cdb0bb 20261223-225600-older-example-proofs-355-ba138c17 20261223-225600-older-example-proofs-356-a69f83b7 20261223-225600-older-example-proofs-357-40f15880 20261223-225600-older-example-proofs-358-76ef8328 20261223-225600-older-example-proofs-359-743111de 20261223-225600-older-example-proofs-360-ed859e99 20261223-225600-older-example-proofs-361-2004b19d 20261223-225600-older-example-proofs-371-abe31808 20261223-225600-older-example-proofs-373-881c57a2 20261223-225600-older-example-proofs-375-6664f5f3\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "40053307007de50e194f57d67596a384fcb0e2db42634309763d76e964e01151"
     }
   ],
   "logs": {
@@ -677,6 +701,15 @@
       "lines": 2706,
       "gzip_bytes": null,
       "cutId": "3b909dc39dfcde14017562e61d67dbea4ebf350cd65f88707767925c5cdc9a4c",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "40053307007de50e194f57d67596a384fcb0e2db42634309763d76e964e01151": {
+      "url": null,
+      "bytes": 11628059,
+      "lines": 2794,
+      "gzip_bytes": null,
+      "cutId": "183d7533126e52f4ae049acdf1c4665b4ad2dcac906be963cb332433ebbb44a7",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }
