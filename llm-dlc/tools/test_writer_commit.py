@@ -434,6 +434,7 @@ class Archiving(Committed):
         with mock.patch.object(self.services.traces, "seal_run_records", None):
             self.assertRegex(self.warned(), r"Don't rewrite or delete the run records of this workspace.* and none is sure\n\Z")
 
+    # guards: esc-35e48833140a4bd3aa200713044809a9
     def test_the_status_never_takes_what_it_cannot_read_for_nothing_owed(self):
         self.cut_off()
         theirs, notes = self.record.parents[1], self.place / "archive/run-records-owed"

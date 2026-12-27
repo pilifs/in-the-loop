@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T06:54:17.836Z",
-  "duration_seconds": 464628,
+  "ended": "2026-12-27T06:54:54.740Z",
+  "duration_seconds": 464665,
   "stats": {
     "turns": 159,
-    "api_calls": 2740,
-    "tool_calls": 4226,
+    "api_calls": 2742,
+    "tool_calls": 4228,
     "tool_errors": 63,
     "compactions": 42,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5800,
-      "output_tokens": 4768752,
-      "cache_read_input_tokens": 793849752,
-      "cache_creation_input_tokens": 19634187
+      "input_tokens": 5804,
+      "output_tokens": 4771602,
+      "cache_read_input_tokens": 794541817,
+      "cache_creation_input_tokens": 19637945
     }
   },
   "tools": {
-    "Bash": 4113,
+    "Bash": 4115,
     "Read": 30,
     "Write": 23,
     "TaskStop": 17,
@@ -658,24 +658,24 @@
     {
       "index": 42,
       "started": "2026-12-27T03:20:38.184Z",
-      "ended": "2026-12-27T06:54:17.836Z",
+      "ended": "2026-12-27T06:54:54.740Z",
       "turns": 4,
-      "api_calls": 75,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 100062,
-        "cache_read_input_tokens": 16329568,
-        "cache_creation_input_tokens": 323967
+        "input_tokens": 166,
+        "output_tokens": 102912,
+        "cache_read_input_tokens": 17021633,
+        "cache_creation_input_tokens": 327725
       },
-      "peak_context_tokens": 345518
+      "peak_context_tokens": 349276
     }
   ],
   "log": {
-    "sha256": "699ff24e41011247625ec6c5ed761c93d7c29031a04093fc4331fb4235a10650",
-    "bytes": 42763196,
-    "lines": 32778,
+    "sha256": "8c7980af5e179268206b1f034b2553fdc1c082c31edafe4fdeb3f74217041bd2",
+    "bytes": 42777115,
+    "lines": 32792,
     "gzip_bytes": null,
-    "cutId": "1037788ed12275adb41b16e1b27bafe1f8df6d43adb3e50970119552252a383c",
+    "cutId": "e8c770ae3665afbed2722d66ded3303f62e84d59272392114b3aec774d8d15c1",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2274,6 +2274,14 @@
       "summary": "Say what a failed archive of run records can lose",
       "body": "When a commit can't archive its workspace's private run records, a later retry reads only what it still finds. A version that was rewritten or deleted before is lost, and then the retry is quiet and the status empty. The warning only promised another try. It now says at once not to rewrite or delete the records, and in whose workspace.\n\nIf the note for the retry can't be made, the warning no longer promises one by other workspaces. The archive's status gives the same advice for each noted folder, also after a commit that was killed, leaves open what became of a folder that is gone, and names the place of the notes when it can't be read, where it said nothing before. factory change commit passes the warning on. It dropped it when the commit succeeded.\n\nWhat is archived, noted and tried again, the receipts, the exit codes and the hooks' answers are as before. The guide says what to do and when nothing warns.\n\nVerified with four quick tests on made-up records and a throwaway archive. They fail on each of the old functions and with each rule removed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "699ff24e41011247625ec6c5ed761c93d7c29031a04093fc4331fb4235a10650"
+    },
+    {
+      "change_id": "lvkpktnmmvrqnsoxszswkxltsskkpvnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record two gaps in what is said of a failed archive",
+      "body": "The short commit command dropped the warning, and the status was silent when the folder of the notes could not be opened. Both were on the line since the warning was added. The quick tests are their guards, and the strategy names what the words are checked against.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8c7980af5e179268206b1f034b2553fdc1c082c31edafe4fdeb3f74217041bd2"
     }
   ],
   "logs": {
@@ -3552,6 +3560,15 @@
       "lines": 32778,
       "gzip_bytes": null,
       "cutId": "1037788ed12275adb41b16e1b27bafe1f8df6d43adb3e50970119552252a383c",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "8c7980af5e179268206b1f034b2553fdc1c082c31edafe4fdeb3f74217041bd2": {
+      "url": null,
+      "bytes": 42777115,
+      "lines": 32792,
+      "gzip_bytes": null,
+      "cutId": "e8c770ae3665afbed2722d66ded3303f62e84d59272392114b3aec774d8d15c1",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

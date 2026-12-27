@@ -577,6 +577,7 @@ class Commits(unittest.TestCase):
         self.assertIsNone(answer.data["left"])
         self.assertIn("refresh failed", answer.lines[-1])
 
+    # guards: esc-3341f452605a4c7a8888a13ad48e1dbe
     def test_a_commit_passes_on_at_once_that_run_records_are_not_archived(self):
         warning = "run records NOT archived yet (1 OSError). What is committed stands. " + "Don't rewrite or delete them. " * 20
         said = "\n".join([warning.strip(), *(f"in the commit: {n}" for n in range(9)), json.dumps(self.RECEIPT)])
