@@ -854,21 +854,7 @@ def compute_session_usage_contributions(metrics: dict[str, Any] | None) -> list[
     return list(merged.values())
 
 
-def read_sessions_bundle(
-    git: GitPinned,
-    *,
-    queue_sessions: dict[str, Any] | None = None,
-    state_root: Path | None = None,
-    originals_home: Path | None = None,
-    ledger_path: Path | None = None,
-    only_session_ids: set[str] | None = None,
-    include_dev_only: bool = False,
-    home_dir: str | None = None,
-) -> dict[str, Any]:
-    """
-    Read pinned session manifests/metrics, resolve public archiveState/publicUrl,
-    and build session rows, per-session usage contributions, usage-day rows, and trace-archive.
-    """
+def _git_session_inputs(git, only_session_ids, state_root, ledger_path):
     if only_session_ids is None:
         selected_ids = sorted({
             path.split("/")[2] for path in git.list_paths("llm-dlc/traces")
@@ -892,12 +878,57 @@ def read_sessions_bundle(
             locators.add(trace_destination(sid, resealed.get((sid, digest), digest)))
     ledger_views = ledger_reader.read_ledger_views(ledger_path, aggregates=locators)
     ledger_transfers = ledger_reader.read_public_transfer_states(ledger_path, aggregates=locators)
+    return selected_ids, blobs, manifests, pub_facts, resealed, ledger_views, ledger_transfers
+
+
+def _exact_usage(rows):
+    """A call on the offline path already has a day, model and effort."""
+    result = []
+    for row in rows:
+        if any(row.get("missing_counts", {}).get(k) for k in
+               ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")):
+            raise wire.ValidationError("incomplete token coverage for session history")
+        key = wire.derive_record_key("usage-day", row)
+        result.append(dict(bucket_key=key, date=row["date"], model=row["model"], effort=row["effort"],
+                           apiCalls=row["api_calls"], toolCalls=row["tool_calls"], input=row["input_tokens"],
+                           output=row["output_tokens"], thinking=row.get("thinking_tokens") or 0,
+                           cacheRead=row["cache_read_tokens"], cacheWrite=row["cache_write_tokens"], exact=True))
+    return result
+
+
+def read_sessions_bundle(
+    git: GitPinned,
+    *,
+    history=None,
+    repository: str | None = None,
+    queue_sessions: dict[str, Any] | None = None,
+    state_root: Path | None = None,
+    originals_home: Path | None = None,
+    ledger_path: Path | None = None,
+    only_session_ids: set[str] | None = None,
+    include_dev_only: bool = False,
+    home_dir: str | None = None,
+) -> dict[str, Any]:
+    """
+    Read pinned session manifests/metrics, resolve public archiveState/publicUrl,
+    and build session rows, per-session usage contributions, usage-day rows, and trace-archive.
+    """
+    if history is not None or repository is not None:
+        if (history is None or repository != history.pin.repo or git.sha != history.pin.revision or
+                any(x is not None for x in (state_root, ledger_path, originals_home, queue_sessions))):
+            raise wire.ValidationError("expected only the pinned offline session selection")
+        projected = history.sessions(only_session_ids)
+        selected_ids = sorted(projected)
+        manifests = {sid: row["manifest"] for sid, row in projected.items()}
+        resealed, ledger_views = {}, {}
+    else:
+        selected_ids, blobs, manifests, pub_facts, resealed, ledger_views, ledger_transfers = _git_session_inputs(
+            git, only_session_ids, state_root, ledger_path)
     q_sessions = queue_sessions or {}
 
     sessions_out: list[tuple[str, dict[str, Any]]] = []
     contributions_by_session: dict[str, list[dict[str, Any]]] = {}
     destinations: dict[str, list[str]] = {}
-    usage_accum: dict[str, dict[str, Any]] = {}
     latest_gzip = 0
     all_gzip = 0
     snapshots = 0
@@ -907,13 +938,19 @@ def read_sessions_bundle(
     public_base = "https://terminalvalue.net/raw-traces/"
 
     for sid in selected_ids:
-        m_raw = blobs.get(f"llm-dlc/traces/{sid}/manifest.json")
-        met_raw = blobs.get(f"llm-dlc/traces/{sid}/metrics.json")
-        manifest = manifests[sid] if m_raw else None
-        try:
-            metrics = json.loads(met_raw) if met_raw else None
-        except ValueError:
-            metrics = None
+        if history is not None:
+            manifest = manifests[sid]
+            metrics = projected[sid]["metrics"]
+            if coverage_policy.metrics_gap(sid, manifest, metrics):
+                raise wire.ValidationError("unbound offline session metrics")
+        else:
+            m_raw = blobs.get(f"llm-dlc/traces/{sid}/manifest.json")
+            met_raw = blobs.get(f"llm-dlc/traces/{sid}/metrics.json")
+            manifest = manifests[sid] if m_raw else None
+            try:
+                metrics = json.loads(met_raw) if met_raw else None
+            except ValueError:
+                metrics = None
         if not isinstance(manifest, dict) and not isinstance(metrics, dict):
             continue
         manifest = manifest if isinstance(manifest, dict) else {}
@@ -952,15 +989,19 @@ def read_sessions_bundle(
                 if view.get("kind") == "TracePublished" and view.get("sha256"):
                     names.add(view["sha256"])
             destinations[sid] = [trace_destination(sid, name) for name in names]
-        archive_state, public_url = _resolve_session_archive_state(
-            session_id=sid,
-            manifest=manifest,
-            pub_facts=pub_facts,
-            resealed=resealed,
-            originals_home=originals_home,
-            ledger_views=ledger_views,
-            ledger_transfers=ledger_transfers,
-        )
+        if history is not None:
+            public_url = log["url"]
+            archive_state = "available" if public_url else "unknown"
+        else:
+            archive_state, public_url = _resolve_session_archive_state(
+                session_id=sid,
+                manifest=manifest,
+                pub_facts=pub_facts,
+                resealed=resealed,
+                originals_home=originals_home,
+                ledger_views=ledger_views,
+                ledger_transfers=ledger_transfers,
+            )
 
         if reason:
             pending[sid] = dict(reason=reason, state=archive_state, url=public_url,
@@ -1073,8 +1114,46 @@ def read_sessions_bundle(
         redacted_sess, _ = wire.redact_payload(sess_item, home=home_dir)
         sessions_out.append((sid, redacted_sess))
 
-        contribs = compute_session_usage_contributions(metrics)
+        contribs = (_exact_usage(projected[sid]["usage"]) if history is not None
+                    else compute_session_usage_contributions(metrics))
         contributions_by_session[sid] = contribs
+
+    usage_out = _usage_days(contributions_by_session, include_dev_only)
+    archive_item: dict[str, Any] = {
+        "sessions": eligible,
+        "latestGzipBytes": latest_gzip,
+        "publicBase": public_base,
+    }
+    if include_dev_only:
+        archive_item["emptySessions"] = empty_sessions
+        archive_item["allSnapshotsGzipBytes"] = all_gzip
+        archive_item["snapshots"] = snapshots
+
+    if history is not None:
+        for sid in history.pending.intersection(selected_ids):
+            pending[sid] = dict(reason="prior verified page", state="pending", url=None)
+        for kind, rows in (("session", sessions_out), ("usage-day", usage_out),
+                           ("trace-archive", [("archive", archive_item)])):
+            for key, data in rows:
+                wire.validate_record_key(kind, key, data)
+                wire.validator().validate_element(kind, data, forbid_dev_only=not include_dev_only)
+                wire.assert_no_secrets(data, label=kind)
+        history.check()
+    return {
+        "sessions": sessions_out,
+        "contributions": contributions_by_session,
+        "destinations": destinations,
+        "usageDays": usage_out,
+        "archive": ("archive", archive_item),
+        "pending": pending,
+        "coverage": "complete" if (only_session_ids is None and not pending and
+                                 (history is None or not history.partial)) else "partial",
+    }
+
+
+def _usage_days(contributions_by_session, include_dev_only=False):
+    usage_accum: dict[str, dict[str, Any]] = {}
+    for contribs in contributions_by_session.values():
         for c in contribs:
             bk = c["bucket_key"]
             acc = usage_accum.get(bk)
@@ -1128,26 +1207,7 @@ def read_sessions_bundle(
         if include_dev_only:
             item["sessions"] = int(u["sessions"])
         usage_out.append((bk, item))
-
-    archive_item: dict[str, Any] = {
-        "sessions": eligible,
-        "latestGzipBytes": latest_gzip,
-        "publicBase": public_base,
-    }
-    if include_dev_only:
-        archive_item["emptySessions"] = empty_sessions
-        archive_item["allSnapshotsGzipBytes"] = all_gzip
-        archive_item["snapshots"] = snapshots
-
-    return {
-        "sessions": sessions_out,
-        "contributions": contributions_by_session,
-        "destinations": destinations,
-        "usageDays": usage_out,
-        "archive": ("archive", archive_item),
-        "pending": pending,
-        "coverage": "complete" if only_session_ids is None and not pending else "partial",
-    }
+    return usage_out
 
 
 def read_commit_days(

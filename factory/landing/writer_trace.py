@@ -38,7 +38,38 @@ def makers(state, change):
     return sorted(sessions)
 
 
-def lookup(s, revision):
+def check_historical_links(git, repository, history):
+    """Cross-check approved links at an older Git pin without borrowing its release state."""
+    if repository != history.pin.repo:
+        raise ValueError("different session repository")
+    bound = history.trace(git.sha)
+    if bound["state"] == "unknown":
+        raise ValueError("revision outside the pinned range")
+    links = [r for r in bound["bindings"] if r["state"] == "available"]
+    for link in links:
+        sid, digest = link["session"], link["binding"]
+        paths = [f"{root}/{sid}/manifest.json" for root in ("traces", "changes/traces", "llm-dlc/traces")]
+        found = False
+        for raw in git.read_many(paths).values():
+            doc = json.loads(raw)
+            if doc.get("session_id", sid) != sid:
+                raise ValueError("historical session identity mismatch")
+            log = doc.get("log") or {}
+            entries = doc.get("logs") or {}
+            if ((entries.get(digest) or {}).get("withdrawn")
+                    or log.get("sha256") == digest and log.get("withdrawn")):
+                raise ValueError("historical reference needs reconciliation")
+            found |= (digest in entries or log.get("sha256") == digest
+                      or any(c.get("log_sha256") == digest for c in doc.get("commits", ())))
+        if not found:
+            raise ValueError("historical reference missing")
+    history.check()
+    return len(links)
+
+
+def lookup(s, revision, *, history=None):
+    if history is not None:
+        return history.trace(revision)
     import checkpoint
 
     authority = configured(s.repo.REPO)

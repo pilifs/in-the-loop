@@ -106,6 +106,29 @@ class TraceTree:
         return {p: self.blobs[p] for p in paths if p in self.blobs}
 
 
+def collect_history(git, repository, history):
+    """Build only the private session audit in memory. Never load a host publications file."""
+    from .snapshot_inventory import Audit
+
+    audit = Audit()
+    bundle = readers.read_sessions_bundle(git, repository=repository, history=history)
+    pin = history.pin
+    ref = audit.input("session", "approved session boundary",
+                      wire.canonical_bytes(dict(pin.boundary(), census=pin.census, edition=pin.edition)),
+                      origin="offline", format="session history v1")
+    for kind, rows in (("session", bundle["sessions"]), ("usage-day", bundle["usageDays"]),
+                       ("trace-archive", [bundle["archive"]])):
+        for key, data in rows:
+            audit.row(kind, key, data, [ref])
+        if bundle["coverage"] == "complete":
+            audit.complete(kind)
+        else:
+            audit.partial(kind, "awaiting a complete approved session boundary")
+    audit.detail("traces", history.read()["coverage"])
+    history.check()
+    return audit
+
+
 def collect(git, audit, capture, sessions):
     pub = load(capture / "publications.json") if (capture / "publications.json").exists() else {}
     sources = defaultdict(list)

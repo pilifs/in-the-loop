@@ -725,7 +725,7 @@ def python_runs(command: str, text: str, root: Path = ROOT, known: dict | None =
     return [{"file": rel, "test": test, "ran": int(m[1]), "seconds": float(m[2])}]
 
 
-def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=()) -> tuple[list[dict], list[dict], list[str]]:
+def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=(), *, history=None) -> tuple[list[dict], list[dict], list[str]]:
     """Cargo sections and Python runs from every loop session's redacted log tool_time.py finds, each with its source
     `log:SHA256`, and the sessions with no log here."""
     sys.path.insert(0, str(TOOLS))
@@ -736,14 +736,19 @@ def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=()) -> tupl
     for p in python_test_files(root):
         known.setdefault(p.name, []).append(str(p.relative_to(root)))
     cargo, python, missing = [], [], []
-    for sid, brief in sorted(tool_time.discover(root).items()):
+    options = {} if history is None else {"history": history}
+    for sid, brief in sorted(tool_time.discover(root, **options).items()):
         if brief in exclude:
             continue
-        entries = tool_time.load_entries(root, sid, fetch)
+        entries = tool_time.load_entries(root, sid, fetch, **options)
         if entries is None:
             missing.append(sid)
             continue
-        sha = json.loads((root / "llm-dlc" / "traces" / sid / "manifest.json").read_text())["log"]["sha256"]
+        if history is None:
+            manifest = json.loads((root / "llm-dlc" / "traces" / sid / "manifest.json").read_text())
+        else:
+            manifest = history.sessions({sid})[sid]["manifest"]
+        sha = manifest["log"]["sha256"]
         for c in tool_time.read_calls(entries):
             text, command = c["text"], (c["input"] or {}).get("command") or ""
             if "test result:" in text or "running for over 60" in text:
@@ -752,6 +757,8 @@ def session_evidence(root: Path = ROOT, fetch: bool = False, exclude=()) -> tupl
             if "Ran " in text and c["name"] == "Bash":
                 for r in python_runs(command, text, root, known):
                     python.append({**r, "source": f"log:{sha}"})
+    if history is not None:
+        history.check()
     return cargo, python, missing
 
 

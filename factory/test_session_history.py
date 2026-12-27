@@ -115,7 +115,7 @@ class SessionHistory(unittest.TestCase):
             data = Example(layout)
             data.advance(20, MAIN + TAIL, SECOND)
             source = data.open()
-            self.assertEqual(source.coverage(), dict(occurrences=7, sessions=6, visible=3, prior=0,
+            self.assertEqual(source.coverage(), dict(occurrences=7, sessions=6, visible=3, prior=0, withheldHelpers=0,
                                                      states=dict(public=3, excluded=1, private=1, unrelated=1)))
             self.assertEqual(source.trace(OLD)["bindings"][0]["session"], "old")
             self.assertEqual(source.trace(FIRST)["madeBy"], [])

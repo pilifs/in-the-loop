@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T09:13:24.204Z",
-  "duration_seconds": 225569,
+  "ended": "2026-12-27T09:27:13.016Z",
+  "duration_seconds": 226398,
   "stats": {
     "turns": 39,
-    "api_calls": 2175,
-    "tool_calls": 4557,
+    "api_calls": 2246,
+    "tool_calls": 4700,
     "tool_errors": 73,
     "compactions": 5,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4647374,
-      "output_tokens": 797422,
-      "cache_read_input_tokens": 637129139,
+      "input_tokens": 4715113,
+      "output_tokens": 823010,
+      "cache_read_input_tokens": 649543025,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2219,
-    "exec": 2127,
-    "apply_patch": 206,
+    "Bash": 2284,
+    "exec": 2198,
+    "apply_patch": 213,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -50,6 +50,7 @@
     "~/code/in-the-loop-opencode-pi/factory/actions.md",
     "~/code/in-the-loop-opencode-pi/factory/borders.py",
     "~/code/in-the-loop-opencode-pi/factory/briefs/queue_settings.py",
+    "~/code/in-the-loop-opencode-pi/factory/briefs/tool_time.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
     "~/code/in-the-loop-opencode-pi/factory/clients/agent_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/continuity.py",
@@ -66,12 +67,16 @@
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/factory/landing/writer_trace.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/factory/rules/landings.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
     "~/code/in-the-loop-opencode-pi/factory/services/session_views.py",
     "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_readers.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_views.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
+    "~/code/in-the-loop-opencode-pi/lib/tools/cost_inventory.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/finding-confirmation.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
@@ -108,7 +113,11 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_review_findings.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_viewer_snapshot_evidence.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/trace_publisher.py",
-    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py"
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/records_engine.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_invalidations.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_snapshot/traces.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/viewer-export.md"
   ],
   "context_windows": [
     {
@@ -184,24 +193,24 @@
     {
       "index": 5,
       "started": "2026-12-27T09:01:45.808Z",
-      "ended": "2026-12-27T09:13:24.204Z",
+      "ended": "2026-12-27T09:27:13.016Z",
       "turns": 0,
-      "api_calls": 57,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 129044,
-        "output_tokens": 25716,
-        "cache_read_input_tokens": 5066253,
+        "input_tokens": 196783,
+        "output_tokens": 51304,
+        "cache_read_input_tokens": 17480139,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 133529
+      "peak_context_tokens": 200713
     }
   ],
   "log": {
-    "sha256": "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d",
-    "bytes": 32749902,
-    "lines": 18074,
+    "sha256": "d2c8c5f2fdcaf7b0547b7276670844f07c57a565ef1282155174d12e789415e9",
+    "bytes": 33641260,
+    "lines": 18626,
     "gzip_bytes": null,
-    "cutId": "29d1a9c63bee7ddc19f138e8253a0d6ab0b6e9827cbca9a3e015a37ee9f9d319",
+    "cutId": "c8a0d38efa8ab600278584b833abb0d44964edeb7b2d4fe0b51cd1edce053919",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -822,6 +831,14 @@
       "summary": "Refresh offline session pages and metrics by approved input",
       "body": "Use the normal turn formatter and per-call metrics to build replaceable views in memory. Key work by release, links, approvals, notes, helper inputs and applicable prices. Recheck permission before delivery and export only a portable private rebuild input. Retain a prior page only with an explicit selection and current permission.\n\nAddress review of the first part by also fencing historic release names, distinguishing missing evidence from unbound revisions, and counting eligible helper calls under their parent. The changed quick run passed 2564 tests and 222 replays. All twelve new controls passed separately in isolation. No live reads or publication.",
       "log_sha256": "a605db286ff30116c9c9130e8562bfa0652710e87357229036d199bbc7a4909d"
+    },
+    {
+      "change_id": "vmytoukvwtsuyzmpklsynsrlyxlqxxyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read offline session views in Factory and compare Viewer records",
+      "body": "Use an explicit repository and approved history for session lookups, cost and time analysis, disposable Viewer records and a private audit. Retain the original Git defaults. Move the offline scheduler and page helper away from watched inputs, check titles again before reuse and hash historical prefixes in one pass. Document remaining Git callers and the limits on a switch.\n\nTwenty isolated checks passed. A fresh process reproduced the pinned append view. All 243 changed quick targets passed with one verified retry in the unrelated older-proofs experiment, and 222 replays agreed. No service, live export or publication was exercised.",
+      "log_sha256": "d2c8c5f2fdcaf7b0547b7276670844f07c57a565ef1282155174d12e789415e9"
     }
   ],
   "logs": {
@@ -1452,6 +1469,15 @@
       "lines": 18074,
       "gzip_bytes": null,
       "cutId": "29d1a9c63bee7ddc19f138e8253a0d6ab0b6e9827cbca9a3e015a37ee9f9d319",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "d2c8c5f2fdcaf7b0547b7276670844f07c57a565ef1282155174d12e789415e9": {
+      "url": null,
+      "bytes": 33641260,
+      "lines": 18626,
+      "gzip_bytes": null,
+      "cutId": "c8a0d38efa8ab600278584b833abb0d44964edeb7b2d4fe0b51cd1edce053919",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

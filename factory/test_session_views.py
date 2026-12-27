@@ -138,6 +138,30 @@ class SessionViews(unittest.TestCase):
         with self.assertRaisesRegex(Incomplete, "stale"):
             data.open()
 
+    def test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url(self):
+        for count in range(4):
+            data = Example()
+            data.advance(20, MAIN + TAIL, SECOND)
+            data.events = data.events[:len(data.events)-4+count]
+            data.deny(ref(21), "pending")
+            data.rows[-1]["current"], data.rows[-2]["current"] = False, True
+            prior = Views(data.open(), accepted)
+            self.assertEqual(prior.pending, {"main"})
+            self.assertEqual(prior.trace(SECOND)["bindings"], [dict(state="pending")])
+
+    def test_revisions_of_one_change_and_withheld_helpers_do_not_inflate_counts(self):
+        data = Example()
+        data.advance(20, MAIN + TAIL, SECOND)
+        for event in data.events:
+            if event["kind"] == "CutBindingPrepared":
+                event["data"]["change"] = ref(140)
+        data.rows[2]["visibility"] = "held"
+        doc = Views(data.open(), accepted).read()
+        self.assertEqual(doc["coverage"]["withheldHelpers"], 1)
+        self.assertEqual(doc["aggregate"]["totals"]["commits"], 2)  # one old, one with two revisions
+        self.assertEqual(len(doc["sessions"]["main"]["manifest"]["commits"]), 2)
+        self.assertNotIn(ref(140), str(doc))
+
     def test_public_helper_counts_once_and_private_helper_is_never_opened(self):
         data = Example()
         child = exchange(20, "blue", 5, 2)

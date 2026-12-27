@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -63,6 +64,52 @@ class RecordsCycleResult:
 def check_assessment_mode(seed, enabled):
     if not enabled and any(r.type == "issue" and "assessment" in r.data for r in seed.rows):
         raise wire.SeedError("this seed contains finding assessments and requires --finding-assessments")
+
+
+class HistoryRecords:
+    """Disposable records projection. No writer ledger, outbox, host lookup or delivery."""
+
+    def __init__(self, git, repository, history, previous=None):
+        from viewer_invalidations import history_changes
+
+        self._history = history
+        if previous is not None and previous._history.pin.repo != repository:
+            previous = None
+        self._versions = history.versions()
+        changed, removed, categories = history_changes(previous._versions if previous else {}, self._versions)
+        selected = changed if previous else None
+        batch = readers.read_sessions_bundle(git, history=history, repository=repository, only_session_ids=selected)
+        sessions = dict(previous._sessions) if previous else {}
+        contributions = dict(previous._contributions) if previous else {}
+        for sid in removed:
+            del sessions[sid], contributions[sid]
+        sessions.update(batch["sessions"])
+        contributions.update(batch["contributions"])
+        if sessions.keys() != self._versions.keys() or contributions.keys() != sessions.keys():
+            raise wire.ValidationError("incomplete session projection")
+        self._sessions, self._contributions = sessions, contributions
+        self._days = readers._usage_days(contributions)
+        self._archive = dict(batch["archive"][1], sessions=len(sessions),
+                             latestGzipBytes=sum(s["log"]["gzipBytes"] for s in sessions.values()))
+        self.invalidated = categories
+        self.work = dict(sessionRowsRead=len(batch["sessions"]), removed=len(removed),
+                         fullSessionScans=int(previous is None))
+        history.check()
+
+    def read(self):
+        result = {"session": self._sessions, "usage-day": dict(self._days), "trace-archive": {"archive": self._archive}}
+        for kind, records in result.items():
+            for key, data in records.items():
+                wire.validate_record_key(kind, key, data)
+                wire.validator().validate_element(kind, data, forbid_dev_only=True)
+                wire.assert_no_secrets(data, label=kind)
+        self._history.check()
+        return deepcopy(result)
+
+    @property
+    def coverage(self):
+        self._history.check()
+        return "partial" if self._history.partial else "complete"
 
 
 class RecordsEngine:

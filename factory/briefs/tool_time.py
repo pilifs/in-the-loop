@@ -84,8 +84,10 @@ HARNESS_VALUE = {"--test-threads", "--color", "--format"}
 
 # --------------------------------------------------------------------------- which sessions
 
-def discover(root: Path) -> dict[str, str]:
+def discover(root: Path, *, history=None) -> dict[str, str]:
     """Session id -> the brief it ran, from the briefs' Loop settings and the loop summaries."""
+    if history is not None:
+        return history.briefs()
     found: dict[str, str] = {}
     for brief in sorted((root / "llm-dlc" / "loops").glob("*.md")):
         for line in brief.read_text().splitlines():
@@ -116,9 +118,13 @@ def loop_of(brief: str, briefs: set[str]) -> str:
 
 # --------------------------------------------------------------------------- reading a log
 
-def load_entries(root: Path, sid: str, fetch: bool, cache: Path = CACHE) -> list[dict] | None:
+def load_entries(root: Path, sid: str, fetch: bool, cache: Path = CACHE, *, history=None) -> list[dict] | None:
     """The session's latest redacted log, stored here or (with fetch) its published copy, checked
     against the sha256 it is named by. None when there is neither."""
+    if history is not None:
+        if fetch:
+            raise ValueError("offline session reads cannot fetch")
+        return history.entries(sid)
     manifest_path = root / "llm-dlc" / "traces" / sid / "manifest.json"
     if not manifest_path.exists():
         return None
@@ -353,6 +359,21 @@ def session_time(sid: str, entries: list[dict]) -> dict:
 
 def _h(ms: float) -> float:
     return round(ms / 3_600_000, 1)
+
+
+def history_report(history, *, since=None, until=None):
+    """Analyse only the approved loop assignments and date range in an offline selection."""
+    named = history.briefs()
+    briefs = set(named.values())
+    sessions = {}
+    for sid, row in history.sessions(named).items():
+        started = row["manifest"]["started"] or ""
+        if (since and started < since) or (until and started >= until):
+            continue
+        sessions[sid] = (loop_of(named[sid], briefs), session_time(sid, history.entries(sid)))
+    result = analyse(sessions)
+    history.check()
+    return result
 
 
 def analyse(sessions: dict[str, tuple[str, dict]]) -> dict:

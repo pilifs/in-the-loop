@@ -1,5 +1,9 @@
 # Continuous Factory Export (`viewer_export`)
 
+For the opt-in, offline session comparison, see the
+[pinned history readers](../factory/session-readers.md#reader-compatibility).
+That exercise keeps the records and audit in memory.
+
 Independently restartable factory exporter for the `in-the-loop` viewer pipeline (`stream="in-the-loop"`, `schema="in-the-loop@2"`, envelope `v=1`).
 
 The exporter owns the durable transfer from local factory facts (commit-writer journal/ledger, confirmed `develop` checkpoints, watcher queue/landings, public trace resolution, withdrawal fences, and nonblocking agent-loop events) into atomic local **ready batches** under `<outbox>/<epoch>/ready/<lane>/<batchId>/`. It reads the operational writer ledger without modifying it. In the isolated guarded rehearsal, the trusted release component records delivery receipts in that ledger. The exporter never writes repository commits, never touches Cloudflare credentials, and never blocks a proof, commit, queue handoff, or checkpoint.

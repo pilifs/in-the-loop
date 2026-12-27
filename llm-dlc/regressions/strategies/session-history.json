@@ -4,8 +4,13 @@
   "paths": [
     "factory/services/session_history.py",
     "factory/services/session_views.py",
-    "factory/rules/landings.py",
-    "llm-dlc/tools/trace_publisher.py"
+    "factory/briefs/tool_time.py",
+    "factory/landing/writer_trace.py",
+    "lib/tools/cost_inventory.py",
+    "llm-dlc/tools/viewer_export/records_engine.py",
+    "llm-dlc/tools/viewer_invalidations.py",
+    "llm-dlc/tools/viewer_snapshot/traces.py",
+    "llm-dlc/tools/viewer_export/readers.py"
   ],
   "blocker": "A rendered row loses absent observations, superseded bindings and changes to the authority during the read. The fixtures supply an independent census, invented release objects, a changing authority and a real v1 replay. No real session export or authority is available for this rehearsal.",
   "claims": [
@@ -116,6 +121,78 @@
       ],
       "reason": "Known revision membership and an unmatched attempt are supplied independently of the journal service.",
       "alternative": "factory/test_session_views.py::SessionViews.test_stationary_tip_refresh_matches_pinned_rebuild_and_known_usage"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Read an approved prior while a later binding awaits verification.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url"
+      ],
+      "reason": "Four truncated prefixes end at known stages, with no real destination.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_revisions_of_one_change_and_withheld_helpers_do_not_inflate_counts"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Group the two recorded revisions by the accepted change and retain both links.",
+      "tests": [
+        "factory/test_session_views.py::SessionViews.test_revisions_of_one_change_and_withheld_helpers_do_not_inflate_counts"
+      ],
+      "reason": "An invented change and helper test the aggregate count. Actual change allocation is upstream.",
+      "alternative": "factory/test_session_views.py::SessionViews.test_in_flight_permission_keeps_a_selected_prior_without_supplying_a_url"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recover the independently specified legacy session, usage and archive records on a clean tree.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
+      ],
+      "reason": "The test removes all generated files and denies host discovery. A disposable tree supplies legacy files in place of a Git process.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_records_delta_matches_audit_after_append_correction_reprice_and_withdrawal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Deliver matching incremental and complete Viewer inputs without a Git change.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_records_delta_matches_audit_after_append_correction_reprice_and_withdrawal"
+      ],
+      "reason": "An independent token and bucket oracle checks the shared adapters. An in-memory audit omits storage and publication.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_incomplete_or_wrong_boundary_never_becomes_a_complete_empty_export"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Refuse a missing or mismatched offline selection and report fallback as partial.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_incomplete_or_wrong_boundary_never_becomes_a_complete_empty_export"
+      ],
+      "reason": "The fixture fixes the revision and repository outside the candidate. It assumes a trusted selector.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_time_cost_and_trace_lookup_use_only_current_approved_inputs"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Use approved bindings and tool timings and drop them on withdrawal.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_time_cost_and_trace_lookup_use_only_current_approved_inputs"
+      ],
+      "reason": "A hand-written command outcome supplies a duration without running the tool. The fixture has no archive.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_raw_title_rechecked_even_when_omitted_summary_and_escaped_json_are_clear"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Narrow a title decision without disclosing the former title through the records cache.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_raw_title_rechecked_even_when_omitted_summary_and_escaped_json_are_clear"
+      ],
+      "reason": "A literal non-ASCII match checks both the original text and the stale row. The test supplies its own authority.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check an old reference under all three Git roots while ignoring obsolete addresses.",
+      "tests": [
+        "factory/test_session_readers.py::SessionReaders.test_an_old_range_keeps_the_exact_reference_without_its_historical_address"
+      ],
+      "reason": "An invented pinned tree retains a historical reference beside the new empty tree. The test cannot certify real Git range completeness.",
+      "alternative": "factory/test_session_readers.py::SessionReaders.test_legacy_and_pinned_offline_history_agree_without_any_generated_file"
     }
   ]
 }

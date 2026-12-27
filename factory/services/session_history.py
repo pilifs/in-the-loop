@@ -87,6 +87,19 @@ def _replay(pin, raw):
     return view
 
 
+def _pending_release(view, cut):
+    decision = view.permissions.get((cut, "public"))
+    if not decision:
+        return True
+    event = view.events[decision]
+    if event["kind"] == "CutWithdrawn" or not event["data"]["allow"]:
+        return False
+    purpose = event["data"]["target"]["purpose"]
+    status = view.status(cut, "public", purpose)
+    return (status in ("authorized", "requested", "performed", "refused", "failed")
+            or (purpose == "candidate" and status == "verified"))
+
+
 def _census(view, rows):
     """Reconcile every occurrence and binding, including those we must leave out."""
     require(isinstance(rows, list) and rows, "missing")
@@ -136,10 +149,10 @@ def _census(view, rows):
         observation = view.cut(chosen["cut"])["observation"]
         while fact["observation"] != observation:
             # An explicit prior selection may bridge pending extensions only.
-            # Neither a hold, correction nor a failed read is a pending append.
+            # Neither a hold nor a correction is a pending append.
             tail = by_cut[fact["cut"]]
             require(tail["kind"] == "tail" and tail["visibility"] == "pending"
-                    and (tail["cut"], "public") not in view.permissions and fact.get("previous"), "stale")
+                    and _pending_release(view, tail["cut"]) and fact.get("previous"), "stale")
             fallback.add(chosen["occurrence"])
             fact = view.cut(fact["previous"])
     return indexed, selected, fallback
@@ -247,6 +260,14 @@ class History:
                              if attempt not in view.git}
             grants, pages = index["grants"], data["pages"]
             self._helpers = _approved(view, records, grants, pages, selected)
+            # Use one eligible Git revision as each change's grouping key. Do
+            # not export the journal's change, activity or maker handles.
+            groups, self._changes = {}, {}
+            for name in grants:
+                for revision in records[name]["commits"]:
+                    if revision in view.bindings:
+                        change = view.required(revision)["change"]
+                        self._changes[revision] = groups.setdefault(change, revision)
             self._records, self._grants, self._pages = records, grants, pages
             self._pricing = data["pricing"]
             self._selected = {grants[n]["id"]: n for n in selected.values() if n in grants}
@@ -254,6 +275,8 @@ class History:
             self._required = set(self._selected.values()).union(*self._helpers.values())
             self._coverage = dict(occurrences=len(records), sessions=len(selected), visible=len(self._selected),
                                   prior=len(self._fallback),
+                                  withheldHelpers=sum(r["kind"] == "helper" and r["visibility"] in ("held", "withdrawn")
+                                                      for r in records.values()),
                                   states=dict(Counter(records[n]["visibility"] for n in selected.values())))
         except INVALID:
             raise Incomplete("unknown") from None
@@ -304,7 +327,7 @@ class History:
             if grant := self._grants.get(name):
                 rows.append(dict(session=grant["id"], binding=record["sha256"],
                                  representation=grant["sha256"], publicUrl=grant["url"], state="available"))
-            elif record["visibility"] in ("held", "withdrawn", "absent"):
+            elif record["visibility"] in ("held", "withdrawn", "absent", "pending"):
                 rows.append(dict(state=record["visibility"]))
         states = {r["state"] for r in rows}
         state = next(iter(states)) if len(states) == 1 else "partial" if rows else "unbound"

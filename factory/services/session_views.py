@@ -1,12 +1,13 @@
 """Replaceable, in-memory projections of an explicitly selected offline history."""
 from collections import defaultdict
 from copy import deepcopy
+from hashlib import sha256
 import json
 from typing import NamedTuple
 
 import metrics
 import trace_publisher
-from factory.rules.landings import session_changes
+from viewer_invalidations import session_changes
 from factory.services.session_history import INVALID, Incomplete, digest, encode, require
 
 
@@ -34,7 +35,8 @@ def _inputs(history):
     for name, grant in history._grants.items():
         record = history._records[name]
         if record["commits"] and record["kind"] != "helper":
-            by_id[grant["id"]].append((record["commits"], grant))
+            links = [(rev, history._changes.get(rev, rev)) for rev in record["commits"]]
+            by_id[grant["id"]].append((links, grant))
     for sid, name in sorted(history._selected.items()):
         grant, page = history._grants[name], history._pages[name]
         links = by_id[sid]
@@ -57,16 +59,21 @@ def _stamp(inputs, pricing, models):
 def _manifest(sid, inputs, raw, entries, title):
     grant, page = inputs.grant, inputs.page
     commits, logs, seen = [], {}, set()
-    for revisions, old in inputs.links:
+    position, lines, checksum = 0, 0, sha256()
+    for revisions, old in sorted(inputs.links, key=lambda link: link[1]["bytes"]):
         sha, size = old["sha256"], old["bytes"]
         # Only an exact complete-record prefix can locate an earlier commit.
         # A correction can preserve the link while changing the line mapping.
-        if 0 < size <= len(raw) and raw[size-1] == 10 and digest(raw[:size]) == sha:
-            logs[sha] = dict(bytes=size, lines=raw.count(b"\n", 0, size))
-        for rev in revisions:
+        if 0 < size <= len(raw) and raw[size-1] == 10:
+            checksum.update(memoryview(raw)[position:size])
+            lines += raw.count(b"\n", position, size)
+            position = size
+            if checksum.hexdigest() == sha:
+                logs[sha] = dict(bytes=size, lines=lines)
+        for rev, group in revisions:
             require(rev not in seen)
             seen.add(rev)
-            commits.append(dict(commit_id=rev, change_id=rev, log_sha256=sha))
+            commits.append(dict(commit_id=rev, change_id=group, log_sha256=sha))
     commits.sort(key=lambda c: (logs.get(c["log_sha256"], {}).get("lines", 0), c["commit_id"]))
     log = dict(sha256=grant["sha256"], bytes=len(raw), lines=len(entries),
                gzip_bytes=page["gzipBytes"], url=grant["url"])
@@ -96,6 +103,30 @@ def _allowed(permit, sid, kind, text):
     return answer
 
 
+def history_summary(services, manifest, entries, note, allowed):
+    """Render an offline page using only approved inputs and the normal turn formatter."""
+    parts = ["# " + manifest["title"]]
+    if note:
+        parts.append("## Notes\n\n" + note)
+    for commit in manifest["commits"]:
+        parts.append("Commit `" + commit["commit_id"] + "`")
+    if url := manifest["log"].get("url"):
+        parts.append(f"[Session log]({url})")
+    n = 0
+    for turn in services.traces.turns_of(entries):
+        text = trace_publisher._turn_md(services, n + 1, turn, "")
+        if text is not None:
+            n += text.startswith("### ")
+            parts.append(text)
+    page = "\n\n".join(parts) + "\n"
+    if allowed("summary", page):
+        return page, "current"
+    page = "\n\n".join(part if allowed("part", part) else trace_publisher.NOT_SHOWN for part in parts) + "\n"
+    if allowed("summary", page):
+        return page, "abridged"
+    return None, "omitted"
+
+
 def _build(history, sid, inputs, permit):
     from factory.older import sync
 
@@ -113,7 +144,7 @@ def _build(history, sid, inputs, permit):
     whole = metrics.session(manifest, entries, children, history._pricing, lambda text: "")
     usage = _usage(whole["calls"])
     manifest["models"] = sorted({row["model"] for row in usage})
-    summary, state = trace_publisher.history_summary(sync.services(), manifest, entries, page["note"], allowed)
+    summary, state = history_summary(sync.services(), manifest, entries, page["note"], allowed)
     prior = page.get("prior")
     if (summary is None and prior and prior["source"] == source and
             allowed("prior", prior["summary"]) and allowed("summary", prior["summary"])):
@@ -123,6 +154,8 @@ def _build(history, sid, inputs, permit):
 
 
 def _allowed_row(permit, sid, row):
+    if not _allowed(permit, sid, "part", row["manifest"]["title"]):
+        return False
     if row["summary"] is not None:
         if row["page"] == "prior" and not _allowed(permit, sid, "prior", row["summary"]):
             return False
@@ -168,6 +201,7 @@ class Views:
             stamps[sid] = _stamp(item, pricing, row["manifest"]["models"])
         self._rows, self._stamps = rows, stamps
         self.pending = frozenset(source._fallback)
+        self.partial = bool(self.pending or source.coverage()["states"].get("pending"))
         self.work = dict(rebuilt=len(dirty), reused=len(rows)-len(dirty), removed=len(removed), bytes=scanned)
         self._totals = metrics.rollup([(r["manifest"], r["metrics"]) for r in rows.values()], pricing)
         self._usage = _usage_totals(rows)
@@ -185,6 +219,19 @@ class Views:
                                coverage=self._history.coverage()))
         self.check()
         return answer
+
+    def sessions(self, ids=None):
+        """Explicit subsets must be fully accounted for, even in an incremental read."""
+        chosen = self._rows.keys() if ids is None else set(ids)
+        require(chosen <= self._rows.keys(), "missing")
+        result = {sid: deepcopy(self._rows[sid]) for sid in sorted(chosen)}
+        self.check()
+        return result
+
+    def versions(self):
+        self.check()
+        return {sid: digest(encode([stamp, self._rows[sid]["manifest"], sid in self.pending]))
+                for sid, stamp in self._stamps.items()}
 
     def verify(self):
         """Check the disposable cache against a full rebuild, including prior-page choices."""
