@@ -60,6 +60,7 @@ A member can begin as follows.
 # Inventory comparison
 - Home domain — Factory · Prepared by Factory planner
 - Handoff — factory/comparison · Edition 1
+- Source — Filip’s album report
 - Preferred pair — Cedar / peer
 - Allowed teams — Cedar, Elm
 - Dependencies — Fixtures now. Final check after factory/catalog e2.
@@ -112,14 +113,23 @@ cost zero. The [other limits and deferred questions](pairs.md#use-a-time-limited
 continue to apply. A fixed opening with `--fixed` and existing version 1
 windows exclude additions.
 
-In a fresh activation without any blanket history the operator can instead
+In a journal that has never recorded a blanket window the operator can instead
 sign one personal selection. Use `--hours N` on the queue command for 1 to
 12 hours, default 12. It authorizes at most one ordinary start per accepted
 member with the captured audience. A later window invalidates this route.
 A stopped, lapsed, exhausted or replaced window never becomes personal
-permission. Unused selections remain in history for reconciliation. This
-version has no command to transfer them to another grant. Neither repeat
-selection nor a later opening silently reauthorizes them.
+permission. A new activation does not clear the journal's window history.
+
+To authorize one unused member again, the operator can sign
+`./dispatch queue --renew RECEIPT ID` under fresh terms. This reviews the
+original frozen bytes and links the new receipt to the old one. It ignores
+later file edits. An accepted Q requires a replacement window or expiry
+of its original personal terms. Its Q, pair, owners, dependencies and
+landing condition stay fixed. A pending or desk-held member without a Q
+needs a fresh desk decision. A hold on an accepted Q, a withdrawn or
+already issued item, a restricted page or an intake-only receipt cannot
+take this route. Repeat the exact renewal for the same receipt. Neither
+repeating the initial selection nor opening a window renews an assignment.
 
 The enrolled actions advisor checks the full receipt and compares the
 objectives with existing work before accepting a selection.
@@ -174,7 +184,9 @@ Keep prior reads as history and reconcile work already begun.
 2. **Stop before live activation.** A live upgrade requires an operator-approved
    protected reader and signer, independent operator and desk pins, an enrolled
    repository and planning root, authenticated sessions and a Pairs join client
-   that commits the check with the actual round. These are supplied only in the
+   that commits the check with the actual round. Recipient instructions also
+   need to distinguish operator selection from desk assignment for both new
+   message headers. These prerequisites are exercised only in the
    [trial](services/queue_trial.py). Its simulated clients and local journal
    cannot establish identity on a shared host. Do not copy the trial keys,
    sessions, controlled clock, event declarations or executable into service.

@@ -40,6 +40,8 @@ def submit(words, connect):
     mode.add_argument("--intake-only", action="store_true", help="sign a selection without any permission to assign")
     mode.add_argument("--fixed-only", action="store_true", help="disable queue additions, retaining existing audit and holds")
     mode.add_argument("--withdraw", nargs=2, metavar=("RECEIPT", "ID"))
+    mode.add_argument("--renew", nargs=2, metavar=("RECEIPT", "ID"),
+                      help="sign fresh terms for one exact unused member, preserving its Q and conditions")
     parser.add_argument("--request", help="stable request identity for recovery")
     parser.add_argument("--hours", type=int, help="personal permission in hours (1–12, default 12). An open window keeps its end")
     parser.add_argument("--include", action="append", help="include only this stable ID, repeat for a subset")
@@ -49,9 +51,14 @@ def submit(words, connect):
     terminal.foreground()
     d = connect()
     gate = authority.enrolled(d)
-    if args.fixed_only or args.withdraw:
+    if args.fixed_only or args.withdraw or args.renew:
         need(not (args.editions or args.amend or args.request or args.include or args.hours is not None),
-             "do not combine a withdrawal or rollback with a selection")
+             "keep a renewal, withdrawal or rollback separate from a new selection")
+        if args.renew:
+            start = int(d.clock())
+            terminal.display("Sign this frozen member again under the new terms. No second start or change of work.")
+            result = gate.operator.renew(*args.renew, lambda old, row: authority.renewal(d, start, old, row))
+            return _receipt(d, result)
         if args.fixed_only:
             terminal.display("Disable further queue-and-assign uses. Existing audit and holds remain.")
             return ["Fixed-only receipt " + gate.operator.fixed()]
@@ -89,6 +96,10 @@ def submit(words, connect):
         terminal.display("Queue and assign. Sign only the exact ordinary work shown, once per accepted item. "
                          "The desk checks overlap, recipients and timing. No approval of other decisions or actions.")
         result = gate.operator.queue(lines, authorize, subset=args.include, amendment=change, request=request)
+    return _receipt(d, result)
+
+
+def _receipt(d, result):
     need(result["status"] == "committed" and len(result["receipts"]) == 1, "receipt uncertain, reconcile first")
     receipt = result["receipts"][0]["receipt"]
     return ["Receipt " + receipt, *_report(d, receipt)]
@@ -106,7 +117,8 @@ def _budget(d, facts, rows):
     for row in rows:
         if row.get("queues") and (batch := d.work.value(authority.once(row["queues"][0]))[0]):
             count += authority.receipt_for(Deliveries(d).manifest(batch)) == row.get("receipt")
-    remaining = sum(1 for row in rows if row["status"] in ("accepted", "pending") and not row["superseded"]
+    remaining = sum(1 for m, row in zip(facts["members"], rows, strict=True)
+                    if not m["hold"] and row["status"] in ("accepted", "pending") and not row["superseded"]
                     and row["current"] not in ("withdrawn", "hold")
                     and (not row.get("queues") or not d.work.value(authority.once(row["queues"][0]))[0]))
     return f"personal · {count}/{len(rows)} issued · {remaining} unissued before checks · one per selected member"
@@ -142,6 +154,8 @@ def _report(d, receipt, issues=None, *, state=None):
     rows = state.report(receipt)
     terms = facts.get("authority")
     scope = _budget(d, facts, rows)
+    if "renewal" in facts:
+        scope += " · renewal of " + facts["renewal"]
     live, capacity = False, None
     if terms:
         scope += " · until " + permission.utc(terms["until"])
@@ -158,8 +172,12 @@ def _report(d, receipt, issues=None, *, state=None):
             status += " · " + row["reason"]
         if row["superseded"]:
             status = "superseded"
-        elif row["current"] in ("withdrawn", "hold"):
-            status = row["current"]
+        elif row["current"] == "withdrawn":
+            status = "withdrawn"
+        elif m["hold"] or row["status"] == "hold":
+            status = "held · " + (m["hold"] or row["reason"])
+        elif row["current"] == "hold":
+            status = "held · " + state.current[m["id"]]["reason"]
         if issues and m["id"] in issues:
             status = "held · " + issues[m["id"]]
         waits = row["waits"]
@@ -238,7 +256,10 @@ def _choose(gate, state, receipt, team_overrides, holds, matches=None):
             continue
         constrained = [team for team in teams if not m["teams"] or team in m["teams"]]
         if name in team_overrides:
-            constrained = [team for team in constrained if team == team_overrides[name]]
+            choice = team_overrides[name]
+            need(choice in constrained, "selected team outside the signed audience or allowed teams")
+            authority.seats_for(terms, choice)
+            constrained = [choice]
         if m["hold"] or name in holds or not constrained:
             why = m["hold"] or ("held by desk" if name in holds else "no signed pair matches restrictions")
             plans[name] = dict(status="hold", reason=why)

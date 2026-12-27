@@ -57,7 +57,7 @@ def coverage(plan, groups, start):
 class State:
     def __init__(self):
         self.last, self.number, self.disabled = None, 0, False
-        self.fixed_only, self.requests = False, {}
+        self.fixed_only, self.requests, self.renewed = False, {}, {}
         self.history, self.receipts, self.results, self.current = {}, {}, {}, {}
         self.editions, self.overlap, self.completed, self.effects = {}, {}, {}, {}
         self.copies, self.superseded, self.legacy = set(), set(), None
@@ -69,6 +69,8 @@ class State:
         pending, graph, waiting = [(name, receipt)], {}, False
         while pending:
             dep, source = pending.pop()
+            while (source, dep) in self.renewed:
+                source = self.renewed[source, dep]
             other = self.current.get(dep)
             if not other or other["receipt"] != source or (source, dep) in self.withdrawn:
                 return "unavailable"
@@ -100,7 +102,8 @@ class State:
             waits = [dep for dep, source in row.get("requires", {}).items()
                      if self._prerequisite(dep, source) != "complete"]
             result.append(dict(row, current=current.get("status"), delivered=delivered, waits=waits,
-                               superseded=row.get("binding") in self.superseded, disabled=self.disabled,
+                               superseded=row.get("binding") in self.superseded or (receipt, name) in self.renewed,
+                               disabled=self.disabled,
                                copied=row.get("binding") in self.copies))
         return result
 
@@ -128,6 +131,49 @@ class State:
         old = self.current[name]
         self.superseded.add(old["binding"])
         self.current[name] = dict(old, status=status, generation=old["generation"] + 1)
+
+    def reusable(self, previous, name):
+        """Only the current exact selection. A hold on an accepted Q is never an unassigned member."""
+        source = self.receipts.get(previous)
+        require(source and "authority" in source and (previous, name) not in self.withdrawn
+                and (previous, name) not in self.renewed, "expected a current operator selection")
+        member = next((m for m in source["members"] if m["id"] == name), None)
+        require(member and not member["hold"] and self.editions[name, member["edition"]] == (previous, member["sha256"]),
+                "not an eligible frozen member")
+        row = self.results.get(previous, {}).get(name)
+        current = self.current.get(name)
+        if row and row["status"] == "accepted":
+            require(row == current and row["coverage"].keys() == {"whole"} and name not in self.completed
+                    and (name, "whole") not in self.effects, "assignment no longer renewable")
+            return member, row
+        require(not source["amendment"] and (not row and not current or row == current and row
+                and row["status"] == "hold" and not row.get("queues")), "reconcile the earlier decision first")
+        return member, None
+
+    def _renew(self, receipt, facts):
+        """A new operator signature can reuse a desk decision, never invent or enlarge one."""
+        previous = identity(facts["renewal"])
+        require(len(facts["members"]) == 1 and not facts["amendment"], "renew one member only")
+        member = facts["members"][0]
+        name = member["id"]
+        original, accepted = self.reusable(previous, name)
+        require(member == original and facts["covers"] == self.receipts[previous]["covers"],
+                "renewal requires the original frozen evidence")
+        self.renewed[previous, name] = receipt
+        self.editions[name, member["edition"]] = (receipt, member["sha256"])
+        if accepted:
+            # The permission changes. Keep the accepted assignment, prerequisite pins and all delays.
+            self.receipts[receipt] = facts
+            self.superseded.add(accepted["binding"])
+            row = dict(accepted, receipt=receipt, generation=accepted["generation"] + 1,
+                       binding=key([receipt, accepted["binding"]]))
+            self.current[name] = row
+            self.prerequisites[receipt, name] = accepted["requires"]
+            self.results[receipt] = {name: row}
+            return self.results[receipt]
+        # No accepted Q existed. Refresh dependency availability and require a fresh desk decision.
+        self.current.pop(name, None)
+        self._select(receipt, facts)
 
     def _select(self, receipt, facts):
         members, amendment = facts["members"], facts["amendment"]
@@ -290,7 +336,10 @@ class State:
                 require(set(member["finalRequires"]) <= member["requiredEditions"].keys() <= set(member["requires"])
                         and all(type(v) is int and v > 0 for v in member["requiredEditions"].values()),
                         "unbound fixture prerequisite")
-            self._select(rid, facts)
+            if "renewal" in facts:
+                outcome = self._renew(rid, facts)
+            else:
+                self._select(rid, facts)
             self.requests[request] = rid
         elif action == "decide":
             receipt, plans = facts["receipt"], facts["plans"]
@@ -320,6 +369,7 @@ class State:
             else:
                 self.resolve(ref, "copy")
                 self._retire(ref["id"], "withdrawn" if action == "withdraw" else "hold")
+                self.current[ref["id"]]["reason"] = facts["reason"]
         elif action in ("copy", "complete", "delivered"):
             ref = facts["ref"]
             self.resolve(ref, {"delivered": "start"}.get(action, action))

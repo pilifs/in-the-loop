@@ -14,18 +14,21 @@ DEPENDENCY = re.compile(r"(Fixtures now\. Final check after|After) ([a-z][a-z0-9
 def check(text):
     """Check every line including headings and examples, preserving the original source.
 
-    The only special fields are one literal read-only path and a negative title
-    qualifier. Neither can take arguments. Keep checking prose across line breaks.
+    Only typed metadata can differ from ordinary prose. Check claims and protected
+    instructions across line breaks, including the source attribution.
     """
     text = prose(text.replace("\r\n", "\n"))
     require(not re.search(r"\bintake[ -]only\b", text, re.I),
             "intake-only text cannot be used to start work")
     lines = text.splitlines()
-    if any(line == REFERENCE for line in lines):
-        words = " ".join(re.sub(r"[\W_]+", " ", blanket.normalized(text)).split())
-        require(not re.search(r"\b(?:change|edit|modify|write|update|replace|delete|alter|patch|append|touch|remove|rewrite) "
-                              r"(?:\w+ ){0,4}(?:it|reference|referenced|that file|this file|file above|file below|following file|landings)\b",
-                              words), "a read-only reference cannot be an edit target")
+    context = "\n".join(line for line in lines if line != REFERENCE)
+    words = " ".join(re.sub(r"[\W_]+", " ", blanket.normalized(context)).split())
+    if REFERENCE in lines:
+        require(lines.count(REFERENCE) == 1 and not re.search(
+            r"\b(?:referenc\w*|declar\w*|landings?|toml|files?|it|its|above|below|aforementioned)\b", words),
+            "a read-only reference cannot be a work target")
+    blanket.check_text(context, source=True)
+    require(not blanket.VOICE.search(words), "possible decision of the user")
     ordinary = []
     for index, line in enumerate(lines):
         if line == REFERENCE:
@@ -34,6 +37,13 @@ def check(text):
         elif index == 0 and (title := TITLE.fullmatch(line)):
             blanket.check_text(line, source=True)
             blanket.check_text(title[1])
+        elif line.startswith("- Source — "):
+            # An operator name in provenance is common. Keep checking the whole line
+            # and all surrounding text for claims of approval and instructions.
+            source = " ".join(re.sub(r"[\W_]+", " ", blanket.normalized(line)).split())
+            require(not blanket.RULES.search(source) and all(m[0] == "filip" for m in blanket.DECISION.finditer(source)),
+                    "source needs a user decision")
+            blanket.check_text(line, source=True)
         else:
             require(not re.match(r"(?i)^\s*[-*]?\s*read-only reference\b", line), "unknown read-only reference")
             ordinary.append(line)

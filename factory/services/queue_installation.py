@@ -142,12 +142,15 @@ class _Review:
             from .dispatch_permission import utc
             facts = document["facts"]
             terms = facts["authority"]
-            dispatch_approval.display(f"Allow the desk to assign {len(facts['members'])} selected ordinary members once each "
+            eligible = sum(not m["hold"] for m in facts["members"])
+            dispatch_approval.display(f"Allow the desk to assign up to {eligible} of {len(facts['members'])} members once each "
                                       f"under {terms['number']} until {utc(terms['until'])}. "
                                       "No approval to change a hold or release the result.")
             dispatch_approval.display("Eligible seats · " + ", ".join(sorted(terms["seats"])))
             for item in [*facts["covers"], *facts["members"]]:
                 dispatch_approval.display(f"{item['id']} e{item['edition']} · {item['review']} · {item['sha256']}")
+                if item.get("hold"):
+                    dispatch_approval.display(f"{item['id']} · held · {item['hold']}")
         dispatch_approval.display(preview)
         self.pending = preview
 

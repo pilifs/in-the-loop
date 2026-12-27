@@ -85,6 +85,8 @@ def _cover(trial):
         dep = "Fixtures now. Final check after factory/catalog e2." if name in EARLY else "Independent"
         page = trial.page(member, edition, title=title, body=text)
         contents = page.read_text().replace("Test / peer", team + " / peer")
+        contents = contents.replace("- Preferred pair", "- Source — Filip’s album report\n- Preferred pair")
+        assert "- Source —" in contents
         page.write_text(contents.replace("Dependencies — Independent", "Dependencies — " + dep))
         digests[member] = packet.digest(page.read_bytes())
         lines.append(f"| {member} | factory | e{edition} | {page} | {team} / peer | {dep} |")

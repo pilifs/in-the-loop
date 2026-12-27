@@ -158,6 +158,30 @@ class Operator:
             require(isinstance(facts["authority"], dict) and facts["authority"], "missing assignment terms")
             return facts, blobs
 
+        return self._assignable(build, request, fingerprint)
+
+    def renew(self, previous, name, authorize):
+        """An attended choice of one existing frozen member. No planning files are reopened."""
+        previous = identity(previous)
+        request = key(["renew", previous, name])
+
+        def build():
+            state, _ = self.log.read()
+            member, row = state.reusable(previous, name)
+            source = state.receipts[previous]
+            excluded = [*source["excluded"], *(dict(m, reason="outside this renewal")
+                                                for m in source["members"] if m["id"] != name)]
+            facts = dict(renewal=previous, members=[member], covers=source["covers"], excluded=excluded,
+                         amendment=None, request=request, requestDigest=request)
+            blobs = {item["path"]: self.log.content(item) for item in [member, *facts["covers"]]}
+            for raw in blobs.values():
+                queue_scope.check(raw.decode())
+            facts["authority"] = authorize(source["authority"], row)
+            return facts, blobs
+
+        return self._assignable(build, request, request)
+
+    def _assignable(self, build, request, fingerprint):
         try:
             rid = self._transfer("queue", build, request=request, fingerprint=fingerprint)
         except (Problem, itl.Refused, itl.Unrecorded, OSError):

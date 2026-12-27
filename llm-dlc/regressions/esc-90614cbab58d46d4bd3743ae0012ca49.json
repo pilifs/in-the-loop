@@ -1,0 +1,42 @@
+{
+  "id": "esc-90614cbab58d46d4bd3743ae0012ca49",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory queue assignment",
+  "paths": [
+    "factory/services/dispatch_queue.py",
+    "factory/services/queue_installation.py"
+  ],
+  "head": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "submitted": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "firstFailure": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "originalRun": "mat-q201",
+  "detectingRun": "mat-q201, ma-r second handoff review",
+  "symptom": "The signing panel counted already held members as eligible. The member status lost its hold reason after disposition.",
+  "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "expected": "Show known reasons before signing, in pending status and after a disposition.",
+  "invariant": "A status projection must retain the reason a member cannot proceed.",
+  "cause": "A generic current-state label replaced the reason and the preview counted every selected member.",
+  "miss": "missing case",
+  "whyMissed": "Checks asserted journal facts and never compared both human views.",
+  "lesson": "Verify the same reason at review and during recovery.",
+  "strategy": "dispatch-queue",
+  "owner": "Factory dispatch",
+  "next": "Retain this case across changes to selection and dispatch.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "guards": [
+    {
+      "selector": "factory/test_queue_scope.py::QueueScope.test_review_and_report_explain_each_known_hold",
+      "strategy": "unit",
+      "claim": "Show known reasons before signing, in pending status and after a disposition.",
+      "control": "Compare the reason at review, pending intake and final disposition.",
+      "reason": "Checks asserted journal facts and never compared both human views.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review"
+      }
+    }
+  ]
+}

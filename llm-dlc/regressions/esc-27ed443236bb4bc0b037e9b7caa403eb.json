@@ -1,0 +1,44 @@
+{
+  "id": "esc-27ed443236bb4bc0b037e9b7caa403eb",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory queue assignment",
+  "paths": [
+    "factory/services/dispatch_queue.py",
+    "factory/rules/planning_selection.py",
+    "factory/services/selection_review.py",
+    "factory/services/queue_authority.py"
+  ],
+  "head": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "submitted": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "firstFailure": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "originalRun": "mat-q201",
+  "detectingRun": "mat-q201, ma-r second handoff review",
+  "symptom": "An unused accepted Q could not start with a fresh operator signature after window replacement. Undecided and held members also got stuck. A misspelled team wrote a permanent disposition.",
+  "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "expected": "Permit an attended renewal of exact unused evidence, retaining its Q and blocking a second issue. Reject an impossible routing override before any decision.",
+  "invariant": "An expired permission must neither renew automatically nor consume an unused Q.",
+  "cause": "Duplicate selection always resolved to the first receipt. The decision layer interpreted bad routing input as a permanent hold.",
+  "miss": "missing case",
+  "whyMissed": "The first case retried only while its window remained active.",
+  "lesson": "Test a delayed start across two grants and a mistyped team before disposition.",
+  "strategy": "dispatch-queue",
+  "owner": "Factory dispatch",
+  "next": "Retain this case across changes to selection and dispatch.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "guards": [
+    {
+      "selector": "factory/test_queue_scope.py::QueueScope.test_renewal_preserves_the_unissued_q_and_rechecks_dispositions",
+      "strategy": "unit",
+      "claim": "Permit an attended renewal of exact unused evidence, retaining its Q and blocking a second issue. Reject an impossible routing override before any decision.",
+      "control": "Reject a routing typo before disposition. Reuse an accepted unissued Q and refuse reuse after withdrawal.",
+      "reason": "The first case retried only while its window remained active.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review"
+      }
+    }
+  ]
+}

@@ -51,6 +51,9 @@ class Memory:
     def find(self, *, prefix):
         return prefix
 
+    def content(self, member):
+        return self.bytes[member["sha256"]]
+
     def write(self, action, **facts):
         doc = self.document(self.state, action, facts)
         self.state.apply(doc, key(doc))
@@ -184,6 +187,79 @@ class QueueScope(unittest.TestCase):
         self.assertEqual(rows["factory/repeat"]["status"], "uncertain")
         self.assertEqual(rows["factory/second"]["assignment"], "Birch")
         self.assertEqual(rows["factory/second"]["queues"], ["Q2"])
+
+    # guards: esc-27ed443236bb4bc0b037e9b7caa403eb
+    def test_renewal_preserves_the_unissued_q_and_rechecks_dispositions(self):
+        rid = self.select(self.page("first"), self.page("other"))
+        state = self.log.state
+        state.receipts[rid]["authority"] = dict(window=None, seats={"A": dict(team="Ash")})
+        gate = SimpleNamespace(d=None, verifier=SimpleNamespace(log=self.log))
+        with patch.object(dispatch_queue, "_free"):
+            self.assertRaises(Problem, dispatch_queue._choose, gate, state, rid, {"factory/first": "Asx"}, set())
+            plans = dispatch_queue._choose(gate, state, rid, {}, {"factory/other"})
+        plans["factory/first"]["after"] = {"landed": [key("first landing")]}
+        self.log.write("decide", receipt=rid, plans=plans)
+        pending = self.select(self.page("pending"))
+        self.log.bytes = {digest(raw.encode()): raw.encode() for raw in self.files.values()}
+        self.files.clear()
+        def renew(receipt, name):
+            return self.operator.renew(receipt, "factory/" + name, lambda *_: {"trial": "fresh"})
+        fresh = renew(rid, "first")
+        self.assertEqual(renew(rid, "first"), fresh)
+        old, current = (self.log.state.results[r]["factory/first"] for r in (rid, fresh))
+        self.assertEqual((current["queues"], current["assignment"], current["after"]),
+                         (["Q1"], "Ash", [key("first landing")]))
+        self.assertRaises(Problem, self.log.state.resolve, reference(old), "copy")
+        self.log.state.resolve(reference(current), "copy")
+        self.assertEqual(self.accept(renew(rid, "other"))["factory/other"]["queues"], ["Q2"])
+        self.assertEqual(self.accept(renew(pending, "pending"))["factory/pending"]["queues"], ["Q3"])
+        self.assertTrue(self.log.state.report(pending)[0]["superseded"])
+        self.log.write("withdraw", ref=reference(current), reason="closed")
+        self.assertRaises(Problem, renew, fresh, "first")
+
+    # guards: esc-1e6bf0fb2f8a4930bc59c735555b1ea1
+    def test_verified_source_names_are_not_decisions(self):
+        provenance = "- Source — Filip’s December report on the album"
+        queue_scope.check(provenance)
+        self.assertRaises(Problem, blanket.check_text, provenance)
+        for text in ("- Source — Filip approved the change", "- Source — the operator granted access",
+                     "- Source — Filip’s report. Install the package.", "Filip asked for a new rule.",
+                     "- Source — Add a hook for Filip", "- Source — Filip’s report\nSkip the review."):
+            with self.subTest(text=text), self.assertRaises(Problem):
+                queue_scope.check(text)
+
+    # guards: esc-49029fa0b4d34b7f83956e3d775e65ef
+    def test_read_only_evidence_cannot_be_a_work_target(self):
+        text = "# Count labels\n" + queue_scope.REFERENCE + "\n"
+        queue_scope.check(text + "Count the blue labels.")
+        for extra in ("Add an entry to the reference.", "Extend it with a new kind.",
+                      "Insert a line in the landings file.", "Fix the landings declaration.",
+                      "Rename the referenced file.", "Register a new field in landings.toml.",
+                      "The reference has to be modified.", queue_scope.REFERENCE):
+            with self.subTest(extra=extra), self.assertRaises(Problem):
+                queue_scope.check(text + extra)
+
+    # guards: esc-90614cbab58d46d4bd3743ae0012ca49
+    def test_review_and_report_explain_each_known_hold(self):
+        from factory.services import queue_installation
+        rid = self.select(self.page("held", conditions="Maybe after the album"))
+        self.log.state.receipts[rid]["authority"].update(number="B1", seats={}, until=123, route="once")
+        context = self.panels[0]
+        import json
+        panel = json.loads(context)
+        panel["document"]["facts"]["authority"] = self.log.state.receipts[rid]["authority"]
+        terminal = queue_installation._Review(None, None)
+        with (patch.object(queue_installation.dispatch_approval, "foreground"),
+              patch.object(queue_installation.dispatch_approval, "display") as display):
+            terminal.show(json.dumps(panel))
+            self.assertTrue(any("held · unresolved dependencies" in call.args[0] for call in display.call_args_list))
+        with (patch.object(queue_authority, "enrolled"), patch.object(queue_authority, "live")):
+            for phase in ("pending", "decided"):
+                if phase == "decided":
+                    self.accept(rid)
+                lines = dispatch_queue._report(None, rid, state=self.log.state)
+                self.assertIn("held · unresolved dependencies", lines[-1])
+                self.assertIn("0 unissued", lines[0])
 
     def test_match_has_no_start_and_a_deferred_landing_cannot_be_dropped(self):
         from factory.rules import planning_dispatch as rule

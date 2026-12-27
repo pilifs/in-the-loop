@@ -47,6 +47,20 @@ def selection(d, start, hours, seats):
     return dict(terms, route="once", number="personal", until=start+hours*3600, seats=audience)
 
 
+def renewal(d, start, old, row):
+    """Run before, during and after signing. The journal head fences concurrent acceptance and issue."""
+    terms = selection(d, start, 12, None)
+    need(terms["context"] == old["context"] and terms["scope"] == old["scope"], "different activation")
+    if row:
+        need(old["window"] != terms["window"] or start >= old["until"], "the original permission still applies")
+        q, = row["queues"]
+        for marker in (once(q), history.taken(q)):
+            need(d.work.value(marker) == (None, 0), "Q already issued or reserved")
+        team = row["assignment"]
+        need(seats_for(old, team) == seats_for(terms, team), "renewal cannot transfer an accepted assignment")
+    return terms
+
+
 def live(gate, state, receipt):
     """Never use this for a historical read. Verify again at each new effect."""
     d = gate.d

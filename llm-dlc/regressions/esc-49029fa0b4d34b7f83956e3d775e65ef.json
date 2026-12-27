@@ -1,0 +1,42 @@
+{
+  "id": "esc-49029fa0b4d34b7f83956e3d775e65ef",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory queue assignment",
+  "paths": [
+    "factory/rules/queue_scope.py",
+    "factory/rules/planning_dispatch.py"
+  ],
+  "head": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "submitted": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "firstFailure": "8f32f97f2a843f2622b9de54560b97107fdc61e5",
+  "originalRun": "mat-q201",
+  "detectingRun": "mat-q201, ma-r second handoff review",
+  "symptom": "An exact read-only reference followed by an indirect request to extend or rename the file could start.",
+  "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "expected": "Hold additional references to the protected target and constrain the actual start to read-only use.",
+  "invariant": "A typed reference cannot designate a work target.",
+  "cause": "The check listed a few editing verbs while leaving other ways to refer to the target open.",
+  "miss": "missing case",
+  "whyMissed": "The control changed only the field or used a known editing verb.",
+  "lesson": "Change the verb, noun and indirect reference independently.",
+  "strategy": "dispatch-queue",
+  "owner": "Factory dispatch",
+  "next": "Retain this case across changes to selection and dispatch.",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review",
+  "guards": [
+    {
+      "selector": "factory/test_queue_scope.py::QueueScope.test_read_only_evidence_cannot_be_a_work_target",
+      "strategy": "unit",
+      "claim": "Hold additional references to the protected target and constrain the actual start to read-only use.",
+      "control": "Keep a literal read-only reference and reject indirect references to the edit target.",
+      "reason": "The control changed only the field or used a known editing verb.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/dispatch-queue-results.md#second-handoff-review"
+      }
+    }
+  ]
+}

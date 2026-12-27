@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T21:18:40.485Z",
-  "duration_seconds": 347264,
+  "ended": "2026-12-27T21:33:49.130Z",
+  "duration_seconds": 348173,
   "stats": {
     "turns": 69,
-    "api_calls": 5438,
-    "tool_calls": 9869,
-    "tool_errors": 126,
+    "api_calls": 5486,
+    "tool_calls": 9981,
+    "tool_errors": 127,
     "compactions": 13,
     "peak_context_tokens": 551446,
     "usage": {
-      "input_tokens": 7793073,
-      "output_tokens": 1687694,
-      "cache_read_input_tokens": 1537606209,
+      "input_tokens": 7838762,
+      "output_tokens": 1703035,
+      "cache_read_input_tokens": 1545158399,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4791,
-    "Bash": 4442,
-    "apply_patch": 328,
+    "exec": 4839,
+    "Bash": 4500,
+    "apply_patch": 334,
     "followup_task": 120,
     "send_message": 105,
     "spawn_agent": 49,
@@ -122,6 +122,7 @@
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/planning-dispatch.md",
     "~/code/in-the-loop-factory-views/factory/planning-selection.md",
+    "~/code/in-the-loop-factory-views/factory/queue-assign.md",
     "~/code/in-the-loop-factory-views/factory/rules/blanket.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_admission.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_dispatch.py",
@@ -170,8 +171,10 @@
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/services/planning_dispatch.py",
     "~/code/in-the-loop-factory-views/factory/services/queue_authority.py",
+    "~/code/in-the-loop-factory-views/factory/services/queue_example.py",
     "~/code/in-the-loop-factory-views/factory/services/queue_installation.py",
     "~/code/in-the-loop-factory-views/factory/services/selection-events.toml",
+    "~/code/in-the-loop-factory-views/factory/services/selection_review.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_admission.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_dispatch.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_integration.py",
@@ -199,6 +202,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-integration-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/campaign-receipts-results.md",
+    "~/code/in-the-loop-factory-views/llm-dlc/loops/dispatch-queue-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-10-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/loops/pairs-briefing-mat-11-results.md",
@@ -463,24 +467,24 @@
     {
       "index": 13,
       "started": "2026-12-27T21:09:55.014Z",
-      "ended": "2026-12-27T21:18:40.485Z",
+      "ended": "2026-12-27T21:33:49.130Z",
       "turns": 0,
-      "api_calls": 69,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 131675,
-        "output_tokens": 17264,
-        "cache_read_input_tokens": 6251362,
+        "input_tokens": 177364,
+        "output_tokens": 32605,
+        "cache_read_input_tokens": 13803552,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 131603
+      "peak_context_tokens": 176859
     }
   ],
   "log": {
-    "sha256": "4440ca9d790b060e739438ee3752da4e729bef79f38bb502328fc67429c69ed4",
-    "bytes": 52558168,
-    "lines": 43376,
+    "sha256": "22f0cfe85039975fc564f6fcee44841fd14f094b2f06166de182ebb37113964e",
+    "bytes": 53066854,
+    "lines": 43766,
     "gzip_bytes": null,
-    "cutId": "6dab46520e5b01daec81f98c004c2af7bfff4bb02dbdda542acc69248da43dda",
+    "cutId": "2a9960ba03f0d3e61a669accf941f3f56d865ed055252e67b4d258f85a424812",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1621,6 +1625,14 @@
       "summary": "Bind queue selection and assignment in a disposable dispatcher",
       "body": "Let an attended operator select exact planning editions once for a bounded personal start or an addition to one signed blanket window. Keep intake separate from desk decisions, shared limits, guarded delivery and round admission. Preserve fixed grants, historical reads and landing holds. The live path remains disabled. A disposable rehearsal verified six starts, twelve direct reads and recovery with 50 of 60 messages remaining. The quick run passed 2996 checks and 239 saved replays agreed. Slower tests and eight files without adequate timing evidence were left out.",
       "log_sha256": "4440ca9d790b060e739438ee3752da4e729bef79f38bb502328fc67429c69ed4"
+    },
+    {
+      "change_id": "swyxmzlkvvyvnqrnnwpsywzrstozunsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover unused queue work with a new operator signature",
+      "body": "Keep the original frozen member, accepted Q and conditions across an explicit renewal. Reject prior issues, withdrawn work and invalid team overrides. Check provenance apart from ordinary instructions, prevent indirect use of read-only evidence as a work target and preserve hold reasons throughout review. All four new guards failed before the fix. The corrected dispatcher passed 353 quick checks, 239 replays and separate six-pair and cross-window rehearsals.",
+      "log_sha256": "22f0cfe85039975fc564f6fcee44841fd14f094b2f06166de182ebb37113964e"
     }
   ],
   "logs": {
@@ -2773,6 +2785,15 @@
       "lines": 43376,
       "gzip_bytes": null,
       "cutId": "6dab46520e5b01daec81f98c004c2af7bfff4bb02dbdda542acc69248da43dda",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "22f0cfe85039975fc564f6fcee44841fd14f094b2f06166de182ebb37113964e": {
+      "url": null,
+      "bytes": 53066854,
+      "lines": 43766,
+      "gzip_bytes": null,
+      "cutId": "2a9960ba03f0d3e61a669accf941f3f56d865ed055252e67b4d258f85a424812",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

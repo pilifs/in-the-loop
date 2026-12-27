@@ -45,3 +45,29 @@ recipient could reread and the landing hold survived a subsequent fixed
 opening. A legacy verifier rejected the new terms even at 60 messages.
 Use a compatible reader for history and holds. Never discard those facts
 to recover availability.
+
+## Second handoff review
+
+The reviewer observed four failures on `8f32f97f2a843f2622b9de54560b97107fdc61e5` before
+integration. At detection the writer line was
+`9fdd3d0d358cd3cf636820b50804c2af17783dc5` and did not include that revision.
+An accepted but unissued Q could never use a later signature. A pending or
+held selection also prevented a new disposition. Even a team spelling error
+recorded a hold. A neutral Source line naming the operator was refused.
+With a separate read-only reference, “Extend it with a new kind” could
+start. Finally the panel counted an ineligible member and the table lost
+the hold reason.
+
+Four new `QueueScope` checks failed on the submitted code. The routing
+typo committed a hold instead of refusing the input, neutral provenance
+raised an error, indirect edit requests passed, and the panel omitted the
+reason. All four passed after correction. The checks also cover fresh
+authorization of an unissued Q, a held neighbor and a pending receipt.
+
+In the executable, a new signed window and three explicit renewals
+recovered those three members once, even after the accepted member's
+original file was removed. The Q and assignment stayed fixed. Retrying
+after restart produced three total issues. A further window did not
+allow renewing an already issued Q. A separate rerun with realistic
+source headers on all six pages took 40 seconds and yielded the same
+twelve reads and balance.

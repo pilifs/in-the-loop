@@ -34,6 +34,8 @@ def section(unit, handle):
         text = "Confirm the landing and close this round. Start no new work."
     else:
         text = f"Join {unit['round']}. Work only on the verified scope below. Quick tests only."
+        if "selection" in unit.get("spec", {}):
+            text += " References are read only and outside the work scope."
         if unit.get("finalRequires"):
             text += " Fixtures only until the exact prerequisites are complete. Final check waits for " + ", ".join(unit["finalRequires"]) + "."
     return dict(members=unit["members"], text=f"{text}\nSource {identity(handle)}")
