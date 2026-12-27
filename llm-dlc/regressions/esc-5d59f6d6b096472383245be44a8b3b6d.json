@@ -13,7 +13,7 @@
   "head": "eade98198b2824190c5d5251d51e54ccf634721f",
   "firstFailure": "eade98198b2824190c5d5251d51e54ccf634721f",
   "integrated": "b76e348064293bf50b98a3449b5f40fb48d71003",
-  "vf": "VF-NEW-callback-only-cache-closure",
+  "vf": "VF-218",
   "symptom": "A stored property proof was served again and impact reported unchanged after an application callback method changed behind a JDK library call (Objects.hashCode) or a virtual/interface method reference (o::get), even though a fresh JVM and cold solver refuted the claim.",
   "expected": "A stored proof is served only when every application method the checked code can reach—directly, through virtual or interface handles and dynamic constants, or via non-inert library callbacks—is unchanged, pre-repair cache entries are never served, and impact never reports unchanged when a reachable callback changed.",
   "invariant": "Every application method reachable from a checked target, including through non-inert library calls and method handles, is part of the version closure digested by the cache key and compared by impact; pre-repair projection keys never match.",

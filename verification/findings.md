@@ -21,7 +21,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-NEW-callback-only-cache-closure: the Java proof cache reuses stored proofs after callback-only edits
+### VF-218: the Java proof cache reuses stored proofs after callback-only edits
 
 - **Importance**: 1
 - **Status**: open
