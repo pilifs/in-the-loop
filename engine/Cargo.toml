@@ -23,10 +23,18 @@ itl-sha = { path = "sha" }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
 
+[dev-dependencies]
+# Exercise multiline raw fragments without relying on another workspace member.
+serde_json = { version = "1", features = ["raw_value"] }
+
 [workspace]
 members = ["standard", "local", "adapters", "cli", "swarm", "bridge", "work", "sha"]
 default-members = [".", "cli", "bridge", "standard", "local", "adapters", "swarm", "work", "sha"]
 resolver = "2"
+
+[[test]]
+name = "journal_codecs"
+required-features = ["journal"]
 
 [[test]]
 name = "event_engine"
