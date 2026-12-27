@@ -270,6 +270,45 @@ class SubmittedAgain(unittest.TestCase):
             self.assertEqual(self.again(self.old[name], revision=revision)[0]["source"], pin["source"])
         self.assertFalse(self.path("resolved").exists())      # what a job resolves there isn't brought along
 
+    def pin(self, text):
+        """The row's and the resolution's old job name their commit by this text."""
+        for name in ("row", "resolution"):
+            job = {**json.loads(self.pipeline.layout.find_job(self.root, self.old[name]).read_text()), "source": {"revision": text}}
+            if name == "row":
+                self.old["row"] = job["id"] = f"20261226-000000-{text}"
+                job["batch"] = {"id": "pinned", "row": "one", "work": self.pipeline.batch.work_identity(job)}
+            self.write(name, job)
+
+    # guards: esc-f7e765c55f094bc5a84078c2b8f9d4e5
+    def test_a_job_that_is_submitted_again_keeps_the_commit_that_a_name_means(self):
+        """resubmit stored a name as it was typed too, and a row refused every other name of its own commit."""
+        there, names = "d" * 40, {"main": "d" * 40, "dddddddd": "d" * 40, "another": "e" * 40}
+        self.enterContext(mock.patch.object(self.pipeline, "resolve", lambda name: names.get(name, name)))
+        self.commits |= {(commit, self.path(name).relative_to(self.root).as_posix()): json.dumps(self.wanted[name]) for name in self.wanted for commit in (there, "dddddddd")}
+        again = lambda name, revision=None: self.again(self.old[name], revision=revision)[0]["source"]["revision"]
+        self.assertEqual(again("job", "main"), there)
+        for text in (there, "dddddddd"):
+            self.pin(text)
+            self.assertEqual([again("row", revision) for revision in (None, "main", "dddddddd", there)], [text] * 4)      # the text is part of the row's work
+            with self.assertRaisesRegex(SystemExit, "use submit --manifest for different work"):
+                again("row", "another")
+            self.assertEqual(again("resolution"), there)
+        # Older jobs can have a name that moves. Nobody can tell now which commit they meant by it.
+        self.pin("main")
+        files = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        for name, way in (("row", "submit --manifest"), ("resolution", "with --revision, or use --refresh-source")):
+            with self.assertRaisesRegex(SystemExit, f"names its commit as 'main', which is {there} now and can have been another one then.* {way}"):
+                again(name)
+        self.assertEqual({path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}, files)
+        self.assertEqual(again("resolution", "main"), there)
+
+    # guards: esc-e964277f4c0444f39f69b82b204e38e0
+    def test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names(self):
+        """resubmit looked for a request here and at the old job's commits. The new one can be the only one that has it."""
+        self.commits = {("d" * 40, self.path(name).relative_to(self.root).as_posix()): json.dumps(self.wanted[name]) for name in ("named", "job")}
+        self.assertEqual(self.again(self.old["job"], revision="d" * 40)[0].get("format"), 7)
+        self.assertNotIn("format", self.again(self.old["job"])[0])      # without a commit nobody has it
+
     # guards: esc-67376e6586f142fab4e30129988b195f
     def test_a_job_that_is_submitted_again_brings_its_lost_requests_along_and_states_their_level(self):
         """`resolve` doesn't ask the commit of a superseded job, so a request whose file was gone here was lost for good."""
@@ -434,6 +473,27 @@ class AnAdmission(unittest.TestCase):
         for named, why in ((before[:12], f"commit {before} lacks the request {operation.relative_to(self.root)}"), ("0" * 40, "is not a commit of this repository")):
             with self.assertRaisesRegex(SystemExit, why):
                 self.pipeline.main([*submit, named])
+
+    # guards: esc-f7e765c55f094bc5a84078c2b8f9d4e5 esc-e964277f4c0444f39f69b82b204e38e0
+    @cost("tool")
+    def test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at(self):
+        """The job's own commit moves main on, and the runner took that one. The request is only at the commit that was looked at."""
+        request = json.loads(self.ask("old").read_text())
+        request["task"]["steps"][0]["expectExit"] = 1
+        key = readiness.key(request)
+        self.job("old", needs=[{"readiness": key}])
+        only_there = self.write(f"readiness/{key}.json", request)
+        looked_at = self.commit()
+        only_there.unlink()
+        new = {**json.loads((self.root / "verification/jobs/20261226-000000-old.json").read_text()), "title": "The new job", "source": {"revision": "main"}}
+        (self.root / "new.json").write_text(json.dumps({word: new[word] for word in new if word != "id"}))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.pipeline.main(["submit", "--from-file", str(self.root / "new.json")])
+            self.pipeline.main(["resubmit", "20261226-000000-old", "--revision", "main"])
+        self.commit()
+        self.assertNotEqual(self.git("rev-parse", "main"), looked_at)
+        runs = [(source, job.get("format")) for job, _, source in self.pipeline.queued_jobs(["HEAD"]) if job["id"] != "20261226-000000-old"]
+        self.assertEqual(runs, [(looked_at, 7)] * 2)
 
     # guards: esc-6a59ca9f506542caaf494f764585fc6c
     @cost("tool")

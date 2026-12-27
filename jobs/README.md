@@ -304,6 +304,8 @@ The [Java handoff](../llm-dlc/tools/project_evidence.py) calls it `receiptKey`.
 
 A job can name the commit that it runs at, with `--revision` or with `source` in a manifest. That commit must have the job's
 requests already, because they are read there. Otherwise nothing is submitted, even if the requests are answered by now.
+A name such as `HEAD~1` or a branch is looked up once, at submission. The job states the full ID and stays at that commit when
+the branch moves on. Its format level comes from the requests there. A preview shows the ID too.
 
 ### Gradle readiness with and without a door
 
@@ -1484,10 +1486,16 @@ ordinary job of the second format: committed, scheduled, retried and collected l
 | A `resubmit` of a row's job (the same work, other resources, or with a word taken out: `resubmit ID --drop resources.disk`) makes the row that job, and the map says so; a rerun of the same job is another attempt of it | The three stay apart in the row's history: one entry a job, with its work identity and why it came |
 | A row the manifest no longer has keeps its jobs and is listed as withdrawn | Nothing goes silently |
 
-A batch retry keeps the source pin, if any. An explicit `--revision` must match it exactly.
+A batch retry keeps the source pin, if any. An explicit `--revision` must name the same commit.
 To add, change or remove a pin, edit the row in the manifest and use `submit --manifest FILE`.
 This also applies when an older resubmission already differs from the work recorded in the map.
 `resubmit` checks both the existing job and its replacement against the registered work before writing either a job or a map.
+
+The same manifest keeps the commits of its first submission. In a changed one, a name such as a branch is looked up again, and a
+row whose name means another commit by then gets a new job. Write the full ID if you will add rows later or submit from another workspace.
+
+Jobs from before 27 December 2026 can still name a branch or a short ID. A short ID stays, because the text is part of the row's work.
+`resubmit` refuses a row or a resolution whose name can move, since nobody can tell which commit it meant, and says what to do instead.
 
 Use `wait --collected ID [ID ...]` when the next action needs **admitted
 receipts**. It waits for the exact job IDs, including a failed job whose result

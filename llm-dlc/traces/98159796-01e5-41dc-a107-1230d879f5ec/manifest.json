@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T06:11:24.867Z",
-  "duration_seconds": 466301,
+  "ended": "2026-12-27T06:56:35.207Z",
+  "duration_seconds": 469012,
   "stats": {
     "turns": 135,
-    "api_calls": 3982,
-    "tool_calls": 6108,
+    "api_calls": 4022,
+    "tool_calls": 6166,
     "tool_errors": 79,
-    "compactions": 52,
+    "compactions": 53,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8232,
-      "output_tokens": 8695385,
-      "cache_read_input_tokens": 1347648868,
-      "cache_creation_input_tokens": 26306294
+      "input_tokens": 8314,
+      "output_tokens": 8903776,
+      "cache_read_input_tokens": 1363084990,
+      "cache_creation_input_tokens": 26812984
     }
   },
   "tools": {
-    "Bash": 5933,
+    "Bash": 5991,
     "Write": 50,
     "Read": 35,
     "ToolSearch": 25,
@@ -822,24 +822,38 @@
     {
       "index": 52,
       "started": "2026-12-27T03:29:47.464Z",
-      "ended": "2026-12-27T06:11:24.867Z",
+      "ended": "2026-12-27T06:26:39.538Z",
       "turns": 2,
-      "api_calls": 99,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 210,
-        "output_tokens": 200866,
-        "cache_read_input_tokens": 37071387,
-        "cache_creation_input_tokens": 534547
+        "input_tokens": 216,
+        "output_tokens": 212502,
+        "cache_read_input_tokens": 38184121,
+        "cache_creation_input_tokens": 537178
       },
-      "peak_context_tokens": 556098
+      "peak_context_tokens": 558729
+    },
+    {
+      "index": 53,
+      "started": "2026-12-27T06:26:41.158Z",
+      "ended": "2026-12-27T06:56:35.207Z",
+      "turns": 0,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 196755,
+        "cache_read_input_tokens": 14323388,
+        "cache_creation_input_tokens": 504059
+      },
+      "peak_context_tokens": 525610
     }
   ],
   "log": {
-    "sha256": "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450",
-    "bytes": 56377695,
-    "lines": 47267,
+    "sha256": "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c",
+    "bytes": 57250911,
+    "lines": 47750,
     "gzip_bytes": null,
-    "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
+    "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3478,6 +3492,14 @@
       "summary": "older-example-proofs · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-225600-older-example-proofs-319-972e6d34: passed: 1 passed step(s) in 1m29s, peak 574.5 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). 20261223-225600-older-example-proofs-336-81522942: passed: 1 passed step(s) in 1m34s, peak 470.4 MiB (estimated 8m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×8 Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "28a26b0c97a179051e27241c74dc433a2c2e3297ce1b942023668682573e9450"
+    },
+    {
+      "change_id": "orzylyolpkwywxvvwrptqsxpknkymmxq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the commit that a job was submitted with, and its level",
+      "body": "submit and resubmit stored a named commit as it was typed. The runner looked it up later, and by then the job's own commit had moved a branch or HEAD~1 on. The job ran at another commit than the one that was checked. If only the named commit had the job's setup request, the job also stated a format level that was too low.\n\nBoth commands now replace the name by the full commit ID first. The level, the look at the requests and the job's name follow from that commit. This holds for options, job files and manifests in both formats, and a preview shows the ID. A name that Git doesn't know is always refused.\n\nThe same manifest still gives the same jobs after the branch has moved, and a row's retry can give its commit any name. Rows from before keep their text. resubmit refuses an older row or resolution whose name can move, and says what to do instead.\n\nIn made-up repositories 28 of 49 jobs ran at another commit before, and none does now. Six jobs stated too low a level, and now state the right one. 28 planted faults were all noticed. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c"
     }
   ],
   "logs": {
@@ -5548,6 +5570,15 @@
       "lines": 47267,
       "gzip_bytes": null,
       "cutId": "2f17746e5b8f01783c60112a4ad3c67ff2fc5665e02a95172462d5cd5d4571f9",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e8990f616a8530a1c1c61f21169bd602c299d840c9f900c52e9cac210e07380c": {
+      "url": null,
+      "bytes": 57250911,
+      "lines": 47750,
+      "gzip_bytes": null,
+      "cutId": "f649f981c0f952689bc2ba37a7379caae7f17aa3856d4f83d2184a4497bef931",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

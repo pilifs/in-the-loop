@@ -1,0 +1,72 @@
+{
+  "id": "esc-e964277f4c0444f39f69b82b204e38e0",
+  "strategy": "job-level",
+  "date": "2026-12-27",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Job format",
+  "paths": [
+    "jobs/pipeline.py"
+  ],
+  "symbols": [
+    "jobs/pipeline.py::readiness_level",
+    "jobs/pipeline.py::cmd_submit",
+    "jobs/pipeline.py::cmd_resubmit"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "spy-14",
+  "head": "abae53ff363d3b3196bf9c00bbe296ebf8adfc3b",
+  "expected": "A job states the level that its request needs, wherever the job reads that request.",
+  "symptom": "A made-up job named a commit and, by its key, a request that only this commit had. It stated level 4, and the request needs 7.",
+  "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low",
+  "invariant": "The level of a job comes from the requests that the job will read.",
+  "cause": "readiness_level looked for the request's file only in this checkout.",
+  "miss": "missing scenario",
+  "whyMissed": "In every test of the level this checkout had the request, or the old job's commit had it.",
+  "lesson": "When a check moves to another place, move everything that depends on the same file.",
+  "next": "Look at the level again when a job can read its requests at yet another place.",
+  "related": [
+    "esc-f307f6c4425d433093a700c1067986b3",
+    "esc-f7e765c55f094bc5a84078c2b8f9d4e5"
+  ],
+  "guards": [
+    {
+      "selector": "jobs/test_formats.py::Submission.test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names",
+      "strategy": "unit",
+      "claim": "A job file and a manifest state level 7 if only the named commit has the request that needs it, alone or beside one of level 4.",
+      "control": "A higher level that the submitter states stays. Without a named commit the files here count, and a needed job adds no level.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::SubmittedAgain.test_a_job_that_is_submitted_again_states_the_level_of_its_request_at_the_commit_that_it_names",
+      "strategy": "unit",
+      "claim": "resubmit --revision states level 7 if only that commit has the request.",
+      "control": "Without --revision nobody has the request, and the job states no level.",
+      "reason": "resubmit asks the old job's commit first, which can lack the request.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    },
+    {
+      "selector": "jobs/test_delayed_setup.py::AnAdmission.test_the_line_moves_on_and_a_job_still_has_the_commit_that_was_looked_at",
+      "strategy": "tool",
+      "claim": "Real Git gives the request's level for submit and resubmit after this checkout has lost the file.",
+      "control": "The queue reads both jobs from their own commit, which lacks the request.",
+      "reason": "The other two tests make up what Git answers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "On 73cb266d64bb six made-up jobs state level 1 or none, and their request at the named commit needs 7.",
+    "fixed": "All six state 7.",
+    "evidence": "llm-dlc/loops/escape-k-results.md#a-commit-that-moved-and-a-level-that-was-too-low"
+  }
+}

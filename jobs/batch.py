@@ -21,6 +21,8 @@ session in what it writes, so two sessions, two workspaces or a submission kille
     title, the estimate or the priority.
   - **A job's id** is the batch's `created` time, its name, the row and the first characters of the work identity.
     A job whose file is already there with that work identity is left as it is, whoever wrote it.
+  - **A commit that a row names** goes into its job as the full ID. The same manifest keeps the commits of its first
+    submission. In a changed one, a name such as a branch means the commit that it is by then.
   - **A row whose work changed** (another revision, another task, other inputs) gets another id: a new job that
     names the old one under `supersedes`. That is not a retry. A rerun of the same job is an attempt of it
     (jobs/attempts.py), and a `resubmit` with other resources is a new job with the *same* work identity that
@@ -37,6 +39,7 @@ from __future__ import annotations
 
 import copy
 import fcntl
+import functools
 import hashlib
 import json
 import os
@@ -163,6 +166,36 @@ def job_id(created: str, batch: str, row: str, work: str, slug) -> str:
     return f"{stamp(created)}-{slug(batch, 20)}-{slug(row, 20)}-{work[:8]}"
 
 
+def manifest_digest(manifest: dict) -> str:
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+
+def rows_before(manifest: dict, p) -> tuple[bool, dict]:
+    """Whether this very manifest was submitted before, and for each row the works that it has had and the text that names the commit in its
+    job. That is the job that the manifest gave then, else the row's current one."""
+    rows = (read_map(p.ROOT, manifest["batch"]) or {}).get("rows") or {}
+    entry = p.ROOT / FOLDER / "history" / manifest["batch"] / f"{manifest_digest(manifest)}.json"
+    again, had = entry.is_file(), {}
+    for row, job in (json.loads(entry.read_bytes())["jobs"] if again else {row: at["current"] for row, at in rows.items()}).items():
+        path = p.layout.find_job(p.ROOT, job)
+        there = json.loads(path.read_bytes()) if path else {}
+        works = {past["work"] for past in rows.get(row, {}).get("history", [])}
+        had[row] = works | {(there.get("batch") or {}).get("work")}, p.job_revision(there)
+    return again, had
+
+
+def keep_text(job: dict, text: str | None, works, again: bool = False) -> bool:
+    """How a row's job names its commit is part of its work, so another name for the same commit would look like other work. This gives JOB the
+    TEXT from before if it is the start of the same ID, or if the manifest is submitted AGAIN, and if that makes it one of the WORKS."""
+    if not text or "source" not in job or not (again or str(job["source"]["revision"]).startswith(text.lower())):
+        return False
+    before = {**job, "source": {"revision": text}}
+    if work_identity(before) not in works:
+        return False
+    job["source"] = before["source"]
+    return True
+
+
 def expand(manifest: dict, p) -> list[dict]:
     """The job of each row, in the manifest's order, or Problem with everything that is wrong with the batch: the
     whole of it is checked before any of it is written. `p` is the pipeline module."""
@@ -192,6 +225,8 @@ def expand(manifest: dict, p) -> list[dict]:
         if (not isinstance(parent, str) or not NAME.fullmatch(parent) or not isinstance(submitted, dict)
                 or submitted.get("run") != "single-" + parent or submitted.get("phase") != "domain"):
             raise Problem(["the registered project parent needs a matching domain submission"])
+    before = functools.cache(lambda: rows_before(manifest, p))
+    look = functools.cache(p.commit_id)         # one question and one answer for a name, however many rows give it
     names = [r.get("row") if isinstance(r, dict) else None for r in rows]
     for name in sorted({n for n in names if names.count(n) > 1 and n is not None}):
         problems.append(f"row {name!r} is there {names.count(name)} times: a row's identity is its name")
@@ -207,6 +242,7 @@ def expand(manifest: dict, p) -> list[dict]:
         job = fill(copy.deepcopy(template), variables, where, problems)
         job.update(copy.deepcopy(row.get("override") or {}))
         job.setdefault("case", row["row"])
+        job["schema"] = p.JOB_SCHEMA_V2
         by_row.setdefault(row["row"], job)
     resolved = {}
 
@@ -231,6 +267,13 @@ def expand(manifest: dict, p) -> list[dict]:
                 needs.append(need)
         if needs or "needs" in job:
             job["needs"] = needs
+        if p.job_revision(job):
+            again, had = before()
+            works, text = had.get(row, ((), None))
+            if work_identity(job) not in works:      # as it is written the row hasn't had this work yet
+                unknown = p.fix_commit(job, look)
+                if not keep_text(job, text, works, again) and unknown:
+                    problems.append(f"row {row}: {unknown}")
         work = work_identity(job)
         if parent and (not job.get("projectWork") or job.get("labels", {}).get("proof-producer", [parent]) != [parent]):
             problems.append(f"row {row}: job does not belong to the registered project parent")
@@ -242,7 +285,6 @@ def expand(manifest: dict, p) -> list[dict]:
     for row, job in by_row.items():
         if identity(row) is None:
             continue
-        job["schema"] = p.JOB_SCHEMA_V2
         job["id"] = resolved[row]
         # Who and when, as the manifest says it: nothing of whoever happens to run the submission, so that two of
         # them write the same bytes. Who ran it is in their session's own record.
@@ -362,7 +404,7 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
     if misplaced := [f"row {job['batch']['row']}: {why}" for job in jobs for why in p.misplaced_requests(job)]:
         raise Problem(misplaced)
     batch = manifest["batch"]
-    manifest_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+    manifest_hash = manifest_digest(manifest)
     recording = not dry_run and os.environ.get("ITL_EVENT_CLI")
     if recording and observation is None:
         try:
@@ -389,9 +431,11 @@ def submit(manifest: dict, p, dry_run: bool = False, *, observation: Observation
             raise Problem([f"batch {batch} was created {earlier.get('created')}, and this manifest says {manifest['created']}: "
                            f"it is another batch (give it another name), or the manifest's `created` was changed (put it back)"])
         rows, report = dict((earlier or {}).get("rows") or {}), []
+        named = {(job["batch"]["row"], job["batch"]["work"]): p.job_revision(job) for job in jobs}
 
         def resolved(item, action="map-only", path=None):
-            report.append(item)
+            commit = named.get((item["row"], rows[item["row"]]["work"]))      # the row can keep a job of other work
+            report.append({**item, **({"source": commit} if commit else {})})
             if observation is not None:
                 observation.record(item, rows[item["row"]], action, path)
 

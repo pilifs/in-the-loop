@@ -15,6 +15,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -381,16 +382,87 @@ class Submission(unittest.TestCase):
         before = files()
         for how, named, *preview in (("options", "empty"), ("options", "another"), ("options", "damaged"), ("options", "empty", True),
                                      ("options", "unknown"), ("file", "empty"), ("manifest", "empty")):
-            why = f"{f'commit {commits[named]}' if named in commits else 'is not a commit of this repository, so it'} lacks the request {name},"
+            why = f"commit {commits[named]} lacks the request {name}," if named in commits else f"'unknown' is not a commit of this repository. Name one that has {name}, or none"
             with self.subTest(how=how, named=named, preview=preview), self.assertRaisesRegex(SystemExit, why):
                 submit(how, named, *preview)
             self.assertEqual(files(), before)
         submit("options", "right")
         job, = (json.loads(path.read_text()) for path in pipeline.layout.jobs(self.root).values())
-        self.assertEqual(job["source"], {"revision": "right"})
+        self.assertEqual(job["source"], {"revision": commits["right"]})
         (self.root / name).write_text(held["c" * 40, name])      # the job's own commit would carry this one, and `resolve` refuses it
         with self.assertRaisesRegex(SystemExit, f"{name} holds another operation"):
             submit("options", "right")
+
+    # guards: esc-f7e765c55f094bc5a84078c2b8f9d4e5
+    def test_a_job_keeps_the_commit_that_a_name_means_when_it_is_submitted(self):
+        """submit stored `main` as it was typed. The runner looked it up later, when the job's own commit was on top of it."""
+        commits, file = {"tag": "a" * 40, "^main": "^" + "a" * 40}, self.root / "said.json"
+
+        def resolve(name):
+            if name not in commits:
+                raise RuntimeError(f"git rev-parse: {name}")
+            found, commits["main"] = commits[name], "b" * 40      # main moves on with every look
+            return found
+        self.enterContext(patch.object(pipeline, "resolve", resolve))
+        self.enterContext(patch.object(os, "fsync"))      # nothing here is about a power cut
+        said = {"title": "At a commit", "description": DESCRIPTION}
+
+        def submit(how, name, dry_run=False):
+            commits["main"] = "a" * 40
+            first = {**said, "capabilities": ["B8"], "kind": "other", "steps": [{"name": "one", "run": "true"}], "revision": name}
+            second = {**said, "purpose": "build", "resources": {}, "steps": [{"run": "true"}], "source": {"revision": name}}
+            manifest = {"schema": pipeline.batch.MANIFEST_SCHEMA, "batch": "made-up", "created": "2026-12-26T00:00:00+00:00", "template": second, "rows": [{"row": "one"}]}
+            file.write_text(json.dumps({"file": {"schema": "itl-job/v2", **second}, "file, first format": first}.get(how, manifest)))
+            options = {"options": {**said, "purpose": "build", "run": ["true"], "revision": name}, "options, first format": {**said, "capability": ["B8"], "run": ["true"], "revision": name},
+                       "manifest": {"manifest": file, "json": True}}.get(how, {"from_file": file})
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                pipeline.cmd_submit(Given(**options, dry_run=dry_run))
+            return json.loads(out.getvalue()) if dry_run else [json.loads(path.read_text()) for path in pipeline.layout.jobs(self.root).values()]
+        named = lambda job: job["revision"] if "revision" in job else job["source"]["revision"]
+        for how in ("options", "options, first format", "file", "file, first format", "manifest"):
+            with self.subTest(how=how):
+                works = set()
+                for name in ("main", "tag"):      # two names of one commit are the same work
+                    shutil.rmtree(self.root / "verification", ignore_errors=True)
+                    job, = submit(how, name)
+                    self.assertEqual(named(job), "a" * 40)
+                    works.add(job["id"].rsplit("-", 1)[1])
+                self.assertEqual(len(works), 1)
+                shutil.rmtree(self.root / "verification")
+                preview = submit(how, "main", dry_run=True)
+                self.assertEqual(preview["rows"][0]["source"] if how == "manifest" else named(preview), "a" * 40)
+                for name in ("nowhere", "^main"):
+                    with self.assertRaisesRegex(SystemExit, re.escape(f"{name!r} is not a commit of this repository")):
+                        submit(how, name)
+                self.assertEqual(pipeline.layout.jobs(self.root), {})
+
+    # guards: esc-e964277f4c0444f39f69b82b204e38e0
+    def test_a_job_states_the_level_that_its_request_has_at_the_commit_that_it_names(self):
+        """submit looked for the request's file only here. A job that names a request by its key can come from another state of the line."""
+        there, here = {**self.request, "task": {"steps": [{"run": "true", "expectExit": 1}]}}, {**self.request, "door": {"ivy": ["https://dist.example.org/"]}}
+        key = pipeline.readiness.key
+        commits = {("a" * 40, f"{pipeline.readiness.FOLDER}/{key(request)}.json"): json.dumps(request) for request in (there, here)}
+        self.enterContext(patch.object(pipeline, "resolve", lambda name: "a" * 40))
+        self.enterContext(patch.object(pipeline, "show", lambda commit, path: commits.get((commit, path))))
+        pipeline.write_json(self.folder / f"{key(here)}.json", here)
+        file = self.root / "said.json"
+        base = {"title": "By its key", "description": DESCRIPTION, "purpose": "build", "environment": {"network": "none"}, "steps": [{"run": "true"}], "resources": {}}
+
+        def level(how, *requests, **more):
+            job = {**base, "needs": [{"job": "20261226-000000-another"}, *({"readiness": key(request)} for request in requests)], **more}
+            if how == "manifest":
+                document = {"schema": pipeline.batch.MANIFEST_SCHEMA, "batch": "made-up", "created": "2026-12-26T00:00:00+00:00", "template": job, "rows": [{"row": "one"}]}
+                return pipeline.batch.expand(document, pipeline)[0].get("format")
+            file.write_text(json.dumps({"schema": "itl-job/v2", **job}))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                pipeline.cmd_submit(Given(from_file=file, dry_run=True))
+            return json.loads(out.getvalue()).get("format")
+        named = {"source": {"revision": "main"}}
+        for how in ("file", "manifest"):
+            with self.subTest(how=how):
+                self.assertEqual([level(how, there, **named), level(how, here, there, **named), level(how, here, **named), level(how, **named)], [7, 7, 4, None])
+                self.assertEqual(level(how, there, **named, format=9), 9)      # a level that the submitter states beyond that stays
+                self.assertEqual([level(how, here), level(how, there)], [4, None])      # without a commit the files here count, as before
 
     # guards: esc-f307f6c4425d433093a700c1067986b3
     def test_the_first_job_for_a_new_request_states_the_level_that_the_request_needs(self):
