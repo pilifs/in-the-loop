@@ -2,7 +2,7 @@
 
 Round `lab-13`, 27 December 2026, on `889c62c7d877`. Only tests changed, no code of the checker. The round finishes
 [the record of the silent tests](../regressions/esc-1774fe349dca4d4481cd7a93d0ac09cd.json), after
-[round lab-12](java-21-tests-lab-12-results.md) had done so for [claims.rs](../../lib/tests/claims.rs).
+[round lab-12](java-21-tests-lab-12-results.md) had done so for [claims.rs](../../lib/tests/claims.rs) in `c5dcc0e42266`. The record now names this round's commit as the fix.
 
 ## What changed
 

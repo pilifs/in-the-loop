@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T01:36:08.525Z",
-  "duration_seconds": 322762,
+  "ended": "2026-12-27T01:36:49.595Z",
+  "duration_seconds": 322803,
   "stats": {
     "turns": 93,
-    "api_calls": 1757,
-    "tool_calls": 2360,
+    "api_calls": 1759,
+    "tool_calls": 2362,
     "tool_errors": 40,
     "compactions": 19,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3704,
-      "output_tokens": 2733437,
-      "cache_read_input_tokens": 540104288,
-      "cache_creation_input_tokens": 9463832
+      "input_tokens": 3708,
+      "output_tokens": 2735228,
+      "cache_read_input_tokens": 540626356,
+      "cache_creation_input_tokens": 9469473
     }
   },
   "tools": {
-    "Bash": 2309,
+    "Bash": 2311,
     "TaskStop": 20,
     "ToolSearch": 13,
     "Read": 4,
@@ -315,24 +315,24 @@
     {
       "index": 19,
       "started": "2026-12-26T22:00:48.904Z",
-      "ended": "2026-12-27T01:36:08.525Z",
+      "ended": "2026-12-27T01:36:49.595Z",
       "turns": 2,
-      "api_calls": 49,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 106,
-        "output_tokens": 60809,
-        "cache_read_input_tokens": 8834847,
-        "cache_creation_input_tokens": 237756
+        "input_tokens": 110,
+        "output_tokens": 62600,
+        "cache_read_input_tokens": 9356915,
+        "cache_creation_input_tokens": 243397
       },
-      "peak_context_tokens": 259307
+      "peak_context_tokens": 264948
     }
   ],
   "log": {
-    "sha256": "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a",
-    "bytes": 20876411,
-    "lines": 18753,
+    "sha256": "ec27c47db75b409bb034e6fa2210bc6ac80a9eed3fadbe88d9f73023dab9e84f",
+    "bytes": 20894748,
+    "lines": 18771,
     "gzip_bytes": null,
-    "cutId": "045e0825e8f8c32b2308293ca7523e8f11137b96b192f1d0cb777ab0236b2098",
+    "cutId": "d586ae43d6b3b50388ab49c8b543870a2f28366ab4e375176d8def61b0acf6cb",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1769,6 +1769,14 @@
       "summary": "Ask the last Java 21 and Java 8 questions of three test files",
       "body": "legacy_text.rs, cold_factory_lookup.rs and arithmetic.rs still left out questions, or asked the wrong Java, unless the default Java was the one image that a model of the checker holds for. legacy_text.rs now has one test for each Java, the cold lookup and the time stamps run under Temurin 21.0.13+9, and the shared helper does the same for Temurin 8u512. The test of dates in arithmetic.rs also returned early under Java 25, which the record didn't name. Its five claims about zone offsets are now a test of their own. Without the image each of these tests fails, or says on the terminal that it was skipped.\n\nA control in each file starts its real tests without the image. The reviewer found that such a control passed with a skip that only the test harness hears, because it used --nocapture. The control in claims.rs had the same hole. Both are repaired.\n\nWith Java 25 as the default, seven faults planted in a scratch copy of the checker each fail their new test. The old tests passed with five of them, and with the other two where the image was missing. The quick run 8b2c5fcd53424cf68c172b926cb9c7af passed 1,247 tests, and 215 replays agree. Slow tests haven't run. The checker isn't changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2be6b7f432c3795c5d747dbdd6f703923a93bde7318b5e3a4165f63bc692947a"
+    },
+    {
+      "change_id": "wlpykoupxovnvxkuxmlvylouyuswkvzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix of the tests that left out questions",
+      "body": "The record of the silent tests names the commit that settles its last three files. The results page says which commit had settled claims.rs. The quick tests that this change reaches passed. Slow tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec27c47db75b409bb034e6fa2210bc6ac80a9eed3fadbe88d9f73023dab9e84f"
     }
   ],
   "logs": {
@@ -3191,6 +3199,15 @@
       "lines": 18753,
       "gzip_bytes": null,
       "cutId": "045e0825e8f8c32b2308293ca7523e8f11137b96b192f1d0cb777ab0236b2098",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ec27c47db75b409bb034e6fa2210bc6ac80a9eed3fadbe88d9f73023dab9e84f": {
+      "url": null,
+      "bytes": 20894748,
+      "lines": 18771,
+      "gzip_bytes": null,
+      "cutId": "d586ae43d6b3b50388ab49c8b543870a2f28366ab4e375176d8def61b0acf6cb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
