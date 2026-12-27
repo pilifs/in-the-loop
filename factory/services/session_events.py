@@ -91,7 +91,11 @@ def _encode(value):
 
 def event(kind, operation, *, occurred, actor, **facts):
     """Build one v1 ITL event. The caller allocates the operation ID once, before retrying."""
-    _require(isinstance(kind, str) and kind in DECLARATIONS and _opaque(operation), "invalid event identity")
+    return _event(DECLARATIONS, kind, operation, occurred, actor, facts)
+
+
+def _event(declarations, kind, operation, occurred, actor, facts):
+    _require(isinstance(kind, str) and kind in declarations and _opaque(operation), "invalid event identity")
     _actor(actor)
     _require(isinstance(occurred, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z", occurred, re.ASCII),
              "expected UTC milliseconds")
@@ -100,7 +104,7 @@ def event(kind, operation, *, occurred, actor, **facts):
     except ValueError:
         raise Invalid("invalid event time") from None
     inputs = []
-    declaration = DECLARATIONS[kind]
+    declaration = declarations[kind]
     _facts(declaration, facts, inputs)
     if kind == "CutGitObserved":
         for field in ("landing", "line"):
@@ -229,7 +233,10 @@ class View:
 
     def joins(self):
         """Propose the same association on recovery, in either arrival order. Git is authoritative."""
-        for revision, (_, attempt) in sorted(self._winners.items()):
+        yield from self._joins(sorted(self._winners.items()))
+
+    def _joins(self, winners):
+        for revision, (_, attempt) in winners:
             if revision in self.bindings:
                 continue
             prep = self.prepared[attempt]
@@ -353,12 +360,17 @@ class View:
 
     def _add(self, row):
         item = validate(row)
-        kind, key, data = item["kind"], item["id"], item["data"]
+        key, data = item["id"], item["data"]
         _require(data["repo"] == self.repo, "different repository")
         if key in self.events:
             _require(self.events[key] == item, "event identity reused", Conflict)
             return False
         _require(len(self.events) < LIMIT, "prefix limit reached", Gap)
+        return self._apply(item)
+
+    def _apply(self, item):
+        """Apply one validated, fresh event after its reader's identity and size checks."""
+        kind, key, data = item["kind"], item["id"], item["data"]
         _require(all(ref in self.events for ref in item["inputs"]), "missing prerequisite", Gap)
         if kind in ("CutObserved", "CutGap"):
             self._position(data)

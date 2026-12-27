@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T13:56:23.534Z",
-  "duration_seconds": 362283,
+  "ended": "2026-12-27T14:58:19.050Z",
+  "duration_seconds": 365998,
   "stats": {
-    "turns": 48,
-    "api_calls": 6520,
-    "tool_calls": 13286,
-    "tool_errors": 159,
-    "compactions": 12,
+    "turns": 49,
+    "api_calls": 6716,
+    "tool_calls": 13660,
+    "tool_errors": 162,
+    "compactions": 13,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7809240,
-      "output_tokens": 2043630,
-      "cache_read_input_tokens": 1892920367,
+      "input_tokens": 8007504,
+      "output_tokens": 2107058,
+      "cache_read_input_tokens": 1924789031,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 6351,
-    "exec": 6256,
-    "apply_patch": 471,
+    "Bash": 6522,
+    "exec": 6450,
+    "apply_patch": 480,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -283,6 +283,9 @@
     "~/code/in-the-loop-u33-keeper/factory/services/session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_events.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_journal.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_parts.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_scale.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/session_scale_index.py",
     "~/code/in-the-loop-u33-keeper/factory/services/session_sources.py",
     "~/code/in-the-loop-u33-keeper/factory/session-commits.md",
     "~/code/in-the-loop-u33-keeper/factory/session-events.md",
@@ -294,6 +297,7 @@
     "~/code/in-the-loop-u33-keeper/factory/test_run.py",
     "~/code/in-the-loop-u33-keeper/factory/test_session_commits.py",
     "~/code/in-the-loop-u33-keeper/factory/test_session_events.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_session_scale.py",
     "~/code/in-the-loop-u33-keeper/jobs/README.md",
     "~/code/in-the-loop-u33-keeper/jobs/test_setup.py",
     "~/code/in-the-loop-u33-keeper/lib/README.md",
@@ -353,6 +357,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/pair-verdicts.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-commits.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-cuts.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/session-scale.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/strategy-discovery.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/turn-silence.json",
@@ -543,24 +548,38 @@
     {
       "index": 12,
       "started": "2026-12-27T08:31:39.530Z",
-      "ended": "2026-12-27T13:56:23.534Z",
+      "ended": "2026-12-27T14:05:10.668Z",
       "turns": 7,
-      "api_calls": 659,
+      "api_calls": 674,
       "usage": {
-        "input_tokens": 694725,
-        "output_tokens": 196093,
-        "cache_read_input_tokens": 208623194,
+        "input_tokens": 701629,
+        "output_tokens": 202009,
+        "cache_read_input_tokens": 216802432,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 543086
+      "peak_context_tokens": 549874
+    },
+    {
+      "index": 13,
+      "started": "2026-12-27T14:05:10.682Z",
+      "ended": "2026-12-27T14:58:19.050Z",
+      "turns": 1,
+      "api_calls": 181,
+      "usage": {
+        "input_tokens": 191360,
+        "output_tokens": 57512,
+        "cache_read_input_tokens": 23689426,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 195827
     }
   ],
   "log": {
-    "sha256": "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd",
-    "bytes": 60083699,
-    "lines": 53246,
+    "sha256": "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703",
+    "bytes": 61863596,
+    "lines": 54805,
     "gzip_bytes": null,
-    "cutId": "3f1dc67533282f0804ef64ac37c8891a6c2810ae26f0ee47459400615205bab3",
+    "cutId": "d09b3afe7f696ab075640ae81209e459fb5d0ef2de3ec4cb764477fc93fcc3c3",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1741,6 +1760,38 @@
       "summary": "Link the verdict rehearsal regression to the verified repair",
       "body": "Record the exact repair and the before and after checks for temporary staging across fixtures. The dry-selected guard passed in 564fb7053a5a4d64a20028a10369a0a7. All 228 replay cases, the inventory, guide and retired name checks passed separately. The broad dry selection retained slower methods and was left out.",
       "log_sha256": "5ffa0dc96fa3299784f141a9a9cdf53a584d5af0e038a2631a791d4a59efa6dd"
+    },
+    {
+      "change_id": "rlpzqsxrqwrysrnpotnoulstrystzyqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Continue a disposable session journal past the first page",
+      "body": "Fence each bounded batch with the ITL head and commit its ordered digest with its events. Reuse the v1 transition checks on a private versioned projection. Rebuild from audited history and a separately pinned position. No existing reader, writer or permission changes behavior. Five isolated continuation checks passed including both writer races, lost reply, mixed pages and cold recovery across 1024. Nine quick v1 checks and 231 replays agreed. The broad preview still included slower checks and was left unstarted.",
+      "log_sha256": "e0c05753166aaaa1ba49e4f4ac998f288ceb6bea5d7c5963a0215dbde722ea02"
+    },
+    {
+      "change_id": "prwttuyumyzyyxzuzoryklwpmrksmurm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind a wide pin list only after verifying all its ordered parts",
+      "body": "Keep single v1 preparations whenever they fit. Preserve one logical ID, full envelope and child links across bounded records, and retain the actual wire evidence for retries. An incomplete group cannot get a binding or authorize work. Distinguish a moving journal from a gap at the final read fence. Nine selected isolated checks passed including the 31, 32, 33 and 61 pin cases, a near-limit event, partial recovery and substitution controls. All 231 saved replays agreed. No broad or slow suite was started.",
+      "log_sha256": "8cfd7abfe3189f69b4cd7755948c850aab47488e4342fba10c83f2aa6df84eb5"
+    },
+    {
+      "change_id": "snkzmlomxtnytxtozktzznypxqkontpp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document bounded session reads and the remaining archive limit",
+      "body": "Record the isolated continuation and cold recovery contract, physical and logical preparation records, and scratch limits. A nine-event update fetched exactly nine rows at prior sizes 128, 1024 and 4096. An independent process reopened at 1025, retried and appended one event. Four selected quick checks, the guide example, 231 replays and all 217 link checks passed. The broad test preview included slower checks and remained unstarted.",
+      "log_sha256": "f80d0d471a8b9956a9c7ab48775cfba3fee6ae023bd453afe6c2fe4e89e32091"
+    },
+    {
+      "change_id": "okmvrvruqtmsrwlnxslosluuqwmnnoor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the parent cut before recording a binding part",
+      "body": "A child can precede its root pin in the ordered transport. Its parent must already be a sealed cut. Reject a missing parent or an observation during preflight so neither can leave a stranded part. Both cases left the sequence unchanged in the disposable journal. All five selected wide binding tests passed, including a root pin in a later part. All 231 saved cases agreed. The broad preview still selected slower tests and was left unstarted.",
+      "log_sha256": "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703"
     }
   ],
   "logs": {
@@ -2965,6 +3016,42 @@
       "lines": 53246,
       "gzip_bytes": null,
       "cutId": "3f1dc67533282f0804ef64ac37c8891a6c2810ae26f0ee47459400615205bab3",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e0c05753166aaaa1ba49e4f4ac998f288ceb6bea5d7c5963a0215dbde722ea02": {
+      "url": null,
+      "bytes": 61318541,
+      "lines": 54136,
+      "gzip_bytes": null,
+      "cutId": "03af5367f7ba3d2e26d931e567e8adee89120e94c7b37eecd1a2e44f7db552d8",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "8cfd7abfe3189f69b4cd7755948c850aab47488e4342fba10c83f2aa6df84eb5": {
+      "url": null,
+      "bytes": 61535307,
+      "lines": 54348,
+      "gzip_bytes": null,
+      "cutId": "5e09d928a45b00bc5479cc9b9fcc2ab0df5a5ae3e006fa365658aa379c1299d8",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f80d0d471a8b9956a9c7ab48775cfba3fee6ae023bd453afe6c2fe4e89e32091": {
+      "url": null,
+      "bytes": 61758598,
+      "lines": 54630,
+      "gzip_bytes": null,
+      "cutId": "0ffe6d6160f3bb7988af87d3673c83f7010d2c9c043bc55a60e920e07730acbf",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "1f33ed31897940ecc5abd65f0263960b5b3b94cb2071c5cc04e94f2c98a6d703": {
+      "url": null,
+      "bytes": 61863596,
+      "lines": 54805,
+      "gzip_bytes": null,
+      "cutId": "d09b3afe7f696ab075640ae81209e459fb5d0ef2de3ec4cb764477fc93fcc3c3",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
