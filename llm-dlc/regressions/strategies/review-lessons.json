@@ -69,6 +69,69 @@
       "tests": [
         "lib/tools/test_review_lessons.py::Lessons.test_stable_ties_and_bounded_display_keep_controls_out_of_text"
       ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_two_frequent_terms_need_another_clue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A common word pair needs additional support while a distinctive pair can qualify.",
+      "reason": "Compare the same register with two frequent terms and then replace just one with a word found in a single record.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_two_frequent_terms_need_another_clue"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_an_account_of_a_direct_match_or_reference_stays_in_the_short_view"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Accounts of a scoped match or reference remain discoverable without becoming more suggestions.",
+      "reason": "Ask by path and by reference ID, then compare the companion IDs against both short and structured answers.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_an_account_of_a_direct_match_or_reference_stays_in_the_short_view"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_an_invalid_optional_gap_marks_the_answer_incomplete"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A damaged gap field leaves an incomplete answer beside a usable exact record.",
+      "reason": "Give a number for a gap, hold the required record fields fixed and check the named problem and exit.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_an_invalid_optional_gap_marks_the_answer_incomplete"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_a_self_reference_or_missing_target_is_not_another_account"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Self references cannot establish another account.",
+      "reason": "Use one unresolved target and one record that names itself. Both must identify the record and field.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_a_self_reference_or_missing_target_is_not_another_account"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_deleted_changed_record_and_missing_or_empty_register_stay_visible"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing or empty registers and a deleted changed record give visible gaps.",
+      "reason": "Vary folder availability separately from a missing ID in a changed scope.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_deleted_changed_record_and_missing_or_empty_register_stay_visible"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_either_direction_of_a_link_precedes_invariants_then_text"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Direct links in either direction and equal invariants outrank word overlap.",
+      "reason": "Rank a link with no terms, a distinctive invariant and a sentence match together, then try only a failure category.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_either_direction_of_a_link_precedes_invariants_then_text"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_correction_in_the_other_direction_and_shared_failure_evidence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The correction overrides a copy while evidence shared by different suggestions stays visible.",
+      "reason": "Use the reverse correction link and compare two distinct symptoms with the same first revision and evidence. The rarer pair should appear first.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_correction_in_the_other_direction_and_shared_failure_evidence"
+      ],
       "alternative": "lib/tools/test_review_lessons.py::Lessons.test_paraphrased_terms_find_two_lessons_and_one_repeated_sighting"
     }
   ]

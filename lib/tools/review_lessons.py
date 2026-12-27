@@ -10,7 +10,8 @@ _COMMON = frozenset("""
 the and are for has had have was were its with when then than after before from into that this those these
 out but only can cannot not how what where why which who may still would should could did each every
 all any both same other two one without through while under over about such between also first last use
-must own their never there then than before after another later new earlier second even keep them since
+must own their never there another later new earlier second even keep them since
+anything something everything nothing someone somebody anyone anybody nobody
 test run ran file change changed case check checked failure fail failed error missing scenario integration
 weak assertion review guard record report result unknown issue fix fixed defect escape
 """.split())
@@ -51,13 +52,15 @@ def _groups(register, problems):
     copies, corrected, corrections, links = {}, set(), set(), defaultdict(set)
     for row in register:
         key = row["id"]
+        if "gap" in row and not isinstance(row["gap"], str):
+            problems.append(f"{key} · invalid gap")
         first = row.get("firstFailure") or row.get("head")
         signature = (first if isinstance(first, str) else None, row["evidence"], " ".join(row["symptom"].casefold().split()))
         join(key, copies.setdefault(signature, key))
         for field in _LINKS:
             values = row.get(field, [])
             for other in values if isinstance(values, list) else [values]:
-                if not isinstance(other, str) or other not in parent:
+                if not isinstance(other, str) or other not in parent or other == key:
                     problems.append(f"{key} · unresolved {field} reference")
                 elif field in ("related", "recurrenceOf"):
                     links[key].add(other)
@@ -84,7 +87,11 @@ def _match(row, source, query, terms, frequencies, links):
     invariant = row.get("invariant", "")
     same = bool(source and invariant == source.get("invariant") and len(_terms(invariant)) >= 2)
     linked = reference in links[key]
-    if not (linked or shared or same or len(common) >= 2):
+    # A pair of common words matches far too much of a large register. In a small register
+    # allow a term in up to eight records before treating its frequency as informative.
+    rare = max(8, (len(terms)-1)//50)
+    enough = len(common) >= 3 or len(common) == 2 and min(frequencies[w] for w in common) <= rare
+    if not (linked or shared or same or enough):
         return None
     # Prefer explicit relationships, symbols, equal invariants, then overlap. Break ties toward rarer words.
     rank = (linked, bool(shared), same, len(common), -sum(frequencies[t] for t in common))
@@ -116,10 +123,22 @@ def _suggest(register, exact, seeds, query, problems):
                                   also=[r for r in members if r is not primary])))
     ranked.sort(key=lambda item: item[1]["id"])
     ranked.sort(key=lambda item: item[0], reverse=True)
-    return dict(suggestions=[s for _, s in ranked[:3]], candidates=len(ranked), companions=companions)
+    suggestions = [s for _, s in ranked[:3]]
+    # A submission can have multiple faults described on the same page. Retain distinct
+    # accounts, but show the shared source before a reader treats them as corroboration.
+    for item in suggestions:
+        row = item["record"]
+        first = row.get("firstFailure")
+        item["sameEvidenceAs"] = [other["id"] for other in (s["record"] for s in suggestions)
+                                  if other["id"] != row["id"] and isinstance(first, str)
+                                  and re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", first)
+                                  and first == other.get("firstFailure") and row["evidence"] == other["evidence"]]
+    return dict(suggestions=suggestions, candidates=len(ranked), companions=companions)
 
 
 def _short(value, limit=115):
+    if not isinstance(value, str):
+        return "unavailable"
     text = " ".join("".join(c if c.isprintable() else " " for c in value).split())
     return text if len(text) <= limit else text[:limit-1] + "…"
 
@@ -147,6 +166,10 @@ def _lines(data, query, files):
     lines = [f"Exact scope  {len(rows)} · needs work {len(pending)} · guard health {data['guardHealth']}"]
     if data["registerIssues"]:
         lines.append(f"Incomplete register · {len(data['registerIssues'])} issues · {_short(data['registerIssues'][0])}")
+    if other := data["companions"]:
+        ids = ", ".join(r["id"] for r in other[:3])
+        lines.append(f"Other accounts of scope or reference · {len(other)} · {ids}" +
+                     (" · more in --full" if len(other) > 3 else ""))
     # Give the strongest path and an outstanding follow-up a place even in a very large scope.
     shown = {}
     for r in [*direct[:1], *gaps[:1], *pending[:1], *direct, *pending, *rows]:
@@ -171,6 +194,8 @@ def _lines(data, query, files):
             extra = f" · other accounts {len(item['also'])} ({', '.join(states)})"
         if why["matched"] != r["id"]:
             extra += " · matched " + why["matched"]
+        if item["sameEvidenceAs"]:
+            extra += " · same first-failure revision and evidence as " + ", ".join(item["sameEvidenceAs"])
         sightings = len({s["evidence"] for a in [r, *item["also"]] for s in a.get("sightings", [])})
         if sightings:
             extra += f" · additional sightings {sightings}"

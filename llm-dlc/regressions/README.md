@@ -23,14 +23,16 @@ needed the runner's own mirror. The recheck needed declared inputs in isolation.
 
 Exact results and their follow-ups stay separate from up to three suggestions. The reader uses the
 local register. A record ID or VF supplies reference words, symbols, invariant and explicit links.
-Links rank first, then shared symbols, then equal invariants. Word matches need two shared terms
-after ignoring common words, case and simple plural endings. More shared words rank higher,
-with rarer words and then record ID breaking ties. The `miss` category adds no weight.
+Links rank first, then shared symbols, then equal invariants. Word matches ignore case, common
+words and simple plural endings. Three shared terms qualify. Two qualify if at least one occurs
+in at most 2% of the records or at most eight records, whichever is greater. More shared words
+rank higher, with rarer words and then record ID breaking ties. The `miss` category adds no weight.
 
 Treat each suggestion as a question for review. Check the classification, first failure, evidence
 and fix before comparing support. Explicit copies and corrections stay together, as do records with
 the same original revision, evidence and symptom. A later sighting gives no extra vote. Related
-failures can need different fixes. A common commit alone cannot settle whether failures are independent.
+failures can need different fixes. If two suggestions share a first-failure revision and evidence,
+the reader flags the overlap. Check the original observations before counting independent failures.
 
 Use `--full` for the complete records or `--json` for `records`, `needsWork`, `suggestions` and
 `registerIssues`. An incomplete register returns 1 and keeps readable matches. Follow one ID with

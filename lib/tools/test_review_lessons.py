@@ -159,3 +159,87 @@ class Lessons(unittest.TestCase):
         self.assertNotIn("z"*130, cli.render(a))
         self.assertIn("z"*130, cli.render(a, full=True))
         self.assertEqual(cli.render(a, as_json=True), cli.render(tests.escapes(self.scope, related="folders torn"), as_json=True))
+
+    # guards: esc-eddd3820169b47cfbd7e03ecc81f6f86
+    def test_two_frequent_terms_need_another_clue(self):
+        for n in range(12, 36):
+            capture(self.root, id=key(n), symptom=f"Orchard table in region {n}", evidence=f"p.md#{n}")
+        capture(self.root, id=key(36), symptom="Orchard table lost the spindle.")
+        weak = tests.escapes(self.scope, related="table orchard")
+        self.assertEqual(weak.data["candidates"], 0)
+        specific = tests.escapes(self.scope, related="spindle orchard")
+        self.assertEqual([s["id"] for s in specific.data["suggestions"]], [key(36)])
+
+    # guards: esc-56e9a4dd39124c8cb603afdb74025039
+    def test_an_account_of_a_direct_match_or_reference_stays_in_the_short_view(self):
+        for shown in (tests.escapes("storage/move.py", related=self.words),
+                      tests.escapes(self.scope, related=key(2))):
+            self.assertEqual([r["id"] for r in shown.data["companions"]], [key(3)])
+            self.assertIn(key(3), cli.render(shown))
+            self.assertFalse({key(2),key(3)} & {s["id"] for s in shown.data["suggestions"]})
+
+    # guards: esc-0fc96fb56fcd4ad8a3161812e751a8ee
+    def test_an_invalid_optional_gap_marks_the_answer_incomplete(self):
+        capture(self.root, id=key(8), paths=[self.scope], gap=15)
+        answer = tests.escapes(self.scope, related=self.words)
+        self.assertEqual(answer.code, 1)
+        self.assertFalse(answer.data["complete"])
+        self.assertIn(key(8), cli.render(answer))
+        self.assertIn("gap", answer.data["registerIssues"][0])
+        self.assertIn(key(1), cli.render(answer))
+
+    # guards: esc-860c6601f75f4396a26a73c59d292bd2
+    def test_a_self_reference_or_missing_target_is_not_another_account(self):
+        for target in (key(8),key(99)):
+            capture(self.root, id=key(8), duplicateOf=target)
+            shown = tests.escapes(self.scope, related=self.words)
+            self.assertEqual(shown.code, 1)
+            self.assertIn(key(8), shown.data["registerIssues"][0])
+            self.assertIn("duplicateOf", cli.render(shown))
+
+    def test_deleted_changed_record_and_missing_or_empty_register_stay_visible(self):
+        with self.assertRaises(tests.Refused):
+            tests.escapes(related=self.words)
+        with patch.object(test_costs, "changed_paths", return_value=[f"{escapes.FOLDER}/{key(90)}.json"]):
+            answer = tests.escapes(changed=True, related=self.words)
+            self.assertEqual(answer.code, 1)
+            self.assertEqual(answer.data["changedIds"], [key(90)])
+            self.assertIn(key(90), cli.render(answer))
+        other = self.root/"other"
+        with patch.object(tests, "ROOT", other):
+            for label in ("register unavailable", "empty register"):
+                answer = tests.escapes(self.scope, related=self.words)
+                self.assertEqual(answer.code, 1)
+                self.assertIn(label, cli.render(answer))
+                self.assertFalse(answer.data["complete"])
+                if not other.exists():
+                    (other/escapes.FOLDER).mkdir(parents=True)
+
+    def test_either_direction_of_a_link_precedes_invariants_then_text(self):
+        invariant = "Deliveries preserve the seal"
+        capture(self.root, id=key(20), invariant=invariant, symptom="Marked crates outside warehouse", related=[key(21)])
+        capture(self.root, id=key(21), symptom="Mirrors reflect sunlight", evidence="other.md")
+        capture(self.root, id=key(22), invariant=invariant, symptom="Double entry")
+        capture(self.root, id=key(23), symptom="Marked crates outside warehouse delayed", evidence="second.md")
+        result = tests.escapes(self.scope, related=key(20)).data["suggestions"]
+        self.assertEqual([s["id"] for s in result], [key(21),key(22),key(23)])
+        self.assertTrue(result[1]["reason"]["sameInvariant"])
+        self.assertTrue(tests.escapes(self.scope, related=key(21)).data["suggestions"][0]["reason"]["linked"])
+        for n in (20, 22):
+            capture(self.root, id=key(n), invariant="missing scenario", symptom=f"a file {n}")
+        self.assertEqual(tests.escapes(self.scope, related=key(20)).data["suggestions"], [])
+
+    def test_correction_in_the_other_direction_and_shared_failure_evidence(self):
+        capture(self.root, id=key(20), symptom="Parcel weight", correctedBy=key(21))
+        capture(self.root, id=key(21), symptom="Scale changed", lesson="Check the scale")
+        answer = tests.escapes(self.scope, related="weight parcel")
+        self.assertIn("matched "+key(20), cli.render(answer))
+        self.assertIn("Check the scale", cli.render(answer))
+        for n, text in ((22, "Saffron coral"), (23, "Kestrel brass"), (24, "Saffron alone")):
+            capture(self.root, id=key(n), symptom=text, firstFailure="9"*40, evidence="first.md#both")
+        shown = tests.escapes(self.scope, related="brass saffron coral kestrel")
+        a,b = shown.data["suggestions"]
+        self.assertEqual([a["id"], b["id"]], [key(23),key(22)])
+        self.assertEqual(a["sameEvidenceAs"], [key(22)])
+        self.assertEqual(b["sameEvidenceAs"], [key(23)])
+        self.assertIn("same first-failure revision and evidence as "+key(22), cli.render(shown))

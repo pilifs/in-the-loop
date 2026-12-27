@@ -1,0 +1,43 @@
+{
+  "id": "esc-56e9a4dd39124c8cb603afdb74025039",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review lessons",
+  "head": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "firstFailure": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "submitted": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "paths": [
+    "lib/tools/review_lessons.py"
+  ],
+  "originalRun": "6745db75b82e4f7eb52435865dd09ffb",
+  "detectingRun": "Q250 independent review",
+  "symptom": "A copy of the exact path match appeared in the structured answer but disappeared from the short view. Using the original record as a reference lost the same notice.",
+  "evidence": "llm-dlc/loops/review-lessons-results.md#other-accounts",
+  "expected": "Related accounts belonging to a direct match or a reference must remain discoverable.",
+  "invariant": "Related accounts belonging to a direct match or a reference must remain discoverable.",
+  "cause": "The short answer only printed the companion count for suggested groups.",
+  "whyMissed": "The controls compared the two suggestions and missed the accounts of an exact hit.",
+  "miss": "weak assertion",
+  "next": "Show the number and identity of additional accounts in scope.",
+  "lesson": "Use the original as an exact match, then as a reference, and look for its copy in both views.",
+  "strategy": "review-lessons",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-lessons-results.md#other-accounts",
+    "failure": "A copy of the exact path match appeared in the structured answer but disappeared from the short view. Using the original record as a reference lost the same notice.",
+    "fixed": "Related accounts belonging to a direct match or a reference must remain discoverable."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_review_lessons.py::Lessons.test_an_account_of_a_direct_match_or_reference_stays_in_the_short_view",
+      "strategy": "unit",
+      "claim": "Related accounts belonging to a direct match or a reference must remain discoverable.",
+      "control": "Use an original as a scope and then as the reference. Its copy never supplies a separate suggestion.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-lessons-results.md#other-accounts"
+      }
+    }
+  ]
+}
