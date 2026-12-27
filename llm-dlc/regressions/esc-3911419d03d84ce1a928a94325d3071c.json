@@ -1,0 +1,44 @@
+{
+  "id": "esc-3911419d03d84ce1a928a94325d3071c",
+  "paths": [
+    "factory/campaign_evidence/boundaries.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "An otherwise valid disposable Git copy failed when TMPDIR was unset.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Use the runtime temporary root without the variable and reject an external path.",
+  "expected": "Use the actual temporary directory and keep Git reads inside its resolved boundary.",
+  "invariant": "Use the actual temporary directory and keep Git reads inside its resolved boundary.",
+  "cause": "The path check indexed an optional environment variable and compared different path forms.",
+  "miss": "missing scenario",
+  "whyMissed": "The runner normally supplies an absolute TMPDIR.",
+  "lesson": "Use the runtime temporary root without the variable and reject an external path.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_git_uses_the_resolved_scratch_directory",
+      "strategy": "tool",
+      "claim": "Use the actual temporary directory and keep Git reads inside its resolved boundary.",
+      "control": "Use the runtime temporary root without the variable and reject an external path.",
+      "reason": "Observe the actual disposable Git path or object inside an isolated directory.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "An otherwise valid disposable Git copy failed when TMPDIR was unset.",
+    "fixed": "Use the actual temporary directory and keep Git reads inside its resolved boundary."
+  }
+}

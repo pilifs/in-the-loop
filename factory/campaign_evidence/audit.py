@@ -71,6 +71,10 @@ class Audit:
 
     def finish(self, judge, *, full):
         if self.complete:
+            for index, fact in enumerate(self.facts):
+                if not isinstance(fact.get("ref"), str):
+                    self.conflict("extra-fact")
+                    self.rows[index] = BAD
             for remaining in self.refs.values():
                 for index in remaining:
                     self.conflict("extra-fact")

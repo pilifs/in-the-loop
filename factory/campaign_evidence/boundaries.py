@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 
 from factory.base.refs import JOURNAL, LINE, PREFIX, full_sha, key
 from factory.campaign_rehearsal import evidence
@@ -16,11 +17,12 @@ from .audit import exact, metadata, require
 class Git:
     """Read detached evidence under the supplied scratch directory, without discovery or fetching."""
     def __init__(self, root):
-        self.path = Path(root).absolute()
+        self.path = Path(root).resolve()
         self.git = self.path / ".git"
-        scratch = Path(os.environ["TMPDIR"]).resolve()
-        require(self.path.is_relative_to(scratch) and self.git.resolve() == self.git and self.git.is_dir()
-                and not (self.git / "objects/info/alternates").exists())
+        scratch = Path(tempfile.gettempdir()).resolve()
+        if (not self.path.is_relative_to(scratch) or self.git.resolve() != self.git or not self.git.is_dir()
+                or (self.git / "objects/info/alternates").exists()):
+            raise OSError("unavailable disposable repository")
 
     def read(self, *args):
         env = dict(PATH="/usr/bin:/bin", HOME=str(self.path), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
@@ -45,11 +47,26 @@ class Git:
     def descriptor(self, oid):
         return decode(self.read("cat-file", "commit", full_sha(oid)).partition(b"\n\n")[2])
 
+    def edits(self, head, paths):
+        """A two-parent automatic merge needs a separate witness. Never write a trial tree."""
+        parents = self.read("show", "--no-patch", "--no-notes", "--format=%P", full_sha(head), "--").decode().split()
+        if len(parents) > 1:
+            possible = set()
+            for oid in [head, *parents]:
+                possible.update(self.read("ls-tree", "-rz", "--name-only", full_sha(oid)).decode().split("\0"))
+            require(set(paths) <= possible and len(set(paths)) == len(paths))
+            return False
+        names = self.read("diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
+                          full_sha(parents[0]), head, "--").decode().split("\0")[:-1] if parents else []
+        require(exact(names, paths))
+        return True
+
 
 class Boundaries:
     def __init__(self, audit, archive, source, claim, code, repository):
         self.audit, self.archive = audit, archive
         self.confirmed, self.used_checks, self.used_receipts = set(), set(), set()
+        self.used_observations = set()
         self.grants, self.commands, self.bases, self.sent = {}, {}, {}, {}
         self.git = Git(repository) if repository is not None else None
         meta = metadata(source)
@@ -119,11 +136,14 @@ class Boundaries:
         elif kind in ("CampaignDecision", "CampaignBranch"):
             self.inputs(row, [data["previous"]])
         elif kind == "CampaignRound":
-            self.inputs(row, [data["member"], data["branch"]])
+            self.inputs(row, sorted([data["member"], data["branch"]]))
         elif kind == "PairHandoff":
             self.inputs(row, [data["member"]])
         elif kind == "CampaignDelivery":
-            self.inputs(row, [data["batch"]])
+            refs = [data["batch"]]
+            if "previous" in data:
+                refs.extend([data["grant"], data["previous"]])
+            self.inputs(row, sorted(refs))
         if row["kind"] in ("CampaignDelivery", "DispatchDelivery"):
             self.commands[row["id"]] = "pending"
         if row["kind"] in ("CampaignReceipt", "DispatchReceipt"):
@@ -134,7 +154,7 @@ class Boundaries:
             grant = row["data"].get("grant")
             if row["kind"] == "CampaignReceipt":
                 grant = self.by_id[row["data"]["delivery"]]["event"]["data"]["grant"]
-            if grant in self.grants and row["data"].get("result") != "acknowledged":
+            if grant in self.grants and row["data"].get("result") not in ("acknowledged", "withdrawn"):
                 terms = self.grants[grant]
                 require(terms["start"] <= raw["recorded"]["at"] / 1000 < terms["until"])
 
@@ -147,21 +167,27 @@ class Boundaries:
         if self.raw:
             require(self.by_id[row["id"]]["event"]["inputs"] == refs)
 
-    def permission(self, row, view):
+    def permission(self, row, view, active):
         data = row["data"]
+        if data["action"] == "revoke":
+            self.inputs(row, [active])
         doc = self.archive.get("documents", {}).get(data["document"])
         if doc is None:
             return False
         require(key(doc) == data["document"] and key([GRANT, doc]) == row["id"] and doc["action"] == data["action"])
+        require(doc["format"] == campaign_dispatch.FORMAT)
         if doc["action"] == "approve":
             require(exact(doc["commission"], campaign_dispatch.identity(dict(view, control=doc["commission"]["control"])))
                     and doc["membership"] == view["head"])
-            require(doc["format"] == campaign_dispatch.FORMAT and type(doc["sequence"]) is int
+            require(doc["namespace"] and type(doc["sequence"]) is int
                     and doc["sequence"] >= 1 and doc["start"] < doc["until"])
             self.inputs(row, [doc["membership"]])
             self.grants[row["id"]] = doc
         else:
-            require(doc["campaign"] == view["campaign"] and doc["grant"] in self.grants)
+            require(doc["campaign"] == view["campaign"] and doc["grant"] == active)
+            if active not in self.grants:
+                return False
+            require(doc["namespace"] == self.grants[active]["namespace"])
         # The accepted journal is the authority for the recorded decision. Never
         # present a copy of the unsigned permission as proof of its signing.
         if not self.raw:
@@ -189,6 +215,10 @@ class Boundaries:
         return bool(self.git)
 
     def ref(self, row):
+        saved = self.archive.get("observations", {}).get(row["id"])
+        if saved is not None:
+            self.used_observations.add(row["id"])
+        observed = self.observed(row, saved)
         if not self.git:
             return False
         data = row["data"]
@@ -197,8 +227,10 @@ class Boundaries:
         commits = self.git.brings(self.bases[data["campaign"]], head)
         require(sorted(set(commits) - {head}) == data["contains"])
         # A claimed past ref movement needs the corresponding independently captured observation.
-        saved = self.archive.get("observations", {}).get(row["id"])
-        return self.observed(row, saved)
+        if not self.git.edits(head, data["edits"]):
+            self.audit.missing("automatic-merge-edits")
+            return False
+        return observed
 
     def observed(self, row, saved):
         if not saved:
@@ -272,6 +304,7 @@ class Boundaries:
             for ident, expected in self.commands.items():
                 require(self.by_id[ident]["command"]["state"] == expected)
         require(self.used_receipts == set(self.archive.get("receipts", {})))
+        require(self.used_observations == set(self.archive.get("observations", {})))
         require(self.used_checks == {(i, part) for i, entries in self.archive.get("checks", {}).items() for part in entries})
         if self.git and self.writer:
             require(self.git.ref(LINE) == self.writer["line"] and self.git.ref(JOURNAL) == self.writer["journal"])

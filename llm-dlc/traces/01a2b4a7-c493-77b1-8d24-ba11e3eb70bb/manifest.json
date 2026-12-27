@@ -12,32 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T14:52:16.304Z",
-  "duration_seconds": 53703,
+  "ended": "2026-12-27T15:15:26.847Z",
+  "duration_seconds": 55093,
   "stats": {
     "turns": 15,
-    "api_calls": 1008,
-    "tool_calls": 1893,
-    "tool_errors": 27,
+    "api_calls": 1063,
+    "tool_calls": 2012,
+    "tool_errors": 28,
     "compactions": 2,
     "peak_context_tokens": 550074,
     "usage": {
-      "input_tokens": 1291422,
-      "output_tokens": 422663,
-      "cache_read_input_tokens": 281048110,
+      "input_tokens": 1335556,
+      "output_tokens": 439399,
+      "cache_read_input_tokens": 288614916,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 992,
-    "Bash": 826,
-    "apply_patch": 75
+    "exec": 1047,
+    "Bash": 883,
+    "apply_patch": 82
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/docs/architecture.md",
     "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
+    "~/code/in-the-loop-fac/factory/campaign-evidence.md",
     "~/code/in-the-loop-fac/factory/campaign_evidence/audit.py",
     "~/code/in-the-loop-fac/factory/campaign_evidence/boundaries.py",
     "~/code/in-the-loop-fac/factory/campaign_evidence/integration.py",
@@ -77,10 +78,12 @@
     "~/code/in-the-loop-fac/factory/services/selection_review.py",
     "~/code/in-the-loop-fac/factory/services/selection_sources.py",
     "~/code/in-the-loop-fac/factory/test_campaign_evidence.py",
+    "~/code/in-the-loop-fac/factory/test_campaign_evidence_review.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
     "~/code/in-the-loop-fac/factory/test_review_continuity.py",
+    "~/code/in-the-loop-fac/llm-dlc/loops/campaign-evidence-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
     "~/code/in-the-loop-fac/replays/pairs/component.py"
   ],
@@ -116,24 +119,24 @@
     {
       "index": 2,
       "started": "2026-12-27T14:40:45.840Z",
-      "ended": "2026-12-27T14:52:16.304Z",
+      "ended": "2026-12-27T15:15:26.847Z",
       "turns": 0,
-      "api_calls": 89,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 112079,
-        "output_tokens": 16598,
-        "cache_read_input_tokens": 7558724,
+        "input_tokens": 156213,
+        "output_tokens": 33334,
+        "cache_read_input_tokens": 15125530,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 114280
+      "peak_context_tokens": 158067
     }
   ],
   "log": {
-    "sha256": "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be",
-    "bytes": 10188203,
-    "lines": 8171,
+    "sha256": "218fa0b9456e896ededef2e67e16f9afc9cb413036f30aae27da328e179fb379",
+    "bytes": 10666000,
+    "lines": 8611,
     "gzip_bytes": null,
-    "cutId": "e7b1248b34a7e0fe065cbe18d0910660e861d825d139f8cc8d227edbb588c472",
+    "cutId": "6a5897869af4207f0fa8872834b32cf63c8df8201aa35bfea762fefe69dc777e",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -338,6 +341,14 @@
       "summary": "Check campaign rehearsal claims against pinned records",
       "body": "Compare the rehearsal reader's claims with the recorded event order, identities, task and delivery history, current review, checks and writer receipts. Keep the scenario verdict separate. The read-only module reports each supported, missing or contradictory fact without sharing its source details.\n\nThe three retained sequences support 145 individual facts and leave 54 missing. None establishes the whole scenario. The full joint result needs separate evidence, including the actual admission and reviewed part revisions.\n\nQuick series 9d48c719f8c64c5984c77c47fcf24390 passed 256 targets, ran 2,514 tests, skipped 15 and matched 231 replays across 39 components. With isolated scratch and explicit time selection, 2,214 slower tests were left out. No full default, slower suite, history run or proof tier ran.",
       "log_sha256": "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be"
+    },
+    {
+      "change_id": "kqnznyyzqkmnunurwltznwtvkwrvkpmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check rehearsal claims through withdrawals and pauses",
+      "body": "Keep delivery replacements bound to their withdrawn predecessor and the same recipient. Distinguish coordination from pair work, honor the branch actor and the subject under pause, and check revocation inputs. Compare raw input order and Git edits, keep merges with incomplete proof open, resolve the scratch root and reject surplus claims without references.\n\nNine review guards failed on 86593c620c0e and passed with these changes. Quick series 23eafc1af5c647f2a1d3f55a47f0a014 passed 257 targets, ran 2538 tests, skipped 15 and matched 231 replays and all nine guards. The selection left out 2200 slower tests.",
+      "log_sha256": "218fa0b9456e896ededef2e67e16f9afc9cb413036f30aae27da328e179fb379"
     }
   ],
   "logs": {
@@ -563,6 +574,15 @@
       "lines": 8171,
       "gzip_bytes": null,
       "cutId": "e7b1248b34a7e0fe065cbe18d0910660e861d825d139f8cc8d227edbb588c472",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "218fa0b9456e896ededef2e67e16f9afc9cb413036f30aae27da328e179fb379": {
+      "url": null,
+      "bytes": 10666000,
+      "lines": 8611,
+      "gzip_bytes": null,
+      "cutId": "6a5897869af4207f0fa8872834b32cf63c8df8201aa35bfea762fefe69dc777e",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

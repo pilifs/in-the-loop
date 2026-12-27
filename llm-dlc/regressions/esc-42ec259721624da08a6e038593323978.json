@@ -1,0 +1,44 @@
+{
+  "id": "esc-42ec259721624da08a6e038593323978",
+  "paths": [
+    "factory/campaign_evidence/audit.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "An added effect and admission without references escaped the extra fact check.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Add two claims without references with and without an independent capture.",
+  "expected": "Each claim must consume an observation in the complete record.",
+  "invariant": "Each claim must consume an observation in the complete record.",
+  "cause": "Only facts with string references entered the index.",
+  "miss": "missing scenario",
+  "whyMissed": "The extra effect test copied a referenced fact.",
+  "lesson": "Add two claims without references with and without an independent capture.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_an_extra_unreferenced_effect_conflicts_with_a_complete_record",
+      "strategy": "unit",
+      "claim": "Each claim must consume an observation in the complete record.",
+      "control": "Add two claims without references with and without an independent capture.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "An added effect and admission without references escaped the extra fact check.",
+    "fixed": "Each claim must consume an observation in the complete record."
+  }
+}

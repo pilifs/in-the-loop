@@ -128,7 +128,17 @@ class Records:
             view = self.active[name]
             require(d["previous"] == self.branch_ids.get(name, next(r for r in self.cuts
                     if self.cuts[r]["campaign"] == name)) and d["membership"] == view["head"]
-                    and d["generation"] == view["generation"] and campaigns.owner(user) == view["manager"])
+                    and d["generation"] == view["generation"])
+            dispatcher = user == campaigns.DISPATCHER
+            require(dispatcher or campaigns.owner(user) == view["manager"])
+            if action == "retire":
+                require(dispatcher and not view["retained"])
+                self.audit.missing("retirement-workspace")
+            if action == "open":
+                require(view["state"] not in campaigns.TERMINAL and d["head"] == view["base"])
+            if action in ("advance", "incorporate"):
+                require(not dispatcher and not view["holds"] and
+                        (view["eligible"] or action == "incorporate" and view["state"] == "consolidating"))
             self.branches[name] = campaign_branches.step(self.branches.get(name), d)
             self.branch_ids[name] = i
             if action in ("advance", "incorporate"):
@@ -192,6 +202,51 @@ class Records:
             require(record["kind"] == "CampaignIntegration" and record["doc"]["item"] == d["item"]
                     and record["doc"]["revision"] == d["revision"] and record["doc"]["positive"] is True)
 
+    def exchange(self, view, doc):
+        """Validate the two ends of a coordination message. It gives nobody a task."""
+        op, args = doc["operation"], doc["arguments"]
+        target, = doc["recipients"]
+        require(doc["assignment"] is None and doc["evidence"])
+        terms = self.bounds.grants.get(doc["grant"])
+        if not terms:
+            self.audit.missing("exchange-origin")
+        else:
+            require(op in terms["operations"] and terms["membership"] == doc["evidence"][0])
+            origin = terms["origin"]
+        if op == "parent":
+            require(not args and target == dict(owner=view["manager"], seat="manager", role="manager")
+                    and doc["sender"] != view["manager"] and (not terms or doc["sender"] == origin["owner"]))
+        else:
+            require(doc["sender"] == view["manager"] and target["owner"] != view["manager"]
+                    and (not terms or target == dict(origin, seat=origin["name"])))
+            if op == "summary":
+                require(set(args) == {"asof"} and args["asof"] in doc["evidence"]
+                        and self.cuts[args["asof"]]["campaign"] == view["campaign"])
+            elif "task" in args:
+                require(set(args) == {"task", "reason"} and args["reason"] in ("scope", "decision")
+                        and args["task"] in self.queues[view["campaign"]]["tasks"])
+                require(any(self.seen[e]["kind"] == "CampaignQueueEntry" and
+                            self.seen[e]["data"]["campaign"] == view["campaign"] for e in doc["evidence"]))
+            else:
+                require(set(args) == {"item", "reason"} and args["reason"] in ("scope", "authority", "decision", "uncertain")
+                        and self.works[args["item"]]["campaign"] == view["campaign"]
+                        and any(self.seen[e]["data"].get("item") == args["item"] for e in doc["evidence"]))
+
+    def replacement(self, data, sent, ident):
+        batch, recipient, grant = data["batch"], data["owner"], data["grant"]
+        prior = data["previous"]
+        require(sent["latest"].get(recipient) == prior and self.deliveries[prior]["state"] == "withdrawn"
+                and ident == dispatch.replacement(batch, recipient, prior, grant))
+        original = sent["doc"]["grant"]
+        if grant != original:
+            before, after = (self.bounds.grants.get(g) for g in (original, grant))
+            if not before or not after:
+                self.audit.missing("replacement-grant")
+                return
+            earlier = dict(before["commission"], control=after["commission"]["control"])
+            require(exact(earlier, after["commission"]) and sent["doc"]["operation"] in after["operations"]
+                    and all(exact(before[k], after[k]) for k in ("origin", "objective", "work", "namespace")))
+
     def messages(self, row, user):
         d, k, i = row["data"], row["kind"], row["id"]
         name, who = d.get("campaign"), row["actor"].get("owner")
@@ -199,11 +254,12 @@ class Records:
             require(user == dispatch.OPERATOR and d["action"] in ("approve", "revoke"))
             view = self.active[name]
             opening = d["action"] == "approve"
+            prior = self.grants.get(name, (None,))[0]
+            witnessed = self.bounds.permission(row, view, prior)
             if opening:
                 self.grants[name] = (i, view["generation"])
             else:
                 require(self.grants.pop(name))
-            witnessed = self.bounds.permission(row, view)
             self.expect("grant", owner=name, by="Filip", state="open" if opening else "revoked",
                         missing=None if witnessed else "grant-document")
         elif k == "CampaignDispatch":
@@ -211,8 +267,14 @@ class Records:
             self.bounds.inputs(row, dispatch.inputs(doc))
             require(view["eligible"] and self.grants[name] == (d["grant"], view["generation"])
                     and d["grant"] == doc["grant"] and d["operation"] == doc["operation"]
-                    and doc["sender"] == who == view["manager"] and dispatch.batch_id(doc) == i
+                    and doc["sender"] == who and who and dispatch.batch_id(doc) == i
                     and key(doc) == d["document"] and set(doc["evidence"]) <= self.seen.keys())
+            pending = {s["owner"] for s in doc["recipients"]}
+            if doc["operation"] in campaign_dispatch.EXCHANGE:
+                self.exchange(view, doc)
+                self.batches[i] = dict(pending=pending, work=None, doc=doc, latest={}, campaign=name)
+                return
+            require(who == view["manager"])
             item = doc["arguments"]["item"]
             work = self.works[item]
             require(exact(dict(doc["assignment"], item=item), work) and item == key(doc["assignment"])
@@ -222,19 +284,26 @@ class Records:
             self.bounds.work(doc, work)
             if doc["operation"] != "start":
                 self.audit.missing("unverified-operation")
-            self.batches[i] = dict(pending={s["owner"] for s in doc["recipients"]}, work=work, doc=doc)
+            self.batches[i] = dict(pending=pending, work=work, doc=doc, latest={}, campaign=name)
         elif k == "CampaignDelivery":
             batch, recipient = d["batch"], d["owner"]
             sent, view = self.batches[batch], self.active[name]
             doc, work = sent["doc"], sent["work"]
-            require(who == view["manager"] and work["campaign"] == name and d["document"] == key(doc)
-                    and recipient in sent["pending"] and d["grant"] == doc["grant"]
-                    and self.grants[name] == (d["grant"], view["generation"])
-                    and i == dispatch.recipient_id(batch, recipient))
-            sent["pending"].remove(recipient)
-            self.deliveries[i] = dict(actor=recipient, sender=who, state=None, item=work["item"], grant=d["grant"],
-                message=dict(id=i, owner=name, to=self.people[recipient], what=doc["operation"],
-                             about=short(work["task"]), generation=work["generation"], session=self.sessions[name, work["team"]]))
+            require(who == doc["sender"] and sent["campaign"] == name and d["document"] == key(doc)
+                    and self.grants[name] == (d["grant"], view["generation"]))
+            if "previous" in d:
+                self.replacement(d, sent, i)
+            else:
+                require(recipient in sent["pending"] and d["grant"] == doc["grant"]
+                        and i == dispatch.recipient_id(batch, recipient))
+                sent["pending"].remove(recipient)
+            sent["latest"][recipient] = i
+            message = None
+            if work:
+                message = dict(id=i, owner=name, to=self.people[recipient], what=doc["operation"],
+                               about=short(work["task"]), generation=work["generation"], session=self.sessions[name, work["team"]])
+            self.deliveries[i] = dict(actor=recipient, sender=who, state=None, item=work and work["item"],
+                                      campaign=name, generation=view["generation"], grant=d["grant"], message=message)
         elif k == "DispatchDraft":
             require(who == d["author"])
             self.audit.missing("ordinary-approval-material")
@@ -254,19 +323,23 @@ class Records:
             private = "item" in entry
             require(private == (k == "CampaignReceipt"))
             require(i == key([dispatch.PREFIX if private else "receipt", delivery, state]))
-            require((who or user["id"]) == entry["actor" if state in ("read", "acknowledged") else "sender"])
+            if not (private and state == "withdrawn" and user == campaigns.DISPATCHER):
+                require((who or user["id"]) == entry["actor" if state in ("read", "acknowledged") else "sender"])
             previous, body = entry["state"], entry["message"]
             require(previous in {
                 "attempting": (None,), "accepted": ("attempting",), "offered": ("attempting",),
-                "unknown": ("attempting",), "withdrawn": (None,), "expired": (None,), "stale": (None,),
+                "unknown": ("attempting",), "withdrawn": (None, "attempting", "accepted", "unknown") if private else (None,),
+                "expired": (None,), "stale": (None,),
                 "read": ("attempting", "accepted", "offered", "unknown") if private else
                         (None, "attempting", "accepted", "offered", "unknown"),
                 "acknowledged": ("read",),
             }[state])
             if private and state in ("attempting", "read"):
-                view = self.active[body["owner"]]
-                require(view["eligible"] and self.grants[body["owner"]] == (entry["grant"], body["generation"]))
+                view = self.active[entry["campaign"]]
+                require(view["eligible"] and self.grants[entry["campaign"]] == (entry["grant"], entry["generation"]))
             entry["state"] = state
+            if body is None:
+                return
             if state == "read":
                 if previous in (None, "attempting"):
                     self.expect("message", **body, result="sent")

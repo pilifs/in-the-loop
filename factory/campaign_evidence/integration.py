@@ -39,6 +39,10 @@ class Integration:
         i, d, doc = row["id"], row["data"], row["doc"]
         name, action = d["campaign"], d["action"]
         view = store.active[name]
+        paused = view["state"] == "paused"
+        # A pause records a new head. It can preserve a decision about the
+        # prior cut, but cannot authorize a new submission.
+        underlying = store.seen[view["head"]]["data"]["previous"] if paused else view["head"]
         branch = store.branch_ids[name]
         if action == "advance":
             branch = store.seen[branch]["data"]["previous"]
@@ -104,7 +108,7 @@ class Integration:
             require(type(doc["positive"]) is bool and target["kind"] == "CampaignIntegration"
                     and fields["action"] in ("trial", "freeze") and checked.get("operation") != "child"
                     and checked["checks"]["result"] == "passed" and checked["control"] == doc["control"]
-                    and all(d[k] == fields[k] for k in ("branch", "campaign", "membership")))
+                    and fields["membership"] == underlying and all(d[k] == fields[k] for k in ("branch", "campaign")))
             self.verdicts[doc["subject"]] = row
             self.expect("review", owner=name, revision=checked["candidate"], base=checked.get("base") or checked["line"],
                         verdict="yes" if doc["positive"] else "no")
@@ -114,6 +118,10 @@ class Integration:
             require(frozen == self.freezes[name])
             subject = store.seen[frozen]
             result = doc["result"]
+            phase = view["previousState"] if paused else view["state"]
+            require(phase == "consolidating")
+            if paused and result in ("unknown", "accepted"):
+                require(result == "accepted" and self.attempts.get(frozen) == "unknown")
             rules.answer(self.attempts.get(frozen), result)
             self.attempts[frozen] = result
             source = subject["doc"]
@@ -121,13 +129,13 @@ class Integration:
                 review = self.verdicts.get(frozen)
                 require(review and review["doc"]["positive"] is True and review["seq"] < row["seq"])
                 require(review["doc"]["control"] == source["control"] == doc["control"]
-                        and review["data"]["membership"] == subject["data"]["membership"] == view["head"]
+                        and review["data"]["membership"] == subject["data"]["membership"] == underlying
                         and subject["data"]["branch"] == branch
                         and source["candidate"] == store.branches[name]["head"]
                         and source["queue"] == store.queue_ids[name] and source["members"] == self.included[name]
-                        and view["state"] == "consolidating" and not view["holds"] and name not in self.acceptances)
+                        and not view["holds"] and name not in self.acceptances)
             if result == "accepted":
-                combined = rules.combined(view, dict(source, id=frozen), dict(review["doc"], id=review["id"]))
+                combined = rules.combined(store.cuts[underlying], dict(source, id=frozen), dict(review["doc"], id=review["id"]))
                 self.acceptances[name] = combined
                 self.bounds.admission(row, combined)
             else:

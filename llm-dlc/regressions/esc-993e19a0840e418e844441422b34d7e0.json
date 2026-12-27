@@ -1,0 +1,45 @@
+{
+  "id": "esc-993e19a0840e418e844441422b34d7e0",
+  "paths": [
+    "factory/campaign_evidence/records.py",
+    "factory/campaign_evidence/boundaries.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "A recorded summary to the advisor failed because it had no assignment.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Follow a summary and a parent exchange and reject a mismatched recipient.",
+  "expected": "Coordination has its own sender and recipient and cannot claim pair work.",
+  "invariant": "Coordination has its own sender and recipient and cannot claim pair work.",
+  "cause": "Every dispatch was treated as work for a pair.",
+  "miss": "missing scenario",
+  "whyMissed": "The preserved batches all assign tasks.",
+  "lesson": "Follow a summary and a parent exchange and reject a mismatched recipient.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_coordination_is_not_a_pair_assignment",
+      "strategy": "unit",
+      "claim": "Coordination has its own sender and recipient and cannot claim pair work.",
+      "control": "Follow a summary and a parent exchange and reject a mismatched recipient.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "A recorded summary to the advisor failed because it had no assignment.",
+    "fixed": "Coordination has its own sender and recipient and cannot claim pair work."
+  }
+}

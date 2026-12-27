@@ -74,6 +74,89 @@
       "alternative": "replay:campaign-evidence:made-up/reused-read",
       "strategy": "real boundary",
       "shrink": "One return descriptor stand-in with independent changes to each required field."
+    },
+    {
+      "claim": "The round depends on exactly the two recorded inputs in canonical order.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_round_inputs_follow_the_journal"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Compare both lexical orders with one substituted dependency. The raw test prefix ended before the first round. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "Use the actual temporary directory and keep Git reads inside its resolved boundary.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_git_uses_the_resolved_scratch_directory"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Use the runtime temporary root without the variable and reject an external path. The runner normally supplies an absolute TMPDIR. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "real boundary",
+      "shrink": "Observe the actual disposable Git path or object inside an isolated directory."
+    },
+    {
+      "claim": "Each claim must consume an observation in the complete record.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_an_extra_unreferenced_effect_conflicts_with_a_complete_record"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Add two claims without references with and without an independent capture. The extra effect test copied a referenced fact. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "An authorized actor may withdraw an unread notice. Only its latest withdrawn delivery can be replaced for the same recipient.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_only_withdrawn_deliveries_can_be_replaced"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Follow a withdrawn attempt through a retry and compare a retry on a live delivery. The retained traces continue from an unknown attempt to a read. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "A pause preserves the prior frozen inputs for observations. It grants no new attempt.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_a_pause_preserves_the_frozen_subject"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Keep the subject fixed across a pause and compare a new attempt during the pause. The last kept verdict ends before a pause. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "The branch actor depends on the operation and retirement requires release of all teams.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_retirement_belongs_to_the_dispatcher"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Compare dispatcher retirement with a manager and a retained team. The retained sequences contain no terminal branch retirement. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "Coordination has its own sender and recipient and cannot claim pair work.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_coordination_is_not_a_pair_assignment"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Follow a summary and a parent exchange and reject a mismatched recipient. The preserved batches all assign tasks. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "A revocation must name the active grant from the same namespace in both the document and the input.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_revocation_names_the_active_grant"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Change only the input, namespace, format or active grant. The saved sequences omit the grant documents. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "deterministic test"
+    },
+    {
+      "claim": "A supported edit list needs independent Git evidence.",
+      "tests": [
+        "factory/test_campaign_evidence_review.py::Boundaries.test_a_branch_observation_must_match_the_git_paths"
+      ],
+      "alternative": "replay:campaign-evidence:made-up/reused-read",
+      "reason": "Compare a recorded edit with a made-up path on one disposable revision. The Git control varied only canonical receipts. The three-read replay has neither an event history nor a Git boundary.",
+      "strategy": "real boundary",
+      "shrink": "Observe the actual disposable Git path or object inside an isolated directory."
     }
   ]
 }

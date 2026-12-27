@@ -60,7 +60,8 @@ result in separate custody. Use only invented data and disposable stores.
   substitution or source order cannot be changed in the claim. A later
   capture needs its own independent pin and fresh review.
 - `--code DIR` and `--repository DIR` select disposable, self-contained Git
-  copies under `TMPDIR`. No path is taken from the report. The code copy
+  copies under the process's resolved temporary directory. Set `TMPDIR`
+  to the scratch root before starting. No path is taken from the report. The code copy
   must contain the pinned tree and the last revision of every mapped part.
   The run copy supplies the repository identity, objects, writer and receipt
   references. No checkout, fetching, signing, merge or change to a ref takes
@@ -90,6 +91,20 @@ Reconcile later holds, supersession, withdrawals, extra effects and unresolved
 attempts against a fresh final cut. Counts or a list of plausible IDs do not
 supply any missing record.
 
+A withdrawal can end an unread attempt. A replacement must point back to
+that exact withdrawal for the same recipient. A coordination message to
+or from an advisor supplies no pair assignment. A pause still permits an
+observation about a prior frozen submission. It cannot start a fresh one.
+These checks operate on the source records and the claims that LAB can
+extract. If extraction fails, the result cannot establish the claims.
+
+For a one-parent commit the file list must match Git's diff. For a merge,
+the verifier rejects paths absent from the commit and all parents, but
+leaves the automatic merge comparison missing. Constructing a trial tree
+would require a write. Other limits include the state of a retired
+workspace and any synthetic dispatch clock that differs from the journal
+clock. Supply a contemporaneous capture for time comparisons.
+
 ## Interpret the answer
 
 - **Contradictory**, exit 1. An assertion conflicts with the pinned evidence.
@@ -104,5 +119,7 @@ supply any missing record.
 
 [Tests](test_campaign_evidence.py) cover the existing illustrative closure,
 individual supported facts, corrupted sources and a disposable Git descriptor.
+The [review controls](../llm-dlc/loops/campaign-evidence-results.md)
+exercise withdrawals, retries, paused decisions and source boundaries.
 The [strategy](../llm-dlc/regressions/strategies/campaign-evidence.json)
 distinguishes the saved comparison from the separate boundary checks.
