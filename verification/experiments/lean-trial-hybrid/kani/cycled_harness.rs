@@ -393,6 +393,34 @@ mod proofs {
 
         let pt = eval_cycled_64(enc, c_raw, p_raw, r_raw);
         assert!(pt.wide_sum_fits_no_overflow);
+        assert!((-2_305_843_009_213_693_952..=2_305_843_009_213_693_951).contains(&pt.c));
+        assert!((0..4).contains(&pt.p));
+        assert!((0..2).contains(&pt.r));
+
+        // Preimage / carrier surjectivity: every mathematical carrier tuple quantified by
+        // Lean's `hKani` (`-2^61 <= c <= 2^61 - 1, 0 <= p < 4, 0 <= r < 2`) survives the
+        // 62/2/1-bit `sext`/`zext` carrier decoding unchanged (ruling out a collapsed decoder
+        // such as `if c == 1 { 0 } else { c }` that would silently drop `x = 6..=11`).
+        if (-2_305_843_009_213_693_952..=2_305_843_009_213_693_951).contains(&c_raw)
+            && p_raw < 4
+            && r_raw < 2
+        {
+            assert_eq!(pt.c, c_raw);
+            assert_eq!(pt.p, i64::from(p_raw));
+            assert_eq!(pt.r, i64::from(r_raw));
+            assert_eq!(
+                pt.all_conditions_hold,
+                lean_condition_premise_64(c_raw, i64::from(p_raw), i64::from(r_raw))
+            );
+            if pt.all_conditions_hold {
+                assert!(pt.no_intermediate_wrap);
+                assert_eq!(
+                    i128::from(pt.word),
+                    2 * (3 * i128::from(c_raw) + i128::from(p_raw)) + i128::from(r_raw)
+                );
+            }
+        }
+
         let expected = lean_condition_premise_64(pt.c, pt.p, pt.r);
         assert_eq!(pt.all_conditions_hold, expected);
         if pt.all_conditions_hold {
@@ -501,30 +529,43 @@ mod proofs {
     }
 
     /// Premise-mismatch control (expected to PASS locally in Kani):
-    /// changing just one shared premise (`width = 32` instead of `64`) produces a locally valid
-    /// 32-bit Kani proof, which the hybrid Agreement Checker must reject when paired with the
-    /// unchanged 64-bit Lean proof.
+    /// changing just one shared premise (`width = 32` instead of `64`, covering BOTH
+    /// `offset = 0` and `offset = i64::MAX` so `width` is the sole changed premise) produces a
+    /// locally valid 32-bit Kani proof, which the hybrid Agreement Checker must reject when paired
+    /// with the unchanged 64-bit Lean proof.
     #[kani::proof]
     fn kani_premise_control_width32_local_pass() {
-        let enc = encode_cycled(32, trial_shape(0), all(32), Safeguard::Intact);
-        assert!(!enc.entered_fallback);
-        assert_eq!(enc.first as i32, KANI_WIDTH32_MISMATCH_CONTRACT.cycle_first as i32);
-        assert_eq!(enc.last as i32, KANI_WIDTH32_MISMATCH_CONTRACT.cycle_last as i32);
-        assert_eq!(enc.places, KANI_WIDTH32_MISMATCH_CONTRACT.carrier_cycles_signed_bits);
+        let enc0 = encode_cycled(32, trial_shape(0), all(32), Safeguard::Intact);
+        let enc_max = encode_cycled(32, trial_shape(i64::MAX), all(32), Safeguard::Intact);
+        assert!(!enc0.entered_fallback);
+        assert!(enc_max.entered_fallback);
+        assert_eq!(enc0.active_offset, 0);
+        assert_eq!(enc_max.active_offset, 0);
+        assert_eq!(enc0.first as i32, KANI_WIDTH32_MISMATCH_CONTRACT.cycle_first as i32);
+        assert_eq!(enc0.last as i32, KANI_WIDTH32_MISMATCH_CONTRACT.cycle_last as i32);
+        assert_eq!(enc0.places, KANI_WIDTH32_MISMATCH_CONTRACT.carrier_cycles_signed_bits);
+        assert_eq!((enc_max.first, enc_max.last, enc_max.places), (enc0.first, enc0.last, enc0.places));
 
         let c_raw: i32 = kani::any();
         let p_raw: u8 = kani::any();
         let r_raw: u8 = kani::any();
-        let (c, p, r, word, holds) = eval_cycled_32(&enc, c_raw, p_raw, r_raw);
-        let exact = 6 * i128::from(c) + 2 * i128::from(p) + i128::from(r);
-        let expected = -357_913_942 <= c
-            && c <= 357_913_941
-            && (0..3).contains(&p)
-            && (0..2).contains(&r)
+        let (c0, p0, r0, word0, holds0) = eval_cycled_32(&enc0, c_raw, p_raw, r_raw);
+        let (cm, pm, rm, wordm, holdsm) = eval_cycled_32(&enc_max, c_raw, p_raw, r_raw);
+        assert_eq!((c0, p0, r0, word0, holds0), (cm, pm, rm, wordm, holdsm));
+
+        if (-(1i32 << 29)..=(1i32 << 29) - 1).contains(&c_raw) && p_raw < 4 && r_raw < 2 {
+            assert_eq!((c0, p0, r0), (c_raw, i32::from(p_raw), i32::from(r_raw)));
+        }
+
+        let exact = 6 * i128::from(c0) + 2 * i128::from(p0) + i128::from(r0);
+        let expected = -357_913_942 <= c0
+            && c0 <= 357_913_941
+            && (0..3).contains(&p0)
+            && (0..2).contains(&r0)
             && (i128::from(i32::MIN)..=i128::from(i32::MAX)).contains(&exact);
-        assert_eq!(holds, expected);
-        if holds {
-            assert_eq!(i128::from(word), exact);
+        assert_eq!(holds0, expected);
+        if holds0 {
+            assert_eq!(i128::from(word0), exact);
         }
     }
 }

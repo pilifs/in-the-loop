@@ -12,28 +12,28 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:11:33Z",
-  "ended": "2026-12-27T12:41:09Z",
-  "duration_seconds": 16176,
+  "ended": "2026-12-27T12:45:08Z",
+  "duration_seconds": 16415,
   "stats": {
     "turns": 1,
-    "api_calls": 61,
-    "tool_calls": 89,
+    "api_calls": 66,
+    "tool_calls": 95,
     "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 383303,
+    "peak_context_tokens": 398812,
     "usage": {
-      "input_tokens": 621488,
-      "output_tokens": 141434,
-      "cache_read_input_tokens": 12837986,
+      "input_tokens": 641185,
+      "output_tokens": 150478,
+      "cache_read_input_tokens": 14772650,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 41,
-    "Bash": 35,
+    "Read": 42,
+    "Bash": 38,
     "update_steps": 6,
     "Write": 5,
-    "Edit": 2
+    "Edit": 4
   },
   "files_touched": [
     "verification/experiments/lean-trial-hybrid/README.md",
@@ -46,24 +46,24 @@
     {
       "index": 0,
       "started": "2026-12-27T08:11:33Z",
-      "ended": "2026-12-27T12:41:09Z",
+      "ended": "2026-12-27T12:45:08Z",
       "turns": 1,
-      "api_calls": 61,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 621488,
-        "output_tokens": 141434,
-        "cache_read_input_tokens": 12837986,
+        "input_tokens": 641185,
+        "output_tokens": 150478,
+        "cache_read_input_tokens": 14772650,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 383303
+      "peak_context_tokens": 398812
     }
   ],
   "log": {
-    "sha256": "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211",
-    "bytes": 1010290,
-    "lines": 168,
+    "sha256": "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c",
+    "bytes": 1041543,
+    "lines": 181,
     "gzip_bytes": null,
-    "cutId": "4635c895075eafc4fddbcdee4c5bb059bd0ecb4933967a008d3e1ac58b5e2547",
+    "cutId": "0366df128ea2d11d6aa61d1e33fd2712208f96805162fac3ad9c4c1d5a770805",
     "generation": 1,
     "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5"
   },
@@ -76,6 +76,14 @@
       "summary": "Add Lean and Kani hybrid cycled-input trial (Q116)",
       "body": "Demonstrate how a Lean 4.36.0 integer representation theorem and a Kani 0.69.0 (CBMC 6.11.0) bounded Rust check together verify Blaster::cycled on 64-bit signed inputs for cycle size 3 and unit size 2 (constant 0, no extra words) at offsets 0 and i64::MAX under verification/experiments/lean-trial-hybrid/. Lean proves Euclidean decomposition, explicit boundary witnesses (MIN, -1, 0, 1, MAX), mutated-safeguard emptiness, and Modus Ponens composition under foundational-v1; Kani verifies branch selection, carrier bit widths, Sums modular wrapping, sum_fits, 64-bit reconstruction without wrap, and safeguard-removal and -1-exclusion controls. check.rs binds the seven common trial Git objects, checks 803-node gate-DAG correspondence, enforces 14-field premise agreement, rejects mismatched local proofs, and demonstrates zero-Lean-execution reuse across a Rust-only guard refactor. Verified with check.rs, doc_links.py --changed, sync.py scan, and test_costs.py run --changed (54/55 quick suites and 222 replays passed; test_workflow_replay bwrap namespace creation unavailable inside outer sandbox; --slow omitted per quick-tests-only rule).",
       "log_sha256": "e5f4da7be36713e1b8a37af2535f690c9f92320d27254246163bdffdc906c211"
+    },
+    {
+      "change_id": "owztnykoryqxypmquzlstwlsvxuvvxun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Assert carrier preimage surjectivity and both-offset 32-bit control",
+      "body": "Adopt reviewer lc-r-3 advice on cycled_harness.rs so every mathematical carrier tuple quantified by Lean's hKani (-2^61 <= c <= 2^61 - 1, 0 <= p < 4, 0 <= r < 2) is asserted to survive the 62/2/1-bit sext/zext carrier decoding unchanged and satisfy the condition-iff and reconstruction equations directly on the raw preimage, ruling out a collapsed decoder. Also verify both offset 0 and offset i64::MAX in kani_premise_control_width32_local_pass so signed width is the sole changed premise. Verified with check.rs --write-evidence, doc_links.py --changed, sync.py scan, and test_costs.py run --changed --from 906e102609b9a99047f4e0d1cf0e24415ec2508b.",
+      "log_sha256": "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c"
     }
   ],
   "logs": {
@@ -85,6 +93,15 @@
       "lines": 168,
       "gzip_bytes": null,
       "cutId": "4635c895075eafc4fddbcdee4c5bb059bd0ecb4933967a008d3e1ac58b5e2547",
+      "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
+      "generation": 1
+    },
+    "761fa5c4d715c6db4e20cf758302c3133600d8bb4756e5ceb88b67e1cadca77c": {
+      "url": null,
+      "bytes": 1041543,
+      "lines": 181,
+      "gzip_bytes": null,
+      "cutId": "0366df128ea2d11d6aa61d1e33fd2712208f96805162fac3ad9c4c1d5a770805",
       "stream": "1e7ed1bb-5189-49bc-b4a5-5799d21f1aa5",
       "generation": 1
     }
