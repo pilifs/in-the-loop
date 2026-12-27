@@ -64,6 +64,16 @@ def reservation(field, value):
 class ReservationJournal(itl.Work):
     """Only an explicitly provisioned rehearsal journal has cross-round reservations."""
 
+    retention = None
+
+    def send(self, request):
+        # The disposable cleanup adapter serializes acquisition with removal.
+        # Cover both admission and opening a branch at their common write.
+        if self.retention is None:
+            return super().send(request)
+        with self.retention.writing(request["changes"]):
+            return super().send(request)
+
     @contextmanager
     def writer(self):
         # Work.writer() yields a plain Work. Keep the reservation checks for batches

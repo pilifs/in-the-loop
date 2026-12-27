@@ -48,8 +48,9 @@ says why.
 without a terminal, or in Claude Code's environment. It takes the workspaces by name, checks
 them all again, lists the safe ones and asks to type "delete". Then, re-checking rule 1 just
 before each, it runs `jj workspace forget` for a listed workspace, removes the directory
-and prunes git's record of a worktree that is gone. No lock is held, so an owner that turns
-up between that last check and the removal isn't seen. Session transcripts that Claude Code
+and prunes git's record of a worktree that is gone. The disposable campaign fixture also
+locks out new reservations during copies and removal. Other owners can still appear between
+the last check and removal. Session transcripts that Claude Code
 filed under the directory (~/.claude/projects/...) are left alone and named in the report:
 sync.py publishes from there. Exit status: 0 when every workspace considered is safe (or
 was deleted), 1 when any is blocked or refused, 2 on a usage error.
@@ -68,6 +69,8 @@ import stat
 import subprocess
 import sys
 import time
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -78,6 +81,11 @@ from factory.base.person import at_terminal as person_at_terminal
 from factory.base.places import SHARED_WORKSPACE
 from factory.base.problem import Problem
 from factory.base.refs import key
+
+# Only the disposable campaign fixture binds this reader. Its marker outlives the binding.
+CAMPAIGN_MARK = "campaign-retention"
+campaign_source = ContextVar("campaign_source", default=None)
+CAMPAIGN_GAP = "restore the campaign ownership reader and reconcile its reservations before cleanup"
 
 # Directory names whose contents a build makes again. One counts only where it is
 # gitignored too, so a tracked directory of the same name is checked file by file.
@@ -320,6 +328,7 @@ class Owners:
     reason why the records can't tell, any other may have an owner too."""
     known: dict[str, str] = field(default_factory=dict)
     unknown: list[str] = field(default_factory=list)
+    campaigns: bool = False
 
     def add(self, name, label: str, *, required: bool = False) -> None:
         if isinstance(name, str) and name.strip():
@@ -328,7 +337,7 @@ class Owners:
             self.unknown.append(f"{label} doesn't say which workspace it uses")
 
     def problems(self, name: str, path: Path | None = None) -> list[str]:
-        if owner := self.known.get(name) or (path and self.known.get(key(str(path)))):
+        if owner := self.known.get(name) or (path and self.known.get(key(str(path.resolve())))):
             return [f"owned by {owner}"]
         if not self.unknown:
             return []
@@ -433,26 +442,55 @@ def queue_owners(root: Path) -> Owners:
     return owners
 
 
-def all_owners(root: Path, work=None) -> Owners:
-    """The owners in the brief queue, and those in the open rounds of `factory pairs` if this repository has ever used them.
-    Only an isolated test gives the journal, as WORK. One that knows campaigns names their workspaces too, the usual one can't."""
+def all_owners(root: Path, work=None, *, spaces=(), expected=False) -> Owners:
+    """The brief queue, open rounds and, in an enrolled rehearsal, retained campaign workspaces."""
     owners = queue_owners(root)
+    source = campaign_source.get()
+    owners.campaigns = expected or source is not None and source.root == root
     try:
-        marks = pairing.common_dir(root) / "itl"   # where the repository names its shared journal, and pairs leaves its markers
-        if work is None and (not os.path.lexists(marks) or not {"repository", "pairs"} & set(os.listdir(marks))):
+        common = pairing.common_dir(root)
+        marks = common / "itl"
+        names = set(os.listdir(marks)) if os.path.lexists(marks) else set()
+        owners.campaigns |= CAMPAIGN_MARK in names
+        if owners.campaigns:
+            if source is None or source.common != common or CAMPAIGN_MARK not in names:
+                raise Problem(CAMPAIGN_GAP)
+            work = itl_work.Work(root)
+            for name, owner in source.snapshot(work, spaces).items():
+                owners.known.setdefault(name, owner)
+        elif work is None and not {"repository", "pairs"} & names:
             return owners
         for name, owner in pairing.open_workspaces(work or itl_work.Work(root)).items():
             owners.known.setdefault(name, owner)
-    except (itl_work.WorkError, Problem, OSError, KeyError, TypeError, ValueError, AttributeError):
-        owners.unknown.append("the records of the pairs can't be read (`python3 factory pairs` says why)")
+    except (itl_work.WorkError, Problem, OSError, LookupError, TypeError, ValueError, AttributeError, RuntimeError):
+        owners.unknown.append(CAMPAIGN_GAP if owners.campaigns else "the records of the pairs can't be read (`python3 factory pairs` says why)")
     return owners
 
 
-def claims(root: Path, ws: Workspace, owners: Owners | None = None) -> list[str]:
+@contextmanager
+def guarded(root: Path, owners: Owners):
+    """From before the fresh check through the effect. A busy or missing guard refuses the operation."""
+    source = campaign_source.get()
+    if not owners.campaigns and source is not None and source.root == root:
+        yield ["campaign enrollment changed, repeat the audit"]
+        return
+    with ExitStack() as locks:
+        if owners.campaigns:
+            try:
+                if source is None or source.root != root:
+                    raise Problem(CAMPAIGN_GAP)
+                locks.enter_context(source.guard())
+            except (Problem, OSError):
+                yield ["campaign workspace guard unavailable, check enrollment and retry when allocation is idle"]
+                return
+        yield []
+
+
+def claims(root: Path, ws: Workspace, owners: Owners | None = None, *, expected=False) -> list[str]:
     """Who needs this workspace, or may need it. Without `owners` they are read now, after everything else."""
     here = users(ws.path)
     found = [f"its loop is unfinished: {loop}"] if (loop := unfinished_loop(root, ws.name)) else []
-    found += (all_owners(root) if owners is None else owners).problems(ws.name, ws.path)
+    found += (all_owners(root, spaces=[ws], expected=expected) if owners is None else owners).problems(ws.name, ws.path)
     return found + (["in use by " + "; ".join(here)] if here else [])
 
 
@@ -487,6 +525,30 @@ def workspace_total_bytes(path: Path) -> int:
 def sessions_dir(path: Path) -> Path | None:
     d = Path.home() / ".claude" / "projects" / str(path).replace("/", "-").replace(".", "-")
     return d if d.is_dir() else None
+
+
+def recover(root: Path, ws: Workspace, owners: Owners, src: Path, dest: Path, blob: str) -> bool:
+    """Check the source and destination inside the same guard as the copy."""
+    with guarded(root, owners) as denied:
+        if owners.campaigns and not denied:
+            current = all_owners(root, spaces=[ws], expected=True)
+            denied = current.problems(ws.name, ws.path)
+            if any(key(str(p)) in current.known for p in dest.resolve().parents):
+                denied.append("choose a recovery destination outside owned workspaces")
+        if denied:
+            ws.problems.extend(p for p in denied if p not in ws.problems)
+            return False
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_symlink():
+            if dest.is_symlink() or dest.exists():
+                dest.unlink()
+            os.symlink(os.readlink(src), dest)
+        else:
+            shutil.copy2(src, dest)
+        if file_blob(dest) == blob:
+            return True
+        ws.problems.append(f"the archived copy of {src.relative_to(ws.path)} differs from it")
+        return False
 
 
 def check(repo: Repo, ws: Workspace, archive: Path | None, owners: Owners) -> None:
@@ -549,19 +611,9 @@ def check(repo: Repo, ws: Workspace, archive: Path | None, owners: Owners) -> No
 
     flags = ignored(repo, ws.path, [rel for rel, *_ in pending])
     for rel, p, blob, size in pending:
-        if archive is not None:
-            dest = archive / ws.name / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            if p.is_symlink():
-                if dest.is_symlink() or dest.exists():
-                    dest.unlink()
-                os.symlink(os.readlink(p), dest)
-            else:
-                shutil.copy2(p, dest)
-            if file_blob(dest) == blob:
-                ws.recovery_copies += 1
-                continue
-            ws.problems.append(f"the archived copy of {rel} differs from it")
+        if archive is not None and recover(repo.root, ws, owners, p, archive / ws.name / rel, blob):
+            ws.recovery_copies += 1
+            continue
         ws.lost.append((rel, size, rel in flags))
     if ws.lost:
         ws.problems.append(f"{len(ws.lost)} file(s) recoverable from nowhere (listed below)")
@@ -675,7 +727,7 @@ def main(argv: list[str]) -> int:
             print("--archive must be outside the workspaces it may delete", file=sys.stderr)
             return 2
 
-    owners = all_owners(root)
+    owners = all_owners(root, spaces=spaces)
     if not args.json:
         print(f"merged means reachable from {args.into} ({', '.join(c[:12] for c in repo.intos)})")
     if args.archive is not None:
@@ -724,27 +776,28 @@ def main(argv: list[str]) -> int:
         return 1
     failed = len(blocked)
     for ws in safe:
-        now, forgotten = claims(root, ws), False
-        if not now:
-            try:
-                import recording_archive
-                recording_archive.preserve(root, ws.path)
-            except Exception as exc:
-                print(f"{ws.name}: not deleted, ITL snapshot could not be verified ({type(exc).__name__})")
+        with guarded(root, owners) as denied:
+            now, forgotten = denied or claims(root, ws, expected=owners.campaigns), False
+            if not now:
+                try:
+                    import recording_archive
+                    recording_archive.preserve(root, ws.path)
+                except Exception as exc:
+                    print(f"{ws.name}: not deleted, ITL snapshot could not be verified ({type(exc).__name__})")
+                    failed += 1
+                    continue
+                now = claims(root, ws, expected=owners.campaigns)   # the snapshot can take a while
+            if not now and ws.listed:
+                jj(root, "workspace", "forget", ws.name)
+                now, forgotten = claims(root, ws, expected=owners.campaigns), True
+            if now:
+                print(f"{ws.name}: {f'forgotten by jj, but {ws.path} was ' if forgotten else ''}not deleted, {'; '.join(now)}")
                 failed += 1
                 continue
-            now = claims(root, ws)   # the snapshot can take a while
-        if not now and ws.listed:
-            jj(root, "workspace", "forget", ws.name)
-            now, forgotten = claims(root, ws), True
-        if now:
-            print(f"{ws.name}: {f'forgotten by jj, but {ws.path} was ' if forgotten else ''}not deleted, {'; '.join(now)}")
-            failed += 1
-            continue
-        shutil.rmtree(ws.path)
-        # A workspace jj made as a git worktree leaves git's record of it; prune drops records of missing worktrees only.
-        run(["git", "--git-dir", str(repo.git_dir), "worktree", "prune"])
-        print(f"{ws.name}: {'forgotten and deleted' if ws.listed else 'deleted'}")
+            shutil.rmtree(ws.path)
+            # A workspace jj made as a git worktree leaves git's record of it; prune drops records of missing worktrees only.
+            run(["git", "--git-dir", str(repo.git_dir), "worktree", "prune"])
+            print(f"{ws.name}: {'forgotten and deleted' if ws.listed else 'deleted'}")
     return 1 if failed else 0
 
 
