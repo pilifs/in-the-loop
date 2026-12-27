@@ -12,32 +12,39 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T13:39:52.444Z",
-  "duration_seconds": 49359,
+  "ended": "2026-12-27T17:36:46.250Z",
+  "duration_seconds": 63573,
   "stats": {
-    "turns": 13,
-    "api_calls": 783,
-    "tool_calls": 1446,
-    "tool_errors": 19,
-    "compactions": 1,
-    "peak_context_tokens": 549924,
+    "turns": 15,
+    "api_calls": 1225,
+    "tool_calls": 2373,
+    "tool_errors": 34,
+    "compactions": 2,
+    "peak_context_tokens": 550074,
     "usage": {
-      "input_tokens": 1038659,
-      "output_tokens": 337430,
-      "cache_read_input_tokens": 207509842,
+      "input_tokens": 1424000,
+      "output_tokens": 472429,
+      "cache_read_input_tokens": 320977574,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 770,
-    "Bash": 611,
-    "apply_patch": 65
+    "exec": 1207,
+    "Bash": 1072,
+    "apply_patch": 92,
+    "wait": 2
   },
   "files_touched": [
     "~/code/in-the-loop-fac/.claude/skills/pairs/pair.md",
     "~/code/in-the-loop-fac/docs/architecture.md",
     "~/code/in-the-loop-fac/factory/README.md",
     "~/code/in-the-loop-fac/factory/base/pairing.py",
+    "~/code/in-the-loop-fac/factory/campaign-evidence.md",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/__main__.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/audit.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/boundaries.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/integration.py",
+    "~/code/in-the-loop-fac/factory/campaign_evidence/records.py",
     "~/code/in-the-loop-fac/factory/campaigns.md",
     "~/code/in-the-loop-fac/factory/commands/pairs.py",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
@@ -72,10 +79,13 @@
     "~/code/in-the-loop-fac/factory/services/selection_ledger.py",
     "~/code/in-the-loop-fac/factory/services/selection_review.py",
     "~/code/in-the-loop-fac/factory/services/selection_sources.py",
+    "~/code/in-the-loop-fac/factory/test_campaign_evidence.py",
+    "~/code/in-the-loop-fac/factory/test_campaign_evidence_review.py",
     "~/code/in-the-loop-fac/factory/test_campaigns.py",
     "~/code/in-the-loop-fac/factory/test_planning_dispatch.py",
     "~/code/in-the-loop-fac/factory/test_planning_selection.py",
     "~/code/in-the-loop-fac/factory/test_review_continuity.py",
+    "~/code/in-the-loop-fac/llm-dlc/loops/campaign-evidence-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
     "~/code/in-the-loop-fac/replays/pairs/component.py"
   ],
@@ -97,24 +107,38 @@
     {
       "index": 1,
       "started": "2026-12-27T11:44:15.967Z",
-      "ended": "2026-12-27T13:39:52.444Z",
-      "turns": 4,
-      "api_calls": 329,
+      "ended": "2026-12-27T14:40:45.810Z",
+      "turns": 6,
+      "api_calls": 465,
       "usage": {
-        "input_tokens": 403418,
-        "output_tokens": 121911,
-        "cache_read_input_tokens": 84188472,
+        "input_tokens": 544102,
+        "output_tokens": 190546,
+        "cache_read_input_tokens": 150168016,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 410015
+      "peak_context_tokens": 550074
+    },
+    {
+      "index": 2,
+      "started": "2026-12-27T14:40:45.840Z",
+      "ended": "2026-12-27T17:36:46.250Z",
+      "turns": 0,
+      "api_calls": 306,
+      "usage": {
+        "input_tokens": 244657,
+        "output_tokens": 66364,
+        "cache_read_input_tokens": 47488188,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 245050
     }
   ],
   "log": {
-    "sha256": "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09",
-    "bytes": 8051886,
-    "lines": 6412,
+    "sha256": "6b346447f9abb5eba66181accb6bdfea8713d68864f5305c35cb088a3f07f37a",
+    "bytes": 11613434,
+    "lines": 9938,
     "gzip_bytes": null,
-    "cutId": "e45fe2ef890a8d7953b8b7192abfc84f8b5c95cc231d5aa5571bd56cb7f9ee38",
+    "cutId": "df4e5ce016610ed1a3288ee99a9d69fd959cb6b1e1aa708409489aadea917fbd",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -311,6 +335,54 @@
       "summary": "Link the four review continuity findings to their correction",
       "body": "Keep the first failing handoff and identify 8b75d9fc65c34231d3b6f33eed4480d6ee26f3eb as the correction for each independent observation. Series b8ec78bcc070442a88bf56aa92c711b3 passed all 252 quick targets with 229 matching replays. The five Q157 guards matched. The older briefing guard was filtered by time.",
       "log_sha256": "f0b07a2936805bbca0dc744164e86509cdd67d4cc5e3cc72fe62c4dcf162dd09"
+    },
+    {
+      "change_id": "nttlwlkylszoyszqolntuuvnuoxkorqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check campaign rehearsal claims against pinned records",
+      "body": "Compare the rehearsal reader's claims with the recorded event order, identities, task and delivery history, current review, checks and writer receipts. Keep the scenario verdict separate. The read-only module reports each supported, missing or contradictory fact without sharing its source details.\n\nThe three retained sequences support 145 individual facts and leave 54 missing. None establishes the whole scenario. The full joint result needs separate evidence, including the actual admission and reviewed part revisions.\n\nQuick series 9d48c719f8c64c5984c77c47fcf24390 passed 256 targets, ran 2,514 tests, skipped 15 and matched 231 replays across 39 components. With isolated scratch and explicit time selection, 2,214 slower tests were left out. No full default, slower suite, history run or proof tier ran.",
+      "log_sha256": "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be"
+    },
+    {
+      "change_id": "kqnznyyzqkmnunurwltznwtvkwrvkpmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check rehearsal claims through withdrawals and pauses",
+      "body": "Keep delivery replacements bound to their withdrawn predecessor and the same recipient. Distinguish coordination from pair work, honor the branch actor and the subject under pause, and check revocation inputs. Compare raw input order and Git edits, keep merges with incomplete proof open, resolve the scratch root and reject surplus claims without references.\n\nNine review guards failed on 86593c620c0e and passed with these changes. Quick series 23eafc1af5c647f2a1d3f55a47f0a014 passed 257 targets, ran 2538 tests, skipped 15 and matched 231 replays and all nine guards. The selection left out 2200 slower tests.",
+      "log_sha256": "218fa0b9456e896ededef2e67e16f9afc9cb413036f30aae27da328e179fb379"
+    },
+    {
+      "change_id": "srnyynprlwssqqoxnymwsrrknsntzkpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link nine rehearsal review failures to their verified correction",
+      "body": "Record 29af42d44db8e9406f2bf91cf952f30dbf088869 as the fix and preserve the first failed handoff. All nine guards matched that revision and the final series. Quick run 92e756ece7844badb03d4a31c62fe3e3 passed 257 targets and matched 231 replays, with 2538 tests run, 15 skipped and 2200 slower tests excluded.",
+      "log_sha256": "d40a250293e907689dcc00522f0fd5248239488c516d325f995b826dc660bbf9"
+    },
+    {
+      "change_id": "rtmvxxmytznsxnqntrnymwulpmstynzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check both record orders in later rehearsal reports",
+      "body": "Keep the reported verdict visible when the local judge predates the report. Verify the journal and writer orders, observation positions and reference coverage separately. These checks leave the later effects open for independent review.\n\nThe compatibility guard failed on 0f7fc9c91b63 and passed with all 24 targeted tests. Quick series 3558302300fd46c7a7151a1670212a47 passed 257 targets and matched ten guards and 231 replays, with 2544 tests executed, 15 skipped and 2195 slower tests left out.",
+      "log_sha256": "d2a70c0b3d9e1bfdcd79b221c53470228807836b2418e612a14f65b1862d8124"
+    },
+    {
+      "change_id": "tqmwvutxnuypxwvlrzwyxxnqmpptlozs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the correction for later campaign report comparisons",
+      "body": "Link the first observed report mismatch to 536ae734b0c377f151e59e6f11564a1b5cc326c9 while retaining the submitted revision and the differential check.\n\nQuick series 54184ea204a5463daa875b0033fc1e19 matched all ten guards and 231 saved cases. All 257 targets passed, 2544 tests ran, 15 skipped and 2195 slower tests remained excluded.",
+      "log_sha256": "8323a8c2f3652244186394d59eaa2b5dd916e3fcae425624b7e5287f93e8da0d"
+    },
+    {
+      "change_id": "twptulpwupvpqvlxwmpwmnxtqppzqkru",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the reviewed verifier with its earlier recordings",
+      "body": "Preserve the reviewed Q149 revision on the new line. Its original three pins still select the same recorded bytes, and companion claims come from the corresponding reader. The comparisons work without the current extractor. The earlier runs still lack Q112 and Q146 coverage. No LAB file changed.\n\nRecorded 21 integration failures and reproduced them before the fix. Both quick test files passed all 25 tests on 3c51f04e3bcb. Series 8b10db52076f47ee94b96dbcaa8d257a passed 272 targets with 2872 tests executed, 15 skipped, 236 replays and 11 guards matched, and 2265 slower tests left out.",
+      "log_sha256": "6b346447f9abb5eba66181accb6bdfea8713d68864f5305c35cb088a3f07f37a"
     }
   ],
   "logs": {
@@ -527,6 +599,60 @@
       "lines": 6412,
       "gzip_bytes": null,
       "cutId": "e45fe2ef890a8d7953b8b7192abfc84f8b5c95cc231d5aa5571bd56cb7f9ee38",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "47cacc5748191ba1a8e9cc251b08f7dfae5ecaca7b3ad2f8ba07f9da2c7058be": {
+      "url": null,
+      "bytes": 10188203,
+      "lines": 8171,
+      "gzip_bytes": null,
+      "cutId": "e7b1248b34a7e0fe065cbe18d0910660e861d825d139f8cc8d227edbb588c472",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "218fa0b9456e896ededef2e67e16f9afc9cb413036f30aae27da328e179fb379": {
+      "url": null,
+      "bytes": 10666000,
+      "lines": 8611,
+      "gzip_bytes": null,
+      "cutId": "6a5897869af4207f0fa8872834b32cf63c8df8201aa35bfea762fefe69dc777e",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "d40a250293e907689dcc00522f0fd5248239488c516d325f995b826dc660bbf9": {
+      "url": null,
+      "bytes": 10738742,
+      "lines": 8709,
+      "gzip_bytes": null,
+      "cutId": "6193294122ed397790edf0e0aadfb29e26cc9351745b40552aadcba51d767d36",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "d2a70c0b3d9e1bfdcd79b221c53470228807836b2418e612a14f65b1862d8124": {
+      "url": null,
+      "bytes": 10956550,
+      "lines": 9038,
+      "gzip_bytes": null,
+      "cutId": "ef7f9775b004ca65d0f4886c71914b72846f99b91cf9245d9effebfb8fdc4de9",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "8323a8c2f3652244186394d59eaa2b5dd916e3fcae425624b7e5287f93e8da0d": {
+      "url": null,
+      "bytes": 11004194,
+      "lines": 9116,
+      "gzip_bytes": null,
+      "cutId": "65dcd7a672efe009fc750c0e6123d55ed990beff9ea52f901df50d5a98712fdb",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "6b346447f9abb5eba66181accb6bdfea8713d68864f5305c35cb088a3f07f37a": {
+      "url": null,
+      "bytes": 11613434,
+      "lines": 9938,
+      "gzip_bytes": null,
+      "cutId": "df4e5ce016610ed1a3288ee99a9d69fd959cb6b1e1aa708409489aadea917fbd",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }

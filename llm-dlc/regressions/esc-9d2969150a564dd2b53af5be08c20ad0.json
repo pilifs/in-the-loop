@@ -1,0 +1,46 @@
+{
+  "id": "esc-9d2969150a564dd2b53af5be08c20ad0",
+  "paths": [
+    "factory/campaign_evidence/records.py",
+    "factory/campaign_evidence/boundaries.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "The verifier rejected withdrawal after an offer and a replacement after withdrawal.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Follow a withdrawn attempt through a retry and compare a retry on a live delivery.",
+  "expected": "An authorized actor may withdraw an unread notice. Only its latest withdrawn delivery can be replaced for the same recipient.",
+  "invariant": "An authorized actor may withdraw an unread notice. Only its latest withdrawn delivery can be replaced for the same recipient.",
+  "cause": "The reader assumed one delivery per recipient and withdrawal only before the first attempt.",
+  "miss": "missing scenario",
+  "whyMissed": "The retained traces continue from an unknown attempt to a read.",
+  "lesson": "Follow a withdrawn attempt through a retry and compare a retry on a live delivery.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_only_withdrawn_deliveries_can_be_replaced",
+      "strategy": "unit",
+      "claim": "An authorized actor may withdraw an unread notice. Only its latest withdrawn delivery can be replaced for the same recipient.",
+      "control": "Follow a withdrawn attempt through a retry and compare a retry on a live delivery.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "The verifier rejected withdrawal after an offer and a replacement after withdrawal.",
+    "fixed": "An authorized actor may withdraw an unread notice. Only its latest withdrawn delivery can be replaced for the same recipient."
+  },
+  "fix": "29af42d44db8e9406f2bf91cf952f30dbf088869"
+}

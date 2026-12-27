@@ -1,0 +1,48 @@
+{
+  "id": "esc-eb86f425695846818b3ba2f8b5733a1b",
+  "paths": [
+    "factory/campaign_evidence/__main__.py",
+    "factory/campaign_evidence/audit.py",
+    "factory/campaign_evidence/boundaries.py",
+    "factory/test_campaign_evidence.py",
+    "factory/test_campaign_evidence_review.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "integration",
+  "head": "6e8f7b35bce50408de86306c5c78531c5f77f2bc",
+  "firstFailure": "6e8f7b35bce50408de86306c5c78531c5f77f2bc",
+  "submitted": "6e8f7b35bce50408de86306c5c78531c5f77f2bc",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 integration check against 89c4b603601e868e6a656026c811c5e8b1d8a450",
+  "component": "Campaign evidence",
+  "symptom": "The integration check failed 21 of 24 verifier tests after another component replaced three recordings in place.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#earlier-recordings-on-a-later-line",
+  "next": "Keep each historical recording and its companion claims together with an independent pin in the verifier.",
+  "expected": "A named historical comparison must keep the source records and extracted claims of that edition.",
+  "invariant": "Rewriting the current rehearsal cannot change the subject of a pinned comparison.",
+  "cause": "The verifier pinned the content but read from mutable rehearsal paths and used the installed reader and part inventory for earlier exports.",
+  "miss": "missing integration",
+  "whyMissed": "Both earlier test runs used the original rehearsal files, vocabulary and part list.",
+  "lesson": "Check a historical comparison on a line with different recordings and an incompatible extractor.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence.py::Readback.test_kept_comparisons_use_the_pinned_earlier_sources_and_claims",
+      "strategy": "unit",
+      "claim": "A named historical comparison must keep the source records and extracted claims of that edition.",
+      "control": "Remove the current extractor from the comparison and check all three independent answers, including the two missing parts.",
+      "reason": "The offline CLI can read the actual historical records with the reader unavailable. A comparison of invented references misses the path selected by the CLI.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#earlier-recordings-on-a-later-line"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#earlier-recordings-on-a-later-line",
+    "failure": "The integration check failed 21 of 24 verifier tests after another component replaced three recordings in place.",
+    "fixed": "A named historical comparison must keep the source records and extracted claims of that edition."
+  }
+}

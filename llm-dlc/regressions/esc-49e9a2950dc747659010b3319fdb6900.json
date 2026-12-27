@@ -1,0 +1,45 @@
+{
+  "id": "esc-49e9a2950dc747659010b3319fdb6900",
+  "paths": [
+    "factory/campaign_evidence/records.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "firstFailure": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "submitted": "86593c620c0efa3597614a991b0a4a0229f6e138",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 review",
+  "component": "Campaign evidence",
+  "symptom": "The verifier rejected branch retirement by the dispatcher after release.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+  "next": "Compare dispatcher retirement with a manager and a retained team.",
+  "expected": "The branch actor depends on the operation and retirement requires release of all teams.",
+  "invariant": "The branch actor depends on the operation and retirement requires release of all teams.",
+  "cause": "All branch actions were attributed to an agent manager.",
+  "miss": "missing scenario",
+  "whyMissed": "The retained sequences contain no terminal branch retirement.",
+  "lesson": "Compare dispatcher retirement with a manager and a retained team.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_retirement_belongs_to_the_dispatcher",
+      "strategy": "unit",
+      "claim": "The branch actor depends on the operation and retirement requires release of all teams.",
+      "control": "Compare dispatcher retirement with a manager and a retained team.",
+      "reason": "A small recorded prefix and invented values exercise the production comparison without issuing commands.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#review-of-the-first-submission",
+    "failure": "The verifier rejected branch retirement by the dispatcher after release.",
+    "fixed": "The branch actor depends on the operation and retirement requires release of all teams."
+  },
+  "fix": "29af42d44db8e9406f2bf91cf952f30dbf088869"
+}

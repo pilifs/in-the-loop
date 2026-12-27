@@ -1,0 +1,45 @@
+{
+  "id": "esc-ffc279c22b5d4c28abeb1e378e0640ff",
+  "paths": [
+    "factory/campaign_evidence/audit.py"
+  ],
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "head": "0f7fc9c91b6329dddb52767c63366fc5a9fc2def",
+  "firstFailure": "0f7fc9c91b6329dddb52767c63366fc5a9fc2def",
+  "submitted": "0f7fc9c91b6329dddb52767c63366fc5a9fc2def",
+  "originalRun": "fac-q149",
+  "detectingRun": "fac-q149 format comparison",
+  "component": "Campaign evidence",
+  "symptom": "The readback treated the separate writer event order in later dated reports as a contradiction in the evidence.",
+  "evidence": "llm-dlc/loops/campaign-evidence-results.md#later-dated-reports",
+  "next": "Keep the compatibility control until the matching parts and independent capture are available.",
+  "expected": "Preserve the reported verdict and distinguish a missing comparison from contradictory record order.",
+  "invariant": "An unsupported edition cannot supply evidence for or against the claimed behavior.",
+  "cause": "The first readback used one sequence and the installed vocabulary for all inputs, even when a report identified a different run format.",
+  "miss": "missing integration",
+  "whyMissed": "The later report format and its writer records were unavailable at the first handoff.",
+  "lesson": "Try the new writer order alongside the unchanged journal and an incorrect sequence in each.",
+  "strategy": "campaign-evidence",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_evidence_review.py::Boundaries.test_later_reports_keep_two_orders_and_need_the_matching_judge",
+      "strategy": "unit",
+      "claim": "A dated joint report needs its own comparison. Both orders must be intact.",
+      "control": "Change each sequence, one observation and the separate run description in turn.",
+      "reason": "A synthetic dated report pairs two numbered streams with an existing recorded prefix without rerunning a campaign.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-evidence-results.md#later-dated-reports"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-evidence-results.md#later-dated-reports",
+    "failure": "The readback treated the separate writer event order in later dated reports as a contradiction in the evidence.",
+    "fixed": "Preserve the reported verdict and distinguish a missing comparison from contradictory record order."
+  },
+  "fix": "536ae734b0c377f151e59e6f11564a1b5cc326c9"
+}
