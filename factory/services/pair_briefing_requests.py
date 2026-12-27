@@ -84,6 +84,7 @@ class Broker:
         self.lock, self.auth = RLock(), RLock()
         self.gate = Gate(origin)
         self.lose = False
+        self.replaying = False
         self.unsaved = False
         self.path = home / "review-ledger"
         self._owner = os.open(home, os.O_NOFOLLOW | os.O_DIRECTORY)
@@ -183,7 +184,7 @@ class Broker:
             return self.gate.issue(self.clock(), read_only)
 
     def _allowed(self):
-        if self.unsaved:
+        if self.unsaved or (self.data["rotating"] and self.replaying and self.data["access"] == "open"):
             raise AuthError("unavailable")
         if self.data["access"] != "open" or self.data["rotating"]:
             raise AuthError("unavailable" if self.data["access"] == "down" else "withheld")
@@ -198,8 +199,12 @@ class Broker:
         with self.auth:
             now = self.clock()
             self._allowed()
-            if generation != self.data["grant"] or self.gate.current(token, now) != read_only:
+            if self.gate.current(token, now) != read_only:
                 raise AuthError("withheld")
+            if generation != self.data["grant"]:
+                # This session survived a projection replay. Discard only
+                # the in-flight observation, never imply a withdrawal.
+                raise AuthError("unavailable")
             if path == wire.PATH:
                 return 200, wire.encode(doc)
             rows = [] if read_only else [r for r in self.visible if wire.same(doc, r, ("scope", "epoch"))]
@@ -505,7 +510,8 @@ class Broker:
                     if action != "access" or value == "withheld":
                         # A projection replay in the same fixture keeps its
                         # paired tabs. Revocation and withdrawal end them all.
-                        if action != "rebuild":
+                        self.replaying = action == "rebuild"
+                        if not self.replaying:
                             self.gate.reset()
                         self.data.update(grant=secrets.token_hex(16), rotating=True)
                     if self._active() and self.data["access"] != "open":
@@ -516,6 +522,7 @@ class Broker:
                     self._retire()
                     with self.auth:
                         self.data["rotating"] = False
+                        self.replaying = False
                         self._save()
             else:
                 raise ValueError("invalid fixture control")

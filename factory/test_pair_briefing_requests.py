@@ -415,7 +415,7 @@ class Requests(unittest.TestCase):
         self.broker.control("advisor", "paused")
         paused = self.read()
         self.assertFalse(paused["canRefresh"])
-        self.assertNotEqual(paused["interpreter"]["state"], "offline")
+        self.assertEqual(paused["interpreter"]["state"], "ready")
         self.broker.control("advisor", "silent")
         old = self.read()["items"][1]
         self.broker.control("group")
@@ -435,6 +435,25 @@ class Requests(unittest.TestCase):
         self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
         self.assertIsNone(self.work.outstanding())
         self.assertEqual(len(self.work.done), 2)
+
+    def test_replay_crossing_a_read_discards_only_that_read(self):
+        read, ingest = self.source.read, self.source.ingest
+
+        def during(**options):
+            self.assertEqual(self.read(status=503)["code"], "unavailable")
+            return ingest(**options)
+
+        def crossing(*args):
+            old = read(*args)
+            with patch.object(self.source, "ingest", during):
+                self.broker.control("rebuild")
+            return old
+
+        with patch.object(self.source, "read", crossing):
+            self.assertEqual(self.read(status=503)["code"], "unavailable")
+        self.assertNotEqual(self.read()["epoch"], self.start["epoch"])
+        self.broker.control("revoke")
+        self.read(status=401)
 
     def test_restore_of_either_side_retires_the_old_order(self):
         for i in (1, 2):

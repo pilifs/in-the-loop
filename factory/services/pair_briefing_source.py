@@ -102,10 +102,9 @@ class Source:
         doc = rules.project(state, scope, epoch, version, at)
         if "code" in doc:
             return doc
-        ready = self.mode in ("ready", "failing", "silent")
-        status = "ready" if ready else ("unknown" if self.mode == "paused" else "offline")
-        doc.update(interpreter=dict(label="Advisor", state=status),
-                   canRefresh=bool(ready and doc["subjects"]))
+        present = self.mode != "offline"
+        doc.update(interpreter=dict(label="Advisor", state="ready" if present else "offline"),
+                   canRefresh=bool(present and self.mode != "paused" and doc["subjects"]))
         # This is a display prop, not an identifier of a dispatch group. Only
         # the explicit scene change can replace it. A confirmation cannot.
         for name, item in zip(sorted(state.get("items", {})), doc["items"], strict=True):

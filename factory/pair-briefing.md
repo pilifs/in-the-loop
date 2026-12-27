@@ -5,6 +5,9 @@ Use invented data only. No command here connects to the web viewer, enrolls anyo
 sends a request or opens an operational source. Nothing in this fixture authorizes a
 decision. The old board and `store now` remain separate.
 
+For the separate disposable socket, invented operator sessions and one scripted
+review at a time, see [Rehearse briefing requests](pair-briefing-requests.md).
+
 ## Try one pair
 
 From the checkout root, choose a fresh fixture name. The following example uses
