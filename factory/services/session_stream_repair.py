@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 
@@ -14,7 +15,7 @@ import capture_store
 import trace_cut
 from factory.base.refs import JOURNAL, LINE, WriterError, encoded, key
 from factory.landing.commit_writer import Authority
-from factory.services import session_owner as owners
+from factory.services import session_events, session_owner as owners
 from factory.services.session_capture import Scanner
 from factory.services.session_redaction import Seal
 from factory.services.session_sources import stamp
@@ -88,13 +89,26 @@ class Evidence:
                     firstEvent=self.prefix["seq"]-1, lastEvent=self.prefix["seq"], generation=self.generation)
 
 
+def _snapshot(owner, snapshot):
+    need(isinstance(snapshot, (list, tuple)) and len(snapshot) == 2, "wrong-snapshot")
+    folder, name = snapshot
+    need(isinstance(folder, (str, Path)) and isinstance(name, str)
+         and re.fullmatch("[0-9a-f]{64}", name), "wrong-snapshot")
+    try:
+        folder = Path(folder)
+        need(folder.parent == owner.top.parent and folder.resolve() == folder, "wrong-snapshot")
+    except (OSError, RuntimeError, ValueError):
+        raise owners.Refused("wrong-snapshot") from None
+    owners._private(folder)
+    return folder, name
+
+
 def missing(owner, snapshot):
     """Read the missing byte and event range without relying on the survival of any supplement."""
     with owner.lock:
         _isolated(owner)
         need(owner.paused, "requires-paused-restore")
-        folder, name = snapshot
-        need(folder.parent == owner.top.parent and folder.resolve() == folder, "wrong-snapshot")
+        folder, name = _snapshot(owner, snapshot)
         _, manifest, _ = owners._chain([(folder, name)])
         boundary = manifest["boundary"]
         prefix = owner.journal.read()
@@ -179,7 +193,10 @@ def _range(owner, boundary, prefix, e):
          and old.boundary == e.start and seal.boundary == e.end and 0 < e.start < e.end <= LIMIT
          and old.decisions == seal.decisions == owner.current().policy.edition
          and old.normalizer == seal.normalizer and old.redaction == seal.redaction, "different-stream")
-    owner._allowed(seal, owner.current())
+    try:
+        owner._allowed(seal, owner.current())
+    except session_events.Gap:
+        raise owners.Refused("prior-denial") from None
     return seal, tail
 
 
@@ -251,22 +268,35 @@ def repair(owner, snapshot, evidence, suffix, *, pin):
     with owner.lock:
         _isolated(owner)
         need(owner.paused and not owner.db.in_transaction, "requires-paused-restore")
-        folder, name = snapshot
-        need(folder.parent == owner.top.parent and folder.resolve() == folder and
-             evidence.pin(name) == pin, "wrong-repair-pin")
-        need(0 < evidence.start < evidence.end <= LIMIT and type(suffix) is bytes
-             and len(suffix) == evidence.end - evidence.start,
-             "missing-protected-suffix")
+        folder, name = _snapshot(owner, snapshot)
+        need(type(evidence) is Evidence and type(evidence.start) is int and type(evidence.end) is int
+             and type(evidence.generation) is int, "wrong-repair-pin")
         try:
-            return _recover(owner, folder, name, evidence, suffix)
+            need(evidence.pin(name) == pin, "wrong-repair-pin")
+            need(0 < evidence.start < evidence.end <= LIMIT and type(suffix) is bytes
+                 and len(suffix) == evidence.end - evidence.start, "missing-protected-suffix")
+            return _checked(owner, folder, name, evidence, suffix)
         except (owners.Fenced, owners.Refused):
             raise
-        except (WriterError, sqlite3.Error, OSError, KeyError, ValueError, TypeError):
+        except (WriterError, OSError, KeyError, ValueError, TypeError):
             raise owners.Refused("incomplete-evidence") from None
 
 
+def _checked(owner, folder, name, evidence, suffix):
+    """Translate the owner's SQL generation trigger before general storage errors."""
+    try:
+        return owner._ours(_recover, owner, folder, name, evidence, suffix)
+    except sqlite3.Error:
+        raise owners.Refused("incomplete-evidence") from None
+
+
+def _prefix(owner):
+    prefix = owner.journal.read()
+    owners._history(owner.db, owner.policies, owner.current, prefix.view)
+    return prefix
+
+
 def _recover(owner, folder, name, e, suffix):
-    owners._private(folder)
     _, manifest, _ = owners._chain([(folder, name)])
     boundary = manifest["boundary"]
     files = {path:digest for path, _, digest in manifest["files"]}
@@ -287,8 +317,7 @@ def _recover(owner, folder, name, e, suffix):
         current = _rows(db)
         need(current in (baseline, e.custody), "custody-drift")
         need(_authority(owner) == e.policy, "authority-changed")
-        owners._history(db, owner.policies, owner.current)
-        prefix = owner.journal.read()
+        prefix = _prefix(owner)
         seal, events = _range(owner, boundary, prefix, e)
         identity = _descriptor(owner, folder, files, previous, seal, e, raw)
         _source(owner, item["name"], e, raw, identity)

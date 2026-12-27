@@ -213,7 +213,7 @@ def exercise(root, case):
         stage = example.restore()
         try:
             before = stage.owner.journal.read()
-            missing = repair.missing(stage.owner, example.snapshot)
+            missing = repair.missing(stage.owner, [str(example.folder), example.snapshot[1]])
             need(missing == example.evidence.summary(), "wrong-reported-range")
             result = dict(case=case, initial="journal-ahead", range=missing, authorized=False)
             if case == "interrupt":
@@ -267,6 +267,8 @@ def _refusals(example, stage):
         probe("authority-changed")
     with patch.object(owner, "current", return_value=replace(state, withdrawn=frozenset({e.cut}))):
         probe("authority-changed", label="disposition-changed")
+        withdrawn = replace(e, policy=repair._authority(owner))
+        probe("prior-denial", evidence=withdrawn, pin=withdrawn.pin(example.snapshot[1]))
     target = stage.source("alpha")
     body, read = target.read_bytes(), Path.open
     alternate = body.replace(b"second", b"forged")
@@ -307,6 +309,7 @@ def _siblings(example, stage):
     before = owner.journal.read()
     _expect("stream-ahead", stage.capture)
     _expect("stream-ahead", lambda: owner.capture_independent("alpha"))
+    _expect("requires-independent-producer", lambda: owner.capture_independent(["beta"]))
     need(owner.journal.read().head == before.head and not owner.inspect()["journal"]["unsent"],
          "refused-work-escaped")
     frozen, = owner.capture_independent("beta")

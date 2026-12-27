@@ -293,7 +293,8 @@ class Owner(Captures):
         """Only the disabled recovery exercise. Keep the full producer, active and child selection."""
         with self.lock:
             self.guard()
-            if (len(self._ahead) != 1 or not producer or os.environ.get("ITL_UNDER_TEST") != "1"
+            if (len(self._ahead) != 1 or not isinstance(producer, str) or not producer
+                    or os.environ.get("ITL_UNDER_TEST") != "1"
                     or Path.home() != self.top / "home" or os.environ.get("ITL_HOOKS") != "off"):
                 raise Refused("requires-independent-producer")
             self.renew()

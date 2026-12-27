@@ -7,6 +7,9 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
+from threading import RLock
+from unittest.mock import patch
 from types import SimpleNamespace
 import unittest
 
@@ -103,6 +106,45 @@ class Recovery(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError), db:
             write()
         self.assertEqual(repair._rows(db), committed)
+
+    def test_sql_generation_fence_is_not_an_incomplete_evidence_error(self):
+        owner = object.__new__(owners.Owner)
+        owner.db, owner.generation, owner._fenced = self.db, 1, set()
+        owner._fence()
+        with self.db:
+            self.db.execute("UPDATE owner SET generation=2")
+        def stale(*args):
+            with self.db:
+                self.db.execute("INSERT INTO owed VALUES('hidden',1,'missing')")
+        with patch.object(repair, "_recover", stale), self.assertRaises(owners.Fenced):
+            repair._checked(owner, None, None, None, None)
+        self.assertFalse(self.db.execute("SELECT 1 FROM owed").fetchone())
+        with patch.object(repair, "_recover", side_effect=sqlite3.OperationalError()):
+            with self.assertRaisesRegex(owners.Refused, "incomplete-evidence"):
+                repair._checked(owner, None, None, None, None)
+
+    def test_transaction_checks_policy_editions_missing_from_local_custody(self):
+        view = SimpleNamespace(events={"row":{"kind":"CutSealed","data":{"decisions":"earlier"}}})
+        prefix = SimpleNamespace(view=view)
+        owner = SimpleNamespace(db=self.db, policies=["current"], journal=SimpleNamespace(read=lambda:prefix),
+                                current=lambda:SimpleNamespace(policy=SimpleNamespace(edition="current")))
+        with self.assertRaisesRegex(owners.Refused, "policy-history"):
+            repair._prefix(owner)
+        owner.policies = ["earlier", "current"]
+        self.assertIs(repair._prefix(owner), prefix)
+
+    def test_snapshot_path_and_producer_types_fail_closed(self):
+        with tempfile.TemporaryDirectory() as top:
+            folder = Path(top).resolve()
+            owner = SimpleNamespace(top=folder / "machine", lock=RLock(), guard=lambda:None, _ahead={"cut"})
+            name = key("manifest")
+            self.assertEqual(repair._snapshot(owner, [str(folder / "keeper"), name]), (folder / "keeper", name))
+            for invalid in (None, "xx", (None, name), (top, name), [folder / "keeper", None]):
+                with self.assertRaisesRegex(owners.Refused, "wrong-snapshot"):
+                    repair._snapshot(owner, invalid)
+            for invalid in (None, [], 1, ["main"], ""):
+                with self.assertRaisesRegex(owners.Refused, "requires-independent-producer"):
+                    owners.Owner.capture_independent(owner, invalid)
 
     def test_missing_child_and_unknown_alias_cannot_make_a_joint_group_independent(self):
         self.db.execute("INSERT INTO names VALUES(?,?)", (encoded(("stream","child")), "opaque"))

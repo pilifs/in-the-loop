@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T23:22:08.416Z",
-  "duration_seconds": 396228,
+  "ended": "2026-12-27T23:25:50.200Z",
+  "duration_seconds": 396450,
   "stats": {
     "turns": 54,
-    "api_calls": 7602,
-    "tool_calls": 15467,
+    "api_calls": 7622,
+    "tool_calls": 15514,
     "tool_errors": 183,
     "compactions": 14,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 8816592,
-      "output_tokens": 2426560,
-      "cache_read_input_tokens": 2204697742,
+      "input_tokens": 8832464,
+      "output_tokens": 2433449,
+      "cache_read_input_tokens": 2213939362,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7427,
-    "exec": 7330,
+    "Bash": 7454,
+    "exec": 7350,
     "apply_patch": 502,
     "sleep": 184,
     "send_message_to_user_async": 22,
@@ -585,24 +585,24 @@
     {
       "index": 14,
       "started": "2026-12-27T20:18:12.558Z",
-      "ended": "2026-12-27T23:22:08.416Z",
+      "ended": "2026-12-27T23:25:50.200Z",
       "turns": 2,
-      "api_calls": 484,
+      "api_calls": 504,
       "usage": {
-        "input_tokens": 450884,
-        "output_tokens": 163964,
-        "cache_read_input_tokens": 120461156,
+        "input_tokens": 466756,
+        "output_tokens": 170853,
+        "cache_read_input_tokens": 129702776,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 454433
+      "peak_context_tokens": 470139
     }
   ],
   "log": {
-    "sha256": "2bcabfa182bcd380d47507dbc390b363f8d9025b36c38d4a10d70c23b4de4bcf",
-    "bytes": 70023998,
-    "lines": 62150,
+    "sha256": "5c7b2853ed8acac93893d4719c0c03b24b3d37745a50267a7ac6625ab684f898",
+    "bytes": 70206549,
+    "lines": 62322,
     "gzip_bytes": null,
-    "cutId": "c43c3035df7c9f181b85b2654d05a8f2ee3334d2b91e0657b54dbcd96c940d03",
+    "cutId": "eebad924b0897af186db60f67fd00a4b0d41f6c3a07d281ef9aa9391018a28f2",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1935,6 +1935,14 @@
       "summary": "Report stream gaps independently and guard recovery at commit",
       "body": "Find the missing range from the verified snapshot and journal even without the supplement. Recheck the cursor, policy and logical journal at the transaction boundary. Bind the sibling refusal to the known missing stream and affected sessions. Keep the disabled exercise separate from normal commit admission and operator acceptance.\n\nThe five isolated examples passed, including eleven refusal controls and a cold process which preserved the earlier binding, denial and pending operation. Six tests passed in 1cace8f386f94061b54b604aeb4de71f with rollback and duplicate-write guards. All 240 replays and 244 guide checks passed. The broad preview included nine slower methods, which were left out.",
       "log_sha256": "2bcabfa182bcd380d47507dbc390b363f8d9025b36c38d4a10d70c23b4de4bcf"
+    },
+    {
+      "change_id": "rqmknymonvokmzzyotzpyntyosstmksm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve owner fencing and recheck journal policy during recovery",
+      "body": "Keep a stale generation distinct from missing evidence. Inside the recovery transaction, verify policy history against the journal as well as the local rows. Use one checked snapshot path for reporting and repair, reject invalid producers, and report prior denials explicitly.\n\nAll five isolated examples passed with twelve refusal controls. Run 92dae96c8c614a4f8192e2a688d12fd7 passed eight selected tests, including the SQL trigger and journal-only policy case. The sibling tool case passed in earlier quick selections and its separate example. All 240 replays and 244 guide checks passed. The wider preview included ten longer methods which were omitted.",
+      "log_sha256": "5c7b2853ed8acac93893d4719c0c03b24b3d37745a50267a7ac6625ab684f898"
     }
   ],
   "logs": {
@@ -3330,6 +3338,15 @@
       "lines": 62150,
       "gzip_bytes": null,
       "cutId": "c43c3035df7c9f181b85b2654d05a8f2ee3334d2b91e0657b54dbcd96c940d03",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "5c7b2853ed8acac93893d4719c0c03b24b3d37745a50267a7ac6625ab684f898": {
+      "url": null,
+      "bytes": 70206549,
+      "lines": 62322,
+      "gzip_bytes": null,
+      "cutId": "eebad924b0897af186db60f67fd00a4b0d41f6c3a07d281ef9aa9391018a28f2",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
