@@ -1,0 +1,44 @@
+{
+  "id": "esc-59664a1c6ff74a3cac4da374032976fa",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py"
+  ],
+  "date": "2026-12-27",
+  "head": "609bd3933f25e961c2011501c43160262d57bf39",
+  "symptom": "A pending exception blocked other managers from reporting to the same advisor.",
+  "next": "Separate the bounded advisory exchange from work waiting at a pair.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#exchange",
+  "classification": "escape",
+  "component": "Campaign dispatch",
+  "firstFailure": "609bd3933f25e961c2011501c43160262d57bf39",
+  "submitted": "609bd3933f25e961c2011501c43160262d57bf39",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 first handoff review",
+  "expected": "Two campaigns could report under their own limits without unblocking a second work assignment.",
+  "invariant": "An unanswered report cannot block other reports to the advisor.",
+  "cause": "The common advisor had the same single pending message restriction as a seat receiving work.",
+  "miss": "missing scenario",
+  "whyMissed": "The original exercise collected the first report before the second campaign reported.",
+  "lesson": "Leave a report pending at the common recipient while both managers send further reports.",
+  "strategy": "campaign-dispatch",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_one_pending_exception_cannot_block_another_report",
+      "strategy": "unit",
+      "claim": "An unanswered report cannot block other reports to the advisor.",
+      "control": "Try an earlier exception from another grant and from the same grant. Confirm that pending work still blocks more work for that owner.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#exchange"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#exchange",
+    "failure": "An outstanding exception blocked the next report even under a different grant.",
+    "fixed": "Two campaigns could report under their own limits without unblocking a second work assignment."
+  },
+  "fix": "cc95457598105608532db8216eaeebc83095d35c"
+}

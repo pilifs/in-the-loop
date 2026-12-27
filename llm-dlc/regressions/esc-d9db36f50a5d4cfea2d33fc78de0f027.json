@@ -1,0 +1,44 @@
+{
+  "id": "esc-d9db36f50a5d4cfea2d33fc78de0f027",
+  "stage": "integration",
+  "paths": [
+    "factory/services/dispatch_campaign.py",
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "date": "2026-12-27",
+  "head": "e69cc0cf2c9c6edaafccfb1aabf1038c83333544",
+  "symptom": "When CAM-04 became available, its first assigned item could not be drafted. The sender treated the queue reason as a message document.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#queue",
+  "next": "Bind messages to the actual held assignment, its opening and blocking conditions when the queue has been commissioned.",
+  "classification": "escape",
+  "component": "Campaign queue consumption",
+  "firstFailure": "e69cc0cf2c9c6edaafccfb1aabf1038c83333544",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 overlap with the integrated CAM-04 queue",
+  "expected": "Read a commissioned queue assignment from its current held task, preserving the original private base.",
+  "invariant": "A commissioned CAM-04 assignment uses the current held item and original private base instead of treating the queue reservation as another task.",
+  "cause": "The earlier stand-in put assignment bytes in the dispatch vault. The commissioned queue stores the assignment on the held task and a reason on the opening.",
+  "miss": "missing integration",
+  "whyMissed": "CAM-04 was unavailable on the agreed base and reached the line during independent review.",
+  "lesson": "Exercise both the stand-in and a commissioned queue with a moving branch before claiming compatibility.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_a_queue_assignment_uses_the_held_base_and_ignores_the_commission_marker",
+      "strategy": "unit",
+      "claim": "A commissioned CAM-04 assignment uses the current held item and original private base instead of treating the queue reservation as another task.",
+      "control": "Move the private head after selection. Reject changed reasons, versions, membership and missing holds while keeping the same item digest.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#queue"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#queue",
+    "failure": "An assignment from the commissioned queue failed to draft.",
+    "fixed": "The held assignment, its reason and opening agree. A later branch change leaves that assignment intact."
+  },
+  "fix": "3b71fcb613e743d3519f14fb769d60934f2ab35f"
+}

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T08:14:48.523Z",
-  "duration_seconds": 211866,
+  "ended": "2026-12-27T10:58:53.763Z",
+  "duration_seconds": 221712,
   "stats": {
-    "turns": 34,
-    "api_calls": 3425,
-    "tool_calls": 6110,
-    "tool_errors": 103,
-    "compactions": 8,
+    "turns": 35,
+    "api_calls": 3914,
+    "tool_calls": 7010,
+    "tool_errors": 118,
+    "compactions": 9,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5864136,
-      "output_tokens": 1403322,
-      "cache_read_input_tokens": 972306995,
+      "input_tokens": 6358686,
+      "output_tokens": 1581222,
+      "cache_read_input_tokens": 1115039729,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3375,
-    "Bash": 2629,
-    "apply_patch": 95,
+    "exec": 3862,
+    "Bash": 2993,
+    "apply_patch": 144,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -39,16 +39,23 @@
   },
   "files_touched": [
     "docs/architecture.md",
+    "factory/campaign-dispatch.md",
+    "factory/campaigns.md",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
     "factory/dispatch_bundle.py",
     "factory/pairs.md",
     "factory/rules/blanket.py",
+    "factory/rules/campaign_dispatch.py",
     "factory/rules/pair_dispatch.py",
+    "factory/services/campaign_fixture.py",
     "factory/services/dispatch_approval.py",
     "factory/services/dispatch_blanket.py",
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_campaign_evidence.py",
+    "factory/services/dispatch_campaign_lab.py",
     "factory/services/dispatch_clients.py",
     "factory/services/dispatch_close.py",
     "factory/services/dispatch_decisions.py",
@@ -67,15 +74,18 @@
     "factory/services/dispatch_sources.py",
     "factory/services/dispatch_standing.py",
     "factory/services/dispatch_terminal.py",
+    "factory/services/dispatch_trial_signer.py",
     "factory/services/dispatch_wait.py",
     "factory/services/dispatch_window.py",
     "factory/services/pair_dispatch.py",
+    "factory/test_campaign_dispatch.py",
     "factory/test_dispatch_blanket.py",
     "factory/test_dispatch_groups.py",
     "factory/test_dispatch_recipient.py",
     "factory/test_dispatch_standing.py",
     "factory/test_pair_dispatch.py",
     "factory/test_run.py",
+    "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md"
@@ -196,24 +206,38 @@
     {
       "index": 8,
       "started": "2026-12-27T06:23:15.142Z",
-      "ended": "2026-12-27T08:14:48.523Z",
-      "turns": 0,
-      "api_calls": 324,
+      "ended": "2026-12-27T09:55:14.618Z",
+      "turns": 1,
+      "api_calls": 513,
       "usage": {
-        "input_tokens": 708533,
-        "output_tokens": 117560,
-        "cache_read_input_tokens": 72743717,
+        "input_tokens": 894929,
+        "output_tokens": 203820,
+        "cache_read_input_tokens": 160230188,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 364080
+      "peak_context_tokens": 549327
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T09:55:14.633Z",
+      "ended": "2026-12-27T10:58:53.763Z",
+      "turns": 0,
+      "api_calls": 300,
+      "usage": {
+        "input_tokens": 308154,
+        "output_tokens": 91640,
+        "cache_read_input_tokens": 55246263,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 306213
     }
   ],
   "log": {
-    "sha256": "6554777156f4a1cfab59bc4d2fa7dcd525efaed63a1c70ddc158fd0f5a543968",
-    "bytes": 34391367,
-    "lines": 27633,
+    "sha256": "6e9a2315c70d5bae8c1b7621aeb7900dacef79564ead0e0554ffda4710f62a65",
+    "bytes": 38619597,
+    "lines": 31674,
     "gzip_bytes": null,
-    "cutId": "1b5dddd6ac28c908eef5f79b5d57d772c4b4c8c26997e4f2d44f5a5fbeb5a113",
+    "cutId": "89c812e10acea8bb354cee517c087ea9ac53ab0b0db1a3266797da4374ed1497",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1250,6 +1274,158 @@
       "summary": "Verify the signed preference and changes during a live wait",
       "body": "Check the exact decision presented to the signer, a global stop and terminal resume while a wait is sleeping, and the effect of a limit stop on the current view. Each control caught the corresponding isolated change by assertion.\n\nPassed 115 quick checks and 218 replays, lint and guide links. No slow tests ran. The runtime is unchanged from 8cbea3fe5a1b.",
       "log_sha256": "6554777156f4a1cfab59bc4d2fa7dcd525efaed63a1c70ddc158fd0f5a543968"
+    },
+    {
+      "change_id": "zwyppxlummyxvrpswspmmtktymquvwrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind isolated campaign grants to the admitted manager and pairs",
+      "body": "Issue separately signed and revocable rehearsal permissions for each campaign. Use the CAM-01 reservation journal to fence ordinary issuance in the same transaction as its deliveries. Keep the new kinds and signer outside the installed paths.\n\nAn earlier ordinary draft could issue after a conflicting admission on the base. It now leaves no command. A disjoint ordinary recipient could still collect. Tested two signatures, revocation and expiry. The quick command passed 2,541 cases and 218 replays. No slow tests ran.",
+      "log_sha256": "04ef97dbe0ccf8ebc2bc86a371d63f1df3b5d57955634958acf9d7c969f48633"
+    },
+    {
+      "change_id": "vkqtvxzztorlwwwykmuusxyxyoyozwwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin campaign starts and receipts to one outstanding assignment",
+      "body": "Consume the CAM-01 queue identity, authorize each transition on the same journal head and preserve a distinct command for each member. A lost reply can be checked without a second charge or a repeated offer. A new manager or a reassigned task cannot reuse the message.\n\nRehearsed two starts and a question, interruption after three separate writes, reassignment, a racing pause and unrelated journal activity. The quick selection passed 39 checks, 218 replays, lint and links. No slow tests ran.",
+      "log_sha256": "e43ba06aae3eaf117cbd07097ed068f6dfb1239dfff624eeaf8fd373e112e90d"
+    },
+    {
+      "change_id": "vlypqpksymxrotpmnvxnnxoyosrqvqkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Gate campaign closes on a current private acceptance",
+      "body": "Bind a follow-up to its approved area, originating editor and acknowledged assignment. Pin a revision request to the prior negative review. For a close require the exact positive review and a current local receipt at delivery. A partner who has already closed never gets an offer. Keep these stand-ins in the disposable journal.\n\nRehearsed all four message types, an out-of-scope finding, a superseded receipt and an independent close. Corrected ordering of journal inputs and removed a dependency on unrelated writes from revocation. Passed 2,464 quick checks and 218 replays. No slow tests ran.",
+      "log_sha256": "0f7e282044424b398bbd41596a26063696c5cd739b58665d93b902397b82f6d6"
+    },
+    {
+      "change_id": "puwlxknnmysxlrssrnsnzrwzlwoutsvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route campaign exceptions and summaries only to the advisor",
+      "body": "Bind the parent to the manager session and use the enrolled actions owner for the return path. Render exceptions from a short category and a real assignment. Reconstruct summaries from recorded decisions. Neither path can select editors or convey authority.\n\nThe isolated parent exchange, other actors and additional targets were checked. The exception left its work outstanding. Passed 45 quick checks, 218 replays, lint and links. No slow tests ran.",
+      "log_sha256": "ad8a8bc8f7b5dd85fff643e89548c7168ea3c1470fc0b7a3897320e047813ebc"
+    },
+    {
+      "change_id": "lquonkkmmrosypknsopqxqovzrrtwlqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover only a campaign recipient’s withdrawn delivery",
+      "body": "Replace a withdrawn command under a valid permission without substituting an assignment or repeating the other seat. A previous reader can confirm the original text, including after expiry. Count one logical message per grant and keep a separate capped parent exchange for reporting a spent work budget.\n\nRaced a read and withdrawal and exercised four unread states across expiry, disjoint traffic, explicit stop, hold, pause and replacement. Passed 55 quick checks and 222 replays. The four earlier commit descriptions understated the replay count as 218. Each recorded 222 matches. No slow tests ran.",
+      "log_sha256": "385c9f2f31276380fd32f132797386742a0abcc9603df1dca657554b3b03f563"
+    },
+    {
+      "change_id": "kmxtxmnvpwwztoryowpuwxwkvrsrqkks",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse campaign recovery alongside ordinary dispatch",
+      "body": "Keep a first read conditional on current ownership and private acceptance. Recheck an unchanged signed selection after a competing journal write. A fresh signature and fresh protections can resume a round after a stop. A manager change still needs a new attempt.\n\nCompare two managers with ordinary traffic and a stopped seat in a disposable journal. Normalize repeated evidence at an item opening and verify the stored document before issuance. The quick selection passed 57 checks with 222 matching replays. The comparison counted six decisions for one grant and one for the other, including recovery of one recipient.",
+      "log_sha256": "25dea19d0df63155bcafa3a494de7e7b52f94c68704d86cad128adea6dd2a394"
+    },
+    {
+      "change_id": "vnrkumspvpzornqyppsourvytpwoyukv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check attribution in campaign labels before displaying them",
+      "body": "A derived task can appear in a manager message without the operator having seen its name. Apply the same wording check to every displayed task and roster label as to its goal. Preserve the first review finding and compare ordinary work with five uses of the same claim.\n\nThe focused guard failed five ways before the correction and passed afterward. The quick run matched that guard, 58 checks and 222 replays.",
+      "log_sha256": "55cdd5539c97f3caef2aa49aad9a131cffb8c9fc051592259cf7bc6b4e06b9f9"
+    },
+    {
+      "change_id": "wysvyqsupkunvuxktvqzlkmkuzxmovsm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show campaign scope and limits above the exact approval bytes",
+      "body": "Give the operator the UTC window, both recipients of each pair, permitted work and budgets before signing. Explain what requires a new approval and how to settle abandoned work. Record the revision that corrected the attribution check.\n\nIn the isolated signer exercise approval and revocation both matched the exact displayed bytes. Abandonment blocked ordinary messages until the team was released. The quick selection, replays, lint and guide links passed.",
+      "log_sha256": "c99250a02158921bfa9d7a2161dd4bf0721fdf70098388f668c75aff9bd2562c"
+    },
+    {
+      "change_id": "vvupoulkxzwnrvqmtmtxzuvqnppztxnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep reports independent and recover current campaign work",
+      "body": "Let managers report within their own limits while the common advisor has another unread message. Associate a close with its exact review so a corrected contribution can receive its own close. Recheck authority before telling an unconfirmed reader to continue. Confirmed and stale messages retain their historical text.\n\nThe disposable journal reproduced all three review findings before the corrections. The new checks matched independent reports, two variants of a corrected close and one lost read reply. The quick selection passed 61 checks, four linked guards and 222 replays.",
+      "log_sha256": "aa0fc81e5511b123338d14937827f6f4cb093f492c43aadf6deead7b2b2445e7"
+    },
+    {
+      "change_id": "plsurwyxzsmzospskkwqonupqxxkztxm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the campaign recovery findings to the corrected revision",
+      "body": "Identify cc9545759810 as the correction for independent reports, superseded closes and a lost first read. The register now links each to its own discriminating check. Lint, links, the metadata selection and replays passed. The three campaign checks need the full series selection after this metadata change.",
+      "log_sha256": "af4e7fa208bf6f7141d05402eb3a1be9220816efaa0d94bd67b6b2b08909f508"
+    },
+    {
+      "change_id": "uzoqkwpoukvoqxowwxqkvwtsotnptury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a confirmed reader continue unfinished campaign work",
+      "body": "Pairs acknowledge delivery before doing the work. On a reread check the current instruction and distinguish an active confirmed assignment from a settled one. Losing authority still limits the reader to historical text.\n\nThe exact test and a disposable journal failed on the confirmed current start before the change. Both allowed the current task to resume after the correction and left a settled task as history. Quick checks passed with five matched guards and 222 replays.",
+      "log_sha256": "4ce79da3f28e5ac788de4162f99eabb57c6833d07d2ba8c0e76847846c20b0fa"
+    },
+    {
+      "change_id": "zwsktsnzsysvywxmxtnwkxvqpwrnupou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover campaign permission and delivery checks with quick controls",
+      "body": "Use one changed fact per case for the permission, roster, budget, issue transaction, receipt, review and recovery rules. These checks caught conditions that could previously disappear without failing the quick selection. Link the confirmed reread correction to its implementation revision.\n\nThe new controls include a correctly digested foreign assignment and a changed stored document. The quick selection passed 74 checks and all 222 replays, including five matched guards. The separate disposable comparison counted six messages for one campaign and one for the other.",
+      "log_sha256": "c8943d28fe93900200322dcb1df1fbfc2ab1ac6358fb4d5886e56228562d2f60"
+    },
+    {
+      "change_id": "lmznrpoouuvkskqkyklsooumzyxzlkwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the campaign dispatch declaration separate from the queue",
+      "body": "Avoid changing the queue fixture’s declaration loop in the incoming line. Use a simple record for the unit test repository because the new workspace fixture supports an optional homes directory.\n\nThe prior preview reported overlapping edits in the shared fixture. The combined modules passed 45 unit checks and the two-manager comparison in isolated scratch. The quick selection passed 76 checks and all 222 replays.",
+      "log_sha256": "6f2d820efc82b55ac03788eed555b94b3c5ffd18eae0d2ac8b9c76ee7ff5ef78"
+    },
+    {
+      "change_id": "tvzwrsumwssuwrsxnrlwoqupvlpyswro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize equivalent renewals only for verified prior readers",
+      "body": "Use the currently selected grant for continuation of acknowledged or unconfirmed work. Preserve the original command and its grant for every first read. Inactive work now gives the reason and asks the reader to pause and check with the person.\n\nThe same journal with a fresh grant previously rejected the confirmed member. It now lets only that member resume, retaining one charge. Revocation and a changed objective prevent continuation. Quick selection passed 75 checks and 222 replays.",
+      "log_sha256": "2542b4d3a838b81c17694dcdfe102107ed0806fd5ed22be948ed9545a346330b"
+    },
+    {
+      "change_id": "muttuozvuwkvvmwxyskvzlpqzpppukmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Dispatch from the commissioned campaign queue when available",
+      "body": "Use the held item, its opening decision and private base. Recheck the actual task and any pending decision on each first read. Preserve the queue's own reservation and keep an informational question or exception possible. Require the same origin for a discovery and its supporting finding.\n\nThe quick selection passed 78 checks and 222 replays. With the CAM-04 modules from d9ccd8f26842, all 49 unit cases and the commissioned two-manager comparison passed. An input change, an unanswered decision and a settlement outside the queue prevented stale starts.",
+      "log_sha256": "05e6099bd3e79561ac0ae095396dc476de2202148dcf9443d720c64907acc236"
+    },
+    {
+      "change_id": "nolqtmvtmwklqzlwlsnzlkvnvmsnmrot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the correction for commissioned queue assignments",
+      "body": "Link the integration finding to the revision that consumes the held queue item. The quick metadata selection and replays passed. The complete selection from the worker base checks the linked test and the other dispatch controls.",
+      "log_sha256": "e75c3a43b3d44cdf8ff47f3bccefb37269b276ac34fa10481b6fb8d0a888ec0a"
+    },
+    {
+      "change_id": "pqvlxqpvzwvpsrlpnqlwrstlmzsokwtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile campaign messages with the lifetime of a queued task",
+      "body": "Summarize attempts only. Allow explicitly signed tasks after discovery or splitting and keep informational contact available to settle changed inputs. A pending decision can be reported to the advisor before any pair holds the task.\n\nCheck an accepted contribution against its exact private receipt before closing, including when the queue accepted between offer and first read. A new start on the same team waits for both members to close. All five findings have discriminating checks. The commissioned exercise and 54 unit checks passed with the combined modules. Quick checks and 222 replays passed.",
+      "log_sha256": "540fdeb22a09b957c7ebabe3ab5adb820cf996ce503848ea8618abafb3014c7b"
+    },
+    {
+      "change_id": "zqvrsvoxtrruulwnnvrqkmmzlwwkqsxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the five queue findings to their reviewed scenarios",
+      "body": "Record the revision that corrected the task counts, explicit starts, reconciliation questions, pending decisions and accepted closes. The metadata quick selection and replays passed. The series from the agreed base exercises the linked checks.",
+      "log_sha256": "1c2d632649b0bc9411219baf80af2750e97d30ff0b816ad9689d2bb8330061e8"
+    },
+    {
+      "change_id": "ukwnkusllwntxmkookwyylsqxlprytyt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep campaign questions available when prerequisites change",
+      "body": "A late dependency adds another reason for a task to wait. The original pair must still be able to account for work it has taken. Separate informational requests from work eligibility while retaining ownership and withdrawal checks.\n\nAn active attempt with a new prerequisite refused contact before this change. Both a question and an exception now succeed. An unrelated previous close leaves a different team ready. The quick selection passed 83 checks and 222 replays. The combined fixture passed 54 unit checks and the commissioned queue comparison.",
+      "log_sha256": "6e9a2315c70d5bae8c1b7621aeb7900dacef79564ead0e0554ffda4710f62a65"
     }
   ],
   "logs": {
@@ -2339,6 +2515,177 @@
       "lines": 27633,
       "gzip_bytes": null,
       "cutId": "1b5dddd6ac28c908eef5f79b5d57d772c4b4c8c26997e4f2d44f5a5fbeb5a113",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "04ef97dbe0ccf8ebc2bc86a371d63f1df3b5d57955634958acf9d7c969f48633": {
+      "url": null,
+      "bytes": 35245313,
+      "lines": 28277,
+      "gzip_bytes": null,
+      "cutId": "bae04c6dff8dc1887a95fd6f44f7ab405b1ea8cee3644b1a66a13226a8b6b98a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "e43ba06aae3eaf117cbd07097ed068f6dfb1239dfff624eeaf8fd373e112e90d": {
+      "url": null,
+      "bytes": 35391503,
+      "lines": 28457,
+      "gzip_bytes": null,
+      "cutId": "2644f50e0fe8d1b01b19db652c016202a6cd9252f0a556051c24d28ea8ad7a3b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "0f7e282044424b398bbd41596a26063696c5cd739b58665d93b902397b82f6d6": {
+      "url": null,
+      "bytes": 35571948,
+      "lines": 28669,
+      "gzip_bytes": null,
+      "cutId": "ba0d3f4905acbda0894c514093391be635ea5ae697022d143bcbc091bb735d42",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "ad8a8bc8f7b5dd85fff643e89548c7168ea3c1470fc0b7a3897320e047813ebc": {
+      "url": null,
+      "bytes": 35714845,
+      "lines": 28831,
+      "gzip_bytes": null,
+      "cutId": "28de95801a905eea1ac4b219fb0955f9696d4cb909641f9a21cdc1367164cd05",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "385c9f2f31276380fd32f132797386742a0abcc9603df1dca657554b3b03f563": {
+      "url": null,
+      "bytes": 35879757,
+      "lines": 29021,
+      "gzip_bytes": null,
+      "cutId": "f66af6a693ce7d6e87d5c3f589a73a5eff0daf45141381245271dffcdca0b617",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "25dea19d0df63155bcafa3a494de7e7b52f94c68704d86cad128adea6dd2a394": {
+      "url": null,
+      "bytes": 36674028,
+      "lines": 29465,
+      "gzip_bytes": null,
+      "cutId": "27ef7245c2ff32978d4d2cf1fafa44de3ca6ea9c032ffbe27444901d4fa49bbb",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "55cdd5539c97f3caef2aa49aad9a131cffb8c9fc051592259cf7bc6b4e06b9f9": {
+      "url": null,
+      "bytes": 36977027,
+      "lines": 29719,
+      "gzip_bytes": null,
+      "cutId": "42cab269328a80b50fc05fe23fe34ad57c7332a6794420668f9e623fac80512e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "c99250a02158921bfa9d7a2161dd4bf0721fdf70098388f668c75aff9bd2562c": {
+      "url": null,
+      "bytes": 37075691,
+      "lines": 29857,
+      "gzip_bytes": null,
+      "cutId": "3b7f38fc94257e5f8592d4515330f6c2f1ca52b71b0e7f87ade7b4d9637627dc",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "aa0fc81e5511b123338d14937827f6f4cb093f492c43aadf6deead7b2b2445e7": {
+      "url": null,
+      "bytes": 37346793,
+      "lines": 30194,
+      "gzip_bytes": null,
+      "cutId": "962fadc8f1c018765cef1cbed7b62d9c7bfaa17c42da084c6e858cb1e4026f57",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "af4e7fa208bf6f7141d05402eb3a1be9220816efaa0d94bd67b6b2b08909f508": {
+      "url": null,
+      "bytes": 37380152,
+      "lines": 30264,
+      "gzip_bytes": null,
+      "cutId": "0b6485b72345732b99cd0844bb421455b62bdc684c49ba98441f98697965a47e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "4ce79da3f28e5ac788de4162f99eabb57c6833d07d2ba8c0e76847846c20b0fa": {
+      "url": null,
+      "bytes": 37537887,
+      "lines": 30455,
+      "gzip_bytes": null,
+      "cutId": "a7967c8dda5d1f12272fbf7f22fbc35e770def64c7838635ab24301af654d250",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "c8943d28fe93900200322dcb1df1fbfc2ab1ac6358fb4d5886e56228562d2f60": {
+      "url": null,
+      "bytes": 37684244,
+      "lines": 30611,
+      "gzip_bytes": null,
+      "cutId": "e9c79c05dc5fe90b797c2fac01312d6558231741b0e20e91687be97d81f04e76",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "6f2d820efc82b55ac03788eed555b94b3c5ffd18eae0d2ac8b9c76ee7ff5ef78": {
+      "url": null,
+      "bytes": 37878697,
+      "lines": 30755,
+      "gzip_bytes": null,
+      "cutId": "3acb9c3b5f4d5fd913524609f7ad8230e677efc38457c4615f46f39975429f40",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "2542b4d3a838b81c17694dcdfe102107ed0806fd5ed22be948ed9545a346330b": {
+      "url": null,
+      "bytes": 38010430,
+      "lines": 30915,
+      "gzip_bytes": null,
+      "cutId": "58b27bb8b2c4f6824402bc473e5721bb5385de90d855495ef6300a09e88b157d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "05e6099bd3e79561ac0ae095396dc476de2202148dcf9443d720c64907acc236": {
+      "url": null,
+      "bytes": 38244312,
+      "lines": 31143,
+      "gzip_bytes": null,
+      "cutId": "7cd036e9fb975a71d2b103842b286248b570e41e475ffdece9e54ce19a17a1d7",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "e75c3a43b3d44cdf8ff47f3bccefb37269b276ac34fa10481b6fb8d0a888ec0a": {
+      "url": null,
+      "bytes": 38271843,
+      "lines": 31193,
+      "gzip_bytes": null,
+      "cutId": "a38f46156346f4e643b3fb32f115eedf25aeeff582bb73ce643470ff5a995098",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "540fdeb22a09b957c7ebabe3ab5adb820cf996ce503848ea8618abafb3014c7b": {
+      "url": null,
+      "bytes": 38496076,
+      "lines": 31476,
+      "gzip_bytes": null,
+      "cutId": "18184f70b6cbbb2786c7151b83baf11e69205c8ab762fb6feeb76850a405dedb",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "1c2d632649b0bc9411219baf80af2750e97d30ff0b816ad9689d2bb8330061e8": {
+      "url": null,
+      "bytes": 38521626,
+      "lines": 31519,
+      "gzip_bytes": null,
+      "cutId": "c5f67227cb75986a97e0dd8e116df697203ab135e8fda7473c9cce75ae23a59a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "6e9a2315c70d5bae8c1b7621aeb7900dacef79564ead0e0554ffda4710f62a65": {
+      "url": null,
+      "bytes": 38619597,
+      "lines": 31674,
+      "gzip_bytes": null,
+      "cutId": "89c812e10acea8bb354cee517c087ea9ac53ab0b0db1a3266797da4374ed1497",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

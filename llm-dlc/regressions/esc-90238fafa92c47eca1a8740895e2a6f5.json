@@ -1,0 +1,53 @@
+{
+  "id": "esc-90238fafa92c47eca1a8740895e2a6f5",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py",
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "date": "2026-12-27",
+  "head": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "symptom": "A stale task still held the pair but prevented a question to the pair or an exception to the advisor.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#stale",
+  "next": "Keep informational traffic possible under the original ownership without authorizing work on stale inputs.",
+  "classification": "escape",
+  "component": "Campaign queue dispatch",
+  "firstFailure": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "submitted": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 commissioned queue review",
+  "expected": "The exact pair and advisor can still receive reconciliation messages.",
+  "invariant": "A changed input still permits a question and an exception to reconcile the original assignment.",
+  "cause": "An input change disallowed all contact with an attempt held by its original pair.",
+  "miss": "missing scenario",
+  "whyMissed": "The stale version trial stopped at the refused first read.",
+  "lesson": "Ask whether work stopped after changing an input or adding a prerequisite to an active assignment.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_changed_inputs_still_allow_contact_to_reconcile_the_same_round",
+      "strategy": "unit",
+      "claim": "A changed input still permits a question and an exception to reconcile the original assignment.",
+      "control": "Hold the old task version and refuse four work operations. A withdrawn attempt no longer accepts a question.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#stale"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#stale",
+    "failure": "Both the question and exception were refused.",
+    "fixed": "The exact pair and advisor can still receive reconciliation messages."
+  },
+  "fix": "170f3530a13a17e80625b9f348a2fefee92b3f55",
+  "sightings": [
+    {
+      "run": "jet-q108 queue prerequisite review",
+      "stage": "review",
+      "head": "b7ef037dd193f659e268142fcd28ac48e11f6d5b",
+      "evidence": "llm-dlc/loops/campaign-dispatch-results.md#stale"
+    }
+  ]
+}

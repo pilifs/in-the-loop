@@ -1,0 +1,44 @@
+{
+  "id": "esc-f0ea19c255de4264b6c591a17ad08315",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py"
+  ],
+  "date": "2026-12-27",
+  "head": "0071b66c21b4c0274a3da9fb7e787d8f944ee74b",
+  "symptom": "A manager with a renewed grant could ask about the same ongoing work but a prior reader was told the start no longer applied.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#renewal",
+  "next": "Check the current selection only after verifying an earlier read. Never make an unread delivery collectible under a different grant.",
+  "classification": "escape",
+  "component": "Campaign receipt recovery",
+  "firstFailure": "0071b66c21b4c0274a3da9fb7e787d8f944ee74b",
+  "submitted": "48e94ae272a43e3545d695e5794e0904e6092648",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 renewal review",
+  "expected": "Let a prior reader continue under a replacement grant for identical work, while keeping an old unread notice blocked.",
+  "invariant": "A renewal with the same scope can cover an earlier read without enabling a new first read.",
+  "cause": "The reader used the grant on the earlier delivery even after a fresh signature covered the original scope.",
+  "miss": "missing scenario",
+  "whyMissed": "The renewal exercise retried the unread command but did not reread the completed partner's message after renewal.",
+  "lesson": "After renewal check both the acknowledged and the still unread member of the same pair.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_renewal_keeps_the_current_work_for_a_prior_reader_only",
+      "strategy": "unit",
+      "claim": "A renewal with the same scope can cover an earlier read without enabling a new first read.",
+      "control": "Check which grant is verified before and after changing a completed command to an unread offer. Also require an explanation for a scope change.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#renewal"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#renewal",
+    "failure": "An earlier reader was refused continuation under an equivalent renewed grant.",
+    "fixed": "Only the verified earlier reader can continue, and only within the renewed scope."
+  },
+  "fix": "f3937e29077ee48481c770395c15a94bdc13dc91"
+}

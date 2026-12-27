@@ -1,0 +1,44 @@
+{
+  "id": "esc-7a7e05c8c48d4aedbffbc243bf6739f1",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py"
+  ],
+  "date": "2026-12-27",
+  "head": "609bd3933f25e961c2011501c43160262d57bf39",
+  "symptom": "A close for a corrected private review conflicted with the earlier close for the same assignment.",
+  "next": "Tie one close to each specific review and prevent an obsolete close from blocking its successor.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#correction",
+  "classification": "escape",
+  "component": "Campaign dispatch",
+  "firstFailure": "609bd3933f25e961c2011501c43160262d57bf39",
+  "submitted": "609bd3933f25e961c2011501c43160262d57bf39",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 first handoff review",
+  "expected": "Only the latest review could proceed with both old commands pending or withdrawn.",
+  "invariant": "A different current review can close a corrected item after the first close becomes obsolete.",
+  "cause": "An obsolete delivery still blocked its owner and every review of the same item used a single close slot.",
+  "miss": "missing scenario",
+  "whyMissed": "The supersession test stopped after the old close failed.",
+  "lesson": "After supersession deliver a corrected close both before and after explicitly withdrawing the original.",
+  "strategy": "campaign-dispatch",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_a_corrected_review_gets_its_own_close_after_supersession",
+      "strategy": "unit",
+      "claim": "A different current review can close a corrected item after the first close becomes obsolete.",
+      "control": "Compare the exact journal slots with and without a pending obsolete delivery. A still-current delivery must retain its hold.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#correction"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#correction",
+    "failure": "A corrected close hit a pending command or a generation conflict.",
+    "fixed": "Only the latest review could proceed with both old commands pending or withdrawn."
+  },
+  "fix": "cc95457598105608532db8216eaeebc83095d35c"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "esc-eb4b1808529a462fa86c0a71cc8f94a1",
+  "stage": "review",
+  "paths": [
+    "factory/services/dispatch_campaign.py",
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "date": "2026-12-27",
+  "head": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "symptom": "A signed task created by discovery or a split was rejected by both start and follow-up.",
+  "evidence": "llm-dlc/loops/campaign-dispatch-results.md#named",
+  "next": "Accept an explicit signed task with its approved phase and goal, retaining the origin check for derived work.",
+  "classification": "escape",
+  "component": "Campaign queue dispatch",
+  "firstFailure": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "submitted": "5d5967e0f31b1f966017cdd4fbb67f1dc1486188",
+  "originalRun": "unknown",
+  "detectingRun": "jet-q108 commissioned queue review",
+  "expected": "The signed goal starts. A missing task still fails.",
+  "invariant": "A signed task with a queue origin can start under its exact signed goal.",
+  "cause": "The root task rule rejected any origin, even for a specifically approved assignment.",
+  "miss": "missing scenario",
+  "whyMissed": "The discovery check only exercised the derived path.",
+  "lesson": "Try the same discovery without and with a fresh explicit signature.",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_dispatch.py::Send.test_signed_task_uses_its_signed_goal_even_if_the_queue_has_an_origin",
+      "strategy": "unit",
+      "claim": "A signed task with a queue origin can start under its exact signed goal.",
+      "control": "Keep the origin fixed and remove the signed task. The same attempt must now be refused as a start.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/campaign-dispatch-results.md#named"
+      }
+    }
+  ],
+  "strategy": "campaign-dispatch",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/campaign-dispatch-results.md#named",
+    "failure": "An explicitly signed discovered task had no start route.",
+    "fixed": "The signed goal starts. A missing task still fails."
+  },
+  "fix": "170f3530a13a17e80625b9f348a2fefee92b3f55"
+}

@@ -100,6 +100,7 @@ class Journal(pairing.ReservationJournal):
         self.env = env
         kinds = root / ".itl/events"
         kinds.mkdir(parents=True)
+        shutil.copy(Path(__file__).with_name("campaign-dispatch-events.toml"), kinds)
         for filename in ("pairs.toml", "pair-dispatch.toml"):
             shutil.copy(ROOT / ".itl/events" / filename, kinds)
         for declaration in ("campaign-events.toml", "campaign-queue-events.toml"):

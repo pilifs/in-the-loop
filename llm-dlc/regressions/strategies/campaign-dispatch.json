@@ -1,0 +1,513 @@
+{
+  "id": "campaign-dispatch",
+  "behavior": "Which exact campaign instructions may be offered and collected in a disposable journal?",
+  "paths": [
+    "factory/test_campaign_dispatch.py",
+    "factory/services/pair_dispatch.py",
+    "factory/rules/campaign_dispatch.py",
+    "factory/services/campaign_fixture.py",
+    "factory/services/dispatch_trial_signer.py",
+    "factory/services/campaign-dispatch-events.toml",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_campaign_evidence.py",
+    "factory/services/dispatch_campaign_lab.py"
+  ],
+  "blocker": "There is no operational campaign or live receipt to replay. The ordinary record has no campaign reservation or manager identity. Deterministic checks vary one fact at a time. Disposable journals check the resulting transactions and signatures.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The operator reviews exactly what the campaign signer sees and a separate close allowance.",
+      "reason": "Compare the review with the document, each admitted identity, both members and all operations. Signing itself is checked in the disposable fixture.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_no_other_campaign_limits_or_operator_voice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An operator claim, an excessive limit and another campaign cannot qualify through a task label.",
+      "reason": "Change one bound, type or objective at a time. Free text alone cannot attest to a commission.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_no_other_campaign_limits_or_operator_voice"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_no_live_campaign_entry_point_or_generic_work_journal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The campaign path needs a disposable CAM-01 journal and is absent from the installed bundle.",
+      "reason": "Reject a generic journal and a transport connection without touching either. Also inspect the list of bundle members.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_no_live_campaign_entry_point_or_generic_work_journal"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_ordinary_issue_compares_all_reserved_identities_in_the_same_transaction"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The ordinary issue transaction in the temporary journal must pin both logical and physical resources.",
+      "reason": "Check each exact reservation name and generation alongside the delivery issue. Repeat with the ordinary journal to establish the unchanged control.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_ordinary_issue_compares_all_reserved_identities_in_the_same_transaction"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_two_signed_grants_revoke_independently_and_block_a_prior_ordinary_draft"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Two signed permissions remain distinct and only one is revoked.",
+      "reason": "On a disposable journal sign two grants, use the wrong signature and retry an old grant after revocation. An earlier ordinary draft for a newly reserved seat must leave no delivery.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_two_signed_grants_revoke_independently_and_block_a_prior_ordinary_draft"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_sender_matches_the_shared_cam01_example"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The start matches CAM-01\u2019s assigned pair and carries a manager header.",
+      "reason": "Compare all queue and sender fields to the shared independently maintained fixture and inspect both the author and the admission evidence.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_sender_matches_the_shared_cam01_example"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_wrong_sender_stale_attempt_and_unapproved_scope_cannot_issue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stale assignment or another manager cannot draft a start.",
+      "reason": "Vary one frozen identity at a time, break the link to the open decision, then remove the outstanding item. Journal races are checked separately.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_wrong_sender_stale_attempt_and_unapproved_scope_cannot_issue"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_signing_budget_counts_messages_and_closes_separately"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "One close still fits after the work budget is spent and the converse holds.",
+      "reason": "Use a two-seat message with both caps set to one and compare the exact outcomes at each boundary.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_signing_budget_counts_messages_and_closes_separately"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_uncertain_attempts_and_prior_reads_never_repeat_an_effect"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An uncertain transport, an earlier read and a confirmed acknowledgment do not confer another effect.",
+      "reason": "Supply each nonpending state and require no write. The disposable journal separately loses a reply to each transition.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_uncertain_attempts_and_prior_reads_never_repeat_an_effect"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_lost_write_reply_is_not_an_invitation_to_offer_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Retry a refused head comparison only after a fresh check, never on an uncertain write.",
+      "reason": "Count gate checks and attempts, distinguish a repeated answer and move the clock to the exact cutoff.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_lost_write_reply_is_not_an_invitation_to_offer_again"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_journal_input_order_carries_no_authority"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Input order in the journal does not alter the original campaign decision.",
+      "reason": "Use reversed lexical order in the manifest, then remove one event from the normalized record.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_journal_input_order_carries_no_authority"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_revoke_only_compares_the_grant_slot"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Revocation depends on the exact current grant and its generation, not unrelated writes.",
+      "reason": "Inspect the ITL transaction for the precise generation and no whole-journal expectation, then replace the signed grant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_revoke_only_compares_the_grant_slot"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_member_can_retire_but_an_ordinary_landing_never_opens_a_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A private close requires local acceptance for the open recipient and never targets a closed partner.",
+      "reason": "Keep the exact decision before and after acceptance. Try a canonical condition, a missing receipt, one closed owner and both closed.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_member_can_retire_but_an_ordinary_landing_never_opens_a_close"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_private_acceptance_needs_the_exact_review_and_must_remain_current"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the current matching private acceptance and review permit progression.",
+      "reason": "Vary assignment fields, the verified review, writer and supersession separately while keeping the remaining facts constant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_private_acceptance_needs_the_exact_review_and_must_remain_current"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_discovery_cites_one_confirmed_signed_start_and_approved_area"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A finding can create follow-up work only for an allowed area and the original confirmed start.",
+      "reason": "Check the original pair, task and permission, with independent negative controls for evidence, actor, area and grant changes.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_discovery_cites_one_confirmed_signed_start_and_approved_area"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_parent_exception_and_summary_cannot_address_an_editor"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the advisor can send the parent to the manager. Only the manager can send a fixed exception or summary to the advisor.",
+      "reason": "Compare exact owner digests for each route, then substitute an editor, watcher, foreign sender, arbitrary target and purported decision.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_parent_exception_and_summary_cannot_address_an_editor"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_summary_cannot_choose_a_head_before_approval_or_name_an_unseen_decision"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A summary is tied to a real membership cut no earlier than the selected permission.",
+      "reason": "Supply a known but earlier head and an unknown one against a fixed signed start.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_summary_cannot_choose_a_head_before_approval_or_name_an_unseen_decision"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_parent_exchange_can_report_exhaustion_without_a_work_slot"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Exhausting work messages cannot consume the parent exchange or the close allowance.",
+      "reason": "Place each kind at its own limit of one. A different kind still fits before that kind also reaches its limit.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_parent_exchange_can_report_exhaustion_without_a_work_slot"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_intentional_second_question_needs_a_new_occurrence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Repeated questions need explicit distinct occurrences while identical retries stay identical.",
+      "reason": "Compare omitted and explicit occurrence one against two. Refuse a Boolean and an extra answer field.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_intentional_second_question_needs_a_new_occurrence"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_logical_batch_costs_one_slot_even_with_two_replacements"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Charge one logical message in a grant even after both seats need replacement commands.",
+      "reason": "Overlap original and replacement records and compare the distinct batch IDs directly.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_logical_batch_costs_one_slot_even_with_two_replacements"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_withdrawal_only_removes_unread_work_and_cannot_race_a_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A concurrent read or acknowledgment defeats an unread withdrawal.",
+      "reason": "Check all previous states and the exact command precondition and membership head in the transaction. Another manager cannot remove a notice.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_withdrawal_only_removes_unread_work_and_cannot_race_a_read"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A prior read can be confirmed after expiry without granting another session access.",
+      "reason": "Keep an original read, change the actor, stop all traffic and challenge an unread command under a revoked grant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_prior_reader_can_confirm_while_an_unread_notice_stays_blocked"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_retry_fences_the_exact_withdrawn_command_and_changes_only_its_id"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An explicit recovery replaces only the original missed seat and retains its document.",
+      "reason": "Refuse the unknown state, then withdraw it. Check the new delivery ID, original batch and unchanged owner with the atomic precondition.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_retry_fences_the_exact_withdrawn_command_and_changes_only_its_id"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_new_signature_can_continue_after_control_refresh_but_not_after_manager_replacement"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "After a global stop the same exact work can continue only under independently restored protections and a fresh grant.",
+      "reason": "Vary the earlier control generation alone, then each manager and authority binding. The journal exercise separately proves that the old signature remains unusable.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_new_signature_can_continue_after_control_refresh_but_not_after_manager_replacement"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_dependent_start_waits_for_private_evidence_at_the_recipient"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Private acceptance can defer a dependent start and remains mandatory at collection.",
+      "reason": "Distinguish drafting from delivery, then offer a canonical condition and an unrelated campaign against the same review.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_dependent_start_waits_for_private_evidence_at_the_recipient"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_attempt_cannot_cross_a_hold_pause_or_global_stop"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Permission checks refuse a held or paused campaign and a stopped dispatcher.",
+      "reason": "Keep the slot and grant sequence constant and vary the lifetime and stop evidence independently.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_attempt_cannot_cross_a_hold_pause_or_global_stop"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_foreign_write_rechecks_the_signed_grant_without_a_second_signature"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unrelated write at activation rechecks the original signed bytes rather than asking the operator again.",
+      "reason": "Inject an explicit journal refusal and count the verification and reconstruction attempts with one signature.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_foreign_write_rechecks_the_signed_grant_without_a_second_signature"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_status_rechecks_both_members_when_one_receives_a_replacement"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A recipient view keeps both commands and their selected delivery IDs at the same journal head.",
+      "reason": "Replace only the second command between queries. The view must retain the completed member and show the replacement's state.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_status_rechecks_both_members_when_one_receives_a_replacement"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_approval_at_item_opening_allows_an_exception_and_a_later_start"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A permission signed on the opening can report an exception without preventing further messages.",
+      "reason": "Use a single journal ID for both roles. Compare the written inputs to the journal's set representation and use the recovered decision in the next start budget.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_approval_at_item_opening_allows_an_exception_and_a_later_start"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_dispatch_labels_cannot_attribute_approval_to_the_user"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every label printed as campaign work must meet the same attribution rule as a goal.",
+      "reason": "Keep the pair, signed work and a second task as controls. Repeat one claim as a newly digested discovery ID, approved task or phase, team and seat. This finite set cannot detect every phrase.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_dispatch_labels_cannot_attribute_approval_to_the_user"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_pending_exception_cannot_block_another_report"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unanswered report cannot block other reports to the advisor.",
+      "reason": "Try an earlier exception from another grant and from the same grant. Confirm that pending work still blocks more work for that owner.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_pending_exception_cannot_block_another_report"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_corrected_review_gets_its_own_close_after_supersession"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A different current review can close a corrected item after the first close becomes obsolete.",
+      "reason": "Compare the exact journal slots with and without a pending obsolete delivery. A still-current delivery must retain its hold.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_corrected_review_gets_its_own_close_after_supersession"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_lost_first_read_can_resume_only_while_still_authorized"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A lost first read permits recovery of the current instruction before confirmation.",
+      "reason": "Vary current authority and acknowledgment independently while preserving the receipt. No case can create a new read event.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_lost_first_read_can_resume_only_while_still_authorized"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_acknowledging_a_start_does_not_finish_the_assignment"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Acknowledged delivery and completion of work are separate.",
+      "reason": "Reopen a still-current confirmed assignment and compare the guidance after settlement. Neither reread can create another acknowledgment.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_acknowledging_a_start_does_not_finish_the_assignment"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_approved_document_still_needs_the_current_slot_clock_and_owners"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A verified operator document cannot replace selection, expiry, roster and advisor checks.",
+      "reason": "Vary the selected generation and ID, exact time, manager, eligibility, base and advisor separately. Keep the valid document as the positive control.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_approved_document_still_needs_the_current_slot_clock_and_owners"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_signed_grant_pins_its_operator_namespace_and_opening"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A grant must originate with the operator at its own membership head and cannot displace an active one.",
+      "reason": "Change the author, activation or scope while keeping the verifier answer fixed. Check an attempted replacement during the active interval.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_signed_grant_pins_its_operator_namespace_and_opening"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_authorization_must_cover_the_same_journal_read"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The campaign authorization and ownership inspection must agree at the same head.",
+      "reason": "Assert the exact caller and arguments, then move the head returned by the membership service.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_authorization_must_cover_the_same_journal_read"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_new_digest_cannot_move_a_ticket_or_allocate_a_busy_team"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A correctly digested item remains bound to the admitted commission and a free pair.",
+      "reason": "Recompute the digest for each changed field. Challenge the same pair with two outstanding items.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_new_digest_cannot_move_a_ticket_or_allocate_a_busy_team"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_each_pair_and_the_whole_grant_have_separate_start_limits"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Start limits per pair and discovery limits across the grant are independent.",
+      "reason": "Use a second reserved pair to separate the global discovery counter from the per-pair start counter.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_each_pair_and_the_whole_grant_have_separate_start_limits"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_questions_require_both_start_reads_and_the_right_seat"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only both original reads enable an informational question to an original recipient.",
+      "reason": "Hold one member pending, complete the read and then vary the seat and the wording.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_questions_require_both_start_reads_and_the_right_seat"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_issuance_checks_bytes_budget_exclusivity_and_snapshot_before_writing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Issue checks the sender, stored bytes, prior decisions and budget at the authorized journal head.",
+      "reason": "Compare the final transaction with a clean start. Fail each altered input before a write, including a changed copy in the vault.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_issuance_checks_bytes_budget_exclusivity_and_snapshot_before_writing"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_one_finding_cannot_start_multiple_follow_ups"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A finding can support only one follow-up even when a separate private condition is present.",
+      "reason": "Check the recorded reservation and refuse a conflicting source while leaving every other slot empty.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_one_finding_cannot_start_multiple_follow_ups"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_replacement_leaves_no_route_through_the_original_ticket"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A current delivery requires its original document, exact receipt actor and latest selection.",
+      "reason": "Verify a pending ticket, a first read, another member's receipt and replacement of the selected command.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_replacement_leaves_no_route_through_the_original_ticket"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_rechecking_requires_the_same_document_and_replacement_scope"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recovery must reproduce the original message under equivalent signed scope.",
+      "reason": "Compare a revised grant ID with changed text and an incompatible grant.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_rechecking_requires_the_same_document_and_replacement_scope"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_outcomes_reads_and_confirmations_cannot_skip_a_state"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Campaign outcome, first read and acknowledgment each have a required predecessor.",
+      "reason": "Supply a pending or withdrawn command to outcome and read. Try every unconfirmed state at acknowledgment and check that none writes.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_outcomes_reads_and_confirmations_cannot_skip_a_state"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_review_must_be_current_and_match_its_latest_worker_handoff"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Private review is bound to the latest handoff and the exact verdict.",
+      "reason": "Validate a positive review, demand a negative result and advance the handoff or review independently.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_review_must_be_current_and_match_its_latest_worker_handoff"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_renewal_keeps_the_current_work_for_a_prior_reader_only"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A renewal with the same scope can cover an earlier read without enabling a new first read.",
+      "reason": "Check which grant is verified before and after changing a completed command to an unread offer. Also require an explanation for a scope change.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_renewal_keeps_the_current_work_for_a_prior_reader_only"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_queue_assignment_uses_the_held_base_and_ignores_the_commission_marker"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A commissioned CAM-04 assignment uses the current held item and original private base instead of treating the queue reservation as another task.",
+      "reason": "Move the private head after selection. Reject changed reasons, versions, membership and missing holds while keeping the same item digest.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_a_queue_assignment_uses_the_held_base_and_ignores_the_commission_marker"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_unanswered_queue_decision_stops_work_but_keeps_questions_and_reports"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A decision between offer and collection blocks new work while a queue question or exception can still go through.",
+      "reason": "Hold the same assignment on a decision and on uncertainty alone. Then distinguish a stale attempt, a missing reservation and an outstanding prerequisite.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_unanswered_queue_decision_stops_work_but_keeps_questions_and_reports"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_the_queue_discovery_and_the_dispatch_finding_must_name_the_same_origin"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A discovered task in CAM-04 needs the same original task in its linked finding.",
+      "reason": "Keep the finding and its task constant, then change only the source in the inspected queue.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_the_queue_discovery_and_the_dispatch_finding_must_name_the_same_origin"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_only_queue_attempts_count_in_the_summary_at_each_cut"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only actual queue attempts count at a summary's membership head.",
+      "reason": "Compare an empty commissioned queue, one assignment and a later settlement at three different cuts of the same history.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_only_queue_attempts_count_in_the_summary_at_each_cut"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_signed_task_uses_its_signed_goal_even_if_the_queue_has_an_origin"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A signed task with a queue origin can start under its exact signed goal.",
+      "reason": "Keep the origin fixed and remove the signed task. The same attempt must now be refused as a start.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_signed_task_uses_its_signed_goal_even_if_the_queue_has_an_origin"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_changed_inputs_still_allow_contact_to_reconcile_the_same_round"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A changed input still permits a question and an exception to reconcile the original assignment.",
+      "reason": "Hold the old task version and refuse four work operations. A withdrawn attempt no longer accepts a question.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_changed_inputs_still_allow_contact_to_reconcile_the_same_round"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_scope_exception_for_an_unassigned_task_lapses_when_answered"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An exception may report an unassigned pending decision to the advisor while that decision is outstanding.",
+      "reason": "Pin the decision and source event. Change the owner of the question or settle it before first read and require refusal.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_scope_exception_for_an_unassigned_task_lapses_when_answered"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_an_accepted_attempt_can_still_close_but_cannot_start_again"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Acceptance permits only the original pair to close on matching evidence and both members must close before their next start.",
+      "reason": "Vary the current receipt, checks and operation against a settled item. Give a new assignment first one and then both prior closures.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Send.test_an_accepted_attempt_can_still_close_but_cannot_start_again"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
+    }
+  ]
+}
