@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72",
+  "title": "VF-212 to VF-209 · Repeat L1/34 through L1/37",
+  "description": "Repeat all four registered CharSequenceInputStream fix-side questions with the original guards, JVM sweeps and strict checker. Check each verdict. Require JVM replay for the unmarked reset counterexample.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-27T04:54:26+00:00",
+    "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+  },
+  "source": {
+    "revision": "085246994ac6ce0c99f7a4b23470b98abb6341d3"
+  },
+  "needs": [
+    {
+      "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+    }
+  ],
+  "priority": -1,
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "3G",
+    "duration": "20m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "L1/34–37 sweeps, proofs and witness replay",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py vf212-209-085246994ac6 --case L1 --only L1.encoded-skips L1.encoded-empties L1.encoded-resets L1.encoded-unmarked --workers 4 --seconds 240",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1"
+  ]
+}
