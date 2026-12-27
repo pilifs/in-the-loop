@@ -291,20 +291,9 @@ class CampaignReceipts:
         require(view["eligible"] and view["branch"]["pinned"], "campaign or branch unavailable")
         _, _, expected = dispatch.accepted(view, self.desk._selection(view), item)
         verdict = self.reviewed(ticket, review, positive=True)
-        require(expected["review"] == review and expected["revision"] == verdict["revision"],
-                "wrong accepted review or revision")
         history = service.history()
-        accepted = next((e for e in reversed(history) if e["action"] == "advance"
-                         and e["receipt"] == key(expected)), None)
-        require(accepted and accepted["local"] == expected and key(accepted["checks"]) == expected["checks"]
-                and accepted["checks"]["result"] == "passed", "missing checked integration receipt")
-        trial = next((e for e in history if e["id"] == accepted["trial"] and e["action"] == "trial"), None)
-        require(trial and trial["review"] == review and trial["result"] == "passed"
-                and trial["candidate"] == accepted["after"] and trial["checks"] == accepted["checks"],
-                "missing matching trial")
-        require(any(e["previous"] == accepted["branch"] and e["head"] == accepted["after"]
-                    and e["evidence"] == key(accepted["accepted"]) for e in view["branch"]["history"])
-                and service.branch._in(expected["revision"], accepted["after"])
+        accepted = rules.acceptance(history, view["branch"], expected, verdict)
+        require(service.branch._in(expected["revision"], accepted["after"])
                 and service.branch._in(accepted["after"], view["branch"]["head"]), "not on this private history")
         service._validate_members(history, {ticket["task"]: expected})
         require(self.work.ask({"status": {}})["head"] == view["snapshot"], "acceptance changed")

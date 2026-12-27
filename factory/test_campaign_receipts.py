@@ -1,0 +1,173 @@
+"""Only invented work and the disposable CAM-02 and CAM-03 sources."""
+from copy import deepcopy
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import campaign_queue as queue, campaign_receipts as rules
+from factory.rules.campaigns import DISPATCHER
+from factory.services import campaign_fixture as lab, dispatch_lab, pair_moves
+from factory.services.campaign_integration import Integration
+from factory.services.dispatch_campaign import CampaignDispatch
+from factory.services.dispatch_files import Vault
+from factory.services.pair_dispatch import Dispatch
+from cost_tier import cost  # noqa: E402
+
+
+def event(seq, state, kind="delivery"):
+    return dict(seq=seq, state=state, ref=key([seq, state]), kind=kind)
+
+
+def member(role, *events):
+    return dict(role=role, owner=key(role), events=list(events))
+
+
+class Progress(unittest.TestCase):
+    def setUp(self):
+        self.start = event(1, "scheduled", "dispatch")
+        self.worker = member("worker", event(2, "pending"), event(4, "attempting"), event(5, "accepted"),
+                             event(6, "read"))
+        self.peer = member("reviewer", event(3, "pending"), event(7, "attempting"), event(8, "unknown"))
+
+    def steps(self):
+        return rules.transitions(self.start, [self.worker, self.peer])
+
+    def stages(self):
+        return [e["status"] or e["action"] for e in self.steps()]
+
+    def test_acknowledgment_or_join_is_not_execution(self):
+        self.assertEqual(self.stages(), ["unknown"])
+        self.worker["events"].extend([event(9, "acknowledged"), event(10, "joined", "round"),
+                                      event(11, "working", "report")])
+        self.peer["events"].extend([event(12, "read"), event(13, "acknowledged"),
+                                    event(14, "working", "activity")])
+        self.assertEqual(self.stages(), ["unknown", "sent", "received"])
+        self.worker["events"].extend([event(15, "working", "activity"), event(16, "handoff", "activity")])
+        self.assertEqual(self.stages(), ["unknown", "sent", "received", "active", "in-review"])
+        self.assertEqual([e["sources"][-1]["seq"] for e in self.steps()], [8, 12, 12, 15, 16])
+
+    def test_reordered_reads_never_duplicate_the_applied_prefix(self):
+        self.worker["events"].append(event(9, "handoff", "activity"))
+        self.assertEqual(self.stages(), ["unknown"])
+        self.peer["events"].append(event(10, "read"))
+        seen = self.steps()
+        self.worker["events"].reverse()
+        self.assertEqual(seen, self.steps())
+        ticket = dict(item=key("item"), task="atlas/task/card")
+        history = rules.pending(ticket, 3, seen, [])
+        self.assertEqual(rules.pending(ticket, 3, seen, history), [])
+        for end in range(len(history)):
+            self.assertEqual(rules.pending(ticket, 3, seen, history[:end]), history[end:])
+        for broken in (history[1:], history + history, [dict(history[0], taskVersion=2)]):
+            self.assertRaises(Problem, rules.pending, ticket, 3, seen, broken)
+        self.assertRaises(Problem, rules.pending, ticket, 4, seen, history)
+
+    def test_unknown_retains_work_and_only_both_withdrawals_can_end_delivery(self):
+        self.worker["events"].pop()
+        self.peer["events"].append(event(9, "withdrawn"))
+        self.assertEqual(self.stages(), ["unknown"])
+        self.worker["events"].append(event(10, "withdrawn"))
+        self.assertEqual(self.stages(), ["unknown", "withdrawn"])
+        self.peer["events"].extend([event(11, "pending"), event(12, "attempting"), event(13, "read")])
+        self.assertEqual(self.stages(), ["unknown"])
+
+    def test_missing_or_mixed_receipts_stop_the_projection(self):
+        for row in (event(9, "acknowledged"), event(9, "pending"), event(8, "read"),
+                    event(9, "working", "activity"), deepcopy(self.peer["events"][-1])):
+            with self.subTest(row):
+                self.peer["events"].append(row)
+                self.assertRaises(Problem, self.steps)
+                self.peer["events"].pop()
+        self.assertRaises(Problem, rules.transitions, self.start, [self.worker, self.worker])
+
+    def test_close_requires_the_exact_trial_and_current_local_receipt(self):
+        verdict = dict(id=key("positive"), positive=True, revision="a"*40)
+        checks = dict(result="passed", named={"whole": "passed"})
+        local = dict(review=verdict["id"], revision=verdict["revision"], checks=key(checks))
+        trial = dict(action="trial", id=key("trial"), source=local["revision"], branch=key("previous"),
+                     candidate="b"*40, review=verdict["id"], checks=checks, result="passed")
+        for accepted in (local, dict(kind="mainline-acceptance", revision=trial["candidate"])):
+            advance = dict(id=key("advance"), action="advance", receipt=key(local), local=local, accepted=accepted,
+                           checks=checks, after=trial["candidate"], trial=trial["id"], branch=trial["branch"])
+            branch = dict(history=[dict(previous=trial["branch"], head=trial["candidate"], evidence=key(accepted))])
+            history = [trial, advance]
+            self.assertEqual(rules.acceptance(history, branch, local, verdict), advance)
+            for bad in (dict(verdict, positive=False), dict(verdict, id=key("newer")), dict(verdict, revision="c"*40)):
+                self.assertRaises(Problem, rules.acceptance, history, branch, local, bad)
+            for bad in ([advance], [trial], [dict(trial, result="skipped"), advance],
+                        [trial, dict(advance, receipt=key("synthetic"))], [trial, dict(advance, checks={})],
+                        [dict(trial, branch=key("other")), advance]):
+                self.assertRaises(Problem, rules.acceptance, bad, branch, local, verdict)
+            self.assertRaises(Problem, rules.acceptance, history, dict(history=[]), local, verdict)
+
+
+@cost("tool")
+@unittest.skipUnless(shutil.which("itl") and shutil.which("jj"), "requires the disposable workshop")
+class Receipts(unittest.TestCase):
+    @cost("tool")
+    def test_delayed_read_and_lost_write_reply_resume_once_without_activity(self):
+        self.enterContext(patch.object(pair_moves.run_common, "loops_in", return_value=[]))
+        j = self.enterContext(lab.workshop(checks={"whole": lambda p, r: "passed"}))
+        root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=j.root, text=True, timeout=4)
+        self.assertEqual(Path(root.strip()), j.root)
+        self.assertNotEqual(j.root, Path(__file__).resolve().parents[1])
+        actors = dispatch_lab.fixtures(j, dict(seats=[]), {})
+        verifier, child = self.enterContext(dispatch_lab.signer(j.env, None))
+        top = j.root.parent
+        d = Dispatch(j, Vault(top / "vault"), key(["trial", str(top)]), verifier)
+        signer = dispatch_lab.Lab(d, top / "packet", actors, child)
+        desk, manager = CampaignDispatch(d), lab.agent("atlas")
+        integration = Integration(j, "atlas")
+        b, q = integration.branch, integration.queue
+        task = queue.task_id("atlas", "index")
+        spec = dict(task=task, check=key(["check", "index"]), content=key("tree"), priority=1,
+                    needs=[], shares=[], canonical=[])
+        proposal = lab.proposal(j, lab.TEAMS[:2])
+        required = {task: spec["check"]}
+        proposal["frozen"] = queue.commission(proposal, required)
+        first = b.campaigns.admit(DISPATCHER, proposal)
+        b.open(manager, "atlas", "atlas-merge", key("branch"))
+        b.protect(manager, "atlas")
+        j.protect(b.campaigns.inspect("atlas"), ("dispatch", "writer"))
+        b.campaigns.change(DISPATCHER, "atlas", first, 1, "start", key("start"))
+        q.change(manager, q.inspect("atlas"), "commission", key("required"), required=required)
+        q.change(manager, q.inspect("atlas"), "plan", key("plan"), specs=[spec])
+        integration.start(DISPATCHER, lab.agent("independent"))
+        raw = desk.prepare("atlas", "Check the tree album.", {task: dict(phase="links", goal="Check leaves.", areas=[])},
+                           until=int(time.time()) + 1200)
+        grant = desk.commit(raw, signer.sign(raw))
+        q.change(manager, q.inspect("atlas"), "assign", key("assign"), team="Ash", round="one", phase="links")
+        item = q.inspect("atlas")["tasks"][task]["held"]["work"]["item"]
+        body = desk.draft(manager, grant, "start", item=item)
+        batch = desk.issue(manager, body)
+        self.assertEqual(desk.issue(manager, body), batch)
+        worker, reviewer = desk.status(batch)
+        for row in (worker, reviewer):
+            desk.offer(manager, row["delivery"])
+        desk.read(lab.agent("Ash-W"), worker["delivery"])
+        desk.outcome(manager, reviewer["delivery"], "unknown")
+        apply = j.apply
+
+        def lose(*args, **kwargs):
+            apply(*args, **kwargs)
+            raise InterruptedError
+
+        with patch.object(j, "apply", side_effect=lose):
+            self.assertRaises(InterruptedError, desk.receipts.advance, manager, batch)
+        desk = CampaignDispatch(d)
+        self.assertFalse(desk.receipts.advance(manager, batch))
+        desk.read(lab.agent("Ash-R"), reviewer["delivery"])
+        self.assertEqual(len(desk.receipts.advance(manager, batch)), 2)
+        seen = desk.receipts.inspect(batch)
+        self.assertEqual([e["status"] for e in seen["applied"]], ["unknown", "sent", "received"])
+        self.assertTrue(all(m["read"] and not m["acknowledged"] for m in seen["members"]))
+        self.assertRaises(Problem, q.observe, q.inspect("atlas"), "activity", key("manual"),
+                          task=task, item=item, status="active")
+        self.assertRaises(Problem, desk.evidence.supply, "atlas", item, "closed", lab.agent("Ash-W"), review=key("fake"))

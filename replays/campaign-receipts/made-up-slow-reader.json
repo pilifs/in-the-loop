@@ -1,0 +1,127 @@
+{
+  "id": "made-up/slow-reader",
+  "why": "A transport reply is lost. The worker acknowledges a read but cannot answer for the reviewer. The later reviewer read resolves uncertainty. Only the worker's activity and handoff establish progress. Revisiting each cut adds nothing.",
+  "input": {
+    "start": {
+      "ref": "start",
+      "seq": 1
+    },
+    "work": {
+      "task": "atlas/task/index",
+      "item": "first"
+    },
+    "ordered": [
+      {
+        "role": "worker",
+        "state": "pending",
+        "kind": "delivery",
+        "seq": 2,
+        "ref": "source-2"
+      },
+      {
+        "role": "reviewer",
+        "state": "pending",
+        "kind": "delivery",
+        "seq": 3,
+        "ref": "source-3"
+      },
+      {
+        "role": "worker",
+        "state": "attempting",
+        "kind": "delivery",
+        "seq": 4,
+        "ref": "source-4"
+      },
+      {
+        "role": "worker",
+        "state": "read",
+        "kind": "delivery",
+        "seq": 5,
+        "ref": "source-5"
+      },
+      {
+        "role": "worker",
+        "state": "acknowledged",
+        "kind": "delivery",
+        "seq": 6,
+        "ref": "source-6"
+      },
+      {
+        "role": "reviewer",
+        "state": "attempting",
+        "kind": "delivery",
+        "seq": 7,
+        "ref": "source-7"
+      },
+      {
+        "role": "reviewer",
+        "state": "unknown",
+        "kind": "delivery",
+        "seq": 8,
+        "ref": "source-8"
+      },
+      {
+        "role": "reviewer",
+        "state": "read",
+        "kind": "delivery",
+        "seq": 9,
+        "ref": "source-9"
+      },
+      {
+        "role": "worker",
+        "state": "working",
+        "kind": "activity",
+        "seq": 10,
+        "ref": "source-10"
+      },
+      {
+        "role": "worker",
+        "state": "handoff",
+        "kind": "activity",
+        "seq": 11,
+        "ref": "source-11"
+      }
+    ],
+    "through": [
+      6,
+      8,
+      8,
+      9,
+      9,
+      11,
+      11
+    ]
+  },
+  "answer": [
+    [],
+    [
+      {
+        "status": "unknown",
+        "at": 8
+      }
+    ],
+    [],
+    [
+      {
+        "status": "sent",
+        "at": 9
+      },
+      {
+        "status": "received",
+        "at": 9
+      }
+    ],
+    [],
+    [
+      {
+        "status": "active",
+        "at": 10
+      },
+      {
+        "status": "in-review",
+        "at": 11
+      }
+    ],
+    []
+  ]
+}

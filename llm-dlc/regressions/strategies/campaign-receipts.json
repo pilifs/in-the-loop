@@ -1,0 +1,51 @@
+{
+  "id": "campaign-receipts",
+  "behavior": "Does each private campaign transition come from the exact dispatch, actual work or tested acceptance?",
+  "paths": [
+    "factory/rules/campaign_receipts.py",
+    "factory/services/campaign_receipts.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "A reader cannot acknowledge or perform work on behalf of the other member.",
+      "tests": [
+        "replay:campaign-receipts:made-up/slow-reader"
+      ],
+      "rule": "factory/rules/campaign_receipts.py::transitions",
+      "origin": "synthetic",
+      "expected": "The reviewer reads at position 9. Only the worker's report at 10 establishes activity. The final handoff follows at 11. Repeated observations leave the cursor unchanged."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Project a consistent prefix. Never infer activity, double apply an event or retire a partially read command.",
+      "tests": [
+        "factory/test_campaign_receipts.py::Progress.test_acknowledgment_or_join_is_not_execution",
+        "factory/test_campaign_receipts.py::Progress.test_reordered_reads_never_duplicate_the_applied_prefix",
+        "factory/test_campaign_receipts.py::Progress.test_unknown_retains_work_and_only_both_withdrawals_can_end_delivery",
+        "factory/test_campaign_receipts.py::Progress.test_missing_or_mixed_receipts_stop_the_projection"
+      ],
+      "reason": "A short ordered sequence fixes the unique prefix and expected effects after each position. It does not test a competing journal writer.",
+      "alternative": "factory/test_campaign_receipts.py::Receipts.test_delayed_read_and_lost_write_reply_resume_once_without_activity"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An eligible private receipt needs the exact current positive review, successful trial, checks and branch decision.",
+      "tests": [
+        "factory/test_campaign_receipts.py::Progress.test_close_requires_the_exact_trial_and_current_local_receipt"
+      ],
+      "reason": "Changing any one input breaks the exact match. Testing against a supplied branch history does not prove actual ancestry.",
+      "alternative": "factory/test_campaign_integration.py::Workshop.test_lost_reply_retry_and_stale_head_never_release_a_second_receipt"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "After a lost reply to a committed queue update, a reopened dispatcher sees one transition for the actual recipients.",
+      "tests": [
+        "factory/test_campaign_receipts.py::Receipts.test_delayed_read_and_lost_write_reply_resume_once_without_activity"
+      ],
+      "reason": "Only a disposable Work journal shows that one atomic update and a rebuilt dispatcher preserve both receipt positions.",
+      "alternative": "factory/test_campaign_receipts.py::Progress.test_reordered_reads_never_duplicate_the_applied_prefix",
+      "shrink": "One signed start, one delayed recipient and one interruption after applying the changes."
+    }
+  ]
+}

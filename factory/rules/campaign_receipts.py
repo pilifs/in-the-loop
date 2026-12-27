@@ -83,3 +83,22 @@ def pending(work, version, transitions, history):
     require(len(actual) <= len(steps) and all(all(e.get(k) == v for k, v in step.items())
             for e, step in zip(actual, steps)), "recorded queue progress differs from source history")
     return steps[len(actual):]
+
+
+def acceptance(history, branch, expected, review):
+    """Link the current CAM-04 receipt to the checked child and the actual CAM-03 branch decision."""
+    require(expected["review"] == review["id"] and expected["revision"] == review["revision"]
+            and review["positive"] is True, "wrong accepted review or revision")
+    accepted = next((e for e in reversed(history) if e["action"] == "advance"
+                     and e["receipt"] == key(expected)), None)
+    require(accepted and accepted["local"] == expected and key(accepted["checks"]) == expected["checks"]
+            and accepted["checks"]["result"] == "passed", "missing checked integration receipt")
+    trial = next((e for e in history if e["id"] == accepted["trial"] and e["action"] == "trial"), None)
+    require(trial and trial["review"] == review["id"] and trial["source"] == expected["revision"]
+            and trial["result"] == "passed" and trial["candidate"] == accepted["after"]
+            and trial["checks"] == accepted["checks"] and trial["branch"] == accepted["branch"],
+            "missing matching trial")
+    require(any(e["previous"] == accepted["branch"] and e["head"] == accepted["after"]
+                and e["evidence"] == key(accepted["accepted"]) for e in branch["history"]),
+            "missing matching branch decision")
+    return accepted

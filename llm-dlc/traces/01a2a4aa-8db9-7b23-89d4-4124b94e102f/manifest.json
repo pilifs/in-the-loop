@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T13:17:58.139Z",
-  "duration_seconds": 318422,
+  "ended": "2026-12-27T13:26:06.395Z",
+  "duration_seconds": 318910,
   "stats": {
     "turns": 66,
-    "api_calls": 4627,
-    "tool_calls": 8242,
-    "tool_errors": 105,
+    "api_calls": 4661,
+    "tool_calls": 8322,
+    "tool_errors": 107,
     "compactions": 11,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 6856864,
-      "output_tokens": 1471925,
-      "cache_read_input_tokens": 1268994176,
+      "input_tokens": 6878340,
+      "output_tokens": 1483584,
+      "cache_read_input_tokens": 1284331207,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4046,
-    "Bash": 3634,
-    "apply_patch": 287,
+    "exec": 4080,
+    "Bash": 3678,
+    "apply_patch": 289,
     "followup_task": 112,
     "send_message": 88,
     "spawn_agent": 44,
@@ -147,6 +147,7 @@
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_queue.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_receipts.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_rehearsal.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
@@ -398,24 +399,24 @@
     {
       "index": 11,
       "started": "2026-12-27T09:42:36.456Z",
-      "ended": "2026-12-27T13:17:58.139Z",
+      "ended": "2026-12-27T13:26:06.395Z",
       "turns": 7,
-      "api_calls": 436,
+      "api_calls": 470,
       "usage": {
-        "input_tokens": 451525,
-        "output_tokens": 123556,
-        "cache_read_input_tokens": 107106716,
+        "input_tokens": 473001,
+        "output_tokens": 135215,
+        "cache_read_input_tokens": 122443747,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 440700
+      "peak_context_tokens": 461694
     }
   ],
   "log": {
-    "sha256": "ef63a4075f8c4fb057f2fd42feb7a05cbeb0919fbcf601f69f7d49028c7fb471",
-    "bytes": 44808900,
-    "lines": 36892,
+    "sha256": "207369652c4f17f2673288c61686556cadf4e7042d8463ade82ba8178e15c79f",
+    "bytes": 45063345,
+    "lines": 37201,
     "gzip_bytes": null,
-    "cutId": "17826967e318f710bd40b0c3796d15dad2c6e5450957eff8b1226f3e12107809",
+    "cutId": "5d0d91dbf49bdf2732619c6a40a5f0aa9e274514d0a6b31ee93c188a1e48c986",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1444,6 +1445,14 @@
       "summary": "Advance isolated campaign work from recorded receipts",
       "body": "Use the delivery and partner reports to record only the missing queue transitions against the observed journal head. Check current private acceptance from CAM-05 for each close and require both original members to close before another assignment. A disposable run reached a second start and refused a supplied acceptance. Nine quick targets and 228 saved cases passed after the scratch selection excluded 100 slower tests.",
       "log_sha256": "ef63a4075f8c4fb057f2fd42feb7a05cbeb0919fbcf601f69f7d49028c7fb471"
+    },
+    {
+      "change_id": "mmwpsrqlrqykmstwxrylpxwvotzlxtxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard the recorded queue prefix and exact campaign acceptance",
+      "body": "Capture the delayed reader as a replay, tie a close to the actual private trial and cover the journal write lost after commit. In isolated histories both partners closed independently, a second round started and a superseded receipt was refused. The scratch selection omitted 189 tests. All 22 quick targets and 229 saved cases passed.",
+      "log_sha256": "207369652c4f17f2673288c61686556cadf4e7042d8463ade82ba8178e15c79f"
     }
   ],
   "logs": {
@@ -2470,6 +2479,15 @@
       "lines": 36892,
       "gzip_bytes": null,
       "cutId": "17826967e318f710bd40b0c3796d15dad2c6e5450957eff8b1226f3e12107809",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "207369652c4f17f2673288c61686556cadf4e7042d8463ade82ba8178e15c79f": {
+      "url": null,
+      "bytes": 45063345,
+      "lines": 37201,
+      "gzip_bytes": null,
+      "cutId": "5d0d91dbf49bdf2732619c6a40a5f0aa9e274514d0a6b31ee93c188a1e48c986",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
