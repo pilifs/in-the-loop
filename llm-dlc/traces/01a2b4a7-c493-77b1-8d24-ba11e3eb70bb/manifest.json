@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:13.580Z",
-  "ended": "2026-12-27T21:59:06.305Z",
-  "duration_seconds": 79313,
+  "ended": "2026-12-27T22:25:26.409Z",
+  "duration_seconds": 80893,
   "stats": {
     "turns": 21,
-    "api_calls": 1745,
-    "tool_calls": 3519,
+    "api_calls": 1797,
+    "tool_calls": 3636,
     "tool_errors": 44,
     "compactions": 3,
     "peak_context_tokens": 550189,
     "usage": {
-      "input_tokens": 1954697,
-      "output_tokens": 656083,
-      "cache_read_input_tokens": 483987855,
+      "input_tokens": 2005612,
+      "output_tokens": 673839,
+      "cache_read_input_tokens": 497226108,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1720,
-    "Bash": 1638,
-    "apply_patch": 159,
+    "exec": 1772,
+    "Bash": 1696,
+    "apply_patch": 166,
     "wait": 2
   },
   "files_touched": [
@@ -50,10 +50,13 @@
     "~/code/in-the-loop-fac/factory/contracts/pairs_mailbox_v1/README.md",
     "~/code/in-the-loop-fac/factory/contracts/pairs_mailbox_v1/examples.json",
     "~/code/in-the-loop-fac/factory/mailbox.md",
+    "~/code/in-the-loop-fac/factory/operational/test_pairs_roster_proposal.py",
     "~/code/in-the-loop-fac/factory/pair-receive.md",
     "~/code/in-the-loop-fac/factory/pairs.md",
     "~/code/in-the-loop-fac/factory/planning-dispatch.md",
     "~/code/in-the-loop-fac/factory/planning-selection.md",
+    "~/code/in-the-loop-fac/factory/proposals/board-roster.json",
+    "~/code/in-the-loop-fac/factory/proposals/board-roster.md",
     "~/code/in-the-loop-fac/factory/proposals/pairs-review.md",
     "~/code/in-the-loop-fac/factory/rules/campaigns.py",
     "~/code/in-the-loop-fac/factory/rules/pair_inbox.py",
@@ -111,6 +114,7 @@
     "~/code/in-the-loop-fac/llm-dlc/loops/pair-receive-results.md",
     "~/code/in-the-loop-fac/llm-dlc/loops/planning-dispatch-results.md",
     "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/campaign-rehearsal.json",
+    "~/code/in-the-loop-fac/llm-dlc/regressions/strategies/pairs-roster-proposal.json",
     "~/code/in-the-loop-fac/replays/pair-inbox/component.py",
     "~/code/in-the-loop-fac/replays/pair-inbox/made-up-retained.json",
     "~/code/in-the-loop-fac/replays/pair-mailbox/component.py",
@@ -165,24 +169,24 @@
     {
       "index": 3,
       "started": "2026-12-27T20:44:05.660Z",
-      "ended": "2026-12-27T21:59:06.305Z",
+      "ended": "2026-12-27T22:25:26.409Z",
       "turns": 0,
-      "api_calls": 175,
+      "api_calls": 227,
       "usage": {
-        "input_tokens": 223424,
-        "output_tokens": 49727,
-        "cache_read_input_tokens": 25550080,
+        "input_tokens": 274339,
+        "output_tokens": 67483,
+        "cache_read_input_tokens": 38788333,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 228317
+      "peak_context_tokens": 278960
     }
   ],
   "log": {
-    "sha256": "8396397839ece3aa95d6d0fcc03ee071a8f1ec0b3a67fa59988a3d64f2c56e97",
-    "bytes": 16382545,
-    "lines": 14199,
+    "sha256": "b1a42091c46ad57fac02c3d8c020b84f20948e12dc55205934ee286bab4265fd",
+    "bytes": 16823556,
+    "lines": 14620,
     "gzip_bytes": null,
-    "cutId": "79a2b1ecf64bf656f06ce247b0680801d0d1070676cd263cefd2cdc4f26d34da",
+    "cutId": "f62045a1fa17c56866e8113e0aa83527969e527275b77ea3286bee2705b31dda",
     "generation": 1,
     "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb"
   },
@@ -531,6 +535,14 @@
       "summary": "Propose one test and review procedure for Pairs",
       "body": "Keep the wording inactive in a single proposal. Separate existing restrictions from a proposed definition of quick checks, cover narrower orders and evidence gaps, and preserve the mailbox and close procedures.\n\nRun 3c829764601a4e5e9d311596fd2d9d14 passed 38 selector checks. The changed preview included 10 high timings in the mandatory suites. The other 19 checks passed by exact name in isolation, with no changed-run receipt. All 240 replays and 14 proposal links agreed.",
       "log_sha256": "8396397839ece3aa95d6d0fcc03ee071a8f1ec0b3a67fa59988a3d64f2c56e97"
+    },
+    {
+      "change_id": "ostupxxxqzoksxtwpyysqurorotwqwrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Propose a board roster and compare fixture grant renewal",
+      "body": "Keep the default board, alias digest and disclosure policy untouched. Compare exact planning team names and numbered rounds with the current table in disposable stores. Keep five seat pairs without verified team keys opaque. Verify that changing editions or returning requires a fresh fixture grant and epoch.\n\nPreviewed selections in isolation. Run d4b20fae442144a1bf2a664549ef16ff passed all seven offline checks. The wider board check passed 36 tests. Twenty-two additional checks passed by exact name, six high timings and one uncertain workflow check were omitted, and all 240 saved replays agreed.",
+      "log_sha256": "b1a42091c46ad57fac02c3d8c020b84f20948e12dc55205934ee286bab4265fd"
     }
   ],
   "logs": {
@@ -918,6 +930,15 @@
       "lines": 14199,
       "gzip_bytes": null,
       "cutId": "79a2b1ecf64bf656f06ce247b0680801d0d1070676cd263cefd2cdc4f26d34da",
+      "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
+      "generation": 1
+    },
+    "b1a42091c46ad57fac02c3d8c020b84f20948e12dc55205934ee286bab4265fd": {
+      "url": null,
+      "bytes": 16823556,
+      "lines": 14620,
+      "gzip_bytes": null,
+      "cutId": "f62045a1fa17c56866e8113e0aa83527969e527275b77ea3286bee2705b31dda",
       "stream": "01a2b4a7-c493-77b1-8d24-ba11e3eb70bb",
       "generation": 1
     }
