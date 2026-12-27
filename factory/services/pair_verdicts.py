@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import stat
+import tempfile
 
 from engine.python import itl_work as itl
 from factory.base import pairing
@@ -31,24 +32,28 @@ def _repository(room):
     return repo
 
 
-def _snapshot(room, target):
+def _snapshot(room, target, *, writing=False):
     repository = _repository(room)
     cut = evidence.journal(room.work, repository)
     roster = rule.roster(target, cut)
     if not roster:
         return cut, None, {}
-    after = 0
     decisions = defaultdict(list)
-    while True:
-        question = {"list": dict(keys={"kind": rule.KIND}, after=after, limit=evidence.PAGE)}
-        _, _, (page,) = evidence.ask(room.work, [question], cut)
-        rows, after = evidence.page(page, after, cut.seq)
-        for row in rows:
-            event = row["event"]
-            _require(event["version"] == 1 and event["kind"] == rule.KIND)
-            decisions[event["data"]["member"]].append(row)
-        if after is None:
-            break
+    for member in target.reviewers:
+        after = 0
+        while after is not None:
+            question = {"list": dict(keys={"kind": rule.KIND, "member": member}, after=after, limit=evidence.PAGE)}
+            try:
+                _, _, (page,) = evidence.ask(room.work, [question], cut)
+            except itl.Refused as error:
+                if not writing and error.reason == "undeclared" and not decisions:
+                    return cut, roster, decisions  # Intact legacy journal with manual reports only.
+                raise
+            rows, after = evidence.page(page, after, cut.seq)
+            for row in rows:
+                event = row["event"]
+                _require(event["version"] == 1 and event["kind"] == rule.KIND and event["data"]["member"] == member)
+                decisions[member].append(row)
     return cut, roster, decisions
 
 
@@ -72,39 +77,51 @@ def _private(room, ref, digest):
     return text
 
 
-def _document(room, ref, digest):
-    text = _private(room, ref, digest)
-    value = json.loads(text)
-    _require(type(value) is dict and encoded(value) == text)
-    return value
+def _document(text):
+    try:
+        value = json.loads(text)
+        _require(type(value) is dict and encoded(value) == text)
+        return value
+    except (ValueError, RecursionError):
+        raise Problem("invalid review document") from None
 
 
-def _report(room, cut, report):
+def _load(path):
+    try:
+        with Path(path).open("rb") as src:
+            raw = src.read(MAX_NOTE + 1)
+        _require(0 < len(raw) <= MAX_NOTE)
+        return _document(raw.decode("utf-8"))
+    except (ValueError, OSError, TypeError):
+        raise Problem("unavailable review document") from None
+
+
+def _report(room, cut, report, *, current=True):
     _, _, (row,) = evidence.ask(room.work, [{"show": report.id}], cut)
+    _require(row)
     event = row["event"]
     data = event["data"]
     owner = next(b.owner for b in cut.bindings if b.member == report.member)
     _require(row["seq"] == report.seq and evidence.select(row, "PairHandoff") == report
-             and _actor(row) == owner and event["inputs"] == [report.member])
+             and _actor(row) == report.actor and (not current or report.actor == owner)
+             and event["inputs"] == [report.member])
     _private(room, data["report"], data["digest"])
     return data["digest"]
 
 
-def _attachments(room, target, data):
-    series = _document(room, data["series"], data["seriesDigest"])
-    _require(data["seriesDigest"] == target.series and type(series["version"]) is int
+def _validate(target, disposition, series, details):
+    _require(key(series) == target.series and type(series.get("version")) is int
+             and isinstance(series.get("run"), str)
              and re.fullmatch("[0-9a-f]{32}(?:[0-9a-f]{32})?", series["run"]) and series["run"].strip("0")
-             and type(series["complete"]) is bool and series["status"] in ("passed", "failed")
+             and type(series.get("complete")) is bool and series.get("status") in ("passed", "failed")
              and series == dict(version=1, repository=target.repository, scope=target.scope, base=target.base,
                                 revision=target.revision, run=series["run"], status=series["status"],
                                 complete=series["complete"]))
-    details = _document(room, data["details"], data["digest"])
     _require(details.keys() == {"limitations", "blockers"})
     for values in details.values():
         _require(type(values) is list and all(isinstance(v, str) and v.strip() for v in values))
-    if data["disposition"] == "clear":
+    if disposition == "clear":
         _require(series["complete"] and series["status"] == "passed" and not details["blockers"])
-    return details
 
 
 def _chain(rows):
@@ -125,22 +142,23 @@ def _chain(rows):
 
 
 def record(room, target, review, *, disposition, series, details, request, previous=None):
-    """After Pairs.status('reviewed'), attach one decision. A retry names the same request."""
+    """Attach to reviewed. The previous decision follows this reviewer assignment across phases."""
     me, guards = room.current()
-    _require(me.role == "reviewer" and me.id in target.reviewers and disposition in rule.DECISIONS)
+    _require(target.valid() and me.role == "reviewer" and me.id in target.reviewers and disposition in rule.DECISIONS)
     _require(rule.digest(request))
-    cut, roster, decisions = _snapshot(room, target)
+    cut, roster, decisions = _snapshot(room, target, writing=True)
     _require(roster)
     latest = rule.reports(cut)
     report = latest.get(me.id)
     _require(target.matches(report, "reviewed") and review == report.id)
-    saved = room.notes.keep(series, "series")
+    receipt, detail = _load(series), _load(details)
+    _validate(target, disposition, receipt, detail)
+    fields = key(detail)
     data = dict(repository=target.repository, assignment=target.assignment, member=me.id, roster=roster,
                 scope=target.scope, base=target.base, revision=target.revision, review=review,
                 reportDigest=_report(room, cut, report), handoffDigest=target.handoffDigest,
-                series=saved["series"], seriesDigest=saved["digest"], disposition=disposition,
-                **room.notes.keep(details, "details"))
-    _attachments(room, target, data)
+                series=itl.there("pairs", target.series), seriesDigest=target.series, disposition=disposition,
+                details=itl.there("pairs", fields), digest=fields)
     if previous is not None:
         data["previous"] = previous
     rows = decisions[me.id]
@@ -157,12 +175,21 @@ def record(room, target, review, *, disposition, series, details, request, previ
     _require(previous == (rows[-1]["event"]["id"] if rows else None))
     handoff = latest.get(target.assignment)
     inputs = [target.assignment, me.id, review]
-    if handoff and handoff.state == "handoff":
-        _require(target.matches(handoff, "handoff") and _report(room, cut, handoff) == target.handoffDigest)
+    if target.matches(handoff, "handoff"):
+        _require(rule.covers(target, cut, report, cut.seq + 1, handoff, handoff.id)
+                 and _report(room, cut, handoff) == target.handoffDigest)
         data["handoff"] = handoff.id
         inputs.append(handoff.id)
+    else:
+        _require(rule.uninterrupted(target, cut, report, None))
     if previous:
         inputs.append(previous)
+    # Reuse the private note store on exactly the validated bytes, even if input files change.
+    for field, document in (("series", receipt), ("details", detail)):
+        with tempfile.NamedTemporaryFile() as copy:
+            copy.write(encoded(document).encode())
+            copy.flush()
+            _require(room.notes.keep(copy.name, field)[field] == data[field])
     _finish(room, cut)
     room.work.apply(*guards, room.record(rule.KIND, identity, data, inputs), id=identity, expect=cut.head)
     return identity
@@ -180,7 +207,9 @@ def _response(room, target, cut, roster, latest, handoff, rows, member):
     if not _chain(rows):
         return rule.response(member, "conflict", "inconsistent-supersession", **ids)
     owner = next(b.owner for b in cut.bindings if b.member == member)
+    worker = next(b.owner for b in cut.bindings if b.member == target.assignment)
     if (data["repository"] != target.repository or data["roster"] != roster or _actor(row) != owner
+            or handoff.actor != worker
             or data["assignment"] != target.assignment or data["scope"] != target.scope
             or data["base"] != target.base or data["revision"] != target.revision
             or data["handoffDigest"] != target.handoffDigest or data["seriesDigest"] != target.series
@@ -189,7 +218,9 @@ def _response(room, target, cut, roster, latest, handoff, rows, member):
         return rule.response(member, "stale", "scope-or-report-changed", **ids)
     try:
         _require(_report(room, cut, report) == data["reportDigest"])
-        details = _attachments(room, target, data)
+        series = _document(_private(room, data["series"], data["seriesDigest"]))
+        details = _document(_private(room, data["details"], data["digest"]))
+        _validate(target, data["disposition"], series, details)
     except evidence.UNREADABLE:
         return rule.response(member, "missing", "unverified-evidence", **ids)
     disposition = data["disposition"]
@@ -208,7 +239,7 @@ def read(room, target, expected_line):
         handoff = latest.get(target.assignment)
         if not target.matches(handoff, "handoff"):
             return rule.projection(target, expected_line, cut, problem="current-handoff-required")
-        if _report(room, cut, handoff) != target.handoffDigest:
+        if _report(room, cut, handoff, current=False) != target.handoffDigest:
             return rule.projection(target, expected_line, cut, handoff.id, problem="different-worker-report")
         responses = [_response(room, target, cut, roster, latest, handoff, decisions[member], member)
                      for member in target.reviewers]
@@ -225,8 +256,10 @@ def inspect(room, identity):
     _require(row and row["event"]["kind"] == rule.KIND and row["event"]["version"] == 1)
     data = row["event"]["data"]
     _require(data["repository"] == _repository(room))
-    report = room.work.show(data["review"])["event"]["data"]
+    review = room.work.show(data["review"])
+    _require(review and review["event"]["kind"] == "PairHandoff")
+    report = review["event"]["data"]
     _require(report["member"] == data["member"] and report["digest"] == data["reportDigest"])
     return dict(decision=data, review=_private(room, report["report"], data["reportDigest"]),
-                details=_document(room, data["details"], data["digest"]),
-                series=_document(room, data["series"], data["seriesDigest"]))
+                details=_document(_private(room, data["details"], data["digest"])),
+                series=_document(_private(room, data["series"], data["seriesDigest"])))

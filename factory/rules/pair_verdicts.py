@@ -83,21 +83,32 @@ def reports(cut):
     return latest
 
 
-def covers(target, cut, review, decision_seq, handoff, named):
-    """A prior handoff must match by ID. A later one must be the next uninterrupted worker report."""
-    if not target.matches(review, "reviewed") or not target.matches(handoff, "handoff"):
+def uninterrupted(target, cut, review, handoff):
+    """A review can await one first handoff. It cannot be retargeted to a replacement."""
+    if not target.matches(review, "reviewed"):
         return False
-    if review.seq >= decision_seq or (named and (named != handoff.id or handoff.seq >= decision_seq)):
-        return False
-    if not named and handoff.seq <= decision_seq:
-        return False
+    prior = None
     for event in cut.events:
-        if event.member != target.assignment or event.id == handoff.id:
+        if event.member != target.assignment:
             continue
-        if event.seq > review.seq and (event.kind in ("PairHandoff", "PairMove", "PairMoveChecked")
-                                      or event.kind == "PairBoundary" and event.point == "start"):
+        if not (event.kind in ("PairHandoff", "PairMove", "PairMoveChecked")
+                or event.kind == "PairBoundary" and event.point == "start"):
+            continue
+        if event.seq < review.seq:
+            prior = event
+        elif event != handoff:
             return False
-    return True
+    if handoff and handoff.seq < review.seq:
+        return prior == handoff
+    return not target.matches(prior, "handoff")
+
+
+def covers(target, cut, review, decision_seq, handoff, named):
+    if not target.matches(handoff, "handoff") or not uninterrupted(target, cut, review, handoff):
+        return False
+    if named:
+        return named == handoff.id and max(review.seq, handoff.seq) < decision_seq
+    return review.seq < decision_seq < handoff.seq
 
 
 def response(member, disposition, reason=None, *, review=None, decision=None, report_digest=None,

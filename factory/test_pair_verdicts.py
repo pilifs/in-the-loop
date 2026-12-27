@@ -337,3 +337,81 @@ class Journal(unittest.TestCase):
         self.status()
         self.answer("missing")
         self.answer("stale", target=replace(self.target, handoffDigest=digest(self.worker_report)))
+
+    @cost("tool")
+    def test_a_review_cannot_be_attached_to_a_replacement_handoff(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        self.worker_report.write_text("Replacement handoff")
+        self.scope()
+        self.status()
+        with self.assertRaises(Problem):
+            self.decide(review)
+        self.answer("undecided")
+        # A separate producer missing the write-time check still cannot obtain a clear read.
+        fresh = self.status(self.reviewer)
+        decision = self.decide(fresh)
+        result = self.answer("clear")
+        self.assertEqual(result["responses"][0]["decision"], decision)
+        original = self.worker.work.show(decision)["event"]
+        data = dict(original["data"], review=review, previous=decision)
+        links = [link for link in original["inputs"] if link != fresh] + [review, decision]
+        self.reviewer.work.apply(self.reviewer.record(original["kind"], key("late"), data, links))
+        self.answer("stale")
+        self.worker.status("working", "build")
+        self.status()
+        with self.assertRaises(Problem):
+            self.decide(fresh, previous=key("late"))
+
+    @cost("tool")
+    def test_a_legacy_journal_preserves_its_head_and_reports_without_a_verdict(self):
+        handoff = self.status()
+        review = self.status(self.reviewer)
+        result = self.answer("undecided")
+        self.assertEqual(result["reasons"], ["no-verdict"])
+        self.assertEqual(result["handoff"], handoff)
+        self.assertEqual(result["responses"][0]["review"], review)
+        self.assertEqual(result["head"], self.worker.work.status()["head"])
+        with self.assertRaises(itl.Refused):
+            self.decide(review)
+
+    @cost("tool")
+    def test_replacing_the_worker_makes_the_previous_handoff_stale_but_readable(self):
+        self.enable()
+        handoff = self.status()
+        decision = self.decide(self.status(self.reviewer))
+        self.answer("clear")
+        other = self.room("one", "returned")
+        other.join("one", "worker", "team", "round", replace=self.assignment)
+        result = self.answer("stale")
+        self.assertEqual(result["handoff"], handoff)
+        self.assertEqual(result["responses"][0]["decision"], decision)
+
+    @cost("tool")
+    def test_review_first_in_the_next_phase_does_not_target_an_old_handoff(self):
+        self.enable()
+        self.status()
+        first = self.decide(self.status(self.reviewer))
+        self.scope("phase-two")
+        review = self.status(self.reviewer)
+        second = self.decide(review, previous=first)
+        self.answer("missing")
+        self.status()
+        result = self.answer("clear")
+        self.assertEqual(result["responses"][0]["decision"], second)
+        self.assertEqual(verdicts.inspect(self.worker, second)["decision"]["previous"], first)
+
+    @cost("tool")
+    def test_unusable_series_files_never_enter_private_custody(self):
+        self.enable()
+        self.status()
+        review = self.status(self.reviewer)
+        raw = json.loads(self.series.read_text())
+        for body in ("{}", encoded(dict(raw, run=123)), "{"):
+            self.series.write_text(body)
+            self.target = replace(self.target, series=digest(self.series))
+            with self.assertRaises(Problem):
+                self.decide(review)
+            for path in (self.series, self.details):
+                self.assertFalse((self.worker.notes.folder / digest(path)).exists())

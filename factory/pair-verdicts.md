@@ -62,13 +62,15 @@ result = pair_verdicts.read(worker, target, expected_line)
 Allocate a fresh 64-hex operation ID per intended decision. Retry with the same ID and
 inputs after a lost acknowledgment. Use `None` for the first predecessor. To supersede or
 withdraw a decision, supply the latest decision ID for this reviewer assignment and a new
-operation ID. A retry can recover a prior ID but cannot promote it above a later decision.
+operation ID. The predecessor chain follows one reviewer assignment across phases. A retry
+can recover a prior ID but cannot promote it above a later decision.
 A crash between the two reviewer steps leaves a manual report.
 
 The handoff may come first. Then its exact event ID is an input to the decision. When the
 reviewer reports first, the exact worker report digest must already be known. Only the first
-matching handoff in that uninterrupted interval can complete the evidence. Repeating a
-handoff creates a new event. Resuming work, replacing an owner, moving a workspace, changing
+matching handoff in that uninterrupted interval can complete the evidence. A different
+phase's old handoff cannot fill that role. A replacement of a matching handoff between
+the review and the decision requires a new review. Resuming work, replacing an owner, moving a workspace, changing
 the phase or changing the submission requires fresh review. An ordinary stop keeps the
 report available.
 
