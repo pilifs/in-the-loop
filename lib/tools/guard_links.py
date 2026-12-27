@@ -183,7 +183,7 @@ def changes(old, row, *, report=None):
     return errors
 
 
-def validate(root, changed, parents, *, previous=None, report=None):
+def validate(root, changed, parents, *, previous=None, report=None, report_strategy=None):
     """Check local edits or a disposable tree with immutable parent records supplied by the preview."""
     if not changed and previous is None:
         return []
@@ -196,6 +196,8 @@ def validate(root, changed, parents, *, previous=None, report=None):
             claim_strategy.catalog(root, rows)
     except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         errors.append(f"test strategy · {exc}")
+        if report_strategy is not None:
+            report_strategy()  # The preview needs the category alone. Details can contain candidate data.
     files = [f for f in changed if Path(f).parent == Path(escapes.FOLDER) and f.endswith(".json")]
     if previous is None and files and parents:
         import subprocess

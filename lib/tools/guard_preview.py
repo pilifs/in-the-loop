@@ -108,9 +108,14 @@ def preview(repo, folder, old, candidate):
             seen.add((key, selector, reason))
             issues.append(dict(escape=key, selector=selector, reason=reason))
 
-    errors = guard_links.validate(folder, changed, (), previous=previous, report=report)
+    extra = {}
+
+    def report_strategy():
+        extra["strategyIssue"] = "Check test strategy declarations and references."
+
+    errors = guard_links.validate(folder, changed, (), previous=previous, report=report, report_strategy=report_strategy)
     status = "issues" if errors else "unknown" if history == "unknown" else "clean"
-    return dict(state=status, tree=tree, history=history, issues=issues, errors=len(errors))
+    return dict(state=status, tree=tree, history=history, issues=issues, errors=len(errors), **extra)
 
 
 if __name__ == "__main__":
