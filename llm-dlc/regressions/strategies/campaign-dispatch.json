@@ -1,0 +1,62 @@
+{
+  "id": "campaign-dispatch",
+  "behavior": "Which exact campaign instructions may be offered and collected in a disposable journal?",
+  "paths": [
+    "factory/test_campaign_dispatch.py",
+    "factory/services/pair_dispatch.py",
+    "factory/rules/campaign_dispatch.py",
+    "factory/services/campaign_fixture.py",
+    "factory/services/dispatch_trial_signer.py",
+    "factory/services/campaign-dispatch-events.toml",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_campaign_lab.py"
+  ],
+  "blocker": "There is no operational campaign or live receipt to replay. The ordinary record has no campaign reservation or manager identity. Deterministic checks vary one fact at a time. Disposable journals check the resulting transactions and signatures.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The operator reviews exactly what the campaign signer sees and a separate close allowance.",
+      "reason": "Compare the review with the document, each admitted identity, both members and all operations. Signing itself is checked in the disposable fixture.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_no_other_campaign_limits_or_operator_voice"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An operator claim, an excessive limit and another campaign cannot qualify through a task label.",
+      "reason": "Change one bound, type or objective at a time. Free text alone cannot attest to a commission.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_no_other_campaign_limits_or_operator_voice"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_no_live_campaign_entry_point_or_generic_work_journal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The campaign path needs a disposable CAM-01 journal and is absent from the installed bundle.",
+      "reason": "Reject a generic journal and a transport connection without touching either. Also inspect the list of bundle members.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_no_live_campaign_entry_point_or_generic_work_journal"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_ordinary_issue_compares_all_reserved_identities_in_the_same_transaction"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The ordinary issue transaction in the temporary journal must pin both logical and physical resources.",
+      "reason": "Check each exact reservation name and generation alongside the delivery issue. Repeat with the ordinary journal to establish the unchanged control.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_ordinary_issue_compares_all_reserved_identities_in_the_same_transaction"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_two_signed_grants_revoke_independently_and_block_a_prior_ordinary_draft"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Two signed permissions remain distinct and only one is revoked.",
+      "reason": "On a disposable journal sign two grants, use the wrong signature and retry an old grant after revocation. An earlier ordinary draft for a newly reserved seat must leave no delivery.",
+      "tests": [
+        "factory/test_campaign_dispatch.py::Approval.test_two_signed_grants_revoke_independently_and_block_a_prior_ordinary_draft"
+      ],
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_review_binds_exact_scope_and_has_a_separate_close_limit"
+    }
+  ]
+}

@@ -76,7 +76,8 @@ class Journal(pairing.ReservationJournal):
         kinds.mkdir(parents=True)
         for filename in ("pairs.toml", "pair-dispatch.toml"):
             shutil.copy(ROOT / ".itl/events" / filename, kinds)
-        shutil.copy(Path(__file__).with_name("campaign-events.toml"), kinds)
+        for filename in ("campaign-events.toml", "campaign-dispatch-events.toml"):
+            shutil.copy(Path(__file__).with_name(filename), kinds)
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:campaign-fixture")
         super().__init__(root, by=itl.service("campaign-fixture"), run=run, timeout=5)

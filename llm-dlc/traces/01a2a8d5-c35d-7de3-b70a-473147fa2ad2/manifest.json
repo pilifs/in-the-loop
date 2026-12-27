@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T08:14:48.523Z",
-  "duration_seconds": 211866,
+  "ended": "2026-12-27T09:28:16.055Z",
+  "duration_seconds": 216274,
   "stats": {
-    "turns": 34,
-    "api_calls": 3425,
-    "tool_calls": 6110,
-    "tool_errors": 103,
+    "turns": 35,
+    "api_calls": 3503,
+    "tool_calls": 6248,
+    "tool_errors": 106,
     "compactions": 8,
     "peak_context_tokens": 550119,
     "usage": {
-      "input_tokens": 5864136,
-      "output_tokens": 1403322,
-      "cache_read_input_tokens": 972306995,
+      "input_tokens": 5959279,
+      "output_tokens": 1432876,
+      "cache_read_input_tokens": 1003949736,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3375,
-    "Bash": 2629,
-    "apply_patch": 95,
+    "exec": 3452,
+    "Bash": 2687,
+    "apply_patch": 98,
     "send_message_to_user_async": 4,
     "wait": 4,
     "sleep": 2,
@@ -44,11 +44,15 @@
     "factory/dispatch_bundle.py",
     "factory/pairs.md",
     "factory/rules/blanket.py",
+    "factory/rules/campaign_dispatch.py",
     "factory/rules/pair_dispatch.py",
+    "factory/services/campaign_fixture.py",
     "factory/services/dispatch_approval.py",
     "factory/services/dispatch_blanket.py",
     "factory/services/dispatch_blanket_audit.py",
     "factory/services/dispatch_blanket_limits.py",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_campaign_lab.py",
     "factory/services/dispatch_clients.py",
     "factory/services/dispatch_close.py",
     "factory/services/dispatch_decisions.py",
@@ -67,9 +71,11 @@
     "factory/services/dispatch_sources.py",
     "factory/services/dispatch_standing.py",
     "factory/services/dispatch_terminal.py",
+    "factory/services/dispatch_trial_signer.py",
     "factory/services/dispatch_wait.py",
     "factory/services/dispatch_window.py",
     "factory/services/pair_dispatch.py",
+    "factory/test_campaign_dispatch.py",
     "factory/test_dispatch_blanket.py",
     "factory/test_dispatch_groups.py",
     "factory/test_dispatch_recipient.py",
@@ -196,24 +202,24 @@
     {
       "index": 8,
       "started": "2026-12-27T06:23:15.142Z",
-      "ended": "2026-12-27T08:14:48.523Z",
-      "turns": 0,
-      "api_calls": 324,
+      "ended": "2026-12-27T09:28:16.055Z",
+      "turns": 1,
+      "api_calls": 402,
       "usage": {
-        "input_tokens": 708533,
-        "output_tokens": 117560,
-        "cache_read_input_tokens": 72743717,
+        "input_tokens": 803676,
+        "output_tokens": 147114,
+        "cache_read_input_tokens": 104386458,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 364080
+      "peak_context_tokens": 458564
     }
   ],
   "log": {
-    "sha256": "6554777156f4a1cfab59bc4d2fa7dcd525efaed63a1c70ddc158fd0f5a543968",
-    "bytes": 34391367,
-    "lines": 27633,
+    "sha256": "04ef97dbe0ccf8ebc2bc86a371d63f1df3b5d57955634958acf9d7c969f48633",
+    "bytes": 35245313,
+    "lines": 28277,
     "gzip_bytes": null,
-    "cutId": "1b5dddd6ac28c908eef5f79b5d57d772c4b4c8c26997e4f2d44f5a5fbeb5a113",
+    "cutId": "bae04c6dff8dc1887a95fd6f44f7ab405b1ea8cee3644b1a66a13226a8b6b98a",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1250,6 +1256,14 @@
       "summary": "Verify the signed preference and changes during a live wait",
       "body": "Check the exact decision presented to the signer, a global stop and terminal resume while a wait is sleeping, and the effect of a limit stop on the current view. Each control caught the corresponding isolated change by assertion.\n\nPassed 115 quick checks and 218 replays, lint and guide links. No slow tests ran. The runtime is unchanged from 8cbea3fe5a1b.",
       "log_sha256": "6554777156f4a1cfab59bc4d2fa7dcd525efaed63a1c70ddc158fd0f5a543968"
+    },
+    {
+      "change_id": "zwyppxlummyxvrpswspmmtktymquvwrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind isolated campaign grants to the admitted manager and pairs",
+      "body": "Issue separately signed and revocable rehearsal permissions for each campaign. Use the CAM-01 reservation journal to fence ordinary issuance in the same transaction as its deliveries. Keep the new kinds and signer outside the installed paths.\n\nAn earlier ordinary draft could issue after a conflicting admission on the base. It now leaves no command. A disjoint ordinary recipient could still collect. Tested two signatures, revocation and expiry. The quick command passed 2,541 cases and 218 replays. No slow tests ran.",
+      "log_sha256": "04ef97dbe0ccf8ebc2bc86a371d63f1df3b5d57955634958acf9d7c969f48633"
     }
   ],
   "logs": {
@@ -2339,6 +2353,15 @@
       "lines": 27633,
       "gzip_bytes": null,
       "cutId": "1b5dddd6ac28c908eef5f79b5d57d772c4b4c8c26997e4f2d44f5a5fbeb5a113",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "04ef97dbe0ccf8ebc2bc86a371d63f1df3b5d57955634958acf9d7c969f48633": {
+      "url": null,
+      "bytes": 35245313,
+      "lines": 28277,
+      "gzip_bytes": null,
+      "cutId": "bae04c6dff8dc1887a95fd6f44f7ab405b1ea8cee3644b1a66a13226a8b6b98a",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

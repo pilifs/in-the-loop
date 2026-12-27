@@ -1,0 +1,37 @@
+# Only copied into the CAM-01 disposable journal. Documents remain in its private vault.
+schema = "itl-events/v1"
+
+[CampaignPermission]
+version = 1
+role = "decision"
+says = "The rehearsal operator approved or revoked a specific manager grant"
+facts = { campaign = "name", action = ["approve", "revoke"], document = "digest", proof = "digest" }
+keys = { campaign = "campaign" }
+
+[CampaignDispatch]
+version = 1
+role = "decision"
+says = "One bounded message was charged once to a campaign permission"
+facts = { campaign = "name", grant = "event", document = "digest", operation = ["parent", "exception", "summary", "start", "question", "follow-up", "revision", "close"] }
+keys = { campaign = "campaign", grant = "grant" }
+
+[CampaignDelivery]
+version = 1
+role = "decision"
+says = "One exact campaign recipient can collect the approved document"
+facts = { campaign = "name", batch = "event", owner = "digest", document = "digest" }
+keys = { campaign = "campaign", batch = "batch", owner = "owner" }
+
+[CampaignReceipt]
+version = 1
+role = "outcome"
+says = "A campaign participant recorded an offer or a delivery result"
+facts = { delivery = "event", result = ["attempting", "accepted", "unknown", "read", "acknowledged", "withdrawn"] }
+keys = { delivery = "delivery" }
+
+[CampaignEvidence]
+version = 1
+role = "input"
+says = "The rehearsal supplied evidence from a queue, an assigned editor or a private writer"
+facts = { campaign = "name", item = "digest", document = "digest", source = ["queue", "finding", "handoff", "review", "local-acceptance", "superseded", "closed"] }
+keys = { campaign = "campaign", work = "item", source = "source" }

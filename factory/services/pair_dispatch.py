@@ -257,6 +257,22 @@ class Dispatch:
         batch = key(["approval", ref, pin])
         from .dispatch_close import reserve
         changes = [*reserve(self, manifest, batch), itl.put(slot(ref), batch, 1), event(actor, kind, batch, facts, ref)]
+        # Only the disposable reservation journal supports campaigns. Include
+        # these generations in the same write as the actual delivery commands.
+        if isinstance(self.work, pairing.ReservationJournal):
+            require(self.verifier.rehearsal, "reservations require a rehearsal")
+            for seat in manifest["recipients"]:
+                old = pairing.event(self.work, seat["assignment"], "PairAssigned")["data"]
+                resources = {k: old[k] for k in ("workspace", "folder") if k in old}
+                changes.extend(self.work.ordinary_checks(seat=seat["name"], team=seat["team"],
+                                                         owner=seat["owner"], **resources))
+            group = manifest.get("group", {})
+            requests = manifest.get("standing", {}).get("request", {})
+            queues = [group.get("queue"), requests.get("queue")]
+            queues += [r.get("reference") for r in group.get("requests", []) if r.get("category") == "queue"]
+            for number in queues:
+                if isinstance(number, str):
+                    changes.extend(self.work.ordinary_checks(parent=number))
         for target in manifest["recipients"]:
             delivery = target["delivery"]
             command = dict(batch=batch, owner=target["owner"], manifest=pin, route=target["route"])
