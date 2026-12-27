@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-27T02:11:45.606Z",
-  "duration_seconds": 447676,
+  "ended": "2026-12-27T02:15:09.535Z",
+  "duration_seconds": 447880,
   "stats": {
     "turns": 153,
-    "api_calls": 2645,
-    "tool_calls": 4118,
+    "api_calls": 2651,
+    "tool_calls": 4125,
     "tool_errors": 62,
     "compactions": 41,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 5590,
-      "output_tokens": 4658842,
-      "cache_read_input_tokens": 772747291,
-      "cache_creation_input_tokens": 19285859
+      "input_tokens": 5604,
+      "output_tokens": 4661306,
+      "cache_read_input_tokens": 774122955,
+      "cache_creation_input_tokens": 19294131
     }
   },
   "tools": {
-    "Bash": 4007,
+    "Bash": 4012,
     "Read": 30,
     "Write": 23,
-    "TaskStop": 16,
-    "ToolSearch": 14,
+    "TaskStop": 17,
+    "ToolSearch": 15,
     "SendMessage": 7,
     "ListAgents": 6,
     "Skill": 6,
@@ -644,24 +644,24 @@
     {
       "index": 41,
       "started": "2026-12-26T20:25:52.061Z",
-      "ended": "2026-12-27T02:11:45.606Z",
+      "ended": "2026-12-27T02:15:09.535Z",
       "turns": 0,
-      "api_calls": 27,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 56,
-        "output_tokens": 35691,
-        "cache_read_input_tokens": 4156267,
-        "cache_creation_input_tokens": 272251
+        "input_tokens": 70,
+        "output_tokens": 38155,
+        "cache_read_input_tokens": 5531931,
+        "cache_creation_input_tokens": 280523
       },
-      "peak_context_tokens": 225962
+      "peak_context_tokens": 234234
     }
   ],
   "log": {
-    "sha256": "8acbbd32c14d7405f4ec18e1c8c833dfcefed8f7ce72b3481bb592f2117dfd83",
-    "bytes": 41862733,
-    "lines": 31927,
+    "sha256": "bd683ea067cdc0bf23337732245db780406ebaf83c3c495f540ff38f889e410f",
+    "bytes": 41898750,
+    "lines": 31971,
     "gzip_bytes": null,
-    "cutId": "ee51cb68f7a0d360d73ee1ce2bab2cd7f407f0d27c306e3f8618d717873e9c09",
+    "cutId": "37959beeb9dc8f16d6bb52ba218d7d0cdfeeb4555270756c2dcd1633153b8e59",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -2148,6 +2148,14 @@
       "summary": "Let the older branch's note test run with the quick ones",
       "body": "The new test took 0.38 s, so the quick run would have left it out. It now makes its four commits with one Git import, without waiting for the disk, and reads the same history from a cache. It takes about 0.07 s and checks the same.\n\nChecked by running this test alone. The quick tests of the series follow on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8acbbd32c14d7405f4ec18e1c8c833dfcefed8f7ce72b3481bb592f2117dfd83"
+    },
+    {
+      "change_id": "lyuoqxplyyloyxtxttuoqmvwwmwrwqqs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the last merge in the condition for the LET_GO entry",
+      "body": "The check before a push asks from develop. So the entry is still needed until the last merge of older work is on develop, not only on the line. Found in the review on made-up history.\n\nText only. The links were checked, and the quick tests of the series follow on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bd683ea067cdc0bf23337732245db780406ebaf83c3c495f540ff38f889e410f"
     }
   ],
   "logs": {
@@ -3327,6 +3335,15 @@
       "lines": 31927,
       "gzip_bytes": null,
       "cutId": "ee51cb68f7a0d360d73ee1ce2bab2cd7f407f0d27c306e3f8618d717873e9c09",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "bd683ea067cdc0bf23337732245db780406ebaf83c3c495f540ff38f889e410f": {
+      "url": null,
+      "bytes": 41898750,
+      "lines": 31971,
+      "gzip_bytes": null,
+      "cutId": "37959beeb9dc8f16d6bb52ba218d7d0cdfeeb4555270756c2dcd1633153b8e59",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

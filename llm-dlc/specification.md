@@ -757,7 +757,8 @@ then names the hold and a digest of the private list of places together with the
 one version of a file at one path, or the message of one commit. Everything else is still refused, including
 any later version of a listed file, also when a tool writes it. If the list is missing or differs, nothing passes.
 Keep the entry even once these places are on develop. The guard compares a merge with each of its parents, so without
-the entry it refuses to land any work that began before they reached the line. Remove it when no such work is left.
+the entry it refuses to land or push any work that began before they reached the line. Remove it when no such work is
+left and the last merge of it is on develop.
 From then on the listed places are refused like any other text, also in a page that a tool writes again.
 
 Each check reads the decision anew. Once the user clears the hold, new text of it may land, be pushed and stand in
