@@ -61,8 +61,8 @@ All 1,171 document comparisons across twelve runs matched. Three runs stopped
 early. The viewer team corrected two script errors involving a retired ID and
 a previous tab document. WebKit stalled opening a board page in another run.
 One earlier list request took 1.9 seconds. The step was unknown and the delay
-did not recur in the next nine runs. A [slow disk](#a-read-behind-a-slow-write)
-has the same effect.
+did not recur in the next nine runs. Factory investigated
+[waiting for a write](#a-read-behind-a-slow-write) as one possible cause.
 
 The joint run did not exercise 429 or timed session and review expiry against
 Factory. The viewer tested those with its own stand-in. The page computes the
@@ -94,9 +94,9 @@ for the earlier source. Those measurements exclude browser polling.
 
 ### A read behind a slow write
 
-The listener gives each exchange 1.9 seconds. A read waits while the source writes a new
-document, and one such write waits about six times for the disk. Factory delayed each of
-these waits on purpose while a client kept reading.
+The listener gives each exchange 1.9 seconds. Reads and writes of the
+publication share a lock. A write calls `fsync` about six times. The reviewer
+added a delay to each call while a client kept reading the invented source.
 
 | Added to each wait | Longest read during a write | What the reader got |
 |---|---|---|
@@ -104,10 +104,15 @@ these waits on purpose while a client kept reading.
 | 0.1 s | 0.92 s | the document |
 | 0.4 s | 1.92 s | nothing, or 503 |
 
-This reproduces the 1.9 seconds that the viewer saw once on a busy machine. It doesn't
-prove that this was the reason there. No old or wrong content appeared, the page only has
-nothing to show until its next check. Withdrawal doesn't wait for the disk: with 0.4 and
-1 second added, no read that began after `access withheld` got any content.
+The delayed write could exhaust the listener's budget. The cause of the earlier
+browser delay remains unknown. The client received no stale content. With
+0.4 or 1 second added per call, no read started after `access withheld`
+received any briefing content.
+
+In a separate check, Factory held the first ledger sync during withdrawal.
+The broker had already set access to withheld, but the control call was still
+pending. A read submitted at that point and another after the call completed
+both returned 403.
 
 ## Restarts and switching off
 
