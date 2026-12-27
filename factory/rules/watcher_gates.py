@@ -195,13 +195,17 @@ def frozen(p, writer, request, objects):
     require(selection["incoming"] == p["revision"], "request.incoming")
     mode = selection["mode"]
     fields(mode, "mode version generation ref", "request.mode",
-           optional=("schema", "kind", "repository", "tip", "journal", "actor", "occurred", "excluded", "replacements", "itl"))
+           optional=("schema", "kind", "repository", "tip", "journal", "actor", "occurred",
+                     "excluded", "replacements", "itl", "campaigns"))
     require(mode.get("repository", p["writerRepository"]) == p["writerRepository"] and version(mode)
             and mode["mode"] == "active" and number(mode["generation"], 1)
             and mode["generation"] == p["generation"] and mode["ref"] == p["control"], "request.mode")
     excluded = mode.get("excluded", [])
     require(sequence(excluded, lambda rev: digest(rev, (len(p["revision"]),)))
             and set(excluded).isdisjoint(objects["graph"]), "request.excluded")
+    # These are enrollment keys, not object IDs. The writer and provenance still exclude private work.
+    campaigns = mode.get("campaigns", [])
+    require(sequence(campaigns, digest) and campaigns == sorted(campaigns), "request.campaigns")
     producer = request["producer"]
     require(producer is None or type(producer) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}", producer),
             "request.producer")

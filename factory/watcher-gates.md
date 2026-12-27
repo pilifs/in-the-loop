@@ -104,6 +104,11 @@ list must be positively attested. Missing facts never mean an empty list.
 | Preview | Match the request and object inventory. Require a successful integrity scan, exact trace bindings and verified custody, owner checks and current held-line checks. | Missing or failed evidence blocks this revision. Unknown or unresolved guard advice goes to review here. Advice remains advisory in the manual writer. |
 | Final observation | Confirm a coherent, current capture, compare the actual writer input and recheck deadlines. | An unstable cut or unavailable reliability guarantee blocks the group. Any changed attempt needs a new plan. |
 
+When present, the writer's `mode.campaigns` must be a sorted list of distinct
+campaign keys. The request comparison covers the entire list. An enrollment
+alone leaves unrelated work eligible. Both the writer's campaign check and
+the gate's independent provenance check must still pass.
+
 The [path classifier](services/watcher_gate_paths.py) consults the admitted
 maintenance service's folder list, source predicate and required modules, the
 trusted protected-name definitions and the merge resolver. The runner supplies

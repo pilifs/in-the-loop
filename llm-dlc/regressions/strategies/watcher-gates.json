@@ -425,6 +425,15 @@
       "tests": [
         "factory/test_watcher_gates.py::Sweep.test_unexplained_fields_at_each_observation_boundary_are_not_optional"
       ],
+      "alternative": "factory/test_watcher_gates.py::Sweep.test_writer_campaign_registry_preserves_ordinary_ownership_checks"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An enrolled campaign leaves unrelated ordinary revisions eligible without admitting campaign-owned work.",
+      "reason": "Give the writer a sorted registry, then vary ownership, malformed entries and a late registry change. The canonical writer still enforces campaign isolation.",
+      "tests": [
+        "factory/test_watcher_gates.py::Sweep.test_writer_campaign_registry_preserves_ordinary_ownership_checks"
+      ],
       "alternative": "factory/test_watcher_gates.py::Evidence.test_only_a_current_ordinary_handoff_with_exact_scope_can_continue"
     }
   ]

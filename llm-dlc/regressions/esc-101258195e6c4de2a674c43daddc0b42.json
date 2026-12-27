@@ -1,0 +1,43 @@
+{
+  "id": "esc-101258195e6c4de2a674c43daddc0b42",
+  "date": "2026-12-27",
+  "stage": "review",
+  "head": "5f418a190df7f2fbec24d18862ab564c1cc53c47",
+  "submitted": "5f418a190df7f2fbec24d18862ab564c1cc53c47",
+  "paths": [
+    "factory/rules/watcher_gates.py"
+  ],
+  "symptom": "An ordinary revision unrelated to an enrolled campaign was blocked with request.mode.unexpected when the writer included campaigns.",
+  "next": "Recognize the writer registry, reject malformed keys and keep campaign work off the ordinary route.",
+  "evidence": "llm-dlc/loops/watcher-gates-results.md#campaigns",
+  "classification": "escape",
+  "component": "Ordinary watcher gates",
+  "firstFailure": "5f418a190df7f2fbec24d18862ab564c1cc53c47",
+  "originalRun": "0559575a6b4147c4a92e24441ed5348b",
+  "detectingRun": "jet-q165 review with the Q112 writer",
+  "expected": "A recognized registry allows unrelated ordinary work to proceed to the remaining checks.",
+  "invariant": "An enrolled campaign leaves unrelated ordinary revisions eligible without admitting campaign-owned work.",
+  "cause": "The closed set of writer control fields predated the campaign registry.",
+  "miss": "missing scenario",
+  "whyMissed": "The earlier writer fixture had no enrolled campaign.",
+  "lesson": "Include an unrelated active reservation when testing a positive ordinary request.",
+  "strategy": "watcher-gates",
+  "guards": [
+    {
+      "selector": "factory/test_watcher_gates.py::Sweep.test_writer_campaign_registry_preserves_ordinary_ownership_checks",
+      "claim": "An enrolled campaign leaves unrelated ordinary revisions eligible without admitting campaign-owned work.",
+      "strategy": "unit",
+      "control": "Give the writer a sorted registry, then vary ownership, malformed entries and a late registry change. The canonical writer still enforces campaign isolation.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/watcher-gates-results.md#campaigns"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/watcher-gates-results.md#campaigns",
+    "failure": "An ordinary revision unrelated to an enrolled campaign was blocked with request.mode.unexpected when the writer included campaigns.",
+    "fixed": "A recognized registry allows unrelated ordinary work to proceed to the remaining checks."
+  }
+}

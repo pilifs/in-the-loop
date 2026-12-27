@@ -759,3 +759,36 @@ class Sweep(unittest.TestCase):
         for name, row in records.items():
             with self.subTest(name=name), patch.dict(row, unexplained=True):
                 self.assertNotEqual(examine(x.proposal, x).report["disposition"], "eligible")
+
+    # guards: esc-101258195e6c4de2a674c43daddc0b42
+    def test_writer_campaign_registry_preserves_ordinary_ownership_checks(self):
+        from factory.services.watcher_gate_fixture import pin
+        from factory.services.watcher_gates import examine
+
+        def registered(value):
+            x = example()
+            x.request["selection"]["mode"]["campaigns"] = value
+            pin(x, x.facts["objects"])
+            return x
+
+        a, b = sorted((key("cedar"), key("pine")))
+        for value in ([a], [], [a, b]):
+            x = registered(value)
+            plan = examine(x.proposal, x)
+            self.assertEqual(plan.report["disposition"], "eligible", plan.report["reason"])
+            self.assertIsNone(plan.fence(x.request))
+            self.assertFalse(plan.last["authorized"])
+        x = registered([a])
+        x.facts["owners"][x.proposal["revision"]]["kind"] = "campaign"
+        self.assertEqual(examine(x.proposal, x).report["reason"], "owners.reserved")
+        for value in (None, a, [a, a], [b, a], [oid("short")], [a.upper()], ["0"*64], [{}]):
+            with self.subTest(value=value):
+                x = registered(value)
+                self.assertEqual(examine(x.proposal, x).report["reason"], "request.campaigns")
+        x = registered([a])
+        plan = examine(x.proposal, x)
+        x.request["selection"]["mode"]["campaigns"].append(b)
+        x.facts["request"] = x.request
+        x.facts["preview"]["request"] = key(x.request)
+        self.assertTrue(plan.fence(x.request))
+        self.assertEqual(plan.last["reason"], "evidence.changed")

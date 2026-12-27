@@ -131,3 +131,17 @@ the proposed revision instead calls for checking inclusion and the receipt.
 An earlier test left the disposable bare store in the scratch directory. The
 test now owns that single directory through a context manager. Git identified
 it as a bare repository inside the context and the path was absent on exit.
+
+## Campaigns
+
+During review of `5f418a190df7` with the writer at `4d7a12d62171`, an enrolled
+campaign added `campaigns` to the writer control record. The gate refused
+even unrelated ordinary work with `request.mode.unexpected`. The same writer
+accepted an ordinary example without the registry and rejected a private
+campaign ancestor before calling the additional predicate.
+
+Run `eccf66032e99489aa54b965b332427ee` reproduced the false refusal with
+one invented key. The guard also changes the owner to a campaign, supplies
+malformed registries and changes the list after examination. All three
+variations must refuse while ordinary work with a valid registry can proceed
+to the remaining writer checks.
