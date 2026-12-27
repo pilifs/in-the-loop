@@ -132,6 +132,9 @@ Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) fo
 
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
 
+The [ordinary watcher gate](watcher-gates.md) is an isolated exercise for one reviewed revision.
+It has no live reader or effect on the writer.
+
 ## What every command keeps to
 
 - **A short answer shows up to 15 lines** followed by any continuation notice and suggested command. `--full` prints all lines and `--json` gives the data. Guide sections, findings and answers passed through from older tools are shown in full.
