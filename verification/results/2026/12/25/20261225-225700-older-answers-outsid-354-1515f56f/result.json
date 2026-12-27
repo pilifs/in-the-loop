@@ -1,0 +1,564 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-225700-older-answers-outsid-354-1515f56f",
+  "title": "Decide 1 older tasks of example 354 again (selectors)",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 24.8s, peak 290.2 MiB (estimated 7m00s, 3.0 GiB); 5 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-225700-older-answers-outsid-354-1515f56f.json",
+    "sha256": "573e49648ff1a2d5808bca4b1591282747e245f2cfe67773502610605532ddc4",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-225700-older-answers-outsid-354-1515f56f",
+      "title": "Decide 1 older tasks of example 354 again (selectors)",
+      "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of 354-commons-lang-surrogate-cuts that only an older checker has decided and whose answers are kept outside its receipts (selectors), with the current one, and compares each answer with the stored one.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "links": {
+        "findings": [
+          "VF-055"
+        ],
+        "examples": [
+          "354"
+        ]
+      },
+      "expected": "every answer is the same as the stored one, every decided task leaves the checker's statistics, and the script exits 0",
+      "case": "354",
+      "batch": {
+        "id": "older-answers-outside-receipts",
+        "row": "354",
+        "work": "1515f56f705aae8f59fce5fa9961dbf1bc352a0465c0322058a4ac01428edca0"
+      },
+      "submitted": {
+        "by": "the recheck of older proofs",
+        "at": "2026-12-25T22:57:00+00:00"
+      },
+      "source": {
+        "revision": "93f934a892f7a7c933c1d4b31ab5bb720fed867f"
+      },
+      "needs": [
+        {
+          "readiness": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57"
+        }
+      ],
+      "priority": -1,
+      "requires": [
+        "java",
+        "javac",
+        "git",
+        "python3",
+        "jvmcontract",
+        "maven"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "7m",
+        "timeout": "21m"
+      },
+      "environment": {
+        "network": "none",
+        "variables": {
+          "JAVA_HOME": "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem"
+        }
+      },
+      "steps": [
+        {
+          "name": "run and compare",
+          "run": "python3 verification/experiments/older-proofs-again/again.py selectors 354"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/older-proofs-again/results/selectors/354.json",
+        "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts"
+      ]
+    }
+  },
+  "sourceCommit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+  "runnerRoles": {
+    "source": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+        "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-27T04:00:51+00:00",
+  "finishedAt": "2026-12-27T04:01:57+00:00",
+  "wallSeconds": 66.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d1ee6fecbd9f495a8073ab75e4dc8fee",
+      "sequence": 34,
+      "active": [
+        31,
+        32,
+        33
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 31,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 32,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        },
+        {
+          "sequence": 33,
+          "cpus": 2.0,
+          "memoryBytes": 4831838208
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 4831838208,
+          "availableBytes": 71929810944
+        }
+      ]
+    },
+    "code": {
+      "digest": "10260524ceec073b331e13974a3b02c6a5414372b3e76ccec7cb83368ebb713c",
+      "commit": "31741c1895bbe3fc1e2faffb8ae78f002f010494",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 1260.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 420.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 304246784,
+    "wallSeconds": 24.8,
+    "cpuSeconds": 39.0,
+    "memoryOfEstimate": 0.09,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "run and compare",
+      "run": "python3 verification/experiments/older-proofs-again/again.py selectors 354",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 24.56077219703002,
+        "truncated": false
+      },
+      "timeoutSeconds": 1260.0,
+      "cancelled": false,
+      "wallSeconds": 24.762,
+      "cpuSeconds": 39.027,
+      "cpuThrottledSeconds": 0.386,
+      "peakMemoryBytes": 304246784,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-and-compare.log",
+        "lines": 3,
+        "bytes": 118,
+        "sha256": "97744d0c7d38d9aec3692e64f7e77ec31f4c0896474ef3380e2d18c50d7158fc",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "truncate-fix established, 1515/1515 admitted selectors",
+        "",
+        "354-commons-lang-surrogate-cuts: 1 of 1 verdicts are the same"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "other",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354.json",
+      "change": "added",
+      "bytes": 1875,
+      "sha256": "349488ac43e13b16b873997e1d3292ab2ebadfb53bc5461a4849b374b23669eb",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/calls/2277872bb044125dbd76/Calls.jvm-bytecode",
+      "change": "added",
+      "bytes": 61075,
+      "sha256": "0a737b7383cebf7510c9a0041a92645246ec6d0052aaea390617f1cb8bd16de9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/calls/2277872bb044125dbd76/cases.tar.gz",
+      "change": "added",
+      "bytes": 133476,
+      "sha256": "406ab6030bfa206b305793281641395616854910dc2f5ada1756bc62f066bca0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/tasks/truncate-fix/Admission.jvm-bytecode",
+      "change": "added",
+      "bytes": 53677,
+      "sha256": "b41ce41ac28ac1831ce5db19d5c20b63ffb288993ed0fc43a69c38d509a26b1f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/tasks/truncate-fix/result.json",
+      "change": "added",
+      "bytes": 970074,
+      "sha256": "5891eb66183b845f75c4a12bfcc04752a455bb79f87f59f09476bc88da706bc0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-27T04:17:35+00:00",
+    "applied": [
+      "verification/experiments/older-proofs-again/results/selectors/354.json",
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/calls/2277872bb044125dbd76/Calls.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/calls/2277872bb044125dbd76/cases.tar.gz",
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/tasks/truncate-fix/Admission.jvm-bytecode",
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/tasks/truncate-fix/result.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/older-proofs-again/results/selectors/354.json": null,
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/calls/2277872bb044125dbd76/Calls.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/calls/2277872bb044125dbd76/cases.tar.gz": null,
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/tasks/truncate-fix/Admission.jvm-bytecode": null,
+      "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts/fix/20261227T040135Z-94253fc1/tasks/truncate-fix/result.json": null
+    },
+    "why": null,
+    "staged": "7cd2ddb5b61d61ccf0b89786e6a9f92ed280ff0d7fae922611f4a45fa62a7d52",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 4271095808
+    }
+  },
+  "attempt": {
+    "id": "20261225-225700-older-answers-outsid-354-1515f56f.001.86a865",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-225700-older-answers-outsid-354-1515f56f/001-86a865",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "924fe52937903b94110b18174b0e8ea2b04af9bdacecccc8584bf316fc959a57",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-354-1515f56f/20261225-225700-older-answers-outsid-354-1515f56f.001.86a865/readiness/924fe52937903b94",
+      "env": "ITL_READINESS_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-354-1515f56f/20261225-225700-older-answers-outsid-354-1515f56f.001.86a865/readiness/924fe52937903b94/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-354-1515f56f/20261225-225700-older-answers-outsid-354-1515f56f.001.86a865/readiness/924fe52937903b94/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-225700-older-answers-outsid-354-1515f56f/20261225-225700-older-answers-outsid-354-1515f56f.001.86a865/readiness/924fe52937903b94/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-27T00:11:02+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        },
+        {
+          "path": "~/.sdkman/candidates/java/current",
+          "verified": false
+        },
+        {
+          "path": "~/tools/bitwuzla",
+          "verified": true,
+          "sha256": "e4f87e534aa6f809d1b8ca059c430c16909c5717320dee8450528c69131e3fd6",
+          "files": 14,
+          "bytes": 5724432
+        },
+        {
+          "path": "~/.cache/in-the-loop/spring-java-data/artifacts",
+          "verified": true,
+          "sha256": "37925f7c4b72104db51e295487ccf193140c3313811c77ee88cf49e2f6540ff4",
+          "files": 11,
+          "bytes": 10088102
+        },
+        {
+          "path": "~/.cache/in-the-loop/targets",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261227-001008-resolve-924fe5293790-read-the-two-jdks-b",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/ab4c455d099fe7d9a65eaf4adf97d7e736d4918b/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 40.9,
+  "declared": [
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-225700-older-answers-outsid-354-1515f56f.001.86a865"
+    },
+    {
+      "path": "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 4
+      },
+      "producer": "20261225-225700-older-answers-outsid-354-1515f56f.001.86a865"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 104631.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 66.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 40.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 24.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 39.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "other": 24.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-27T03:59:35+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-27T04:00:50+00:00",
+      "admittedAt": "2026-12-27T04:00:51+00:00",
+      "startedAt": "2026-12-27T04:00:51+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 76.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261227T040157Z-9648183071b5c60e",
+      "outputs": "20261227T040158Z-088022e1a7ed25eb",
+      "diff": "20261227T040158Z-1332756848783cda"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-225700-older-answers-outsid-354-1515f56f.001.86a865",
+    "generation": "06965281e2549678a89a2fb248e79647",
+    "access": "ordinary",
+    "review": {
+      "members": 72,
+      "bytes": 2779764,
+      "allocation": "9130ae3f6f1baf02b38f1797bdd78eca",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 177895464960,
+    "peakBytes": 4271075328,
+    "endBytes": 4271075328,
+    "retainedBytes": 4271075328,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4271054848,
+        "bytes": 4271054848,
+        "inodes": 158259
+      }
+    }
+  }
+}

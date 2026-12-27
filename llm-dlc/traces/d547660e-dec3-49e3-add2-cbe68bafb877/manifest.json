@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T19:31:01Z",
-  "ended": "2026-12-27T04:00:18Z",
-  "duration_seconds": 116957,
+  "ended": "2026-12-27T04:14:18Z",
+  "duration_seconds": 117797,
   "stats": {
     "turns": 13,
-    "api_calls": 1073,
-    "tool_calls": 1782,
-    "tool_errors": 79,
-    "compactions": 8,
+    "api_calls": 1112,
+    "tool_calls": 1840,
+    "tool_errors": 88,
+    "compactions": 9,
     "peak_context_tokens": 511871,
     "usage": {
-      "input_tokens": 7454367,
-      "output_tokens": 1217759,
-      "cache_read_input_tokens": 317308660,
+      "input_tokens": 7649505,
+      "output_tokens": 1262349,
+      "cache_read_input_tokens": 322812269,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1022,
-    "Read": 500,
-    "manage_task": 128,
-    "Write": 79,
+    "Bash": 1061,
+    "Read": 512,
+    "manage_task": 133,
+    "Write": 81,
     "Edit": 26,
     "update_steps": 19,
     "schedule": 8
@@ -80,6 +80,7 @@
     "~/.cache/in-the-loop/reports/prf-2-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-3-pr-r.md",
     "~/.cache/in-the-loop/reports/prf-4-portions.md",
+    "~/.cache/in-the-loop/reports/prf-4/note-results-review-1.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-mirrors.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0-second.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-0.md",
@@ -90,6 +91,7 @@
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-5.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-portion-6.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-repair.md",
+    "~/.cache/in-the-loop/reports/prf-4/pr-r-results.md",
     "~/.cache/in-the-loop/reports/prf-4/pr-r-trial-197.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/draft-again-bugs.md",
     "~/.gemini/antigravity-cli/brain/d547660e-dec3-49e3-add2-cbe68bafb877/scratch/merge1-bits-review.md",
@@ -223,24 +225,38 @@
     {
       "index": 8,
       "started": "2026-12-27T01:03:47Z",
-      "ended": "2026-12-27T04:00:18Z",
+      "ended": "2026-12-27T04:01:37Z",
       "turns": 1,
-      "api_calls": 130,
+      "api_calls": 135,
       "usage": {
-        "input_tokens": 770211,
-        "output_tokens": 153085,
-        "cache_read_input_tokens": 40594514,
+        "input_tokens": 799844,
+        "output_tokens": 159574,
+        "cache_read_input_tokens": 43004331,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 467118
+      "peak_context_tokens": 496118
+    },
+    {
+      "index": 9,
+      "started": "2026-12-27T04:01:38Z",
+      "ended": "2026-12-27T04:14:18Z",
+      "turns": 0,
+      "api_calls": 34,
+      "usage": {
+        "input_tokens": 165505,
+        "output_tokens": 38101,
+        "cache_read_input_tokens": 3093792,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 131565
     }
   ],
   "log": {
-    "sha256": "89ee210c0344b978563e1a572f8d7837e44a3aa23f8940f35098fa62b99d4719",
-    "bytes": 12452075,
-    "lines": 3077,
+    "sha256": "01c3855bba761158b8a0d1cad067d6d5be564c97304406b664f095afa18b1806",
+    "bytes": 12869312,
+    "lines": 3181,
     "gzip_bytes": null,
-    "cutId": "43ccb1ae0e44ebedfc39d2f127edbad015fccd9c380c627a79a24125778d6fc4",
+    "cutId": "1b8a5dbde77ebedebeb88122f44b7965df4120bf8765723c625f0b4325fc9310",
     "generation": 1,
     "stream": "d547660e-dec3-49e3-add2-cbe68bafb877"
   },
@@ -581,6 +597,14 @@
       "summary": "Release portion 7 of the older proofs",
       "body": "VF-055, at the user's word: rows 341,345,347,354,359,360,363,366,369,370,371,372 of older-answers-outside-receipts, on 93f934a892f7a7c933c1d4b31ab5bb720fed867f. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "89ee210c0344b978563e1a572f8d7837e44a3aa23f8940f35098fa62b99d4719"
+    },
+    {
+      "change_id": "krynnlmqmlyrmvkllrltmxxlmrymwlsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-answers-outside-receipts · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261225-225700-older-answers-outsid-354-1515f56f: passed: 1 passed step(s) in 24.8s, peak 290.2 MiB (estimated 7m00s, 3.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261225-225700-older-answers-outsid-359-cad03a55: passed: 1 passed step(s) in 38.2s, peak 363.4 MiB (estimated 9m00s, 3.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261225-225700-older-answers-outsid-363-d4d2ff5e: passed: 1 passed step(s) in 23.7s, peak 367.8 MiB (estimated 6m00s, 3.0 GiB); 17 output file(s) changed Applied 17 output(s). 20261225-225700-older-answers-outsid-366-2b95ab0f: passed: 1 passed step(s) in 12.2s, peak 183.4 MiB (estimated 5m00s, 3.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). 20261225-225700-older-answers-outsid-369-72c99a1f: passed: 1 passed step(s) in 20.1s, peak 208.1 MiB (estimated 6m00s, 3.0 GiB); 17 output file(s) changed Applied 17 output(s). 20261225-225700-older-answers-outsid-372-f460c402: passed: 1 passed step(s) in 14.1s, peak 217.0 MiB (estimated 5m00s, 3.0 GiB); 17 output file(s) changed Applied 17 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "01c3855bba761158b8a0d1cad067d6d5be564c97304406b664f095afa18b1806"
     }
   ],
   "logs": {
@@ -869,6 +893,15 @@
       "lines": 3077,
       "gzip_bytes": null,
       "cutId": "43ccb1ae0e44ebedfc39d2f127edbad015fccd9c380c627a79a24125778d6fc4",
+      "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
+      "generation": 1
+    },
+    "01c3855bba761158b8a0d1cad067d6d5be564c97304406b664f095afa18b1806": {
+      "url": null,
+      "bytes": 12869312,
+      "lines": 3181,
+      "gzip_bytes": null,
+      "cutId": "1b8a5dbde77ebedebeb88122f44b7965df4120bf8765723c625f0b4325fc9310",
       "stream": "d547660e-dec3-49e3-add2-cbe68bafb877",
       "generation": 1
     }

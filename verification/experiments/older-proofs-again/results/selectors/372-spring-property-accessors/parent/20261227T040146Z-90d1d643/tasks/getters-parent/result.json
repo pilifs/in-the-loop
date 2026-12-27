@@ -1,0 +1,199 @@
+{
+  "schema": "native-selector-proof/v1",
+  "identity": {
+    "sourceClaim": "80f521239803aa64",
+    "inputsKey": "f54b0b7584ecbdde8e211fa2fcf35846b02a48a066fd521c102b4aaa7674058e",
+    "revisions": [
+      "parent"
+    ],
+    "expected": "established",
+    "sourceLocks": {
+      "parent": "da60cc46d1f65b1469f16ae508d3af609d037df71cb97aa3406398f0405cdff6"
+    }
+  },
+  "task": "getters-parent",
+  "revision": "parent",
+  "entry": "springwork.Accessors#getters(I)I",
+  "interface": false,
+  "guard": "code >= 0 && code < 3",
+  "parameter": "code",
+  "assertion": "result == 1",
+  "bounds": {
+    "unwind": 256,
+    "maxArrayLength": 16384
+  },
+  "envelope": [
+    0,
+    2
+  ],
+  "maxCases": 4096,
+  "admitted": [
+    0,
+    1,
+    2
+  ],
+  "JDK": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checker": {
+    "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "sha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+  },
+  "classpath": [
+    {
+      "path": "adapter-parent.jar",
+      "sha256": "eb34da4fda81629b532ff9c7f331e51a11b2526045141f396dfa06a4f6e6b038",
+      "role": "adapter"
+    },
+    {
+      "path": "built/spring-core-7.1.0-SNAPSHOT.jar",
+      "sha256": "3a71021e67f051718b83337ad2364ac1b5479d7b9414e65579ddf01778eb9f3d",
+      "role": "original"
+    },
+    {
+      "path": "lib/commons-logging/commons-logging/1.3.5/commons-logging-1.3.5.jar",
+      "sha256": "6d7a744e4027649fbb50895df9497d109f98c766a637062fe8d2eabbb3140ba4",
+      "role": "dependency"
+    },
+    {
+      "path": "lib/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+      "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+      "role": "dependency"
+    }
+  ],
+  "correspondence": [
+    {
+      "revision": "parent",
+      "entry": "springwork.Accessors#getters(I)I",
+      "adapterSha256": "eb34da4fda81629b532ff9c7f331e51a11b2526045141f396dfa06a4f6e6b038",
+      "adapterClassSha256": "a11dfd807bd873a096c27906b7a1a5cc92db32ba57766fe79672480c02e0fcec",
+      "subject": {
+        "class": "org.springframework.core.convert.Property",
+        "method": "getName",
+        "descriptor": "()Ljava/lang/String;",
+        "loadedFrom": "built/spring-core-7.1.0-SNAPSHOT.jar",
+        "classSha256": "345122e8b4337cce5a871cf1ef90e82366360ff048203f84df89fdf0bd62fa8f",
+        "adapterCalls": [
+          "org.springframework.core.convert.Property#<init>(Ljava/lang/Class;Ljava/lang/reflect/Method;Ljava/lang/reflect/Method;)V",
+          "org.springframework.core.convert.Property#getName()Ljava/lang/String;"
+        ],
+        "adapterCallsTarget": true
+      },
+      "mapping": "Pair one of three altered component names with one preserved record or bean accessor.",
+      "jdk": {
+        "JAVA_VERSION": "21.0.13",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+        "OS_ARCH": "x86_64"
+      },
+      "cases": 3,
+      "disagreements": 0
+    }
+  ],
+  "ruleSha256": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+  "emitter": "jvmcontract-batch-result/v1",
+  "batch": {
+    "wall": 0.115,
+    "workers": 2,
+    "cpuSeconds": 0.1381,
+    "peakRssBytes": 80916480,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "ruleFiles": {
+    "examples/tools/targets/native_selectors.py": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+    "lib/python/jvmcontract_io.py": "93c8a85859fe1afae92ba5d099081cd0ceae3e640f856a71aabc51c0a37e5c82"
+  },
+  "admissionClass": "tasks/getters-parent/Admission.jvm-bytecode",
+  "admissionSha256": "ca4ded7176329a88dcce9dae2321378b9b5544cfa0b27622329a039b78d600a3",
+  "callsClass": "calls/0f64b66158a5da2f0b7e/Calls.jvm-bytecode",
+  "callsSha256": "019fb92209196543964c4e790bbf48bbe68e5c87c7c253ebc773ea498c9b61a4",
+  "checked": [
+    {
+      "selector": 0,
+      "status": "established",
+      "target": "verificationselectors.Calls#p0()",
+      "exit": 0,
+      "wallSeconds": 0.03752029,
+      "usage": {},
+      "rawSha256": "ac09222edeeac4930327b0fe079a85b42a737cb913c54daabc96e22a05688ecd",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/0f64b66158a5da2f0b7e/cases/p0/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 1,
+      "status": "established",
+      "target": "verificationselectors.Calls#p1()",
+      "exit": 0,
+      "wallSeconds": 0.037628874,
+      "usage": {},
+      "rawSha256": "b41b0c522bf7ab4830b1a809d440fae3d83cf7b27bc2cb3cbf2e816e8ee1f112",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/0f64b66158a5da2f0b7e/cases/p1/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 2,
+      "status": "established",
+      "target": "verificationselectors.Calls#p2()",
+      "exit": 0,
+      "wallSeconds": 0.034752684,
+      "usage": {},
+      "rawSha256": "d707022db07a4c383e4118c0de77fc14a60d3ac21c5d44247c75f20312e7175c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        },
+        {
+          "basis": "engine",
+          "kind": "library",
+          "text": "within each original deployment the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)"
+        }
+      ],
+      "raw": "calls/0f64b66158a5da2f0b7e/cases/p2/native.json",
+      "reusedInBatch": false
+    }
+  ],
+  "status": "established",
+  "wallSeconds": 0.30669,
+  "cost": {
+    "preparationAndCorrespondenceSeconds": 0.04021,
+    "checkerWallSeconds": 0.115,
+    "originalWitnessReplaySeconds": 0.0,
+    "endToEndSeconds": 0.34691,
+    "peakNativeRssBytes": 80916480
+  }
+}

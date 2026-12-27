@@ -1,0 +1,1599 @@
+{
+  "schema": "native-selector-proof/v1",
+  "identity": {
+    "sourceClaim": "fb12fa81463dd0af",
+    "inputsKey": "881590e804c40a7303113f0459a4fac4b5dd1b30c8c69af06e61fb56ff916a3d",
+    "revisions": [
+      "parent"
+    ],
+    "expected": "established",
+    "sourceLocks": {
+      "parent": "f91f997ede6685a82a00ce4c1a1561e8e6273f29843c180e97329249f1684376"
+    }
+  },
+  "task": "fresh-parent",
+  "revision": "parent",
+  "entry": "campaign.NestedBinary#fresh(I)I",
+  "interface": false,
+  "guard": "code >= 0 && code < 64",
+  "parameter": "code",
+  "assertion": "result == 1",
+  "bounds": {
+    "unwind": 96,
+    "maxArrayLength": 2048
+  },
+  "envelope": [
+    0,
+    63
+  ],
+  "maxCases": 4096,
+  "admitted": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "JDK": {
+    "JAVA_VERSION": "21.0.13",
+    "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+    "IMPLEMENTOR": "Eclipse Adoptium",
+    "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+    "OS_ARCH": "x86_64"
+  },
+  "checker": {
+    "commit": "93f934a892f7a7c933c1d4b31ab5bb720fed867f",
+    "libTree": "ab4c455d099fe7d9a65eaf4adf97d7e736d4918b",
+    "sha256": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71"
+  },
+  "classpath": [
+    {
+      "path": "adapter-parent.jar",
+      "sha256": "7ee4a418859cef1554aafa991e7bcaa0f2a2b3dbe4344ae596c18dfcefae276e",
+      "role": "adapter"
+    },
+    {
+      "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+      "sha256": "3ef6cb525dfbc9546c958e595ae47e68be7d685d27d2747811375f9e1dae4f03",
+      "role": "original"
+    },
+    {
+      "path": "lib/org/apache/parquet/parquet-common/1.17.0-SNAPSHOT/parquet-common-1.17.0-SNAPSHOT.jar",
+      "sha256": "5f6a25492d3f4e624d198cd7a616d9937650706ed96ec55d8c740b701871e609",
+      "role": "dependency"
+    },
+    {
+      "path": "lib/org/apache/parquet/parquet-format-structures/1.17.0-SNAPSHOT/parquet-format-structures-1.17.0-SNAPSHOT.jar",
+      "sha256": "2dbc14d38d0a9c447f0340cf23bdd960881b2ac1765052b1730e15f36964bced",
+      "role": "dependency"
+    },
+    {
+      "path": "lib/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+      "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+      "role": "dependency"
+    },
+    {
+      "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+      "sha256": "c080ebd102bd4c569d2acdbf47dfa1c43c40c6034a00bc4cb13e3ef28d7f1212",
+      "role": "dependency"
+    },
+    {
+      "path": "lib/org/apache/parquet/parquet-encoding/1.17.0-SNAPSHOT/parquet-encoding-1.17.0-SNAPSHOT.jar",
+      "sha256": "38aa8df0835db985a41ca806cbeab196bbcbf105edb56addb54d5821b600f3cd",
+      "role": "dependency"
+    },
+    {
+      "path": "lib/org/locationtech/jts/jts-core/1.20.0/jts-core-1.20.0.jar",
+      "sha256": "6a783d8f9dba3d3cf7265435f134402f63c05838aa6cbcc4297ad3a5b2842baf",
+      "role": "dependency"
+    }
+  ],
+  "correspondence": [
+    {
+      "revision": "parent",
+      "entry": "campaign.NestedBinary#fresh(I)I",
+      "adapterSha256": "7ee4a418859cef1554aafa991e7bcaa0f2a2b3dbe4344ae596c18dfcefae276e",
+      "adapterClassSha256": "929d2ed872bf6446043dccebe127966a62cb0ca2c93829f514ec78c62513d0aa",
+      "subject": {
+        "class": "org.apache.parquet.variant.Variant",
+        "method": "getBinary",
+        "descriptor": "()Ljava/nio/ByteBuffer;",
+        "loadedFrom": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+        "classSha256": "477c0a67773153ac1fe267a97b038649d7da553e681b2c5c2a6a0f17f0e66c7f",
+        "orderedClasses": {
+          "shaded.parquet.it.unimi.dsi.fastutil.booleans.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "8c39ba420975d5eca7764647b4b7c727e4bb1e723a159ff5296f6cdde29b0cc9"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "8c39ba420975d5eca7764647b4b7c727e4bb1e723a159ff5296f6cdde29b0cc9"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.bytes.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "53f702bf05b70f3729b297c79be96ac1cbf8e937ee8835727825041030b8230a"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "53f702bf05b70f3729b297c79be96ac1cbf8e937ee8835727825041030b8230a"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.chars.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "a6792df5db679003d783fc77833be649ea9ba13e5431baf0604b2d5f4e667e8e"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "a6792df5db679003d783fc77833be649ea9ba13e5431baf0604b2d5f4e667e8e"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.doubles.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "a446c4ad78fb2d077828d44e96721bde1e9bfafee481f1ba3cdf0377075dab01"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "a446c4ad78fb2d077828d44e96721bde1e9bfafee481f1ba3cdf0377075dab01"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.floats.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "4cb36430711c4a7c048d23a8cbcec706a1bc97d5f3ad5ec8655a57b45abf4523"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "4cb36430711c4a7c048d23a8cbcec706a1bc97d5f3ad5ec8655a57b45abf4523"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.ints.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "a53495efb3db29e1db667dc68e2a900fd90b7c5e1f7e51a984f66d6934ef905d"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "a53495efb3db29e1db667dc68e2a900fd90b7c5e1f7e51a984f66d6934ef905d"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.io.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "299d5094be00c88e8853b7014d8881b3a8f407c331768e66904f3e9c261afb2d"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "299d5094be00c88e8853b7014d8881b3a8f407c331768e66904f3e9c261afb2d"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.longs.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "4b0391d1e545566217466daa1fe3f469e7a7df626661aaf099f33671d93c73d4"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "4b0391d1e545566217466daa1fe3f469e7a7df626661aaf099f33671d93c73d4"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.objects.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "3775fff6b9fc91bf6a1ae94301d75216106ef7efd23ce7ceef7c0d09d9b12db8"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "3775fff6b9fc91bf6a1ae94301d75216106ef7efd23ce7ceef7c0d09d9b12db8"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "ec7221d2e82cd5faf2ae078972a5a50712ed57a014b1af6600843266909ea0a1"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "ec7221d2e82cd5faf2ae078972a5a50712ed57a014b1af6600843266909ea0a1"
+            }
+          ],
+          "shaded.parquet.it.unimi.dsi.fastutil.shorts.package-info": [
+            {
+              "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+              "classSha256": "66663883b67c9e4bbbeb625b65699e58d5af9d04d8b79b71cb73a51845c60816"
+            },
+            {
+              "path": "lib/org/apache/parquet/parquet-column/1.17.0-SNAPSHOT/parquet-column-1.17.0-SNAPSHOT.jar",
+              "classSha256": "66663883b67c9e4bbbeb625b65699e58d5af9d04d8b79b71cb73a51845c60816"
+            }
+          ]
+        },
+        "adapterCalls": [
+          "org.apache.parquet.variant.Variant#<init>(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)V",
+          "org.apache.parquet.variant.Variant#getBinary()Ljava/nio/ByteBuffer;",
+          "org.apache.parquet.variant.Variant#getElementAtIndex(I)Lorg/apache/parquet/variant/Variant;",
+          "org.apache.parquet.variant.Variant#getMetadataBuffer()Ljava/nio/ByteBuffer;",
+          "org.apache.parquet.variant.Variant#getValueBuffer()Ljava/nio/ByteBuffer;",
+          "org.apache.parquet.variant.VariantArrayBuilder#appendBinary(Ljava/nio/ByteBuffer;)V",
+          "org.apache.parquet.variant.VariantBuilder#<init>()V",
+          "org.apache.parquet.variant.VariantBuilder#build()Lorg/apache/parquet/variant/Variant;",
+          "org.apache.parquet.variant.VariantBuilder#endArray()V",
+          "org.apache.parquet.variant.VariantBuilder#startArray()Lorg/apache/parquet/variant/VariantArrayBuilder;"
+        ],
+        "adapterCallsTarget": true,
+        "jvmClassOrigins": {
+          "shaded.parquet.it.unimi.dsi.fastutil.booleans.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "8c39ba420975d5eca7764647b4b7c727e4bb1e723a159ff5296f6cdde29b0cc9"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.bytes.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "53f702bf05b70f3729b297c79be96ac1cbf8e937ee8835727825041030b8230a"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.chars.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "a6792df5db679003d783fc77833be649ea9ba13e5431baf0604b2d5f4e667e8e"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.doubles.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "a446c4ad78fb2d077828d44e96721bde1e9bfafee481f1ba3cdf0377075dab01"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.floats.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "4cb36430711c4a7c048d23a8cbcec706a1bc97d5f3ad5ec8655a57b45abf4523"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.ints.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "a53495efb3db29e1db667dc68e2a900fd90b7c5e1f7e51a984f66d6934ef905d"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.io.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "299d5094be00c88e8853b7014d8881b3a8f407c331768e66904f3e9c261afb2d"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.longs.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "4b0391d1e545566217466daa1fe3f469e7a7df626661aaf099f33671d93c73d4"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.objects.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "3775fff6b9fc91bf6a1ae94301d75216106ef7efd23ce7ceef7c0d09d9b12db8"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "ec7221d2e82cd5faf2ae078972a5a50712ed57a014b1af6600843266909ea0a1"
+          },
+          "shaded.parquet.it.unimi.dsi.fastutil.shorts.package-info": {
+            "path": "built/parquet-variant-1.17.0-SNAPSHOT.jar",
+            "classSha256": "66663883b67c9e4bbbeb625b65699e58d5af9d04d8b79b71cb73a51845c60816"
+          }
+        },
+        "jvmClassOriginJdks": [
+          {
+            "JAVA_VERSION": "21.0.13",
+            "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+            "IMPLEMENTOR": "Eclipse Adoptium",
+            "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+            "OS_ARCH": "x86_64"
+          }
+        ]
+      },
+      "mapping": "After the last child view is consumed, a fresh lookup starts at the original position, contains exactly the last payload, and exhausts there. Each selector corresponds to one explicit row of the finite oracle.",
+      "jdk": {
+        "JAVA_VERSION": "21.0.13",
+        "JAVA_RUNTIME_VERSION": "21.0.13+9-LTS",
+        "IMPLEMENTOR": "Eclipse Adoptium",
+        "IMPLEMENTOR_VERSION": "Temurin-21.0.13+9",
+        "OS_ARCH": "x86_64"
+      },
+      "cases": 64,
+      "disagreements": 0
+    }
+  ],
+  "ruleSha256": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+  "emitter": "jvmcontract-batch-result/v1",
+  "batch": {
+    "wall": 0.819,
+    "workers": 2,
+    "cpuSeconds": 1.5452,
+    "peakRssBytes": 82182144,
+    "memoryMeasure": "wait4 ru_maxrss, maximum process RSS including waited-for children"
+  },
+  "ruleFiles": {
+    "examples/tools/targets/native_selectors.py": "36659fb393f006257106cd3751c30572b096875df1ab4784e982f7a3503f6291",
+    "lib/python/jvmcontract_io.py": "93c8a85859fe1afae92ba5d099081cd0ceae3e640f856a71aabc51c0a37e5c82"
+  },
+  "admissionClass": "tasks/fresh-parent/Admission.jvm-bytecode",
+  "admissionSha256": "76bfb64a135fce56cbdaae2bcb9456043b83a07ff793565ec7314d7887a001a2",
+  "callsClass": "calls/6425a6352ea83c239aa0/Calls.jvm-bytecode",
+  "callsSha256": "8a34a9ba966fa7b5fa97d1d94e88fa5fec9f963211072754f60b4d942edbffbc",
+  "checked": [
+    {
+      "selector": 0,
+      "status": "established",
+      "target": "verificationselectors.Calls#p0()",
+      "exit": 0,
+      "wallSeconds": 0.024988743,
+      "usage": {},
+      "rawSha256": "a5a1fae6c6c1210567bfbdcbaafa0193f9b116a809dcd0c4635ba35e7e6d8fd5",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p0/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 1,
+      "status": "established",
+      "target": "verificationselectors.Calls#p1()",
+      "exit": 0,
+      "wallSeconds": 0.027252151,
+      "usage": {},
+      "rawSha256": "06f20c4397b73dfddfc482d8a376443d3c1307d12005927a8f591a2eebc445c5",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p1/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 2,
+      "status": "established",
+      "target": "verificationselectors.Calls#p2()",
+      "exit": 0,
+      "wallSeconds": 0.025207704,
+      "usage": {},
+      "rawSha256": "c91edf7aeecdc0e3dc3973febaef5b2fc1332fc90807ca4fb35c5621d6eee683",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p2/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 3,
+      "status": "established",
+      "target": "verificationselectors.Calls#p3()",
+      "exit": 0,
+      "wallSeconds": 0.023486523,
+      "usage": {},
+      "rawSha256": "180c545db0a5febaa96ff646e08833b666b3acd08467e75c634adbc484e553a6",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p3/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 4,
+      "status": "established",
+      "target": "verificationselectors.Calls#p4()",
+      "exit": 0,
+      "wallSeconds": 0.023520286,
+      "usage": {},
+      "rawSha256": "b8d00b09cb221a0f90baf9cbfabb1c78094bbdb1a5126fe71f6c8fd818983aa2",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p4/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 5,
+      "status": "established",
+      "target": "verificationselectors.Calls#p5()",
+      "exit": 0,
+      "wallSeconds": 0.022455066,
+      "usage": {},
+      "rawSha256": "556cdf199e3897a6765b16480f8d5949879489364375aafee853e171de42727e",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p5/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 6,
+      "status": "established",
+      "target": "verificationselectors.Calls#p6()",
+      "exit": 0,
+      "wallSeconds": 0.022703513,
+      "usage": {},
+      "rawSha256": "7c7020509d2e28d7f2b2e1d63d8abd9b8a070bb7e7995401e90144099b31c0ad",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p6/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 7,
+      "status": "established",
+      "target": "verificationselectors.Calls#p7()",
+      "exit": 0,
+      "wallSeconds": 0.024071711,
+      "usage": {},
+      "rawSha256": "b708c5b5b2efd6237da19b911be884af7d10373b7b945303de8a281c7b1acced",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p7/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 8,
+      "status": "established",
+      "target": "verificationselectors.Calls#p8()",
+      "exit": 0,
+      "wallSeconds": 0.020593702,
+      "usage": {},
+      "rawSha256": "a62e50ecfc045feb877ef39a046df5e275e5a83134b69aa9f82b2bf4772df34d",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p8/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 9,
+      "status": "established",
+      "target": "verificationselectors.Calls#p9()",
+      "exit": 0,
+      "wallSeconds": 0.019755748,
+      "usage": {},
+      "rawSha256": "cebc1074467d2e0137d2bc17be71c66d3fc9a640d670a96edbdb7aea66d3a9b6",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p9/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 10,
+      "status": "established",
+      "target": "verificationselectors.Calls#p10()",
+      "exit": 0,
+      "wallSeconds": 0.026695998,
+      "usage": {},
+      "rawSha256": "4a77e1840bd3771e9d6160c2db9ddae12f9d191022ba510addef1edaab1dfbdd",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p10/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 11,
+      "status": "established",
+      "target": "verificationselectors.Calls#p11()",
+      "exit": 0,
+      "wallSeconds": 0.022227799,
+      "usage": {},
+      "rawSha256": "4513ca602f0b6e7e91b3212cb1386e55f76361d8eb0b2ca35f5a0448c7b406de",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p11/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 12,
+      "status": "established",
+      "target": "verificationselectors.Calls#p12()",
+      "exit": 0,
+      "wallSeconds": 0.019995499,
+      "usage": {},
+      "rawSha256": "843354cb5072784f168b4d061b41dfdeb0030ad800e928f09915e469b3eb5a98",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p12/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 13,
+      "status": "established",
+      "target": "verificationselectors.Calls#p13()",
+      "exit": 0,
+      "wallSeconds": 0.023075451,
+      "usage": {},
+      "rawSha256": "25103112898607e9c3b0633cc8394fda5f3b8e629b33a59553d7ffcbceec169b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p13/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 14,
+      "status": "established",
+      "target": "verificationselectors.Calls#p14()",
+      "exit": 0,
+      "wallSeconds": 0.022210437,
+      "usage": {},
+      "rawSha256": "02dbc804844e89d0a61af65b8561c31ed9079df46bd4f3c2faf528a5f3da83f7",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p14/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 15,
+      "status": "established",
+      "target": "verificationselectors.Calls#p15()",
+      "exit": 0,
+      "wallSeconds": 0.021636339,
+      "usage": {},
+      "rawSha256": "bb8561867c73701545224bc931a01ea7077d25391acb4872168d08897dd2a94f",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p15/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 16,
+      "status": "established",
+      "target": "verificationselectors.Calls#p16()",
+      "exit": 0,
+      "wallSeconds": 0.026033966,
+      "usage": {},
+      "rawSha256": "2a9cd91a95576e70acd79e6715add42ee8a17daa9e1daf528d34240d0b915835",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p16/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 17,
+      "status": "established",
+      "target": "verificationselectors.Calls#p17()",
+      "exit": 0,
+      "wallSeconds": 0.028500556,
+      "usage": {},
+      "rawSha256": "e0168c4a35d35b7b788d4908b1a3ab73b6b9e18218e6e8732ddc72cd20529c1d",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p17/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 18,
+      "status": "established",
+      "target": "verificationselectors.Calls#p18()",
+      "exit": 0,
+      "wallSeconds": 0.024010707,
+      "usage": {},
+      "rawSha256": "6ba6690548b7cb9e4a41f6493456e5a9c3863cf0f3a1730aec175b276373e021",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p18/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 19,
+      "status": "established",
+      "target": "verificationselectors.Calls#p19()",
+      "exit": 0,
+      "wallSeconds": 0.023353372,
+      "usage": {},
+      "rawSha256": "4c1cec2d6c7d645c5f458822ee5257a62e5877afb91c1a1213ffd4d7f870cb2e",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p19/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 20,
+      "status": "established",
+      "target": "verificationselectors.Calls#p20()",
+      "exit": 0,
+      "wallSeconds": 0.02325067,
+      "usage": {},
+      "rawSha256": "26973c29faa00a6dc8dca231ab5117e3795d475de08ad980d460fdc8639f91ab",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p20/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 21,
+      "status": "established",
+      "target": "verificationselectors.Calls#p21()",
+      "exit": 0,
+      "wallSeconds": 0.029007878,
+      "usage": {},
+      "rawSha256": "a0e144852e19c869dfd0e319a79bf2c0d9d1a6278572b559cb9d66548eec48d9",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p21/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 22,
+      "status": "established",
+      "target": "verificationselectors.Calls#p22()",
+      "exit": 0,
+      "wallSeconds": 0.025454478,
+      "usage": {},
+      "rawSha256": "c28c031aadcbaaa0d2bb3a31619b62d812ec0bba58c7356d83c492a361c1e295",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p22/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 23,
+      "status": "established",
+      "target": "verificationselectors.Calls#p23()",
+      "exit": 0,
+      "wallSeconds": 0.027869771,
+      "usage": {},
+      "rawSha256": "371b2dbf1945e361dd1d871a994259e56dad906c9c04fcf7c6c3efa8688dc2c8",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p23/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 24,
+      "status": "established",
+      "target": "verificationselectors.Calls#p24()",
+      "exit": 0,
+      "wallSeconds": 0.024457886,
+      "usage": {},
+      "rawSha256": "cdb44f7c8a6b9b2251c7b0fa081d615aca834aaae6a03e620e88aca7ba03cb69",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p24/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 25,
+      "status": "established",
+      "target": "verificationselectors.Calls#p25()",
+      "exit": 0,
+      "wallSeconds": 0.026978398,
+      "usage": {},
+      "rawSha256": "02bb2638c625d37a53e6d9a15503ee868ea6ea4c37bcf73d59ecc29b002f1d62",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p25/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 26,
+      "status": "established",
+      "target": "verificationselectors.Calls#p26()",
+      "exit": 0,
+      "wallSeconds": 0.020842769,
+      "usage": {},
+      "rawSha256": "49959c4ca96fc3f6bb1c24d0d34d8cc8e07de714ec1ff5b8f0eea443b61aac41",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p26/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 27,
+      "status": "established",
+      "target": "verificationselectors.Calls#p27()",
+      "exit": 0,
+      "wallSeconds": 0.020168263,
+      "usage": {},
+      "rawSha256": "b6e75efa933fb469b434370a48f703200d92446e0f955f600dae1b92df8ea91a",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p27/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 28,
+      "status": "established",
+      "target": "verificationselectors.Calls#p28()",
+      "exit": 0,
+      "wallSeconds": 0.01965006,
+      "usage": {},
+      "rawSha256": "0fe5b624fa6ab22bf95ab3d41ed0c0fd1b63e0cd7786cead28ee544ff874cd1f",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p28/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 29,
+      "status": "established",
+      "target": "verificationselectors.Calls#p29()",
+      "exit": 0,
+      "wallSeconds": 0.022376288,
+      "usage": {},
+      "rawSha256": "403337be521a1183450bdf2a54d91d6cfe8064caf4f7ac04168e65a2e23ccd1d",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p29/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 30,
+      "status": "established",
+      "target": "verificationselectors.Calls#p30()",
+      "exit": 0,
+      "wallSeconds": 0.022427575,
+      "usage": {},
+      "rawSha256": "60869699a255be20303e45b7922771b6fcc640329da0d4d1bf262c7f1c02696c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p30/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 31,
+      "status": "established",
+      "target": "verificationselectors.Calls#p31()",
+      "exit": 0,
+      "wallSeconds": 0.021357917,
+      "usage": {},
+      "rawSha256": "6d9322187761b86826f87c5a94b69f273b400bbaf2031e04fbf783cee6f5c0e0",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p31/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 32,
+      "status": "established",
+      "target": "verificationselectors.Calls#p32()",
+      "exit": 0,
+      "wallSeconds": 0.022198935,
+      "usage": {},
+      "rawSha256": "d91e51fcda7eeea189185c3e417237e8c934be8ef4cafbce549b9986a9213b40",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p32/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 33,
+      "status": "established",
+      "target": "verificationselectors.Calls#p33()",
+      "exit": 0,
+      "wallSeconds": 0.018900503,
+      "usage": {},
+      "rawSha256": "47a6666c554a521d6f97e830bf13719f5748d2fc87b498929c57aaaa9f8d529b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p33/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 34,
+      "status": "established",
+      "target": "verificationselectors.Calls#p34()",
+      "exit": 0,
+      "wallSeconds": 0.021383564,
+      "usage": {},
+      "rawSha256": "b15febe54ff884306c3f18fae4b1c74fcec7aca3f373cbbeeb491623d45025fb",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p34/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 35,
+      "status": "established",
+      "target": "verificationselectors.Calls#p35()",
+      "exit": 0,
+      "wallSeconds": 0.021767245,
+      "usage": {},
+      "rawSha256": "5e0604c77366fa8ca918a86002be99983f8b1b52339fb506347de8d86e723542",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p35/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 36,
+      "status": "established",
+      "target": "verificationselectors.Calls#p36()",
+      "exit": 0,
+      "wallSeconds": 0.024940282,
+      "usage": {},
+      "rawSha256": "f841c2847a6d07048f2eb12bce2910fc845774f714360a01adec0826d4114cff",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p36/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 37,
+      "status": "established",
+      "target": "verificationselectors.Calls#p37()",
+      "exit": 0,
+      "wallSeconds": 0.022406745,
+      "usage": {},
+      "rawSha256": "0cced3e4a1321671ddf077c894ed9a102ae7454a6a51cf83fa623e7f1461d294",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p37/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 38,
+      "status": "established",
+      "target": "verificationselectors.Calls#p38()",
+      "exit": 0,
+      "wallSeconds": 0.021797271,
+      "usage": {},
+      "rawSha256": "454b7dad38f2c347ef92bb3ad7ac39d3f840d406a28e3150da819e05e7a147dc",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p38/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 39,
+      "status": "established",
+      "target": "verificationselectors.Calls#p39()",
+      "exit": 0,
+      "wallSeconds": 0.020408284,
+      "usage": {},
+      "rawSha256": "e2c3a5567579b440088191eb5219a48172c374915c2c02fe495621e658e2cd84",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p39/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 40,
+      "status": "established",
+      "target": "verificationselectors.Calls#p40()",
+      "exit": 0,
+      "wallSeconds": 0.019604645,
+      "usage": {},
+      "rawSha256": "c7b82c3312af9bdfc52af2e7be077f6312e2961d69914a99581e75b9f70d6388",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p40/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 41,
+      "status": "established",
+      "target": "verificationselectors.Calls#p41()",
+      "exit": 0,
+      "wallSeconds": 0.022056939,
+      "usage": {},
+      "rawSha256": "92980b64ab9c0b10548966731bfe00e29b369778c028c60a276c4abfcaccb8e2",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p41/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 42,
+      "status": "established",
+      "target": "verificationselectors.Calls#p42()",
+      "exit": 0,
+      "wallSeconds": 0.01938336,
+      "usage": {},
+      "rawSha256": "954597d4c23adfcf71bd36658b212a1d2221266261b05bf917f162a8ad4fbfa3",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p42/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 43,
+      "status": "established",
+      "target": "verificationselectors.Calls#p43()",
+      "exit": 0,
+      "wallSeconds": 0.022256473,
+      "usage": {},
+      "rawSha256": "1e1a5b7afce2e5e5fb20f0a35caa363d1f0cb936b232c3f45f710bcbe241b492",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p43/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 44,
+      "status": "established",
+      "target": "verificationselectors.Calls#p44()",
+      "exit": 0,
+      "wallSeconds": 0.022280709,
+      "usage": {},
+      "rawSha256": "9a31ad5edb9bc76d07c854954a9aabe9911c503fb70dc95c7b72027e2b997a77",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p44/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 45,
+      "status": "established",
+      "target": "verificationselectors.Calls#p45()",
+      "exit": 0,
+      "wallSeconds": 0.026212831,
+      "usage": {},
+      "rawSha256": "5551a77b6c84c8865697a45ed825df56d5f7e82ed731bfbc0ca4ff77e7100a75",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p45/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 46,
+      "status": "established",
+      "target": "verificationselectors.Calls#p46()",
+      "exit": 0,
+      "wallSeconds": 0.024312063,
+      "usage": {},
+      "rawSha256": "905005f1cebfc74973f2c68b93de3be7cbee15464e70ad866e3c72d101f92e81",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p46/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 47,
+      "status": "established",
+      "target": "verificationselectors.Calls#p47()",
+      "exit": 0,
+      "wallSeconds": 0.019100738,
+      "usage": {},
+      "rawSha256": "f24410c1459e7a35a390259030c71c5566f32e60c21c59fac325a64c5a78d09b",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p47/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 48,
+      "status": "established",
+      "target": "verificationselectors.Calls#p48()",
+      "exit": 0,
+      "wallSeconds": 0.018683355,
+      "usage": {},
+      "rawSha256": "9d1f449de253865cd9101f7c165c9d93afe0fd85fd73224755fc24973ab2579d",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p48/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 49,
+      "status": "established",
+      "target": "verificationselectors.Calls#p49()",
+      "exit": 0,
+      "wallSeconds": 0.018271081,
+      "usage": {},
+      "rawSha256": "5d734c5e4e035d19f7724f7fcfa6c93d73f7865b55d01c453dd5e4968ca75a3c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p49/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 50,
+      "status": "established",
+      "target": "verificationselectors.Calls#p50()",
+      "exit": 0,
+      "wallSeconds": 0.017670063,
+      "usage": {},
+      "rawSha256": "96526d6d20bb3b2f4e87fb809a8743fabc7759799be689e4d5332c4ef89ed08d",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p50/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 51,
+      "status": "established",
+      "target": "verificationselectors.Calls#p51()",
+      "exit": 0,
+      "wallSeconds": 0.022912355,
+      "usage": {},
+      "rawSha256": "0c7e59daa0d47aa879297c9487726d65ec9c842cdeb407e59b40445192aaa355",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p51/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 52,
+      "status": "established",
+      "target": "verificationselectors.Calls#p52()",
+      "exit": 0,
+      "wallSeconds": 0.021590293,
+      "usage": {},
+      "rawSha256": "40e483e349962c96288c6df814dc257893716014df25ff775d711e5b8a42c265",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p52/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 53,
+      "status": "established",
+      "target": "verificationselectors.Calls#p53()",
+      "exit": 0,
+      "wallSeconds": 0.022900853,
+      "usage": {},
+      "rawSha256": "3457ee2a8969077436431f635056cfcbd775904b9b60dc8f41177e5c7bbfa43c",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p53/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 54,
+      "status": "established",
+      "target": "verificationselectors.Calls#p54()",
+      "exit": 0,
+      "wallSeconds": 0.026083878,
+      "usage": {},
+      "rawSha256": "9c21ad9a5aa9fc48a3195e90e204710f4d1ef8da12ada8bef7fef509862e73ba",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p54/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 55,
+      "status": "established",
+      "target": "verificationselectors.Calls#p55()",
+      "exit": 0,
+      "wallSeconds": 0.028929681,
+      "usage": {},
+      "rawSha256": "bcfeb0314a5a12ea90d517d762bfc6766750591626a5ae5334ae6804f3b7d83a",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p55/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 56,
+      "status": "established",
+      "target": "verificationselectors.Calls#p56()",
+      "exit": 0,
+      "wallSeconds": 0.02851335,
+      "usage": {},
+      "rawSha256": "c6534e032dab15fa73989cbe67de105223a0890dab443bdfd67c12c722e6c5ee",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p56/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 57,
+      "status": "established",
+      "target": "verificationselectors.Calls#p57()",
+      "exit": 0,
+      "wallSeconds": 0.025220077,
+      "usage": {},
+      "rawSha256": "22aece8b4d016cec8efd8f941eb64e072382e871d7427f2ba0cd2b1bf64640ad",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p57/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 58,
+      "status": "established",
+      "target": "verificationselectors.Calls#p58()",
+      "exit": 0,
+      "wallSeconds": 0.025201522,
+      "usage": {},
+      "rawSha256": "30786479581802b3d326450b0895be9ba69ec6f94dae858046da2627af6d3da4",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p58/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 59,
+      "status": "established",
+      "target": "verificationselectors.Calls#p59()",
+      "exit": 0,
+      "wallSeconds": 0.022700927,
+      "usage": {},
+      "rawSha256": "8337182cbfa0fe5aab2dda4f6bdace77e511ae9be28aafed3d7ef099e3ecdb8a",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p59/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 60,
+      "status": "established",
+      "target": "verificationselectors.Calls#p60()",
+      "exit": 0,
+      "wallSeconds": 0.024859521,
+      "usage": {},
+      "rawSha256": "c9f92e749ebbe0ef638a107290515109c551fa58210ed304675a115826ed6154",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p60/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 61,
+      "status": "established",
+      "target": "verificationselectors.Calls#p61()",
+      "exit": 0,
+      "wallSeconds": 0.022901334,
+      "usage": {},
+      "rawSha256": "b572482f228a494150696c49dacc5096503f7a945d87843b1369776e452d4a73",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p61/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 62,
+      "status": "established",
+      "target": "verificationselectors.Calls#p62()",
+      "exit": 0,
+      "wallSeconds": 0.027108893,
+      "usage": {},
+      "rawSha256": "4d13eed91564085838c811db1c518e1b98f8e8fd5eb9abe1f2a3afda101793a9",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p62/native.json",
+      "reusedInBatch": false
+    },
+    {
+      "selector": 63,
+      "status": "established",
+      "target": "verificationselectors.Calls#p63()",
+      "exit": 0,
+      "wallSeconds": 0.025693416,
+      "usage": {},
+      "rawSha256": "9dd64e5c16b48303a1a985fec069849dddd3d35ac1d001e79d6704f68c7c8ec7",
+      "wireVersion": 1,
+      "assumptions": [
+        {
+          "basis": "engine",
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"
+        }
+      ],
+      "raw": "calls/6425a6352ea83c239aa0/cases/p63/native.json",
+      "reusedInBatch": false
+    }
+  ],
+  "status": "established",
+  "wallSeconds": 1.01407,
+  "cost": {
+    "preparationAndCorrespondenceSeconds": 0.07945,
+    "checkerWallSeconds": 0.819,
+    "originalWitnessReplaySeconds": 0.0,
+    "endToEndSeconds": 1.09353,
+    "peakNativeRssBytes": 82182144
+  }
+}
