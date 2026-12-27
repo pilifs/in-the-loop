@@ -1,0 +1,46 @@
+{
+  "id": "session-history",
+  "behavior": "Which approved session history can an offline reader reproduce at this Git revision and ITL boundary?",
+  "paths": [
+    "factory/services/session_history.py"
+  ],
+  "blocker": "A rendered row loses absent observations, superseded bindings and changes to the authority during the read. The fixtures supply an independent census, invented release objects, a changing authority and a real v1 replay. No real session export or authority is available for this rehearsal.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep each historical binding and one current session across all three layouts. Activity alone supplies no maker.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_mixed_ranges_keep_commit_pins_separate_from_activity_and_head"
+      ],
+      "reason": "The fixture fixes three independent links and six identities by hand. It assumes an approved projection of each historical range.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_offline_boundary_needs_independent_inventory_and_current_authority"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Fail incomplete if a snapshot is missing, modified or no longer selected.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_offline_boundary_needs_independent_inventory_and_current_authority"
+      ],
+      "reason": "The same bytes are offered before and after a hold. The test supplies the authority at the point of delivery.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_new_pins_cannot_cover_a_gap_duplicate_or_wrong_receipt"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Check the independently frozen inventory and source bindings before reading objects.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_new_pins_cannot_cover_a_gap_duplicate_or_wrong_receipt"
+      ],
+      "reason": "Each contradiction gets fresh input digests. A source omitted by both independent operators remains outside this check.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_itl_correction_or_withdrawal_vetoes_even_a_positive_census"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recheck exact public receipts and honor withdrawals.",
+      "tests": [
+        "factory/test_session_history.py::SessionHistory.test_itl_correction_or_withdrawal_vetoes_even_a_positive_census"
+      ],
+      "reason": "The fixture invalidates a completed receipt and then contrasts a stale grant with a reconciled denial. It assumes trusted receipt producers.",
+      "alternative": "factory/test_session_history.py::SessionHistory.test_mixed_ranges_keep_commit_pins_separate_from_activity_and_head"
+    }
+  ]
+}

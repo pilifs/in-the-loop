@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T07:53:40.752Z",
-  "duration_seconds": 220785,
+  "ended": "2026-12-27T09:07:02.696Z",
+  "duration_seconds": 225187,
   "stats": {
-    "turns": 37,
-    "api_calls": 2084,
-    "tool_calls": 4363,
-    "tool_errors": 72,
-    "compactions": 4,
+    "turns": 39,
+    "api_calls": 2149,
+    "tool_calls": 4497,
+    "tool_errors": 73,
+    "compactions": 5,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4476664,
-      "output_tokens": 760882,
-      "cache_read_input_tokens": 614354040,
+      "input_tokens": 4610751,
+      "output_tokens": 782469,
+      "cache_read_input_tokens": 634113148,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2119,
-    "exec": 2039,
-    "apply_patch": 200,
+    "Bash": 2190,
+    "exec": 2101,
+    "apply_patch": 201,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -67,6 +67,8 @@
     "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
+    "~/code/in-the-loop-opencode-pi/factory/services/session_history.py",
+    "~/code/in-the-loop-opencode-pi/factory/test_session_history.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/finding-confirmation.md",
@@ -165,24 +167,38 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T07:53:40.752Z",
-      "turns": 13,
-      "api_calls": 457,
+      "ended": "2026-12-27T09:01:45.800Z",
+      "turns": 15,
+      "api_calls": 491,
       "usage": {
-        "input_tokens": 1450053,
-        "output_tokens": 129636,
-        "cache_read_input_tokens": 136352122,
+        "input_tokens": 1491719,
+        "output_tokens": 140460,
+        "cache_read_input_tokens": 154060968,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 507550
+      "peak_context_tokens": 548829
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T09:01:45.808Z",
+      "ended": "2026-12-27T09:07:02.696Z",
+      "turns": 0,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 92421,
+        "output_tokens": 10763,
+        "cache_read_input_tokens": 2050262,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 97092
     }
   ],
   "log": {
-    "sha256": "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d",
-    "bytes": 30961574,
-    "lines": 17361,
+    "sha256": "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd",
+    "bytes": 32319238,
+    "lines": 17863,
     "gzip_bytes": null,
-    "cutId": "d0afdf2e60e618f53f397e0619e3c63295eed25c55a64d9cdf37e747baab593d",
+    "cutId": "c50bf49f52a03450aa26772d581e65815d8b7ef3e455a1962140015529e0cb69",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -787,6 +803,14 @@
       "summary": "Check withdrawal after the request reaches memory and disk",
       "body": "Keep the interruption inside the write and add one after the binding has saved the pending attempt. Verify that neither transport sent the prompt, then inspect the file and the same object before reopening and continuing once.\n\nIn bounded fixtures for Pi and OpenCode, omitting the in-memory restoration still passed the byte comparison. Both new tests failed at the record check. The normal path preserved the transcript and took the total from 57 to 114 tokens. The changed quick run passed 60 tests and 218 replays.",
       "log_sha256": "530604956dc554239a93b77100ec4f9c65afd11b45a937985adc59b5b5adad0d"
+    },
+    {
+      "change_id": "zsxvxtwtutsvunqsvumoqxkytmymvnmv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin offline session reads to a verified prefix and independent census",
+      "body": "Reconcile the three historical origins and accepted ITL cuts before using any public release. Require a current selection and the exact read receipt. Preserve immutable revision links without treating activity as authorship. The caller supplies already approved evidence and bytes in isolation.\n\nThe changed quick run passed 33 tests and 222 replays. Invented cases cover mixed history, an omitted cut, an unsealed observation, invalidated verification and a hold after opening. No default reader or publication path changed.",
+      "log_sha256": "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd"
     }
   ],
   "logs": {
@@ -1399,6 +1423,15 @@
       "lines": 17361,
       "gzip_bytes": null,
       "cutId": "d0afdf2e60e618f53f397e0619e3c63295eed25c55a64d9cdf37e747baab593d",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "4c7db8e4430fac325f6c405bf4701fe60f2543cbae1deebcbb0f4ee8dea395cd": {
+      "url": null,
+      "bytes": 32319238,
+      "lines": 17863,
+      "gzip_bytes": null,
+      "cutId": "c50bf49f52a03450aa26772d581e65815d8b7ef3e455a1962140015529e0cb69",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
