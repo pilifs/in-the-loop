@@ -1,0 +1,584 @@
+--- /dev/null
++++ b/verification/experiments/older-proofs-again/results/335.json
+@@ -0,0 +1,581 @@
++{
++ "example": "335-guava-signed-mean",
++ "buildExit": 0,
++ "tasks": {
++  "mean-32-mutant": {
++   "before": {
++    "claimKey": "225347f592b923ea",
++    "revisions": {
++     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "((long) result) == ((((long) x) + ((long) y)) >> 1)",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T195041Z-c32b933e",
++    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
++   },
++   "after": {
++    "claimKey": "225347f592b923ea",
++    "revisions": {
++     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "((long) result) == ((((long) x) + ((long) y)) >> 1)",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T061607Z-9400f63a",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.3
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "com.google.common.math.IntMath#mean(int, int)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as mean(x=-128, y=1), shrunk to the input above in 15 interpreter runs, replayed in the interpreter; domain x: int \u00d7 y: int",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.013056421,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": "[-100000:100000]",
++      "native": {
++       "paths": 2,
++       "merges": 0,
++       "solver_calls": 1,
++       "conflicts": 3,
++       "calls_drawn": 3,
++       "solving_seconds": 8.5651e-05,
++       "gates_evaluated": 347,
++       "evaluating_seconds": 0.000120277,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 419,
++       "clauses": 1190,
++       "seconds": 0.0121962,
++       "loading_seconds": 0.000322122,
++       "decoding_seconds": 0.000164187,
++       "encoding_seconds": 0.00049794,
++       "witness_seconds": 7.4578e-05
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 90.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 90.0,
++        "seconds": 0.012,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.011,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 419,
++         "clauses": 1190
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.085,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.012,
++       "replay": 0.042,
++       "jvm": 0.0,
++       "other": 0.031
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "mutant": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "mean-32-release": {
++   "before": {
++    "claimKey": "225347f592b923ea",
++    "revisions": {
++     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "((long) result) == ((((long) x) + ((long) y)) >> 1)",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T195040Z-48eef250",
++    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
++   },
++   "after": {
++    "claimKey": "225347f592b923ea",
++    "revisions": {
++     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "((long) result) == ((((long) x) + ((long) y)) >> 1)",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061621Z-b69dca04",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.4
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "com.google.common.math.IntMath#mean(int, int)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over x: int \u00d7 y: int in 0.0 s; loops unwound 16 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.011051425,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": null,
++      "native": {
++       "paths": 1,
++       "merges": 0,
++       "solver_calls": 1,
++       "conflicts": 110,
++       "solving_seconds": 0.001722006,
++       "gates_evaluated": 433,
++       "evaluating_seconds": 5.878e-05,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 434,
++       "clauses": 1263,
++       "seconds": 0.010136562,
++       "loading_seconds": 0.000167955,
++       "decoding_seconds": 0.000162373,
++       "encoding_seconds": 0.000424564,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 90.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 90.0,
++        "seconds": 0.01,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.0,
++         "solving": 0.002,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 434,
++         "clauses": 1263
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 89.989,
++        "seconds": 0.008,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 136,
++         "clauses": 214
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.043,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.018,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.025
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ]
++  },
++  "mean-64-mutant": {
++   "before": {
++    "claimKey": "a1a38ec51be2119d",
++    "revisions": {
++     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "(result < 0L) == ((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) && result == (((x + y) >>> 1) | (((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) ? 0x8000000000000000L : 0L))",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261120T195048Z-362ef122",
++    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
++   },
++   "after": {
++    "claimKey": "a1a38ec51be2119d",
++    "revisions": {
++     "mutant": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "refuted",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "(result < 0L) == ((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) && result == (((x + y) >>> 1) | (((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) ? 0x8000000000000000L : 0L))",
++      "status": "refuted"
++     }
++    ],
++    "attempt": "20261227T061624Z-9e2ae63b",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.3
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "com.google.common.math.LongMath#mean(long, long)",
++     "verdict": "violation",
++     "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [-100000:100000] as mean(x=-512, y=-1), shrunk to the input above in 2 interpreter runs, replayed in the interpreter; domain x: long \u00d7 y: long",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.019285804,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": "[-100000:100000]",
++      "native": {
++       "paths": 13,
++       "merges": 0,
++       "solver_calls": 18,
++       "conflicts": 1319,
++       "calls_drawn": 26,
++       "solving_seconds": 0.007278518,
++       "gates_evaluated": 949,
++       "evaluating_seconds": 0.000339545,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 1355,
++       "clauses": 3996,
++       "seconds": 0.018260132,
++       "loading_seconds": 0.000356589,
++       "decoding_seconds": 0.000368501,
++       "encoding_seconds": 0.001502559,
++       "witness_seconds": 0.00022094
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 90.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 90.0,
++        "seconds": 0.018,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.009,
++         "encoding": 0.002,
++         "solving": 0.007,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1355,
++         "clauses": 3996
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.049,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.018,
++       "replay": 0.014,
++       "jvm": 0.0,
++       "other": 0.017
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ],
++   "mirrors": {
++    "mutant": {
++     "fetchedFrom": "local-mirror:guava.git",
++     "mirror": {
++      "name": "guava.git",
++      "folder": "/home/filip/.cache/in-the-loop/git-mirrors/guava.git",
++      "origin": "https://github.com/google/guava.git",
++      "of": "https://github.com/google/guava"
++     }
++    }
++   }
++  },
++  "mean-64-release": {
++   "before": {
++    "claimKey": "a1a38ec51be2119d",
++    "revisions": {
++     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "(result < 0L) == ((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) && result == (((x + y) >>> 1) | (((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) ? 0x8000000000000000L : 0L))",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261120T195046Z-f1e619f1",
++    "checker": "808e0655f897611ccc779592ebbbddfa1f3be5bad18d6fd51f68286ad1233147"
++   },
++   "after": {
++    "claimKey": "a1a38ec51be2119d",
++    "revisions": {
++     "release": "f06690fa3e874f65515e8fd338a74d636e2c792f"
++    },
++    "engine": "native",
++    "status": "established",
++    "vacuous": false,
++    "expectation": "yes",
++    "obligations": [
++     {
++      "kind": "property",
++      "name": "property-1",
++      "statement": "(result < 0L) == ((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) && result == (((x + y) >>> 1) | (((x < 0L) ^ (y < 0L) ^ (((x + y) ^ 0x8000000000000000L) < (x ^ 0x8000000000000000L))) ? 0x8000000000000000L : 0L))",
++      "status": "established"
++     }
++    ],
++    "attempt": "20261227T061636Z-c90764b7",
++    "checker": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++    "seconds": 0.3
++   },
++   "same": true,
++   "solver": {
++    "before": null,
++    "after": null
++   },
++   "statistics": [
++    {
++     "target": "com.google.common.math.LongMath#mean(long, long)",
++     "verdict": "verified",
++     "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over x: long \u00d7 y: long in 0.0 s; loops unwound 16 times with unwinding assertions",
++     "search": {
++      "engine": "native",
++      "checker": "jvmcontract's own checker (CaDiCaL)",
++      "seconds": 0.032056261,
++      "properties": 1,
++      "unwind": 16,
++      "max_array_length": 8,
++      "stage": null,
++      "native": {
++       "paths": 6,
++       "merges": 0,
++       "solver_calls": 14,
++       "conflicts": 1009,
++       "calls_drawn": 5,
++       "solving_seconds": 0.019680705,
++       "gates_evaluated": 1134,
++       "evaluating_seconds": 0.000163976,
++       "divisions": 0,
++       "divisions_built": 0,
++       "multiplications": 0,
++       "multiplications_built": 0,
++       "variables": 1136,
++       "clauses": 3401,
++       "seconds": 0.030482583,
++       "loading_seconds": 0.000222386,
++       "decoding_seconds": 0.000388808,
++       "encoding_seconds": 0.001414004,
++       "witness_seconds": 0.0
++      },
++      "gap_mode": "strict",
++      "deadline_seconds": 90.0,
++      "runs": [
++       {
++        "checker": "native",
++        "purpose": "proof",
++        "stage": null,
++        "budget_seconds": 90.0,
++        "seconds": 0.03,
++        "ended": "verified",
++        "ending": "verified",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.009,
++         "encoding": 0.001,
++         "solving": 0.02,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 1136,
++         "clauses": 3401
++        }
++       },
++       {
++        "checker": "native",
++        "purpose": "probe",
++        "stage": null,
++        "budget_seconds": 89.968,
++        "seconds": 0.008,
++        "ended": "violation",
++        "ending": "counterexample",
++        "phases": {
++         "loading": 0.0,
++         "lowering": 0.0,
++         "symbolic": 0.008,
++         "encoding": 0.0,
++         "solving": 0.0,
++         "trace": 0.0,
++         "other": 0.0
++        },
++        "formula": {
++         "variables": 264,
++         "clauses": 406
++        }
++       }
++      ],
++      "phases": {
++       "seconds": 0.065,
++       "setup": 0.0,
++       "harness": 0.0,
++       "gaps": 0.0,
++       "contracts": 0.0,
++       "runs": 0.038,
++       "replay": 0.0,
++       "jvm": 0.0,
++       "other": 0.027
++      }
++     },
++     "checker": {
++      "jvmcontract": "b5e2ddfffac5741d08728af977721d69acabd4bf80cf6a1114511dfb2a0eae71",
++      "commit": "ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2",
++      "libTree": "3a161afa4a93a8d29bada729043fd6eddce51997"
++     }
++    }
++   ]
++  }
++ },
++ "changed": [],
++ "withoutStatistics": []
++}

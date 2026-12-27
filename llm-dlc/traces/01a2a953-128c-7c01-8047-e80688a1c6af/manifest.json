@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-27T06:14:39.997Z",
-  "duration_seconds": 214845,
+  "ended": "2026-12-27T06:18:30.095Z",
+  "duration_seconds": 215075,
   "stats": {
     "turns": 32,
-    "api_calls": 1915,
-    "tool_calls": 3981,
-    "tool_errors": 67,
+    "api_calls": 1939,
+    "tool_calls": 4034,
+    "tool_errors": 69,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 4336832,
-      "output_tokens": 705064,
-      "cache_read_input_tokens": 541374775,
+      "input_tokens": 4351138,
+      "output_tokens": 711560,
+      "cache_read_input_tokens": 550426075,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1914,
-    "exec": 1875,
-    "apply_patch": 187,
+    "Bash": 1938,
+    "exec": 1899,
+    "apply_patch": 192,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -73,11 +73,14 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-7-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-8-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-q81-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-32b96e4b6b3d4820b95ed5f0f2d0555f.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-7cdd9a4125c14f88adbe77a7c7e4a98e.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-c312d03379804646bddfa577ac13abc8.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/strategies/fix-only-findings.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/strategies/offline-recovery.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/strategies/reassessment-answers.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
@@ -86,12 +89,14 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/metrics.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/review_findings.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_roles.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_transcript.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_review_findings.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_viewer_snapshot_evidence.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/viewer_export/readers.py"
   ],
@@ -155,24 +160,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-27T06:14:39.997Z",
+      "ended": "2026-12-27T06:18:30.095Z",
       "turns": 8,
-      "api_calls": 288,
+      "api_calls": 312,
       "usage": {
-        "input_tokens": 1310221,
-        "output_tokens": 73818,
-        "cache_read_input_tokens": 63372857,
+        "input_tokens": 1324527,
+        "output_tokens": 80314,
+        "cache_read_input_tokens": 72424157,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 369013
+      "peak_context_tokens": 383070
     }
   ],
   "log": {
-    "sha256": "6733a6284805f2f6a545a2fca86aeb80a90f103adc63fd31d509ccec55ea4b3e",
-    "bytes": 28679409,
-    "lines": 15909,
+    "sha256": "f3f5516922057a435d79a8a9957dfbe277066234543bb42979d01bcf3640015a",
+    "bytes": 28914415,
+    "lines": 16111,
     "gzip_bytes": null,
-    "cutId": "88d93680cab64dec73a64aa6b856ff162d37817e5b0c04275eb86e1ae4b3204f",
+    "cutId": "82f56e017a4eb378c8ca65545a0e3df2982be324f49412db10d26c0e826dc4b1",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -705,6 +710,14 @@
       "summary": "Release portion M2 of the older proofs",
       "body": "VF-055, at the user's word: rows 319,326,335,336,346 of older-example-proofs with local mirrors, on ef378de5ff67c9d374bbcc8707dd5f506d6ab1f2. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "6733a6284805f2f6a545a2fca86aeb80a90f103adc63fd31d509ccec55ea4b3e"
+    },
+    {
+      "change_id": "unwzzkomztqllslptxrntxkqtzmukvzz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "older-example-proofs · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261223-225600-older-example-proofs-335-fcd2b2f0: passed: 1 passed step(s) in 33.4s, peak 294.0 MiB (estimated 5m00s, 2.0 GiB); 1 output file(s) changed; signals: example:task-as-expected×4 Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "f3f5516922057a435d79a8a9957dfbe277066234543bb42979d01bcf3640015a"
     }
   ],
   "logs": {
@@ -1245,6 +1258,15 @@
       "lines": 15909,
       "gzip_bytes": null,
       "cutId": "88d93680cab64dec73a64aa6b856ff162d37817e5b0c04275eb86e1ae4b3204f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "f3f5516922057a435d79a8a9957dfbe277066234543bb42979d01bcf3640015a": {
+      "url": null,
+      "bytes": 28914415,
+      "lines": 16111,
+      "gzip_bytes": null,
+      "cutId": "82f56e017a4eb378c8ca65545a0e3df2982be324f49412db10d26c0e826dc4b1",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
