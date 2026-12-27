@@ -762,7 +762,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 
 ## Decided and closed
 
-### VF-212: L1/34 · skip and the following read agree
+### VF-212: L1/34 landing · the JVM default charset blocks the proof
 
 - **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` restored the proof of [`L1.encoded-skips`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
@@ -772,7 +772,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Scope of L1/34–37**. The [registration](experiments/proof-03-stateful-io/registration.json) changed elsewhere after the earlier job. Its L1 section, source digests, fix-side Commons IO JAR, guards, assertions and JVM points match across all three runs. The [opener](experiments/proof-03-stateful-io/cases/L1/Streams.java) masks each character to seven bits. The native checks use strict mode, non-null `text`, array bound 8 and unwind bound 32. They assume successful JDK class initialization and cover all default charsets Temurin 21.0.13+9 can select without an exception or application callback. The [sample sweep](experiments/proof-03-stateful-io/measure.py) uses a JVM launched with UTF-8.
 - **Repeat**. The strict proof was complete and non-vacuous with no assumed or contracted gaps. All 1,323 JVM samples passed again.
 
-### VF-211: L1/35 · a zero-length read preserves the position
+### VF-211: L1/35 landing · the JVM default charset blocks the proof
 
 - **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` restored the proof of [`L1.encoded-empties`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
@@ -780,7 +780,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Question**. [`encodedEmpties`](experiments/proof-03-stateful-io/cases/L1/Streams.java) must return true under `text.length <= 4 && p >= 0 && p <= text.length + 1`. After `p` reads, a zero-length read returns zero. The next read agrees with the unchanged position, including at end of input.
 - **Repeat**. Under the startup conditions in VF-212, the strict proof was complete and non-vacuous with no assumed or contracted gaps. All 188 JVM samples passed again.
 
-### VF-210: L1/36 · reset returns to the mark or refuses
+### VF-210: L1/36 landing · the JVM default charset blocks the proof
 
 - **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` restored the proof of [`L1.encoded-resets`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
@@ -788,7 +788,7 @@ Entries 39–43 come from the brief [`proof-03-stateful-io`](../llm-dlc/loops/pr
 - **Question**. [`encodedResets`](experiments/proof-03-stateful-io/cases/L1/Streams.java) must return true under `text.length <= 4 && p >= 0 && p <= text.length && limit >= 0 && q >= 0 && q <= text.length - p + 1 && n >= 0`. After `p` reads, a mark, `q` more reads and an optional skip, reset may throw `IOException`. If it succeeds, the remaining bytes and end of input must agree from the mark.
 - **Repeat**. Under the startup conditions in VF-212, the strict proof was complete and non-vacuous with no assumed or contracted gaps. All 12,400 JVM samples passed again.
 
-### VF-209: L1/37 · the unmarked reset counterexample stands
+### VF-209: L1/37 landing · the JVM default charset blocks the refutation
 
 - **Status**: closed on 27 December 2026. The [registered repeat](results/2026/12/27/20261227-045426-vf-212-to-vf-209-repeat-l1-34-through-l1-fd3b3b720e72/result.json) at `085246994ac6` reproduced the refutation of [`L1.encoded-unmarked`](experiments/proof-03-stateful-io/runs/vf212-209-085246994ac6/L1/result.json).
 - **Raised**: 2026-12-26, [`20261226-155039-ask-merged-io-l1-468e2ac3`](../verification/results/2026/12/26/20261226-155039-ask-merged-io-l1-468e2ac3/result.json) on `a9502fa5cfe7`. The receipt identifies the runner.
