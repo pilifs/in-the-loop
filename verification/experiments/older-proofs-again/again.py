@@ -64,11 +64,23 @@ printed (also inside a pack) with the new file of the same name: the target, the
 and the verdict. A script that takes no folder writes where the stored outputs are, so those are moved aside before
 it runs. Its new files stay there until every script of the example has run, because a later script can read what an
 earlier one wrote (370). Then they go to results/experiments and the stored ones come back, also when a script fails
-or the run is stopped from outside. A decided output without the checker's statistics fails the run. Beside the
-verdict, the assumptions that each new proof states are held against the stored ones: another assumption fails the
-run under its own name (`otherAssumptions`), and a sentence that is known to say the same in other words (REWORDED)
-is listed (`rewordedAssumptions`) and is no difference. An experiment runs with the checker's own solver unless the
-table names the one its job set (308, whose pilot.py takes the cached jars, the JDK and the checker as arguments).
+or the run is stopped from outside. A decided output without the checker's statistics fails the run. An experiment
+runs with the checker's own solver unless the table names the one its job set (308, whose pilot.py takes the cached
+jars, the JDK and the checker as arguments).
+
+A proof stands under the assumptions it states, so the same verdict under another assumption is another answer. `run`,
+`stored`, `selectors` and `experiments` therefore keep, for every new proof, the full list it states (kind, basis and
+words) in the report under `assumptions.stated`, whatever the verdict line says, and hold it against the stored
+proof's list. Another assumption fails the run under its own name (`otherAssumptions`). A sentence that is known to
+say the same in other words (REWORDED, and ROOTS for a proof with a single startup root) is listed
+(`rewordedAssumptions`) and is no difference. Where the stored proof states no list, as one of before 22 November,
+there is nothing to hold the new one against: the new list is kept, the check is named under `nothingStored`
+(`nothingStoredAssumptions`), and the run doesn't fail for it. A selector task that was decided keeps each different
+list once with the number of its cases. `run` does the same for a row of the older
+layout whose records state a list. An assumption that cites another proof of the same changed helper is no difference
+under the conditions of same_helper, is listed (`helperProofAssumptions`), and its helper's proof is kept in the report.
+A refutation that states another assumption is only noted (`refutedUnderOtherAssumptions`) if both runs found the same
+counterexample and a JVM reproduced it both times (refuted_alike). For a proof that is never enough.
 
 A job's step starts with an empty home folder and no more than its job declares (jobs/README.md, "An ordinary job on
 routed storage starts each step with an empty home"). The first three jobs of the recheck declared only tools and
@@ -135,6 +147,20 @@ SAID_SINCE = (", not null", "; no two the same array")
 ONE_LOADER = ("the classes of the check's class path are loaded by one class loader, which finds the classes of that class path and of the JDK "
               "and no other: a class neither has is not found (Class.forName throws ClassNotFoundException)")
 REWORDED = {"within each original deployment " + ONE_LOADER: {"then": ONE_LOADER, "since": "eb98793d52"}}
+# The state that a class initializer left is observed on a JVM. Since c7e7dedd7d several classes can be initialized in
+# a chosen order in one JVM, and each further one gets a sentence of its own ("... was startup root 2 in the same JVM
+# ..."). The sentence on the first says "the selected roots" since then, where it said "the class first thing". With one
+# root that is the same state, and the user accepted it for that case on 27 December 2026 (row 310). With more than one
+# root it is not known to be the same, and counts as another assumption.
+ROOTS = {"now": " left after initializing the selected roots on ", "then": " left after initializing the class first thing on ", "since": "c7e7dedd7d"}
+FURTHER_ROOT = " was startup root "
+# A changed helper is proved first, as a check of its own, and its caller's proof then assumes that proof by its key in
+# the proof cache (kind `callee`, basis `proved`). The key is a digest over the checker's binary too, so every other
+# checker names another proof there. The user accepted that on 27 December 2026 (row 160) "as long as the bytecode and
+# the rest of the statement match": same_helper checks each condition, and what it can't check is a difference.
+CLAIM = re.compile(r"\(claim sha256:([0-9a-f]{64})\)")
+JDK_INITIALIZED = {"kind": "initialization", "basis": "engine", "text": "every JDK class is initialized already, its static initializer having run and thrown nothing"}
+HELPERS = "helper-proofs"
 SOLVER, BITWUZLA = "JVMCONTRACT_SOLVER", "JVMCONTRACT_BITWUZLA"  # lib/src/bmc/sat.rs and bitwuzla.rs
 OUTSIDE = "older-answers-outside-receipts"
 STORED, SELECTORS = "stored", "selectors"  # the two kinds of that batch, and their folders under results/
@@ -224,6 +250,35 @@ def statistics(attempt: Path) -> list[dict] | None:
         # A row an observation: one that says nothing of its search leaves the task without statistics, whatever the others say.
         return counted([{**searched(o), "checker": {k: (r.get("identities") or {}).get(k) for k in ("jvmcontract", "commit", "libTree")}}
                         for r in records for o in r["observations"]])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def checks(said) -> list[dict]:
+    """Every check in what a command printed, whole, in the order `searches` gives their rows in."""
+    if isinstance(said, list):
+        return [check for item in said for check in checks(item)]
+    if not isinstance(said, dict):
+        return []
+    if isinstance(said.get("search"), dict):
+        return [said]
+    return [check for value in said.values() for check in checks(value)]
+
+
+def proofs(attempt: Path) -> list[dict] | None:
+    """The checks of one attempt of a task as its record of the checker keeps them, each with what its proof states.
+    A receipt keeps that record in verifier.json, and the oldest ones only as the part of execution.json that is of
+    the checker and not of a JVM control. None for an attempt without either."""
+    try:
+        said = json.loads((attempt / "records/verifier.json").read_text())
+        records = [said["record"]] if "record" in said else said["records"]  # as statistics reads them
+        return [o for r in records for o in r["observations"]]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    try:
+        records = json.loads((attempt / "records/execution.json").read_text())["records"]
+        found = [o for r in records if r.get("kind") == "verifier" for o in r["observations"]]
+        return found or None
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 
@@ -386,13 +441,17 @@ def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dic
     changed = [t for t, r in rows.items() if not r["same"]]
     # An effect or joint run of the older layout has no such key: the checker prints no statistics for it.
     blind = [t for t, r in rows.items() if r["after"] and "statistics" in r and not r["statistics"]]
-    # Only an experiment's outputs are held to the assumptions their proofs state (compare_assumptions).
+    # What the new proofs state they assume, held against the stored ones (compare_assumptions).
     assumes = {t: r["assumptions"] for t, r in rows.items() if r.get("assumptions")}
     other = [t for t, a in assumes.items() if a["differ"]]
     reworded = [t for t, a in assumes.items() if a["reworded"]]
+    helped = [t for t, a in assumes.items() if a.get("helperProofs")]
+    unheld = [t for t, a in assumes.items() if a.get("nothingStored")]
+    refuted = [t for t, a in assumes.items() if a.get("refuted")]
     said = {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed, "withoutStatistics": blind}
     if assumes:
-        said |= {"otherAssumptions": other, "rewordedAssumptions": reworded}
+        said |= {"otherAssumptions": other, "rewordedAssumptions": reworded, "helperProofAssumptions": helped, "nothingStoredAssumptions": unheld,
+                 "refutedUnderOtherAssumptions": refuted}
     ((to or HERE / "results") / f"{folder.name[:3]}.json").write_text(json.dumps(said, indent=1) + "\n")
     print(f"{folder.name}: {len(rows) - len(changed)} of {len(rows)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else "")
           + (f"; decided without statistics of the checker: {', '.join(blind)}" if blind else ""))
@@ -402,6 +461,15 @@ def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dic
         since = sorted({w["since"] for t in reworded for w in assumes[t]["reworded"]})
         print(f"{folder.name}: {len(reworded)} of {len(assumes)} outputs state an assumption in the words it has since {', '.join(since)}, "
               f"which is no difference: {', '.join(reworded)}")
+    if unheld:
+        print(f"{folder.name}: {len(unheld)} of {len(assumes)} outputs have a stored answer that states no assumptions to hold the new list against, "
+              f"which is kept and is no difference: {', '.join(unheld)}")
+    if helped:
+        print(f"{folder.name}: {len(helped)} of {len(assumes)} outputs rest on another proof of the same changed helper, by today's checker, which is kept "
+              f"in the report and is no difference: {', '.join(helped)}")
+    if refuted:
+        print(f"{folder.name}: {len(refuted)} of {len(assumes)} outputs are refutations that state another assumption than the stored ones, by the same "
+              f"counterexample, which a JVM reproduced both times; that is noted and is no difference: {', '.join(refuted)}")
     if build.returncode:
         print(f"build.py exited {build.returncode}", file=sys.stderr)
     return int(bool(changed or blind or other or build.returncode))
@@ -441,6 +509,11 @@ def run_layout(number: str) -> int:
             if now.get(f) != content:
                 f.write_bytes(content)
     row = compare_layout(before, after)
+    # What the new record's proofs state, held against the stored record's. A record of the first days states none, and
+    # neither does an effect or joint run: then there is nothing to keep.
+    # A new record that states none where the stored one did has another number of proofs with a list, which is a difference.
+    if after and ((stated := layout_checks(after)) or layout_checks(before)):
+        row["assumptions"] = compare_assumptions(layout_checks(before) or [{} for _ in stated], stated, helper=helper_proof, code=(bytecode(before), bytecode(after)))
     # After the comparison, as for a task. An effect or joint run has no statistics to keep: its commands print none,
     # and its record names no search, neither its own nor one of a property.
     flat = result_format.view(after) if after else {}
@@ -454,10 +527,11 @@ def run(number: str, tasks: list[str], seconds: str | None, kept: dict[str, Path
     under receipts/ either way."""
     folder = next(ROOT.glob(f"examples/{number}-*"))
     before = {t: receipts(folder / "receipts" / t) for t in tasks}
-    then, asked = {}, {}
+    then, asked, where = {}, {}, {}
     for task, found in before.items():
         then[task] = json.loads(kept[task].read_text()) if kept else newest(found)
         attempt = kept[task].parent if kept else then[task] and folder / "receipts" / task / next(k for k, v in found.items() if v is then[task])
+        where[task] = attempt
         named = solvers(attempt) if attempt else []
         if len(named) > 1:
             raise SystemExit(f"{folder.name}, task {task}: the stored answer names more than one solver setting ({named}), so it can't be asked as it was")
@@ -488,6 +562,12 @@ def run(number: str, tasks: list[str], seconds: str | None, kept: dict[str, Path
         # the report keeps it on the line. No part of the comparison, and no key at all for a commit from its repository.
         if now and (held := taken(attempt)):
             rows[task]["mirrors"] = held
+        # What each new proof states it assumes, in full, and held against the stored proof's list: the same verdict
+        # under another assumption fails the run under a name of its own (report). An attempt without a record of the
+        # checker has no statistics either, and fails for that.
+        if now and (new_proofs := proofs(attempt)) is not None:
+            rows[task]["assumptions"] = compare_assumptions((where[task] and proofs(where[task])) or [{} for _ in new_proofs], new_proofs,
+                                                            helper=helper_proof, code=(bytecode(then[task] or {}), bytecode(now)))
         if not rows[task]["same"]:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
@@ -532,9 +612,45 @@ def case_statistics(result: dict, run: Path) -> dict | None:
     return {"cases": len(result["checked"]), "kept": str(run.relative_to(HERE))} if result["checked"] else None
 
 
+def selector_assumptions(then: dict, old_run: Path, now: dict, new_run: Path) -> dict:
+    """What the proofs of a selector task's cases assume, held against the stored cases of the same value. A task has up
+    to thousands of cases that state the same list, so `stated` keeps each different list once with the number of cases
+    that state it, and a rewording once with its cases. A case that the stored result doesn't have, or whose stored
+    output can't be read, has nothing to be held against (`nothingStored`)."""
+    from targets import case_pack
+
+    def read(run: Path, name: str) -> list[dict] | None:
+        try:
+            return checks(json.loads(case_pack.read(run, name)))
+        except Exception:  # the pack's reader refuses a missing or unreadable case with an error of its own
+            return None
+
+    stored = {case["selector"]: case["raw"] for case in then["checked"]}
+    lists, reworded, differ, nothing, cases, refuted = collections.Counter(), collections.Counter(), [], 0, collections.Counter(), []
+    for case in now["checked"]:
+        new = read(new_run, case["raw"])
+        if new is None:
+            continue  # counted by case_statistics, which fails the task
+        old = read(old_run, stored[case["selector"]]) if case["selector"] in stored else None
+        said = compare_assumptions(old if old is not None else [{} for _ in new], new)
+        lists[json.dumps(said["stated"], sort_keys=True)] += 1
+        nothing += bool(said.get("nothingStored"))
+        cases["differs" if said["differ"] else "refuted under another assumption" if said.get("refuted") else "nothing stored" if said.get("nothingStored")
+              else "reworded" if said["reworded"] else "same"] += 1
+        for one in said["reworded"]:
+            reworded[(one["since"], one["now"])] += 1
+        differ += [{**one, "selector": case["selector"]} for one in said["differ"]]
+        refuted += [{**one, "selector": case["selector"]} for one in said.get("refuted", [])]
+    said = {"same": not reworded and not differ and not nothing and not refuted, "reworded": [{"since": since, "now": text, "cases": n} for (since, text), n in reworded.items()],
+            "differ": differ, "stated": [{"cases": n, "assumptions": json.loads(text)} for text, n in lists.items()], "cases": dict(sorted(cases.items()))}
+    said |= {"refuted": refuted} if refuted else {}
+    return {**said, "nothingStored": nothing} if nothing else said
+
+
 def run_selectors(number: str, seconds: str | None) -> int:
     folder = next(ROOT.glob(f"examples/{number}-*"), None)
-    before = {task: json.loads(path.read_text()) for task, path in (old_selectors().get(folder.name) or {}).items()} if folder else {}
+    paths = (old_selectors().get(folder.name) or {}) if folder else {}
+    before = {task: json.loads(path.read_text()) for task, path in paths.items()}
     if not before:
         raise SystemExit(f"{number}: no task that only the selector tool of an older checker decided")
 
@@ -573,6 +689,8 @@ def run_selectors(number: str, seconds: str | None) -> int:
         rows[task] = compare_selectors(then, now)
         if now:
             rows[task]["statistics"] = case_statistics(now, run)
+            if now.get("status") in DECIDED:  # a task without an answer has no proof whose assumptions could be the stored ones
+                rows[task]["assumptions"] = selector_assumptions(then, paths[task].parents[2], now, run)
     build = subprocess.CompletedProcess([], next((b.returncode for b in builds if b.returncode), 0), stdout="".join(b.stdout for b in builds))
     return report(folder, build, rows, out)
 
@@ -610,32 +728,206 @@ def assumed(check: dict) -> list[dict] | None:
     return None if said is None else [{k: a.get(k) for k in ("kind", "basis", "text")} for a in said]
 
 
-def compare_assumptions(before: list[dict], after: list[dict]) -> dict:
-    """What the proofs of a new output assume, held against the stored ones, check by check. A sentence that is known
-    to say the same in other words (REWORDED) is named under `reworded` and is no difference. Anything else is one
-    under `differ`: the same verdict under another assumption is another answer. The assumptions of a proof hold
-    together, so their order says nothing, and the checker sorts some of them by their words: each is counted, as
-    often as it is stated."""
+def stored_words(assumption: dict, beside: list[dict]) -> tuple[str, str] | None:
+    """What a sentence said before it was reworded, and the commit since which it reads as it does, where the two are
+    known to say the same (REWORDED, ROOTS). BESIDE is every assumption of the same proof: a rule can hang on them."""
+    text = assumption.get("text") or ""  # an assumption without words is no known rewording of anything
+    if text in REWORDED:
+        return REWORDED[text]["then"], REWORDED[text]["since"]
+    if text.startswith("the class initializer of ") and ROOTS["now"] in text and not any(FURTHER_ROOT in (other.get("text") or "") for other in beside):
+        return text.replace(ROOTS["now"], ROOTS["then"]), ROOTS["since"]
+    return None
+
+
+def bytecode(record: dict) -> dict | None:
+    """The digests of both versions' compiled code that a record names for its attempt, or None without both."""
+    said = (record.get("attempt") or {}).get("bytecode") or {}
+    found = {side: (said.get(side) or {}).get("sha256") for side in ("before", "after")}
+    return found if all(found.values()) else None
+
+
+def helper_proof(key: str) -> dict | None:
+    """The proof that the proof cache of this run keeps under KEY, or None. build.py runs each attempt in a copy under
+    its work folder, where the app's cache stays after the run; a copy that an earlier comparison kept counts too."""
+    name = key.removeprefix("sha256:")
+    work = os.environ.get("VERIFY_WORKDIR")
+    places = [HERE / "results" / HELPERS / f"{name}.json"]
+    for under in {ROOT / ".build-py", *([Path(work) / ".build-py"] if work else [])}:
+        places += sorted(under.glob(f"**/proof-cache/claims/{name[:2]}/{name}.json"))
+    places += sorted(ROOT.glob(f"examples/apps/*/build/proof-cache/claims/{name[:2]}/{name}.json"))
+    for place in places:
+        try:
+            return json.loads(place.read_text())
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def helper_fails(key: str, helper, seen: tuple = ()) -> list[str]:
+    """Why the helper's proof under KEY can't stand in for the stored one: it has to be at hand under that key, verified,
+    complete within its bounds, and assume nothing but that JDK classes are initialized, or another helper's proof
+    of which the same holds. Empty when it can."""
+    proof = helper(key) if helper else None
+    if not isinstance(proof, dict):
+        return [f"the helper's proof {key} is not at hand"]
+    statement = (proof.get("detail") or {}).get("statement") or {}
+    why = []
+    if proof.get("key") != key:
+        why.append(f"the proof kept under {key} names another key")
+    if (proof.get("outcome") or {}).get("verdict") != "verified":
+        why.append(f"the helper's proof {key} is not verified")
+    if (statement.get("bounds") or {}).get("complete") is not True:
+        why.append(f"the helper's proof {key} is not complete within its bounds")
+    if not isinstance(statement.get("assumptions"), list):
+        why.append(f"the helper's proof {key} states no list of assumptions")
+    for a in statement.get("assumptions") or []:
+        one = {k: a.get(k) for k in ("kind", "basis", "text")}
+        cited = CLAIM.findall(one["text"] or "")
+        if one == JDK_INITIALIZED:
+            continue
+        # A helper that this one rests on: named by its key as the assumption's own ID too, as in a caller's statement.
+        if ((one["kind"], one["basis"]) == ("callee", "proved") and len(cited) == 1 and a.get("id") == f"sha256:{cited[0]}"
+                and f"sha256:{cited[0]}" not in (key, *seen)):
+            why += helper_fails(f"sha256:{cited[0]}", helper, (*seen, key))
+        else:
+            why.append(f"the helper's proof {key} assumes more than the checker's own sentence: {one['text']}")
+    return why
+
+
+def helper_proofs_of(texts: list[str], helper, found: dict | None = None) -> dict[str, dict]:
+    """{key: proof} of every helper's proof that TEXTS cite and that is at hand, and of every one those rest on in turn:
+    all of them have to leave with the report, or the conditions can't be checked from it afterwards."""
+    found = {} if found is None else found
+    for text in texts:
+        for name in CLAIM.findall(text or ""):
+            key = f"sha256:{name}"
+            if key not in found and helper and isinstance(proof := helper(key), dict):
+                found[key] = proof
+                stated = ((proof.get("detail") or {}).get("statement") or {}).get("assumptions")
+                helper_proofs_of([a.get("text") for a in stated if isinstance(a, dict)] if isinstance(stated, list) else [], helper, found)
+    return found
+
+
+def same_helper(then: dict, now: dict, missing: list[dict], more: list[dict], helper, code) -> tuple[list[dict], list[dict], list[dict], list[str]]:
+    """Takes out of MISSING and MORE, the assumptions of the stored and of the new proof that the other one doesn't
+    state, each pair that differs only in which proof of a changed helper it cites, if every condition holds under
+    which that is known to be the same assumption. Returns what is left of both, the pairs taken out, and for a pair
+    that stays why it does. HELPER gives the cached proof of a key; CODE is the bytecode digests of both versions as
+    the stored and as the new record name them."""
+    def blank(a: dict) -> dict:
+        return {**a, "text": CLAIM.sub("(claim sha256:)", a["text"] or "")}
+
+    def cites(a: dict) -> bool:
+        return (a["kind"], a["basis"]) == ("callee", "proved") and len(CLAIM.findall(a["text"] or "")) == 1
+
+    def named(check: dict, a: dict) -> bool:  # the statement gives the cited key as the assumption's own id as well
+        raw = [r for r in (check.get("stated") or {}).get("assumptions") or [] if {k: r.get(k) for k in ("kind", "basis", "text")} == a]
+        return bool(raw) and all(r.get("id") == f"sha256:{CLAIM.findall(a['text'])[0]}" for r in raw)
+
+    pairs = []
+    rest_then, rest_now = list(missing), []
+    for a in more:
+        match = next((b for b in rest_then if cites(a) and cites(b) and blank(a) == blank(b)), None)
+        if match is None:
+            rest_now.append(a)
+        else:
+            rest_then.remove(match)
+            pairs.append((match, a))
+    if not pairs:
+        return missing, more, [], []
+    why = []
+    if rest_then or rest_now:
+        why.append("another assumption differs as well")
+    if code is None or not all(code) or code[0] != code[1]:
+        why.append("the bytecode of both versions is not known to be the same as for the stored proof" if code is None or not all(code)
+                   else "the bytecode of a version is not the stored proof's")
+    for part in ("domain", "bounds", "observations"):
+        stored, new = ((check.get("stated") or {}).get(part) for check in (then, now))
+        if stored is None or new is None:  # what neither record says can't be known to be the same
+            why.append(f"the statement's {part} is not in both records")
+        elif stored != new:
+            why.append(f"the statement's {part} is not the stored one")
+    for old, new in pairs:
+        if not (named(then, old) and named(now, new)):
+            why.append("an assumption's id is not the key it cites")
+        why += helper_fails(f"sha256:{CLAIM.findall(new['text'])[0]}", helper)
+    if why:
+        return missing, more, [], why
+    return [], [], [{"callee": blank(new)["text"], "then": f"sha256:{CLAIM.findall(old['text'])[0]}", "now": f"sha256:{CLAIM.findall(new['text'])[0]}"} for old, new in pairs], []
+
+
+def refuted_alike(then: dict, now: dict) -> bool:
+    """Whether both checks are refutations by the same counterexample that a real JVM reproduced each time, as their
+    saved records say it. A counterexample stands by that run and rests on no assumption, so the user allowed an
+    assumption that differs to be noted in this case (27 December 2026, row 286-2, "and any later refutation"; window 0
+    reported their words). The counterexample is the same when its input, its call and its outcome are: only the number
+    of rounds that the search took to shrink it is left out. What can't be read counts as not alike."""
+    def found(check: dict):
+        counterexample, replay = check.get("counterexample"), check.get("replay")
+        if check.get("verdict") != "violation" or not isinstance(counterexample, dict) or not counterexample.get("input") or not isinstance(replay, dict):
+            return None
+        if replay.get("by") != "jvm" or replay.get("reproduced") is not True:
+            return None
+        return {k: v for k, v in counterexample.items() if k != "shrink_runs"}
+
+    return found(then) is not None and found(then) == found(now)
+
+
+def compare_assumptions(before: list[dict], after: list[dict], helper=None, code=None) -> dict:
+    """What the proofs of a new output assume, held against the stored ones, check by check. `stated` keeps the full
+    list of each new proof, whatever the comparison says. A sentence that is known to say the same in other words
+    (stored_words) is named under `reworded` and is no difference. Neither is an assumption that cites another proof
+    of the same changed helper, under the conditions of same_helper: it is named under `helperProofs`, and the proof it
+    cites is kept whole under `helperProofsKept`, so that the conditions can be checked from the report alone. Anything
+    else is a difference under `differ`: the same verdict under another assumption is another answer. The one exception
+    is a refutation by the same counterexample that a JVM reproduced both times (refuted_alike): its assumptions that
+    differ are named under `refuted`, with the counterexample, and are no difference. A check whose
+    stored proof states no list has nothing to be held against and is named under `nothingStored`. The assumptions of
+    a proof hold together, so their order says nothing, and the checker sorts some of them by their words: each is
+    counted, as often as it is stated."""
     def without(some: list[dict], others: list[dict]) -> list[dict]:
         left, rest = [], list(others)
         for one in some:
             rest.remove(one) if one in rest else left.append(one)
         return left
 
-    reworded, differ = [], []
+    reworded, differ, nothing, helpers, kept, refuted = [], [], [], [], {}, []
+    if len(before) != len(after):
+        differ.append({"checks": {"then": len(before), "now": len(after)}})
     for index, (then, now) in enumerate(zip(before, after)):
         old, new = assumed(then), assumed(now)
+        # Every proof that a new proof rests on leaves with the report, whatever the comparison says, and so does every
+        # proof that one of those rests on.
+        helper_proofs_of([a["text"] for a in new or []], helper, kept)
         if old is None:  # nothing stored to hold the new one against
+            nothing.append(index)
             continue
         # Only a sentence that the stored proof doesn't state as it is counts as the known other wording of one.
-        known = [a for a in without(new or [], old) if a["text"] in REWORDED]
-        as_then = without(new or [], known) + [{**a, "text": REWORDED[a["text"]]["then"]} for a in known]
+        known = [(a, words) for a in without(new or [], old) if (words := stored_words(a, new or []))]
+        as_then = without(new or [], [a for a, _ in known]) + [{**a, "text": words[0]} for a, words in known]
         missing, more = without(old, as_then), without(as_then, old)
-        if new is None or missing or more:
-            differ.append({"check": index, "then": missing, "now": "none stated" if new is None else more})
-        else:
-            reworded += [{"check": index, "since": REWORDED[a["text"]]["since"], "now": a["text"]} for a in known]
-    return {"same": not reworded and not differ, "reworded": reworded, "differ": differ}
+        missing, more, cited, why = same_helper(then, now, missing, more, helper, code) if new is not None else (missing, more, [], [])
+        if new is not None and (missing or more) and refuted_alike(then, now):
+            refuted.append({"check": index, "then": missing, "now": more, "counterexample": now["counterexample"]["input"]})
+        elif new is None or missing or more:
+            differ.append({"check": index, "then": missing, "now": "none stated" if new is None else more, **({"why": why} if why else {})})
+        reworded += [{"check": index, "since": words[1], "now": a["text"]} for a, words in known]
+        helpers += [{"check": index, **one} for one in cited]
+    # `same` says that every list was held against a stored one and is that one, word for word.
+    said = {"same": not reworded and not differ and not helpers and not nothing and not refuted, "reworded": reworded, "differ": differ,
+            "stated": [assumed(check) for check in after]}
+    said |= {"refuted": refuted} if refuted else {}
+    said |= {"helperProofs": helpers} if helpers else {}
+    said |= {"helperProofsKept": kept} if kept else {}
+    return {**said, "nothingStored": nothing} if nothing else said
+
+
+def layout_checks(record: dict | None) -> list[dict]:
+    """The proofs of a record of the older layout, each with what it states: the record's own, and that of each
+    obligation that has one."""
+    record = record or {}
+    found = [record["evidence"]] if isinstance(record.get("evidence"), dict) and "stated" in record["evidence"] else []
+    return found + [o["evidence"] for o in (record.get("conclusion") or {}).get("obligations") or [] if isinstance(o.get("evidence"), dict) and "stated" in o["evidence"]]
 
 
 def compare_outputs(before: list[dict], after: list[dict] | None) -> dict:
@@ -646,7 +938,7 @@ def compare_outputs(before: list[dict], after: list[dict] | None) -> dict:
 
     row = {"before": stated(before), "after": after and stated(after)}
     row["same"] = bool(after) and row["before"] == row["after"]
-    if after and len(before) == len(after):
+    if after:
         row["assumptions"] = compare_assumptions(before, after)
     return row
 
