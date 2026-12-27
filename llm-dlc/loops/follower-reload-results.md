@@ -29,9 +29,10 @@ start a new reading. They weren't among the files that stop the follower.
 ## A landing right after the check
 
 The follower looks at its code at the start of each pass. The check before saving was the one for long loops, which skips a look
-within a second of the last one. So a landing just after the look, before a reading of less than a second, was saved once by the
-old rules. Only the next pass stopped. That held for every file on the list. The check before saving now always looks. It took
-17 ms in the trial. It brings forward the stop that the next pass would have made.
+within a second of the last one. So code could land just after the look, and a reading of less than a second was still saved,
+by the rules in memory. Only the next pass stopped. The two files on the list alone would have left that gap, and the files that
+were on it already had it too. The check before saving now always looks. It took 17 ms in the trial, and it brings forward the
+stop that the next pass would have made.
 
 ## Three more modules
 

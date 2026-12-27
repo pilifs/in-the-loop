@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-27T12:18:01.654Z",
-  "duration_seconds": 488298,
+  "ended": "2026-12-27T12:23:26.798Z",
+  "duration_seconds": 488623,
   "stats": {
     "turns": 141,
-    "api_calls": 4215,
-    "tool_calls": 6450,
+    "api_calls": 4218,
+    "tool_calls": 6454,
     "tool_errors": 80,
     "compactions": 55,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 8726,
-      "output_tokens": 9266476,
-      "cache_read_input_tokens": 1429165779,
-      "cache_creation_input_tokens": 28572482
+      "input_tokens": 8732,
+      "output_tokens": 9270871,
+      "cache_read_input_tokens": 1430740472,
+      "cache_creation_input_tokens": 28580989
     }
   },
   "tools": {
-    "Bash": 6272,
+    "Bash": 6276,
     "Write": 51,
     "Read": 35,
     "ToolSearch": 26,
@@ -865,24 +865,24 @@
     {
       "index": 55,
       "started": "2026-12-27T09:39:05.502Z",
-      "ended": "2026-12-27T12:18:01.654Z",
+      "ended": "2026-12-27T12:23:26.798Z",
       "turns": 3,
-      "api_calls": 93,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 152917,
-        "cache_read_input_tokens": 30301782,
-        "cache_creation_input_tokens": 777319
+        "input_tokens": 204,
+        "output_tokens": 157312,
+        "cache_read_input_tokens": 31876475,
+        "cache_creation_input_tokens": 785826
       },
-      "peak_context_tokens": 522395
+      "peak_context_tokens": 530902
     }
   ],
   "log": {
-    "sha256": "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464",
-    "bytes": 59657686,
-    "lines": 49909,
+    "sha256": "7cc20a87f393a796bb9f1ddc31769bb5f35f9845c43a4776e6480f087a2c580f",
+    "bytes": 59685529,
+    "lines": 49940,
     "gzip_bytes": null,
-    "cutId": "f30efb29ded7adc1796f3dd84d64474560e879e707d16b8a9942d9c1f15e76fc",
+    "cutId": "f1c89798de22cf2fc9d422b62ab56f749f2dae8ccfd6d4c3bc07cc9c9b8fb515",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3569,6 +3569,14 @@
       "summary": "Stop a follower before it answers by old recovery rules",
       "body": "A running follower of the operational store that observes the jobs loads the pipeline anew for each reading, but Python keeps the modules that the pipeline imports. The rules for lost claims and for unreadable staging are two such modules, and the restart list didn't name them. After one of them had landed alone, the follower made a new reading by the old rule. A lost job still looked at work, and a workspace that nobody could read counted as empty. Both files are on the list now, for --local and --briefing. A follower of the writer alone goes on.\n\nThe check before a reading is saved now always looks at the code. Until now it skipped a look within a second of the last one, so a landing just after the look at the start of a pass could be saved once by the old rules. This held for every file on the list.\n\nA real follower in its own copy of the trusted code showed both faults on 036075e72624. With the repair it stops, keeps the last good reading and releases ownership, and a restarted one agrees with a fresh process. sp-r reproduced both independently. Two quick tests fail without their part of the repair. Quick run d633fa71d827416cb263cb5abc54ee07 was clean. The slower tests haven't run. Three more modules with the same gap are recorded and not repaired.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "360d6d6e8ce8f182378bdc992968fe9012f1c383ed8964ce48acfaf78a549464"
+    },
+    {
+      "change_id": "kmuqntouwttwzuovtqlwkypolyzlloun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the follower's repair to its two defect records",
+      "body": "The records of the kept recovery rules and of the skipped last check now name their repair, 1acd90648be5. The second record and the results page say more precisely what was shown on which revision: with only the two files on the restart list, a landing right after the look at the code was still saved once by the old rules.\n\nAll trials ran again on 1acd90648be5, with both helpers, --local, --briefing, a follower of the writer alone and the controls. The outcome is the same. The quick checks of the change passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7cc20a87f393a796bb9f1ddc31769bb5f35f9845c43a4776e6480f087a2c580f"
     }
   ],
   "logs": {
@@ -5693,6 +5701,15 @@
       "lines": 49909,
       "gzip_bytes": null,
       "cutId": "f30efb29ded7adc1796f3dd84d64474560e879e707d16b8a9942d9c1f15e76fc",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7cc20a87f393a796bb9f1ddc31769bb5f35f9845c43a4776e6480f087a2c580f": {
+      "url": null,
+      "bytes": 59685529,
+      "lines": 49940,
+      "gzip_bytes": null,
+      "cutId": "f1c89798de22cf2fc9d422b62ab56f749f2dae8ccfd6d4c3bc07cc9c9b8fb515",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

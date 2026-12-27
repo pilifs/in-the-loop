@@ -11,6 +11,7 @@
     "factory/operational/pairs_refresh.py"
   ],
   "head": "036075e72624b89a5004c71c12be90d141aaeb21",
+  "fix": "1acd90648be51f16e57677718da92f64bd090a44",
   "originalRun": "unknown",
   "detectingRun": "spy-q129",
   "symptom": "A file of the restart list landed just after the follower had looked at its code. The next reading took less than a second and was saved under the new inputs. Only the pass after it stopped the follower.",
@@ -23,7 +24,7 @@
   "lesson": "Let the change come right after the last look, and make the work shorter than the wait for the next one.",
   "differential": {
     "kind": "historical",
-    "failure": "At 036075e72624, and with the helpers on the list alone, a landing between the look and the reading was saved once. Store compare called it different.",
+    "failure": "At 036075e72624, a reading was saved under a jobs/pipeline.py that had landed between the look and the reading, and only the next pass stopped. With the two helpers on the list and nothing else changed, the same happened by their old rules, and store compare called it different.",
     "fixed": "The same landing ended in restart-required, and the earlier reading stayed.",
     "evidence": "llm-dlc/loops/follower-reload-results.md#a-landing-right-after-the-check"
   },
