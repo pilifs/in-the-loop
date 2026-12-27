@@ -12,32 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T07:15:49.984Z",
-  "duration_seconds": 26310,
+  "ended": "2026-12-27T07:28:23.829Z",
+  "duration_seconds": 27064,
   "stats": {
     "turns": 5,
-    "api_calls": 229,
-    "tool_calls": 406,
-    "tool_errors": 8,
+    "api_calls": 274,
+    "tool_calls": 491,
+    "tool_errors": 9,
     "compactions": 0,
-    "peak_context_tokens": 301744,
+    "peak_context_tokens": 345763,
     "usage": {
-      "input_tokens": 294826,
-      "output_tokens": 79640,
-      "cache_read_input_tokens": 42961770,
+      "input_tokens": 339233,
+      "output_tokens": 98126,
+      "cache_read_input_tokens": 57503217,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 225,
-    "Bash": 155,
-    "apply_patch": 26
+    "exec": 270,
+    "Bash": 192,
+    "apply_patch": 29
   },
   "files_touched": [
     "~/code/in-the-loop-eff/factory/README.md",
     "~/code/in-the-loop-eff/factory/commands/changes.py",
     "~/code/in-the-loop-eff/factory/commands/tests.py",
     "~/code/in-the-loop-eff/factory/test_run.py",
+    "~/code/in-the-loop-eff/jobs/README.md",
     "~/code/in-the-loop-eff/lib/README.md",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
@@ -46,30 +47,31 @@
     "~/code/in-the-loop-eff/lib/tools/test_guard_evidence.py",
     "~/code/in-the-loop-eff/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/escape-follow-up.json",
-    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json"
+    "~/code/in-the-loop-eff/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-eff/verification/experiments/checker-builds/compare.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-26T23:57:19.660Z",
-      "ended": "2026-12-27T07:15:49.984Z",
+      "ended": "2026-12-27T07:28:23.829Z",
       "turns": 5,
-      "api_calls": 229,
+      "api_calls": 274,
       "usage": {
-        "input_tokens": 294826,
-        "output_tokens": 79640,
-        "cache_read_input_tokens": 42961770,
+        "input_tokens": 339233,
+        "output_tokens": 98126,
+        "cache_read_input_tokens": 57503217,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 301744
+      "peak_context_tokens": 345763
     }
   ],
   "log": {
-    "sha256": "30e5d98e0e5f4c039f0248957dd6299890b0b192db47b15e9798db98a2921d0e",
-    "bytes": 2421946,
-    "lines": 1841,
+    "sha256": "c0369f88a42929e0dca8078b53551c72e5136eda869dd955ea50578ef86845bb",
+    "bytes": 2781765,
+    "lines": 2191,
     "gzip_bytes": null,
-    "cutId": "3a44098ab446acac66e52da31fa203613c64d72984dbbeb83c4158c044718a64",
+    "cutId": "7be9ac67644e4e7b1d29e791546999274a292b1821c71816cd5ca2a2c231a7bd",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -178,6 +180,14 @@
       "summary": "Show a missing guard comparison beside the quick check verdict",
       "body": "The short and full change check used to read alike for a matched selector and an absent comparison. Use the existing related records to show expected guards and the receipt's results, with missing evidence explicitly unknown. Preserve the absent key, legitimate empty list, selector outcomes and exit code. List failed tests before recovered retries when output is cut short.\n\nInvented fixtures covered healthy links, missing, duplicate, omitted, empty and malformed results, long output, and a failed test. The quick series passed all 239 targets with 218 saved cases in agreement. Inventory lint and guide checks passed. Slower tests were left out.",
       "log_sha256": "30e5d98e0e5f4c039f0248957dd6299890b0b192db47b15e9798db98a2921d0e"
+    },
+    {
+      "change_id": "kwzwluluswwrolrurptlszyqxuytwtym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare checker build inputs before reading output identities",
+      "body": "Record source-only predictions and check the four pinned reports against their collected receipts, including the original trial edition of row 197. Two builds took 653.445 wall seconds. Neither can be certified for new cross-tree reuse. Leave the runner, executable cache and origin rules unchanged.\n\nOffline controls distinguished irrelevant changes in complete synthetic inputs from changed source, embedded files, locks, toolchains and flags, stale executables and missing evidence. Replacing the trial edition was refused. All nine quick targets and 218 saved cases passed. No checker was built or rechecked.",
+      "log_sha256": "c0369f88a42929e0dca8078b53551c72e5136eda869dd955ea50578ef86845bb"
     }
   ],
   "logs": {
@@ -250,6 +260,15 @@
       "lines": 1841,
       "gzip_bytes": null,
       "cutId": "3a44098ab446acac66e52da31fa203613c64d72984dbbeb83c4158c044718a64",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "c0369f88a42929e0dca8078b53551c72e5136eda869dd955ea50578ef86845bb": {
+      "url": null,
+      "bytes": 2781765,
+      "lines": 2191,
+      "gzip_bytes": null,
+      "cutId": "7be9ac67644e4e7b1d29e791546999274a292b1821c71816cd5ca2a2c231a7bd",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
