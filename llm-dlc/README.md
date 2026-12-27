@@ -256,16 +256,17 @@ It commits locally and pushes nothing. It has no spending limit.
 
 ### Run records that are not archived yet
 
-When a commit or a sync says `run records NOT archived yet`, don't rewrite or delete a file in the
-`llm-dlc/loop-summaries/` of the workspace it means. Adding to the end of one is safe. The commit itself stands.
+When a commit or a sync says `run records NOT archived yet`, keep the run records of the affected workspace
+(`llm-dlc/loop-summaries/`) unchanged in place until their archiving is verified. The commit itself stands.
 
-- **When it is over:** a later `sync.py commit` or sync in that workspace no longer says it. If nothing was rewritten or
-  deleted in between, what failed is archived now.
-- **What a retry can't show:** it archives what it finds and then says nothing. If a version was gone by then, it is in no archive,
-  and neither the quiet retry nor the empty status tells you. Treat what became of it as unknown.
-- **Who tries again:** the next commit or sync of any workspace, if a retry is noted. `python3 llm-dlc/tools/artifacts.py status`
-  names those folders, also after a commit that was killed. If the message says that no retry is noted, commit or sync in
-  that same workspace.
+- **What a retry can do:** it reads only what remains. After a rewrite or a deletion it succeeds without the version that failed
+  and says nothing. A quiet commit, an empty status and a verified upload don't show that an earlier version was archived.
+  Leave that unknown.
+- **How to verify:** `python3 llm-dlc/tools/prune_workspaces.py NAME`, run from the default workspace, only reports. A file that
+  it doesn't count as recoverable from nowhere has another verified copy of its exact bytes. One that it does count can
+  still be archived in parts, which no command compares.
+- **Who tries again:** if a retry is noted, `python3 llm-dlc/tools/artifacts.py status` names the folder, and a later commit or
+  sync of any workspace can try it. If the warning can't confirm one, commit or sync in the affected workspace.
 - **When nothing warns you:** a commit that is killed, a file that disappears while it is being archived, a plain `jj commit` in
   Antigravity, whose hook has to answer with nothing, and a commit that the queue, its keeper or a setup step makes for you.
   The status shows it if a retry was noted before.

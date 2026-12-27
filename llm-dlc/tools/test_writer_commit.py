@@ -168,6 +168,7 @@ class Archiving(Committed):
         super().setUp()
         connect = sqlite3.connect
         for change in (mock.patch.dict(os.environ, {"ITL_ORIGINALS_HOME": str(self.root / "archive"), "ITL_ORIGINALS_OFF": "",
+                                                    "ITL_ORIGINALS_CACHE": str(self.root / "archive-cache"),
                                                     "ITL_ORIGINALS_RESERVE": "0", "ITL_ORIGINALS_UPLOAD": "manual"}),
                        mock.patch.object(sqlite3, "connect", lambda *args, **how: connect(*args, **how, factory=Unhurried)),
                        mock.patch.object(os, "fsync"), mock.patch.object(sync, "log"), mock.patch.object(writer_commit, "jj", return_value="disk mine"),
@@ -385,13 +386,16 @@ class Archiving(Committed):
         self.cut_off()
         self.assertEqual(sorted(self.shown()), [False, True])  # the new folder can be caught up, the first one can't
 
-    def warned(self, what=artifacts.Archive, name="capture_stream"):
-        """What a commit says whose archiving fails, also when the private log fails. It names nothing of what it could not archive."""
-        with mock.patch.object(what, name, side_effect=OSError("made-up detail")), mock.patch.object(sync, "log", side_effect=OSError("nor the log")):
+    KEEP = "Keep the affected run records unchanged in place until their archiving is verified: a retry reads only what remains. "
+    NOTED, UNSURE = KEEP + "A retry is noted (artifacts.py status)", KEEP + "A retry can't be confirmed: commit or sync again in the affected workspace"
+
+    def warned(self, what=artifacts.Archive, name="capture_stream", fault=OSError("made-up detail"), log=OSError("made up: nor for the log")):
+        """What a commit says whose archiving fails, after its count. It names nothing of what it could not archive."""
+        with mock.patch.object(what, name, side_effect=fault), mock.patch.object(sync, "log", side_effect=log):
             self.assertEqual(self.plain(), 0)
         said = self.said.getvalue()
-        self.assertNotRegex(said, "made-up|events|own|another/|loop-summaries|" + str(self.place))
-        return said
+        self.assertNotRegex(said, "made.up|events|own|another/|loop-summaries|" + str(self.place))
+        return said.partition(" What is committed stands. ")[2].strip()
 
     def told(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -402,48 +406,56 @@ class Archiving(Committed):
         """The retry is quiet and the status empty, whether the version that failed was kept or lost."""
         first, second = "first version\n", "other version\n"  # of one size
         for fate, change, kept in (("unchanged", lambda: None, {first}), ("rewritten", lambda: self.record.write_text(second), {second}),
-                                   ("deleted", lambda: self.record.unlink(), set())):
+                                   ("deleted", lambda: self.record.unlink(), set()), ("archived before", lambda: self.record.write_text(second), {first, second})):
             with self.subTest(fate):
                 self.work_in(fate)
                 self.record.write_text(first)
-                self.assertRegex(self.warned(), r"Don't rewrite or delete the run records of this workspace: a retry archives only what it still finds\. Any workspace's next")
-                line, limit = self.told()
-                self.assertIn("Don't rewrite or delete its files until then", line)
-                self.assertIn("doesn't show whether an earlier version was lost", limit)
+                if fate == "archived before":
+                    self.assertEqual((self.plain(), self.said.getvalue(), self.told()), (0, "", []))
+                else:
+                    self.assertEqual(self.warned(), self.NOTED)
+                    line, limit = self.told()
+                    self.assertTrue(line.endswith("a retry is noted for the next commit or sync"))
+                    self.assertIn("Whether an earlier version was archived stays unknown", limit)
                 change()
-                self.work_in("another")
+                self.work_in(fate if fate == "archived before" else "another")
                 self.assertEqual((self.plain(), self.said.getvalue(), self.told()), (0, "", []))
                 self.assertEqual({digest for key, digest, _ in self.archived() if f"/{fate}/" in key},
                                  {hashlib.sha256(text.encode()).hexdigest() for text in kept})
 
-    def test_a_warning_promises_other_workspaces_only_when_the_retry_is_noted(self):
+    def test_a_warning_says_that_a_retry_is_noted_only_when_the_note_can_be_read(self):
+        def note_closed(*_, **__):
+            for note in (self.place / "archive/run-records-owed").iterdir():
+                note.chmod(0)
+            raise OSError("made-up detail")
+
         self.write("no note\n")
         self.write("healthy\n", "beside.md")
-        self.assertIn("NO retry is noted, only this workspace's next commit or sync is sure to try", self.warned(artifacts, "note_run_records"))
+        self.assertEqual(self.warned(artifacts, "note_run_records"), self.UNSURE)
         self.assertEqual((self.archived(), self.told()), (set(), []))
         self.work_in("another")
         self.assertEqual((self.plain(), self.archived()), (0, set()), "nobody else knows of it")
         self.work_in("own")
+        self.assertEqual(self.warned(fault=note_closed), self.UNSURE)
         self.assertEqual((self.plain(), self.said.getvalue(), self.archived()), (0, "", self.owed))
         self.cut_off()
         self.work_in("another")
-        self.assertIn("(1 OSError in another workspace). What is committed stands. Don't rewrite or delete the run records of the other workspace",
-                      self.warned())
-        self.write("both\n")
-        self.assertIn("the run records of either workspace", self.warned())
+        self.assertEqual(self.warned(log=None), self.NOTED + ". The hook log has the details")
+        self.assertEqual(self.warned(fault=note_closed), self.UNSURE)
+        self.assertEqual((self.plain(), self.waiting() == ["own"]), (0, False), "a closed note names no workspace")
         with mock.patch.object(self.services.traces, "seal_run_records", None):
-            self.assertRegex(self.warned(), r"Don't rewrite or delete the run records of this workspace.* and none is sure\n\Z")
+            self.assertEqual(self.warned(), self.UNSURE)
 
     # guards: esc-35e48833140a4bd3aa200713044809a9
     def test_the_status_never_takes_what_it_cannot_read_for_nothing_owed(self):
         self.cut_off()
         theirs, notes = self.record.parents[1], self.place / "archive/run-records-owed"
-        self.assertIn("the next commit or sync tries again", self.told()[0])
+        self.assertIn("a retry is noted", self.told()[0])
         theirs.rename(self.place / "aside")
-        self.assertIn("Whether its records can still be archived is unknown", self.told()[0])
+        self.assertIn("gone, replaced or not readable: a retry can't be confirmed", self.told()[0])
         self.addCleanup(notes.chmod, 0o700)
         notes.chmod(0)
-        self.assertRegex(self.told()[0], r"run-records-owed, gone, replaced or not readable\.")
+        self.assertRegex(self.told()[0], "run-records-owed, gone, replaced or not readable")
 
     def test_the_hook_of_a_plain_commit_tells_the_agent_what_is_not_archived(self):
         services = mock.Mock(**{"repo.jj_commits.return_value": [{"immutable": False, "description": "Mine"}], "repo.session_trailers.return_value": []})

@@ -443,7 +443,8 @@ def archive_run_records(services, root, missed=None):
         services.traces.seal_run_records(root / "llm-dlc/loop-summaries", missed)
     except Exception as exc:
         missed.append(f"run records NOT archived yet ({type(exc).__name__}). What is committed stands. "
-                      "Don't rewrite or delete the run records of this workspace: a retry archives only what it still finds, and none is sure")
+                      "Keep the affected run records unchanged in place until their archiving is verified: a retry reads only what remains. "
+                      "A retry can't be confirmed: commit or sync again in the affected workspace")
         with contextlib.suppress(OSError):
             print(missed[-1], file=sys.stderr)
 

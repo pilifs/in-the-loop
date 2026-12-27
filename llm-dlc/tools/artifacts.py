@@ -3308,11 +3308,10 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {status['marks_waiting']} mark(s) of a withdrawal or a closed log wait to be published to the store")
                 for folder, there in status["run_records_owed"]:
                     print(f"  run records not archived yet: {folder}, " + (
-                        "the next commit or sync tries again. Don't rewrite or delete its files until then" if there else
-                        "gone, replaced or not readable. Whether its records can still be archived is unknown"))
+                        "a retry is noted for the next commit or sync" if there else "gone, replaced or not readable: a retry can't be confirmed"))
                 if status["run_records_owed"]:
-                    print("    A retry archives only what it still finds. Once a folder is no longer named here, its files were read again. "
-                          "That doesn't show whether an earlier version was lost before")
+                    print("    Keep these files unchanged in place until their archiving is verified. A retry reads only what remains. Whether an "
+                          "earlier version was archived stays unknown, also when its folder is no longer named here")
                 for e in status["errors"]:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":
