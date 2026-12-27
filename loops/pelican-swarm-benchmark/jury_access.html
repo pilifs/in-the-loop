@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_HASH__'; script-src 'sha256-__SCRIPT_HASH__'">
+<title>Pelican Workshop · Does “every time” hold?</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#163941;--sea:#146253;--paper:#fffef9;--line:#cbd5cd;--quiet:#4d676c}
+body{max-width:1220px;margin:auto;padding:0 clamp(14px,3vw,42px) 36px;background:#f6f5ed;color:var(--ink);
+  font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1,h2,.brand{font:normal 31px/1.15 Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(29px,3.2vw,44px);margin:20px 0 6px}
+.brand{font-size:21px;font-weight:bold}
+header,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+header{padding:14px 0;border-bottom:1px solid var(--line)}
+button,input{border:1px solid var(--line);border-radius:6px;background:var(--paper);color:inherit;
+  font:inherit;min-width:0;padding:7px 11px}
+button,summary{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--sea);background:#ebf3ec}
+button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:white}
+:focus-visible{outline:3px solid #ae5325;outline-offset:2px}
+#groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+#groups button{display:flex;gap:11px;align-items:center;text-align:left;padding:12px}
+#groups strong{font:normal 32px Georgia,serif}
+main{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;align-items:start}
+aside,article{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+aside{font-size:14px}
+input{width:85px;flex:1}
+#jump{display:flex;gap:6px;margin:8px 0}
+small,footer,.note,#count{font-size:13px;color:var(--quiet)}
+#pitches{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-height:390px;overflow:auto;padding:5px;margin:6px -5px 0}
+#pitches button{padding:6px 1px;font-weight:500}
+#all{border:none;color:var(--sea);text-decoration:underline;padding:5px}
+#error{color:#932f1e}
+article{padding:clamp(14px,2vw,24px)}
+#answer{color:var(--sea);font-weight:650}
+#answer[data-group=no]{color:#9b331d}
+#answer[data-group=open]{color:#825109}
+#claim{font:20px/1.4 Georgia,serif;margin:9px 0 18px}
+#studies{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#studies:has(#wider[hidden]){grid-template-columns:1fr}
+h3{font-size:17px}
+table{width:100%;margin:6px 0;border-collapse:collapse}
+th{font-size:13px;text-align:left;color:var(--quiet)}
+tr{border-bottom:1px solid #e3e7e1}
+td,th{padding:4px 2px}
+td button{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;background:#e7f2eb;
+  border:1px solid transparent;color:#14564a;font-size:13px;padding:5px 8px}
+td button[data-verdict=N]{color:#872f1d;background:#fae0d7}
+td button[data-verdict="?"]{color:#694000;background:#fcebc7}
+td button[aria-current=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px}
+code{font:600 14px ui-monospace,monospace}
+#source{margin:16px 0 10px;background:#f2f3ec;padding:13px 15px;border-radius:6px}
+#where{margin:4px 0;font-weight:650}
+details{margin-top:9px;font-size:13px}
+details code{font-weight:400;font-size:13px}
+mark{background:#ffdc96;padding:2px}
+footer{margin-top:16px}
+footer p+p{margin-top:6px}
+@media(max-width:930px){
+ #groups{grid-template-columns:1fr 1fr;gap:6px}
+ #groups button{padding:8px}
+ main{grid-template-columns:1fr;gap:12px}
+ aside{padding:10px 14px}
+ #pitches{grid-template-columns:repeat(auto-fill,minmax(47px,1fr));max-height:94px}
+}
+@media(max-width:610px){
+ #studies{grid-template-columns:1fr}
+ #groups button{align-items:start;flex-direction:column;gap:0;font-size:13px}
+ #groups strong{font-size:27px}
+ td button{padding:7px}
+ #claim{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header><span class="brand">Pelican Workshop</span>
+<div role="group" aria-label="Claim scope">
+<button id="alone" aria-pressed="false">Jury alone</button>
+<button id="both" aria-pressed="true">Jury + Access</button>
+</div></header>
+<h1>“Both models gave this rewrite an overall yes every time.”</h1>
+<p id="scope"></p>
+<noscript>Enable JavaScript to inspect this local file.</noscript>
+<nav id="groups" aria-label="Filter by Access verdicts"></nav>
+<main>
+<aside>
+<label for="find"><b>Find a Jury pitch</b></label>
+<div id="jump"><input id="find" type="search" inputmode="numeric" placeholder="Pitch number"><button id="go">Go</button></div>
+<p id="error" role="alert"></p>
+<div class="row"><span id="count" role="status"></span><button id="all">Show all</button></div>
+<div id="pitches" role="group" aria-label="Eligible pitches"></div>
+</aside>
+<article>
+<div class="row" aria-live="polite"><h2 id="pitch"></h2><span id="answer"></span></div>
+<p id="claim"></p>
+<div id="studies">
+<section><h3>Jury alone</h3><p class="note">Two readings of the original rewrite</p>
+<div id="jury"></div>
+<p class="note">The duplicate was a fresh reading. The repeat used a different rewrite and is excluded.</p></section>
+<section id="wider"><h3>Added Access readings</h3><p class="note" id="accessNote"></p><div id="access"></div></section>
+</div>
+<section id="source">
+<b>Source cell</b> · Select a mark above to inspect it.
+<p id="where" aria-live="polite"></p>
+<p id="meaning"></p>
+<details><summary>Show the checked CSV header and line</summary>
+<p><code id="heading"></code></p><p><code id="line"></code></p>
+<p>Only the highlighted cell supplies this rating. Access records lookup, marks and attempts in that order.</p>
+</details>
+</section>
+<p class="note">The first mark scores the action, the second the condition. YY and YX count as yes.
+X means the reader saw no explicit condition. An N on either question gives no. All other pairs are unresolved.</p>
+</article>
+</main>
+<footer>
+<p>These are model judgments. The same rewrite can come with different prompts. The marks establish neither correctness nor writing quality, independence of the readings or the effect of giving reasons.</p>
+<p>Lookup choices, retries, chairs, panels and earlier supervisors add no reader verdicts.</p>
+<p id="mixed"></p>
+<details><summary>Checked editions and sample</summary><div id="pins"></div></details>
+</footer>
+<script type="application/json" id="data">__COMPARISON__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("data").textContent);
+const pitches = data.pitches;
+const groups = {yes:"All ten yes", no:"At least one no", open:"Unresolved, no negative", outside:"Outside sample"};
+const answers = {yes:"Supported across all 14 readings", no:"Contradicted by Access",
+                 open:"Wider claim unresolved", outside:"No Access comparison"};
+const words = {Y:"Yes", N:"No", "?":"Open"};
+const path = {jury:"jury-study/votes.csv", access:"access-study/ratings.csv"};
+const sampled = pitches.filter(p => p.access);
+const mixed = sampled.filter(p => p.group === "no" && Object.values(p.access.votes).includes("?")).length;
+let wide = true, current = pitches[0], filter = "";
+function add(parent, tag, text) {
+  const child = document.createElement(tag);
+  if (text !== undefined) child.textContent = text;
+  parent.append(child);
+  return child;
+}
+function highlight(id, row, index) {
+  const box = el(id);
+  box.replaceChildren();
+  row.split(",").forEach((cell, i) => {
+    if (i) box.append(",");
+    if (index === i) add(box, "mark", cell);
+    else box.append(cell);
+  });
+}
+function inspect(button) {
+  const {study, column, verdict} = button.dataset;
+  const record = current[study], header = data[study];
+  const index = header.split(",").indexOf(column);
+  const raw = record.row.split(",")[index];
+  const marks = study === "jury" ? raw : raw.split(".")[1];
+  el("where").textContent = path[study] + " · line " + record.line + " · " + column + " · " + raw;
+  el("meaning").textContent = "Action " + words[marks[0]].toLowerCase() + " · " +
+    (marks[1] === "X" ? "no explicit condition seen" : "condition kept " + words[marks[1]].toLowerCase()) +
+    " · overall " + (verdict === "?" ? "unresolved" : words[verdict].toLowerCase());
+  highlight("heading", header, index);
+  highlight("line", record.row, index);
+  for (const mark of document.querySelectorAll("td button")) mark.setAttribute("aria-current", mark === button);
+}
+function table(study, arms) {
+  const box = el(study), record = current[study];
+  box.replaceChildren();
+  if (!record) return;
+  const grid = add(box, "table");
+  grid.setAttribute("aria-label", study === "jury" ? "Jury verdicts" : "Access verdicts");
+  const head = add(grid, "tr");
+  for (const label of ["CSV line " + record.line, "Haiku", "Luna"]) add(head, "th", label).scope = "col";
+  for (const arm of arms) {
+    const tr = add(grid, "tr");
+    add(tr, "th", arm).scope = "row";
+    for (const model of ["Haiku", "Luna"]) {
+      const column = model + "." + arm, verdict = record.votes[column];
+      const raw = record.row.split(",")[data[study].split(",").indexOf(column)];
+      const marks = study === "jury" ? raw : raw.split(".")[1];
+      const button = add(add(tr, "td"), "button");
+      Object.assign(button.dataset, {study, column, verdict});
+      add(button, "code", marks);
+      add(button, "span", words[verdict]);
+      button.onclick = () => inspect(button);
+    }
+  }
+}
+function addedVerdicts(votes) {
+  const counts = ["Y","N","?"].map(code => votes.filter(v => v === code).length);
+  if (counts[0] === 10) return "All ten Access verdicts were also yes.";
+  const labels = ["yes", "no", "unresolved"];
+  const parts = counts.map((n, i) => n ? n + (n === 1 ? " was " : " were ") + labels[i] : "").filter(Boolean);
+  const last = parts.pop();
+  return "Of the ten Access verdicts, " + (parts.length ? parts.join(", ") + " and " : "") + last + ".";
+}
+function show(p) {
+  current = p;
+  el("find").value = "";
+  el("error").textContent = "";
+  el("pitch").textContent = "Pitch " + p.pitch;
+  el("answer").dataset.group = wide ? p.group : "yes";
+  el("answer").textContent = wide ? answers[p.group] : "Supported in Jury";
+  let sentence = "All four Jury verdicts on " + p.pitch + " were yes.";
+  table("jury", ["real","duplicate"]);
+  el("wider").hidden = !wide;
+  el("access").replaceChildren();
+  if (wide) {
+    if (p.access) {
+      sentence += " " + addedVerdicts(Object.values(p.access.votes));
+      el("accessNote").textContent = "Five policies for each model. Only the two marks count.";
+      table("access", ["closed","peer","author","bundled","separate"]);
+    } else {
+      sentence += " This pitch was outside the verified Access sample.";
+      el("accessNote").textContent = "No Access rating was requested. Cite only the four Jury readings.";
+    }
+  }
+  el("claim").textContent = sentence;
+  inspect(document.querySelector('td button[data-verdict="N"]') || document.querySelector('td button[data-verdict="?"]') ||
+          document.querySelector("#access button") || document.querySelector("#jury button"));
+  for (const item of el("pitches").children) {
+    const active = +item.textContent === p.pitch;
+    item.setAttribute("aria-pressed", active);
+    item.tabIndex = active ? 0 : -1;
+  }
+}
+function reveal() {
+  const box = el("pitches");
+  const chosen = box.querySelector('[aria-pressed="true"]');
+  box.scrollTop = chosen.offsetTop - box.firstElementChild.offsetTop;
+}
+function list(group, pick) {
+  filter = group;
+  const shown = pitches.filter(p => !filter || p.group === filter);
+  el("count").textContent = shown.length + " pitches";
+  for (const item of el("groups").children) item.setAttribute("aria-pressed", item.dataset.group === filter);
+  const box = el("pitches");
+  box.replaceChildren();
+  for (const p of shown) add(box, "button", p.pitch).onclick = () => show(p);
+  show(pick || shown[0]);
+  reveal();
+}
+function scope(on) {
+  wide = on;
+  el("alone").setAttribute("aria-pressed", !on);
+  el("both").setAttribute("aria-pressed", on);
+  el("groups").hidden = el("mixed").hidden = !on;
+  el("scope").textContent = pitches.length + " of 950 pitches earned four Jury yeses. " +
+    (on ? sampled.length + " also entered Access. Choose a group or look up a pitch." :
+          "Choose a pitch to inspect the original claim. Switch to Jury + Access to widen it.");
+  list("", current);
+}
+function find() {
+  const value = el("find").value.trim();
+  const p = /^\d+$/.test(value) && pitches.find(item => item.pitch === +value);
+  if (p) list(filter === p.group ? filter : "", p);
+  else el("error").textContent = "Choose a pitch with four Jury yeses from the list.";
+}
+for (const [key, label] of Object.entries(groups)) {
+  const item = add(el("groups"), "button");
+  item.dataset.group = key;
+  add(item, "strong", pitches.filter(p => p.group === key).length);
+  add(item, "span", label);
+  item.onclick = () => list(key);
+}
+el("mixed").textContent = mixed + " pitches with a no also have unresolved Access ratings. Each counts once in the no group.";
+add(el("pins"), "p", "Both studies reference the same Roundtable scorecard and original rewrite. Access sampled 380 of 950 pitches with seed " + data.seed + ".");
+for (const [file, digest] of Object.entries(data.pins)) add(el("pins"), "p", file + " · SHA-256 " + digest);
+el("pitches").onkeydown = event => {
+  const item = event.target;
+  const step = {ArrowRight:item.nextElementSibling, ArrowLeft:item.previousElementSibling,
+                Home:item.parentNode.firstElementChild, End:item.parentNode.lastElementChild}[event.key];
+  if (step) {
+    event.preventDefault();
+    step.click();
+    step.focus();
+  }
+};
+window.addEventListener("resize", reveal);
+el("alone").onclick = () => scope(false);
+el("both").onclick = () => scope(true);
+el("all").onclick = () => list("", current);
+el("go").onclick = find;
+el("find").onkeydown = event => { if (event.key === "Enter") find(); };
+scope(true);
+</script>
+</body>
+</html>
