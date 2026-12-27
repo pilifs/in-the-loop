@@ -81,9 +81,11 @@ class Story:
         self.start(owner, pair, task, **more)
 
     def close(self, owner, *tasks):
+        """Each seat is asked to close the round, and does."""
         for task in tasks:
             for seat in self.seats(self.pairs[owner, task]):
                 self.message(owner, seat, "close", task)
+                self.leave(owner, seat, task=task)
 
     def leave(self, owner, *seats, task):
         """These seats close their round themselves. No message asks for it."""
@@ -247,12 +249,14 @@ def three_pairs(s):
     s.hand("harbour", "legend")
     s.tell("task", owner="elm-1", task="guide", state="blocked", pair="Elm", after="legend", why="waits for the line")
     s.merge("harbour", "legend")
+    s.close("harbour", "legend")
     s.tell("task", owner="harbour", task="signpost", state="selectable", needs=["legend"])
     s.start("harbour", "Cedar", "signpost", needs=["legend"])
     s.facts[-1]["needs"] = ["legend"]
     s.trouble("a late contribution", "Fir")
     s.git.change("title-late", {"card.py": CAMPAIGN["title"]["card.py"].replace("upper", "title")})
     s.tell("task", owner="harbour", task="title", state="superseded", pair="Fir", revision="title-late", why="late, Birch is free", by="manager")
+    s.leave("harbour", "Fir-W", "Fir-R", task="title")
     s.start("harbour", "Birch", "title", what="follow-up")
     for task in ("title", "signpost"):
         s.hand("harbour", task)
@@ -332,8 +336,10 @@ def interrupted_manager(s):
     s.trouble("interrupted merge", "the manager")
     s.merge("harbour", "legend")
     s.message("harbour", "Cedar-W", "close", "legend")
+    s.leave("harbour", "Cedar-W", task="legend")
     s.trouble("one-sided close", "the manager")
     s.message("harbour", "Cedar-R", "close", "legend")
+    s.leave("harbour", "Cedar-R", task="legend")
     s.tell("question", id="q1", owner="harbour", about="legend", state="open")
 
 
@@ -390,6 +396,7 @@ def final_admission(s):
     combined = s.name(s.git.merge(revision, s.tip), "harbour")
     if s.advance("harbour", combined, s.merged["harbour"], revision, mainline=s.tip):
         s.put("harbour", "time")
+    s.close("harbour", "time")
     s.consolidate("harbour")
     s.whole("harbour")
     s.trouble("the reply is lost")

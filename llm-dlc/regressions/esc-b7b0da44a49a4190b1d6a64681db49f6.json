@@ -1,0 +1,55 @@
+{
+  "id": "esc-b7b0da44a49a4190b1d6a64681db49f6",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Campaign rehearsal",
+  "paths": [
+    "factory/campaign_rehearsal/facts.py",
+    "factory/campaign_rehearsal/examples.py"
+  ],
+  "head": "a74acbd6bab87e3c1a33ba0045a38feed276fbfd",
+  "submitted": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "firstFailure": "5baaf9638ed0353b5894a21eef757e3e1b10b136",
+  "integrated": "804ed2845e2ed6dfab68a01bb23c5d34ed8b8063",
+  "detectingRun": "lab-q113-e2, la-r's trials on 0ec0334e6485",
+  "symptom": "A pair got its next task, and a campaign finished, while a round of the pair whose work was over was still open. If the same task came back, the open round was forgotten.",
+  "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146",
+  "expected": "Both of a pair have closed a finished round before the pair or the task is given out again, and before the campaign finishes.",
+  "cause": "The judge only looked for open rounds when a seat was given back, and it remembered them by seat and task, not by round.",
+  "invariant": "A pair begins nothing new while a finished round of it is open.",
+  "miss": "missing scenario",
+  "whyMissed": "Two of the invented good runs broke the rule themselves. The dispatcher of the campaign had the rule, and nobody had compared the judge with it.",
+  "lesson": "For each refusal of a real part, ask whether the judge refuses the same step in an invented run.",
+  "strategy": "campaign-rehearsal",
+  "guards": [
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Reading.test_a_finished_round_is_closed_by_the_seat_itself_before_anything_new",
+      "strategy": "deterministic test",
+      "claim": "In two real runs a missing close stops the pair's next task and the end of the campaign.",
+      "control": "Both runs with every close are accepted.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+      }
+    },
+    {
+      "selector": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "strategy": "deterministic test",
+      "claim": "A run is broken if a finished round of either seat is open when the pair or the task is given out again, or when the campaign finishes.",
+      "control": "The same runs with each close are accepted, and a pair that only waits for an answer may get something else.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With either half of the rule taken out, the guard fails.",
+    "fixed": "The guard passes.",
+    "evidence": "llm-dlc/loops/campaign-rehearsal-lab-q113-results.md#found-with-q146"
+  },
+  "next": "Nothing is open.",
+  "fix": "e64a7bfae095e436d0696eaa192264d47854cac5"
+}

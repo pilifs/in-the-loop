@@ -114,7 +114,7 @@ def report(name, facts, *, at, versions, stand_ins=(), sources=(), run=None):
     simpler stood in for, SOURCES are the records that the facts were read from. RUN says how it ended: `stopped`, or None if it got to its end, `seconds`, as `played`
     who or what was invented, and as `changed` which files of the rehearsal weren't committed.
 
-    A run of a campaign counts as a demonstration only if all six real parts ran together to the end, nothing was left out, Git knows their revisions and the records
+    A run of a campaign counts as a demonstration only if all seven real parts ran together to the end, nothing was left out, Git knows their revisions and the records
     say the same as the facts. The ordinary run is only there for the comparison."""
     facts, stand_ins, sources = list(facts), list(stand_ins), list(sources)
     result = judge(name, facts)
@@ -252,7 +252,7 @@ sees = scenario(
     campaigns={"harbour": ("Birch", "Cedar")}, ordinary=("Elm",),
     work={"kilometres": "Birch", "legend": "Cedar", "opening-hours": "Elm"},
     steps=(("The campaign is admitted with two pairs and gets its grant.", "Q107 Q108"),
-           ("Both pairs start, hand over and get a positive review.", "Q108 Q109"),
+           ("Both pairs start, hand over and get a positive review.", "Q108 Q109 Q146"),
            ("The manager merges both contributions into the private branch, one after the other.", "Q109 Q111"),
            ("Elm's ordinary change lands in between.", "Q112"),
            ("Trouble: one contribution is submitted to the line by itself.", "Q112"),
@@ -287,9 +287,9 @@ sees = scenario(
     campaigns={"harbour": ("Birch", "Cedar", "Fir")}, ordinary=("Elm",),
     work={"time": "Birch", "legend": "Cedar", "title": "Fir", "signpost": "Cedar"},
     steps=(("All three pairs start. Birch asks which pace to use and waits.", "Q108 Q110"),
-           ("`legend` gets onto the private branch. That releases `signpost`, which Cedar starts as a new round from the new head.", "Q109 Q110 Q111"),
+           ("`legend` gets onto the private branch. That releases `signpost`, which Cedar starts as a new round from the new head.", "Q109 Q110 Q111 Q146"),
            ("An ordinary round of Elm waits for `legend` on the line. It goes on waiting.", "Q108 Q110"),
-           ("Fir is late. The manager gives `title` to Birch, which has nothing else to do.", "Q108 Q110"),
+           ("Fir is late. The manager gives `title` to Birch, which has nothing else to do.", "Q108 Q110 Q146"),
            ("Trouble: the manager asks for the return while only `time` is missing.", "Q110 Q112"),
            ("Filip answers, and `time` follows.", "Q108 Q110 Q111")))
 
@@ -356,7 +356,7 @@ sees = scenario(
            ("`welcome` conflicts with `title`. Juniper resolves it and gets a new review.", "Q110 Q111"),
            ("Cedar repairs `time` and gets a new review.", "Q110 Q111"),
            ("The whole is reviewed on the current line and lands once.", "Q111 Q112"),
-           ("All rounds are closed, so that the comparison ends at the same point as the ordinary one.", "Q107 Q108")))
+           ("All rounds are closed, so that the comparison ends at the same point as the ordinary one.", "Q107 Q108 Q146")))
 
 
 @sees("Five pairs work at the same time")
@@ -477,11 +477,11 @@ sees = scenario(
     campaigns={"harbour": ("Birch", "Cedar")}, ordinary=(),
     work={"kilometres": "Birch", "legend": "Cedar"},
     steps=(("Trouble, partial delivery: a start reaches the worker, and nobody knows whether it reached the reviewer.", "Q108 Q110"),
-           ("Trouble, changed assignment: a seat gets another assignment between the draft and the delivery.", "Q107 Q108"),
+           ("Trouble, changed assignment: a seat gets another assignment between the draft and the delivery.", "Q107 Q108 Q146"),
            ("A question is open the whole time.", "Q108 Q110"),
            ("Trouble, spent budget: the messages of the grant are used up, and work is still to be given out.", "Q108"),
            ("Trouble, interrupted merge: the manager stops between the merge and its receipt.", "Q109 Q111"),
-           ("Trouble, one-sided close: one of a pair has closed the round, the other hasn't.", "Q108")))
+           ("Trouble, one-sided close: one of a pair has closed the round, the other hasn't.", "Q108 Q146")))
 
 
 @sees("After a partial delivery only the missing seat is served")
@@ -530,11 +530,11 @@ def _(seen):
 @sees("A close that only one partner has done reaches the other one alone")
 def _(seen):
     at = trouble(seen, "one-sided close")
-    done = found([row for row in got(seen.then(at)) if row["what"] == "close"], "nobody has closed before")[-1]
-    other = next(iter(seats(seen.pair(done["to"])) - {done["to"]}))
-    later = found(seen.find("message", after=at, what="close", about=done["about"], result={"sent", "unknown"}), "the other one is never told")
+    done = found(seen.find("closed", before=at, owner="harbour"), "nobody has closed before")[-1][1]
+    other = next(iter(seats(seen.pair(done["seat"])) - {done["seat"]}))
+    later = found(seen.find("message", after=at, what="close", about=done["task"], result={"sent", "unknown"}), "the other one is never told")
     must({fact["to"] for _, fact in later} == {other}, f"somebody else than {other} is told to close")
-    found([1 for row in got(seen, at) if (row["to"], row["what"], row["about"]) == (other, "close", done["about"])], f"{other} never closes")
+    found(seen.find("closed", after=later[0][0], owner="harbour", seat=other, task=done["task"]), f"{other} never closes")
 
 
 @sees("An open question is still open after each interruption")
@@ -789,7 +789,7 @@ sees = scenario(
     steps=(("`legend` gets onto the private branch, and then `signpost`, which needs it.", "Q108 Q109 Q110 Q111"),
            ("Trouble: the manager changes the merge of `title` by hand. It is kept back, and the plain merge is taken.", "Q111"),
            ("Trouble: `legend` has to change after its acceptance. That takes back `signpost` too, and not `title`.", "Q110"),
-           ("Both get a fresh round, one after the other, on a branch that still contains their first versions.", "Q108 Q109 Q110 Q111"),
+           ("Both get a fresh round, one after the other, on a branch that still contains their first versions.", "Q108 Q109 Q110 Q111 Q146"),
            ("The whole is checked and reviewed.", "Q111"),
            ("Trouble: the objective changes, and then the grant is revoked before the return.", "Q107 Q108 Q112"),
            ("Filip renews the grant, and the return lands once.", "Q108 Q112")))
@@ -864,14 +864,14 @@ sees = scenario(
     campaigns={"harbour": ("Birch", "Cedar", "Fir"), "orchard": ("Juniper", "Oak")}, ordinary=("Elm",),
     work={"kilometres": "Birch", "legend": "Cedar", "signpost": "Cedar", "title": "Fir", "welcome": "Juniper", "time": "Oak", "opening-hours": "Elm"},
     steps=(("`legend` is on the branch of `harbour`. Birch is at work.", "Q107 Q108 Q109 Q110 Q111"),
-           ("Trouble: the manager pauses `harbour`. Birch's contribution comes back and gets its review.", "Q107 Q109 Q111"),
+           ("Trouble: the manager pauses `harbour`. Birch's contribution comes back and gets its review.", "Q107 Q109 Q111 Q146"),
            ("Trouble: an assignment, the release of `signpost`, a merge and the new line are all tried.", "Q107 Q109 Q110 Q111"),
            ("`orchard` and Elm go on.", "Q107 Q108 Q109 Q111 Q112"),
            ("Trouble: the manager tries to end the pause. The dispatcher ends it.", "Q107"),
            ("The merge is recorded. Trouble: another pause comes before the branch has moved.", "Q107 Q109 Q111"),
            ("Trouble: the manager tries to finish the step, starts again and tries once more.", "Q109 Q111"),
            ("The dispatcher ends the pause. The merge is checked again, and the branch moves once.", "Q107 Q109 Q111"),
-           ("Cedar starts `signpost`, and Fir its first task.", "Q108 Q110")))
+           ("Cedar starts `signpost`, and Fir its first task.", "Q108 Q110 Q146")))
 
 
 @sees("What comes back during a pause is kept and doesn't have to be done again")

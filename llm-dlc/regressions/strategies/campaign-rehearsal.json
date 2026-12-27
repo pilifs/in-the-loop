@@ -143,9 +143,9 @@
     },
     {
       "strategy": "deterministic test",
-      "claim": "A run that the parts can't finish yet says what is missing, and an answer that is told twice is no second question.",
+      "claim": "What the real parts wrote in four whole runs shows each observation, and an answer that is told twice is no second question.",
       "tests": [
-        "factory/test_campaign_rehearsal.py::Reading.test_the_kept_runs_show_what_the_real_parts_can_do_and_name_the_rest"
+        "factory/test_campaign_rehearsal.py::Reading.test_the_kept_runs_show_what_the_real_parts_can_do"
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Judge.test_every_observation_notices_its_spoiled_run",
       "reason": "The records are those of real runs, so the result can't have been written to please the judge. What another version of the parts would write isn't part of it."
@@ -159,6 +159,29 @@
       ],
       "alternative": "factory/test_campaign_rehearsal.py::Words.test_no_sequence_is_kept_of_parts_that_have_been_changed_here",
       "reason": "Both are decided before anything runs, so nothing has to run for it."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Every field of a real record is compared with what the other records say, or the open list names it with a reason.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_each_field_of_a_message_or_a_round_is_compared_or_named_as_open",
+        "factory/test_campaign_rehearsal.py::Reading.test_each_field_of_the_queue_is_compared_or_named_as_open",
+        "factory/test_campaign_rehearsal.py::Reading.test_each_field_of_a_decision_is_compared_or_named_as_open",
+        "factory/test_campaign_rehearsal.py::Reading.test_each_field_of_a_return_is_compared_or_named_as_open",
+        "factory/test_campaign_rehearsal.py::Reading.test_each_field_of_the_writer_and_of_an_ordinary_message_is_compared_or_named_as_open",
+        "factory/test_campaign_rehearsal.py::Reading.test_the_reader_stops_for_each_field_that_the_same_check_compares"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Reading.test_each_check_of_the_reader_stops_it_at_a_record_that_does_not_fit",
+      "reason": "A table of spoiled records has only the cases that somebody thought of. These tests change each field of a real run. A run that is wrong in several records at once and agrees with itself isn't part of it."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "In a real run, a finished round without the seat's own close stops the pair's next task and the end of the campaign.",
+      "tests": [
+        "factory/test_campaign_rehearsal.py::Reading.test_a_finished_round_is_closed_by_the_seat_itself_before_anything_new"
+      ],
+      "alternative": "factory/test_campaign_rehearsal.py::Judge.test_every_general_rule_notices_its_spoiled_run",
+      "reason": "The invented runs once had the same mistake as the judge. The records of the real parts can't."
     }
   ]
 }

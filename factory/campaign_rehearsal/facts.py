@@ -23,7 +23,7 @@ FACTS = {
     "head": ("owner before result", "after adds why mainline affected contains edits step"),  # contains: what is in it, edits: what no automatic merge gives
     "step": ("id owner before after adds", ""),                      # a decision to move the branch that is recorded, and hasn't moved it yet
     "joined": ("owner seat task", ""),                               # a seat is in a round. No record names the task of an ordinary one, so the round stands for it
-    "closed": ("owner seat task", ""),                               # a seat closes its round itself, which it may at any time
+    "closed": ("owner seat task", ""),                               # a seat closes its round itself, which it may at any time. A message can only ask for it
     "freeze": ("owner revision base", ""),                           # what goes to the review of the whole. An older attempt is worth nothing from then on
     "tried": ("owner would why", "by"),                              # a step that was refused, and the facts that it would have made
     "hold": ("revision state", "owner"),                             # of a revision, or with an owner of a whole campaign for this one reason
@@ -205,6 +205,8 @@ class Seen:
         if was != now == "consolidating" and (left := sorted(task for (of, task), row in self.tasks.items() if of == owner and row["state"] in ("assigned", "active", "blocked")) or self.owed(owner)):
             self.wrong(f"{owner} consolidates, and {', '.join(left)} is still open")
         if was == "active" and now == "consolidating":
+            if left := self.unfinished(owner, lambda seat, task: True):
+                self.wrong(f"{owner} consolidates, and {left}")
             repair = self.repairs.pop(owner, None)
             if repair and (not repair.get("merged") or self.tasks[owner, repair["task"]]["state"] != "on branch"):
                 self.wrong(f"{owner} freezes again without the correction")
@@ -337,9 +339,7 @@ class Seen:
         if row["what"] == "revision" and row["owner"] in self.life and self.verdicts.get((row["owner"], task.get("revision"))) != "no" and NO_MESSAGE not in self.gaps:
             self.gaps.append(NO_MESSAGE)
         round_ = row["owner"], row["to"], row["about"]
-        if row["what"] == "close":
-            self.unclosed.discard(round_)
-        elif row["what"] in WORK:
+        if row["what"] in WORK:  # reading that a round is over doesn't end it, only the seat's own `closed` does
             self.given[round_] = self.at, row.get("session", 1)
             # A campaign may give a waiting pair more work, an ordinary round comes after the last one
             if others := sorted(owner for owner, seat, _ in self.unclosed if seat == row["to"] and owner != row["owner"] and not {owner, row["owner"]} & set(self.life)):
@@ -405,6 +405,8 @@ class Seen:
             if row.get("after") and not any(row["after"] in line["brings"] for line in self.lines):
                 self.wrong(f"{name} is {state} before {row['after']} is on the line")
         if state == "assigned":
+            if campaign and (left := self.unfinished(owner, lambda seat, task: task == name or self.pair(seat) == row.get("pair"))):
+                self.wrong(f"{name} is given out, and {left}")
             self.assigned[owner, name] = self.at
             if campaign and fact.get("by") not in (None, "manager"):
                 self.wrong(f"{name} is given out by {fact['by']}, and in {owner} only the manager can")
@@ -430,6 +432,12 @@ class Seen:
         if state == "on branch":
             self.since[owner, name] = self.at
         self.tasks[owner, name] = row
+
+    def unfinished(self, owner, which):
+        """Who still has a round open whose work is over: it is on the branch or taken back. A pair that only waits may get something else."""
+        left = [(seat, task) for of, seat, task in sorted(self.unclosed) if of == owner and which(seat, task) and (
+            self.tasks.get((owner, task), {}).get("state") in ("on branch", "superseded") or self.tasks.get((owner, task), {}).get("pair") != self.pair(seat))]
+        return ", ".join(f"{seat} hasn't closed {task}" for seat, task in left)
 
     def told(self, owner, seat, task):
         """Whether the seat has got this assignment of the task, and has no other one since."""

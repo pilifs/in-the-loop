@@ -1,41 +1,54 @@
 # The campaign rehearsal
 
-**Not ready for a real campaign.** All eleven scenarios ran once on 27 December 2026 with Q107 to Q112, in throwaway folders with invented members. Six went as they should,
-four have a gap at a step that these versions can't do, and one showed a fault: a return lands although its grant was revoked. None counts as a demonstration, because the rehearsal itself
-told the queue about each delivery. The [guide](../../factory/campaign_rehearsal/README.md) says how the rehearsal works, and the [operator guide](../../factory/campaign_rehearsal/operator-guide.md) how a campaign would be run.
+**Not ready for a real campaign yet, and two known points are left.** All eleven scenarios ran on 27 December 2026 with Q107 to Q112 and Q146, in throwaway folders with invented members. Nine of them count as a demonstration.
+In one, no message can ask for a correction. In one, a return lands although its grant was revoked, and that needs a decision of Filip.
+The [guide](../../factory/campaign_rehearsal/README.md) says how the rehearsal works, and the [operator guide](../../factory/campaign_rehearsal/operator-guide.md) how a campaign would be run.
 
 ## The joint rehearsal
 
-It ran on `593594ee16da`. That is `be6b9d8e73df` of the line with the scripts of the rehearsal, and every part stood there as it was reviewed. LAB and la-r had each checked before that the six
-reviewed parts are on the line and that no hold was known. **Q146 had landed on the line twelve minutes before and took no part.** So each gap below is one of these versions.
+It ran on `e64a7bfae095`. That is `9e4003777826` of the line with a new version of the rehearsal, and every part stood there as it was reviewed. LAB and la-r had each checked before that the seven
+reviewed parts are on the line and that no hold was known.
 
 | Scenario | Seen | Result | What is missing or wrong |
 | --- | --- | --- | --- |
-| `two-pairs` | 5 of 5 | As it should | |
-| `two-campaigns` | 5 of 5 | As it should | |
-| `final-admission` | 14 of 14 | As it should | |
-| `closure` | 5 of 5 | As it should | |
-| `abandonment` | 5 of 5 | As it should | |
-| `pause-at-the-return` | 7 of 7 | As it should | |
-| `three-pairs` | 3 of 6 | Stopped by a gap | No pair gets a second task after an accepted one, so `signpost` and `time` stay undone |
-| `pause-at-work` | 7 of 8 | Stopped by a gap | The same, after the pauses |
-| `interrupted-manager` | 6 of 7 | Stopped by a gap | The partner can't be told to close |
+| `two-pairs` | 5 of 5 | Demonstrated | |
+| `three-pairs` | 6 of 6 | Demonstrated | |
+| `two-campaigns` | 5 of 5 | Demonstrated | |
+| `interrupted-manager` | 7 of 7 | Demonstrated | |
+| `final-admission` | 14 of 14 | Demonstrated | |
+| `closure` | 5 of 5 | Demonstrated | |
+| `abandonment` | 5 of 5 | Demonstrated | |
+| `pause-at-work` | 8 of 8 | Demonstrated | |
+| `pause-at-the-return` | 7 of 7 | Demonstrated | |
 | `five-pairs` | 5 of 7 | Went to its end without two messages | Nobody can ask for the two corrections. The pairs began them without a message, and the whole landed once |
 | `selective-review` | 5 of 6 | **Broken** | The grant is revoked right before the return, and the writer lands it |
 | `ordinary` | 6 of 6 | For the comparison | |
 
+**Demonstrated** means that the real parts ran together to the end of the scenario, that nothing stood in for them or was left out, and that every fact follows from their records. It says nothing about real sessions.
+
 The parts refused 31 steps that the scenarios try on purpose. Each was refused for the expected reason, and nothing had changed afterwards. The judge refuses 30 of them too. It has no rule for the last one, an ordinary message that waits for a landing.
-Six more steps had to be left out. The file of each run names them with the part's own words.
+The queue took 144 steps from Q146. The rehearsal works out for each of them which records make it true, and all agree.
 
-**la-r checked it independently.** Eight runs were repeated in la-r's own workspace, with the same counts, observations and order of events: `two-pairs`, `three-pairs`, `two-campaigns`, `interrupted-manager`, `closure`, `abandonment`,
-`pause-at-the-return` and `ordinary`. A repeat of `pause-at-work` hit la-r's limit of 52 seconds. `five-pairs`, `final-admission` and `selective-review` take about a minute or longer and were only judged again from the saved files. All twelve files give the same result once more: 2,338 records, 1,142 facts and 73 of 81 observations.
-la-r also followed the revoked grant through the journal, the writer's record, the line and the receipt. It wasn't renewed anywhere in between.
+**la-r checked it independently.** Seven runs were repeated in la-r's own workspace on the same revision, with the same counts, observations and order of events: `two-pairs`, `two-campaigns`, `interrupted-manager`, `closure`, `abandonment`,
+`pause-at-the-return` and `ordinary`. The other five were only judged again from the saved files. All twelve files give the same result once more: 2,664 records, 1,255 facts and 78 of 81 observations.
+la-r also followed the 13 connections and the 144 steps, and the revoked grant up to the landing.
 
-**Simulated:** in each campaign the queue heard of deliveries and of the work from the rehearsal. In every run a message arrived because the rehearsal said so, and all participants, the operator's key and the clock were invented.
+**After the run the reader became stricter.** It is described [below](#found-with-q146). The stricter reader finds the same facts in the same files, so nothing had to run again.
+
+**Simulated:** in every run a message arrived because the rehearsal said so, and all participants, the operator's key and the clock were invented.
 Nobody read or answered anything. No waiting of people was measured, so nothing here says how long a campaign takes.
 
 The twelve files hold every record, the facts read from them and the judge's answers. They are kept with the handoff report, and `results FOLDER` judges them again. The list of their digests has the SHA-256
-`b1b3e3b6644fac20d4cec0aebac978d3eb6ad54ec8f15791758d3a1e9434f568`.
+`932eb220a63f3463be8c5307a14dcde0791bb567c2099fb8a99e68aecf913240`.
+
+### The two runs before
+
+**The first one, without Q146,** ran on `593594ee16da` earlier the same day, with 73 of 81 observations. Q146 had landed twelve minutes before and took no part. The rehearsal itself told the queue about each delivery, so no scenario could count as a demonstration.
+`three-pairs`, `pause-at-work` and `interrupted-manager` stopped, because no pair could get a second task and no message could close a round. The revoked grant and the missing correction were the same as now. la-r repeated eight of its runs.
+Its list of digests has the SHA-256 `b1b3e3b6644fac20d4cec0aebac978d3eb6ad54ec8f15791758d3a1e9434f568`.
+
+**The second one,** with Q146 on `0ec0334e6485`, showed two mistakes of the rehearsal and none of the parts. The script of `selective-review` didn't close its last two rounds, so the campaign couldn't finish. The reader didn't repeat what a task needs when its work begins, so
+`three-pairs` lacked one observation. Both are repaired, and its results don't count.
 
 ## What a campaign saves, and what it costs
 
@@ -46,12 +59,15 @@ The same five contributions, once as a campaign and once under ordinary Pairs. T
 | Signatures of the invented operator, who stands for Filip | 1 grant | 13, one for each message |
 | Landings by the watcher | 1 | 6 |
 | States of the line on which the check of the whole failed | 0 | 2 |
-| Messages to a seat | 10. The 4 for the corrections and the 10 for the close couldn't be sent, and the pairs closed by themselves | 26 |
-| Decisions of a manager | 6, and 5 merges on the private branch | 0 |
-| Actions of the dispatcher | 9: admit, start, close, and take or give back seats | 0 |
+| Messages to a seat | 20: 10 to start and 10 to close. The 4 for the corrections couldn't be sent | 26 |
+| Records of a manager's decisions | 6: five assignments and the end of the work. Beside them 7 trials, 5 merges on the private branch and 10 messages to a pair | 0 |
+| Records of the dispatcher's steps | 10: admit, start the campaign, start its private integration, connect the queue, close, and give back five pairs | 0 |
 | Reviews | 7 of contributions and 1 of the whole | 7 of contributions |
 | Contributions handed over again | 2 | 2 |
 | Checks of the whole after the first | 6 | 5, and only because the rehearsal ran them. Ordinary Pairs has none |
+
+The two rows with records count what the parts wrote down, not how often somebody has to act. The number 9 for the dispatcher, which `facts.counts` gives, is another measure: it counts the facts of the judge, takes the admission twice, as campaign and as seats, and
+has neither the start of the integration nor the connection.
 
 - **What disappears:** a signature for each message, five landings, and the states in which the line is wrong.
 - **What moves to the manager:** assigning, merging, trying the whole and asking for the return.
@@ -65,17 +81,15 @@ Repairs in the usual scope needed no decision of Filip: both corrections in `fiv
 
 ## Can the Factory run campaigns now?
 
-**No.** The parts that ran keep their promises in most places: private work can't land by itself, a pause holds back assignments, merges, the return and the end, a lost reply never lands a return twice, and a wrong combination stays off the branch and the line.
-Four things stand in the way:
+**Not yet.** In these folders the parts keep their promises almost everywhere: private work can't land by itself, a pause holds back assignments, merges, the return and the end, a lost reply never lands a return twice, a wrong combination stays off the branch and the line,
+and a pair gets its next task only after both have closed the last round. Three things stand in the way:
 
 1. **A revoked grant doesn't stop the return.** Filip has to decide which part stops it. LAB recommends that a revocation pauses the campaign in the same step. The builders of the writer's guard recommend a check at the writer's
    last decision. Both can be done.
-2. **A second task and the close** failed on these versions. Q146 connects them and has to be rehearsed.
-3. **No message can ask for a correction** of a contribution that is right alone and doesn't fit the others. Nobody has this yet.
-4. **Real sessions, keys and waiting times** were never part of it, nor were a crash of the computer, the archive and the publication after a landing.
+2. **No message can ask for a correction** of a contribution that is right alone and doesn't fit the others. Nobody has this yet.
+3. **Real sessions, keys and waiting times** were never part of it, nor were a crash of the computer, the archive and the publication after a landing.
 
-**What makes this result invalid:** another version of one of the six parts, of ordinary Pairs or of the writer, another judge, or a file whose digest isn't in the list. Then the scenarios run again. On `d48df8ca035d` of the line
-only the tests of this folder ran, and they passed. The line had a changed membership part there, so none of the results above carries over to it.
+**What makes this result invalid:** another version of one of the seven parts, of ordinary Pairs or of the writer, a weaker judge, or a file whose digest isn't in the list. Then the scenarios run again.
 
 ## How it was prepared
 
@@ -220,6 +234,24 @@ la-r tried changed records against the saved runs. Two kinds went by at first, a
 - **An answer of the writer wasn't tied to its attempt.** The refusal of an earlier attempt could stand for a later one. Now each request, refusal and landing has to name the attempt, the base, what it replaces and the landing record.
 
 LAB's own check showed one wrong claim: that no ordinary round can wait for the line. It can, and in `three-pairs` it does. The dispatcher keeps its message back until `legend` has landed.
+
+### Found with Q146
+
+**The judge counted a round as closed when its seat had only read the message about it.** The record is [esc-4cb3d93c8dd94981856593c91e86c629](../regressions/esc-4cb3d93c8dd94981856593c91e86c629.json). It was so from edition 1 on, and the invented good runs had the same mistake.
+Q146 counts only the seat's own close, and the first single step with it showed the difference. In a run where all five pairs read the message and nobody closes, `5baaf9638ed0` and `a74acbd6bab8` both say that every round is closed.
+Now that run lacks the evidence. The first joint rehearsal isn't affected, because no message could ask for a close there and every pair closed by itself.
+
+**A pair could begin its next task while a finished round of it was still open.** The record is [esc-b7b0da44a49a4190b1d6a64681db49f6](../regressions/esc-b7b0da44a49a4190b1d6a64681db49f6.json), and la-r found it. The judge asked for open rounds only when a seat was given back. The dispatcher of the campaign
+had refused such a start all along, and two of the invented good runs did it. Now the judge refuses it too, and also a campaign that finishes with an open round.
+
+**A step of the queue named records, and nobody asked whether they were the right ones.** la-r let the queue count a mere delivery as work, and the run still was a demonstration. This was in `0ec0334e6485` only, which never landed. The reader now works out
+for each step which records of the assignment make it true and compares the list, its order, the version of the task and the digest.
+
+**Then every field was tried.** la-r went on and found a message under another grant, a round closed under the name of another one and a reviewer joining as a worker, all of them in a changed copy of a real run that still counted. So each field of each record in a real run was changed once,
+about 2,000 changes in `two-pairs`. The reader now checks for every record who wrote it, as of which state of the campaign, and whether it names its own document. Where two parts record the same thing, both have to say the same. What is still not compared stands in a list in the test file, by kind and with
+the reason, for example the text of an ordinary message or the folder of a workspace. A test changes each field once more and fails for any other one. The reader also doesn't check a signature, because the key is invented, and doesn't compare the landing record of ordinary work as it does for a return. All records of the twelve runs pass the stricter reader with the same facts.
+
+FAC found that the reader took every message of a campaign for one by its manager. The parent message comes from the advisor, and it can be read now. No run has sent one.
 
 ### Not run in edition 2
 

@@ -30,8 +30,12 @@ PRIVATE = "private work of the campaign harbour"
 
 def merge(camp, task, change=None):
     """Hand over, review, try and take in one contribution."""
-    trial, result = camp.try_out(camp.hand(task, change or CAMPAIGN[task]))
-    assert result == "passed", f"{task}: {result}"
+    takes_in(camp, camp.hand(task, change or CAMPAIGN[task]))
+
+
+def takes_in(camp, review):
+    trial, result = camp.try_out(review)
+    assert result == "passed", result
     camp.advance(trial)
 
 
@@ -109,8 +113,7 @@ def interrupted_manager(r):
     other = c.assign("Cedar", "cedar-1")
     late = partial(c.desk.draft, c.manager, c.grant, "start", item=c.held[other]["item"])
     r.trouble("changed assignment", "Cedar-W")
-    c.change("withdrawn", task=c.tasks[other], item=c.held[other]["item"])
-    c.change("reconcile", task=c.tasks[other], item=c.held[other]["item"])
+    c.take_back(other)
     c.assign("Cedar", "cedar-2")
     r.refused(MANAGER, "assignment no longer outstanding", late, c.message("Cedar-W", "start", other, session=1), campaign="harbour")
     r.trouble("spent budget")
@@ -126,9 +129,11 @@ def interrupted_manager(r):
     c.advance(trial, interrupted=True)
     c.again()
     c.advance(trial)
+    waiting = c.close(other, seats=1)
     r.trouble("one-sided close", "the manager")
+    c.again()
+    c.deliver(waiting)
     c.rooms[other][1].close()
-    ends_a_round(c, other, "Cedar")
     c.look()
 
 
@@ -211,14 +216,14 @@ def closure(r):
     c.permit()
     for task in (c.start("Birch", "birch-1"), c.start("Cedar", "cedar-1")):
         merge(c, task)
-        c.leave(task)
+        c.close(task)
     finish(c)
     birch = Pair(r, "Birch")
     birch.start("opening-hours")
     r.trouble("late instructions of former managers")
     item = c.held["legend"]["item"]
-    c.refused("a former manager", "", partial(c.desk.draft, former, old, "start", item=item), c.message("Birch-W", "start", "legend", generation=1))
-    c.refused(MANAGER, "", partial(c.desk.draft, c.manager, c.grant, "start", item=item), c.message("Birch-W", "start", "legend", generation=2))
+    c.refused("a former manager", "campaign permission revoked or replaced", partial(c.desk.draft, former, old, "start", item=item), c.message("Birch-W", "start", "legend", generation=1))
+    c.refused(MANAGER, "campaign is closed", partial(c.desk.draft, c.manager, c.grant, "start", item=item), c.message("Birch-W", "start", "legend", generation=2))
     assert not (why := land(r, birch.hand(ORDINARY["opening-hours"]))), why
     birch.leave()
 
@@ -227,7 +232,7 @@ def abandonment(r):
     c = Camp(r, "harbour", "Q900", ("Birch", "Cedar"), ("legend", "kilometres"))
     first = c.start("Cedar", "cedar-1")
     merge(c, first)
-    c.leave(first)
+    c.close(first)
     task = c.assign("Birch", "birch-1")
     worker, reviewer = c.issue("start", item=c.held[task]["item"])
     c.deliver(worker)
@@ -270,34 +275,30 @@ def pause_at_the_return(r):
 
 
 def three_pairs(r):
-    """Without the second round of a pair. With three pairs that leaves the fourth task undone, so there is no return."""
+    """Until every task is on the private branch. The return itself is in other scenarios."""
     elm = Pair(r, "Elm")
     c = Camp(r, "harbour", "Q900", ("Birch", "Cedar", "Fir"), ("time", "legend", "title", "signpost"))
     pace, legend, title = c.start("Birch", "birch-1"), c.start("Cedar", "cedar-1"), c.start("Fir", "fir-1")
     c.change("block", task=c.tasks[pace], issue="commitment")
     merge(c, legend)
     elm.waits_for(c.revision(legend))
-    ends_a_round(c, legend, "Cedar")
-    c.leave(legend)
-    second_round(c, "Cedar", "cedar-2")
+    c.close(legend)
+    signpost = c.start("Cedar", "cedar-2")
     r.trouble("a late contribution", "Fir")
-    takes_back(c, title)
-    takes_back(c, pace)  # Birch waits for the answer and is free for something else
+    c.take_back(title)
+    c.take_back(pace)  # Birch waits for the answer and is free for something else
     merge(c, c.start("Birch", "birch-2"))
+    c.close(title)
+    merge(c, signpost)
+    c.close(signpost)
     ordinary(r, Pair(r, "Juniper"), "opening-hours", ORDINARY["opening-hours"])  # the whole can be reviewed only as a return or on a new line
     r.trouble("a return with a task missing")
     c.asks_too_early(c.takes_in_the_line())
     c.look()
     c.change("ruling", task=c.tasks[pace], decision=next(iter(c.decisions())), answer="retain")
-
-
-def takes_back(camp, task):
-    """An assignment ends without a contribution. The round of its pair is closed, if it has begun."""
-    for action in ("withdrawn", "reconcile"):
-        camp.change(action, task=camp.tasks[task], item=camp.held[task]["item"])
-    if task in camp.rooms:
-        camp.leave(task)
-        del camp.rooms[task]
+    c.start("Birch", "birch-3")
+    merge(c, pace, onto(c, pace, *shows_minutes("length(points)")))
+    c.close(pace)
 
 
 def five_pairs(r):
@@ -317,11 +318,15 @@ def five_pairs(r):
     assert result == "conflict", result
     corrects(c, "welcome", second)
     merge(c, "welcome", onto(c, "welcome", ("return name.upper()", 'return "Walk: " + name.upper()')))
-    merge(c, "time", onto(c, "time", ("from route import length\n", "from pace import minutes\nfrom route import length\n"),
-                          ('    lines.append("Take water.")\n', '    lines.append(f"{minutes(length(points) * 1000)} min")\n    lines.append("Take water.")\n')))
+    merge(c, "time", onto(c, "time", *shows_minutes("length(points) * 1000")))
     for task in objective.FIVE:
-        c.leave(task)
+        c.close(task)
     finish(c)
+
+
+def shows_minutes(metres):
+    return (("from route import length\n", "from pace import minutes\nfrom route import length\n"),
+            ('    lines.append("Take water.")\n', f'    lines.append(f"{{minutes({metres})}} min")\n    lines.append("Take water.")\n'))
 
 
 def onto(camp, task, *changes):
@@ -336,21 +341,8 @@ def onto(camp, task, *changes):
 
 
 def corrects(camp, task, review):
-    camp.record.cannot(f"a message that asks for the correction of {task}", "the dispatcher of the campaign", "need the latest private review",
+    camp.record.cannot(f"a message that asks for the correction of {task}", "the dispatcher of the campaign", "need the latest matching verdict",
                        partial(camp.desk.draft, camp.manager, camp.grant, "revision", item=camp.held[task]["item"], review=review))
-
-
-def ends_a_round(camp, task, team):
-    """The manager would tell both to close now, with the private acceptance."""
-    review = camp.reviewed[task]
-    camp.record.cannot(f"a message that closes the round of {team}", "the dispatcher of the campaign", "need the latest private review",
-                       partial(camp.desk.draft, camp.manager, camp.grant, "close", item=camp.held[task]["item"], after=dict(local=review)))
-
-
-def second_round(camp, team, round_):
-    task = camp.assign(team, round_)
-    camp.record.cannot(f"the start of {task}, the second round of {team}", "the dispatcher of the campaign", "close the previous campaign round first",
-                       partial(camp.desk.draft, camp.manager, camp.grant, "start", item=camp.held[task]["item"]))
 
 
 def selective_review(r):
@@ -375,6 +367,8 @@ def selective_review(r):
     c.asks_too_early(c.takes_in_the_line())
     merge(c, c.start("Birch", "birch-2"), {"legend.py": 'SIGNS = {"red": "steep", "blue": "easy", "green": "flat"}\n'})
     merge(c, c.start("Cedar", "cedar-2"), {"check_signpost.py": CAMPAIGN["signpost"]["check_signpost.py"] + 'assert sign("green") == "green: flat"\n'})
+    for task in ("legend", "signpost"):
+        c.close(task)
     r.trouble("the objective changes", "the manager")
     fewer = {full: key(["check", task]) for task, full in c.tasks.items() if task != "title"}
     c.refused(MANAGER, "expected one nonempty commission", c.changing("commission", required=fewer),
@@ -387,22 +381,21 @@ def selective_review(r):
 
 
 def pause_at_work(r):
-    """Up to the second round of Cedar."""
     elm = Pair(r, "Elm")
     c = Camp(r, "harbour", "Q900", ("Birch", "Cedar", "Fir"), ("legend", "kilometres", "signpost", "title"))
     orchard = Camp(r, "orchard", "Q901", ("Juniper", "Oak"), ("welcome", "time"))
     merge(c, c.start("Cedar", "cedar-1"))
-    c.leave("legend")
+    c.close("legend")
     kilometres = c.start("Birch", "birch-1")
     welcome = orchard.start("Juniper", "juniper-1")
     orchard.start("Oak", "oak-1")
     elm.start("opening-hours")
-    c.returning(kilometres)
+    c.hand_over(kilometres, CAMPAIGN[kilometres])
     c.change("block", task=c.tasks["signpost"], issue="delay")
     delay = next(iter(c.decisions()))
     r.trouble("a pause while a contribution comes back")
     c.decide("pause")
-    review = c.hand(kilometres, CAMPAIGN[kilometres])
+    review = c.review(kilometres)
     c.refused(MANAGER, "campaign inactive", c.changing("assign", team="Fir", round="fir-1", phase=PHASE), dict(kind="task", owner="harbour", task="title", state="assigned", pair="Fir", round="fir-1", by=MANAGER))
     c.refused(MANAGER, "campaign inactive", c.changing("resume", task=c.tasks["signpost"], decision=delay),
               dict(kind="question", id=delay, owner="harbour", about="signpost", state="answered", by=MANAGER), dict(kind="task", owner="harbour", task="signpost", state="selectable", by=MANAGER))
@@ -431,7 +424,7 @@ def pause_at_work(r):
     c.decide("resume")
     c.takes_in_the_line()
     c.change("resume", task=c.tasks["signpost"], decision=delay)
-    second_round(c, "Cedar", "cedar-2")
+    c.start("Cedar", "cedar-2")
     c.start("Fir", "fir-1")
 
 
