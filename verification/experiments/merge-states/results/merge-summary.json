@@ -1,0 +1,1288 @@
+{
+  "schema": "merge-states-summary/v1",
+  "experiment": "verification/experiments/merge-states",
+  "workspaceBaseRevision": "eb72fc253703d5b186808db1ec855a6724e834a2",
+  "toolIdentities": {
+    "rustcVersion": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "cargoVersion": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "pythonVersion": "Python 3.14.4",
+    "cargoProfile": {
+      "name": "test-fast",
+      "settings": {
+        "inherits": "dev",
+        "opt-level": 1,
+        "debug": "line-tables-only",
+        "package": {
+          "cadical": {
+            "opt-level": 3
+          }
+        }
+      },
+      "offline": true
+    }
+  },
+  "disposableBuildMetrics": {
+    "unmodified-baseline": {
+      "wallMs": 47229.161,
+      "peakRssKiB": 3741120,
+      "userCpuMs": 282320.176,
+      "sysCpuMs": 16928.633,
+      "variant": "unmodified-baseline",
+      "generatedModRsSha256": "a560973277fcbcc1788877a3b7502fb6db58fc5287c6ac254f8b4d501481fd17",
+      "generatedBitsRsSha256": "acd4f30d230cae1b8375fcff0ed2781da4d86239e8fce53e9b4e05911b305b01",
+      "compiledChoicesRsSha256": "bc8ab4dd0f17d19a428a921d90aca8e9ded3d16e20b2a4b1454e3e5bdf4a7611",
+      "generatedMergeBitsInspectRsSha256": "04bf54fcca712b155204cf04b357420c0709c0d454d48a91f1d2999fbb27c5a5",
+      "generatedMergeProbeRsSha256": "57e19eedfb16274b3da4793e55875106ad3e6f43d07e7c4d4b172aa12b861672",
+      "generatedProbeBinRsSha256": "f3924d900e35e00b30a51c37a7f9a175000a81bca1c8c6aa625a9a6b443a264c",
+      "probeBundleSha256": "f26209b890ba346d3c70379fb58faff19895d570954229dde971f3b9143956eb",
+      "compiledBinarySha256": "bfc248755d984d5d8aa73b6f1c1b9dd9140128d363fbf42414bc2b7b31dc1eff",
+      "compiledBinaryBytes": 97683136,
+      "reusedCachedBinary": true
+    },
+    "instrumented-capture": {
+      "wallMs": 46086.77,
+      "peakRssKiB": 3709888,
+      "userCpuMs": 281364.885,
+      "sysCpuMs": 16578.767,
+      "variant": "instrumented-capture",
+      "generatedModRsSha256": "3b224753ac1a62498a7939ad680a83f991992e668257ae84e3b7195e5acb0d97",
+      "generatedBitsRsSha256": "acd4f30d230cae1b8375fcff0ed2781da4d86239e8fce53e9b4e05911b305b01",
+      "compiledChoicesRsSha256": "bc8ab4dd0f17d19a428a921d90aca8e9ded3d16e20b2a4b1454e3e5bdf4a7611",
+      "generatedMergeBitsInspectRsSha256": "04bf54fcca712b155204cf04b357420c0709c0d454d48a91f1d2999fbb27c5a5",
+      "generatedMergeProbeRsSha256": "84c5f6230adda0337c9775b3784d83172a3cb2981a52f711178acdcfdafe8f05",
+      "generatedProbeBinRsSha256": "f3924d900e35e00b30a51c37a7f9a175000a81bca1c8c6aa625a9a6b443a264c",
+      "probeBundleSha256": "7ea6f72fb18b3e79602643bcf322cdb60003b0f1a236a7fbf3898435006d738c",
+      "compiledBinarySha256": "95f24ef6bad18409b4bbecf6aaadb76e36638ce13c5f66cb16b5dd222c5f8b50",
+      "compiledBinaryBytes": 98047144,
+      "reusedCachedBinary": true
+    }
+  },
+  "capturesGenerated": [
+    {
+      "caseId": "direct-two-stage",
+      "specPath": "verification/experiments/merge-states/specs/direct-two-stage.json",
+      "capturePath": "verification/experiments/merge-states/captures/direct-two-stage.capture.json",
+      "captureSha256": "6c4233e9a801efc6b694a5bb520d0642ce70189cfaf8a23e47087ec50e0ae8d3",
+      "captureBytes": 200196,
+      "evidenceMode": "direct_constructed_engine_merge",
+      "engineMergesTotal": 5,
+      "sameShapeAbsorbSelectedCount": 5,
+      "execMetrics": {
+        "unmodifiedBaselineExec": {
+          "wallMs": 10.138,
+          "peakRssKiB": 67240,
+          "userCpuMs": 4.257,
+          "sysCpuMs": 4.257
+        },
+        "instrumentedCaptureExec": {
+          "wallMs": 9.261,
+          "peakRssKiB": 68348,
+          "userCpuMs": 4.887,
+          "sysCpuMs": 3.904
+        }
+      }
+    },
+    {
+      "caseId": "heap-same-shape",
+      "specPath": "verification/experiments/merge-states/specs/heap-same-shape.json",
+      "capturePath": "verification/experiments/merge-states/captures/heap-same-shape.capture.json",
+      "captureSha256": "8cc8fd2615867651954650a93944cd061048784ec1adc70101f6417d5c710b63",
+      "captureBytes": 86984,
+      "evidenceMode": "separately_evidenced_same_shape_heap_merge",
+      "engineMergesTotal": 2,
+      "sameShapeAbsorbSelectedCount": 2,
+      "execMetrics": {
+        "unmodifiedBaselineExec": {
+          "wallMs": 6.968,
+          "peakRssKiB": 68348,
+          "userCpuMs": 5.298,
+          "sysCpuMs": 1.324
+        },
+        "instrumentedCaptureExec": {
+          "wallMs": 8.449,
+          "peakRssKiB": 68760,
+          "userCpuMs": 3.874,
+          "sysCpuMs": 3.874
+        }
+      }
+    },
+    {
+      "caseId": "compiled-branch-fixture",
+      "specPath": "verification/experiments/merge-states/specs/compiled-branch-fixture.json",
+      "capturePath": "verification/experiments/merge-states/captures/compiled-branch-fixture.capture.json",
+      "captureSha256": "9095f374d3348cf5e5a9fa04e213441c43e7df63c87d474379d9ea360826ccc6",
+      "captureBytes": 450406,
+      "evidenceMode": "compiled_bytecode_branch_fixture_merged_vs_unmerged",
+      "engineMergesTotal": 6,
+      "sameShapeAbsorbSelectedCount": 6,
+      "execMetrics": {
+        "unmodifiedBaselineExec": {
+          "wallMs": 15.312,
+          "peakRssKiB": 68760,
+          "userCpuMs": 8.67,
+          "sysCpuMs": 5.766
+        },
+        "instrumentedCaptureExec": {
+          "wallMs": 21.881,
+          "peakRssKiB": 68900,
+          "userCpuMs": 18.338,
+          "sysCpuMs": 2.895
+        }
+      }
+    }
+  ],
+  "immutabilityChecks": {
+    "libCrateManifestUnchanged": true,
+    "libCrateTotalFiles": 230,
+    "libCrateManifestSha256": "ee51f154d0f1348c95f3721f5cc4ac6f921363d50f220ff444cdfaa5caa2f2e9",
+    "q179VerifyDeferredUnchangedSha256": "02e7f92b19f3cb6368894f56230640236cb72e9eac3b286598ade38d2340fad2"
+  },
+  "offlineVerificationSuite": {
+    "schema": "merge-states-check-report/v1",
+    "status": "all_checks_passed",
+    "offlineZeroSubprocesses": true,
+    "positiveCapturesVerifiedCount": 3,
+    "harmlessControlsVerifiedCount": 3,
+    "faultControlsRejectedCount": 25,
+    "totalChecksPassed": 28,
+    "offlineSuiteWallMs": 8189.714,
+    "positiveVerdicts": [
+      {
+        "status": "accepted",
+        "captureId": "q203--direct-two-stage",
+        "specId": "direct-two-stage",
+        "evidenceMode": "direct_constructed_engine_merge",
+        "workspacePinsVerified": true,
+        "domainSize": 8192,
+        "bddTotalNodes": 3274,
+        "joinsVerified": [
+          {
+            "joinId": "join_1_primary_arms",
+            "domainSize": 8192,
+            "armACount": 1024,
+            "armBCount": 1024,
+            "neitherCount": 6144,
+            "core4BitCounts": {
+              "armA": 2,
+              "armB": 2,
+              "neither": 12
+            },
+            "slotNames": [
+              "local_review_i32",
+              "local_sym_i32",
+              "local_sym_i64",
+              "array_ref",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [
+              {
+                "predecessor": "arm_a",
+                "markedDecidedLiteral": -406,
+                "remainingNonDecidedConditions": [
+                  2,
+                  3,
+                  4
+                ],
+                "retainedInMergedDecided": false,
+                "implicationVerifiedAllInputs": true,
+                "explanation": "Across all 8192 valuations, conjunction [2, 3, 4] universally implies literal -406 (0 counterexamples), justifying Engine::absorb omitting -406 from rest(arm_a)."
+              }
+            ],
+            "reviewerHighlightObservation": {
+              "assignment": {
+                "h": 1,
+                "g": 0,
+                "u": 1,
+                "v": 1,
+                "w": 1,
+                "x": 0
+              },
+              "reachedArm": "arm_b",
+              "joinedGuardHolds": true,
+              "originalPredecessorTuple": {
+                "array_cell0_review_i32": -101,
+                "array_cell1_sym_i32": 19,
+                "array_length_i32": 2,
+                "array_ref": "ref:0",
+                "local_review_i32": 43,
+                "local_sym_i32": 11,
+                "local_sym_i64": 43
+              },
+              "joinedTuple": {
+                "array_cell0_review_i32": -101,
+                "array_cell1_sym_i32": 19,
+                "array_length_i32": 2,
+                "array_ref": "ref:0",
+                "local_review_i32": 43,
+                "local_sym_i32": 11,
+                "local_sym_i64": 43
+              }
+            }
+          },
+          {
+            "joinId": "join_2_nested_followup",
+            "domainSize": 8192,
+            "armACount": 1024,
+            "armBCount": 1024,
+            "neitherCount": 6144,
+            "core4BitCounts": {
+              "armA": 2,
+              "armB": 2,
+              "neither": 12
+            },
+            "slotNames": [
+              "local_review_i32",
+              "local_sym_i32",
+              "local_sym_i64",
+              "array_ref",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": {
+              "assignment": {
+                "h": 1,
+                "g": 0,
+                "u": 1,
+                "v": 1,
+                "w": 1,
+                "x": 0
+              },
+              "reachedArm": "arm_a",
+              "joinedGuardHolds": true,
+              "originalPredecessorTuple": {
+                "array_cell0_review_i32": -101,
+                "array_cell1_sym_i32": 16,
+                "array_length_i32": 2,
+                "array_ref": "ref:0",
+                "local_review_i32": 43,
+                "local_sym_i32": 18,
+                "local_sym_i64": 1067
+              },
+              "joinedTuple": {
+                "array_cell0_review_i32": -101,
+                "array_cell1_sym_i32": 16,
+                "array_length_i32": 2,
+                "array_ref": "ref:0",
+                "local_review_i32": 43,
+                "local_sym_i32": 18,
+                "local_sym_i64": 1067
+              }
+            }
+          }
+        ],
+        "harmlessControlsVerified": [
+          {
+            "variantId": "harmless-predecessor-reordering",
+            "equivalentToPrimaryJoinAllInputs": true,
+            "domainSize": 8192
+          },
+          {
+            "variantId": "harmless-non-prefix-common-conjunct-order",
+            "equivalentToPrimaryJoinAllInputs": true,
+            "domainSize": 8192
+          },
+          {
+            "variantId": "harmless-redundant-condition",
+            "equivalentToPrimaryJoinAllInputs": true,
+            "domainSize": 8192
+          }
+        ],
+        "bytecodeMergedVsUnmerged": null,
+        "verifyWallMs": 1389.894
+      },
+      {
+        "status": "accepted",
+        "captureId": "q203--heap-same-shape",
+        "specId": "heap-same-shape",
+        "evidenceMode": "separately_evidenced_same_shape_heap_merge",
+        "workspacePinsVerified": true,
+        "domainSize": 8192,
+        "bddTotalNodes": 1571,
+        "joinsVerified": [
+          {
+            "joinId": "heap_join_1",
+            "domainSize": 8192,
+            "armACount": 1024,
+            "armBCount": 1024,
+            "neitherCount": 6144,
+            "core4BitCounts": {
+              "armA": 2,
+              "armB": 2,
+              "neither": 12
+            },
+            "slotNames": [
+              "local_tag_i32",
+              "shared_box_ref",
+              "shared_box_field_i32",
+              "selected_box_ref",
+              "selected_box_deref_value_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          },
+          {
+            "joinId": "heap_join_2",
+            "domainSize": 8192,
+            "armACount": 1024,
+            "armBCount": 1024,
+            "neitherCount": 6144,
+            "core4BitCounts": {
+              "armA": 2,
+              "armB": 2,
+              "neither": 12
+            },
+            "slotNames": [
+              "local_tag_i32",
+              "shared_box_ref",
+              "shared_box_field_i32",
+              "selected_box_ref",
+              "selected_box_deref_value_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          }
+        ],
+        "harmlessControlsVerified": [],
+        "bytecodeMergedVsUnmerged": null,
+        "verifyWallMs": 1522.472
+      },
+      {
+        "status": "accepted",
+        "captureId": "q203--compiled-branch-fixture",
+        "specId": "compiled-branch-fixture",
+        "evidenceMode": "compiled_bytecode_branch_fixture_merged_vs_unmerged",
+        "workspacePinsVerified": true,
+        "domainSize": 65536,
+        "bddTotalNodes": 28181,
+        "joinsVerified": [
+          {
+            "joinId": "bytecode_join_1",
+            "domainSize": 65536,
+            "armACount": 15360,
+            "armBCount": 12288,
+            "neitherCount": 37888,
+            "core4BitCounts": null,
+            "slotNames": [
+              "local_review_i32",
+              "array_ref",
+              "local_sym_i32",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          },
+          {
+            "joinId": "bytecode_join_2",
+            "domainSize": 65536,
+            "armACount": 10752,
+            "armBCount": 16896,
+            "neitherCount": 37888,
+            "core4BitCounts": null,
+            "slotNames": [
+              "local_review_i32",
+              "array_ref",
+              "local_sym_i32",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          },
+          {
+            "joinId": "bytecode_join_3",
+            "domainSize": 65536,
+            "armACount": 15360,
+            "armBCount": 12288,
+            "neitherCount": 37888,
+            "core4BitCounts": null,
+            "slotNames": [
+              "local_review_i32",
+              "array_ref",
+              "local_sym_i32",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          },
+          {
+            "joinId": "bytecode_join_4",
+            "domainSize": 65536,
+            "armACount": 10752,
+            "armBCount": 16896,
+            "neitherCount": 37888,
+            "core4BitCounts": null,
+            "slotNames": [
+              "local_review_i32",
+              "array_ref",
+              "local_sym_i32",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          },
+          {
+            "joinId": "bytecode_join_5",
+            "domainSize": 65536,
+            "armACount": 16384,
+            "armBCount": 9216,
+            "neitherCount": 39936,
+            "core4BitCounts": null,
+            "slotNames": [
+              "local_review_i32",
+              "array_ref",
+              "local_sym_i32",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          },
+          {
+            "joinId": "bytecode_join_6",
+            "domainSize": 65536,
+            "armACount": 25600,
+            "armBCount": 12288,
+            "neitherCount": 27648,
+            "core4BitCounts": null,
+            "slotNames": [
+              "local_review_i32",
+              "array_ref",
+              "local_sym_i32",
+              "array_length_i32",
+              "array_cell0_review_i32",
+              "array_cell1_sym_i32"
+            ],
+            "omittedOrMarkedDecidedExplanations": [],
+            "reviewerHighlightObservation": null
+          }
+        ],
+        "harmlessControlsVerified": [],
+        "bytecodeMergedVsUnmerged": {
+          "compiledClassSha256": "cd0dc1ab98995715162b5d057f2d77f6a6cccbd95c183f1c2b8278823a47ed3f",
+          "mergedPaths": 8,
+          "mergedMerges": 6,
+          "unmergedPaths": 6,
+          "unmergedMerges": 0,
+          "joinPointComparisons": [
+            {
+              "pc": 109,
+              "unmergedPathsCompared": 2,
+              "reachableInputsMatched": 27648,
+              "all65536InputsMatched": true
+            },
+            {
+              "pc": 146,
+              "unmergedPathsCompared": 3,
+              "reachableInputsMatched": 27648,
+              "all65536InputsMatched": true
+            }
+          ]
+        },
+        "verifyWallMs": 1461.365
+      }
+    ],
+    "faultControlVerdicts": [
+      {
+        "controlId": "fault-flip-one-payload-selector",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "joint-tuple-value-mismatch",
+        "reason": "join_1_primary_arms: joined state tuple disagrees with predecessor arm_b on 2048 input(s); first differing input {'h': 1, 'g': 0, 'u': 0, 'v': 1, 'w': 0, 'x': -128} differs on slots ['array_cell0_review_i32'] (mixedIncompatibleTuple=True)",
+        "firstDifferingInput": {
+          "inputIndex": 4608,
+          "input": {
+            "h": 1,
+            "g": 0,
+            "u": 0,
+            "v": 1,
+            "w": 0,
+            "x": -128
+          },
+          "originalReachedArm": "arm_b",
+          "differingSlots": [
+            "array_cell0_review_i32"
+          ],
+          "mixedIncompatibleTuple": true,
+          "originalPredecessorState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -109,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": 395,
+              "local_sym_i64": 1099511627819
+            }
+          },
+          "otherArmFormulaAtSameInput": {
+            "array_cell0_review_i32": 91,
+            "array_cell1_sym_i32": -38,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": -17,
+            "local_sym_i32": -261,
+            "local_sym_i64": -1099511627793
+          },
+          "joinedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": 91,
+              "array_cell1_sym_i32": -109,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": 395,
+              "local_sym_i64": 1099511627819
+            }
+          }
+        },
+        "reviewerHighlightObservation": {
+          "assignment": {
+            "h": 1,
+            "g": 0,
+            "u": 1,
+            "v": 1,
+            "w": 1,
+            "x": 0
+          },
+          "reachedArm": "arm_b",
+          "joinedGuardHolds": true,
+          "originalPredecessorTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          },
+          "joinedTuple": {
+            "array_cell0_review_i32": 91,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          }
+        },
+        "details": {},
+        "perSlotMarginalBlindSpotConfirmed": {
+          "localInPredecessorSet": true,
+          "cell0InPredecessorSet": true,
+          "jointPairInPredecessorSet": false
+        }
+      },
+      {
+        "controlId": "fault-drop-real-residual-guard",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "joined-guard-not-exact-union",
+        "reason": "join_1_primary_arms: joined guard != (guard(A) || guard(B)) on 1024 input(s) (over_admitted_unreachable_input)",
+        "firstDifferingInput": {
+          "inputIndex": 6144,
+          "input": {
+            "h": 1,
+            "g": 1,
+            "u": 0,
+            "v": 0,
+            "w": 0,
+            "x": -128
+          },
+          "mismatchKind": "over_admitted_unreachable_input",
+          "originalReachedArm": "neither",
+          "originalPredecessorState": {
+            "guardHolds": false,
+            "tuple": null
+          },
+          "joinedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -109,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": 395,
+              "local_sym_i64": 1099511627819
+            }
+          }
+        },
+        "reviewerHighlightObservation": {
+          "assignment": {
+            "h": 1,
+            "g": 0,
+            "u": 1,
+            "v": 1,
+            "w": 1,
+            "x": 0
+          },
+          "reachedArm": "arm_b",
+          "joinedGuardHolds": true,
+          "originalPredecessorTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          },
+          "joinedTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          }
+        },
+        "details": {}
+      },
+      {
+        "controlId": "fault-remove-common-condition",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "joined-guard-not-exact-union",
+        "reason": "join_1_primary_arms: joined guard != (guard(A) || guard(B)) on 2048 input(s) (over_admitted_unreachable_input)",
+        "firstDifferingInput": {
+          "inputIndex": 512,
+          "input": {
+            "h": 0,
+            "g": 0,
+            "u": 0,
+            "v": 1,
+            "w": 0,
+            "x": -128
+          },
+          "mismatchKind": "over_admitted_unreachable_input",
+          "originalReachedArm": "neither",
+          "originalPredecessorState": {
+            "guardHolds": false,
+            "tuple": null
+          },
+          "joinedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -109,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": 395,
+              "local_sym_i64": 1099511627819
+            }
+          }
+        },
+        "reviewerHighlightObservation": {
+          "assignment": {
+            "h": 1,
+            "g": 0,
+            "u": 1,
+            "v": 1,
+            "w": 1,
+            "x": 0
+          },
+          "reachedArm": "arm_b",
+          "joinedGuardHolds": true,
+          "originalPredecessorTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          },
+          "joinedTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          }
+        },
+        "details": {}
+      },
+      {
+        "controlId": "fault-invalid-marked-decided-fact",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "invalid-marked-decided-fact",
+        "reason": "join_1_primary_arms.arm_a: marked decided literal 4 is NOT implied by remaining non-decided conditions [2, 3]",
+        "firstDifferingInput": {
+          "inputIndex": 6144,
+          "input": {
+            "h": 1,
+            "g": 1,
+            "u": 0,
+            "v": 0,
+            "w": 0,
+            "x": -128
+          },
+          "predecessor": "arm_a",
+          "remainingNonDecidedConditions": [
+            2,
+            3
+          ],
+          "invalidMarkedDecidedLiteral": 4,
+          "remainingConditionsHold": true,
+          "markedDecidedLiteralHolds": false
+        },
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-overlapping-guards-incompatible-values",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "overlapping-predecessor-guards",
+        "reason": "join_1_primary_arms: predecessor guards overlap on 1024 input(s) (incompatible tuples=True)",
+        "firstDifferingInput": {
+          "inputIndex": 5632,
+          "input": {
+            "h": 1,
+            "g": 0,
+            "u": 1,
+            "v": 1,
+            "w": 0,
+            "x": -128
+          },
+          "reachedArm": "both_overlap",
+          "armATuple": {
+            "array_cell0_review_i32": 91,
+            "array_cell1_sym_i32": -38,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": -17,
+            "local_sym_i32": -261,
+            "local_sym_i64": -1099511627793
+          },
+          "armBTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": -109,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 395,
+            "local_sym_i64": 1099511627819
+          },
+          "joinedTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": -109,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 395,
+            "local_sym_i64": 1099511627819
+          },
+          "incompatiblePayloads": true
+        },
+        "reviewerHighlightObservation": {
+          "assignment": {
+            "h": 1,
+            "g": 0,
+            "u": 1,
+            "v": 1,
+            "w": 1,
+            "x": 0
+          },
+          "reachedArm": "both_overlap",
+          "joinedGuardHolds": true,
+          "originalPredecessorTuple": {
+            "array_cell0_review_i32": 91,
+            "array_cell1_sym_i32": 90,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": -17,
+            "local_sym_i32": -5,
+            "local_sym_i64": -17
+          },
+          "joinedTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          }
+        },
+        "details": {}
+      },
+      {
+        "controlId": "fault-matching-verdict-and-merge-count-masks-corrupted-slot",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "joint-tuple-value-mismatch",
+        "reason": "bytecode_join_1: joined state tuple disagrees with predecessor arm_a on 27648 input(s); first differing input {'a': -64, 'b': -128} differs on slots ['array_cell1_sym_i32'] (mixedIncompatibleTuple=True)",
+        "firstDifferingInput": {
+          "inputIndex": 16384,
+          "input": {
+            "a": -64,
+            "b": -128
+          },
+          "originalReachedArm": "arm_a",
+          "differingSlots": [
+            "array_cell1_sym_i32"
+          ],
+          "mixedIncompatibleTuple": true,
+          "originalPredecessorState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -293,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": -717
+            }
+          },
+          "otherArmFormulaAtSameInput": {
+            "array_cell0_review_i32": 91,
+            "array_cell1_sym_i32": 155,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": -17,
+            "local_sym_i32": 69
+          },
+          "joinedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -294,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": -717
+            }
+          }
+        },
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-merged-vs-unmerged-bytecode-drift",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "merged-vs-unmerged-tuple-mismatch",
+        "reason": "at pc=109, mergedRun tuple disagrees with unmergedRun path tuple at {'a': -64, 'b': -128}",
+        "firstDifferingInput": {
+          "inputIndex": 16384,
+          "input": {
+            "a": -64,
+            "b": -128
+          },
+          "pc": 109,
+          "unmergedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -293,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": -717
+            }
+          },
+          "mergedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -293,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": -718
+            }
+          }
+        },
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-signed-64bit-width-truncation",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "joint-tuple-value-mismatch",
+        "reason": "join_1_primary_arms: joined state tuple disagrees with predecessor arm_b on 2044 input(s); first differing input {'h': 1, 'g': 0, 'u': 0, 'v': 1, 'w': 0, 'x': -128} differs on slots ['local_sym_i64'] (mixedIncompatibleTuple=True)",
+        "firstDifferingInput": {
+          "inputIndex": 4608,
+          "input": {
+            "h": 1,
+            "g": 0,
+            "u": 0,
+            "v": 1,
+            "w": 0,
+            "x": -128
+          },
+          "originalReachedArm": "arm_b",
+          "differingSlots": [
+            "local_sym_i64"
+          ],
+          "mixedIncompatibleTuple": true,
+          "originalPredecessorState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -109,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": 395,
+              "local_sym_i64": 1099511627819
+            }
+          },
+          "otherArmFormulaAtSameInput": {
+            "array_cell0_review_i32": 91,
+            "array_cell1_sym_i32": -38,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": -17,
+            "local_sym_i32": -261,
+            "local_sym_i64": -1099511627793
+          },
+          "joinedState": {
+            "guardHolds": true,
+            "tuple": {
+              "array_cell0_review_i32": -101,
+              "array_cell1_sym_i32": -109,
+              "array_length_i32": 2,
+              "array_ref": "ref:0",
+              "local_review_i32": 43,
+              "local_sym_i32": 395,
+              "local_sym_i64": 43
+            }
+          }
+        },
+        "reviewerHighlightObservation": {
+          "assignment": {
+            "h": 1,
+            "g": 0,
+            "u": 1,
+            "v": 1,
+            "w": 1,
+            "x": 0
+          },
+          "reachedArm": "arm_b",
+          "joinedGuardHolds": true,
+          "originalPredecessorTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          },
+          "joinedTuple": {
+            "array_cell0_review_i32": -101,
+            "array_cell1_sym_i32": 19,
+            "array_length_i32": 2,
+            "array_ref": "ref:0",
+            "local_review_i32": 43,
+            "local_sym_i32": 11,
+            "local_sym_i64": 43
+          }
+        },
+        "details": {}
+      },
+      {
+        "controlId": "fault-heap-symbolic-ref-target-swap",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "joint-tuple-value-mismatch",
+        "reason": "heap_join_1: joined state tuple disagrees with predecessor arm_b on 2048 input(s); first differing input {'h': 1, 'g': 0, 'u': 0, 'v': 1, 'w': 0, 'x': -128} differs on slots ['selected_box_ref', 'selected_box_deref_value_i32'] (mixedIncompatibleTuple=True)",
+        "firstDifferingInput": {
+          "inputIndex": 4608,
+          "input": {
+            "h": 1,
+            "g": 0,
+            "u": 0,
+            "v": 1,
+            "w": 0,
+            "x": -128
+          },
+          "originalReachedArm": "arm_b",
+          "differingSlots": [
+            "selected_box_ref",
+            "selected_box_deref_value_i32"
+          ],
+          "mixedIncompatibleTuple": true,
+          "originalPredecessorState": {
+            "guardHolds": true,
+            "tuple": {
+              "local_tag_i32": 43,
+              "selected_box_deref_value_i32": -101,
+              "selected_box_ref": "ref:2",
+              "shared_box_field_i32": 299,
+              "shared_box_ref": "ref:0"
+            }
+          },
+          "otherArmFormulaAtSameInput": {
+            "local_tag_i32": -17,
+            "selected_box_deref_value_i32": 91,
+            "selected_box_ref": "ref:1",
+            "shared_box_field_i32": -401,
+            "shared_box_ref": "ref:0"
+          },
+          "joinedState": {
+            "guardHolds": true,
+            "tuple": {
+              "local_tag_i32": 43,
+              "selected_box_deref_value_i32": 91,
+              "selected_box_ref": "ref:1",
+              "shared_box_field_i32": 299,
+              "shared_box_ref": "ref:0"
+            }
+          }
+        },
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-shared-input-remap-collision",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "shared-input-map-mismatch",
+        "reason": "non-injective shared input map: variable 4 claimed by both u[0] and v[0]",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-invalid-predecessor-model-snapshot",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "invalid-predecessor-at-merge-entry",
+        "reason": "join_1_primary_arms.arm_a: recorded predecessor Model snapshot {'h': 0, 'g': 1, 'u': 1, 'v': 1, 'w': 0, 'x': 0} does NOT satisfy arm_a.cond",
+        "firstDifferingInput": {
+          "inputIndex": 3712,
+          "input": {
+            "h": 0,
+            "g": 1,
+            "u": 1,
+            "v": 1,
+            "w": 0,
+            "x": 0
+          },
+          "predecessor": "arm_a"
+        },
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-unrooted-dead-observed-object",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "unrooted-or-dead-observed-object",
+        "reason": "join_1_primary_arms.predecessor[0]: object[0] ([I) is not rooted in any live frame slot ([])",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-missing-same-shape-selection-evidence",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "missing-same-shape-selection-evidence",
+        "reason": "expected live Rust same_shape_direct_absorb selection evidence for all 5 merge(s), got count=4, events=[{'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 1, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 2, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 3, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 4, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 5, 'objectCount': 1, 'sameShapeVerified': True}]",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-out-of-scope-cycle-positions",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "out-of-scope-merge-mode",
+        "reason": "capture violates scoped same-shape non-cycle ordinary-Boolean merge restrictions: {'differentObjectShapesAlignedCount': 0, 'hasCyclePositions': True, 'hasLoops': False, 'hasUnknownArrays': False, 'ordinaryBooleanMode': True, 'sameShapeAbsorbSelectedCount': 5, 'sameShapeSelectionEvents': [{'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 1, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 2, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 3, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 4, 'objectCount': 1, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 5, 'objectCount': 1, 'sameShapeVerified': True}], 'takesTerms': False, 'transcriptModeEnabled': False}",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-out-of-scope-different-shape-align",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "out-of-scope-merge-mode",
+        "reason": "capture violates scoped same-shape non-cycle ordinary-Boolean merge restrictions: {'differentObjectShapesAlignedCount': 1, 'hasCyclePositions': False, 'hasLoops': False, 'hasUnknownArrays': False, 'ordinaryBooleanMode': True, 'sameShapeAbsorbSelectedCount': 2, 'sameShapeSelectionEvents': [{'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 1, 'objectCount': 3, 'sameShapeVerified': True}, {'branchSelected': 'same_shape_direct_absorb', 'frameCount': 1, 'mergeOrdinal': 2, 'objectCount': 3, 'sameShapeVerified': True}], 'takesTerms': False, 'transcriptModeEnabled': False}",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-out-of-scope-unknown-array",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "out-of-scope-merge-mode",
+        "reason": "join_1_primary_arms: predecessor[0] contains unknown arrays or loops",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-mixed-evidence-modes-forbidden",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "mixed-evidence-modes-forbidden",
+        "reason": "direct constructed / heap capture must remain distinct from compiled bytecode fixture evidence",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-zero-merges-on-merged-fixture",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "merge-did-not-occur",
+        "reason": "compiled branch fixture mergedRun must achieve expected verdict with merges > 0, got {'clauses': 1965, 'conflicts': 71, 'merges': 0, 'paths': 8, 'problem': None, 'rawInputs': {}, 'solves': 9, 'variables': 581, 'verdict': 'Verified'}",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-missing-tool-identity-not-inferred",
+        "status": "rejected_as_expected",
+        "expectedKind": "provenance_or_pin_refusal",
+        "expectedCheck": "missing-required-identity",
+        "reason": "missing or ambiguous rustc, cargo, python, or cargoProfile identity (never inferred from host)",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-dropped-non-highlight-slot",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "required-slot-schema-mismatch",
+        "reason": "join_1_primary_arms: predecessors and mergedSuccessor must expose exact required slots ['local_review_i32', 'local_sym_i32', 'local_sym_i64', 'array_ref', 'array_length_i32', 'array_cell0_review_i32', 'array_cell1_sym_i32'], got a=['array_cell0_review_i32', 'array_cell1_sym_i32', 'array_length_i32', 'array_ref', 'local_review_i32', 'local_sym_i32'], b=['array_cell0_review_i32', 'array_cell1_sym_i32', 'array_length_i32', 'array_ref', 'local_review_i32', 'local_sym_i32'], j=['array_cell0_review_i32', 'array_cell1_sym_i32', 'array_length_i32', 'array_ref', 'local_review_i32', 'local_sym_i32']",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-mismatched-dropped-decided-literal",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "dropped-decided-set-mismatch",
+        "reason": "join_1_primary_arms: recorded decidedFactsDropped [(0, 2)] != exact derived set difference [(0, -406)]",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-disconnected-second-join",
+        "status": "rejected_as_expected",
+        "expectedKind": "semantic_mismatch",
+        "expectedCheck": "second-join-not-chained-from-first-successor",
+        "reason": "join_2_nested_followup: second join predecessor guards do not partition join 1's mergedSuccessor on w vs \u00acw",
+        "firstDifferingInput": {
+          "inputIndex": 4096,
+          "input": {
+            "h": 1,
+            "g": 0,
+            "u": 0,
+            "v": 0,
+            "w": 0,
+            "x": -128
+          }
+        },
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-unverified-bytecode-engine-params",
+        "status": "rejected_as_expected",
+        "expectedKind": "structural_refusal",
+        "expectedCheck": "bytecode-input-vars-unverified",
+        "reason": "mergedRun: parameter[0] construction binding {'all8BitsAreDefInput': False, 'javaType': 'Byte', 'low8Vars': [2, 3, 4, 5, 6, 7, 8, 9], 'signExtended32Verified': True, 'slot': 0, 'wordWidth': 32} disagrees with sharedInputMap {'kind': 'i8', 'name': 'a', 'signed': True, 'vars': [2, 3, 4, 5, 6, 7, 8, 9]}",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {}
+      },
+      {
+        "controlId": "fault-reopened-by-bmc-mod-rs-edit",
+        "status": "rejected_as_expected",
+        "expectedKind": "provenance_or_pin_refusal",
+        "expectedCheck": "reopened-by-dependency-change",
+        "reason": "saved capture 'q203--direct-two-stage' reopened by changed dependency input(s): ['lib/Cargo.toml (recorded sha256=70d585a5b298 != actual 70d585a5b298)', 'lib/Cargo.lock (recorded sha256=15fdde75ae82 != actual 15fdde75ae82)', 'lib/src/bmc/mod.rs (recorded sha256=5e1a6306c460 != actual cbe37eaa7d46)', 'lib/src/bmc/bits.rs (recorded sha256=ebbc033abee8 != actual ebbc033abee8)', 'lib/src/bmc/bits/choices.rs (recorded sha256=bc8ab4dd0f17 != actual bc8ab4dd0f17)', 'lib/src/bmc/bits/bounds.rs (recorded sha256=2872e4716a26 != actual 2872e4716a26)', 'lib/src/bmc/bits/cycles.rs (recorded sha256=f8dc99b700a9 != actual f8dc99b700a9)', 'lib/src/bmc/cycles.rs (recorded sha256=33bce93cc17c != actual 33bce93cc17c)', 'lib/src/bmc/sat.rs (recorded sha256=6571dd14199b != actual 6571dd14199b)', 'lib/src/bmc/sums.rs (recorded sha256=94027d468240 != actual 94027d468240)', 'lib/src/classfile/writer.rs (recorded sha256=eb1000776286 != actual eb1000776286)', 'lib/src (git object mismatch)', 'lib/Cargo.toml (git object mismatch)', 'lib/Cargo.lock (git object mismatch)', 'lib/src/bmc/mod.rs (git object mismatch)', 'lib/src/bmc/bits.rs (git object mismatch)', 'lib/src/bmc/bits/choices.rs (git object mismatch)', 'lib/src/bmc/sat.rs (git object mismatch)', 'lib/src/classfile/writer.rs (git object mismatch)', 'crateCompilationUnit (230 / ee51f154d0f1 != 230 / 644806568e33)']",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {
+          "changedDependencies": [
+            "lib/Cargo.toml (recorded sha256=70d585a5b298 != actual 70d585a5b298)",
+            "lib/Cargo.lock (recorded sha256=15fdde75ae82 != actual 15fdde75ae82)",
+            "lib/src/bmc/mod.rs (recorded sha256=5e1a6306c460 != actual cbe37eaa7d46)",
+            "lib/src/bmc/bits.rs (recorded sha256=ebbc033abee8 != actual ebbc033abee8)",
+            "lib/src/bmc/bits/choices.rs (recorded sha256=bc8ab4dd0f17 != actual bc8ab4dd0f17)",
+            "lib/src/bmc/bits/bounds.rs (recorded sha256=2872e4716a26 != actual 2872e4716a26)",
+            "lib/src/bmc/bits/cycles.rs (recorded sha256=f8dc99b700a9 != actual f8dc99b700a9)",
+            "lib/src/bmc/cycles.rs (recorded sha256=33bce93cc17c != actual 33bce93cc17c)",
+            "lib/src/bmc/sat.rs (recorded sha256=6571dd14199b != actual 6571dd14199b)",
+            "lib/src/bmc/sums.rs (recorded sha256=94027d468240 != actual 94027d468240)",
+            "lib/src/classfile/writer.rs (recorded sha256=eb1000776286 != actual eb1000776286)",
+            "lib/src (git object mismatch)",
+            "lib/Cargo.toml (git object mismatch)",
+            "lib/Cargo.lock (git object mismatch)",
+            "lib/src/bmc/mod.rs (git object mismatch)",
+            "lib/src/bmc/bits.rs (git object mismatch)",
+            "lib/src/bmc/bits/choices.rs (git object mismatch)",
+            "lib/src/bmc/sat.rs (git object mismatch)",
+            "lib/src/classfile/writer.rs (git object mismatch)",
+            "crateCompilationUnit (230 / ee51f154d0f1 != 230 / 644806568e33)"
+          ]
+        }
+      },
+      {
+        "controlId": "fault-reopened-by-embedded-model-class-edit",
+        "status": "rejected_as_expected",
+        "expectedKind": "provenance_or_pin_refusal",
+        "expectedCheck": "reopened-by-dependency-change",
+        "reason": "saved capture 'q203--direct-two-stage' reopened by changed dependency input(s): ['lib/Cargo.toml (recorded sha256=70d585a5b298 != actual 70d585a5b298)', 'lib/Cargo.lock (recorded sha256=15fdde75ae82 != actual 15fdde75ae82)', 'lib/src/bmc/mod.rs (recorded sha256=5e1a6306c460 != actual 5e1a6306c460)', 'lib/src/bmc/bits.rs (recorded sha256=ebbc033abee8 != actual ebbc033abee8)', 'lib/src/bmc/bits/choices.rs (recorded sha256=bc8ab4dd0f17 != actual bc8ab4dd0f17)', 'lib/src/bmc/bits/bounds.rs (recorded sha256=2872e4716a26 != actual 2872e4716a26)', 'lib/src/bmc/bits/cycles.rs (recorded sha256=f8dc99b700a9 != actual f8dc99b700a9)', 'lib/src/bmc/cycles.rs (recorded sha256=33bce93cc17c != actual 33bce93cc17c)', 'lib/src/bmc/sat.rs (recorded sha256=6571dd14199b != actual 6571dd14199b)', 'lib/src/bmc/sums.rs (recorded sha256=94027d468240 != actual 94027d468240)', 'lib/src/classfile/writer.rs (recorded sha256=eb1000776286 != actual eb1000776286)', 'lib/src (git object mismatch)', 'lib/Cargo.toml (git object mismatch)', 'lib/Cargo.lock (git object mismatch)', 'lib/src/bmc/mod.rs (git object mismatch)', 'lib/src/bmc/bits.rs (git object mismatch)', 'lib/src/bmc/bits/choices.rs (git object mismatch)', 'lib/src/bmc/sat.rs (git object mismatch)', 'lib/src/classfile/writer.rs (git object mismatch)']",
+        "firstDifferingInput": null,
+        "reviewerHighlightObservation": null,
+        "details": {
+          "changedDependencies": [
+            "lib/Cargo.toml (recorded sha256=70d585a5b298 != actual 70d585a5b298)",
+            "lib/Cargo.lock (recorded sha256=15fdde75ae82 != actual 15fdde75ae82)",
+            "lib/src/bmc/mod.rs (recorded sha256=5e1a6306c460 != actual 5e1a6306c460)",
+            "lib/src/bmc/bits.rs (recorded sha256=ebbc033abee8 != actual ebbc033abee8)",
+            "lib/src/bmc/bits/choices.rs (recorded sha256=bc8ab4dd0f17 != actual bc8ab4dd0f17)",
+            "lib/src/bmc/bits/bounds.rs (recorded sha256=2872e4716a26 != actual 2872e4716a26)",
+            "lib/src/bmc/bits/cycles.rs (recorded sha256=f8dc99b700a9 != actual f8dc99b700a9)",
+            "lib/src/bmc/cycles.rs (recorded sha256=33bce93cc17c != actual 33bce93cc17c)",
+            "lib/src/bmc/sat.rs (recorded sha256=6571dd14199b != actual 6571dd14199b)",
+            "lib/src/bmc/sums.rs (recorded sha256=94027d468240 != actual 94027d468240)",
+            "lib/src/classfile/writer.rs (recorded sha256=eb1000776286 != actual eb1000776286)",
+            "lib/src (git object mismatch)",
+            "lib/Cargo.toml (git object mismatch)",
+            "lib/Cargo.lock (git object mismatch)",
+            "lib/src/bmc/mod.rs (git object mismatch)",
+            "lib/src/bmc/bits.rs (git object mismatch)",
+            "lib/src/bmc/bits/choices.rs (git object mismatch)",
+            "lib/src/bmc/sat.rs (git object mismatch)",
+            "lib/src/classfile/writer.rs (git object mismatch)"
+          ]
+        }
+      }
+    ]
+  },
+  "generateTotalWallMs": 11217.347
+}

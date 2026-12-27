@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:12:33Z",
-  "ended": "2026-12-27T18:09:54Z",
-  "duration_seconds": 35841,
+  "ended": "2026-12-27T21:00:20Z",
+  "duration_seconds": 46067,
   "stats": {
     "turns": 1,
-    "api_calls": 330,
-    "tool_calls": 508,
-    "tool_errors": 19,
-    "compactions": 3,
+    "api_calls": 445,
+    "tool_calls": 672,
+    "tool_errors": 32,
+    "compactions": 4,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 3361254,
-      "output_tokens": 758524,
-      "cache_read_input_tokens": 88095693,
+      "input_tokens": 3957611,
+      "output_tokens": 1018325,
+      "cache_read_input_tokens": 119646062,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 208,
-    "Bash": 176,
-    "Edit": 53,
-    "Write": 34,
-    "update_steps": 24,
-    "manage_task": 13
+    "Read": 270,
+    "Bash": 237,
+    "Edit": 73,
+    "Write": 46,
+    "update_steps": 32,
+    "manage_task": 14
   },
   "files_touched": [
     "~/.cache/in-the-loop/lc-4-q117/decide-q117-binding.txt",
@@ -65,7 +65,14 @@
     "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/requests/offset-i64-max.json",
     "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/requests/offset-zero.json",
     "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/run_trial.py",
-    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/verify_certificate.py"
+    "~/code/in-the-loop-lc-4/verification/experiments/lean-trial-certificate/verify_certificate.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/README.md",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/capture_merge.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/check_merge.py",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/specs/compiled-branch-fixture.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/specs/direct-two-stage.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/specs/heap-same-shape.json",
+    "~/code/in-the-loop-lc-4/verification/experiments/merge-states/verify_merge.py"
   ],
   "context_windows": [
     {
@@ -113,24 +120,38 @@
     {
       "index": 3,
       "started": "2026-12-27T17:38:24Z",
-      "ended": "2026-12-27T18:09:54Z",
+      "ended": "2026-12-27T20:26:40Z",
       "turns": 0,
-      "api_calls": 75,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 416890,
-        "output_tokens": 121428,
-        "cache_read_input_tokens": 16379953,
+        "input_tokens": 613691,
+        "output_tokens": 228188,
+        "cache_read_input_tokens": 32361096,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 336934
+      "peak_context_tokens": 502853
+    },
+    {
+      "index": 4,
+      "started": "2026-12-27T20:26:40Z",
+      "ended": "2026-12-27T21:00:20Z",
+      "turns": 0,
+      "api_calls": 76,
+      "usage": {
+        "input_tokens": 399556,
+        "output_tokens": 153041,
+        "cache_read_input_tokens": 15569226,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 301057
     }
   ],
   "log": {
-    "sha256": "9d8e73cea6e7d6bfb52feb75cf2dd24dd0b8f1a2cd0febdb887a6340daab6030",
-    "bytes": 5121821,
-    "lines": 911,
+    "sha256": "86d837ea06eae509f7d3ea9e01cc66f6d8674977f99b5b2787517a7d78319847",
+    "bytes": 6432226,
+    "lines": 1210,
     "gzip_bytes": null,
-    "cutId": "bfb25e15dda64378bfd9a00c69d22ba01f66ce1b47ddb6e958bceb013d786afa",
+    "cutId": "ec578f2236e27d44a26ef84ae204a5d4daddb1c84564c991a0322333b67049a2",
     "generation": 1,
     "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82"
   },
@@ -231,6 +252,14 @@
       "summary": "Tighten Q179 clause-multiset, unknown-answer, and base notes",
       "body": "Adopt reviewer advice q179-draft-results and q179-inventory-scope in verification/experiments/deferred-queries/: separate inconclusive unknown solver observations into a structural refusal (inconclusive-solver-unknown) without claiming formula contradiction, enforce exact clause-multiset multiplicity accounting against redundant duplicate clauses, and add controls for both in check_deferred.py.\n\nClarify in README.md and capture_deferred.py that the 11 core bmc/Cargo files compare unchanged against 3452baff5660 while Q117 and Q140 reference artifacts compare unchanged against their landed commits dac7605d095e and bd3242dbc090, and that runtime solver signatures and compiled ELF digests are producer-observed attestations. Verified across all 35 offline cases, doc_links.py --changed, sync.py scan, test escapes, and test_costs.py run --changed --from 3c51f04e3bcb0d9f243def640e57126bfa9887fb (ITL test run b9e425596bde485298e342042637eedc: 13/13 targets, 235 replays matched).",
       "log_sha256": "9d8e73cea6e7d6bfb52feb75cf2dd24dd0b8f1a2cd0febdb887a6340daab6030"
+    },
+    {
+      "change_id": "lrwwuyvuuwvmuzvunsqvouxkprykwvqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Add repeatable path-merge reachability and tuple diagnostic",
+      "body": "Add verification/experiments/merge-states/ (capture_merge.py, verify_merge.py, check_merge.py, specs, captures, results/merge-summary.json, and README.md) to validate joint reachability and simultaneous value tuples produced by Engine::merge and Engine::absorb in ordinary Boolean mode without cycle positions.\n\nVerify direct two-stage joins (including signed 32/64-bit locals, rooted primitive int[] cells, omitted implied decided facts, reviewer highlight payloads, and 3 real-Rust harmless controls), same-shape heap and Choice reference joins, and a compiled bytecode branch fixture (merged vs unmerged across 65,536 byte pairs) via both ROBDD and exhaustive finite-domain evaluation alongside 25 disposable fault and reopening controls.",
+      "log_sha256": "86d837ea06eae509f7d3ea9e01cc66f6d8674977f99b5b2787517a7d78319847"
     }
   ],
   "logs": {
@@ -339,6 +368,15 @@
       "lines": 911,
       "gzip_bytes": null,
       "cutId": "bfb25e15dda64378bfd9a00c69d22ba01f66ce1b47ddb6e958bceb013d786afa",
+      "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
+      "generation": 1
+    },
+    "86d837ea06eae509f7d3ea9e01cc66f6d8674977f99b5b2787517a7d78319847": {
+      "url": null,
+      "bytes": 6432226,
+      "lines": 1210,
+      "gzip_bytes": null,
+      "cutId": "ec578f2236e27d44a26ef84ae204a5d4daddb1c84564c991a0322333b67049a2",
       "stream": "a9943f92-c9a1-4a11-aedd-017da8652b82",
       "generation": 1
     }
