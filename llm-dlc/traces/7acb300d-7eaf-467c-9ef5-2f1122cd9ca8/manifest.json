@@ -12,31 +12,32 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:10:32Z",
-  "ended": "2026-12-27T19:49:08Z",
-  "duration_seconds": 41916,
+  "ended": "2026-12-27T20:35:56Z",
+  "duration_seconds": 44724,
   "stats": {
     "turns": 2,
-    "api_calls": 612,
-    "tool_calls": 880,
-    "tool_errors": 30,
-    "compactions": 5,
+    "api_calls": 694,
+    "tool_calls": 995,
+    "tool_errors": 37,
+    "compactions": 6,
     "peak_context_tokens": 511239,
     "usage": {
-      "input_tokens": 4189134,
-      "output_tokens": 1242065,
-      "cache_read_input_tokens": 161854437,
+      "input_tokens": 4577078,
+      "output_tokens": 1333938,
+      "cache_read_input_tokens": 179292523,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 333,
-    "Read": 311,
-    "Edit": 117,
-    "Write": 68,
-    "update_steps": 29,
-    "manage_task": 22
+    "Bash": 379,
+    "Read": 360,
+    "Edit": 123,
+    "Write": 69,
+    "update_steps": 36,
+    "manage_task": 28
   },
   "files_touched": [
+    "lib/tests/replay_arrays.rs",
     "verification/experiments/lean-trial-kani/Cargo.toml",
     "verification/experiments/lean-trial-kani/README.md",
     "verification/experiments/lean-trial-kani/build.rs",
@@ -156,24 +157,38 @@
     {
       "index": 5,
       "started": "2026-12-27T19:08:34Z",
-      "ended": "2026-12-27T19:49:08Z",
+      "ended": "2026-12-27T20:21:11Z",
       "turns": 0,
-      "api_calls": 85,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 412419,
-        "output_tokens": 100935,
-        "cache_read_input_tokens": 17654241,
+        "input_tokens": 597456,
+        "output_tokens": 167651,
+        "cache_read_input_tokens": 30493383,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 336401
+      "peak_context_tokens": 500268
+    },
+    {
+      "index": 6,
+      "started": "2026-12-27T20:21:11Z",
+      "ended": "2026-12-27T20:35:56Z",
+      "turns": 0,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 202907,
+        "output_tokens": 25157,
+        "cache_read_input_tokens": 4598944,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 143649
     }
   ],
   "log": {
-    "sha256": "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b",
-    "bytes": 7579615,
-    "lines": 1633,
+    "sha256": "7f6d6623b47f765384e94f4c650865ca58d744a9de2be1d745006026b56502fc",
+    "bytes": 8481816,
+    "lines": 1844,
     "gzip_bytes": null,
-    "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
+    "cutId": "dd7cee6d7d145011816f0bd9cea95f62b1ae301269524ef9d3313588bb4f6901",
     "generation": 1,
     "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8"
   },
@@ -290,6 +305,14 @@
       "summary": "Clarify zero=0 and of.before=106751991168 in Whole caller route docs",
       "body": "Document exact intermediate values in quotients::cycles_in (k=-86400, by=7000, rest.constant=1200, zero=0 via multiplied(x), of.before=106751991168) feeding Engine::in_cycles offset = -0 - 106751991168, and note 4 GiB-scoped host live-probe costs.",
       "log_sha256": "5f670fb06a6b506d7ba8011bc567c22d7e74f41099035c2349b1f8d4c775530b"
+    },
+    {
+      "change_id": "ywuylsynmxzmzvsvwvlxqtyxntunsulq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test JVM witness replay with wide arguments and aliased arrays",
+      "body": "Add focused tool-tier integration tests in lib/tests/replay_arrays.rs against jvmcontract::jvm_witness::run and its generated WitnessRun driver on synthetic public static (J[I[I)I targets, where a preceding 64-bit long (+/-9007199254740993 and high-bit values) separates parameter positions [0, 1, 2] from JVM local slots [0, 2, 3] and JbmcResult::arguments translates raw_same {3 -> 2} into Argument::Same(1). Verify outcomes against a standalone physical Java caller allocating pristine arrays per call across aliased, equal-but-distinct, null, empty, normal-return, write-before-throw, repeated-call, mixed throw-then-return, and harness-vs-direct exception cases, plus disposable generator and reader negative controls and fail-closed JVM/classfile checks. Verified with cargo test --profile test-fast --test replay_arrays --test tiers, test_costs.py lint, factory/test_borders.py, llm-dlc/tools/test_architecture.py, and 238 replays.",
+      "log_sha256": "7f6d6623b47f765384e94f4c650865ca58d744a9de2be1d745006026b56502fc"
     }
   ],
   "logs": {
@@ -407,6 +430,15 @@
       "lines": 1633,
       "gzip_bytes": null,
       "cutId": "bc53c6ca3159c05f0261d46352e84bcac0730435e9f879b4ae9e32623d367925",
+      "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
+      "generation": 1
+    },
+    "7f6d6623b47f765384e94f4c650865ca58d744a9de2be1d745006026b56502fc": {
+      "url": null,
+      "bytes": 8481816,
+      "lines": 1844,
+      "gzip_bytes": null,
+      "cutId": "dd7cee6d7d145011816f0bd9cea95f62b1ae301269524ef9d3313588bb4f6901",
       "stream": "7acb300d-7eaf-467c-9ef5-2f1122cd9ca8",
       "generation": 1
     }
