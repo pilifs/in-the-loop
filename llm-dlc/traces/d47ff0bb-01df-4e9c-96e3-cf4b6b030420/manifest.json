@@ -2210,6 +2210,86 @@
       "log_sha256": "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675"
     },
     {
+      "change_id": "tqzwzksmznzlmwslomqqxymoznnnkkro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say when a Rust guard passed only on retry",
+      "body": "The Rust harness repeats each failed case alone and saves no plan for that. The reader of guards wanted a plan for every attempt that passed, so a real recovery was called incomplete. And a retry with a plan was called retry-only even if the receipt had no first failure.\n\nThe reader now takes what the harness does save. A Rust retry counts as retry-only only if the one complete first attempt has the failure, and the one retry names the same case, with the same profile and folder and the first command narrowed to this case. Everything else stays unresolved. For Python the first failure is needed as well. What counts as matched is the same, and so are the harness, its retries and the receipts.\n\nThe new tests let the real harness write the receipts of made-up processes. A similar gap for two Python cases of one file is recorded and not repaired.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ab334013068fa6b63de4372fc7eca64cdf1d22299b82c49ce080e084813272a6"
+    },
+    {
+      "change_id": "ksysvvzvyrmprkoxywmnpwkxqnwtnxzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the repair in the record of the Rust retries",
+      "body": "The defect record now names b76531b69795 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ab334013068fa6b63de4372fc7eca64cdf1d22299b82c49ce080e084813272a6"
+    },
+    {
+      "change_id": "uotuntqwpyrovsqwwlvrkvmrtmzpypmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept no contradictory record as a recovered Rust guard",
+      "body": "in-r found receipts that still counted as a recovery. A retry with a second case counted if its plan had both. So did attempts whose counts or whose end contradicted their results.\n\nA Rust retry now has to have run exactly the one case, with or without a plan. In both attempts the counts, the exit and the termination have to agree, and the first one has to have failed by assertion. The checks for a match and for Python are the same as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d"
+    },
+    {
+      "change_id": "rvrkzonlxkstkqpxzsxowrpzmskysyox",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the final repair in the record of the Rust retries",
+      "body": "The defect record now names e78c03be8b8f as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d"
+    },
+    {
+      "change_id": "vzvqnxzpotkvrwtkvqrlrttrytqplvvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the first Rust command with its plan before a recovery",
+      "body": "in-r found a receipt whose first command named only another case, although plan and results had both. It still counted as a recovery. So did records without a folder or with an error where Rust only knows failures.\n\nIf the first command names cases, they now have to be those of its plan. The case has to be failed, and the command and the folder have to be there as text. The checks for a match and for Python are the same as before.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e"
+    },
+    {
+      "change_id": "ttrqxxkwvxmkqtsqqnolrorrsmtlnrwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the last repair in the record of the Rust retries",
+      "body": "The defect record now names 2553e6b90a96 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e"
+    },
+    {
+      "change_id": "kopvytrutzqpvrvyqpzutvtpywvoksrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a Rust retry only from a whole record",
+      "body": "in-r found the last receipts that still counted as a recovery: no folder name, a command that is a string, a count that is no number, and two different values for the tier. The runner writes none of them. They stay unresolved now, as does an empty first command.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec8ad45c0956e7121e6d341c7be0d28d08318283c16a6ae44952045f6a1ce42a"
+    },
+    {
+      "change_id": "yzoonnopruwmtqprovloookurunsttlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the finished repair in the record of the Rust retries",
+      "body": "The defect record now names a2f14a1e8326 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec8ad45c0956e7121e6d341c7be0d28d08318283c16a6ae44952045f6a1ce42a"
+    },
+    {
+      "change_id": "zmvkwtprpltrqttuwnntsomkoozsvyvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare both tier variables before a Rust recovery",
+      "body": "The runner gives both variables of a tier the same value, and the tests of the engine read the other one than those of lib. A record with only one of them no longer counts as a recovery, and neither does an end that is no number. in-r found both in the review.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c383051acc0a1adbea17e60e68972e3498e1755bbee476367c5e37a5a494f710"
+    },
+    {
+      "change_id": "qyzzqtzzztynuzutyqtyopxwksrsxzsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Point the record of the Rust retries to the last repair",
+      "body": "The defect record now names 4432bdf4f088 as its fix.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c383051acc0a1adbea17e60e68972e3498e1755bbee476367c5e37a5a494f710"
+    },
+    {
       "change_id": "psovzkuxvprpnxrxlnwlqlmmtzulsypt",
       "commit_id": null,
       "immutable": false,
@@ -2264,6 +2344,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-afbce9e12cea92406",
       "generation": 1
     },
+    "06778991b4b4eb51631c7209e26d86e43574724a71d30a7b95abe5035350771d": {
+      "bytes": 24264638,
+      "lines": 19947,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c4ef22375ac910da053e6c4e43ee0d9927bfabd2390f9d6fa3ccd772591f9720",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "104b4ac284373e36c7614e85438f2df1f92984ed06f78025340f34427a8f5a3c": {
       "bytes": 3394932,
       "lines": 2243,
@@ -2289,6 +2378,15 @@
       "url": null,
       "cutId": "f742022ea50ac87334a4b9a3b0d9bf874b58538393f96864709bd323217e0d8c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a4f0c98dbe92293b4",
+      "generation": 1
+    },
+    "123ea95a4f1e13bf61e48099ec45701dc3aeacfaef9011e2ca63b95627c8500e": {
+      "bytes": 24312554,
+      "lines": 19996,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "83401e603fab54e7f3524114c1c5643e147ee598da1404231492a95a08373336",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
     "12f259f58c111c3248a5d611dda28c726fdba021c421975c845ed4449ee095c5": {
@@ -3128,6 +3226,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "ab334013068fa6b63de4372fc7eca64cdf1d22299b82c49ce080e084813272a6": {
+      "bytes": 24224786,
+      "lines": 19920,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "74da47a2849ac1a9d0285e16066616208db7b757318d5061b865d48e6dd54e39",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8": {
       "bytes": 17631236,
       "lines": 14623,
@@ -3272,6 +3379,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675": {
+      "bytes": 23876382,
+      "lines": 19668,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fcdb006f732ea30a3cc80f8552e3c38d13b0b9aab68825edff483e85b4c1de23",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba": {
       "bytes": 17558938,
       "lines": 14555,
@@ -3324,6 +3440,15 @@
       "url": null,
       "cutId": "41304c99e480dc6f54af91f78cf2df178185698e4a7b77c9ba5236b1c15e85ce",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a980306a2bee601b0",
+      "generation": 1
+    },
+    "c383051acc0a1adbea17e60e68972e3498e1755bbee476367c5e37a5a494f710": {
+      "bytes": 24372108,
+      "lines": 20059,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3462aaecede1b82fd4d3033fff5f96738e74f4323fbf3ed920881f4c8c7efe34",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
     "c3ef4601bba55e467d9118e71ed9dda03e996d8cdade65f66bcf2dc7fdb3a13b": {
@@ -3596,6 +3721,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "ec8ad45c0956e7121e6d341c7be0d28d08318283c16a6ae44952045f6a1ce42a": {
+      "bytes": 24341074,
+      "lines": 20023,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "884d4726d59790178ecac4dbb37dedffe06fc9c0bc96f7c9ea77d43b3726eb46",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "ed32cdadfb3f45580dc062af714203b6a0fbe76e3057a7636e5c3305192387ce": {
       "bytes": 16712602,
       "lines": 13902,
@@ -3773,24 +3907,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "335a400fe7640ab4f21da27e129a93a67ae02ad48c2e5fa8df25754c3c1197f2",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "c06af88cd89c554e316a3eb52d1e73d08e7c6ba1afbac873d76841ae91ede675": {
-      "url": null,
-      "bytes": 23876382,
-      "lines": 19668,
-      "gzip_bytes": null,
-      "cutId": "fcdb006f732ea30a3cc80f8552e3c38d13b0b9aab68825edff483e85b4c1de23",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "c383051acc0a1adbea17e60e68972e3498e1755bbee476367c5e37a5a494f710": {
-      "url": null,
-      "bytes": 24372108,
-      "lines": 20059,
-      "gzip_bytes": null,
-      "cutId": "3462aaecede1b82fd4d3033fff5f96738e74f4323fbf3ed920881f4c8c7efe34",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
