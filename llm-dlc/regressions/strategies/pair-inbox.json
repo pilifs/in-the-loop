@@ -1,0 +1,82 @@
+{
+  "id": "pair-inbox",
+  "behavior": "Can the participant receive peer work and signed instructions without choosing the source?",
+  "paths": [
+    "factory/commands/pairs.py",
+    "factory/rules/pair_inbox.py",
+    "factory/services/pair_inbox.py",
+    "factory/services/pair_receive.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Combine validated availability pages without losing an earlier gap, condition or unacknowledged read.",
+      "origin": "synthetic",
+      "rule": "factory/rules/pair_inbox.py::combine",
+      "tests": [
+        "replay:pair-inbox:made-up/retained"
+      ],
+      "expected": "An incomplete scan remains partial. A gap beside a read and an unread item preserves both counts. Only complete fresh evidence supports a zero count. No private receipt or real conversation can be saved."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A missing or incompatible reader supplies no empty result. Discovery never invokes signed collection.",
+      "reason": "Inspect the exact argv and cursor against the protected interface, reject collection fields and check a changed binding. Valid saved pages cannot test a missing program, invalid shape or a deadline.",
+      "tests": [
+        "factory/test_pair_inbox.py::Schema.test_later_gap_or_timeout_keeps_an_earlier_verified_delivery_unless_ownership_changes",
+        "factory/test_pair_inbox.py::Schema.test_malformed_and_old_replies_never_claim_an_empty_inbox",
+        "factory/test_pair_inbox.py::Schema.test_bounded_metadata_pages_preserve_unaffected_neighbors_and_discard_a_changed_binding",
+        "factory/test_pair_inbox.py::Schema.test_one_budget_covers_startup_and_all_pages_and_drops_late_results",
+        "factory/test_pair_inbox.py::Schema.test_fixed_probe_is_scoped_and_has_no_read_or_fallback_to_another_program"
+      ],
+      "alternative": "replay:pair-inbox:made-up/retained"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A recipient can retry a break, distinguish both queues and resume after interrupted output.",
+      "reason": "Compare journal writes with Q188 for both traces, including a write cut, recovery, a late item and separate decisions. A metadata replay cannot exercise receipt or offer persistence.",
+      "tests": [
+        "factory/test_pair_inbox.py::Contract.test_both_peer_and_dispatch_traces_match_the_native_writes_and_cutoffs",
+        "factory/test_pair_inbox.py::Contract.test_mixed_landing_read_interruption_and_explicit_ack_follow_the_contract",
+        "factory/test_pair_inbox_clients.py::Watches.test_partial_release_and_late_note_preserve_the_single_cutoff_with_a_reader_outage"
+      ],
+      "alternative": "replay:pair-inbox:made-up/retained",
+      "shrink": "A disposable Pairs journal with invented notes, one lost operation and a condition on one local commit."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Signed starts and closes remain independent of review and advice. No enrollment or acknowledgment is automatic.",
+      "reason": "Compare the same candidate and base in both reports. Refuse a close after it changes until both reports agree and the disposable line includes it. A list of locators cannot perform the signed checks.",
+      "tests": [
+        "factory/test_pair_inbox.py::Round.test_signed_start_feedback_two_exact_reviews_and_conditional_close_after_partner_closes"
+      ],
+      "alternative": "replay:pair-inbox:made-up/retained",
+      "shrink": "One ordinary pair, a throwaway work list, two successive revisions and a single open seat at collection."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only an active watch combines relevant changes, including an independent landing and failure recovery.",
+      "reason": "Check Q188 availability and ownership rows, both P-35 arrival orders, a simultaneous change and the last clock tick against native before and after sequences. Saved pages have no owner, peer journal or timer.",
+      "tests": [
+        "factory/test_pair_inbox_clients.py::Watches.test_an_instantaneous_final_observation_does_not_invent_an_outage",
+        "factory/test_pair_inbox_clients.py::Watches.test_checkpoint_first_then_landing_without_a_notice_or_a_peer_event",
+        "factory/test_pair_inbox_clients.py::Watches.test_signed_first_then_advice_and_both_together_without_transport",
+        "factory/test_pair_inbox_clients.py::Watches.test_outage_and_recovery_each_wake_once_and_support_has_only_its_own_advice",
+        "factory/test_pair_inbox_clients.py::Watches.test_competing_replacement_cannot_disclose_old_offers_or_inherit_a_signed_delivery",
+        "factory/test_pair_inbox_clients.py::Watches.test_withdrawal_and_expiry_do_not_consume_eligible_neighbors"
+      ],
+      "alternative": "replay:pair-inbox:made-up/retained",
+      "shrink": "One disposable journal and clock, a replaceable seat and the native availability check without transports."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Queued, uncertain and pasted notices never stand for a read or an acknowledgment.",
+      "reason": "Compare reader output and receipt transitions across the three simulated clients. A replay cannot execute an isolated reader or exercise the live duration of a wait lock.",
+      "tests": [
+        "factory/test_pair_inbox_clients.py::Clients.test_bundle_in_three_simulated_clients_separates_transport_read_and_ack"
+      ],
+      "alternative": "replay:pair-inbox:made-up/retained",
+      "shrink": "One rehearsal bundle and three invented sessions. Hold one temporary lock and simulate its collection grace."
+    }
+  ]
+}

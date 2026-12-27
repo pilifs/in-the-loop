@@ -5,6 +5,8 @@ assigned workspace. It takes no peer name, topic, delivery ID or subscription.
 [Existing checks, decisions and direct recovery](pairs.md#exchange-advice)
 still work. This stage has no connection to the protected inbox. A message
 from a peer never carries dispatcher authority.
+The [opt-in mailbox](mailbox.md) uses the same peer checks with a protected
+availability adapter. It keeps signed collection with the direct reader.
 
 ## What to run
 

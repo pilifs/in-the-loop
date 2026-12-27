@@ -1,0 +1,331 @@
+"""Integrated mailbox trials. The journals, clients, work and signing material are disposable."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "lib/tools")]
+from cost_tier import cost
+from engine.python import itl_work as itl
+from factory import test_pair_mailbox
+from factory.base import pairing
+from factory.base.problem import Problem
+from factory.base.refs import key, LINE
+from factory.rules import pair_inbox as rules, pairs
+from factory.rules.pair_dispatch import canonical
+from factory.services import dispatch_approval, dispatch_list, dispatch_recipient as recipient, dispatch_standing
+from factory.services import pair_evidence, pair_inbox, pair_moves, pairs as rooms
+from factory.services.planning_dispatch_lab import Simulated
+from factory.test_pair_mailbox import CASES
+from factory.test_pair_receive import Clock, ids
+
+
+class Schema(unittest.TestCase):
+    # guards: esc-61771839db234e9dae75cfde4efb2450
+    def test_later_gap_or_timeout_keeps_an_earlier_verified_delivery_unless_ownership_changes(self):
+        item = dict(kind="delivery", identity=key(1), version="unread", state="unread")
+        cursor = recipient._cursor(key("owner"), "available", 2)
+        first = recipient._page("partial", items=[item], cursor=cursor)
+        missing = recipient._page("unavailable")
+        changed = recipient._page("ownership-changed")
+        single = rules.combine([recipient._page("partial", items=[item], gap=True)])
+        self.assertEqual(single.public(), dict(status="partial", available=1, awaitingAck=0, held=False))
+
+        def reply(code, data):
+            return subprocess.CompletedProcess([], code, json.dumps(data).encode())
+
+        def scan(*replies):
+            with patch.object(subprocess, "run", side_effect=replies):
+                return pair_inbox.Probe(None, pair_inbox._available, lambda: 0).scan(2)
+
+        for final in (reply(3, missing), subprocess.TimeoutExpired("trial", 1)):
+            with self.subTest(continuation=type(final).__name__):
+                result = scan(reply(0, first), final)
+                self.assertEqual(result.public(), single.public())
+                self.assertEqual(result.items, single.items)
+        self.assertEqual(rules.combine([first, missing]).public(), single.public())
+        self.assertTrue(rules.combine([first, dict(missing, held=True)]).held)
+        for bad in (changed, dict(missing, text="unexpected"), dict(missing, gap=False), dict(missing, items=[item]),
+                    dict(missing, empty=True), dict(missing, evidence=""), dict(missing, more=True)):
+            self.assertIsNone(scan(reply(0, first), reply(3, bad)).public()["available"])
+        for code, data in ((3, recipient._page("complete")), (1, first), (3, missing)):
+            self.assertIsNone(scan(reply(code, data)).public()["available"])
+        self.assertIsNone(scan(subprocess.TimeoutExpired("trial", 1)).public()["available"])
+
+    def test_malformed_and_old_replies_never_claim_an_empty_inbox(self):
+        blank = recipient._page("complete")
+        self.assertEqual(rules.combine([blank]).public()["available"], 0)
+        for input_ in ([], {}, {"ids": []}, dict(blank, text="Not a probe"), dict(blank, gap=True),
+                       dict(blank, empty=1), dict(blank, evidence=""), dict(blank, more=True),
+                       dict(blank, items=[{"kind": "delivery"}], empty=False)):
+            with self.subTest(input_=input_):
+                result = pair_inbox.Probe(None, lambda *_: input_, lambda: 0).scan(1)
+                self.assertIsNone(result.public()["available"])
+
+    def test_bounded_metadata_pages_preserve_unaffected_neighbors_and_discard_a_changed_binding(self):
+        def one(n, more=True, **options):
+            item = dict(kind="delivery", identity=key(n), version="read", state="read")
+            cursor = recipient._cursor(key("owner"), "available", n) if more else ""
+            return recipient._page("partial" if more or options.get("gap") else "complete",
+                                   items=[item], cursor=cursor, **options)
+
+        few = rules.combine([one(8, held=True), one(7, gap=True), one(6, False)])
+        self.assertEqual(few.public(), dict(status="partial", available=3, held=True, awaitingAck=3))
+        self.assertEqual([i.identity for i in few.items], [key(8), key(7), key(6)])
+        self.assertIsNone(rules.combine([one(8), recipient._page("ownership-changed")]).public()["available"])
+        with self.assertRaises(ValueError):
+            rules.combine([one(8), one(8)])
+        fetch = Mock(side_effect=[one(n) for n in range(20, 1, -1)])
+        full = pair_inbox.Probe(None, fetch, lambda: 0).scan(1)
+        self.assertEqual((full.status, len(full.items), fetch.call_count), ("partial", 8, 8))
+
+    def test_one_budget_covers_startup_and_all_pages_and_drops_late_results(self):
+        clock = Clock()
+        times = []
+
+        def fetch(room, cursor, remaining):
+            times.append((cursor, round(remaining, 2)))
+            clock.now += .4
+            return recipient._page("partial", cursor=recipient._cursor(key(1), "available", 2))
+
+        result = pair_inbox.Probe(None, fetch, clock).scan(1)
+        self.assertEqual([n for _, n in times], [.75, .35])
+        self.assertEqual(times[1][0], recipient._cursor(key(1), "available", 2))
+        self.assertEqual(result.status, "partial")
+        self.assertLess(clock.now, 1)
+        self.assertEqual(pair_inbox.Probe(None, fetch, clock).scan(1).status, "unavailable")
+
+    def test_fixed_probe_is_scoped_and_has_no_read_or_fallback_to_another_program(self):
+        room = Mock()
+        room.actor = {"kind": "agent", "id": "invented", "client": "codex"}
+        with (patch.object(pair_inbox.installation, "home", return_value=Path("/invented")),
+              patch.dict(os.environ, XDG_STATE_HOME="/invented/.local/state"),
+              patch.object(pair_inbox.person, "actor", return_value=room.actor),
+              patch.object(subprocess, "run") as execute):
+            room.common.samefile.return_value = False
+            with self.assertRaises(ValueError):
+                pair_inbox.installed(room, "", 1)
+            execute.assert_not_called()
+            room.common.samefile.return_value = True
+            execute.return_value = subprocess.CompletedProcess([], 0, b"{}")
+            pair_inbox.installed(room, "", .5)
+            self.assertEqual(execute.call_args.args[0], [pair_inbox.installation.COMMAND, "inbox",
+                                                         "--available", "--json", "--limit", "64"])
+            self.assertEqual(execute.call_args.kwargs["timeout"], .5)
+            execute.side_effect = FileNotFoundError()
+            self.assertIsNone(pair_inbox.Probe(room, pair_inbox.installed, lambda: 0).scan(2).public()["available"])
+
+
+class Trial(unittest.TestCase):
+    def setUp(self):
+        self.native = native = test_pair_mailbox.Native()
+        self.addCleanup(native.doCleanups)
+        native.setUp()
+        self.lab = native.lab
+        self.desk = self.lab.desk
+        self.root = native.root
+        self.check_trial_line()
+        self.room = native.reader
+        self.enterContext(patch.dict(os.environ, XDG_CACHE_HOME=str(self.root.parent / "cache")))
+        self.enterContext(patch.object(pair_moves, "verify_scope"))
+        self.enterContext(patch.object(pair_evidence, "writer", side_effect=self.writer))
+        self.enterContext(patch.object(pair_evidence.LocalAuthority, "ancestor", return_value=True))
+        self.enterContext(patch.object(pair_inbox, "installed", side_effect=AssertionError("no installed reader")))
+        self.calls = []
+
+    def check_trial_line(self):
+        # The reader and the peer comparisons must start on the same disposable Git line.
+        here = subprocess.check_output(["git", "rev-parse", LINE], cwd=self.root, timeout=4, text=True,
+                                       env=dict(HOME=str(self.root.parent), PATH="/usr/bin:/bin", GIT_CONFIG_NOSYSTEM="1"))
+        self.assertEqual(here.strip(), self.lab.start)
+
+    def writer(self, authority, revisions, bases=()):
+        return pairs.Writer(self.lab.start, "c"*40, tuple(pairs.Inclusion(r, "outside") for r in revisions))
+
+    def fetch(self, room, cursor, remaining):
+        self.calls.append((cursor, remaining))
+        return recipient.mailbox(self.desk, room.actor, cursor=cursor, limit=1)
+
+    def get(self, point=None, request=None, *, room=None, fetch=None, **kwargs):
+        return pair_inbox.mailbox(room or self.room, point, request=request, fetch=fetch or self.fetch, **kwargs)
+
+    def watch(self, step=lambda: None, *, room=None, fetch=None):
+        clock = Clock(step)
+
+        def check(*args):
+            clock.now += .01
+            return (fetch or self.fetch)(*args)
+
+        view = self.get(room=room, wait=3, clock=clock, sleep=clock.sleep, fetch=check)
+        self.assertLessEqual(clock.now, 3)
+        return view
+
+    def take(self, room, *, recover=False):
+        signed = recipient.mailbox(self.desk, room.actor, collect=True, recover=recover)
+        self.assertEqual(signed["text"], self.desk.read(signed["delivery"], room.actor, with_receipt=True))
+        return signed
+
+    def ack(self, room, signed):
+        self.desk.read(signed["delivery"], room.actor, acknowledge=True)
+
+
+@cost("tool")
+class Contract(Trial):
+    @cost("tool")
+    def test_both_peer_and_dispatch_traces_match_the_native_writes_and_cutoffs(self):
+        n = self.native
+        for name in ("first", "second", "dependency", "outside"):
+            n.leave(name)
+        for action, request, hint, offered, writes in CASES["peer"]:
+            if action in ("late", "replacement"):
+                n.leave(action)
+            cut = n.head()
+            if action.startswith("decide"):
+                for label in (["first"] if action == "decide-first" else ["second", "dependency", "outside", "replacement"]):
+                    self.room.decide(n.ids[label], "decline")
+            result = self.get(action if request else None, request)
+            self.assertEqual(result["checkpoint"], hint)
+            self.assertEqual(ids(result), [n.ids[k] for k in offered])
+            self.assertEqual(ids(result), n.offers(self.room.inbox()))
+            self.assertEqual(n.writes(cut), writes)
+            self.assertEqual(result["coverage"], "complete", result["gaps"])
+        for action, request, offered in CASES["start"]:
+            if action == "after-stop":
+                n.leave("returned")
+                action = "stop"
+            self.assertEqual(ids(self.get(action, request)), [n.ids[k] for k in offered])
+        self.assertFalse(self.lab.calls)
+
+    @cost("tool")
+    def test_mixed_landing_read_interruption_and_explicit_ack_follow_the_contract(self):
+        n, lab = self.native, self.lab
+        n.leave("first")
+        n.leave("outside")
+        lab.approve(["Maple-R"], [lab.a])
+        delivery, = lab.ids
+        for action, hint, offered, states, writes in CASES["mixed"]:
+            cut = n.head()
+            if action in ("landed", "withdrawn-line"):
+                lab.git("update-ref", LINE, lab.a if action == "landed" else lab.start)
+            if action == "read":
+                recipient.mailbox(self.desk, self.room.actor, collect=True)  # Lose the output after receipt.
+            if action == "reread":
+                signed = self.take(self.room, recover=True)
+                self.assertEqual(signed["delivery"], delivery)
+                self.assertIn("Green.", signed["text"])
+            if action == "ack":
+                self.ack(self.room, signed)
+            if action == "decide":
+                self.room.decide(n.ids["first"], "decline")
+            view = self.get("checkpoint", "ready") if action == "checkpoint" else self.get()
+            self.assertEqual((view["checkpoint"], ids(view)), (hint, [n.ids[k] for k in offered]))
+            self.assertEqual(view["dispatch"]["available"], len(states))
+            self.assertEqual(view["dispatch"]["awaitingAck"], states.count("read"))
+            self.assertEqual(view["dispatch"]["held"], action in ("before", "withdrawn-line"))
+            self.assertEqual(view["collection"], pair_inbox.READ if states else None)
+            self.assertNotIn("Green.", json.dumps(view))
+            self.assertNotIn(delivery, json.dumps(view))
+            self.assertEqual(n.writes(cut), writes)
+            self.assertEqual(len(self.desk.inbox(self.room.actor)), len(states))
+        self.assertFalse(self.lab.calls)
+
+
+@cost("tool")
+class Round(Trial):
+    def setUp(self):
+        super().setUp()
+        lab = self.lab
+        self.team = {}
+        roster = dict(lab.who)
+        for role, suffix, client in (("worker", "W", "codex"), ("reviewer", "R", "claude")):
+            name = "Larch-" + suffix
+            place = self.root / name
+            place.mkdir()
+            actor = roster[name] = itl.agent(client, "trial-" + name)
+            room = self.team[role] = rooms.Pairs(place, work=lab.d.work, actor=actor)
+            room.join(name, role, "Larch", "prior")
+            room.close()
+        lab.d.programs = Simulated(lab.d.scope, lab.d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in roster.items()))
+        self.enterContext(patch.object(Simulated, "queue", side_effect=AssertionError("client call")))
+        self.report = self.root.parent / "page.md"
+        self.report.write_text("Check the leaf labels.\n")
+        lab.lab.packet.write_bytes(canonical(dict(entries=[dict(queue="Q1", title="Check labels",
+                                                                pages=["page.md"], pairs=["Larch"])])))
+        self.book = dispatch_list.freeze(lab.d, lab.advisor, lab.lab.packet)
+        with (patch.object(dispatch_approval, "foreground"), patch.object(dispatch_approval, "display"),
+              patch.object(dispatch_approval, "sign", side_effect=lambda d, raw: lab.lab.sign(raw))):
+            dispatch_list.authorize(lab.d, self.book, 1)
+
+    def schedule(self, **options):
+        return dispatch_standing.schedule(self.lab.d, self.lab.advisor, dict(list=self.book, team="Larch", **options))
+
+    @cost("tool")
+    def test_signed_start_feedback_two_exact_reviews_and_conditional_close_after_partner_closes(self):
+        lab, n = self.lab, self.native
+        self.check_trial_line()
+        self.schedule(kind="start", queue="Q1")
+        worker, reviewer = self.team.values()
+        for role, agent in self.team.items():
+            before = n.head()
+            start = self.get(room=agent)
+            self.assertIsNone(start["recipient"])
+            self.assertEqual(start["collection"], pair_inbox.READ)
+            self.assertEqual(n.head(), before)
+            notice = self.take(agent)
+            self.assertIn("Start round Larch-q1", notice["text"])
+            self.assertIn("standing permission", notice["text"])
+            self.assertIn("Check the leaf labels.", notice["text"])
+            self.assertEqual(self.get(room=agent)["dispatch"]["awaitingAck"], 1)
+            self.ack(agent, notice)
+            self.assertEqual(n.writes(before), ["DispatchReceipt", "DispatchReceipt"])
+            agent.join(agent.root.name, role, "Larch", "Larch-q1")
+        worker.status("working", "labels", lab.a, lab.start)
+        draft = self.get(room=reviewer)["round"]["partners"][0]["report"]
+        self.assertEqual(draft["revision"], lab.a)
+        note = reviewer.leave("Larch-W", "labels", self.report)[0]
+        outside = n.rooms["Sketch"].leave("Larch-W", "after", self.report)[0]
+        hint = self.watch(room=worker)
+        self.assertEqual(hint["checkpoint"], 1)
+        self.assertNotIn(outside, json.dumps(hint))
+        self.assertFalse(worker.inbox())
+        self.assertEqual(ids(self.get("checkpoint", "edit", room=worker)), [note])
+        worker.decide(note, "adopt")
+        follow = reviewer.leave("Larch-W", "scope", self.report, at="handoff")[0]
+        self.assertEqual(ids(self.get("handoff", "first", room=worker)), [follow])
+        worker.decide(follow, "already-handled")
+        for revision in (lab.b, lab.both):
+            if revision == lab.both:
+                self.assertFalse(ids(self.get("handoff", "again", room=worker)))
+            self.assertFalse(worker.inbox())
+            worker.status("handoff", "labels", revision, lab.start, self.report)
+            view = self.watch(room=reviewer)["round"]
+            self.assertEqual(view["handoff"]["revision"], revision)
+            self.assertEqual(view["review"]["state"], "unmatched")
+            with self.assertRaises(Problem):
+                self.schedule(kind="close", round="Larch-q1")
+            reviewer.status("reviewed", "labels", revision, lab.start, self.report)
+            seen = self.get(room=worker)["round"]
+            self.assertEqual(seen["review"]["state"], "observed-match")
+            self.assertEqual(seen["integration"]["state"], "outside")
+        self.assertEqual(ids(self.get("stop", "done", room=worker)), [outside])
+        worker.decide(outside, "decline")
+        worker.close()
+        self.schedule(kind="close", round="Larch-q1")
+        self.assertTrue(self.get(room=reviewer)["dispatch"]["held"])
+        self.assertNotIn("text", recipient.mailbox(self.desk, reviewer.actor, collect=True))
+        lab.git("update-ref", LINE, lab.both)
+        self.assertIsNone(self.get(room=worker)["collection"])
+        self.assertEqual(self.get(room=reviewer)["collection"], pair_inbox.READ)
+        close = self.take(reviewer)
+        self.assertIn("Close round Larch-q1", close["text"])
+        self.assertIn(lab.both, close["text"])
+        self.ack(reviewer, close)
+        self.assertFalse(ids(self.get("stop", "end", room=reviewer)))
+        reviewer.close()
+        self.assertIsNone(self.get(room=reviewer)["recipient"])
+        self.assertFalse(lab.calls)
