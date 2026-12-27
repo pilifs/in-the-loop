@@ -1,0 +1,58 @@
+{
+  "id": "session-occurrences",
+  "behavior": "Which occurrences belong to an accepted revision and what may each consumer use?",
+  "paths": [
+    "factory/services/session_occurrences.py",
+    "factory/session_occurrence_fixture.py"
+  ],
+  "blocker": "A v1 journal omits the retained edges, original input inventory and the independent current authority. A replay of that journal alone would assume the missing evidence. An invented protected population and changed authority exercise the joins. The separate disposable producer exercise checks Git, ITL, archive readback and the release selector.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the original accepted pins alongside every retained occurrence and its exact parent.",
+      "reason": "A hand-counted revision has four members, two primary. Reopening repeats the comparison. This unit case assumes the Git receipt checked in the separate producer exercise.",
+      "tests": [
+        "factory/test_session_occurrences.py::Occurrences.test_exact_primary_and_retained_edges_survive_independent_restart"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Occurrences.test_new_supplement_pin_cannot_hide_omissions_or_substitutions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A missing supplement or a substitute source, parent, attempt or membership blocks a read even with intact primary pins.",
+      "reason": "Independent source and preparation expectations outlive a second, locally consistent digest. This does not test loss of all independent evidence.",
+      "tests": [
+        "factory/test_session_occurrences.py::Occurrences.test_same_primary_prefix_cannot_replace_the_protected_supplement",
+        "factory/test_session_occurrences.py::Occurrences.test_new_supplement_pin_cannot_hide_omissions_or_substitutions"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Occurrences.test_exact_primary_and_retained_edges_survive_independent_restart"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Maintain separate decisions for silent sessions, tails, children, held neighbors and equal bytes.",
+      "reason": "A single approved equal-byte control cannot supply any other cut's missing permission. This does not designate an authority for unbound archive requests.",
+      "tests": [
+        "factory/test_session_occurrences.py::Occurrences.test_unbound_equal_and_child_evidence_never_supplies_authority"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Occurrences.test_historical_read_checks_the_exact_receipt_and_final_current_pin"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Honor only exact current receipts and invalidate a cached selection after withdrawal.",
+      "reason": "One verified object is read. A policy change inside the read prevents delivery, and withdrawal keeps an independent denial. No live transport is involved.",
+      "tests": [
+        "factory/test_session_occurrences.py::Occurrences.test_historical_read_checks_the_exact_receipt_and_final_current_pin",
+        "factory/test_session_occurrences.py::Occurrences.test_withdrawal_invalidates_all_cached_answers_and_preserves_denial"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Occurrences.test_unbound_equal_and_child_evidence_never_supplies_authority"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Represent a revised observation without transferring its original membership.",
+      "reason": "One revised representation leaves the earlier revision answer unchanged. Qualification of corrected content is separate.",
+      "tests": [
+        "factory/test_session_occurrences.py::Occurrences.test_correction_does_not_move_the_original_binding"
+      ],
+      "alternative": "factory/test_session_occurrences.py::Occurrences.test_withdrawal_invalidates_all_cached_answers_and_preserves_denial"
+    }
+  ]
+}
