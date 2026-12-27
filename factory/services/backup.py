@@ -36,6 +36,7 @@ from factory.words import home, when
 NAME = re.compile(r"itl-((\d{6})\d\dT\d{6}Z)(\.problem)?\.tar\.zst")
 STAGING = ".itl-backup-"
 ID = re.compile("[0-9a-f]{64}")
+WORK_ID = re.compile("[0-9a-f]{32}")
 DAYS = 14                     # the newest days that keep their copy, besides the first copy of every month
 LATE = timedelta(days=2)
 SLOT = re.compile(rb'\{"sha256":"([0-9a-f]{64})","tip":(.*)\}\0*', re.DOTALL)    # one of the two in the file `ends`
@@ -283,28 +284,151 @@ def journals(copy: Path) -> list[Path]:
                   if ID.fullmatch(folder.name) and ((folder / "tip").exists() or (folder / "events").exists()))
 
 
-def asked(words, where, copy: Path) -> str:
+def asked(words, where, copy: Path, *, expected=None) -> str:
     """What a program says against its part of an unpacked copy, or nothing."""
     try:
         run = subprocess.run(words, cwd=where, env={**os.environ, "XDG_STATE_HOME": str(copy)}, text=True,
-                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE if expected else subprocess.DEVNULL,
+                             stderr=subprocess.PIPE)
+    except (OSError, UnicodeError) as no:
+        return f"cannot run {words[0]}: {no}"
+    if run.returncode:
+        return run.stderr.strip().partition("\n")[0] or f"exit {run.returncode}"
+    if expected:
+        try:
+            reply = json.loads(run.stdout)
+        except (ValueError, RecursionError):
+            return "no readable verification result"
+        if not isinstance(reply, dict) or any(type(reply.get(k)) is not type(v) or reply[k] != v for k, v in expected.items()):
+            return "verification did not confirm the copied head, entry count and packs"
+    return ""
+
+
+def birth_ns(path: Path, info) -> int | None:
+    """Match Core's nanosecond birth time. Linux exposes it through GNU stat but often not Python."""
+    if (born := getattr(info, "st_birthtime_ns", None)) is not None:
+        return born
+    try:
+        # %W is whole epoch seconds. %w supplies the fractional digits. Check the lookup still names the same inode.
+        result = subprocess.run(["stat", "--printf=%d %i %W %w", "--", str(path)], env={**os.environ, "LC_ALL": "C"},
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    except (OSError, UnicodeError):
+        return None
+    if result.returncode:
+        return None
+    match = re.fullmatch(r"(\d+) (\d+) (\d+) [^.]+\.(\d{9}) [+-]\d{4}", result.stdout)
+    if match and (int(match[1]), int(match[2])) == (info.st_dev, info.st_ino):
+        return int(match[3]) * 1_000_000_000 + int(match[4])
+    return None
+
+
+def work_location(root: Path, folder: Path) -> str:
+    """The recorded Git folder is diagnostic only. Never run a command or read files there."""
+    file = folder / "home"
+    if not stat.S_ISREG(file.lstat().st_mode):
+        raise ValueError("not a regular file")
+    data = json.loads(file.read_bytes())
+
+    def number(value):
+        return type(value) is int and 0 <= value < 1 << 64
+
+    if (not isinstance(data, dict) or not isinstance(data.get("path"), str) or not Path(data["path"]).is_absolute()
+            or not number(data.get("device")) or not number(data.get("inode"))
+            or data.get("born") is not None and not number(data["born"])):
+        raise ValueError("invalid repository metadata")
+
+    def matches(path):
+        info = path.lstat()
+        if not stat.S_ISDIR(info.st_mode) or (info.st_dev, info.st_ino) != (data["device"], data["inode"]):
+            return False
+        if data.get("born") is None or (born := birth_ns(path, info)) is None:
+            return None
+        return data["born"] == born
+
+    try:
+        same = matches(Path(data["path"]))
+    except FileNotFoundError:
+        with contextlib.suppress(OSError):
+            if matches(root / ".git") is not False:
+                return "recorded Git folder appears to have moved to the current checkout"
+        return "recorded Git folder absent (moved or removed)"
     except OSError as no:
-        return str(no)
-    return "" if run.returncode == 0 else run.stderr.strip().partition("\n")[0] or f"exit {run.returncode}"
+        return f"cannot inspect the recorded Git folder: {no.strerror or no}"
+    if same is None:
+        return "cannot tell whether the recorded Git folder was replaced (creation time unavailable)"
+    return "" if same else "a different entry occupies the recorded Git folder's path"
+
+
+def verify_work(copy: Path, folder: Path) -> str:
+    """Present the extracted journal as an itl work backup. Core checks its ID, packs, end and full replay."""
+    if os.path.lexists(folder / "journal"):
+        return "legacy work journal has no confirmed offline backup label"
+    end = folder / "ends"
+    if not stat.S_ISREG(end.lstat().st_mode) or not (tip := ends(b"", end.read_bytes())):
+        return "missing or unreadable confirmed ends"
+    # The backup label selects the copied bytes. It cannot attest to continuity with a prior copy (shrunk).
+    label = dict(id=folder.name, head=tip["head"], end=tip["events"])
+    expected = dict(head=tip["head"]["sha256"], entries=tip["head"]["next"], packs=len(tip.get("packs", [])))
+    # Core expects a single link per file. Use the extracted ID directory itself. Only the private
+    # unpacking gets a temporary label, exclusively created beside the journals and never in the tar.
+    view = folder.parent
+    if os.path.lexists(view / "journal"):
+        return "ambiguous offline backup layout"
+    file = view / "backup.json"
+    stream = file.open("x")
+    try:
+        with stream:
+            json.dump(label, stream)
+        return asked(["itl", "work", "verify", str(view)], copy, copy, expected=expected)
+    finally:
+        file.unlink()
+
+
+def work_problems(root: Path, copy: Path):
+    """Enumerate directories, so losing home cannot silently remove a journal from the checks."""
+    repositories = copy / "itl/repositories"
+    if repositories.is_symlink():
+        yield "the work journal directory is a link"
+        return
+    try:
+        folders = sorted(repositories.iterdir())
+    except FileNotFoundError:
+        return
+    except OSError as exc:
+        yield f"cannot list the work journals: {exc}"
+        return
+    for folder in folders:
+        what = folder.name[:8]
+        if not WORK_ID.fullmatch(folder.name) or folder.is_symlink() or not folder.is_dir():
+            yield f"{what}: invalid work journal directory"
+            continue
+        try:
+            if warning := work_location(root, folder):
+                print(f"warning: {what}: {warning}. Checking the copied journal offline.", file=sys.stderr)
+        except (OSError, ValueError, RecursionError) as no:
+            yield f"{what}: cannot read work journal home: {no}"
+        try:
+            no = verify_work(copy, folder)
+        except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
+            no = str(exc) or type(exc).__name__
+        if no:
+            yield f"{what}: work journal verification failed: {no}"
 
 
 def unreadable(root: Path, copy: Path) -> list[str]:
     """Let itl, Git and SQLite read what they wrote. Itl checks that nothing of a journal is missing or changed. `itl replay`
     would also decode each event, but it holds a list of all of them in memory first."""
     parts = [*((folder.name[:8], ["itl", "history", "check", str(folder)], copy) for folder in journals(copy)),
-             *((file.parent.name[:8], ["itl", "work", "audit"], json.loads(file.read_bytes())["path"])
-               for file in sorted(copy.glob("itl/repositories/*/home"))),
              ("the writer's refs", ["git", "bundle", "verify", "--quiet", str(copy / "writer/refs.bundle")], root)]
     said = [f"{what}: {no}" for what, words, where in parts if (no := asked(words, where, copy))]
-    with contextlib.closing(sqlite3.connect((copy / "writer/events.sqlite").as_uri() + "?mode=ro", uri=True)) as ledger:
-        no = ledger.execute("PRAGMA integrity_check").fetchone()[0]
-        if no == "ok" and not ledger.execute("SELECT 1 FROM events LIMIT 1").fetchone():
-            no = "it is empty"
+    said.extend(work_problems(root, copy))
+    try:
+        with contextlib.closing(sqlite3.connect((copy / "writer/events.sqlite").as_uri() + "?mode=ro", uri=True)) as ledger:
+            no = ledger.execute("PRAGMA integrity_check").fetchone()[0]
+            if no == "ok" and not ledger.execute("SELECT 1 FROM events LIMIT 1").fetchone():
+                no = "it is empty"
+    except sqlite3.Error as exc:
+        no = str(exc)
     return said if no == "ok" else [*said, f"the writer's ledger: {no}"]
 
 
@@ -374,7 +498,10 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
             if last := previous(places):
                 problems += shrunk(last, copy)
             counts = [events(folder) for folder in journals(copy) if (folder / "tip").exists()]
-            said = f"{len(counts)} journals with {sum(counts):,} events"
+            said = f"{len(counts)} checkout journals with {sum(counts):,} events"
+            shared = copy / "itl/repositories"
+            if shared.is_dir() and not shared.is_symlink():
+                said += f", {sum(1 for _ in shared.iterdir())} work journal folders"
         except Exception as no:
             problems.append(f"the copy could not be tried: {no!r}")
         # The first place comes last. Install the verified file itself there, without reading it all into memory.

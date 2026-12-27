@@ -27,6 +27,7 @@ from cost_tier import cost  # noqa: E402
 
 NOON = datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
 ONE, TWO = "1" * 64, "2" * 64
+SHARED, OLDER = "a" * 32, "b" * 32
 
 
 def named(day: int, problem: str = "") -> str:
@@ -83,7 +84,8 @@ def share(journal: Path, entries: str, packs=()) -> list[tuple[int, bytes]]:
         text += frame(text[-64:] + entry.encode())
         found.append((len(text), text[-64:]))
     journal.mkdir(parents=True, exist_ok=True)
-    (journal / "home").write_text(json.dumps({"path": str(journal)}))
+    meta = journal.stat()
+    (journal / "home").write_text(json.dumps(dict(path=str(journal), device=meta.st_dev, inode=meta.st_ino)))
     for first, last in zip((0, *packs), packs):
         data, table = b"what it is", b""
         for block in range(first, last):
@@ -97,7 +99,7 @@ def share(journal: Path, entries: str, packs=()) -> list[tuple[int, bytes]]:
     return found
 
 
-def asked(words, where, copy) -> str:
+def asked(words, where, copy, *, expected=None) -> str:
     check = words[:3] == ["itl", "history", "check"]
     if not check and words[:3] != ["itl", "events", "changes"]:
         return ""
@@ -273,12 +275,12 @@ class Copies(unittest.TestCase):
             self.assertEqual(tar.extractfile(f"itl/{ONE}/payloads").read(), b"ab")
 
     def test_a_shared_journal_is_copied_up_to_what_was_confirmed_and_one_of_an_older_itl_whole(self):
-        journal, older, held = self.itl / "repositories/one", self.itl / "repositories/two", backup.held
+        journal, older, held = self.itl / "repositories" / SHARED, self.itl / "repositories" / OLDER, backup.held
         share(journal, "a")
         first = (journal / "events").read_bytes()
         for path in (journal / "rows-3/tip", journal / "waiting/req.wait", older / "home", older / "journal/CURRENT", older / "rows-2/tip"):
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"path": str(self.tmp)}))
+            path.write_text(json.dumps(dict(path=str(self.tmp), device=self.tmp.stat().st_dev, inode=self.tmp.stat().st_ino)))
 
         @contextlib.contextmanager
         def goes_on(folder, *how):
@@ -287,12 +289,14 @@ class Copies(unittest.TestCase):
             if folder == journal:
                 (journal / "events").write_bytes(first + b"second")
         with mock.patch.object(backup, "held", goes_on):
-            self.assertEqual(self.save(0), [])
-        with tarfile.open(self.places[0] / named(0)) as tar:
-            names = {name.removeprefix("itl/repositories/") for name in tar.getnames() if name.startswith("itl/repositories/")}
-            self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), first)
+            self.assertIn("legacy work journal", self.save(0)[0])
+        with tarfile.open(self.places[0] / named(0, ".problem")) as tar:
+            names = {name.removeprefix("itl/repositories/").replace(SHARED, "one").replace(OLDER, "two")
+                     for name in tar.getnames() if name.startswith("itl/repositories/")}
+            self.assertEqual(tar.extractfile(f"itl/repositories/{SHARED}/events").read(), first)
         self.assertEqual(names, {"one", "one/ends", "one/events", "one/home", "two", "two/home", "two/journal",
                                  "two/journal/CURRENT", "two/rows-2", "two/rows-2/tip"})
+        older.rename(self.tmp / "old-format")
         # Space set aside for the next write is harmless. A group that fits
         # there can be a confirmed one whose slot was lost in a power cut.
         more = journal / "events"
@@ -302,11 +306,11 @@ class Copies(unittest.TestCase):
         more.write_bytes(content)
         self.assertIn("journal needs recovery", self.save(2)[0])
         with tarfile.open(self.places[0] / named(2, ".problem")) as tar:
-            self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), content)
+            self.assertEqual(tar.extractfile(f"itl/repositories/{SHARED}/events").read(), content)
 
     # guards: esc-6fa9dd18d28d47a8a02a5797b7f04d62
     def test_a_shared_journal_that_was_replaced_is_a_problem_however_many_entries_it_has(self):
-        journal, last = self.itl / "repositories/one", self.tmp / "last"
+        journal, last = self.itl / "repositories" / SHARED, self.tmp / "last"
         with mock.patch.dict(backup.BLOCK, events=100):
             share(journal, "abc")
             with tarfile.open(last, "w") as tar:
@@ -314,9 +318,9 @@ class Copies(unittest.TestCase):
             for entries, packs, whole in (("abc", (), True), ("abcd", (), True), ("abcd", (3, 5), True),    # it grew, and was compressed
                                           ("ab", (), False), ("abx", (), False), ("abxyz", (5,), False)):    # an older one was put back
                 share(journal, entries, packs)
-                self.assertEqual(backup.shrunk(last, self.tmp), [] if whole else ["one: no longer goes on from the last good copy, last"], entries)
+                self.assertEqual(backup.shrunk(last, self.tmp), [] if whole else [f"{SHARED[:8]}: no longer goes on from the last good copy, last"], entries)
             journal.rename(self.tmp / "away")
-            self.assertEqual(backup.shrunk(last, self.tmp), ["one: gone since the last good copy, last"])
+            self.assertEqual(backup.shrunk(last, self.tmp), [f"{SHARED[:8]}: gone since the last good copy, last"])
 
         # The old digest crosses from a pack into the growing file at
         # byte 430 for abc, then at byte 602 for abcd. Only d changes.
@@ -330,14 +334,14 @@ class Copies(unittest.TestCase):
             good = pinned.read_bytes()
             for day, changed in enumerate(("abcx", "abcxy"), 2):
                 share(journal, changed, (7,))
-                self.assertEqual(self.save(day), [f"one: no longer goes on from the last good copy, {pinned.name}"])
+                self.assertEqual(self.save(day), [f"{SHARED[:8]}: no longer goes on from the last good copy, {pinned.name}"])
                 self.assertEqual(backup.previous(self.places), pinned)
                 for place in self.places:
                     self.assertEqual((place / named(1)).read_bytes(), good)
                     self.assertTrue((place / named(day, ".problem")).is_file())
 
     def test_the_digest_behind_an_entry_is_found_in_the_file_in_any_pack_and_across_two_blocks(self):
-        journal = self.itl / "repositories/one"
+        journal = self.itl / "repositories" / SHARED
         with mock.patch.dict(backup.BLOCK, events=100):
             for packs in (), (1,), (3, 5), (2, 3, 9):
                 found = share(journal, "abcdefgh", packs)
@@ -419,6 +423,29 @@ class Copies(unittest.TestCase):
 
 
 class Names(unittest.TestCase):
+    def test_reused_inode_needs_the_same_creation_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            git = folder / ".git"
+            git.mkdir()
+            info = git.lstat()
+            (folder / "home").write_text(json.dumps(dict(path=str(git), device=info.st_dev, inode=info.st_ino,
+                                                          born=1_123_456_789)))
+            with mock.patch.object(backup, "birth_ns", side_effect=[1_123_456_789, 1_123_456_790, None]):
+                self.assertEqual(backup.work_location(folder, folder), "")
+                self.assertIn("different", backup.work_location(folder, folder))
+                self.assertIn("unavailable", backup.work_location(folder, folder))
+            meta = mock.Mock(st_dev=3, st_ino=7, st_birthtime_ns=None)
+            with mock.patch.object(subprocess, "run") as lookup:
+                lookup.return_value.returncode = 0
+                lookup.return_value.stdout = "3 7 1 1970-01-01 00:00:01.123456789 +0000"
+                self.assertEqual(backup.birth_ns(git, meta), 1_123_456_789)
+                meta.st_ino = 8
+                self.assertIsNone(backup.birth_ns(git, meta))
+                lookup.side_effect = FileNotFoundError()
+                self.assertIsNone(backup.birth_ns(git, meta))
+
+
     def test_an_invalid_date_or_a_folder_cannot_count_as_the_latest_copy(self):
         with tempfile.TemporaryDirectory() as state, mock.patch.object(backup, "state", return_value=Path(state)):
             self.assertEqual(backup.known(), [])

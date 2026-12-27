@@ -957,6 +957,19 @@ This includes packed events and excludes payloads and space reserved for later w
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
 
+For each shared work journal, Factory runs `itl work verify` on the extracted files.
+A temporary label beside the copied journals names the original repository ID and confirmed end.
+Core checks the stream identity, compressed parts and replay. Factory compares the returned head,
+entry count and pack count with the copy. The independent comparison with the previous backup still applies.
+
+The recorded Git directory can move, disappear, become inaccessible or belong to a different checkout.
+Factory compares device, inode and creation time for this diagnostic. When creation
+time is unavailable, the directory's identity remains uncertain. A warning about the
+location alone leaves the copy eligible once every check passes. Factory never starts
+a command in that directory. Missing or invalid `home` metadata, an older journal without
+a confirmed offline label, an unavailable verifier or a failed check keeps the copy on the problem
+path. Do not recreate the old checkout to clear a location warning.
+
 Both disks belong to one virtual machine. While any result waits for a person or stays private, the
 complete backups stay on these two disks. A writer that retains replaced history keeps this restriction
 after a restore, too. The writer's private refs and its ledger can still identify

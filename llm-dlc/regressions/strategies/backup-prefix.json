@@ -15,6 +15,29 @@
       "reason": "The reader seeks between compressed and growing files and the saver selects real archive names. Replaying a digest would assume both effects.",
       "alternative": "factory/test_backup.py::Copies.test_the_digest_behind_an_entry_is_found_in_the_file_in_any_pack_and_across_two_blocks",
       "shrink": "Use tiny blocks, a disposable ledger and two temporary destination folders. Stub the external integrity commands."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The work verifier always receives the copied journal under its repository ID, independently of the old Git folder.",
+      "tests": [
+        "factory/test_backup.py::Names.test_reused_inode_needs_the_same_creation_time",
+        "factory/test_backup_work.py::WorkCopies.test_moved_absent_and_reused_directories_cannot_choose_the_journal",
+        "factory/test_backup_work.py::WorkCopies.test_an_access_error_is_distinct_from_missing_metadata_or_a_missing_tool",
+        "factory/test_backup_work.py::WorkCopies.test_broken_bytes_and_an_unconfirmed_answer_keep_the_other_checks",
+        "factory/test_backup_work.py::WorkCopies.test_a_legacy_journal_or_existing_label_is_never_guessed_or_replaced"
+      ],
+      "reason": "Record each verifier input and inject lookup, tool and receipt failures with a second journal present.",
+      "alternative": "factory/test_backup_work.py::WorkCopies.test_a_missing_checkout_can_rotate_but_a_failed_replay_protects_the_last_copy"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A fully verified offline journal can rotate while an unconfirmed replay preserves the last good copy.",
+      "tests": [
+        "factory/test_backup_work.py::WorkCopies.test_a_missing_checkout_can_rotate_but_a_failed_replay_protects_the_last_copy"
+      ],
+      "reason": "Archive naming and retention depend on the result after extraction. Read the previous bytes back from a disposable destination.",
+      "alternative": "factory/test_backup_work.py::WorkCopies.test_broken_bytes_and_an_unconfirmed_answer_keep_the_other_checks",
+      "shrink": "Keep two small journals, one disk and a ledger, then substitute an incomplete verifier response."
     }
   ]
 }
