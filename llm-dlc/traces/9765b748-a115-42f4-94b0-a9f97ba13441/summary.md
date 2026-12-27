@@ -702,6 +702,22 @@ Round prf-q174 (Q174), after pr-r's first review of b835ef5c5d5b (its report: se
 
 Seven new tests and two extended ones, 31 in all, run by themselves in the isolated scratch (96 s). 46 planted faults, 44 caught; two checks have no test of their own and the guide names both. Quick run 2e7e2bcbb65d4922a38af830983197fc clean (4 files, 39 tests, 229 replays). No slower test of another file ran for this, also not by name.
 
+### Read a waiting transfer in pieces in the session owner's test
+
+change `yrrrsmpzwyxs` · [log `930c093bae28`](https://terminalvalue.net/raw-traces/9765b748-a115-42f4-94b0-a9f97ba13441/930c093bae28264c38de9bc88c2b8442c41d0f9b902a0c2a191ee597c43472ca.jsonl.gz)
+
+Round prf-q174 (Q174), after its landing. The reviewed revision 2569749ff14a was built on 999e9a14bf00. On the line at 2bce0bf86045 one of its 31 tests failed, also on the retry: Transfers.test_a_waiting_transfer_gets_its_bytes_only_from_the_established_current_owner called getvalue() on what Commits.archive_source returns, and since 6014871287a4 (Q175) that is a source read in pieces and closed. Window 0 found it in its quick tests, and it holds up the pushes to develop. Only the test was out of date: the new source asks owner.guard() when it opens and around every read, and the reopened owner answers.
+
+The test now reads the pieces through reader(subject) and holds all of them against the sealed cut. It also shows the joint behaviour: a source is opened and read from, a later owner takes over, and the next read, a new reader and a check are refused with no further byte returned. The first failure is recorded as esc-84ee34e0cbbe4a0691d7adaba866a59b before the fix, with the lesson: sync onto the line and run the changed tests there before the final handoff. The guide has a short section on it. No change to the facility.
+
+Verified on the line (parent 64b4e818aea6): the test failed before and passes now; two planted faults in Owner.guard make it fail; all 31 tests of factory/test_session_owner.py pass when run by themselves (131 s on a busy machine); quick run a9678720f2fc457cab65f9609108499f clean (4 files, 37 tests, 233 replays, the guard matched). No slower test of another file ran.
+
+### Name the fix in the record of the session owner's integration failure
+
+change `vmnrsxznxpos` · [log `5c4c6ca64073`](https://terminalvalue.net/raw-traces/9765b748-a115-42f4-94b0-a9f97ba13441/5c4c6ca64073d7d430f7bf830ff11f9fdac0df18bc95cb5b0b79f65002a28626.jsonl.gz)
+
+Round prf-q174 (Q174). esc-84ee34e0cbbe4a0691d7adaba866a59b gets the commit that corrected the test, 9295e54eac01. Nothing else changes.
+
 ### q126-repair · 23 passed, 1 failed
 
 change `uokvzykpzzpv` · [log `bdbde5109869`](https://terminalvalue.net/raw-traces/9765b748-a115-42f4-94b0-a9f97ba13441/bdbde5109869f6e343bd56d0973d478ddcc3b3fcf39e825d0cb1df08d1a9e8a5.jsonl.gz)
