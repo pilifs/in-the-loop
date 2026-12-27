@@ -1,0 +1,46 @@
+{
+  "id": "esc-c9281f0b1b944a648740134169f3321d",
+  "paths": [
+    "factory/services/session_archive.py"
+  ],
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "head": "71f2ea78ab5bc3e4c229ec85bb73de3c9747ed41",
+  "submitted": "71f2ea78ab5bc3e4c229ec85bb73de3c9747ed41",
+  "firstFailure": "71f2ea78ab5bc3e4c229ec85bb73de3c9747ed41",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/age-q101-results.md#permission-before-the-transfer-request",
+  "originalRun": "age-q101",
+  "detectingRun": "age-q101 review",
+  "symptom": "Permission for a later cut with no effect request prevented an earlier requested transfer on that stream.",
+  "evidence": "llm-dlc/loops/age-q101-results.md#permission-before-the-transfer-request",
+  "next": "Keep the permission-only control beside the burst and missing predecessor checks.",
+  "strategy": "session-archive",
+  "component": "Coalescing private session transfers",
+  "expected": "An authorized successor can delay a pointer update only once its local transfer has been requested.",
+  "invariant": "An authorized successor can delay a pointer update only once its local transfer has been requested.",
+  "cause": "The burst planner applied a required predecessor lookup to the newest authorized successor.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixture supplied each permission and effect request together.",
+  "lesson": "Stop the journal between permission and request, inspect the earlier head, then append the request and check both cuts.",
+  "guards": [
+    {
+      "selector": "factory/test_session_archive.py::SessionArchive.test_permission_without_a_request_cannot_delay_an_earlier_transfer",
+      "strategy": "unit",
+      "claim": "An authorized successor can delay a pointer update only once its local transfer has been requested.",
+      "control": "The first requested cut advances the pointer. Adding the second request later moves it again and both outputs still restore.",
+      "reason": "An authorization decision alone cannot establish which cut the conditional write actually names.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/age-q101-results.md#permission-before-the-transfer-request"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The submitted writer raised predecessor has no request before the first upload.",
+    "fixed": "The first requested cut advances the pointer. Adding the second request later moves it again and both outputs still restore.",
+    "evidence": "llm-dlc/loops/age-q101-results.md#permission-before-the-transfer-request"
+  }
+}

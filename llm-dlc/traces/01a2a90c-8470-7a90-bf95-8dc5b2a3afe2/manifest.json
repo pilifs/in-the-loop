@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T09:23:32.606Z",
-  "duration_seconds": 230788,
+  "ended": "2026-12-27T09:32:31.638Z",
+  "duration_seconds": 231327,
   "stats": {
     "turns": 29,
-    "api_calls": 1570,
-    "tool_calls": 3243,
-    "tool_errors": 25,
+    "api_calls": 1616,
+    "tool_calls": 3315,
+    "tool_errors": 26,
     "compactions": 3,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 2740650,
-      "output_tokens": 528754,
-      "cache_read_input_tokens": 431898245,
+      "input_tokens": 2759706,
+      "output_tokens": 537177,
+      "cache_read_input_tokens": 445857410,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1696,
-    "exec": 1440,
+    "Bash": 1722,
+    "exec": 1486,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -87,24 +87,24 @@
     {
       "index": 3,
       "started": "2026-12-26T15:55:19.475Z",
-      "ended": "2026-12-27T09:23:32.606Z",
+      "ended": "2026-12-27T09:32:31.638Z",
       "turns": 6,
-      "api_calls": 255,
+      "api_calls": 301,
       "usage": {
-        "input_tokens": 402396,
-        "output_tokens": 84291,
-        "cache_read_input_tokens": 41543792,
+        "input_tokens": 421452,
+        "output_tokens": 92714,
+        "cache_read_input_tokens": 55502957,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 294844
+      "peak_context_tokens": 313456
     }
   ],
   "log": {
-    "sha256": "b1bb516035d3953c7f5c13dbb8ae37813156828256ee07b6cea828606fe52335",
-    "bytes": 15748226,
-    "lines": 12878,
+    "sha256": "d2749691ecfb915c53237c0f47bb5b4c7d071d8e4865dbc999d9b52d51636a61",
+    "bytes": 15945688,
+    "lines": 13232,
     "gzip_bytes": null,
-    "cutId": "ca22824b4c5d557a095ca7d85da7910d9c98162e4edfa9cdf78b54b0d0a5ad26",
+    "cutId": "3192a9e7c9add4f5e24aedad262e690f04b63f57444ab12e1ef64c69fc678fa6",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -437,6 +437,14 @@
       "summary": "Verify session custody across recovery, relocation and withdrawals",
       "body": "Connect physical readback to the session events contract. Preserve every cut before moving a shared head, allow historical renewals and check inherited versions before proposing custody. Exercise independent observation, legacy gzip and the parity example. The rehearsal restored 10, 12 and 15 MiB after sending 15 MiB in total. Version probes still grow with history. The changed quick series passed 201 tests and 223 saved replays. No live adapter or switch is included.",
       "log_sha256": "b1bb516035d3953c7f5c13dbb8ae37813156828256ee07b6cea828606fe52335"
+    },
+    {
+      "change_id": "uvymprmpznkxzmrwysylmsvkklmpprpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep an earlier session transfer moving before the next request",
+      "body": "A grant can precede its transfer request. Only consider delaying the pointer for a successor with a request. Preserve strict verification of required predecessors. The permission-only fixture failed on the submitted writer, then passed with both cuts restored. The quick series passed 191 tests and 223 replays.",
+      "log_sha256": "d2749691ecfb915c53237c0f47bb5b4c7d071d8e4865dbc999d9b52d51636a61"
     }
   ],
   "logs": {
@@ -797,6 +805,15 @@
       "lines": 12878,
       "gzip_bytes": null,
       "cutId": "ca22824b4c5d557a095ca7d85da7910d9c98162e4edfa9cdf78b54b0d0a5ad26",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "d2749691ecfb915c53237c0f47bb5b4c7d071d8e4865dbc999d9b52d51636a61": {
+      "url": null,
+      "bytes": 15945688,
+      "lines": 13232,
+      "gzip_bytes": null,
+      "cutId": "3192a9e7c9add4f5e24aedad262e690f04b63f57444ab12e1ef64c69fc678fa6",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

@@ -376,7 +376,8 @@ class Writer(Reader):
         # When several cuts are already requested, store every inventory and proof,
         # then update the pointer once. A retry must still find the earlier receipts.
         newest = view.heads[cut["stream"]]
-        move = (newest == cut["cut"] or (newest, "ordinary") not in view.permissions
+        decision = view.permissions.get((newest, "ordinary"))
+        move = (newest == cut["cut"] or decision not in view.requests
                 or self._local(view, newest) is None)
         parent = None
         previous = cut.get("previous")

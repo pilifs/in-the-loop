@@ -512,3 +512,22 @@ class SessionArchive(unittest.TestCase):
         self.open_writer().transfer(req, BytesIO(b"abc"), self.lease)
         self.history.confirm(req)
         self.assertEqual(self.restored(req), b"abc")
+
+    # guards: esc-c9281f0b1b944a648740134169f3321d
+    def test_permission_without_a_request_cannot_delay_an_earlier_transfer(self):
+        first = self.history.request(b"a")
+        later = self.history.request(b"ab")
+        events = list(self.history.view.events.values())
+        request = events.pop()
+        self.assertEqual(request["id"], later)
+        self.history.view = cuts.replay(ref(8), events)
+        self.assertEqual([r["request"] for r in self.history.view.effects()], [first])
+        self.writer.transfer(first, BytesIO(b"a"), self.lease)
+        self.history.confirm(first)
+        self.assertEqual(json.loads(self.path("current").read_bytes())["request"], first)
+        self.history.view._add(request)
+        self.writer.transfer(later, BytesIO(b"ab"), self.lease)
+        self.history.confirm(later)
+        self.assertEqual(json.loads(self.path("current").read_bytes())["request"], later)
+        self.assertEqual(self.restored(first), b"a")
+        self.assertEqual(self.restored(later), b"ab")
