@@ -107,6 +107,24 @@ A pitch outside the checked sample has no Access comparison. If any
 source check fails, the command withholds the comparison. You can still
 use the Jury exercise above.
 
+#### Which readings count?
+
+Suppose the editor explicitly leaves out **Offer while rating** for both
+models. A no on that policy can disappear from the count while another
+rating still leaves the sentence open.
+
+Choose **Exclude “Offer while rating”** on the same page. The four Jury
+readings and eight other Access ratings count. Both `bundled` cells stay
+visible with dashed borders. **Ask first** (`separate`) still counts.
+Under **Compare full and restricted results**, try **Only no from
+Luna.bundled**. Which pitch still has a gap? Choose **A no → Gap without
+a no** to check. Inspect the excluded no and the remaining mark, then
+choose **Jury + Access** to restore the original scope on that pitch.
+
+This retrospective qualification changes the sentence an editor can
+defend. It cannot tell us why the ratings differed, whether a model
+changed its mind or how a future trial would turn out.
+
 ## Follow the panel
 
 The seed shuffles the pitches into 400 groups of two or three. Each supervisor sees one case.
