@@ -63,20 +63,27 @@ class Fixture(unittest.TestCase):
 
 
 class Numbering(Fixture):
+    # guards: esc-834000acff8e4e12b544fe39a61f7410
     def test_two_sessions_findings_meet_on_the_line_and_get_one_number_each(self):
         """The collision of 2026-12-04, as it goes now: the run and the watcher each wrote an entry where they
         stood, neither typed a number, and the merged page is numbered once."""
-        self.write(numbers.PAGE, PAGE.format(new=entry(WATCHER, "the watcher's") + entry(RUN, "the run's")))
+        cross = f"[{RUN}](#{RUN.lower()}) and [watcher](#{WATCHER.lower()}-after-{RUN.lower()})"
+        self.write(numbers.PAGE, PAGE.format(new=entry(WATCHER, f"after {RUN}") + entry(RUN, "the run's")) + cross)
         out = numbers.number(self.root)
         self.assertEqual(out["numbered"], {RUN: "VF-116", WATCHER: "VF-117"}, "the page is newest first: the lower entry is the older")
         page = self.read(numbers.PAGE)
         self.assertEqual(numbers.entries(page), ["VF-117", "VF-116", "VF-115", "VF-114"])
         self.assertNotIn(numbers.PREFIX, page, "the citations in the entries went with their headings")
         self.assertIn("Cited as VF-116 below", page)
+        self.assertIn("[VF-116](#vf-116-the-runs) and [watcher](#vf-117-after-vf-116)", page)
         self.assertEqual(json.loads(self.read(numbers.MAP))["numbered"], {RUN: "VF-116", WATCHER: "VF-117"})
         self.assertEqual(numbers.number(self.root), {"numbered": {}, "files": [], "left": {}}, "numbered once: again changes nothing")
         said = numbers.survey(self.root)
         self.assertEqual((said["duplicates"], said["waiting"], said["stale"]), ([], [], {}))
+        self.write(numbers.PAGE, page + f"\n[Late](#{RUN.lower()}) [Other](notes.md#{RUN.lower()})")
+        self.assertEqual(numbers.survey(self.root)["stale"], {numbers.PAGE: [RUN]})
+        numbers.number(self.root)
+        self.assertTrue(self.read(numbers.PAGE).endswith(f"[Late](#vf-116-the-runs) [Other](notes.md#{RUN.lower()})"))
         # The next entry takes the next number, whoever writes it and wherever.
         self.write(numbers.PAGE, self.read(numbers.PAGE).replace("### VF-117", entry(LATER) + "### VF-117"))
         self.assertEqual(numbers.number(self.root)["numbered"], {LATER: "VF-118"})

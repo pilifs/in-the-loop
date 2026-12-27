@@ -51,7 +51,9 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 PREFIX = "VF-NEW-"
 FRAGMENT = "findings.md#"
 GREP_PATTERNS = ("-e", PREFIX, "-e", FRAGMENT + PREFIX.lower())
-CITATION = re.compile(rf"{PREFIX}{SLUG.pattern}|(?<![\w.-]){re.escape(FRAGMENT)}{PREFIX.lower()}[\w-]+")
+ANCHOR = rf"{PREFIX.lower()}[\w-]+"
+CITATION = re.compile(rf"{PREFIX}{SLUG.pattern}|(?<![\w.-]){re.escape(FRAGMENT)}{ANCHOR}")
+LOCAL_CITATION = re.compile(CITATION.pattern + rf"|(?<![\w./-])#{ANCHOR}")
 # An entry of the page: its heading. `VF-NNN`, with a letter where an entry was once split, or a provisional id.
 HEADING = re.compile(r"^#{2,4}[ \t]+(VF-(?:\d+[a-z]?|NEW-[a-z0-9]+(?:-[a-z0-9]+)*))(?=[:\s]|$)", re.M)
 # What a numbering never rewrites: generated trace files and the queue's and the watcher's append-only logs, results
@@ -138,25 +140,31 @@ def citing(root: Path, *, include_kept: bool = True) -> list[str]:
 def link_targets(page: str, numbers: dict[str, str]) -> dict[str, tuple[str, str]]:
     """Map both a provisional id and a full provisional heading in a link to the same numbered heading."""
     by_number = {number: entry for entry, number in numbers.items()}
-    numbered, _ = rewritten(page, numbers)
     links = defaultdict(list)
-    for heading in headings(numbered):
-        match = HEADING.match(numbered, heading.start)
-        if match and (entry := by_number.get(match[1])):
-            anchor = slug(re.sub(r"\s+#+$", "", heading.words))
-            short = FRAGMENT + entry.lower()
-            full = short + anchor.removeprefix(match[1].lower())
-            for key in {short, full}:
-                links[key].append((entry, FRAGMENT + anchor))
+    for heading in headings(page):
+        match = HEADING.match(page, heading.start)
+        if not match:
+            continue
+        entry = match[1] if match[1] in numbers else by_number.get(match[1])
+        if not entry:
+            continue
+        # The title itself may cite a second provisional id. Match the old title and emit the new one.
+        words = re.sub(r"\s+#+$", "", heading.words)
+        full = entry.lower() + slug(words).removeprefix(match[1].lower())
+        anchor = slug(rewritten(words, numbers)[0])
+        for prefix in (FRAGMENT, "#"):
+            for key in {entry.lower(), full}:
+                links[prefix + key].append((entry, prefix + anchor))
     # A whole heading can spell another entry's short id. Page order cannot resolve that choice.
     return {key: choices[0] for key, choices in links.items() if len(choices) == 1}
 
 
-def cited_ids(text: str, links: dict[str, tuple[str, str]]) -> set[str]:
-    return {links[key][0] if key in links else key for key in CITATION.findall(text)}
+def cited_ids(text: str, links: dict[str, tuple[str, str]], path: str) -> set[str]:
+    pattern = LOCAL_CITATION if path == PAGE else CITATION
+    return {links[key][0] if key in links else key for key in pattern.findall(text)}
 
 
-def rewritten(text: str, numbers: dict[str, str], links: dict[str, tuple[str, str]] | None = None) -> tuple[str, int]:
+def rewritten(text: str, numbers: dict[str, str], links: dict[str, tuple[str, str]] | None = None, *, path: str = "") -> tuple[str, int]:
     """TEXT with each provisional id of NUMBERS replaced by its number, and how many were. An id is replaced whole:
     one that another, longer id begins with is left alone inside the longer one."""
     count = 0
@@ -171,7 +179,8 @@ def rewritten(text: str, numbers: dict[str, str], links: dict[str, tuple[str, st
             count += 1
             return numbers[key]
         return key
-    return CITATION.sub(swap, text), count
+    pattern = LOCAL_CITATION if path == PAGE else CITATION
+    return pattern.sub(swap, text), count
 
 
 def survey(root: Path) -> dict:
@@ -191,7 +200,7 @@ def survey(root: Path) -> dict:
         if kept(path):
             continue
         try:
-            found = cited_ids((root / path).read_text(errors="replace"), links)
+            found = cited_ids((root / path).read_text(errors="replace"), links, path)
         except OSError:
             continue
         if old := sorted(found & set(numbered)):
@@ -241,11 +250,11 @@ def number(root: Path, dry_run: bool = False, others: set[str] | None = None, or
             old = (root / path).read_bytes().decode()  # bytes, so that a file's line endings stay its own
         except (OSError, UnicodeDecodeError):
             continue
-        new, count = rewritten(old, numbers, links)
+        new, count = rewritten(old, numbers, links, path=path)
         if not count:
             continue
         if kept(path):
-            left[path] = sorted(cited_ids(old, links) & set(numbers))
+            left[path] = sorted(cited_ids(old, links, path) & set(numbers))
             continue
         if path in others:
             skipped.append(path)

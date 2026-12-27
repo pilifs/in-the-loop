@@ -17,6 +17,13 @@
       "tests": ["llm-dlc/tools/test_finding_numbers.py::WriterNumbering.test_the_writer_numbers_the_page_and_citations_on_the_accepted_revision"],
       "reason": "The replay starts with a citation in hand. The writer test checks the search arguments and the exact Markdown written for a new entry.",
       "alternative": "replay:numbers:made-up/finding-links"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only the findings page can omit the path. Its links use newly numbered titles and a later pass catches stale links.",
+      "tests": ["llm-dlc/tools/test_finding_numbers.py::Numbering.test_two_sessions_findings_meet_on_the_line_and_get_one_number_each"],
+      "reason": "The saved results-page links do not establish the source path or the next survey. The fixture numbers two cross-referenced entries and checks the saved page.",
+      "alternative": "replay:numbers:made-up/finding-links"
     }
   ]
 }

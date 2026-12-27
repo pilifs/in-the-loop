@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T00:50:01.952Z",
-  "ended": "2026-12-27T02:18:03.366Z",
-  "duration_seconds": 5281,
+  "ended": "2026-12-27T02:27:23.640Z",
+  "duration_seconds": 5842,
   "stats": {
     "turns": 3,
-    "api_calls": 90,
-    "tool_calls": 158,
-    "tool_errors": 7,
+    "api_calls": 114,
+    "tool_calls": 196,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 170562,
+    "peak_context_tokens": 188789,
     "usage": {
-      "input_tokens": 162593,
-      "output_tokens": 26507,
-      "cache_read_input_tokens": 9220957,
+      "input_tokens": 181088,
+      "output_tokens": 35628,
+      "cache_read_input_tokens": 13508486,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 88,
-    "Bash": 64,
-    "apply_patch": 6
+    "exec": 112,
+    "Bash": 75,
+    "apply_patch": 9
   },
   "files_touched": [
     "~/code/in-the-loop-tec/factory/base/headings.py",
@@ -39,6 +39,7 @@
     "~/code/in-the-loop-tec/factory/older/doc_links.py",
     "~/code/in-the-loop-tec/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-tec/llm-dlc/regressions/esc-013b1f72b93e4d8c9b80718458c390d4.json",
+    "~/code/in-the-loop-tec/llm-dlc/regressions/esc-834000acff8e4e12b544fe39a61f7410.json",
     "~/code/in-the-loop-tec/llm-dlc/regressions/strategies/finding-links.json",
     "~/code/in-the-loop-tec/llm-dlc/tools/test_finding_numbers.py",
     "~/code/in-the-loop-tec/llm-dlc/tools/writer_projections.py",
@@ -48,24 +49,24 @@
     {
       "index": 0,
       "started": "2026-12-27T00:50:01.952Z",
-      "ended": "2026-12-27T02:18:03.366Z",
+      "ended": "2026-12-27T02:27:23.640Z",
       "turns": 3,
-      "api_calls": 90,
+      "api_calls": 114,
       "usage": {
-        "input_tokens": 162593,
-        "output_tokens": 26507,
-        "cache_read_input_tokens": 9220957,
+        "input_tokens": 181088,
+        "output_tokens": 35628,
+        "cache_read_input_tokens": 13508486,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 170562
+      "peak_context_tokens": 188789
     }
   ],
   "log": {
-    "sha256": "c976d18be5263fabde7694dd201dd1de0165b9f00444e82e78b0db60b889f132",
-    "bytes": 1322189,
-    "lines": 693,
+    "sha256": "08336cea842a5bb2ade9fc2f116294c9d390660b2e7afd3bde86ad1c132c96ab",
+    "bytes": 1458285,
+    "lines": 882,
     "gzip_bytes": null,
-    "cutId": "77ad460515c6904df65221cc6d9664510f5eec95cb67b6e9161018e039cb34cb",
+    "cutId": "0d290cea4a21026d0cc5f2340bf0f07b87e1e5a373f6a755c9dfe3172712d81f",
     "generation": 1,
     "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f"
   },
@@ -94,6 +95,14 @@
       "summary": "Record the revision that repaired finding links",
       "body": "Link the regression record to a956a4527c38dfddeaa6c1608792b7ff0f8bca6e. Both the writer check and the saved citation replay matched on the complete series. All 216 saved replays agreed. The only failure in 236 quick targets was the pre-existing observer assertion for PID zero.",
       "log_sha256": "c976d18be5263fabde7694dd201dd1de0165b9f00444e82e78b0db60b889f132"
+    },
+    {
+      "change_id": "qtxxwppswtpqqplymyunulpytxyvqyml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve links within the findings page when numbering entries",
+      "body": "Review found that a cross-reference within the register lost its destination if it omitted the path. Recognize those links on the findings page only. Read the original heading before numbering the title so that another finding mentioned in the title can change numbers too.\n\nThe original handoff failed the two-entry example. The revised test includes a late link and a control on a different page. All three finding guards and all 216 saved replays passed. The quick selection passed 234 of 235 targets with the existing PID zero observer failure. The pinned writer comparison and the 57 destination checks still pass.",
+      "log_sha256": "08336cea842a5bb2ade9fc2f116294c9d390660b2e7afd3bde86ad1c132c96ab"
     }
   ],
   "logs": {
@@ -121,6 +130,15 @@
       "lines": 693,
       "gzip_bytes": null,
       "cutId": "77ad460515c6904df65221cc6d9664510f5eec95cb67b6e9161018e039cb34cb",
+      "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
+      "generation": 1
+    },
+    "08336cea842a5bb2ade9fc2f116294c9d390660b2e7afd3bde86ad1c132c96ab": {
+      "url": null,
+      "bytes": 1458285,
+      "lines": 882,
+      "gzip_bytes": null,
+      "cutId": "0d290cea4a21026d0cc5f2340bf0f07b87e1e5a373f6a755c9dfe3172712d81f",
       "stream": "01a2b4f2-efad-7630-8593-1eec7a24591f",
       "generation": 1
     }

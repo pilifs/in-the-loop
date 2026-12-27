@@ -1,0 +1,42 @@
+{
+  "id": "esc-834000acff8e4e12b544fe39a61f7410",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "finding numbers",
+  "head": "92676375e5811d258fe07d7497a2f4f79070a392",
+  "firstFailure": "92676375e5811d258fe07d7497a2f4f79070a392",
+  "submitted": "92676375e5811d258fe07d7497a2f4f79070a392",
+  "landedAtDetection": "no",
+  "landingEvidence": "itl/changes/2026/12/finding-link-targets-fb073111f144c329.md",
+  "originalRun": "Q59",
+  "detectingRun": "Q59 review",
+  "paths": ["factory/landing/finding_numbers.py"],
+  "symptom": "The label of a cross-reference inside the findings page received VF-001 but its local fragment stayed provisional. A full fragment could also retain a provisional id mentioned in the title.",
+  "evidence": "llm-dlc/operating-notes.md#a-finding-is-written-under-a-provisional-id-and-the-line-numbers-it",
+  "invariant": "A cross-reference in the findings page follows the same heading as an external citation.",
+  "cause": "The matcher required a filename. The old heading was inferred from a title that had already been numbered.",
+  "miss": "missing scenario",
+  "whyMissed": "The first test started on a results page and the title contained no other finding.",
+  "lesson": "Try a local link and a title with a second id. Check both discovery and rewriting.",
+  "strategy": "finding-links",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_finding_numbers.py::Numbering.test_two_sessions_findings_meet_on_the_line_and_get_one_number_each",
+      "strategy": "unit",
+      "claim": "In the register, number local links and titles that cite another entry. Report a later stale local link.",
+      "control": "Leave the same fragment pointing to a different file alone.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/operating-notes.md#a-finding-is-written-under-a-provisional-id-and-the-line-numbers-it"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Both local fragments stayed provisional after their entries received numbers.",
+    "fixed": "Both links use the numbered titles and a late cross-reference is detected and repaired.",
+    "evidence": "llm-dlc/operating-notes.md#a-finding-is-written-under-a-provisional-id-and-the-line-numbers-it"
+  },
+  "next": "Check both local and external links when changing the grammar of finding headings."
+}
