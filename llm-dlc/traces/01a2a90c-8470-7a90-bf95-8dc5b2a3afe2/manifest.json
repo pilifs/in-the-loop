@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T23:43:24.424Z",
-  "duration_seconds": 282380,
+  "ended": "2026-12-27T23:54:54.956Z",
+  "duration_seconds": 283071,
   "stats": {
     "turns": 45,
-    "api_calls": 2892,
-    "tool_calls": 5786,
-    "tool_errors": 57,
+    "api_calls": 2932,
+    "tool_calls": 5879,
+    "tool_errors": 58,
     "compactions": 5,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3943984,
-      "output_tokens": 959561,
-      "cache_read_input_tokens": 837430709,
+      "input_tokens": 3990123,
+      "output_tokens": 969903,
+      "cache_read_input_tokens": 853620588,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2935,
-    "exec": 2742,
+    "Bash": 2988,
+    "exec": 2782,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2026-12-27T20:39:13.026Z",
-      "ended": "2026-12-27T23:43:24.424Z",
+      "ended": "2026-12-27T23:54:54.956Z",
       "turns": 3,
-      "api_calls": 412,
+      "api_calls": 452,
       "usage": {
-        "input_tokens": 387902,
-        "output_tokens": 125519,
-        "cache_read_input_tokens": 86716728,
+        "input_tokens": 434041,
+        "output_tokens": 135861,
+        "cache_read_input_tokens": 102906607,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 392610
+      "peak_context_tokens": 418735
     }
   ],
   "log": {
-    "sha256": "bb6f42b41cbad7f0252fead75930de1cceb2d8826e8a01f15b211128be184474",
-    "bytes": 26918303,
-    "lines": 23761,
+    "sha256": "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674",
+    "bytes": 27216806,
+    "lines": 24087,
     "gzip_bytes": null,
-    "cutId": "af5860cd92c1dfbc4df633657ef68f90535c45f476d218a89445194bf6a6c3c5",
+    "cutId": "f718e9dc27689ee0386e1f0b63f77d3efa79d835c7b8219dc4187d6b647dc456",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -665,6 +665,14 @@
       "summary": "Check compressed restore writes through the gzip trailer",
       "body": "On Python 3.14.4 the gzip writer counts the input it consumed even when its destination accepted only part of the header, body or trailer. Check each nonempty physical write. Fail immediately on missing or incorrect counts and discard any cleanup bytes while unwinding a failed copy so the original exception reaches the caller. Keep the output open, the two source passes and admission checks intact, and the rehearsal disabled.\n\nAn isolated origin reproduced false success with empty and multi-block sources. All 95 short prefixes of three sample streams failed after the change and all exact outputs round-tripped. The quick selection passed 159 checks across 16 targets, including legacy and withdrawal controls. All 240 saved replays agreed. Three suites with slow methods were left out after preview.",
       "log_sha256": "bb6f42b41cbad7f0252fead75930de1cceb2d8826e8a01f15b211128be184474"
+    },
+    {
+      "change_id": "mnrrsurzpuzytsxqpxpowrtkvnksnvyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drain buffered restore input before closing gzip",
+      "body": "On Python 3.14.4 a short write during GzipFile.close could leave the input buffer holding data. Its finalizer then raised a second error after losing the gzip file. Flush the input while the existing error handler can still disconnect the destination. Z_NO_FLUSH keeps the compressed bytes identical. The caller owns flushing its destination.\n\nThe new regression test exposed four unraisable errors on 022e48a2a6c6 and none with the fix. A separate isolated probe covered 96 failures at six sizes, without extra destination writes or changed gzip bytes. All 160 checks in 16 quick targets and 240 saved replays passed. The timed cases remain omitted.",
+      "log_sha256": "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674"
     }
   ],
   "logs": {
@@ -1241,6 +1249,15 @@
       "lines": 23761,
       "gzip_bytes": null,
       "cutId": "af5860cd92c1dfbc4df633657ef68f90535c45f476d218a89445194bf6a6c3c5",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674": {
+      "url": null,
+      "bytes": 27216806,
+      "lines": 24087,
+      "gzip_bytes": null,
+      "cutId": "f718e9dc27689ee0386e1f0b63f77d3efa79d835c7b8219dc4187d6b647dc456",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

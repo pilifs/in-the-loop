@@ -193,6 +193,29 @@ class SessionArchive(unittest.TestCase):
         self.assertEqual(self.restored(req, compressed=True), data)
         self.assertEqual(self.origin.octets["GET parts"] - before, 2 * len(data))
 
+    # guards: esc-3b4ada67a80446879d222a787bbc5cac
+    def test_a_failed_gzip_buffer_flush_leaves_no_unraisable_error(self):
+        import gc
+        import random
+        # Enough for a deflate block, small enough to stay in gzip's input buffer until close.
+        data = random.Random(257).randbytes(20_000)
+        req = self.store(data)
+
+        def fail(result):
+            out = LimitedOutput(11, result)
+            with self.assertRaises(OSError if isinstance(result, OSError) else cuts.Gap):
+                self.reader.restore(req, out, compressed=True)
+            self.assertFalse(out.closed)
+
+        gc.collect()
+        ignored = []
+        with patch.object(sys, "unraisablehook", lambda event: ignored.append(str(event.exc_value))):
+            for result in ("short", 0, None, OSError("output unavailable")):
+                fail(result)
+            gc.collect()
+        self.assertEqual(ignored, [])
+        self.assertEqual(self.restored(req, compressed=True), data)
+
     def test_compressed_restore_checks_the_source_before_the_header_and_authority_after_close(self):
         req = self.store(b"one")
         part = self.path("parts")

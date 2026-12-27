@@ -6,6 +6,7 @@ import json
 import re
 from secrets import token_hex
 from typing import Callable
+import zlib
 
 from factory.services import session_events as cuts
 from factory.services.session_archive_store import (
@@ -137,6 +138,9 @@ class _GzipDestination:
         _require(type(count) is int and count == size, "short restore write or invalid byte count. Please discard partial gzip output.")
         return count
 
+    def flush(self):
+        """GzipFile flushes its file object too. Only the caller flushes the underlying destination."""
+
 
 class Reader:
     """Service reader. A complete readback is separate from the ITL decision to release a cut."""
@@ -259,6 +263,9 @@ class Reader:
             with gzip.GzipFile(fileobj=destination, filename="", mode="wb", mtime=0) as packed:
                 try:
                     self._copy(s, chain, packed)
+                    # Drain buffered input while a failed write can still abort the copy. Z_NO_FLUSH
+                    # preserves the compressed stream and leaves the final deflate block to close().
+                    packed.flush(zlib.Z_NO_FLUSH)
                 except BaseException:
                     # Close drains gzip's buffers even on failure. Discard those bytes while the original error propagates.
                     destination.aborted = True
