@@ -125,6 +125,35 @@ This retrospective qualification changes the sentence an editor can
 defend. It cannot tell us why the ratings differed, whether a model
 changed its mind or how a future trial would turn out.
 
+#### Reopen the exact mark
+
+On pitch 61, exclude both **Offer while rating** judgments. Select Luna’s
+excluded no in the `bundled` row. Under **Source cell**, open **Cite this
+mark**, choose **Select text to copy**, then copy with your keyboard.
+Keep all three lines together. Here is the example from this edition.
+
+```text
+Pitch 61 had a no across Jury and Access. Excluding both “Offer while rating” judgments leaves 11 yeses and 1 unresolved reading.
+Access line 25 · Luna.bundled · direct.YN.1 · no · excluded
+#pelican=5c37e674e74fe4ba8d32482794b4aa51c479a5343b4f4e2223429869b0fbfb4e&pitch=61&scope=restricted&study=access&column=Luna.bundled
+```
+
+On a [fresh local comparison](#does-every-time-still-hold), open **Reopen
+a citation** and paste just the line starting with `#`. Choose **Open
+reference** or press Enter. You can also append that line to your own
+file address. Check Access line 25. The selected `direct.YN.1` is excluded.
+The remaining gap is Haiku’s `separate` rating, `skip.??.2`.
+
+Select that gap and choose **Keep in this tab** under **Cite this mark**.
+Try **Jury alone** or **Jury + Access**. Under **Reopen a citation** you
+can now open either kept mark with its original scope. Copy any citation
+you want to keep before reloading or closing the page.
+
+The page sends nothing. The reference names the checked edition, pitch,
+scope, study and column. The recipient’s file supplies the counts and
+source cell. A mismatch leaves the citation closed. Anyone can quote a
+different sentence, so check the wording against the reopened evidence.
+
 ## Follow the panel
 
 The seed shuffles the pitches into 400 groups of two or three. Each supervisor sees one case.

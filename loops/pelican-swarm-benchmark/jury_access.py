@@ -6,7 +6,7 @@ from random import Random
 import access_review
 import jury_card
 import replay
-from itl_inference import require
+from itl_inference import encode, pin, require
 from workshop import private
 
 HERE = Path(__file__).resolve().parent
@@ -15,6 +15,8 @@ PINS = {
     "jury-study/votes.csv": "deb72083687e0d64885eca3386314b7c59c16e4bc2a3dba312c408237e31c469",
     "access-study/ratings.csv": "95168211d0485541f5e85ecea089d274097669c092d5f17b72873310d1526e4a",
 }
+# Advance for changes of meaning even if every current result stays the same.
+COMPARISON_RULE = "jury-access-v1"
 SEED = 594782
 EXCLUDED = ("Haiku.bundled", "Luna.bundled")
 JURY = [(model, arm) for model in jury_card.MODELS for arm in ("real", "duplicate")]
@@ -77,7 +79,11 @@ def load(directory):
 
 
 def page(data):
-    return replay.viewer(data, template="jury_access.html", marker="__COMPARISON__")
+    # Bind the three pins, scope definitions and per-pitch decisions, independently
+    # of filenames, presentation and the order of keys in the page payload.
+    edition = pin(encode([COMPARISON_RULE, data]))
+    return replay.viewer(dict(data, edition=edition, rule=COMPARISON_RULE),
+                         template="jury_access.html", marker="__COMPARISON__")
 
 
 def main():
