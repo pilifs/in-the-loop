@@ -39,6 +39,35 @@ The [renderer](catalog_render.py) runs in a fresh isolated Python interpreter wi
 
 Read the three files together with `manifest.json`. It records the selection, the SHA-256 of the ordered file names, modes and content digests after removing generated material, the running renderer edition and each output digest. Repeating a request checks the existing directory against a fresh render. A mismatch refuses the request and leaves the old directory alone. An interrupted attempt can leave temporary files outside the destination.
 
+## Search a recovered catalog
+
+Save the output line from a successful, trusted recovery separately from the directory. Its SHA-256, including the final newline, selects that exact recovery. Keep the digest with the revision you chose. Never derive it from the directory being checked. If you did not keep the output or its digest, recover the selection once more in a new directory.
+
+```sh
+python3 -IB examples/tools/catalog.py --repo "$REPO" --repository "$WRITER_REPOSITORY" \
+    --record "$RECORD" --out "$TMPDIR/selected" > "$TMPDIR/recovery.json" &&
+PIN=$(sha256sum "$TMPDIR/recovery.json" | cut -d ' ' -f1)
+```
+
+Use that same pin for later searches. Run the [private reader](catalog_search.py) from the trusted checkout. Put the ordinary [find.py](find.py) arguments after `--`.
+
+```sh
+python3 -IB examples/tools/catalog_search.py --repo "$REPO" --catalog "$TMPDIR/selected" \
+    --pin "$PIN" -- --id 338 --claim-status established --json
+```
+
+The reader checks the manifest against the independent pin, verifies the three file digests, rechecks the ITL selection and reads the Git tree listing. Only the vocabulary, README and three schemas need source blob reads. The trusted pin binds the original input digest to that immutable tree. A new process checks the same facts without rendering or keeping another index. The renderer edition covers the Python tools in this folder, including the reader. A change to these files can require a fresh recovery, even when rendering would produce identical bytes.
+
+The chosen revision goes to standard error. Output, ranking, tag counts and query errors come from `find.py`. A verified empty JSON search prints `[]` and exits 0. An empty text search exits 1. Missing or mismatched evidence, files over 16 MiB, or an incompatible edition stop before search with exit 3. There is no checkout fallback. A missing example page **at the selected revision** displays `example.json` in text search, even for a completed example whose router link remains `README.md`.
+
+The [search comparison](../../verification/experiments/example-inventory/compare_search.py) covers command parity, switching pins and refusals.
+
+```sh
+python3 -IB verification/experiments/example-inventory/compare_search.py parity
+python3 -IB verification/experiments/example-inventory/compare_search.py switching
+python3 -IB verification/experiments/example-inventory/compare_search.py refusals
+```
+
 ## Scope
 
-This is a local comparison. [Search](find.py) still reads the committed index and tags. The [viewer](../../llm-dlc/tools/viewer_snapshot/snapshot_evidence.py) can mark an import partial. Neither reads this directory. Normal collection and [example validation](validate_example.py) still regenerate the catalog. Any later change would need to align these readers and the collector's ownership of all three files.
+Ordinary [search](find.py) still reads the committed index, tags and local page presence. The [viewer](../../llm-dlc/tools/viewer_snapshot/snapshot_evidence.py) can mark an import partial. Normal collection and [example validation](validate_example.py) still regenerate the catalog. Any later change would need to align these readers and the collector's ownership of all three files.

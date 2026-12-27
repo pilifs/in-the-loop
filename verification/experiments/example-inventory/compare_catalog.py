@@ -369,7 +369,8 @@ def main(tmp):
           f"largest child {resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}")
 
 
-if __name__ == "__main__":
+@contextlib.contextmanager
+def isolated():
     with tempfile.TemporaryDirectory() as folder:
         tmp = Path(folder)
         env = dict(HOME=folder, TMPDIR=folder, XDG_STATE_HOME=folder+"/state", XDG_CACHE_HOME=folder+"/cache",
@@ -378,4 +379,9 @@ if __name__ == "__main__":
                    GIT_AUTHOR_NAME="Writer", GIT_COMMITTER_NAME="Writer", GIT_AUTHOR_EMAIL="a@example.invalid",
                    GIT_COMMITTER_EMAIL="a@example.invalid", GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1")
         with patch.dict(os.environ, env, clear=True):
-            main(tmp)
+            yield tmp
+
+
+if __name__ == "__main__":
+    with isolated() as tmp:
+        main(tmp)
