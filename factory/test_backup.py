@@ -423,6 +423,29 @@ class Copies(unittest.TestCase):
 
 
 class Names(unittest.TestCase):
+    def test_reused_inode_needs_the_same_creation_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            git = folder / ".git"
+            git.mkdir()
+            info = git.lstat()
+            (folder / "home").write_text(json.dumps(dict(path=str(git), device=info.st_dev, inode=info.st_ino,
+                                                          born=1_123_456_789)))
+            with mock.patch.object(backup, "birth_ns", side_effect=[1_123_456_789, 1_123_456_790, None]):
+                self.assertEqual(backup.work_location(folder, folder), "")
+                self.assertIn("different", backup.work_location(folder, folder))
+                self.assertIn("unavailable", backup.work_location(folder, folder))
+            meta = mock.Mock(st_dev=3, st_ino=7, st_birthtime_ns=None)
+            with mock.patch.object(subprocess, "run") as lookup:
+                lookup.return_value.returncode = 0
+                lookup.return_value.stdout = "3 7 1 1970-01-01 00:00:01.123456789 +0000"
+                self.assertEqual(backup.birth_ns(git, meta), 1_123_456_789)
+                meta.st_ino = 8
+                self.assertIsNone(backup.birth_ns(git, meta))
+                lookup.side_effect = FileNotFoundError()
+                self.assertIsNone(backup.birth_ns(git, meta))
+
+
     def test_an_invalid_date_or_a_folder_cannot_count_as_the_latest_copy(self):
         with tempfile.TemporaryDirectory() as state, mock.patch.object(backup, "state", return_value=Path(state)):
             self.assertEqual(backup.known(), [])

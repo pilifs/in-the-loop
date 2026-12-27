@@ -304,6 +304,24 @@ def asked(words, where, copy: Path, *, expected=None) -> str:
     return ""
 
 
+def birth_ns(path: Path, info) -> int | None:
+    """Match Core's nanosecond birth time. Linux exposes it through GNU stat but often not Python."""
+    if (born := getattr(info, "st_birthtime_ns", None)) is not None:
+        return born
+    try:
+        # %W is whole epoch seconds. %w supplies the fractional digits. Check the lookup still names the same inode.
+        result = subprocess.run(["stat", "--printf=%d %i %W %w", "--", str(path)], env={**os.environ, "LC_ALL": "C"},
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    except (OSError, UnicodeError):
+        return None
+    if result.returncode:
+        return None
+    match = re.fullmatch(r"(\d+) (\d+) (\d+) [^.]+\.(\d{9}) [+-]\d{4}", result.stdout)
+    if match and (int(match[1]), int(match[2])) == (info.st_dev, info.st_ino):
+        return int(match[3]) * 1_000_000_000 + int(match[4])
+    return None
+
+
 def work_location(root: Path, folder: Path) -> str:
     """The recorded Git folder is diagnostic only. Never run a command or read files there."""
     file = folder / "home"
@@ -319,20 +337,26 @@ def work_location(root: Path, folder: Path) -> str:
             or data.get("born") is not None and not number(data["born"])):
         raise ValueError("invalid repository metadata")
 
-    def matches(info):
-        return (stat.S_ISDIR(info.st_mode) and (info.st_dev, info.st_ino) == (data["device"], data["inode"])
-                and (not data.get("born") or data["born"] == getattr(info, "st_birthtime_ns", data["born"])))
+    def matches(path):
+        info = path.lstat()
+        if not stat.S_ISDIR(info.st_mode) or (info.st_dev, info.st_ino) != (data["device"], data["inode"]):
+            return False
+        if data.get("born") is None or (born := birth_ns(path, info)) is None:
+            return None
+        return data["born"] == born
 
     try:
-        current = Path(data["path"]).lstat()
+        same = matches(Path(data["path"]))
     except FileNotFoundError:
         with contextlib.suppress(OSError):
-            if matches((root / ".git").lstat()):
+            if matches(root / ".git") is not False:
                 return "recorded Git folder appears to have moved to the current checkout"
         return "recorded Git folder absent (moved or removed)"
     except OSError as no:
         return f"cannot inspect the recorded Git folder: {no.strerror or no}"
-    return "" if matches(current) else "a different entry occupies the recorded Git folder's path"
+    if same is None:
+        return "cannot tell whether the recorded Git folder was replaced (creation time unavailable)"
+    return "" if same else "a different entry occupies the recorded Git folder's path"
 
 
 def verify_work(copy: Path, folder: Path) -> str:

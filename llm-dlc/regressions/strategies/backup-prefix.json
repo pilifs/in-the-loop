@@ -20,6 +20,7 @@
       "strategy": "deterministic test",
       "claim": "The work verifier always receives the copied journal under its repository ID, independently of the old Git folder.",
       "tests": [
+        "factory/test_backup.py::Names.test_reused_inode_needs_the_same_creation_time",
         "factory/test_backup_work.py::WorkCopies.test_moved_absent_and_reused_directories_cannot_choose_the_journal",
         "factory/test_backup_work.py::WorkCopies.test_an_access_error_is_distinct_from_missing_metadata_or_a_missing_tool",
         "factory/test_backup_work.py::WorkCopies.test_broken_bytes_and_an_unconfirmed_answer_keep_the_other_checks",

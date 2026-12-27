@@ -963,8 +963,10 @@ Core checks the stream identity, compressed parts and replay. Factory compares t
 entry count and pack count with the copy. The independent comparison with the previous backup still applies.
 
 The recorded Git directory can move, disappear, become inaccessible or belong to a different checkout.
-A warning about the location alone leaves the copy eligible once every check passes.
-Factory never starts a command there. Missing or invalid `home` metadata, an older journal without
+Factory compares device, inode and creation time for this diagnostic. When creation
+time is unavailable, the directory's identity remains uncertain. A warning about the
+location alone leaves the copy eligible once every check passes. Factory never starts
+a command in that directory. Missing or invalid `home` metadata, an older journal without
 a confirmed offline label, an unavailable verifier or a failed check keeps the copy on the problem
 path. Do not recreate the old checkout to clear a location warning.
 
