@@ -53,22 +53,28 @@ class ResultInputs(unittest.TestCase):
             return ((name, data) for name in paths)
         return inventory._pinned_jobs(read, [path], [])
 
-    def test_only_parsed_payloads_under_result_outputs_can_omit_results(self):
-        for job in ("older", "undated/other", "2026/12/27/20261227-example"):
-            for subpath in ("outputs/index.json", "outputs/tool/index.json"):
-                path = f"verification/results/{job}/{subpath}"
-                for data in (b'{"bundle":true}', b'[]', b'null', b'"value"'):
-                    with self.subTest(path=path, data=data):
-                        self.assertEqual(self.jobs(path, data), {})
-                for data in (b'{"partial":', b'\xff', b'{"n":NaN}', b'{"results":null}', b'{"results":[{}]}'):
-                    with self.subTest(path=path, data=data), self.assertRaises(ValueError):
-                        self.jobs(path, data)
+    def test_other_index_names_are_never_read(self):
+        def read(paths):
+            self.assertEqual(paths, [])
+            return ()
 
-    def test_missing_results_elsewhere_and_invalid_jobs_stay_incomplete(self):
-        for folder in ("", "2026/12/27/", "undated/", "job/", "job/other/outputs/",
-                       "job/outputs-old/", "2026/12/27/20261226-wrong/outputs/"):
-            with self.subTest(folder=folder), self.assertRaisesRegex(ValueError, "missing results list"):
-                self.jobs(f"verification/results/{folder}index.json", b'{"bundle":true}')
+        folders = ("job", "job/outputs", "undated/job/outputs/tool", "2026/12/27/20261227-run/outputs",
+                   "2026/12/27/20261226-wrong/outputs", "undated/20261227-dated/outputs",
+                   "2026", "2026/12", "2026/00/27", "2026/12/32", "2026/99/99", "day")
+        paths = [f"verification/results/{folder}/index.json" for folder in folders]
+        self.assertEqual(inventory._pinned_jobs(read, paths, []), {})
+        self.assertFalse(any(map(inventory._job_input, paths)))
+
+    def test_real_indexes_and_jobs_stay_strict(self):
+        for folder in ("", "2026/12/27/", "undated/"):
+            path = f"verification/results/{folder}index.json"
+            self.assertTrue(inventory._job_input(path))
+            self.assertEqual(self.jobs(path, b'{"results":[]}'), {})
+            with self.assertRaisesRegex(ValueError, "missing results list"):
+                self.jobs(path, b'{"bundle":true}')
+            for data in (b'{"partial":', b'\xff', b'{"n":NaN,"results":[]}', b'{"results":null}', b'{"results":[{}]}'):
+                with self.subTest(path=path, data=data), self.assertRaises(ValueError):
+                    self.jobs(path, data)
         with self.assertRaisesRegex(ValueError, "invalid job"):
             self.jobs("verification/jobs/job/outputs/index.json", b'{"bundle":true}')
 
@@ -116,7 +122,7 @@ class AtCommit(unittest.TestCase):
         self.write("verification/demo/old.py", "pass\n")
         self.write("verification/jobs/day/work.json", json.dumps(dict(id="work", steps=[
             dict(run="./launch", cwd="verification/demo")])))
-        self.write("verification/results/day/index.json", json.dumps(dict(results=[
+        self.write("verification/results/2026/12/27/index.json", json.dumps(dict(results=[
             dict(id="work", sourceCommit="a"*40, status="passed")])))
         pages = [f"pages/{n}.md" for n in range(8)]
         records = [f"llm-dlc/loops/{n}.md" for n in range(7)]
@@ -207,22 +213,23 @@ class AtCommit(unittest.TestCase):
         self.assertEqual((self.root / "verification/scripts.md").read_text(), "verification/demo/tool.py")
 
     @cost("tool")
-    def test_both_pinned_views_distinguish_a_job_output_from_a_daily_index(self):
+    def test_both_pinned_views_ignore_job_outputs_and_require_the_daily_index_list(self):
         tool = "verification/demo/tool.py"
         self.write("verification/jobs/run.json", json.dumps(dict(id="run", steps=[dict(run=tool)])))
         daily = "verification/results/2026/12/27/index.json"
         payload = "verification/results/2026/12/27/20261227-demo/outputs/tool/index.json"
-        self.write(daily, '{"results":[]}')
-        self.write(payload, '{"bundle":true}')
+        self.write(daily, '{"results":[{"id":"run","status":"passed"}]}')
         revision = self.pin()
         pair = inventory.inventory_at(self.root, revision)
         self.assertEqual(pair.outputs, self.writer(revision))
-        self.assertEqual(inventory.callers_at(self.root, revision, tool)["state"], "complete")
-        self.write(payload, '{"results":[{"id":"run","status":"passed"}]}')
-        with_result = self.pin()
-        doc = json.loads(inventory.inventory_at(self.root, with_result).outputs["verification/scripts.json"])
-        self.assertEqual(doc["scripts"][0]["lastJobStatus"], "passed")
-        self.assertEqual(inventory.callers_at(self.root, with_result, tool)["lastJobStatus"], "passed")
+        for data in ('{"results":[{"id":"run","status":"failed"}]}', 'broken'):
+            self.write(payload, data)
+            changed = self.pin()
+            current = inventory.inventory_at(self.root, changed)
+            self.assertNotEqual(current.tree, pair.tree)
+            self.assertEqual(current.input_sha256, pair.input_sha256)
+            self.assertEqual(current.outputs, pair.outputs)
+            self.assertEqual(inventory.callers_at(self.root, changed, tool)["lastJobStatus"], "passed")
         self.write(daily, '{"bundle":true}')
         invalid = self.pin()
         with self.assertRaisesRegex(inventory.InventoryError, "missing results list"):

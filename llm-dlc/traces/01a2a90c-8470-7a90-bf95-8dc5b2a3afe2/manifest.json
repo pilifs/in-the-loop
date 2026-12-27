@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T20:16:56.591Z",
-  "duration_seconds": 269992,
+  "ended": "2026-12-27T21:00:24.102Z",
+  "duration_seconds": 272600,
   "stats": {
     "turns": 42,
-    "api_calls": 2457,
-    "tool_calls": 4890,
-    "tool_errors": 43,
-    "compactions": 4,
+    "api_calls": 2555,
+    "tool_calls": 5083,
+    "tool_errors": 46,
+    "compactions": 5,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3541979,
-      "output_tokens": 826557,
-      "cache_read_input_tokens": 738257145,
+      "input_tokens": 3650521,
+      "output_tokens": 850914,
+      "cache_read_input_tokens": 755605537,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2470,
-    "exec": 2311,
+    "Bash": 2566,
+    "exec": 2408,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -101,24 +101,38 @@
     {
       "index": 4,
       "started": "2026-12-27T13:53:15.102Z",
-      "ended": "2026-12-27T20:16:56.591Z",
+      "ended": "2026-12-27T20:39:13.005Z",
       "turns": 7,
-      "api_calls": 540,
+      "api_calls": 563,
       "usage": {
-        "input_tokens": 542250,
-        "output_tokens": 186031,
-        "cache_read_input_tokens": 165091693,
+        "input_tokens": 556353,
+        "output_tokens": 193516,
+        "cache_read_input_tokens": 177548529,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 536377
+      "peak_context_tokens": 550266
+    },
+    {
+      "index": 5,
+      "started": "2026-12-27T20:39:13.026Z",
+      "ended": "2026-12-27T21:00:24.102Z",
+      "turns": 0,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 94439,
+        "output_tokens": 16872,
+        "cache_read_input_tokens": 4891556,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 99021
     }
   ],
   "log": {
-    "sha256": "bb37a23072ff5c585c787cdbcfa63aa98d7d5520e72ac6c2686cc6ebc0e8b39d",
-    "bytes": 23085865,
-    "lines": 20227,
+    "sha256": "b445ec0a90384fd3e1f9b7809e3079256e5ec297f1335c26e62d618ddbb1ba09",
+    "bytes": 23979369,
+    "lines": 20984,
     "gzip_bytes": null,
-    "cutId": "bd48318d6cce8c066b2f1a355b8715cd4c38ad81d53e088c6cb8402137f0eaba",
+    "cutId": "0ae2ca58f846798a172f291cd38ca7f2c6d23d40e1ad63d88963dc0e648f5045",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -603,6 +617,14 @@
       "summary": "Distinguish job output payloads from script result indexes",
       "body": "Use the collector layout after verifying and parsing every selected file. Only JSON under a job result outputs directory with no results field bypasses the result row schema. Genuine indexes, jobs and any supplied results stay strict. The offline pair matched both writer files at 7a10b226cdd6 and 366dec4bdbcb, and both full caller queries recovered all 13 historical references. All 278 quick targets passed and 238 replays agreed. The time filter omitted 2288 names.",
       "log_sha256": "bb37a23072ff5c585c787cdbcfa63aa98d7d5520e72ac6c2686cc6ebc0e8b39d"
+    },
+    {
+      "change_id": "yontntkrkwzsxupwkorspyxlvlunyknx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read only fixed result indexes in pinned script queries",
+      "body": "Use the collector’s root, dated and undated index paths for both status reads and the inventory input digest. A job output can claim a result or contain broken JSON without affecting either pinned query. Keep all selected indexes and job specifications strict. Use a real daily index in both caller fixtures.\n\nThe saved files matched byte for byte on 7a10b226cdd6 and 366dec4bdbcb. Both caller lookups matched the full counts. Of 50 index names on each tree, 35 were read and 15 job outputs were excluded. The changed preview would have rerun two previously slow methods after edits. The file selector on all 312 affected Python files passed 278 quick targets with 2305 timing exclusions. All 238 saved replays agreed.",
+      "log_sha256": "b445ec0a90384fd3e1f9b7809e3079256e5ec297f1335c26e62d618ddbb1ba09"
     }
   ],
   "logs": {
@@ -1125,6 +1147,15 @@
       "lines": 20227,
       "gzip_bytes": null,
       "cutId": "bd48318d6cce8c066b2f1a355b8715cd4c38ad81d53e088c6cb8402137f0eaba",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "b445ec0a90384fd3e1f9b7809e3079256e5ec297f1335c26e62d618ddbb1ba09": {
+      "url": null,
+      "bytes": 23979369,
+      "lines": 20984,
+      "gzip_bytes": null,
+      "cutId": "0ae2ca58f846798a172f291cd38ca7f2c6d23d40e1ad63d88963dc0e648f5045",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
