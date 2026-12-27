@@ -185,6 +185,52 @@ class SessionParity(unittest.TestCase):
         self.assertIn("fences.invalid", result["gaps"])
         self.assertIn("unreadable", result["gaps"])
 
+    # guards: esc-8fdadc08e4cd4a08a05d7d4e4eb3f0f6
+    def test_publication_then_withdrawal_replaces_the_earlier_fact(self):
+        mark = self.docs["workspace-1"]["batches"][1]["rows"].pop()
+        public = dict(mark, disposition="public")
+        for n, (first, second, verdict) in enumerate(((public, mark, "agrees"), (mark, public, "differs"))):
+            self.root = self.root.parent / str(n)
+            batches = self.docs["facts"]["batches"]
+            batches[0]["rows"][1:] = [first]
+            batches[1]["rows"][1:] = [second]
+            result = self.audit()
+            self.assertEqual(result["status"], verdict)
+            self.assertEqual(result["expected"]["dispositions"]["withdrawn"], 2)
+            self.assertEqual(result["differences"].get("conflicting-dispositions", 0), n)
+
+    # guards: esc-22967c24780341b9a1e12c070771dafe
+    def test_conflicting_successors_never_lift_an_archive_denial(self):
+        original = self.rows("attempts")[0]
+        for source, successor in (("ledger", "a"*64), ("tags", "b"*64)):
+            self.rows(source).append(dict(original, disposition="resealed", successor=successor))
+        for n, disposition in enumerate(("withdrawn", "withheld")):
+            self.root = self.root.parent / str(n)
+            self.rows("facts")[1:] = [dict(original, disposition=disposition)]
+            result = self.audit()
+            self.assertEqual(result["expectedStores"]["archive"], 5)
+            self.assertEqual(result["gaps"]["unresolved-publication"], 1)
+            self.assertEqual(result["differences"]["conflicting-dispositions"], 1)
+            self.assertEqual(result["expected"]["dispositions"][disposition], 3 - n)
+
+    # guards: esc-76901d031f064e56a79cbe9693d75dba
+    def test_different_store_workloads_are_incomparable_without_client_data(self):
+        side = dict(inputs="a"*64, stores={"private": dict(classA=3)})
+        work = dict(baseline=side, candidate=dict(side, inputs="b"*64))
+        self.assertEqual(session_work.measure(work, {"codex"}, self.fail)["comparison"], "incomparable")
+        del work["candidate"]["inputs"]
+        self.assertEqual(session_work.measure(work, {"codex"}, self.fail)["comparison"], "unknown")
+
+    def test_restricted_twin_needs_a_distinct_public_binding(self):
+        beta = self.rows("changes-traces")[0]
+        self.data["restricted", "twin"] = self.data["ordinary", "beta"]
+        self.rows("raw").append(dict(beta, occurrence="twin", cutId="d"*64, stream="raw", access="restricted",
+                                    file="twin"))
+        del self.rows("raw")[-1]["address"]
+        result = self.audit()
+        self.assertEqual(result["gaps"]["public-without-eligible-bytes"], 1)
+        self.assertEqual(result["expectedStores"]["replacement"], 2)
+
     def test_work_units_links_and_unknowns(self):
         disk = dict(device=1, inode=7, blocks=8)
         client = dict(files=[disk, disk], gzipPasses=2, sourceBytes={"modelled": 20})

@@ -1,0 +1,46 @@
+{
+  "id": "esc-22967c24780341b9a1e12c070771dafe",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session parity",
+  "head": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "submitted": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "firstFailure": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "originalRun": "sha-q99",
+  "detectingRun": "sha-q99 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-parity.md",
+  "paths": [
+    "factory/landing/session_inventory.py"
+  ],
+  "symptom": "Two different successors erased a withdrawal or hold and the ordinary archive expected a denied occurrence.",
+  "evidence": "factory/test_session_parity.py",
+  "next": "Keep the denial when successor evidence conflicts and leave the mapping unresolved.",
+  "strategy": "session-parity",
+  "invariant": "A denial still holds when the mapping to a successor is unresolved.",
+  "cause": "The code returned ambiguous before evaluating denial evidence.",
+  "miss": "missing scenario",
+  "whyMissed": "The original controls tested conflicting decisions without conflicting successor names.",
+  "lesson": "Combine multiple aliases with both a withdrawal and a hold.",
+  "expected": "A denial still holds when the mapping to a successor is unresolved.",
+  "guards": [
+    {
+      "selector": "factory/test_session_parity.py::SessionParity.test_conflicting_successors_never_lift_an_archive_denial",
+      "strategy": "unit",
+      "claim": "A denial still holds when the mapping to a successor is unresolved.",
+      "control": "The unresolved mapping must still appear as a gap for both dispositions.",
+      "reason": "The original controls tested conflicting decisions without conflicting successor names.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/test_session_parity.py"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Six ordinary occurrences were expected, including the denied one.",
+    "fixed": "Five remain. The unresolved mapping and conflict are both reported.",
+    "evidence": "factory/test_session_parity.py"
+  }
+}

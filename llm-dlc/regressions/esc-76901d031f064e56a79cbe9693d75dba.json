@@ -1,0 +1,46 @@
+{
+  "id": "esc-76901d031f064e56a79cbe9693d75dba",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session parity",
+  "head": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "submitted": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "firstFailure": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "originalRun": "sha-q99",
+  "detectingRun": "sha-q99 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-parity.md",
+  "paths": [
+    "factory/landing/session_work.py"
+  ],
+  "symptom": "Two store-only cost reports with different workload pins were described as unknown.",
+  "evidence": "factory/test_session_parity.py",
+  "next": "Reject direct comparison when known workload identities differ, even without client timings.",
+  "strategy": "session-parity",
+  "invariant": "Unequal workload pins prohibit direct cost comparison regardless of client coverage.",
+  "cause": "The code compared pins only after finding metrics for a client on each side.",
+  "miss": "missing scenario",
+  "whyMissed": "The cost fixture changed the workload alongside populated client metrics.",
+  "lesson": "Vary workload identities independently of available counters.",
+  "expected": "Unequal workload pins prohibit direct cost comparison regardless of client coverage.",
+  "guards": [
+    {
+      "selector": "factory/test_session_parity.py::SessionParity.test_different_store_workloads_are_incomparable_without_client_data",
+      "strategy": "unit",
+      "claim": "Unequal workload pins prohibit direct cost comparison regardless of client coverage.",
+      "control": "A missing pin still makes equivalence unknown.",
+      "reason": "The cost fixture changed the workload alongside populated client metrics.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/test_session_parity.py"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The store-only comparison reported unknown for different pins.",
+    "fixed": "It reports incomparable when both distinct pins are present.",
+    "evidence": "factory/test_session_parity.py"
+  }
+}

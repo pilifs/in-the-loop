@@ -1,0 +1,46 @@
+{
+  "id": "esc-8fdadc08e4cd4a08a05d7d4e4eb3f0f6",
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "component": "session parity",
+  "head": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "submitted": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "firstFailure": "f1b4e4e9e6d72f5a6c0ac284b3d0a03b34205e5f",
+  "originalRun": "sha-q99",
+  "detectingRun": "sha-q99 first review",
+  "landedAtDetection": "no",
+  "landingEvidence": "factory/session-parity.md",
+  "paths": [
+    "factory/landing/session_inventory.py"
+  ],
+  "symptom": "An earlier public fact and its subsequent withdrawal produced a conflict even when all current decisions agreed.",
+  "evidence": "factory/test_session_parity.py",
+  "next": "Distinguish an ordinary take-down from a publication after withdrawal.",
+  "strategy": "session-parity",
+  "invariant": "A withdrawal supersedes an earlier public fact without authorizing a later put.",
+  "cause": "A sticky withdrawal did not evict the previously effective fact.",
+  "miss": "missing scenario",
+  "whyMissed": "Only concurrent observations from different sources were exercised.",
+  "lesson": "Check each ordering of a publication and a withdrawal across two batches.",
+  "expected": "A withdrawal supersedes an earlier public fact without authorizing a later put.",
+  "guards": [
+    {
+      "selector": "factory/test_session_parity.py::SessionParity.test_publication_then_withdrawal_replaces_the_earlier_fact",
+      "strategy": "unit",
+      "claim": "A withdrawal supersedes an earlier public fact without authorizing a later put.",
+      "control": "The opposite ordering must report the later publication as a disagreement.",
+      "reason": "Only concurrent observations from different sources were exercised.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/test_session_parity.py"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The public then withdrawn control returned differs.",
+    "fixed": "It agrees. The later public fact in the reverse order still conflicts.",
+    "evidence": "factory/test_session_parity.py"
+  }
+}

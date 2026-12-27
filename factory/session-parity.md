@@ -9,9 +9,9 @@ Run the following in Bash from the checkout. It creates a fresh private director
 ```bash
 umask 077
 D=$(mktemp -d "$HOME/.cache/in-the-loop/parity-XXXXXXXX")
-mkdir -p "$D"/{home,tmp,state,archive,lists,store,cache,config,data}
+mkdir -p "$D"/{tmp,state,archive,lists,store,cache,config,data}
 parity_fixture_command() {
-    env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$D/home" TMPDIR="$D/tmp" \
+    env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$D" TMPDIR="$D/tmp" \
         XDG_STATE_HOME="$D/state" XDG_CACHE_HOME="$D/cache" XDG_DATA_HOME="$D/data" \
         XDG_CONFIG_HOME="$D/config" ITL_ORIGINALS_HOME="$D/archive" \
         ITL_ORIGINALS_STORE="dir:$D/store" ITL_ORIGINALS_CACHE="$D/lists" \
@@ -86,7 +86,9 @@ Each decision observation carries `session`, `sha256` and `disposition`. Strip t
 - `ledger` contains effective writer receipts for `public`, `withdrawn`, `unpublished` and `resealed`. Distinguish the named and represented digest. Confirm the take-down disposition independently of the event name. `tags` uses validated reachable release receipts, including trailer, subagent and session coverage, `public`, `withdrawn` and `resealed`. Only affirmative release evidence from facts, ledger or tags can put a name in the public set.
 - `fences` contains `withdrawn` or `unpublished` for every affected representation including pending readback. `closures` contains effective ordinary archive `withdrawn` or `withheld` decisions by digest alone, omitting `session`. Preserve permanent withdrawals across closure generations. `workspace-0` through `workspace-(workspaces−1)` each contain every `withdrawn` mark from that workspace, including marks absent from the promoted tree.
 
-Withdrawals, holds and a person's pending unpublication deny public access. Conflicting positive evidence remains a discrepancy. Original and successor decisions are separate. Verified ordinary copies belong to `archive` unless withdrawn or withheld. Restricted copies stay in `private`. Both release plans must cover exactly the independently public, verified ordinary captures with access `public`.
+Withdrawals, holds and a person's pending unpublication deny public access. A withdrawal replaces an earlier public fact. A later positive fact or competing current authority still produces a discrepancy. Two competing successor digests leave an unresolved mapping even when a withdrawal settles the denial. Original and successor decisions are separate. If a session and digest together identify both an ordinary and a restricted capture, a public decision alone cannot distinguish them. The check reports incomplete coverage and withholds the name.
+
+Verified ordinary copies belong to `archive` unless withdrawn, withheld or ambiguous. Restricted copies stay in `private`. Both release plans must cover exactly the independently public, verified ordinary captures with access `public`.
 
 The `candidate` input has three row types in the same batch format. Include one capture per occurrence with its identity fields and effective `state`, one row per binding with `source`, `binding` and `occurrence`, and one row per session and digest with `session`, `sha256`, effective `disposition` and `successor` (null when absent). Include pending names and historical denials. Use `pending` for a name without a decision. The physical comparison independently checks claims of recoverable bytes.
 
@@ -121,4 +123,4 @@ Supply observed counters as integers from 0 through 2⁵³−1. Use `{"modelled"
 
 For `files`, supply at most 100,000 entries per side. Use unsigned 64-bit device and inode numbers for one filesystem inventory and allocated 512-byte blocks. Hard links count once per client and once across the whole side. Only `physicalBlocks` leaves the comparison. An empty list establishes zero. A modelled block total can replace the list for a client. With multiple clients, missing or modelled lists leave the combined total unknown.
 
-`comparison` is `comparable` for matching pins with readings for every expected client on both sides. Different pins or client coverage on two populated, pinned sides give `incomparable`. Missing evidence otherwise gives `unknown`. Compare only fields with values on both sides. An invalid counter, unexpected field or client, or conflicting size for one file identity raises the `invalid-work` issue and suppresses the readings.
+`comparison` is `comparable` for matching pins with readings for every expected client on both sides. Different known pins always give `incomparable`, including store-only readings. Different client coverage on two populated, pinned sides also gives `incomparable`. Missing evidence otherwise gives `unknown`. Compare only fields with values on both sides. An invalid counter, unexpected field or client, or conflicting size for one file identity raises the `invalid-work` issue and suppresses the readings.

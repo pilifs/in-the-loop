@@ -65,12 +65,13 @@ def disposition(observations):
     states = {o["disposition"] for o in observations}
     successors = {o["successor"] for o in observations if o["disposition"] == "resealed"}
     positive = "public" in states
-    if len(successors) > 1:
-        return "ambiguous", None, True
-    successor = next(iter(successors), None)
+    ambiguous = len(successors) > 1
+    successor = None if ambiguous else next(iter(successors), None)
     for deny in DENIALS:
         if deny in states:
-            return deny, successor, positive
+            return deny, successor, positive or ambiguous
+    if ambiguous:
+        return "ambiguous", None, True
     if successor:
         return "resealed", successor, positive
     return ("public" if positive else "pending"), None, False
@@ -116,10 +117,12 @@ def inventory(sources, read, gaps, differences):
                     pair = row["session"], row["sha256"]
                     # Publication-fact batches are in observation order, including ties.
                     # A withdrawal survives even a later upload already in flight.
-                    if source == "facts" and row["disposition"] != "withdrawn":
-                        latest[pair] = row
-                    else:
-                        events[pair].append(row)
+                    if source == "facts":
+                        if row["disposition"] != "withdrawn":
+                            latest[pair] = row
+                            continue
+                        latest.pop(pair, None)
+                    events[pair].append(row)
                 continue
 
             ident = capture(row)
@@ -191,7 +194,9 @@ def inventory(sources, read, gaps, differences):
         state, successor, conflict = disposition(evidence)
         if conflict:
             differences["conflicting-dispositions"] += 1
-        if state == "ambiguous" or pair not in names or (successor and (sid, successor) not in names):
+        # A denial is decisive even when the competing mappings cannot be resolved.
+        ambiguous = successor is None and any(e["disposition"] == "resealed" for e in evidence)
+        if ambiguous or pair not in names or (successor and (sid, successor) not in names):
             gaps["unresolved-publication"] += 1
         if state == "public" and any(r["access"] != "ordinary" or r["state"] != "verified" for r in names[pair]):
             gaps["public-without-eligible-bytes"] += 1
@@ -206,7 +211,7 @@ def inventory(sources, read, gaps, differences):
             allowed["private"][name] = row
             continue
         state = decisions[row["session"], row["sha256"]]["disposition"]
-        if state not in ("withheld", "withdrawn"):
+        if state not in ("withheld", "withdrawn", "ambiguous"):
             allowed["archive"][name] = row
         if state == "public":
             for origin in ("legacy", "replacement"):

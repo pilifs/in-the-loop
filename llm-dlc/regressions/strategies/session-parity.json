@@ -28,7 +28,10 @@
         "factory/test_session_parity.py::SessionParity.test_extra_duplicate_invented_binding_and_changed_disposition",
         "factory/test_session_parity.py::SessionParity.test_losing_all_manifests_and_emptying_candidate_cannot_pass",
         "factory/test_session_parity.py::SessionParity.test_a_missing_late_batch_or_workspace_invalidates_coverage",
-        "factory/test_session_parity.py::SessionParity.test_denials_hold_even_when_both_origins_are_wrong"
+        "factory/test_session_parity.py::SessionParity.test_denials_hold_even_when_both_origins_are_wrong",
+        "factory/test_session_parity.py::SessionParity.test_publication_then_withdrawal_replaces_the_earlier_fact",
+        "factory/test_session_parity.py::SessionParity.test_conflicting_successors_never_lift_an_archive_denial",
+        "factory/test_session_parity.py::SessionParity.test_restricted_twin_needs_a_distinct_public_binding"
       ],
       "reason": "The replay sees only one release name. Hand-counted projections cover three clients, omitted sources and a workspace withdrawal, with no claim about a real export.",
       "alternative": "replay:session-parity:made-up/denials"
@@ -56,7 +59,8 @@
       "strategy": "deterministic test",
       "claim": "Compare stage counters only on matching inputs and count hard-linked disk blocks once.",
       "tests": [
-        "factory/test_session_parity.py::SessionParity.test_work_units_links_and_unknowns"
+        "factory/test_session_parity.py::SessionParity.test_work_units_links_and_unknowns",
+        "factory/test_session_parity.py::SessionParity.test_different_store_workloads_are_incomparable_without_client_data"
       ],
       "reason": "The fixture supplies two names for one file and then changes the workload. Timings and remote billing remain unknown.",
       "alternative": "factory/test_session_parity.py::SessionParity.test_equal_digests_and_segmented_delivery"

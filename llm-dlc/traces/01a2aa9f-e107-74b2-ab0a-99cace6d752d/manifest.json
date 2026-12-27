@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-27T08:05:37.457Z",
-  "duration_seconds": 199462,
+  "ended": "2026-12-27T08:15:04.903Z",
+  "duration_seconds": 200029,
   "stats": {
     "turns": 30,
-    "api_calls": 2284,
-    "tool_calls": 3860,
+    "api_calls": 2311,
+    "tool_calls": 3927,
     "tool_errors": 52,
     "compactions": 5,
     "peak_context_tokens": 549868,
     "usage": {
-      "input_tokens": 3397552,
-      "output_tokens": 698751,
-      "cache_read_input_tokens": 664459281,
+      "input_tokens": 3416646,
+      "output_tokens": 705602,
+      "cache_read_input_tokens": 668844824,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1891,
-    "Bash": 1697,
+    "exec": 1918,
+    "Bash": 1737,
     "wait": 101,
     "send_message": 69,
     "followup_task": 67,
@@ -132,24 +132,24 @@
     {
       "index": 5,
       "started": "2026-12-27T05:45:02.630Z",
-      "ended": "2026-12-27T08:05:37.457Z",
+      "ended": "2026-12-27T08:15:04.903Z",
       "turns": 2,
-      "api_calls": 113,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 162443,
-        "output_tokens": 35045,
-        "cache_read_input_tokens": 10476018,
+        "input_tokens": 181537,
+        "output_tokens": 41896,
+        "cache_read_input_tokens": 14861561,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 153564
+      "peak_context_tokens": 172432
     }
   ],
   "log": {
-    "sha256": "2b9dd664c33fcbc553dbc9ef8d8b9c7aaba106185e6b6e93cd51e5b90cee776c",
-    "bytes": 23631934,
-    "lines": 17720,
+    "sha256": "1e44d4fb21e9550d95823095c16ee2f35681de4f2c10886612563d6df0001853",
+    "bytes": 23933785,
+    "lines": 17948,
     "gzip_bytes": null,
-    "cutId": "194b0689917ad24e93ae6939a5bf76b7bab9a8ad925073e01018d63c7a1779db",
+    "cutId": "517c867a4af2dd65f115d054e043c19f6d91d4af979a4647b320666cf5c214a8",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -658,6 +658,14 @@
       "summary": "Compare pinned session inventories across four stores",
       "body": "Build a read-only baseline from legacy layouts, bindings, custody and publication evidence. Compare each candidate occurrence and denial, then check both release origins and both archives against independent plans. Keep the evidence local and report aggregate counts, coverage gaps and workload assumptions.\n\nThe synthetic baseline includes 13 occurrences and a manifest-only withdrawal. A segmented copy agrees and an empty receiver lacks four objects. All 265 quick tests and 219 replays passed in isolation with temporary files inside the disposable home. No live inventory or migration was attempted.",
       "log_sha256": "2b9dd664c33fcbc553dbc9ef8d8b9c7aaba106185e6b6e93cd51e5b90cee776c"
+    },
+    {
+      "change_id": "tozrqqmqttnplmluylokovklrwsxtrnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep withdrawal precedence when reconciling session facts",
+      "body": "Retire the previous publication fact on a withdrawal and retain evidence of later conflicting puts. A disputed successor leaves a gap and cannot override a denial in the ordinary archive. Keep an ambiguous public and restricted binding incomplete. Compare known workload pins before checking client coverage.\n\nOn the submitted implementation the three new guards observed a false conflict, six expected objects instead of five, and unknown comparability for unequal pins. The corrected implementation passed all 21 focused tests, 70 quick tests across the changed targets and 219 saved replays.",
+      "log_sha256": "1e44d4fb21e9550d95823095c16ee2f35681de4f2c10886612563d6df0001853"
     }
   ],
   "logs": {
@@ -1117,6 +1125,15 @@
       "lines": 17720,
       "gzip_bytes": null,
       "cutId": "194b0689917ad24e93ae6939a5bf76b7bab9a8ad925073e01018d63c7a1779db",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "1e44d4fb21e9550d95823095c16ee2f35681de4f2c10886612563d6df0001853": {
+      "url": null,
+      "bytes": 23933785,
+      "lines": 17948,
+      "gzip_bytes": null,
+      "cutId": "517c867a4af2dd65f115d054e043c19f6d91d4af979a4647b320666cf5c214a8",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

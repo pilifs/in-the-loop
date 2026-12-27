@@ -93,9 +93,9 @@ def measure(work, clients, issue):
         issue("invalid-work")
         return {"comparison": "unknown"}
     state = "unknown"
-    if first and second and left and right:
-        if first != second or left != right:
+    if first and second:
+        if first != second or (left and right and left != right):
             state = "incomparable"
-        elif left == clients:
+        elif left and left == right == clients:
             state = "comparable"
     return {"comparison": state, "baseline": baseline, "candidate": candidate}
