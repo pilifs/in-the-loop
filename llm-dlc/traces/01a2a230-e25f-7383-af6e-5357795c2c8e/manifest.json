@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-27T08:29:46.905Z",
-  "duration_seconds": 342686,
+  "ended": "2026-12-27T08:32:51.216Z",
+  "duration_seconds": 342871,
   "stats": {
     "turns": 41,
-    "api_calls": 5858,
-    "tool_calls": 12058,
+    "api_calls": 5876,
+    "tool_calls": 12090,
     "tool_errors": 149,
-    "compactions": 11,
+    "compactions": 12,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 7113372,
-      "output_tokens": 1842774,
-      "cache_read_input_tokens": 1682650114,
+      "input_tokens": 7153701,
+      "output_tokens": 1849138,
+      "cache_read_input_tokens": 1684829707,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5832,
-    "exec": 5602,
-    "apply_patch": 416,
+    "Bash": 5846,
+    "exec": 5619,
+    "apply_patch": 417,
     "sleep": 184,
     "send_message_to_user_async": 22,
     "request_user_input_async": 1,
@@ -504,24 +504,38 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-27T08:29:46.905Z",
+      "ended": "2026-12-27T08:31:39.514Z",
       "turns": 10,
-      "api_calls": 680,
+      "api_calls": 683,
       "usage": {
-        "input_tokens": 1159486,
-        "output_tokens": 210588,
-        "cache_read_input_tokens": 203814790,
+        "input_tokens": 1160629,
+        "output_tokens": 215351,
+        "cache_read_input_tokens": 205461849,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 548728
+      "peak_context_tokens": 549833
+    },
+    {
+      "index": 12,
+      "started": "2026-12-27T08:31:39.530Z",
+      "ended": "2026-12-27T08:32:51.216Z",
+      "turns": 0,
+      "api_calls": 15,
+      "usage": {
+        "input_tokens": 39186,
+        "output_tokens": 1601,
+        "cache_read_input_tokens": 532534,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 44149
     }
   ],
   "log": {
-    "sha256": "0dac2663b553cf91117efa6d6ca8bd46bd99d3d424f135689657696ba600490c",
-    "bytes": 54812254,
-    "lines": 47938,
+    "sha256": "20c4fc636968ddc9ab25d469457ec55ed7a5ace66d6f736682c181c2db0c2a89",
+    "bytes": 55006021,
+    "lines": 48054,
     "gzip_bytes": null,
-    "cutId": "1146aa7c5abc3747407ebeebffd5afb4cd96fc004890429606781d4d4be538dd",
+    "cutId": "35bcaae83e5413eda2b4446e51bb270a05a7529b9d958667108bb8ef5606f571",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1582,6 +1596,14 @@
       "summary": "Create private state throughout the session restore fixture",
       "body": "Review exposed a fixture failure under the standard 0022 mask that a 0077 shell had hidden. Create new directories and files owner-only from the start. Keep ITL state checks and all existing permissions unchanged. The reproduction failed before repair and all 12 session tests passed afterward under 0022. Series 101b2a6fd80b42fe939afc7517692f59 passed 243 quick tests and 219 saved cases. No live journal or slow suite ran.",
       "log_sha256": "0dac2663b553cf91117efa6d6ca8bd46bd99d3d424f135689657696ba600490c"
+    },
+    {
+      "change_id": "utmxtyyomrtutuzkmvymoovntnuqlmyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the restore regression to the verified fixture repair",
+      "body": "Identify the owner-only test fixture fix and record the guard that passed on that revision with the same 0022 creation mask as the failure. Quick series dc4d28e8a56043e697e8657d5ef94bae passed 244 tests and 219 saved cases. The guide, retired name and test register checks passed. Slower tests and operational checks were outside this rehearsal.",
+      "log_sha256": "20c4fc636968ddc9ab25d469457ec55ed7a5ace66d6f736682c181c2db0c2a89"
     }
   ],
   "logs": {
@@ -2671,6 +2693,15 @@
       "lines": 47938,
       "gzip_bytes": null,
       "cutId": "1146aa7c5abc3747407ebeebffd5afb4cd96fc004890429606781d4d4be538dd",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "20c4fc636968ddc9ab25d469457ec55ed7a5ace66d6f736682c181c2db0c2a89": {
+      "url": null,
+      "bytes": 55006021,
+      "lines": 48054,
+      "gzip_bytes": null,
+      "cutId": "35bcaae83e5413eda2b4446e51bb270a05a7529b9d958667108bb8ef5606f571",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

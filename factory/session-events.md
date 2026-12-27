@@ -126,6 +126,8 @@ found that restoration depended on the shell's file creation mask. The test pass
 `45d339e1120f4eec8aa6850007f6e785`. ITL requires owner-only state. The fixture now creates
 each new directory with mode `0700` and each new file with mode `0600`. Preserve this
 boundary at creation, including intermediate directories, for any future restore procedure.
+Run `101b2a6fd80b42fe939afc7517692f59` passed the restore guard on `f15dbda756cb`
+with the same `0022` mask that exposed the failure.
 
 ## Compatibility
 
