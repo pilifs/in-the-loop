@@ -1969,6 +1969,25 @@ The checks for area imports, queue and credential ownership, and workflow replay
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
 its share of its class's set-up included. The import doesn't count. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
+For a quick run of changed or named files, the preview and execution each read the timing file once for selection.
+The cache is `XDG_CACHE_HOME` when set, otherwise `~/.cache`. The selection needs a usable timing for at least
+one reached, established default-tier method subject to filtering. One to three finite, nonnegative durations count.
+A malformed entry for a candidate or a file with only stale times stops the entire request before any tests, builds or replays start.
+The command exits unsuccessfully without a pass receipt or timing update. The count estimates known methods
+without usable times in the affected files. Discovery gaps appear separately. An unknown time says nothing about speed.
+Beside a timed established suite, a missing method or a whole missing file stays eligible. A clean deletion looks
+the same as a method or newly committed file that has never run in this cache. Naming an untimed committed file alone
+still stops. A completed suite that skips every method can have an empty timing entry. The selector recognizes
+plain `unittest.skip` and `unittest.skipUnless(os.environ.get(...), ...)` when the opt-in is off.
+Such a suite, an always-run check or a genuinely new file cannot supply coverage for other files.
+A newly registered file needs no history if absent at the comparison base (the working copy's parent for named files).
+
+For recovery, put an **already permitted timing-only baseline** at `in-the-loop/python-case-seconds.json` under
+the selected cache. Keep isolation in place. The optional list of tests that were quick once supplies no durations.
+Repeat the same selection with `--dry-run` and check the omissions before running it. If no such baseline is permitted,
+report the block and ask for direction. For a new file in a blocked request, preview just that file with
+`python3 lib/tools/test_costs.py run FILE --dry-run`. If that scope is safe, run it with `python3 factory test run FILE`.
+
 Three slow times can all come from the same busy hours, and a test that is left out gets no new one. So `run --changed` also has
 one second for tests that were quick at least once on this machine. Each of them that the change reaches has a chance of one in ten
 to be drawn, as long as there is room by its least recorded time. The run names them: `usually left out, now measured again`. One

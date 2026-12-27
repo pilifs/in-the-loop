@@ -326,10 +326,19 @@ def handoff(files, since, output):
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
+def timing_stop(run: Said) -> list[str]:
+    """The selector refuses before there is a test receipt. Keep its counts ahead of preview details."""
+    lines = run.text.rstrip().splitlines() if run.code else []
+    for i, line in enumerate(lines):
+        if line.startswith("Quick tests stopped before launch") and not account(run.text):
+            return lines[i:i + 2]
+    return []
+
+
 def said(run: Said, seconds: float, *, failures_first=False) -> list[str]:
     rows, data = run.text.strip().splitlines(), account(run.text)
     if not data:
-        return [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
+        return timing_stop(run) or [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
     total = rows[-1].partition(" tier: ")[2] or rows[-1]
     messages = [row for row in rows if not row.startswith("ITL test evidence ")]
     lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)", *(row for row in messages if " tests that take over " in row)]
@@ -357,7 +366,8 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False):
     """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
-    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out."""
+    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out.
+    Quick runs stop before launch if lost timings could expand the selection. See lib/README.md for recovery."""
     if files and (from_ or slow):
         raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
     began = time.monotonic()

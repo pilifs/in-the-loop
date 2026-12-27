@@ -1708,20 +1708,32 @@ def run_tier(
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
+    registered = len(doc.get("python", ()))
     runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run, files)
     changed_scope = "files-quick" if files else "changed" if slow else "changed-quick"
     part = bool(files) or changed is not None
     here = Path(root).resolve() == ROOT
     replay_selected = here and tier == "default" and only != "rust" and not tests and not files
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
-    known = quick_tests.times() if here else {}
     reached = runs
     if tier == "default" and part and not slow:
+        # selected_runs appends discovery rows, including empty placeholders for unregistered files.
+        # Decide before creating even an empty receipt or starting the Rust and replay workers.
+        problems = quick_tests.TimingProblems()
+        known = quick_tests.times(problems=problems)
+        stop = quick_tests.timing_stop(runs, doc["python"][:registered], doc["python"][registered:],
+                                       known, problems, Path(root), files or changed, parents)
+        if stop:
+            sys.stdout.flush()  # Factory combines both streams and keeps the final diagnostic.
+            print(stop, file=sys.stderr)
+            return 1
         runs, left, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known, quick_tests.quick_once() if here else {})
         if left:
             print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
         if again:
             print("  usually left out, now measured again: " + ", ".join(again))
+    else:
+        known = quick_tests.times() if here else {}
     # The replays run beside the tests, or for a change of theirs alone.
     guards = linked_guards(Path(root).resolve(), changed, doc, reached, runs, replay_selected and bool(runs or replay_only)) if changed else None
     if part:
@@ -2064,7 +2076,8 @@ def main(argv=None):
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
-    r.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
+    r.add_argument("--dry-run", action="store_true", help="check quick timing coverage and print the commands without running them. "
+                   "An execution checks its own timing file again")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",
                    help=f"Rust test binaries at a time (default {RUST_JOBS}: half of $VERIFY_CPUS or of the "
@@ -2198,7 +2211,7 @@ def main(argv=None):
         if whole:
             default_run.attempted(ROOT, code == 0)  # what `default_run.py after-merge` asks: when, and how it ended
         held.close()
-        if observation is not None:
+        if observation is not None and record:
             try:
                 cost_events.run_result(observation, record)
             except Exception as exc:
