@@ -307,14 +307,15 @@ def run_pages(root: Path, changed: set[Path]) -> list[Path]:
     """The changed pages of runs: reports, and the tables and records beside them under any name. A guide there has its own
     check, and nobody edits the queue's copies of briefs."""
     pages = {p for p in changed if p.parent == root / "llm-dlc/loops" and p.suffix == ".md" and p.is_file() and p.resolve() == p}
-    if others := {p for p in pages if not is_report(root, p)}:
+    reports = {p for p in pages if is_report(root, p)}
+    if (others := pages - reports) and (others := others - {*guides(root)}):
         from factory.briefs import queue_state  # a partial checkout can lack it, see prompt_errors
         log, days = root / queue_state.JOURNAL, root / queue_state.JOURNAL_DIR
         # In this order, and the first link ends it: no folder is listed through a link.
         if any(p.is_symlink() for p in chain((log, days), days.glob("*"), days.glob("*/*"))):
             raise SystemExit("The queue's log is reached through a link, so it can't say which pages are its copies of briefs.")
-        pages -= others & {*guides(root), *(root / name for name in retired.queue_copies(root))}
-    return sorted(pages)
+        others -= {root / name for name in retired.queue_copies(root)}
+    return sorted(reports | others)
 
 
 def broken_in_reports(root: Path, changed: set[Path], base: str | None = None) -> tuple[int, list[str]]:

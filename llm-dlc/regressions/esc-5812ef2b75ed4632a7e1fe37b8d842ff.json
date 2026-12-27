@@ -17,11 +17,11 @@
   ],
   "symptom": "With a symbolic link in the place of the queue's log, a file outside the checkout could name a page of a run. Both comparison modes then skipped its new dead link and answered 0 unresolved links.",
   "evidence": "llm-dlc/README.md#reviewing-guidance",
-  "invariant": "The link check decides from files inside the checkout. It refuses when it can't tell which pages are the queue's copies of briefs.",
+  "invariant": "The link check decides from files inside the checkout. Nothing outside it can hide a page.",
   "cause": "The check began to ask a reader of the queue's log that follows links.",
   "miss": "missing scenario",
   "whyMissed": "The first test linked a page, not the log that decides which pages are left out.",
-  "lesson": "When a check starts to ask another file what it may skip, try that file as a link, missing and unreadable.",
+  "lesson": "When a check starts to ask another file what it may skip, try that file and its folders as links.",
   "strategy": "run-page-links",
   "sightings": [
     {

@@ -537,6 +537,7 @@ class TheCheck(unittest.TestCase):
             log.symlink_to(self.root / "log")
             with self.assertRaisesRegex(SystemExit, "through a link"):
                 found()
+            self.assertEqual(broken_in_reports(self.root, {self.root / loops / "review-agent-template.md"}, "one"), (0, []))
             (self.root / "log").replace(log)
             # A merge answers only for what neither side had.
             line["two"] = before | {loops + "answers.md": "[dead](other.md)"}
