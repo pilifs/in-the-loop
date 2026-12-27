@@ -26,7 +26,7 @@
   "cause": "Replay now executes the accessors in the comparison instead of reading ImmutableTag fields.",
   "miss": "test left out",
   "whyMissed": "The handoff included only the new Rust tests and the quick Python selection. Filtering out older proof work also left out this tool test.",
-  "next": "Check the displayed accessor values for null and non-null inputs in the regression report.",
+  "next": "Retain the observed accessor values on both sides of each replay.",
   "guards": [
     {
       "selector": "lib/tests/interface_regression.rs::a_fix_over_an_interface_parameter_is_preserved_outside_its_declared_change_across_two_closures",
@@ -57,5 +57,6 @@
     "fixed": "The revised tool test passes with the same checker. The witness must show both values as observed through the declared interface.",
     "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
   },
-  "lesson": "Check the displayed accessor values for null and non-null inputs in the regression report."
+  "lesson": "Check the displayed accessor values for null and non-null inputs in the regression report.",
+  "fix": "8b23c030f419ac0cb40b6acab734fd2e7346e80d"
 }

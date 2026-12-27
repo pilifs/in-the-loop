@@ -25,7 +25,7 @@
   "cause": "The observed receiver can dispatch through its interface field. The check applies even when construction supplies null.",
   "miss": "test left out",
   "whyMissed": "The handoff included only the new Rust tests and the quick Python selection. Filtering out older proof work also left out this tool test.",
-  "next": "Pair each newly excluded claim with a cacheable one to keep key invalidation under test.",
+  "next": "Keep the primitive control beside the excluded interface case when changing cache eligibility.",
   "guards": [
     {
       "selector": "lib/tests/dependencies.rs::a_cached_proof_over_a_null_dependency_is_never_reused_once_the_target_reaches_it",
@@ -45,5 +45,6 @@
     "fixed": "The revised tool test passes with the same checker. The native cache must decline dynamic observations and keep distinguishing ordinary constructors.",
     "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
   },
-  "lesson": "Pair each newly excluded claim with a cacheable one to keep key invalidation under test."
+  "lesson": "Pair each newly excluded claim with a cacheable one to keep key invalidation under test.",
+  "fix": "8b23c030f419ac0cb40b6acab734fd2e7346e80d"
 }

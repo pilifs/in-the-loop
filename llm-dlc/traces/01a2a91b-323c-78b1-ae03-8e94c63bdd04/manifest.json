@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-27T14:18:49.813Z",
-  "duration_seconds": 247634,
+  "ended": "2026-12-27T14:20:46.242Z",
+  "duration_seconds": 247750,
   "stats": {
     "turns": 32,
-    "api_calls": 2820,
-    "tool_calls": 5302,
+    "api_calls": 2835,
+    "tool_calls": 5327,
     "tool_errors": 51,
     "compactions": 7,
     "peak_context_tokens": 551150,
     "usage": {
-      "input_tokens": 5145922,
-      "output_tokens": 954187,
-      "cache_read_input_tokens": 767456480,
+      "input_tokens": 5150209,
+      "output_tokens": 956242,
+      "cache_read_input_tokens": 769622344,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2737,
-    "Bash": 2336,
+    "exec": 2752,
+    "Bash": 2346,
     "apply_patch": 182,
     "wait": 26,
     "send_message_to_user_async": 12,
@@ -256,24 +256,24 @@
     {
       "index": 7,
       "started": "2026-12-27T13:59:37.446Z",
-      "ended": "2026-12-27T14:18:49.813Z",
+      "ended": "2026-12-27T14:20:46.242Z",
       "turns": 0,
-      "api_calls": 100,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 136520,
-        "output_tokens": 24995,
-        "cache_read_input_tokens": 10323115,
+        "input_tokens": 140807,
+        "output_tokens": 27050,
+        "cache_read_input_tokens": 12488979,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 142410
+      "peak_context_tokens": 146565
     }
   ],
   "log": {
-    "sha256": "db991e47cf29a05ce15b3f2c5bf63ee632e4b1702ac28c8bb75c8f0ca22e0b1f",
-    "bytes": 27828523,
-    "lines": 22117,
+    "sha256": "2c449bf0803a73a3cabf0ebbf12ad950277fa261bfbf9f730ade113da6723102",
+    "bytes": 27884687,
+    "lines": 22225,
     "gzip_bytes": null,
-    "cutId": "aec5aac65cb8f5ec7328e63292fd5c58b948d277514e147d7ce6a30543b15700",
+    "cutId": "5b0960e2106f7eeb6ae72de809f276ac94f250ddeb8b13decdf308a1039c1a78",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -718,6 +718,14 @@
       "summary": "Check Java observation and reuse costs in existing tool tests",
       "body": "Review of VF-216 found five tests coupled to the former shortcuts. Check the setter fallback and reproduced violation, the absence of assumptions in a recursive comparison and both accessor results. Keep the cache check for a receiver with an interface field, with a separate primitive-only control for exact reuse and a constructor edit. Record the four causes and the limits of the first handoff. Checker code is unchanged.\n\nAll five focused tests passed. The series passed 1,068 Rust unit and tool checks, 261 Python checks and 228 saved replays. The guard register, test inventory and guide links passed. Proof and example runs, slower cases and the full replay history were excluded.",
       "log_sha256": "db991e47cf29a05ce15b3f2c5bf63ee632e4b1702ac28c8bb75c8f0ca22e0b1f"
+    },
+    {
+      "change_id": "tsqtoprkomqvoquusspssvosnnktszuy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the four VF-216 review records to their test corrections",
+      "body": "The five existing Rust tests were updated together on 8b23c030f419. Link that exact change from each failure and preserve the first failing revision. The register reports no open follow-up for the four new records. The quick series selection passed 261 Python checks and 228 replays. The Rust tree is unchanged from the 1,068 unit and tool checks.",
+      "log_sha256": "2c449bf0803a73a3cabf0ebbf12ad950277fa261bfbf9f730ade113da6723102"
     }
   ],
   "logs": {
@@ -1159,6 +1167,15 @@
       "lines": 22117,
       "gzip_bytes": null,
       "cutId": "aec5aac65cb8f5ec7328e63292fd5c58b948d277514e147d7ce6a30543b15700",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "2c449bf0803a73a3cabf0ebbf12ad950277fa261bfbf9f730ade113da6723102": {
+      "url": null,
+      "bytes": 27884687,
+      "lines": 22225,
+      "gzip_bytes": null,
+      "cutId": "5b0960e2106f7eeb6ae72de809f276ac94f250ddeb8b13decdf308a1039c1a78",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

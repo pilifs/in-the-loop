@@ -25,7 +25,7 @@
   "cause": "The recursion check excludes both helpers from sharing even when an input bound makes the calls terminate.",
   "miss": "test left out",
   "whyMissed": "The handoff included only the new Rust tests and the quick Python selection. Filtering out older proof work also left out this tool test.",
-  "next": "Check the assumption list as well as the successful verdict when sharing is restricted.",
+  "next": "Retain the no-assumption check when changing recursive helper eligibility.",
   "guards": [
     {
       "selector": "lib/tests/summaries.rs::a_helper_s_proof_never_rests_on_the_proof_it_is_used_in",
@@ -45,5 +45,6 @@
     "fixed": "The revised tool test passes with the same checker. A mutually recursive pair must be checked without assuming a helper in the cycle.",
     "evidence": "verification/java-shortcuts/README.md#quick-test-failures-at-review"
   },
-  "lesson": "Check the assumption list as well as the successful verdict when sharing is restricted."
+  "lesson": "Check the assumption list as well as the successful verdict when sharing is restricted.",
+  "fix": "8b23c030f419ac0cb40b6acab734fd2e7346e80d"
 }
