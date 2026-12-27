@@ -390,6 +390,7 @@ class Guards(unittest.TestCase):
             "another plan": dict(planned=["writes"]), "a case too many": dict(cases=[passed("reads"), passed("closes")], executed=2),
             "a case too many in its plan as well": dict(cases=[passed("reads"), passed("closes")], executed=2, planned=["reads", "closes"]),
             "other counts": dict(executed=2), "a count that is no number": dict(executed=True), "an end by a signal": dict(termination={"signal": 9}),
+            "an end that is no number": dict(termination={"exit": False}),
             "a third attempt": dict(number=3), "it was killed": dict(complete=False, exit=-9, failureKind="signal"), "it never ended": dict(complete=False, exit=None),
             "it ran out of time": dict(complete=False, exit=124), "it ended with an error": dict(exit=1, failureKind="incomplete"),
         }.items():
@@ -414,7 +415,8 @@ class Guards(unittest.TestCase):
                 self.assertEqual(answers({first: change})[0], "incomplete")
         for what, change in (("no executable", lambda row: dict(command=["", *row["command"][1:]])), ("no name of one", lambda row: dict(command=[1, *row["command"][1:]])),
                              ("no command", lambda row: dict(command=row["command"][1:])), ("no folder", lambda row: dict(cwd=None)), ("a folder without a name", lambda row: dict(cwd="")),
-                             ("two tiers", lambda row: dict(profile=dict(JVMCONTRACT_TEST_TIER="tool", TEST_COST="unit")))):
+                             ("two tiers", lambda row: dict(profile=dict(JVMCONTRACT_TEST_TIER="tool", TEST_COST="unit"))),
+                             ("half a tier", lambda row: dict(profile=dict(JVMCONTRACT_TEST_TIER="tool")))):
             with self.subTest(what):
                 self.assertEqual(answers({log: change(saved[log]) for log in (first, reads, writes)}), ["incomplete"] * 2)
         letters = {first: dict(command="z"), **{log: dict(command=["z", "--exact", saved[log]["case"]]) for log in (reads, writes)}}

@@ -137,14 +137,15 @@ def _repeats(first, row, name):
               and _ended(first, 101) and first.get("failureKind") == "assertion" and [c["status"] for c in first["cases"] if c["name"] == name] == ["failed"])
     passed = ((row["number"], row.get("case"), row.get("command")) == (2, name, [*command[:cut], "--exact", name])
               and row.get("planned") in (None, [name]) and [c["name"] for c in row["cases"]] == [name] and _ended(row, 0))
-    # The runner gives both variables of a tier the same value (test_costs.run_tier).
-    return failed and passed and all(row.get(k) == first[k] for k in ("cwd", "profile")) and len(set(first["profile"].values())) == 1
+    # The runner gives both variables of a tier the same value (test_costs.run_tier), and tests read either.
+    tier = first["profile"].get("TEST_COST") == first["profile"].get("JVMCONTRACT_TEST_TIER")
+    return failed and passed and tier and all(row.get(k) == first[k] for k in ("cwd", "profile"))
 
 
 def _ended(row, code):
     """Whether everything in the record agrees that the attempt ended with CODE and these results."""
-    whole = all(type(n) is int for n in (row["exit"], *map(row.get, run_evidence.counts([]))))
-    return whole and row["exit"] == code and row.get("termination") == {"exit": code} and _counted(row)
+    return (row["exit"] == code and row.get("termination") == {"exit": code} and _counted(row)
+            and all(type(n) is int for n in (row["exit"], row["termination"]["exit"], *map(row.get, run_evidence.counts([])))))
 
 
 def _counted(row):
