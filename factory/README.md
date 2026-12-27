@@ -208,6 +208,10 @@ guard selectors and gaps. Use an ID, VF or exact test selector instead of PATH, 
 and invariants. `--changed [--from REV]` reads the diff. `--patterns` flags two independent escapes with
 the same invariant and missed check. Additional sightings count separately.
 These views distinguish links that resolve from guards demonstrated against the original fault.
+To [find a related failure in another component](../llm-dlc/regressions/README.md#find-a-related-failure),
+try `python3 factory test escapes --changed --related "empty home runner"`.
+Replace the words with a record ID or VF to use its metadata. Exact matches and follow-ups come first.
+Suggestions never run guards or change which tests are selected.
 Use `python3 factory test escapes --needs-work` to [reconcile open reports](../llm-dlc/regressions/README.md#reconcile-at-handoff).
 `change check` shows the guard comparison beside the test verdict. If related records name guards
 and the runner supplied no comparison, it says **Guard comparison missing**. An empty list with no

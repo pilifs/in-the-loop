@@ -12,22 +12,41 @@ from factory.briefs.regression_record import FOLDER, GROUPS, ID, valid
 PIN = "esc-9248288247824aef8feceefd20471776"
 
 
-def records(root):
+def _record(path):
+    if path.is_symlink() or not ID.fullmatch(path.stem):
+        raise ValueError("expected esc- followed by 32 lowercase hex digits in " + FOLDER)
+    try:
+        record = json.loads(path.read_bytes())
+    except (OSError, ValueError, RecursionError) as error:
+        raise ValueError(f"cannot read {FOLDER}/{path.name}") from error
+    if not valid(record, path.stem):
+        raise ValueError(f"check the ID and fields in {FOLDER}/{path.name}")
+    return record
+
+
+def records(root, *, problems=None):
     """Read each file once. A bad record makes the view incomplete, never an empty history."""
     found = []
     folder = root / FOLDER
-    if folder.resolve() != root.resolve() / FOLDER or (folder.exists() and not folder.is_dir()):
-        raise ValueError("expected a tracked directory at " + FOLDER)
-    for path in sorted(folder.glob("*.json")):
-        if path.is_symlink() or not ID.fullmatch(path.stem):
-            raise ValueError("expected esc- followed by 32 lowercase hex digits in " + FOLDER)
+    try:
+        if folder.resolve() != root.resolve() / FOLDER or (folder.exists() and not folder.is_dir()):
+            raise ValueError("expected a tracked directory at " + FOLDER)
+        files = sorted(folder.glob("*.json") if problems is None else
+                       (p for p in folder.iterdir() if p.suffix == ".json"))
+    except (ValueError, OSError, RuntimeError):
+        if problems is None:
+            raise
+        problems.append("register unavailable · " + FOLDER)
+        return []
+    for path in files:
         try:
-            record = json.loads(path.read_bytes())
-        except (OSError, ValueError) as error:
-            raise ValueError(f"cannot read {FOLDER}/{path.name}") from error
-        if not valid(record, path.stem):
-            raise ValueError(f"check the ID and fields in {FOLDER}/{path.name}")
-        found.append(record)
+            found.append(_record(path))
+        except ValueError:
+            if problems is None:
+                raise
+            problems.append(f"missing, unreadable or invalid record · {path.name}")
+    if problems is not None and not files:
+        problems.append("empty register · " + FOLDER)
     return found
 
 
@@ -51,8 +70,8 @@ def paths(record):
     return result
 
 
-def lookup(root, query=None, *, files=None, search=None):
-    rows = records(root)
+def lookup(root, query=None, *, files=None, search=None, register=None):
+    rows = records(root) if register is None else register
     if files is not None:
         changed = set(files)
         affected = changed | {str(parent) for file in changed for parent in Path(file).parents}

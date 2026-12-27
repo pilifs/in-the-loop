@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-27T23:23:22.877Z",
-  "duration_seconds": 266381,
+  "ended": "2026-12-27T23:48:43.543Z",
+  "duration_seconds": 267901,
   "stats": {
     "turns": 46,
-    "api_calls": 4968,
-    "tool_calls": 8967,
-    "tool_errors": 146,
+    "api_calls": 5030,
+    "tool_calls": 9090,
+    "tool_errors": 147,
     "compactions": 11,
     "peak_context_tokens": 550226,
     "usage": {
-      "input_tokens": 7608876,
-      "output_tokens": 1961512,
-      "cache_read_input_tokens": 1438903333,
+      "input_tokens": 7667562,
+      "output_tokens": 1990781,
+      "cache_read_input_tokens": 1461899049,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4902,
-    "Bash": 3854,
-    "apply_patch": 199,
+    "exec": 4964,
+    "Bash": 3907,
+    "apply_patch": 207,
     "send_message_to_user_async": 5,
     "wait": 4,
     "sleep": 2,
@@ -98,11 +98,13 @@
     "factory/test_watcher_gates.py",
     "factory/watcher-gates.md",
     "lib/README.md",
+    "lib/tools/escapes.py",
     "lib/tools/failed_again.py",
     "lib/tools/guard_evidence.py",
     "lib/tools/handoff_evidence.py",
     "lib/tools/named_tests.py",
     "lib/tools/quick_tests.py",
+    "lib/tools/review_lessons.py",
     "lib/tools/run_evidence.py",
     "lib/tools/test_costs.py",
     "lib/tools/test_handoff_evidence.py",
@@ -110,11 +112,13 @@
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_history.py",
     "lib/tools/test_quick_only.py",
+    "lib/tools/test_review_lessons.py",
     "llm-dlc/loops/campaign-dispatch-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-10-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-9-results.md",
     "llm-dlc/loops/pairs-dispatch-jet-q39-results.md",
     "llm-dlc/loops/watcher-gates-results.md",
+    "llm-dlc/regressions/README.md",
     "verification/experiments/tokens-review-test-claims/README.md"
   ],
   "context_windows": [
@@ -275,24 +279,24 @@
     {
       "index": 11,
       "started": "2026-12-27T21:15:01.973Z",
-      "ended": "2026-12-27T23:23:22.877Z",
+      "ended": "2026-12-27T23:48:43.543Z",
       "turns": 2,
-      "api_calls": 325,
+      "api_calls": 387,
       "usage": {
-        "input_tokens": 344640,
-        "output_tokens": 99814,
-        "cache_read_input_tokens": 66879531,
+        "input_tokens": 403326,
+        "output_tokens": 129083,
+        "cache_read_input_tokens": 89875247,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 341765
+      "peak_context_tokens": 400041
     }
   ],
   "log": {
-    "sha256": "3164e3c771f590e6f5838e0c6b9d6925be2c3649187cdf5cd958d5ff4b4bea25",
-    "bytes": 48266646,
-    "lines": 40001,
+    "sha256": "0764e45d7903d995ef85f4419019804033dac9baee06eb435e1fb17d1e1ae638",
+    "bytes": 48747581,
+    "lines": 40525,
     "gzip_bytes": null,
-    "cutId": "36bcfac828057fd0eba250c63e1e3d2f7b41b6e16cf3be082f17bda4bbc50d5b",
+    "cutId": "148cb077c16757e4a825665fa49767138addae10f4e703239c6771b159b61f3a",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -1705,6 +1709,14 @@
       "summary": "Link the quick-only refusal guard to its correction",
       "body": "The regression now references the fix that preserves every rejected method from the same selection. The metadata check, the three automatic suites, replays, lint and guide checks passed.",
       "log_sha256": "3164e3c771f590e6f5838e0c6b9d6925be2c3649187cdf5cd958d5ff4b4bea25"
+    },
+    {
+      "change_id": "srzvoxzrrtlqksryutnzolyvtllxxznm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Suggest related review lessons beyond the changed paths",
+      "body": "Add --related to Factory's escape lookup. Keep exact records and open follow-ups visible while retrieving up to three suggestions by recorded links, symbols, invariants and shared words. Preserve each record with its corrections or copies and keep later sightings separate. Incomplete registers identify the missing evidence. No guard or replay runs in the new view.\n\nA six-record fixture checks repeated evidence and independent lessons. The recheck path plus words about the runner's empty home finds the earlier release match. Seven existing commands were byte-identical to the parent. All 311 selected suites, 240 replays, lint and guide links passed. The time filter excluded 2,353 slower registrations.",
+      "log_sha256": "0764e45d7903d995ef85f4419019804033dac9baee06eb435e1fb17d1e1ae638"
     }
   ],
   "logs": {
@@ -3217,6 +3229,15 @@
       "lines": 40001,
       "gzip_bytes": null,
       "cutId": "36bcfac828057fd0eba250c63e1e3d2f7b41b6e16cf3be082f17bda4bbc50d5b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "0764e45d7903d995ef85f4419019804033dac9baee06eb435e1fb17d1e1ae638": {
+      "url": null,
+      "bytes": 48747581,
+      "lines": 40525,
+      "gzip_bytes": null,
+      "cutId": "148cb077c16757e4a825665fa49767138addae10f4e703239c6771b159b61f3a",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
