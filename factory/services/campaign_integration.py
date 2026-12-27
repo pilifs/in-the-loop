@@ -13,6 +13,7 @@ from factory.rules.pair_dispatch import decode
 from . import campaign_trials as trials, campaigns, pair_moves, pairs
 from .campaign_queue import CampaignQueue, OBSERVER
 from .campaign_workspaces import Branches
+from .dispatch_campaign import execution
 from .dispatch_files import Vault
 
 WRITER = itl.service("campaign-return-fixture")
@@ -40,7 +41,7 @@ class Integration:
         if self._deciding == threading.get_ident():
             yield
             return
-        with pairing.lock(pairing.common_dir(self.work.root), "campaign-state-" + self.name):
+        with campaigns.decision_lock(self.work, self.name):
             self._deciding = threading.get_ident()
             try:
                 yield
@@ -70,6 +71,8 @@ class Integration:
                 not active and phase == "consolidating"), "campaign inactive or held")
         if actor is not None:
             require(owner(actor) == view["manager"], "only the current manager integrates")
+        if not evidence:
+            execution(self.work, view)
         history = self.history()
         require(history and history[0]["action"] == "start", "integration is not commissioned")
         self.branch._place(view["branch"])
@@ -90,19 +93,20 @@ class Integration:
         # even if fresh checks would no longer permit work on this head.
         if view["state"] == "abandoned":
             return
+        members = dict(trial["members"])
+        if local := accepted["local"]:
+            members[local["task"]] = local
         # A pause or hold may have intervened between the journal and Git.
         # Recheck the exact recorded result instead of retrying the merge.
         boundary = next(i for i, row in enumerate(view["history"]) if row["id"] == decision["membership"])
         if (view["control"] != accepted["control"] or any(e["action"] in ("pause", "hold")
                 for e in view["history"][boundary+1:])):
-            members = dict(trial["members"])
-            if local := accepted["local"]:
-                members[local["task"]] = local
             self._validate_members(history, members)
             place = self.branch._place(self.branch._fold(self.name)[0])
             names = {key(["check", n]) for n in trial["checks"]["named"]}
             require(trials.checks(self.work, place, decision["head"], names) == trial["checks"],
                     "pending move needs the same passing checks")
+        execution(self.work, view, members=members)
 
     def _record(self, view, history, actor, action, doc, *, changes=(), accept=None):
         doc = dict(doc, control=view["control"])
@@ -352,6 +356,10 @@ class Integration:
             doc = dict(trial=trial, before=b["head"], after=candidate, accepted=receipt, members=view["members"],
                        local=local, receipt=key(local) if local else None, checks=t["checks"])
             require(self._line() == t["line"], "mainline moved during acceptance")
+            accepted = dict(t["members"])
+            if local:
+                accepted[local["task"]] = local
+            execution(self.work, view, members=accepted)
             correction = local if t["operation"] == "repair" else None
             return self._record(view, history, actor, "advance", doc, changes=changes,
                                 accept=(candidate, receipt, correction))
@@ -378,6 +386,7 @@ class Integration:
                 "missing private contributions")
         checks = trials.checks(self.work, self.branch._place(b), b["head"], set(criteria.values()) | set(q["required"].values()))
         require(checks["result"] == "passed", "combined checks did not pass")
+        execution(self.work, view, members=members)
         return self._record(view, history, actor, "freeze", dict(base=b["mainline"], candidate=b["head"],
                             checks=checks, members=members, required=q["required"], queue=q["head"], exceptions=exceptions))
 

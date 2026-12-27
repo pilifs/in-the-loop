@@ -65,7 +65,11 @@ def allowance(campaign, objective, work, limits):
 
 
 def permission(view, origin, namespace, sequence, objective, work, limits, start, until):
-    require(view["eligible"], "campaign inactive or held")
+    # A renewal must be possible before the dispatcher can end a revocation pause.
+    phase = view["previousState"] if view["state"] == "paused" else view["state"]
+    require(view["eligible"] or sequence > 1 and phase in ("active", "consolidating")
+            and view["state"] in ("paused", "consolidating") and view["protected"] and not view["holds"],
+            "campaign inactive or held")
     for name in [view["campaign"], *view["retained"], *(m["seat"] for m in view["members"])]:
         require(name.casefold() not in ("filip", "main", "main-18", "dispatch-18", "sketch", "watcher", "operator"),
                 "reserved campaign or member name")

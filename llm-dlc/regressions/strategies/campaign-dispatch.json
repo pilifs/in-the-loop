@@ -111,14 +111,14 @@
       "tests": [
         "factory/test_campaign_dispatch.py::Send.test_journal_input_order_carries_no_authority"
       ],
-      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_revoke_only_compares_the_grant_slot"
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_revoke_compares_the_grant_and_campaign_together"
     },
     {
       "strategy": "deterministic test",
-      "claim": "Revocation depends on the exact current grant and its generation, not unrelated writes.",
-      "reason": "Inspect the ITL transaction for the precise generation and no whole-journal expectation, then replace the signed grant.",
+      "claim": "Revocation compares the exact grant and membership generations together. Unrelated campaigns can proceed.",
+      "reason": "Inspect both changes in one transaction, including the pause evidence, then replace the signed grant.",
       "tests": [
-        "factory/test_campaign_dispatch.py::Send.test_a_revoke_only_compares_the_grant_slot"
+        "factory/test_campaign_dispatch.py::Send.test_a_revoke_compares_the_grant_and_campaign_together"
       ],
       "alternative": "factory/test_campaign_dispatch.py::Send.test_one_member_can_retire_but_an_ordinary_landing_never_opens_a_close"
     },

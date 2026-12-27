@@ -171,6 +171,7 @@ class CampaignQueue:
         require(view["head"] == data["membership"] and seen["head"] == head, "stale selection")
         require(view["eligible"], "campaign inactive")
         cut = view["snapshot"]
+        selected = queue.inspect(state, view)["summary"]["next"] if action == "assign" else None
         if action in ("delivery", "activity", "withdrawn", "assign", "finish", "reconcile"):
             from .campaign_receipts import connected, require_closed, require_stopped
             if connected(self.work, campaign):
@@ -180,7 +181,7 @@ class CampaignQueue:
                     require(current and current["held"], "no current reservation")
                     require_stopped(self.work, view, current["held"]["work"])
                 else:
-                    require_closed(self.work, view, state, fields.get("team"), queue.inspect(state, view)["summary"]["next"])
+                    require_closed(self.work, view, state, fields.get("team"), selected)
         if action in ("review", "branch", "accept", "adopt", "line"):
             require(not self.work.value(PREFIX + campaign + "/integration")[0],
                     "use the tested campaign head for evidence")
@@ -193,6 +194,10 @@ class CampaignQueue:
             require(cut == self.desk.authorize(actor, campaign, view["head"], data["generation"], team),
                     "journal changed during authorization")
         _, changes, linked = _apply(state, dict(view, position=len(view["history"])), actor, data)
+        if action in ("assign", "finish"):
+            from .dispatch_campaign import execution
+            assignment = (state["tasks"][selected], fields["phase"]) if action == "assign" else None
+            execution(self.work, view, assignment=assignment)
         item = QUEUE + campaign
         self.work.apply(*changes, itl.record(identity, KIND, 1, item, data, actor=actor, inputs=_inputs(data, linked)),
                         itl.put(item, identity, len(history)), id=identity, expect=cut)

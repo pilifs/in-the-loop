@@ -1,0 +1,56 @@
+{
+  "id": "campaign-revocation",
+  "behavior": "Can a campaign act after revocation, or can a lost acknowledgment erase a return?",
+  "blocker": "A saved rehearsal shows the old outcome. It cannot reproduce an interruption inside Work, a clock reaching expiry under the writer lock or an acknowledgment lost after the ref transaction. The disposable controls and their expected outcomes are in llm-dlc/loops/campaign-revocation-results.md.",
+  "paths": [
+    "factory/services/dispatch_campaign.py",
+    "factory/services/campaigns.py",
+    "factory/services/campaign_admission.py",
+    "factory/services/campaign_integration.py",
+    "factory/services/campaign_workspaces.py",
+    "factory/services/campaign_queue.py",
+    "factory/rules/campaign_admission.py",
+    "factory/rules/campaign_dispatch.py"
+  ],
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "One revocation also pauses the named campaign. An earlier pause keeps its phase.",
+      "tests": [
+        "factory/test_campaign_revocation.py::Revocation.test_one_decision_stops_assignment_and_survives_a_lost_reply",
+        "factory/test_campaign_revocation.py::Revocation.test_an_existing_pause_keeps_the_phase_and_compares_membership"
+      ],
+      "reason": "Observe the two guarded writes in one request. The in-memory journal cannot prove storage atomicity across process exit.",
+      "alternative": "factory/test_campaign_dispatch.py::Send.test_a_revoke_compares_the_grant_and_campaign_together"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Only a separate dispatcher resume with current permission allows work to continue under that permission.",
+      "tests": [
+        "factory/test_campaign_revocation.py::Revocation.test_reissue_and_dispatcher_resume_are_separate_steps",
+        "factory/test_campaign_revocation.py::Revocation.test_the_new_grant_must_cover_the_task_being_assigned"
+      ],
+      "reason": "Try a missing grant, a fresh one, an expired one and a task outside its signed phase. The trial uses a stand-in verifier.",
+      "alternative": "factory/test_campaign_dispatch.py::Approval.test_two_signed_grants_revoke_independently_and_block_a_prior_ordinary_draft"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A return and every retry still need the current unexpired grant at the final decision.",
+      "tests": [
+        "factory/test_campaign_revocation.py::Revocation.test_recheck_the_permission_after_coverage_on_every_admission",
+        "factory/test_campaign_revocation.py::Revocation.test_expiry_at_the_last_decision_and_missing_verifier_stop_a_return"
+      ],
+      "reason": "Switch authority or reach the deadline during the last coverage check. The test controls time and does not move real refs.",
+      "alternative": "factory/test_campaign_admission.py::Replacement.test_only_the_exact_reviewed_return_passes_the_last_check"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A return already accepted before revocation stays accepted after interruption.",
+      "tests": [
+        "factory/test_campaign_revocation.py::Revocation.test_look_for_a_landing_before_retrying_a_revoked_attempt"
+      ],
+      "reason": "An observed receipt decides the outcome before reauthorization can be attempted. Only a disposable writer can exercise the real ref update.",
+      "alternative": "factory/test_campaign_admission.py::Return.test_a_pause_waits_for_the_decision_and_then_finds_the_one_receipt"
+    }
+  ]
+}

@@ -12,30 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-27T14:38:45.948Z",
-  "duration_seconds": 323269,
+  "ended": "2026-12-27T17:41:24.621Z",
+  "duration_seconds": 334228,
   "stats": {
-    "turns": 66,
-    "api_calls": 4892,
-    "tool_calls": 8817,
-    "tool_errors": 116,
+    "turns": 68,
+    "api_calls": 5043,
+    "tool_calls": 9115,
+    "tool_errors": 119,
     "compactions": 12,
     "peak_context_tokens": 551353,
     "usage": {
-      "input_tokens": 7065062,
-      "output_tokens": 1539355,
-      "cache_read_input_tokens": 1372008813,
+      "input_tokens": 7348276,
+      "output_tokens": 1580779,
+      "cache_read_input_tokens": 1400892017,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 4310,
-    "Bash": 3930,
-    "apply_patch": 302,
+    "exec": 4451,
+    "Bash": 4077,
+    "apply_patch": 309,
     "followup_task": 112,
     "send_message": 88,
-    "spawn_agent": 44,
-    "list_agents": 8,
+    "spawn_agent": 46,
+    "list_agents": 9,
     "send_message_to_user_async": 8,
     "request_user_input_async": 5,
     "interrupt_agent": 4,
@@ -52,6 +52,7 @@
     "~/code/in-the-loop-factory-views/factory/briefs/compaction_watch.py",
     "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
+    "~/code/in-the-loop-factory-views/factory/campaign-admission.md",
     "~/code/in-the-loop-factory-views/factory/campaign-dispatch.md",
     "~/code/in-the-loop-factory-views/factory/campaign-integration.md",
     "~/code/in-the-loop-factory-views/factory/campaign-queue.md",
@@ -118,6 +119,8 @@
     "~/code/in-the-loop-factory-views/factory/pair-briefing-rollout.md",
     "~/code/in-the-loop-factory-views/factory/pair-briefing.md",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
+    "~/code/in-the-loop-factory-views/factory/rules/campaign_admission.py",
+    "~/code/in-the-loop-factory-views/factory/rules/campaign_dispatch.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/rules/campaign_receipts.py",
@@ -128,6 +131,7 @@
     "~/code/in-the-loop-factory-views/factory/services/campaign-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/campaign-integration-events.toml",
     "~/code/in-the-loop-factory-views/factory/services/campaign-queue-events.toml",
+    "~/code/in-the-loop-factory-views/factory/services/campaign_admission.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_fixture.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/services/campaign_queue.py",
@@ -148,10 +152,13 @@
     "~/code/in-the-loop-factory-views/factory/services/pair_briefing_store.py",
     "~/code/in-the-loop-factory-views/factory/services/pair_evidence.py",
     "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_admission.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_dispatch.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_integration.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_queue.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_receipts.py",
     "~/code/in-the-loop-factory-views/factory/test_campaign_rehearsal.py",
+    "~/code/in-the-loop-factory-views/factory/test_campaign_revocation.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_pair_briefing_journal.py",
@@ -187,6 +194,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-9a21b425e7da4723a22e69b3c586592e.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-cc055e06c92d58c3a996f1ec6f43f165.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/esc-f34d871877c048079cac7676f42746e3.json",
+    "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-dispatch.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/campaign-queue.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pair-briefing-requests.json",
     "~/code/in-the-loop-factory-views/llm-dlc/regressions/strategies/pairs-full-read.json",
@@ -417,24 +425,24 @@
     {
       "index": 12,
       "started": "2026-12-27T14:30:33.264Z",
-      "ended": "2026-12-27T14:38:45.948Z",
-      "turns": 0,
-      "api_calls": 67,
+      "ended": "2026-12-27T17:41:24.621Z",
+      "turns": 2,
+      "api_calls": 218,
       "usage": {
-        "input_tokens": 98536,
-        "output_tokens": 11605,
-        "cache_read_input_tokens": 5062575,
+        "input_tokens": 381750,
+        "output_tokens": 53029,
+        "cache_read_input_tokens": 33945779,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 100884
+      "peak_context_tokens": 274609
     }
   ],
   "log": {
-    "sha256": "a3c7c98fe3dd7b4541fe7344d27719dc26ef7f384aef4b94c6116050030ce14d",
-    "bytes": 46861525,
-    "lines": 39075,
+    "sha256": "b0392705b3c740097b475b4e7f6e23b868d1ff549378dbbc4e395f6e3f173e13",
+    "bytes": 48526274,
+    "lines": 40277,
     "gzip_bytes": null,
-    "cutId": "d7dc091376128ec637204571155f6154eea76f2498d19e2f42704eaa3d3c8ebc",
+    "cutId": "d7346f197ea8388d66a12da59dd03721332461c01a1e77d2842319333b21dd4c",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -1535,6 +1543,14 @@
       "summary": "Link the campaign enrollment regression to its repair",
       "body": "Record the exact merge that restored the older workshop while keeping the connected path opt-in. The record-only check and 232 replays passed. The quick selection across the 28 affected files ran 364 cases with 221 slower cases omitted.",
       "log_sha256": "a3c7c98fe3dd7b4541fe7344d27719dc26ef7f384aef4b94c6116050030ce14d"
+    },
+    {
+      "change_id": "wyzooyowxoswqtvpyqqvwysmqwrokqvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pause the campaign atomically when its grant is revoked",
+      "body": "Commit the signed revocation and membership pause together. Fence renewed grants, private work and final admission in the disposable workshop. Check the active grant at the final campaign callback. Settle any prior landing against the receipt before a retry, even while paused. A new signature and dispatcher resume are separate actions.",
+      "log_sha256": "b0392705b3c740097b475b4e7f6e23b868d1ff549378dbbc4e395f6e3f173e13"
     }
   ],
   "logs": {
@@ -2642,6 +2658,15 @@
       "lines": 39075,
       "gzip_bytes": null,
       "cutId": "d7dc091376128ec637204571155f6154eea76f2498d19e2f42704eaa3d3c8ebc",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b0392705b3c740097b475b4e7f6e23b868d1ff549378dbbc4e395f6e3f173e13": {
+      "url": null,
+      "bytes": 48526274,
+      "lines": 40277,
+      "gzip_bytes": null,
+      "cutId": "d7346f197ea8388d66a12da59dd03721332461c01a1e77d2842319333b21dd4c",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

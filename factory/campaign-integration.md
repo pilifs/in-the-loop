@@ -77,6 +77,13 @@ the exact pin of the pending decision. After resume, the current manager can fin
 that recorded transaction. This cannot transfer authority to start a correction
 from another tenure. A new freeze needs a fresh combined verdict.
 
+Once the workshop has selected a [campaign grant](campaign-dispatch.md),
+private trials, acceptance and completion of a pending move also check
+the current signature and deadline. Revoking it pauses the campaign.
+Replace the grant before the dispatcher resumes. A trial from before the
+pause needs another check. A decision already recorded can finish its
+original move once the accepted work passes revalidation.
+
 If the named checks no longer pass, leave the pin pending. On explicit dispatcher
 abandonment through CAM-01 the campaign ends. Only the dispatcher can then
 reconcile the recorded pin for cleanup. A hold still stops that move. It authorizes
