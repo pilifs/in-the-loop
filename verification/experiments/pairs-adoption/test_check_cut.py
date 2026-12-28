@@ -92,8 +92,15 @@ class Cut(unittest.TestCase):
         self.assertFalse(result["matched"])
         for name, n in (("deliveries", 2), ("receipts", 2), ("holds", 1)):
             self.assertEqual((result[name]["missing"], result[name]["extra"]), (n, n))
+        self.assertEqual(result["deliveries"]["missingRows"], [1, 2])
+        self.assertEqual(result["receipts"]["missingRows"], [[2, 0], [2, 1]])
+        self.assertEqual(result["holds"]["missingRows"], [0])
+        for text in (held["owner"], late["delivery"], self.hold["batch"], "Birch"):
+            self.assertNotIn(text, json.dumps(result))
         self.scan.return_value = [self.hold, self.hold]
-        self.assertEqual(self.check()["holds"]["extra"], 1)
+        holds = self.check()["holds"]
+        self.assertEqual(holds["extra"], 1)
+        self.assertNotIn("missingRows", holds)
 
     def test_a_wrong_reader_a_missing_answer_or_a_different_history_stops_comparison(self):
         for field, value in (("actor", cut.itl.agent("codex", "pine")), ("inputs", [key("pine")]),
@@ -264,8 +271,17 @@ class Peers(unittest.TestCase):
         result = cut.compare(self.plan, self.readers, self.scan)
         self.assertTrue(result["matched"])
         self.assertEqual(result["peers"]["ownerDifferences"], dict(active=1, closedEditors=0, unboundDeliveries=1))
+        self.assertEqual(result["peers"]["ownerRows"], dict(assignments=[0], deliveries=[0]))
         for text in ("worker", original, worker["owner"]):
             self.assertNotIn(text, json.dumps(result))
+        # The list alone supplies positions. An extra delivery has no row there.
+        self.plan["peers"]["assignments"].reverse()
+        self.plan["deliveries"].clear()
+        changed = cut.compare(self.plan, self.readers, self.scan)
+        self.assertFalse(changed["matched"])
+        self.assertEqual(changed["deliveries"]["extra"], 1)
+        self.assertEqual(changed["peers"]["ownerDifferences"], result["peers"]["ownerDifferences"])
+        self.assertEqual(changed["peers"]["ownerRows"], dict(assignments=[1], deliveries=[]))
         # Both readers count one unbound command. Only the second lost the reverse binding.
         del self.readers[1].values["pairs/session/" + original]
         with self.assertRaisesRegex(cut.Problem, "readers disagree"):
@@ -276,18 +292,22 @@ class Peers(unittest.TestCase):
         close = pairs.Fact(2, "close", "PairHandoff", "old", state="closed", actor="second")
         new = pairs.Fact(3, "new", "PairAssigned", "new", seat="Oak", actor="second", role="worker")
         history = pairs.Journal("repo", "head", 2, (old, close), (pairs.Binding("old", False),))
-        rows = [dict(owner=key("earlier"), state=s) for s in ("attempting", "read", "completed", "withdrawn")]
+        rows = [dict(delivery=key(s), owner=key("earlier"), state=s) for s in ("attempting", "read", "completed", "withdrawn")]
         check = cut.FixedReader(self.readers[0], self.plan)
-        counts, _ = cut.owner_differences(check, history, rows)
-        self.assertEqual(counts, dict(active=0, closedEditors=1, unboundDeliveries=2))
+        changes, _ = cut.owner_differences(check, history, rows)
+        self.assertEqual(changes, dict(active=set(), closedEditors={"old"}, unboundDeliveries={key("attempting"), key("read")}))
+        plan = dict(self.plan, deliveries=list(reversed(rows)))
+        report = cut.owner_report(plan, changes)
+        self.assertEqual(report["ownerDifferences"], dict(active=0, closedEditors=1, unboundDeliveries=2))
+        self.assertEqual(report["ownerRows"], dict(assignments=[], deliveries=[2, 3]))
         history = cut.replace(history, seq=3, events=(*history.events, new),
                               bindings=(*history.bindings, pairs.Binding("new", True, 3, "second")))
-        counts, _ = cut.owner_differences(check, history, rows)
-        self.assertEqual(counts, dict(active=0, closedEditors=0, unboundDeliveries=2))
+        changes, _ = cut.owner_differences(check, history, rows)
+        self.assertEqual(changes, dict(active=set(), closedEditors=set(), unboundDeliveries={key("attempting"), key("read")}))
 
     def test_each_page_of_delivery_bindings_uses_the_fixed_head(self):
         reader = self.readers[0]
-        rows = [dict(owner=key(i), state="unknown") for i in range(129)]
+        rows = [dict(delivery=key(["delivery", i]), owner=key(i), state="unknown") for i in range(129)]
         for i, row in enumerate(rows):
             session = "pairs/session/" + row["owner"]
             seat = "Oak-" + str(i)
@@ -296,8 +316,8 @@ class Peers(unittest.TestCase):
         work = cut.FixedReader(reader, self.plan)
         history = pairs.Journal("repo", reader.head, 10)
         with patch.object(reader, "ask", wraps=reader.ask) as ask:
-            counts, _ = cut.owner_differences(work, history, rows)
-            self.assertEqual(counts["unboundDeliveries"], 0)
+            changes, _ = cut.owner_differences(work, history, rows)
+            self.assertFalse(changes["unboundDeliveries"])
             self.assertEqual([len(call.args) for call in ask.call_args_list], [128, 1, 128, 1])
         original = reader.ask
         def move(*questions):
@@ -326,7 +346,7 @@ class Peers(unittest.TestCase):
                 plan["peers"][kind][0][field] = value
                 result = cut.compare(plan, self.readers, self.scan)
                 self.assertFalse(result["matched"])
-                self.assertEqual(result["peers"][kind], dict(expected=2, observed=2, missing=1, extra=1))
+                self.assertEqual(result["peers"][kind], dict(expected=2, observed=2, missing=1, extra=1, missingRows=[0]))
         self.plan["peers"]["advice"].clear()
         self.assertEqual(cut.compare(self.plan, self.readers, self.scan)["peers"]["advice"]["extra"], 2)
 

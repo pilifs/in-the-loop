@@ -24,9 +24,9 @@ def outcomes(events):
                                           inclusion="outside", outgoingMatches=None),
                                      dict(assignments=16, advice=0, receipts=4, review="unknown",
                                           inclusion="accepted", outgoingMatches=None)],
-                           ownerDifferences=[dict(active=1, closedEditors=0, unboundDeliveries=1),
-                                             dict(active=0, closedEditors=1, unboundDeliveries=1),
-                                             dict(active=0, closedEditors=0, unboundDeliveries=1)],
+                           ownerDifferences=[dict(active=1, closedEditors=0, unboundDeliveries=2),
+                                             dict(active=0, closedEditors=1, unboundDeliveries=2),
+                                             dict(active=0, closedEditors=0, unboundDeliveries=2)],
                            reviews=2, inclusion="accepted", followUps=3, interruptedMoves=1, lostCloseReplies=1)
     history = dict(deliveries=6, holds=2, receipts=15, settled=4, surviving=1, blockedPairs=1, endedUnoffered=2,
                    fixedCuts=[dict(deliveries=6, receipts=8, holds=2), dict(deliveries=6, receipts=15, holds=1)])

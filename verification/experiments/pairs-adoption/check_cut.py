@@ -130,13 +130,14 @@ def owner_differences(work, journal, deliveries):
         elif event.kind == "PairHandoff" and event.state == "closed":
             closed[event.member] = event.actor
     bindings = {b.member: b for b in journal.bindings}
-    active = editors = 0
+    active, editors = set(), set()
     for first in assigned.values():
         binding = bindings[first.member]
         if binding.active:
-            active += binding.owner != first.actor
-        elif first.role in pairing.EDITORS:
-            editors += closed[first.member] != first.actor
+            if binding.owner != first.actor:
+                active.add(first.member)
+        elif first.role in pairing.EDITORS and closed[first.member] != first.actor:
+            editors.add(first.member)
 
     # A closed or later round can still have an unread or unacknowledged command.
     # Use the same two directions as the protected reader, including the reverse
@@ -153,16 +154,26 @@ def owner_differences(work, journal, deliveries):
                 result[name] = row["value"], row["generation"]
         return result
 
-    owners = ["pairs/session/" + identity(row["owner"]) for row in deliveries
-              if row["state"] not in ("completed", "withdrawn")]
-    reverse = values(owners)
+    owners = {row["delivery"]: "pairs/session/" + identity(row["owner"]) for row in deliveries
+              if row["state"] not in ("completed", "withdrawn")}
+    reverse = values(owners.values())
     forward = values("pairs/owner/" + pairing.word(name) for name, _ in reverse.values() if name is not None)
-    unbound = 0
-    for session in owners:
+    unbound = set()
+    for delivery, session in owners.items():
         name, _ = reverse[session]
         if not name or forward["pairs/owner/" + name][0] != session:
-            unbound += 1
+            unbound.add(delivery)
     return dict(active=active, closedEditors=editors, unboundDeliveries=unbound), key([reverse, forward])
+
+
+def owner_report(plan, changes):
+    """Count all differences, including extra commands. Only the pinned list supplies row numbers."""
+    report = dict(ownerDifferences={k: len(ids) for k, ids in changes.items()})
+    if changes["active"] or changes["unboundDeliveries"]:
+        report["ownerRows"] = dict(
+            assignments=[i for i, r in enumerate(plan["peers"]["assignments"]) if r["assignment"] in changes["active"]],
+            deliveries=[i for i, r in enumerate(plan["deliveries"]) if r["delivery"] in changes["unboundDeliveries"]])
+    return report
 
 
 def peer_observation(work, repository, deliveries=()):
@@ -204,7 +215,7 @@ def peer_observation(work, repository, deliveries=()):
     journal = replace(journal, bindings=tuple(bindings))
     owners, directions = owner_differences(work, journal, deliveries)
     history = key([[vars(e) for e in journal.events], [vars(b) for b in bindings], directions])
-    return dict(assignments=assignments, advice=advice, historySha256=history, ownerDifferences=owners, journal=journal)
+    return dict(assignments=assignments, advice=advice, historySha256=history, owners=owners, journal=journal)
 
 
 def check_desk(root, saved, journal=None):
@@ -295,8 +306,15 @@ def observation(work, plan):
 
 
 def differences(wanted, found):
-    a, b = Counter(map(key, wanted)), Counter(map(key, found))
-    return dict(expected=a.total(), observed=b.total(), missing=(a-b).total(), extra=(b-a).total())
+    # The fixed list has unique IDs (and receipt positions). Retain its order
+    # for locating omissions without printing either party's private details.
+    expected = list(map(key, wanted))
+    a, b = Counter(expected), Counter(map(key, found))
+    missing = a - b
+    result = dict(expected=a.total(), observed=b.total(), missing=missing.total(), extra=(b-a).total())
+    if missing:
+        result["missingRows"] = [i for i, digest in enumerate(expected) if digest in missing]
+    return result
 
 
 def commands(rows):
@@ -325,6 +343,9 @@ def compare(plan, readers, scan, *, root=None):
     rows = left["deliveries"]
     deliveries = differences(commands(plan["deliveries"]), commands(rows))
     receipts = differences(outcomes(plan["deliveries"]), outcomes(rows))
+    if receipts["missing"]:
+        positions = [[i, j] for i, row in enumerate(plan["deliveries"]) for j in range(len(row["receipts"]))]
+        receipts["missingRows"] = [positions[i] for i in receipts["missingRows"]]
     landing = differences(plan["holds"], holds)
     last = left["lastReceipt"] == plan["lastReceipt"]
     checks = [deliveries, receipts, landing]
@@ -333,7 +354,7 @@ def compare(plan, readers, scan, *, root=None):
         peers = {k: differences(plan["peers"][k], left["peers"][k]) for k in ("assignments", "advice")}
         checks.extend(peers.values())
         peers["historySha256"] = left["peers"]["historySha256"]
-        peers["ownerDifferences"] = left["peers"]["ownerDifferences"]
+        peers.update(owner_report(plan, left["peers"]["owners"]))
     matched = last and desk_matches is not False and not any(d["missing"] or d["extra"] for d in checks)
     return dict(matched=matched, lastReceiptMatches=last, deliveries=deliveries, holds=landing, peers=peers,
                 receipts=receipts, historySha256=left["history"], deskMatches=desk_matches)
@@ -418,7 +439,8 @@ def report(plan, pin, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="missingRows and peers.ownerRows use zero-based "
+                                     "positions in the fixed list. Receipt positions are [delivery, receipt].")
     parser.add_argument("list", type=Path, help="owner-only JSON with the fixed cut, executable pins, recipients and holds")
     parser.add_argument("--expect", required=True, help="independently retained SHA-256 of the list")
     parser.add_argument("--require-peers", action="store_true",

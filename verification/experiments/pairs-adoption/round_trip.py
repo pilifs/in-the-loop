@@ -154,15 +154,22 @@ def replaced_owner(t, worker, binary, availability):
     other = reader(t.root.parent, binary)
     start = t.head()
     assignment = worker.join(name, "worker", "Check", "colors")
-    lab.lab.packet.write_bytes(canonical(dict(seats=[name], message="Leaf colors", everybody="One label.",
-                                              sections=[dict(members=[name], text="Choose a leaf.")])))
-    draft = lab.lab.draft()
-    raw = canonical(lab.d.review(draft, int(lab.d.clock()) + 1800))
-    batch = lab.d.release(raw, lab.lab.sign(raw))
-    recipient, = lab.desk.manifest(batch)["recipients"]
-    delivery = recipient["delivery"]
-    t.assertEqual(lab.desk.ticket(delivery, worker.actor).state, "pending")
-    t.assertEqual([item["identity"] for item in availability(worker.actor)["items"]], [delivery])
+    expected = []
+    for title, state in (("Leaf colors", "read"), ("Leaf shapes", "pending")):
+        lab.lab.packet.write_bytes(canonical(dict(seats=[name], message=title, everybody="One label.",
+                                                  sections=[dict(members=[name], text="Choose a leaf.")])))
+        draft = lab.lab.draft()
+        raw = canonical(lab.d.review(draft, int(lab.d.clock()) + 1800))
+        batch = lab.d.release(raw, lab.lab.sign(raw))
+        recipient, = lab.desk.manifest(batch)["recipients"]
+        delivery = recipient["delivery"]
+        if state == "read":
+            lab.desk.read(delivery, worker.actor)  # Lose the reply before acknowledgment.
+        t.assertEqual(lab.desk.ticket(delivery, worker.actor).state, state)
+        expected.append(dict(delivery=delivery, batch=batch, owner=pairing.session(worker.actor).split("/")[-1],
+                             route=ROUTES[worker.actor["client"]], state=state, receipts=["read"] if state == "read" else []))
+    t.assertEqual([(item["identity"], item["state"]) for item in availability(worker.actor)["items"]],
+                  [(expected[1]["delivery"], "unread"), (expected[0]["delivery"], "read")])
     worker.check("stop", "pause")
     actor = itl.agent(worker.actor["client"], "fictional-replacement")
     new = pairs.Pairs(worker.root, work=other, actor=actor)
@@ -174,14 +181,17 @@ def replaced_owner(t, worker, binary, availability):
         plan = dict(head=stop["head"], seq=stop["seq"], after=start, peers={})
         left, right = [check_cut.observation(check_cut.FixedReader(work, plan), plan) for work in (t.work, other)]
         t.assertEqual(left, right)
-        expected = dict(delivery=delivery, batch=batch, owner=pairing.session(worker.actor).split("/")[-1],
-                        route=ROUTES[worker.actor["client"]], state="pending", receipts=[])
-        t.assertEqual(left["deliveries"], [expected])
-        counts = left["peers"]["ownerDifferences"]
-        t.assertEqual(counts, dict(active=active, closedEditors=closed, unboundDeliveries=1))
-        for owner in (actor, worker.actor):
-            with t.assertRaises(Problem):
-                lab.desk.ticket(delivery, owner)
+        t.assertEqual(left["deliveries"], expected)
+        t.assertEqual(left["lastReceipt"], key(["receipt", expected[0]["delivery"], "read"]))
+        members = [dict(assignment=assignment)] if active else []
+        report = check_cut.owner_report(dict(deliveries=expected, peers=dict(assignments=members)), left["peers"]["owners"])
+        counts = report["ownerDifferences"]
+        t.assertEqual(counts, dict(active=active, closedEditors=closed, unboundDeliveries=2))
+        t.assertEqual(report["ownerRows"], dict(assignments=[0] if active else [], deliveries=[0, 1]))
+        for row in expected:
+            for owner in (actor, worker.actor):
+                with t.assertRaises(Problem):
+                    lab.desk.ticket(row["delivery"], owner)
         t.assertTrue(availability(actor)["empty"])
         t.assertEqual(stop, t.work.ask({"status": {}}))
         return counts
@@ -197,7 +207,8 @@ def replaced_owner(t, worker, binary, availability):
     new.join(name, "worker", "Check", "next")
     t.assertEqual(lab.d.proposal(lab.lab.draft())["recipients"][0]["owner"], pairing.session(actor).split("/")[-1])
     observations.append(inspect(0, 0))
-    t.assertFalse(list(t.work.events(kind="DispatchReceipt", after=start)))
+    receipt, = t.work.events(kind="DispatchReceipt", after=start)
+    t.assertEqual(receipt["event"]["data"], dict(delivery=expected[0]["delivery"], result="read"))
     return observations
 
 

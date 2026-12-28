@@ -137,6 +137,12 @@ list also omit `--require-peers`. In that case `peers: null` leaves the peer com
   between readers. A nonzero exit never clears a hold. Preserve the first result and remain
   paused. Reconcile the affected records at source before any further action.
 
+When an expected entry differs or is missing, use `missingRows` in that part of the result.
+Positions start at zero in the original private list. For receipts, `[2, 0]` means the
+first receipt of the third delivery. Extra entries have no expected position. Compare
+them with the issuing owner's records. Keep the result with the same list and digest.
+No second scan is needed to find a missing entry.
+
 ### Check for a change of owner
 
 Inspect `peers.ownerDifferences` even on a match. Both readers check the underlying
@@ -148,10 +154,16 @@ records. A correct list can include stranded work.
 | `closedEditors` | Seats whose latest assignment is a closed worker or reviewer assignment and whose closing actor differs from its first owner. |
 | `unboundDeliveries` | Commands still open whose approved session no longer maps to a seat and back to that session. Includes prior rounds and unacknowledged reads. |
 
+For changed active owners or unbound deliveries, use `peers.ownerRows.assignments` and
+`peers.ownerRows.deliveries` to find their IDs in the private list. These zero-based
+positions follow the list even when the journal has a different order. Counts include
+extra IDs that have no row. For closed editors check the latest assignment on the desk.
+
 Reconcile nonzero counts with the issuing and receiving owners before restart. Use the
-private list and original approvals. A [replacement](../../../llm-dlc/loops/pairs-adoption-results.md#a-session-changed-during-an-assignment)
-can see an empty inbox while the old command stays pending. A later round can restore
-drafting without settling that command. Zeroes cannot establish a working transport,
+original approvals. A [replacement](../../../llm-dlc/loops/pairs-adoption-results.md#a-session-changed-during-an-assignment)
+can see an empty inbox with an earlier command still pending and another read but
+unacknowledged. A later round can restore drafting without settling either command.
+Zeroes cannot establish a working transport,
 a valid approval or the absence of intermediate owner changes.
 
 A match depends on the independent list, trusted readers and a stable operator boundary.
