@@ -27,6 +27,12 @@ record and selector. Two records sharing a quick test each get its result. Each 
 its own match. Use `--full` for every condition and selector or `--json` for the resolved revision, tree,
 `records`, `needsWork`, `missing` and `withoutGuards`.
 
+One comparison reads the current test inventory at the first eligible test
+guard. All requested records use that same input, including a read error.
+Each record keeps its own source and marker checks. The inventory at the
+requested commit is checked separately. A later call reads current files
+again. See the [read counts](../loops/guard-inputs-results.md).
+
 Read `followUp` and `demonstrated` as in the current register's `--needs-work` view. Read `execution`
 as in [the exact guard check](#link-a-guard) for that record and selector. A broken link can prevent
 verification of that record. A changed definition affects the selectors that depend on it. A missing

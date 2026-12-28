@@ -134,6 +134,60 @@ class Guards(unittest.TestCase):
         self.doc["selected"].append(file)
         return file, "test_other." + self.name
 
+    def check_inventory_reads(self):
+        """Exercise a shared selector after the independent record, replay and missing-ID checks."""
+        file = self.root / "lib/tests/costs.json"
+        read, decode = Path.read_bytes, json.loads
+        self.write(self.folder / "run.json", self.doc)
+
+        def compare(keys, reads=1, decodes=1):
+            observed = []
+
+            def watch(path):
+                if path == file:
+                    observed.append("read")
+                return read(path)
+
+            def parse(data, *args, **kwargs):
+                if data == contents:
+                    observed.append("decode")
+                return decode(data, *args, **kwargs)
+
+            with patch.object(Path, "read_bytes", watch), patch.object(json, "loads", parse):
+                answer = tests.compare(*keys, run=self.run, rev=self.rev)
+            self.assertEqual(observed, ["read"] * reads + ["decode"] * decodes)
+            return answer
+
+        empty, missing = ("esc-" + letter * 32 for letter in "bc")
+        old = json.loads((self.root / f"llm-dlc/regressions/{self.key}.json").read_bytes())
+        self.write(f"llm-dlc/regressions/{empty}.json", dict(old, id=empty, guards=[]))
+        self.write(f"llm-dlc/regressions/{self.key}.json", dict(old, guards=old["guards"][1:]))
+        contents = read(file)
+        self.assertEqual(compare([self.key, empty, missing], 0, 0).data["executions"], {"matched": 1})
+        a, b = self.shared_guards()
+        self.passed("read", "first", "second")
+        contents = read(file)
+        answer = compare([b, a, b])
+        self.assertEqual([r["id"] for r in answer.data["records"]], [b, a])
+        self.assertEqual((answer.code, answer.data["executions"]), (0, {"matched": 4}))
+
+        # Each call sees new bytes. Each record still gets its own diagnostics.
+        changed = decode(contents)
+        changed["python"][1]["tier"] = "proof"
+        self.write(file, changed)
+        contents = read(file)
+        self.assertEqual(compare([a, b]).data["executions"], {"matched": 3, "left out": 1})
+        for contents, issue in ((b"{", "JSONDecodeError"), (b"null", "TypeError"), (None, "FileNotFoundError")):
+            if contents is None:
+                file.unlink()
+            else:
+                file.write_bytes(contents)
+            failed = compare([a, b], decodes=int(contents is not None))
+            self.assertEqual((failed.code, failed.data["executions"]), (1, {"unavailable": 4}))
+            for row in failed.data["records"]:
+                self.assertEqual(len(row["issues"]), 2)
+                self.assertTrue(all(issue in text for text in row["issues"]))
+
     def test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration(self):
         by_case = tests.escapes("replay:demo:one").data
         self.assertEqual([r["id"] for r in by_case["records"]], [self.key])
@@ -617,6 +671,7 @@ class Guards(unittest.TestCase):
                     self.assertIn(empty.data["problem"], cli.render(empty))
         repeated = evidence.compare(self.root, [none, none], self.run, self.rev, None)
         self.assertEqual([r["id"] for r in repeated["records"]], [none])
+        self.check_inventory_reads()
 
 
 if __name__ == "__main__":

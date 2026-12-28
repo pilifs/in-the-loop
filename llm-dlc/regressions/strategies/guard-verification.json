@@ -33,6 +33,13 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "Read the current inventory at most once per comparison. A missing or malformed input leaves each test link unresolved.",
+      "tests": ["lib/tools/test_guard_evidence.py::Guards.test_unrelated_rows_cannot_hide_or_invalidate_the_selected_inventory"],
+      "reason": "Watch reads and decodes while varying only the requested selectors, the tier and the input damage. Replaying a finished answer cannot show how many times a file was opened or whether the next invocation saw a tier edit.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_proxy_or_a_different_tree_cannot_clear_the_obligation"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Vary first attempts, receipts, retry results and profiles independently. Preserve a first pass, retry-only pass and omission in one comparison.",
       "tests": [
         "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry",

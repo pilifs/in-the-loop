@@ -277,11 +277,11 @@ def guard_summary(links, issues):
     return f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
 
 
-def health(root, rows):
+def health(root, rows, *, inventory=None):
     import guard_links
     if not any(selectors(r) for r in rows):
         return {"guardHealth": "no linked guards", "guards": [], "issues": []}
-    selected, issues = guard_links.inspect(root, rows, scope={r["id"] for r in rows})
+    selected, issues = guard_links.inspect(root, rows, inventory=inventory, scope={r["id"] for r in rows})
     links = [dict(g, linked=True, execution="not checked") for g in selected]
     return {"guardHealth": guard_summary(links, issues), "guards": links, "issues": issues}
 
