@@ -65,8 +65,10 @@ available. JSON also gives the coverage decision and attempt references.
 - **Filter names unavailable.** In the handoff JSON check `filterGap`.
   A run can still give `recordedOmissionCounts` by category. To recover
   the names, seek that run's original `quick-filter.json` alongside
-  `run.json`. The reader checks its digest and group sizes. A new run
-  cannot settle which names the earlier one excluded.
+  `run.json`. The reader checks its digest and group sizes, observed
+  attempts and choices for matching registrations. If these disagree,
+  leave the exclusions open. Preserve any independently supported pass.
+  A new run cannot settle which names the earlier one excluded.
 - **Missing or conflicting evidence.** To check the underlying
   [receipt](../../../lib/tools/run_evidence.py), use `<run ID>/run.json`
   under `$ITL_TEST_RUNS` or its default

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T03:44:10.698Z",
-  "duration_seconds": 14653,
+  "ended": "2026-12-28T03:47:25.080Z",
+  "duration_seconds": 14848,
   "stats": {
     "turns": 10,
-    "api_calls": 1374,
-    "tool_calls": 2502,
+    "api_calls": 1394,
+    "tool_calls": 2536,
     "tool_errors": 72,
     "compactions": 9,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 2614040,
-      "output_tokens": 479962,
-      "cache_read_input_tokens": 270107979,
+      "input_tokens": 2637681,
+      "output_tokens": 486458,
+      "cache_read_input_tokens": 274184358,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1356,
-    "Bash": 1004,
-    "apply_patch": 142
+    "exec": 1376,
+    "Bash": 1015,
+    "apply_patch": 145
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -87,6 +87,7 @@
     "llm-dlc/regressions/strategies/named-tests.json",
     "llm-dlc/regressions/strategies/pairs-procedure.json",
     "llm-dlc/regressions/strategies/quick-history.json",
+    "llm-dlc/regressions/strategies/quick-omissions.json",
     "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
     "llm-dlc/tools/test_agent_client.py",
@@ -233,24 +234,24 @@
     {
       "index": 9,
       "started": "2026-12-28T03:38:34.973Z",
-      "ended": "2026-12-28T03:44:10.698Z",
+      "ended": "2026-12-28T03:47:25.080Z",
       "turns": 1,
-      "api_calls": 44,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 185630,
-        "output_tokens": 10115,
-        "cache_read_input_tokens": 5698345,
+        "input_tokens": 209271,
+        "output_tokens": 16611,
+        "cache_read_input_tokens": 9774724,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 194692
+      "peak_context_tokens": 218157
     }
   ],
   "log": {
-    "sha256": "500ea91e397951fd2cfb4144a68ee614ff891745ae1376a64e238672e157ac52",
-    "bytes": 22062275,
-    "lines": 10854,
+    "sha256": "9d4108144d7232e718a5958bc5f8bd53621277051a032994635a9d353d52fd91",
+    "bytes": 22274863,
+    "lines": 11010,
     "gzip_bytes": null,
-    "cutId": "b1bb55c3eda4cebd8fba719b33232c48abf68544f74f92a3dc42199d1a11cc3d",
+    "cutId": "09ce1663fe228aa54c1a82282d97103ebf3b56ebe14f3cdca8df21fd197f2313",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -543,6 +544,14 @@
       "summary": "Check the entire shared guide in the Pairs prompt comparison",
       "body": "The previous and candidate guides share both Codex markers. Substituting the older edition while retaining the skill list passed at 7a65e66ced2e. Report a separate whole-text observation from the local renderer and require it for Pairs qualification. Preserve the ordinary marker preflight and the file-only checks on other clients.\n\nThe local renderer included the complete guide. The earlier edition was refused. Run b1d3b47730c04c8d8f652ac24dde63af passed 3,284 Python executions and 240 replays. Both standalone Rust tier checks passed. The full Cargo build and slower suite remain unrun.",
       "log_sha256": "500ea91e397951fd2cfb4144a68ee614ff891745ae1376a64e238672e157ac52"
+    },
+    {
+      "change_id": "xnrqmuzwttooyqqsmkzxuvttyvxquptw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile quick omissions with recorded choices and attempts",
+      "body": "An internally consistent attachment could list a method as excluded even when the run showed a first pass. Compare all recorded attempts and the choices and categories of matching rosters, including an empty filter. Withhold contradictory lists, retain counts and keep execution evidence independent. A later registration cannot relabel a previous run.\n\nAt 3146af306599 a swapped method, wrong tier and empty list were accepted. The disposable comparison now flags each. An earlier series retained all 2,430 exclusions. Run f10dd8389bea4067a7a5d9ba02e692af passed 3,285 Python executions and 240 replays with one linked guard filtered. Both standalone Rust tier checks passed. Full Cargo and the slower suite remain unrun.",
+      "log_sha256": "9d4108144d7232e718a5958bc5f8bd53621277051a032994635a9d353d52fd91"
     }
   ],
   "logs": {
@@ -867,6 +876,15 @@
       "lines": 10854,
       "gzip_bytes": null,
       "cutId": "b1bb55c3eda4cebd8fba719b33232c48abf68544f74f92a3dc42199d1a11cc3d",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "9d4108144d7232e718a5958bc5f8bd53621277051a032994635a9d353d52fd91": {
+      "url": null,
+      "bytes": 22274863,
+      "lines": 11010,
+      "gzip_bytes": null,
+      "cutId": "09ce1663fe228aa54c1a82282d97103ebf3b56ebe14f3cdca8df21fd197f2313",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

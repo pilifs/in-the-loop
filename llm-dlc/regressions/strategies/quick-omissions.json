@@ -13,6 +13,15 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "A correctly digested list of omissions must agree with observed attempts and the method choices and tiers of each matching registration group.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_a_matching_digest_cannot_reconcile_a_filter_with_different_choices_or_attempts"
+      ],
+      "reason": "At 3146af306599 a disposable list could name a method that passed. Recompute the digest for a swapped name, empty list and wrong tier. Change the register separately. Check the result with and without a named request. No comparison can identify a slot after its registration key changes.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_receipt_counts_survive_a_lost_filter_without_naming_unverified_methods"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "The preview and both Factory reports distinguish filtered registrations, other tiers and uncertain names after the draw.",
       "tests": [
         "lib/tools/test_quick_draw.py::QuickDraw.test_edits_are_per_method_and_discovery_does_not_assert_membership",

@@ -177,6 +177,53 @@ class Handoff(unittest.TestCase):
         self.assertEqual(restored["recordedOmissionCounts"], counts)
         self.assertEqual(restored["quickOmissions"]["unmatched"], [g.path+"::Other.test_old"])
 
+    def test_a_matching_digest_cannot_reconcile_a_filter_with_different_choices_or_attempts(self):
+        g = self.g
+        g.shared_guards()
+        inventory = json.loads((g.root / "lib/tests/costs.json").read_bytes())
+        _, roster, names = next(quick_tests.roster(inventory["python"], {g.path}))
+        slow = "Example.test_first"
+        choices = [["filtered", 3, .4] if name == slow else ["timing", 3, .1] for name in names]
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run,
+                                          files={roster: choices}, limit=.2, tries=3, drawCount=0, draw=[])
+
+        def check(gap, method=slow, kind="default tier", file=g.path):
+            groups = {k: [] for k in quick_tests.OMISSION_GROUPS}
+            if method:
+                groups[kind] = [[file, method]]
+                g.write(g.folder / "quick-filter.json", groups)
+                q["filterDigest"] = run_evidence.filter_digest(groups)
+            else:
+                q.pop("filterDigest", None)
+            q["omissionCounts"] = {k: len(v) for k, v in groups.items()}
+            for selectors in ((), (g.selector,)):
+                reply = self.read(selectors=selectors)
+                row, = reply.data["runs"]
+                self.assertEqual(row["filterGap"], gap)
+                self.assertEqual(row["recordedOmissionCounts"], q["omissionCounts"])
+                self.assertEqual(row["selectedForRemeasurement"], [])
+                if gap:
+                    self.assertIsNone(row["quickOmissions"])
+                    self.assertIn(gap, cli.render(reply))
+                    self.assertNotIn(" filtered · ", cli.render(reply, full=True))
+                else:
+                    self.assertEqual(row["quickOmissions"][kind], [file + "::" + method])
+                if selectors:
+                    self.assertEqual(row["tests"][0]["evidence"], "first pass")
+
+        check(None)
+        check("filter conflicts with observed attempt", g.name)
+        check("filter conflicts with method choices", "Example.test_second")
+        check("filter conflicts with method choices", None)
+        check("filter conflicts with recorded tiers or membership", kind="other tier")
+        # Today's changed registration cannot identify the anonymous slots.
+        # Actual observations still count and a namesake in another file stays independent.
+        inventory["python"][-1]["tier"] = "timing"
+        g.write("lib/tests/costs.json", inventory)
+        check(None, "Example.test_second", "unmatched")
+        check(None, g.name, "unmatched", "another.py")
+        check("filter conflicts with observed attempt", g.name, "unmatched")
+
     def test_an_earlier_retry_and_skip_survive_a_later_clean_run(self):
         g = self.g
         self.second()

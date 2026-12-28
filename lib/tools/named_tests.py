@@ -52,23 +52,23 @@ def _inventory(root):
     return inventory if isinstance(inventory, dict) else {}
 
 
-def _draw_conflicts(selection, draw, inventory):
-    """Only a matching registration key identifies the methods in a receipt's anonymous slots."""
+def _registrations(inventory):
     rows = inventory.get("python")
-    if not draw or not isinstance(rows, list):
-        return set()
-    registered = [r for r in rows if isinstance(r, dict) and isinstance(r.get("file"), str)
-                  and isinstance(r.get("name"), str)]
-    drawn, conflicts = set(draw), set()
+    if not isinstance(rows, list):
+        return []
+    return [r for r in rows if isinstance(r, dict) and isinstance(r.get("file"), str)
+            and isinstance(r.get("name"), str)]
+
+
+def _choices(selection, registered):
+    """Only a matching registration key identifies the methods in a receipt's anonymous slots."""
     for file, key, names in quick_tests.roster(registered, {r["file"] for r in registered}):
         choices = selection["files"].get(key)
         if not isinstance(choices, list) or len(choices) != len(names):
             continue
         for name, item in zip(names, choices):
-            selector = file + "::" + name
-            if isinstance(item, list) and len(item) == 3 and (item[0] == "drawn") != (selector in drawn):
-                conflicts.add(selector)
-    return conflicts
+            if isinstance(item, list) and len(item) == 3:
+                yield file, name, item[0]
 
 
 def _invocation(doc, covered, inventory):
@@ -102,7 +102,13 @@ def _invocation(doc, covered, inventory):
     info.update(drawCount=q["drawCount"], limitSeconds=q["limit"], tries=q["tries"],
                 quickRequest=_request(q.get("request"), scope, q["drawCount"]))
     draw = quick_tests.recorded_draw(q)
-    conflicts = _draw_conflicts(q, draw, inventory)
+    conflicts = set()
+    if draw:
+        drawn = set(draw)
+        for file, name, choice in _choices(q, _registrations(inventory)):
+            selector = file + "::" + name
+            if (choice == "drawn") != (selector in drawn):
+                conflicts.add(selector)
     if conflicts or not q["drawCount"] and any(
             isinstance(item, list) and item and item[0] == "drawn"
             for choices in q["files"].values() if isinstance(choices, list) for item in choices):

@@ -12,6 +12,7 @@ import guard_evidence
 import named_tests
 import quick_tests
 import run_evidence
+from unittest_evidence import name as method_name
 
 
 # Only repository identities, never absolute or dot paths, shell words or diagnostic text.
@@ -28,9 +29,8 @@ def _identity(value, pattern):
     return value if isinstance(value, str) and len(value) <= 512 and re.fullmatch(pattern, value) else None
 
 
-def _exceptions(run, receipt):
+def _exceptions(meta, attempts, failures):
     """Use the failure reader's case reconciliation, including siblings, partial results and lost retries."""
-    meta, attempts, failures = failed_again._read(run, receipt=receipt)
     issues = []
     for message in meta["issues"]:
         # Only the last part is a fixed reader diagnostic. Keep each occurrence, even without a usable name.
@@ -199,7 +199,30 @@ def refusal(selection):
                 omissionCounts=counts)
 
 
-def _filter(folder, doc, info):
+def _filter_conflict(groups, selection, inventory, attempts):
+    """Check the saved list against independent facts, including wholly filtered targets."""
+    omitted = {tuple(selector.split("::")): kind for kind, selectors in groups.items() for selector in selectors}
+    for (target, _), parts in attempts.items():
+        for part in parts:
+            if any((target, method_name(case)) in omitted for case in part.get("cases", {})):
+                return "filter conflicts with observed attempt"
+
+    registered = named_tests._registrations(inventory)
+    matched = set()
+    for file, name, choice in named_tests._choices(selection, registered):
+        if (choice == "filtered") != ((file, name) in omitted):
+            return "filter conflicts with method choices"
+        if choice == "filtered":
+            matched.add((file, name))
+    # Only check categories for exact roster matches. New registrations cannot
+    # turn an unmatched or discovery-only name from an old run into a known one.
+    if matched:
+        for kind, pairs in quick_tests.omission_groups(matched, registered, ()).items():
+            if any(omitted[tuple(pair)] != kind for pair in pairs):
+                return "filter conflicts with recorded tiers or membership"
+
+
+def _filter(folder, doc, info, inventory, attempts):
     """Keep receipt counts distinct from verified names. Never rebuild a filter from today's register."""
     if "selectionGap" in info:
         return dict(quickOmissions=None, recordedOmissionCounts=None, filterGap=info["selectionGap"],
@@ -208,6 +231,10 @@ def _filter(folder, doc, info):
     draw, counts = quick_tests.recorded_draw(selection), _counts(selection)
 
     def report(names=None, *, gap=None):
+        if names is not None:
+            gap = _filter_conflict(names, selection, inventory, attempts)
+            if gap:
+                names = None
         return dict(quickOmissions=names, recordedOmissionCounts=counts, filterGap=gap,
                     selectedForRemeasurement=None if "drawGap" in info else draw)
 
@@ -254,13 +281,16 @@ def _run(root, run, rev, tree, tests, ids, anchors):
         return dict(run=run, problem="receipt missing, unreadable or mismatched", invocation=None)
     status, problem = guard_evidence._coverage(folder, doc, tree, root)
     selection = doc.get("quickSelection")
-    inventory = named_tests._inventory(root) if tests or isinstance(selection, dict) and selection.get("draw") else {}
+    has_choices = isinstance(selection, dict) and selection.get("files")
+    inventory = named_tests._inventory(root) if tests or has_choices else {}
     info, _, _ = named_tests._invocation(doc, status is None, inventory)
-    filtered = _filter(folder, doc, info)
+    attempts = {}
     try:
-        python = _exceptions(run, receipt)
+        meta, attempts, failures = failed_again._read(run, receipt=receipt)
+        python = _exceptions(meta, attempts, failures)
     except _DAMAGED:
         python = None
+    filtered = _filter(folder, doc, info, inventory, attempts)
     return dict(run=run, problem=problem, invocation=info, python=python, replays=_replays(doc),
                 **filtered,
                 recordedGuards=_recorded(doc), records=_guards(root, run, rev, ids, receipt, anchors),

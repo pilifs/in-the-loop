@@ -296,6 +296,10 @@ selectors and gives the recorded draw in order. Duplicate registrations remain s
 ambiguous names. If the attachment is missing or inconsistent, the handoff returns
 `quickOmissions: null`. Read `filterGap` for the reason. `recordedOmissionCounts` preserves
 the receipt's category counts when present and valid. Counts alone identify no method.
+Even a list with the right digest must agree with observed attempts and with the saved
+per-method choices and tiers wherever the registration key still matches. An inconsistency
+withholds the list, including a claim of zero names. A changed register cannot reclassify
+an old name. The named reader uses the receipt and attempts independently of the list.
 A legacy total counts timing names alone. Check guard links separately from distinct filtered guards. Use the
 [named-test recipe](../verification/experiments/tokens-review-test-claims/README.md#check-one-claim)
 for credit on one exact method.

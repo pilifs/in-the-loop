@@ -420,7 +420,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
     Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and Python worker limit.
-    A missing or inconsistent filter list leaves only the receipt's recorded counts and a gap.
+    A missing filter list or a conflict with method choices or attempts leaves only recorded counts and a gap.
     Check invocation.drawGap before relying on the draw order.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
