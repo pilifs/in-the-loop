@@ -257,8 +257,11 @@ python3 factory test handoff "$run" --rev "$revision" \
 
 Give up to six run IDs before `--rev` in the order you want to see them. Repeats count once.
 Both filters are optional and take lists of exact Python selectors or record IDs, up to 32 in total.
-The first line repeats the request with the resolved commit. Add `--full` for all exceptions and
-attempt slots or `--json` for the structured report. Exit 0 means the reader produced the report.
+The first line repeats the request with the resolved commit. After initial failures the short report
+shows requested methods and guards ahead of unrelated skips. Add `--full` for every exception,
+attempt slot and filtered name or `--json` for the structured report. Exit 0 means the reader
+produced the report. If the register is unreadable, named results stay unknown. The receipt can
+still show the scope, trees and saved replays.
 
 For a new quick run, `quickOmissions` in the test answer (`tests.quickOmissions` in a change check)
 counts registrations and uncertain timing names after the draw. The handoff expands those groups into

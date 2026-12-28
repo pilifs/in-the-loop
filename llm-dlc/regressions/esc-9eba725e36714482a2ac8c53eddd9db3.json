@@ -1,0 +1,40 @@
+{
+  "id": "esc-9eba725e36714482a2ac8c53eddd9db3",
+  "date": "2026-12-28",
+  "head": "75358401955db7192cab647e674a60df843d1eef",
+  "firstFailure": "75358401955db7192cab647e674a60df843d1eef",
+  "paths": ["lib/tools/handoff_evidence.py", "lib/tools/named_tests.py", "factory/commands/tests.py"],
+  "stage": "use",
+  "classification": "escape",
+  "component": "Private test handoff",
+  "originalRun": "unknown",
+  "detectingRun": "pairs-adoption",
+  "symptom": "A saved run with an unavailable test register raised KeyError for tier while rendering the handoff, losing the rest of the evidence even for JSON.",
+  "evidence": "llm-dlc/loops/pairs-adoption-results.md#reviewer-handoff",
+  "next": "Exercise the named lookup failure through the full renderer and compare with a readable register.",
+  "expected": "The lookup stays unknown and the report keeps the evidence independent of the register.",
+  "invariant": "A failed named lookup must leave a renderable row with no credit.",
+  "cause": "The fallback row omitted the tier field that the renderer reads before returning either format.",
+  "miss": "missing scenario",
+  "whyMissed": "Missing methods and attempts were covered with the register still readable.",
+  "lesson": "Remove the entire register and check the named answer, the short handoff and the JSON on the same receipt.",
+  "strategy": "test-handoff",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-adoption-results.md#reviewer-handoff",
+    "failure": "Both a missing and a damaged register raised KeyError for tier.",
+    "fixed": "Both cases leave the named claim unknown with the other observations intact."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit",
+      "strategy": "unit",
+      "claim": "An unreadable register withholds credit for the requested method without losing replay evidence.",
+      "control": "The same receipt gives a first pass with the register present.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-adoption-results.md#reviewer-handoff"
+      }
+    }
+  ]
+}

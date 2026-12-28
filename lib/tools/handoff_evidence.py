@@ -163,7 +163,8 @@ def _named(root, run, rev, selectors, receipt):
     try:
         rows = named_tests.read(root, run, rev, selectors, receipt=receipt)["tests"]
     except _DAMAGED:
-        return [dict(selector=s, evidence="unknown", attempts=[], selection=dict(state="unknown", reason="lookup unavailable"))
+        return [dict(selector=s, tier=None, execution="unavailable", evidence="unknown", attempts=[],
+                     selection=dict(state="unknown", reason="lookup unavailable"))
                 for s in selectors]
     results = []
     for row in rows:

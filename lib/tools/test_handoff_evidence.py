@@ -200,6 +200,61 @@ class Handoff(unittest.TestCase):
         self.assertIn("mod.T.test_34", cli.render(answer, full=True))
         self.assertEqual(len(answer.data["runs"][0]["python"]["exceptions"]), 35)
 
+    # guards: esc-9eba725e36714482a2ac8c53eddd9db3
+    def test_a_missing_register_keeps_the_other_evidence_and_withholds_credit(self):
+        g = self.g
+        clean = self.read(selectors=[g.selector]).data["runs"][0]
+        self.assertEqual(clean["tests"][0]["evidence"], "first pass")
+        register = g.root / "lib/tests/costs.json"
+        register.unlink()
+        for damage in ("missing", "unreadable"):
+            if damage == "unreadable":
+                register.write_text("bad register")
+            with self.subTest(damage=damage):
+                reply = self.read(selectors=[g.selector])
+                run, = json.loads(cli.render(reply, as_json=True))["runs"]
+                self.assertEqual(run["python"], clean["python"])
+                self.assertEqual(run["replays"], clean["replays"])
+                claim, = run["tests"]
+                self.assertEqual((claim["selector"], claim["tier"], claim["evidence"]), (g.selector, None, "unknown"))
+                self.assertEqual(claim["attempts"], [])
+                named = tests.named(g.selector, run=g.run, rev=g.rev)
+                self.assertNotEqual(named.code, 0)
+                self.assertEqual(named.data["invocation"], run["invocation"])
+                self.assertEqual(named.data["tests"][0]["problem"], claim["problem"])
+                self.assertIn("registration can't be read", cli.render(reply))
+                self.assertNotIn(str(g.root), cli.render(reply, as_json=True))
+        with patch.object(tests.load("named_tests"), "read", side_effect=ValueError("private detail")):
+            unavailable = self.read(selectors=[g.selector])
+            self.assertIn("unknown tier · unknown", cli.render(unavailable))
+            self.assertIn("lookup unavailable", cli.render(unavailable))
+            self.assertNotIn("private detail", cli.render(unavailable, as_json=True))
+
+    def test_named_claims_stay_in_view_across_large_filters_and_unrelated_skips(self):
+        g = self.g
+        groups = {kind: [] for kind in quick_tests.OMISSION_GROUPS}
+        groups["unmatched"] = [[g.path, f"Old.test_{i}"] for i in range(200)]
+        g.write(g.folder / "quick-filter.json", groups)
+        g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run, files={},
+                                       limit=0.2, tries=3, drawCount=0, draw=[], filterDigest=run_evidence.filter_digest(groups),
+                                       omissionCounts={k:len(v) for k,v in groups.items()})
+        for count in (0, 25):
+            cases = [dict(name=g.exact, status="passed")]
+            cases.extend(dict(name=f"mod.T.test_{i}", status="skipped") for i in range(count))
+            g.attempt(cases=cases, planned=[c["name"] for c in cases], skipped=count)
+            reply = self.read(selectors=[g.selector], ids=[g.key])
+            short = cli.render(reply)
+            self.assertIn(g.selector + " · unit · first pass", short)
+            self.assertIn("checked " + g.key, short)
+            self.assertIn("200 unmatched", short)
+            self.assertIn("--full", short)
+            self.assertNotIn("Old.test_", short)
+            full = cli.render(reply, full=True)
+            self.assertEqual(full.count("Old.test_"), 200)
+            self.assertEqual(full.count("mod.T.test_"), count)
+            row, = json.loads(cli.render(reply, as_json=True))["runs"]
+            self.assertEqual(len(row["quickOmissions"]["unmatched"]), 200)
+
     def test_run_id_survives_both_successful_wrappers_without_related_records(self):
         g = self.g
         summary = json.dumps(dict(run=g.run, selectedForRemeasurement=[]))

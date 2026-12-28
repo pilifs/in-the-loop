@@ -90,7 +90,11 @@ def read(root, run, rev, selectors, *, receipt=None):
 
     A name that can't be resolved, a test file that isn't the one of REV and an unreadable attempt stay with their own row."""
     root, sources = Path(root).resolve(), {}
-    inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+    try:
+        inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+    except (OSError, ValueError, RecursionError):
+        # No registration can be verified. Keep the receipt's own scope and tree evidence.
+        inventory = {}
     rows = [dict(selector=selector, execution="unavailable", evidence="unknown", attempts=[]) for selector in dict.fromkeys(selectors)]
     for row in rows:
         try:
@@ -112,6 +116,8 @@ def read(root, run, rev, selectors, *, receipt=None):
     info, files = _invocation(doc, "problem" not in data)
     data["invocation"] = info
     found = [row for row in found if "problem" not in row]
+    if not found:
+        return data
     targets = {row["target"] for row in found}
     groups = {f: (key, names) for f, key, names in quick_tests.roster(inventory["python"], targets)}
     _, attempts, _ = failed_again._read(run, targets, receipt=receipt)

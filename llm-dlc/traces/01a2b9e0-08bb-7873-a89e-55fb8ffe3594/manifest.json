@@ -12,30 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T00:28:01.970Z",
-  "duration_seconds": 2884,
+  "ended": "2026-12-28T00:33:47.472Z",
+  "duration_seconds": 3230,
   "stats": {
     "turns": 2,
-    "api_calls": 263,
-    "tool_calls": 492,
-    "tool_errors": 15,
+    "api_calls": 299,
+    "tool_calls": 555,
+    "tool_errors": 16,
     "compactions": 1,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 544910,
-      "output_tokens": 100482,
-      "cache_read_input_tokens": 56860233,
+      "input_tokens": 592010,
+      "output_tokens": 112030,
+      "cache_read_input_tokens": 65093948,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 261,
-    "Bash": 209,
-    "apply_patch": 22
+    "exec": 297,
+    "Bash": 231,
+    "apply_patch": 27
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
     "CLAUDE.md",
+    "factory/README.md",
     "factory/commands/changes.py",
     "factory/commands/pairs.py",
     "factory/commands/tests.py",
@@ -59,6 +60,7 @@
     "factory/test_pairs_provider.py",
     "factory/test_queue_scope.py",
     "lib/tools/handoff_evidence.py",
+    "lib/tools/named_tests.py",
     "lib/tools/quick_tests.py",
     "lib/tools/run_evidence.py",
     "lib/tools/test_costs.py",
@@ -66,6 +68,8 @@
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
+    "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
+    "llm-dlc/regressions/strategies/test-handoff.json",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/transition.py"
   ],
@@ -87,24 +91,24 @@
     {
       "index": 1,
       "started": "2026-12-28T00:18:44.055Z",
-      "ended": "2026-12-28T00:28:01.970Z",
+      "ended": "2026-12-28T00:33:47.472Z",
       "turns": 1,
-      "api_calls": 54,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 190798,
-        "output_tokens": 18377,
-        "cache_read_input_tokens": 7602993,
+        "input_tokens": 237898,
+        "output_tokens": 29925,
+        "cache_read_input_tokens": 15836708,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199809
+      "peak_context_tokens": 246577
     }
   ],
   "log": {
-    "sha256": "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9",
-    "bytes": 4764374,
-    "lines": 2090,
+    "sha256": "b502313d525f53f6ab1914c476bb92939019dc5f79fb80fd99950754fb62d60f",
+    "bytes": 5160668,
+    "lines": 2372,
     "gzip_bytes": null,
-    "cutId": "57a708f002020114021228c56cdba8fa7ff94745bd5a7ffaa71c3616b7e0a879",
+    "cutId": "1334bd9ba3912374dc25f2b7d37437d6ddaeb7e83a4bdba7d73efb88ac461d82",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -141,6 +145,14 @@
       "summary": "Rehearse the Pairs reader switch with old and new approvals",
       "body": "Run both dispatcher builds as producers in disposable journals. Reconcile six recipients and every receipt, keep an uncertain relay blocked, check both holds before replacement and retain the offered hold afterward. A separately rebuilt reader recovers both editions. The old reader rejects new standing work and omits the new blanket instructions, which bounds rollback.\n\nBoth isolated history runs agree on 15 receipts each, including recovery across the two ITL copies. Quick-only run 2dd145989b584304a4a0956226b44388 passed 76 tests across seven suites and 240 replays. Guide links passed. No live switch or slower run.",
       "log_sha256": "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9"
+    },
+    {
+      "change_id": "olksupktyqxonslxnyoumlymoynonttu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep named claims visible when test evidence is incomplete",
+      "body": "A missing or damaged registration caused a tier lookup error while formatting both handoff views. Preserve the invocation, withhold the named result and show a bounded reason. Put requested methods and guards ahead of incidental skips, and reserve the full selector list for --full and JSON.\n\nRecorded esc-9eba725e36714482a2ac8c53eddd9db3 before repair. Run 9bb3a3eddc89490296ba19d0244321d1 reproduced the error. The focused check passed 49 tests. Quick-only e14c5fc9dd734f8ca39bcaa395deb0a9 passed 310 suites, 240 replays and five guards. One guard stayed filtered. Register lint, standalone Rust tier checks and guide checks passed. The slower suite has not run.",
+      "log_sha256": "b502313d525f53f6ab1914c476bb92939019dc5f79fb80fd99950754fb62d60f"
     }
   ],
   "logs": {
@@ -177,6 +189,15 @@
       "lines": 2090,
       "gzip_bytes": null,
       "cutId": "57a708f002020114021228c56cdba8fa7ff94745bd5a7ffaa71c3616b7e0a879",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "b502313d525f53f6ab1914c476bb92939019dc5f79fb80fd99950754fb62d60f": {
+      "url": null,
+      "bytes": 5160668,
+      "lines": 2372,
+      "gzip_bytes": null,
+      "cutId": "1334bd9ba3912374dc25f2b7d37437d6ddaeb7e83a4bdba7d73efb88ac461d82",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

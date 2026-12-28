@@ -276,14 +276,15 @@ def _references(parts):
     return ", ".join(_attempts([p]) + (" " + p["slot"] if "slot" in p else "") for p in parts)
 
 
-def _handoff_lines(data):
+def _handoff_answer(data):
     args = ["python3", "factory", "test", "handoff", *(r["run"] for r in data["runs"]), "--rev", data["revision"]]
     for flag, key in (("--test", "selectors"), ("--escape", "escapes")):
         if data[key]:
             args.extend([flag, *data[key]])
     data["command"] = " ".join(args)
     lines = [data["command"], f"Requested tree {data['tree']} · separate runs · counts are observations only"]
-    failures, exceptions, details, totals = [], [], [], []
+    failures, claims, checks = [], [], []
+    exceptions, details, totals, filters = [], [], [], []
     for number, row in enumerate(data["runs"], 1):
         label = f"[{number}]"
         run, info = row["run"], row["invocation"]
@@ -300,9 +301,10 @@ def _handoff_lines(data):
         else:
             counts = ", ".join(f"{len(names)} {kind}" for kind, names in omitted.items())
             lines[-1] += f" · filtered timing names ({counts}) · runtime membership unverified"
+            if any(omitted.values()):
+                lines[-1] += " · names with --full"
             for kind, names in omitted.items():
-                if names:
-                    details.append(f"{label} filtered · {kind} · " + ", ".join(names))
+                filters.extend(f"{label} filtered · {kind} · {name}" for name in names)
         if row["selectedForRemeasurement"]:
             details.append(f"{label} draw · " + ", ".join(row["selectedForRemeasurement"]))
         elif info.get("drawCount"):
@@ -357,10 +359,9 @@ def _handoff_lines(data):
         for r in row["records"]:
             if r["problem"] or r["needs"]:
                 reason = r["problem"] or "register needs · " + ", ".join(r["needs"])
-                exceptions.append(f"{label} {r['id']} · {reason}")
+                checks.append(f"{label} {r['id']} · {reason}")
             for g in r["guards"]:
-                into = details if g["execution"] == "matched" else exceptions
-                into.append(f"{label} checked {r['id']} {g['selector'] or '?'} · {g['execution']}")
+                checks.append(f"{label} checked {r['id']} {g['selector'] or '?'} · {g['execution']}")
         if row["tests"]:
             other = sum(test["evidence"] != "first pass" for test in row["tests"])
             lines[-1] += f" · named without first pass {other}/{len(row['tests'])}"
@@ -370,13 +371,13 @@ def _handoff_lines(data):
             heard = _references(test["attempts"])
             if test.get("uncreditedAttempts"):
                 heard = "run only, no credit · " + _references(test["uncreditedAttempts"])
-            into = details if test["evidence"] == "first pass" else exceptions
             problem = " · " + test["problem"] if "problem" in test else ""
-            into.append(f"{label} {test['selector']} · {test['tier'] or 'unknown tier'} · {test['evidence']} · "
-                        f"{heard or 'no attempt evidence'}{problem} · selection {choice['state']}{why}")
+            claims.append(f"{label} {test['selector']} · {test['tier'] or 'unknown tier'} · {test['evidence']} · "
+                          f"{heard or 'no attempt evidence'}{problem} · selection {choice['state']}{why}")
             if "warning" in choice:
-                exceptions.append(f"{label} {test['selector']} · {choice['warning']}")
-    return [*lines, *failures, *exceptions, *details, *totals]
+                claims.append(f"{label} {test['selector']} · {choice['warning']}")
+    # The CLI bounds lines, not characters. A single filter group can contain thousands of selectors.
+    return Answer([*lines, *failures, *claims, *checks, *exceptions, *details, *totals], data, details=tuple(filters))
 
 
 @command("test handoff")
@@ -385,7 +386,8 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
 
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
-    Each run stands alone. Repeated IDs count once. Use --full for filtered names, draw, exceptions and slots or --json for structured evidence.
+    Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
+    Use --full for filtered names, draw, exceptions and slots or --json for structured evidence.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
         data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)
@@ -393,7 +395,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
         raise Refused(str(error), WRONG) from None
     except LookupError:
         raise Refused("requested revision unavailable") from None
-    return Answer(_handoff_lines(data), data)
+    return _handoff_answer(data)
 
 
 def account(text: str) -> dict:

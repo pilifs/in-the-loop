@@ -106,7 +106,24 @@ test environment. A nested sandbox also prevented workflow probes. The final che
 ordinary isolated workers. A guarded preview stopped an incidental slower board-test edit
 at 0.202 seconds. That method stays unchanged. No refused workload was launched.
 
-- Escapes none
+## Reviewer handoff
+
+At `75358401955db7192cab647e674a60df843d1eef` a missing test register in a
+controlled lookup of run `90df6743afe24a449fa90c5348f22d38` raised
+`KeyError: 'tier'` before the CLI could return a report. The same request
+with its register available resolved the requested method. The reader's
+unavailable result lacked the tier expected by the renderer.
+
+Guard run `9bb3a3eddc89490296ba19d0244321d1` at `5c77a31e57b2` reproduced the
+error with a missing or damaged fixture register. After correction run
+`4af69b04c1ef47f9a18b3aa7a37aa2d5` passed 49 checks in the three named suites.
+One slower method was filtered. The named reader and handoff preserve the invocation,
+leave the claim unknown and retain independent observations. With a readable register,
+the control gets a first pass. The short handoff now gives requested claims and guards
+priority after initial failures. On the original combined run the requested method
+and attempt are visible before 15 skips. Use `--full` for every filtered selector.
+
+- Escapes esc-9eba725e36714482a2ac8c53eddd9db3. `lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit` failed before correction and passed afterward. Integrated verification remains with the watcher.
 
 ## Reader qualification and handback
 
