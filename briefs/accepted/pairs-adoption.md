@@ -273,6 +273,7 @@ Not yet executed.
 |---|---|---|---|---|---|---|---|
 | domain | 1 | original | running | codex / gpt-6.3-astra (max) | `8fc25f3f-0de` | unknown | `lslkksqvksyx` |
 | review | 1 | original | running | agy / gemini-4-neon (xhigh) | `3043df40-202` | unknown | `qkzqvrwxlxkl` |
+| final | 1 | original | running | codex / gpt-6.3-astra (max) | `8fc25f3f-0de` | unknown | `mzxklyskytup` |
 
 ### Runtime Bindings
 
@@ -282,6 +283,7 @@ Not yet executed.
 | setup | inactive | disabled | admission | `—` | — |
 | domain | running | new | phase-start | `8fc25f3f-0dea-46c9-ab39-585bbb80769a` | — |
 | review | running | previous | phase-start | `3043df40-202d-42f0-bc44-71add61ebdeb` | — |
+| final | running | fixed | phase-start | `8fc25f3f-0dea-46c9-ab39-585bbb80769a` | — |
 
 ### Durable Changelog
 
@@ -318,6 +320,15 @@ Not yet executed.
       ],
       "kind": "runtime-binding"
     },
+    "launch-bind-d1ee7a7ade6628": {
+      "at": "2026-12-28T04:31:11Z",
+      "causalOrder": [
+        "2026-12-28T04:31:11Z",
+        "0-launch",
+        "d1ee7a7ade6628"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-run-2f34efe3d4a608": {
       "at": "2026-12-27T23:39:52Z",
       "causalOrder": [
@@ -333,6 +344,15 @@ Not yet executed.
         "2026-12-28T04:03:02Z",
         "0-launch",
         "8bd4b293d0047d"
+      ],
+      "kind": "run-recorded"
+    },
+    "launch-run-d1ee7a7ade6628": {
+      "at": "2026-12-28T04:31:11Z",
+      "causalOrder": [
+        "2026-12-28T04:31:11Z",
+        "0-launch",
+        "d1ee7a7ade6628"
       ],
       "kind": "run-recorded"
     }
@@ -415,6 +435,29 @@ Not yet executed.
       "runId": "pairs-adoption-review",
       "session": "3043df40-202d-42f0-bc44-71add61ebdeb",
       "startedAt": "2026-12-28T04:03:02Z",
+      "status": "running",
+      "workspace": "pairs-adoption"
+    },
+    {
+      "at": "2026-12-28T04:31:11Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "mzxklyskytupvwuyqppkunzvtykrtlyq",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-28T04:31:11Z",
+        "0-launch",
+        "d1ee7a7ade6628"
+      ],
+      "client": "codex",
+      "definitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",
+      "effort": "max",
+      "eventId": "launch-run-d1ee7a7ade6628",
+      "model": "gpt-6.3-astra",
+      "phase": "final",
+      "runId": "pairs-adoption-final",
+      "session": "8fc25f3f-0dea-46c9-ab39-585bbb80769a",
+      "startedAt": "2026-12-28T04:31:11Z",
       "status": "running",
       "workspace": "pairs-adoption"
     }
@@ -507,6 +550,50 @@ Not yet executed.
       "revision": 1,
       "run": "pairs-adoption-review",
       "selectionRule": "previous",
+      "state": "running",
+      "workspace": "pairs-adoption"
+    },
+    {
+      "at": "2026-12-28T04:31:11Z",
+      "attempt": 1,
+      "baseRevision": "mzxklyskytupvwuyqppkunzvtykrtlyq",
+      "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-28T04:31:11Z",
+        "0-launch",
+        "d1ee7a7ade6628"
+      ],
+      "client": "codex",
+      "definitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",
+      "effort": "max",
+      "eventId": "launch-bind-d1ee7a7ade6628",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 1,
+          "memory": "20G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "1",
+          "memory": "20G"
+        }
+      },
+      "model": "gpt-6.3-astra",
+      "phase": "final",
+      "resolvedSession": {
+        "availableOnHost": true,
+        "bindingFile": "llm-dlc/loop-summaries/agent-sessions/8fc25f3f-0dea-46c9-ab39-585bbb80769a.json",
+        "client": "codex",
+        "parent": {
+          "client": "claude",
+          "session": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
+        },
+        "session": "8fc25f3f-0dea-46c9-ab39-585bbb80769a",
+        "threadOrConversationId": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
+      },
+      "revision": 1,
+      "run": "pairs-adoption-final",
+      "selectionRule": "fixed",
       "state": "running",
       "workspace": "pairs-adoption"
     }
