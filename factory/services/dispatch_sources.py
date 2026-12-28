@@ -164,11 +164,12 @@ def origin(d, req, raw, grant, ref, head):
     data = review["event"]["data"]
     require(data.get("base") and data["base"] != data["revision"], "no reviewed range to trace")
     revision, base = data["revision"], data["base"]
-    require(line.git(d, "merge-base", "--is-ancestor", revision, head) is not None
+    replay = line.replay(d, revision, head)
+    require((replay or line.git(d, "merge-base", "--is-ancestor", revision, head) is not None)
             and line.git(d, "merge-base", "--is-ancestor", base, revision) is not None,
             "cannot confirm the reviewed revision and base on the writer line")
     compare_record(d, cat, ident, revision, raw, "reviewed revision")
-    merge = line.bringing_merge(d, revision)
+    merge = replay or line.bringing_merge(d, revision)
     require(merge and line.git(d, "merge-base", "--is-ancestor", grant["line"], merge[1]) is not None,
             "no later bringing merge for the source")
     compare_record(d, cat, ident, merge[0], raw, "bringing merge")

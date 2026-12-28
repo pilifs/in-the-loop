@@ -6,7 +6,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "engine/python/itl_work", "factory/run", "factory/base/pairing", "factory/base/person",
-    "factory/base/problem", "factory/base/refs", "factory/rules/pair_dispatch", "factory/rules/standing", "factory/commands/dispatch",
+    "factory/base/problem", "factory/base/refs", "factory/base/pair_replay", "factory/rules/pair_dispatch", "factory/rules/standing", "factory/commands/dispatch",
     "factory/services/dispatch_delivery", "factory/services/dispatch_recipient",
     "factory/rules/blanket", "factory/services/dispatch_sources", "factory/services/dispatch_blanket",
     "factory/services/dispatch_blanket_limits", "factory/services/dispatch_blanket_audit", "factory/services/dispatch_impact",

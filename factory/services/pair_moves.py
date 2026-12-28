@@ -7,6 +7,7 @@ import uuid
 
 from engine.python import itl_work as itl
 from factory.base import pairing as seats
+from factory.base import pair_replay
 from factory.base.places import watcher_root
 from factory.base.problem import Problem
 from factory.base.refs import full_sha
@@ -97,10 +98,21 @@ def available(root, workspace):
         raise Problem("a managed run or queue owns this workspace")
 
 
+def incorporated(root, revision, tip, *, replay=True):
+    """Only an exact writer receipt permits leaving a clean, replayed parent."""
+    if landing.is_ancestor(root, revision, tip):
+        return True
+    if replay:
+        from .pair_evidence import LocalAuthority
+        return bool(pair_replay.resolve(LocalAuthority(root), revision, tip))
+    return False
+
+
 def ready(root, workspace, base=None):
     available(root, workspace)
     before, base = inspect(root), base or Line(root)
-    if before.dirty or not (landing.is_ancestor(root, before.parent, base.tip()) or base.keeps(before.parent)):
+    if before.dirty or not (incorporated(root, before.parent, base.tip(), replay=type(base) is Line)
+                            or base.keeps(before.parent)):
         raise Problem("finish edits and integrate the previous assignment before changing domains")
     return before
 
@@ -207,7 +219,7 @@ def sync(room, *, draft=False, partner=None, revision=None, finish=None):
             raise Problem("uncommitted edits, finish them or explicitly rebase a private draft with --draft")
         if before.parent == target:
             return dict(result="current", parent=target)
-        if not landing.is_ancestor(root, before.parent, tip):
+        if not incorporated(root, before.parent, tip, replay=not before.dirty and type(base) is Line):
             if finish or (not (partner and landing.is_ancestor(root, before.parent, target)) and not borrowed_parent(room.work, me, before)
                     and (partner or before.dirty or not base.keeps(before.parent))):
                 raise Problem("the parent contains unlanded work, preserve it for the watcher")

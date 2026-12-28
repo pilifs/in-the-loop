@@ -280,6 +280,24 @@ class Finish(unittest.TestCase):
                 row, = ledger.lookup(event=event, consumer="metrics", deliveries=True)
                 self.assertEqual((row["state"], row["due"]), ("blocked", 4102444800))
 
+    def test_a_replayed_parent_needs_the_actual_writer_mapping_for_both_seats(self):
+        from factory.base.refs import JOURNAL
+        receipt = desk.receipt()
+        receipt.update(schema="itl-commit-writer/v1", parents=[desk.BASE], tree="f"*40, phase=None,
+                       pairReplay=dict(version=1, original=desk.REV, request="1"*64))
+        receipt["evidence"]["tree"] = receipt["tree"]
+        self.writer.receipt.return_value = receipt
+        self.writer.ref = lambda name: desk.DESCRIPTOR if name == JOURNAL else None
+        self.writer.ancestor.side_effect = lambda old, new: old != desk.REV
+        pair_moves.landing.is_ancestor.side_effect = lambda root, old, new: old != desk.REV
+        self.assertEqual(self.finish(apply=False)["state"], "ready")
+        receipt["pairReplay"]["original"] = desk.TIP
+        self.assertEqual(self.finish()["state"], "stopped")
+        self.moves.assert_not_called()
+        receipt["pairReplay"]["original"] = desk.REV
+        for seat in (self.worker, self.reviewer):
+            self.assertEqual(self.finish(seat)["state"], "closed")
+
     def test_interruption_after_workspace_move_and_after_successful_close(self):
         w = self.worker
         def interrupted(*args, **kw):

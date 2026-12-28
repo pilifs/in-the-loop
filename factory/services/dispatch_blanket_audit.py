@@ -244,6 +244,9 @@ def landing(d, m, batch, part):
     except Problem:
         return "no matching review yet"
     revision = review["event"]["data"]["revision"]
+    head = line.tip(d)
+    if head and (span := line.replay(d, revision, head.decode("ascii"))):
+        revision = span[0]
     if line.git(d, "merge-base", "--is-ancestor", revision, "refs/remotes/origin/develop") is None:
         return "awaiting develop" if not line.missing(d, [revision]) else "not confirmed on develop"
     return "on develop · https://github.com/pilifs/in-the-loop/commit/" + revision

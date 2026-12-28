@@ -79,7 +79,7 @@ def preview_workspace(root, workspace, target):
     pair_moves.available(root, workspace)
     current = pair_moves.inspect(root, snapshot=False)
     require(not current.dirty and clean_on_disk(root), "Check jj status and preserve any uncommitted edits.")
-    require(pair_moves.landing.is_ancestor(root, current.parent, target),
+    require(pair_moves.incorporated(root, current.parent, target),
             "Workspace parent is unlanded. Preserve it for the watcher.")
     return current.parent
 

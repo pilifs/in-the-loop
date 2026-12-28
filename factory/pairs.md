@@ -149,7 +149,9 @@ ITL records both directions of the ownership claim together. The enrolled sessio
 The [watcher mailbox](mailbox.md#watcher-merge-requests) derives a merge
 request from matching final reports. Review is the default. Use `--clear`
 only for an unconditional final review of the worker's current handoff.
-Only the operator can enable automatic fast-forwards for the assigned watcher.
+Only the operator can enable automatic fast-forwards and clean replay for the
+assigned watcher. Continue to use the reviewed revision after a replay.
+`python3 factory change show REVISION` reports the admitted ID as `landedAs`.
 Integration and both participants' finish checks remain separate.
 
 ## Finish your own landed assignment

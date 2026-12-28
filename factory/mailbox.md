@@ -83,11 +83,14 @@ confers no authority. The watcher sees the revision and reason in its mailbox
 until the reports change, a participant closes or the revision reaches the line.
 A plain mailbox check, including a wait, never attempts a landing.
 
-**Automatic fast-forward** is a separate operator choice. In the operator's
+**Automatic linear landing** is a separate operator choice. In the operator's
 own terminal in this repository, use `python3 factory pairs merge-mode auto --watcher wat`.
 To turn it off use `python3 factory pairs merge-mode review`. The setting
 is bound to this watcher assignment and session. Changing the setting or
-replacing the watcher invalidates earlier clearances.
+replacing the watcher invalidates earlier clearances. This version uses a
+new setting so an earlier fast-forward-only choice cannot enable replay.
+Before enabling it, switch the installed reader and the participating
+checkouts together. Earlier readers require literal Git ancestry to close.
 
 Only for an unconditional clean verdict, after the worker's exact handoff
 and all required checks, the independent reviewer may add `--clear` to
@@ -95,15 +98,37 @@ and all required checks, the independent reviewer may add `--clear` to
 Do not use this flag for incomplete work, a condition, a pending decision or
 a blocker. A plain `reviewed` report always goes to manual review.
 
-The watcher's `merge-watch` handles at most one automatic attempt per call.
+The watcher's `merge-watch` handles at most one request per call.
 Repeat after a return, keeping one foreground watch. The canonical writer
-requires the current line as the reviewed base, a linear fast-forward,
-ordinary paths, current ownership and verified reports. It checks the
-installed hold reader and rechecks at admission. A conflict, diverged
-base, protected change, failed check or interrupted attempt needs the
-watcher. Check the original writer receipt and line before any manual action.
-Never repeat an uncertain attempt. No merge commit, push, promotion, hold
-release or pair closure is automated by this setting.
+checks the original reports, ownership, holds and the exact line again
+at admission. Automatic work must pass the path check on the incoming
+changes and any replayed result. New regular JSON defect records matching
+the register schema and filename are allowed. Earlier evidence, strategies,
+operator instructions, hooks and maintenance code remain protected.
+
+When the line has advanced independently, the writer copies the reviewed
+changes onto its tip in dependency order. It checks every copy's tree against
+Git's three-way result, preserves the author and message, and checks the
+whole result independently. It can flatten an unedited producer merge.
+A hand resolution, signed commit it cannot preserve, mismatched result or
+conflict needs the watcher. A true fast-forward keeps the original head.
+The editor's workspace stays put. Give `change show` and `pairs finish` the
+original full revision. The writer receipt identifies its admitted copy.
+
+**Manual review.** For a request that has not been attempted, inspect both
+reports and the exact preview. Only after the required decisions and existing
+landing authority are in place, the watcher can choose a linear landing with
+`python3 factory pairs merge-watch --reviewed REQUEST`. Use the full review
+request printed in the mailbox. It selects that review and line once. It
+cannot authorize other work or lift a hold. A changed line needs a fresh
+review. The automatic path never selects this option.
+
+On conflict or interruption, reconcile the original revision with the writer
+before taking further action. Once a conflict is confirmed, use the usual
+watcher procedure and `python3 factory change land REVISION` to prepare a
+resolution if needed. The normal manual path can still create a merge commit.
+Never retry an uncertain effect. No push, promotion, hold release or pair
+closure is automated by this setting.
 
 ## Assignment desk
 

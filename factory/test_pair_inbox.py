@@ -367,6 +367,8 @@ class MergeInbox(test_pairs.Sandbox):
         self.worker.join("W", "worker", "Maple", "first")
         self.reviewer.join("R", "reviewer", "Maple", "first")
         self.line = self.enterContext(patch.object(pair_evidence.LocalAuthority, "ref", return_value=self.base))
+        self.enterContext(patch.object(pair_evidence.LocalAuthority, "receipt", return_value=None))
+        self.enterContext(patch.object(self.merge, "ordinary_paths"))
         self.enterContext(patch.object(pair_evidence.LocalAuthority, "ancestor", side_effect=lambda a, b: a == self.base))
         self.enterContext(patch.object(pair_evidence, "writer", return_value=pairs.Writer(
             self.base, "c"*40, (pairs.Inclusion(self.tip, "outside"),))))
@@ -443,17 +445,33 @@ class MergeInbox(test_pairs.Sandbox):
         self.assertEqual(row["handoff"], self.hand)
         self.assertEqual(self.watcher.work.value(self.merge.ATTEMPT + row["id"]), (None, 0))
 
-    def test_changed_line_review_and_handoff_never_auto_merge(self):
+    def test_moved_line_can_replay_but_a_replaced_handoff_cannot_reuse_clearance(self):
         self.mode("auto")
         self.review(clear=True)
         self.line.return_value = "e"*40
-        self.assertIn("diverged", self.get()["merges"]["requests"][0]["reason"])
+        self.assertIn("clean replay", self.get()["merges"]["requests"][0]["reason"])
         self.line.return_value = self.base
         self.worker.status("handoff", "first", self.tip, self.base, self.file)
         self.assertFalse(self.get()["merges"]["requests"][0]["ready"])
         self.reviewer.status("blocked", "first")
         self.assertFalse(self.get()["merges"]["requests"])
         self.assertRaises(Problem, self.worker.status, "handoff", "first", self.tip, self.base, self.file, clear=True)
+
+    def test_manual_choice_needs_the_exact_current_request_and_retains_the_hold_check(self):
+        self.review()
+        original, = self.get()["merges"]["requests"]
+        land = Mock(return_value="attempted")
+        self.assertIsNone(self.merge.process(self.watcher, land))
+        self.line.return_value = "f"*40
+        self.assertRaises(Problem, self.merge.process, self.watcher, land, reviewed=original["reviewKey"])
+        row, = self.get()["merges"]["requests"]
+        self.assertRaises(Problem, self.merge.process, self.worker, land, reviewed=row["reviewKey"])
+        land.assert_not_called()
+        self.assertEqual(self.merge.process(self.watcher, land, reviewed=row["reviewKey"]), "attempted")
+        with patch.object(self.merge, "holds", side_effect=Problem("landing hold")):
+            self.assertRaisesRegex(Problem, "landing hold", self.merge.eligible, self.watcher, row["id"], self.tip, row["line"])
+        self.assertRaises(Problem, self.merge.process, self.watcher, land, reviewed=row["reviewKey"])
+        self.assertEqual(land.call_count, 1)
 
     def test_closed_reviewer_is_not_an_unknown_review(self):
         from factory import run

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T01:34:14.962Z",
-  "ended": "2026-12-28T13:55:01.392Z",
-  "duration_seconds": 303646,
+  "ended": "2026-12-28T14:37:16.588Z",
+  "duration_seconds": 306182,
   "stats": {
-    "turns": 19,
-    "api_calls": 648,
-    "tool_calls": 1168,
-    "tool_errors": 8,
-    "compactions": 3,
-    "peak_context_tokens": 447005,
+    "turns": 20,
+    "api_calls": 753,
+    "tool_calls": 1371,
+    "tool_errors": 9,
+    "compactions": 4,
+    "peak_context_tokens": 550034,
     "usage": {
-      "input_tokens": 2564372,
-      "output_tokens": 306133,
-      "cache_read_input_tokens": 136162565,
+      "input_tokens": 2694592,
+      "output_tokens": 350020,
+      "cache_read_input_tokens": 186863121,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 575,
-    "Bash": 542,
-    "apply_patch": 23,
+    "exec": 678,
+    "Bash": 625,
+    "apply_patch": 40,
     "followup_task": 18,
     "list_agents": 3,
     "spawn_agent": 3,
@@ -42,9 +42,13 @@
   "files_touched": [
     "docs/architecture.md",
     "factory/README.md",
+    "factory/base/pair_replay.py",
     "factory/commands/changes.py",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
+    "factory/dispatch_bundle.py",
+    "factory/landing/commit_writer.py",
+    "factory/landing/pair_replay.py",
     "factory/landing/writer_ledger.py",
     "factory/landing/writer_workspace.py",
     "factory/mailbox.md",
@@ -52,11 +56,16 @@
     "factory/pairs.md",
     "factory/queue-assign.md",
     "factory/rules/pair_receive.py",
+    "factory/services/dispatch_blanket_audit.py",
+    "factory/services/dispatch_line.py",
     "factory/services/dispatch_queue.py",
     "factory/services/dispatch_recipient.py",
+    "factory/services/dispatch_sources.py",
+    "factory/services/pair_evidence.py",
     "factory/services/pair_finish.py",
     "factory/services/pair_inbox.py",
     "factory/services/pair_merges.py",
+    "factory/services/pair_moves.py",
     "factory/services/pair_receive.py",
     "factory/services/pairs.py",
     "factory/services/queue_authority.py",
@@ -114,24 +123,38 @@
     {
       "index": 3,
       "started": "2026-12-27T06:19:42.841Z",
-      "ended": "2026-12-28T13:55:01.392Z",
-      "turns": 7,
-      "api_calls": 265,
+      "ended": "2026-12-28T14:36:52.335Z",
+      "turns": 8,
+      "api_calls": 365,
       "usage": {
-        "input_tokens": 918266,
-        "output_tokens": 94663,
-        "cache_read_input_tokens": 72893971,
+        "input_tokens": 1021240,
+        "output_tokens": 137958,
+        "cache_read_input_tokens": 123484876,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 447005
+      "peak_context_tokens": 550034
+    },
+    {
+      "index": 4,
+      "started": "2026-12-28T14:36:52.344Z",
+      "ended": "2026-12-28T14:37:16.588Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 27246,
+        "output_tokens": 592,
+        "cache_read_input_tokens": 109651,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 33416
     }
   ],
   "log": {
-    "sha256": "4255aff445b09cf203ffca18dbe6ca9f4d8057dee3576decd0405a6be1b30ba2",
-    "bytes": 11996776,
-    "lines": 5002,
+    "sha256": "679ba194cb153ce4a1f862e8730ed14030cdffd2efa84ca1f904d5d39082eddd",
+    "bytes": 13205492,
+    "lines": 5814,
     "gzip_bytes": null,
-    "cutId": "a25665b1e1921032063f0d007175811ca00382643604a649999f176a5afbe9d3",
+    "cutId": "0f76c7f2d1c32c113ec5e794f9a43a247e253132d2ada7bcefa0e206c4d5d798",
     "generation": 1,
     "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
   },
@@ -232,6 +255,14 @@
       "summary": "Keep background metrics out of pair completion and agent status",
       "body": "Check the incoming and admitted revisions against the indexed writer journal while leaving the metrics delivery entirely to integration. Agent change status uses the same filter. Operator queries and the writer still see all deliveries, including retries and failures.\n\nReproduced the wait with two deliveries and a notification across an incoming revision and its merge. Both editors can now close after the notification settles, with the original ledger entries intact. All 318 selected test targets passed and 240 replays agreed.",
       "log_sha256": "4255aff445b09cf203ffca18dbe6ca9f4d8057dee3576decd0405a6be1b30ba2"
+    },
+    {
+      "change_id": "nooxsnrrnutlkrptqnqrlvvvpnrupurn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay clean pair handoffs onto the current writer line",
+      "body": "Keep direct fast-forwards intact. Compare individual jj copies with Git and require the final tree to match a clean merge. A receipt connects the reviewed head to its admitted copy for dispatch, status and both workspace closures. Keep conflicts and protected work with the watcher.\n\nChecked disposable writer admissions, a line change during evaluation, retained holds, divergent work and receipt recovery. All 317 selected test targets passed and 240 replays agreed. No installation or live mode change.",
+      "log_sha256": "679ba194cb153ce4a1f862e8730ed14030cdffd2efa84ca1f904d5d39082eddd"
     }
   ],
   "logs": {
@@ -304,6 +335,15 @@
       "lines": 5002,
       "gzip_bytes": null,
       "cutId": "a25665b1e1921032063f0d007175811ca00382643604a649999f176a5afbe9d3",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    },
+    "679ba194cb153ce4a1f862e8730ed14030cdffd2efa84ca1f904d5d39082eddd": {
+      "url": null,
+      "bytes": 13205492,
+      "lines": 5814,
+      "gzip_bytes": null,
+      "cutId": "0f76c7f2d1c32c113ec5e794f9a43a247e253132d2ada7bcefa0e206c4d5d798",
       "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
       "generation": 1
     }

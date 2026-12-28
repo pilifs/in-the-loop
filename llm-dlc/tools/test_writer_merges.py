@@ -81,8 +81,13 @@ class Merges(unittest.TestCase):
         def land(sha, *options, **kwargs):
             return f.cli("land-candidate", sha, *options)
 
+        service = f.commit("Service advanced", {"docs/service.md": "Service\n"})
+        f.send("service", service)
         with mock.patch.object(person, "actor", return_value=watcher.actor):
-            self.assertEqual(pair_merges.process(watcher, land)["after"], incoming)
+            landed = pair_merges.process(watcher, land)
+        self.assertEqual(landed["parents"], [service])
+        self.assertNotEqual(landed["after"], incoming)
+        self.assertEqual(landed["pairReplay"]["original"], incoming)
         self.assertIsNone(pair_merges.process(watcher, self.fail))
 
     @cost("tool")
@@ -98,12 +103,14 @@ class Merges(unittest.TestCase):
         self.assertEqual(f.authority.ref(commit_writer.LINE), f.base)
 
     @cost("tool")
-    def test_watcher_request_never_merges_or_rebuilds_a_moved_candidate(self):
-        from factory.services import pair_merges
+    def test_watcher_forward_then_clean_replay_has_one_parent_and_one_receipt(self):
+        from factory.services import pair_merges, pair_evidence, dispatch_line, pair_moves
+        from factory.commands import changes
         f = self.set_writer()
         first = f.commit("Reviewed head", {"one": "first\n"})
         f.jj("new", f.base)
-        second = f.commit("Other work", {"two": "second\n"})
+        f.commit("Other work", {"two": "second\n"})
+        second = f.commit("Keep this message", {"three": "third\n"})
         f.jj("new", f.base)
         request = "d"*64
         with (mock.patch.object(pair_merges, "fence", return_value=None) as guard,
@@ -113,9 +120,87 @@ class Merges(unittest.TestCase):
             self.assertGreaterEqual(guard.call_count, 2)
             for call in guard.call_args_list:
                 self.assertEqual(call.args[1:], (request, first, f.base))
-            with self.assertRaisesRegex(commit_writer.WriterError, "fast-forward"):
-                writer_workspace.land_candidate(sync.services(), f.authority, second, pair_request=request, pair_fence=guard)
-        self.assertEqual(f.authority.ref(commit_writer.LINE), first)
+            replay = f.cli("land-candidate", second, "--pair-request", request)
+            after = replay["after"]
+            self.assertNotEqual(after, second)
+            self.assertFalse(f.authority.ancestor(second, after))
+            self.assertEqual(f.authority.call("rev-parse", after+"^^").decode().strip(), first)
+            self.assertEqual(f.authority.call("log", "--format=%s", first+".."+after).splitlines(),
+                             [b"Keep this message", b"Other work"])
+            self.assertEqual(f.authority.call("show", after+":one"), b"first\n")
+            self.assertEqual(f.authority.call("show", after+":three"), b"third\n")
+            self.assertEqual(f.cli("land-candidate", second, "--pair-request", request)["after"], after)
+        result, = pair_evidence.writer(f.authority, [second]).results
+        self.assertEqual((result.state, result.incoming, result.after), ("accepted", second, after))
+        self.assertTrue(pair_moves.incorporated(f.root, second, after))
+        with mock.patch.object(dispatch_line, "repository", return_value=f.root):
+            self.assertEqual(dispatch_line.missing(None, [second], strict=True), [])
+            self.assertEqual(dispatch_line.replay(None, second, after), (after, first))
+            self.assertIsNone(dispatch_line.replay(None, second, first))
+            old = f.authority.ref(commit_writer.JOURNAL)
+            with mock.patch.object(dispatch_line, "JOURNAL", f.base):
+                self.assertEqual(dispatch_line.missing(None, [second], strict=True), [second])
+            self.assertEqual(f.authority.ref(commit_writer.JOURNAL), old)
+        with mock.patch.object(changes, "ROOT", f.root):
+            self.assertEqual(changes.show(second).data["landedAs"], after)
+        self.assertEqual(f.authority.ref(commit_writer.LINE), after)
+
+    @cost("tool")
+    def test_moving_service_line_rebuilds_only_the_disposable_replay(self):
+        f = self.set_writer()
+        incoming = f.commit("Reviewed", {"one": "one\n"})
+        f.jj("new", f.base)
+        old = f.commit("Other work", {"other": "two\n"})
+        service = f.commit("Service", {"projection": "three\n"})
+        f.send("earlier", old)
+        original, seen = writer.Evidence.evaluate, []
+
+        def race(check, request, satisfied):
+            if request["submission"].startswith("land-candidate/"):
+                seen.append(request)
+                if len(seen) == 1:
+                    f.send("service", service, expected=old)
+            return original(check, request, satisfied)
+
+        with mock.patch.object(writer.Evidence, "evaluate", race):
+            result = writer_workspace.land_candidate(sync.services(), f.authority, incoming,
+                                                     pair_request="d"*64, pair_fence=lambda *a, **kw: None)
+        self.assertEqual([r["before"] for r in seen], [old, service])
+        self.assertEqual(result["parents"], [service])
+        self.assertEqual(result["predecessor"], seen[0]["attempt"])
+        self.assertEqual(result["pairReplay"]["original"], incoming)
+        self.assertFalse(f.jj("log", "--no-graph", "-r", "visible_heads() & " + seen[0]["candidate"], "-T", "commit_id"))
+        self.assertEqual(f.authority.call("show", result["after"]+":projection"), b"three\n")
+
+    @cost("tool")
+    def test_pair_conflict_never_moves_the_line_or_creates_a_resolution_workspace(self):
+        f = self.set_writer()
+        incoming = f.commit("One claim", {"shared": "first\n"})
+        f.jj("new", f.base)
+        other = f.commit("Another claim", {"shared": "second\n"})
+        f.send("service", other)
+        with mock.patch.object(writer_workspace, "_resolution", side_effect=AssertionError("automatic resolution")):
+            with self.assertRaisesRegex(commit_writer.WriterError, "Conflicting changes.*shared"):
+                writer_workspace.land_candidate(sync.services(), f.authority, incoming,
+                                                pair_request="e"*64, pair_fence=lambda *_: None)
+        self.assertEqual(f.authority.ref(commit_writer.LINE), other)
+        self.assertIsNone(f.authority.receipt("land-candidate/" + incoming))
+
+    @cost("tool")
+    def test_automatic_fault_record_exception_preserves_protected_paths_and_prior_evidence(self):
+        from factory.services import pair_merges
+        f = self.set_writer()
+        name = "esc-" + "a"*32
+        path = "llm-dlc/regressions/" + name + ".json"
+        record = dict(id=name, symptom="Loss", evidence="Test", next="Review", stage="review", paths=["part"])
+        valid = f.commit("A fault", {path: json.dumps(record)})
+        pair_merges.ordinary_paths(f.root, f.base, valid)
+        for file, content in [(path, json.dumps(dict(record, next="New"))), ("CLAUDE.md", "Rules"),
+                              ("llm-dlc/regressions/esc-" + "c"*32 + ".json", "{}"), (".claude/settings.json", "{}")]:
+            f.jj("new", valid)
+            changed = f.commit("Protected", {file: content})
+            with self.assertRaisesRegex(pair_merges.Problem, "protected"):
+                pair_merges.ordinary_paths(f.root, f.base, changed)
 
     def test_replaying_a_landing_stops_at_a_reopened_resolution_workspace(self):
         head = "a" * 40

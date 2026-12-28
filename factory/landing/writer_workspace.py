@@ -336,7 +336,7 @@ def check_selection(authority, selected):
     if queue_state.watcher_root(root).resolve() != root.resolve() or selected["mode"] != authority.mode():
         return "integration workspace or writer generation changed"
     if selected.get("pairRequest"):
-        return "watcher fast-forward attempts require manual reconciliation, not resume"
+        return "automatic pair landings require manual reconciliation after an interruption"
     if name := selected.get("workspace"):
         folder = jj(root, "workspace", "root", "--name", name)
         if (early_setup.is_workspace(name) or review_owner(root, name)
@@ -603,19 +603,28 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         if resolve() != incoming or authority.mode() != mode:
             return "producer head or writer generation changed"
         if pair_request:
+            if _request is not None and _request["candidate"] != incoming:
+                # The replay has new commit IDs. Check the original ownership
+                # again as well as the writer's ordinary candidate checks.
+                check_owners(authority, old, incoming)
+                return pair_fence(root, pair_request, incoming, old, candidate=_request["candidate"])
             return pair_fence(root, pair_request, incoming, old)
 
     previous = None
-    for _ in range(1 if pair_request else 3):
+    for _ in range(3):
         with asking():
-            if pair_request and _movement(authority, old, incoming) != "forward":
-                raise WriterError("the line is not a fast-forward to the requested revision", reason="fence")
+            old = authority.ref(LINE)
+            movement = _movement(authority, old, incoming)
+            if pair_request and movement == "already":
+                raise WriterError("The original revision is already on the line. Reconcile the request.", reason="fence")
             if reason := fence():
                 raise WriterError(reason, reason="fence")
-            if not pair_request:
-                old = authority.ref(LINE)
             candidate = incoming
-            if _movement(authority, old, incoming) == "merge":
+            copies = []
+            if pair_request and movement == "merge":
+                from factory.landing import pair_replay
+                candidate = pair_replay.linear_candidate(authority, old, incoming, copies)
+            elif movement == "merge":
                 try:
                     candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
                 except SourceConflict as conflict:
@@ -652,15 +661,20 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
                 if candidate != incoming:
                     abandon_candidate(root, candidate)
 
+        replay = pair_request and candidate != incoming
+        integration = (dict(version=2, incoming=incoming, candidate=candidate, kind="pair-replay", before=old)
+                       if replay else _selected_integration(authority, target, folder, old, incoming, candidate))
         result = submit(services, authority, submission, old, candidate, producer_root=folder,
                         producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection,
-                        integration=_selected_integration(authority, target, folder, old, incoming, candidate))
-        if result["state"] == "blocked" and candidate != incoming:
+                        integration=integration)
+        if result["state"] == "blocked" and candidate != incoming and not replay:
             abandon_candidate(root, candidate, failed=True)
         if result["state"] != "stale":
             return _retire_resolution(authority, target, folder, incoming, result)
         previous = result["attempt"]
-        if candidate != incoming:
+        if copies:
+            pair_replay.discard(root, copies)
+        elif candidate != incoming:
             abandon_candidate(root, candidate)
     return result
 

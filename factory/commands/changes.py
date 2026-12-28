@@ -5,7 +5,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from ..areas import ROOT, Said, load, tool
-from ..base import person
+from ..base import pair_replay, person
 from ..base.refs import LINE, PLACES
 from ..run import CHANGE, LATER, NO, START, WRONG, Answer, Refused, command
 from ..words import cut, when
@@ -48,6 +48,8 @@ def said_line(data: dict) -> list[str]:
 def said(data: dict) -> list[str]:
     on = [name for name, there in data["on"].items() if there]
     lines = [f"{data['commit'][:12]}  {data['summary']}", f"  made {when(data['made'])}, {'on ' + ', '.join(on) if on else 'not landed'}"]
+    if data.get("landedAs"):
+        lines.append(f"  reviewed {data['commit'][:12]} landed as {data['landedAs'][:12]} by clean replay")
     if "the line" in on:
         states = Counter(d["state"] for d in data["followUp"])
         lines.append("  follow-up work: " + (", ".join(f"{n} {s}" for s, n in states.most_common()) or "none on record"))
@@ -65,13 +67,20 @@ def show(revision="HEAD"):
     if data is None:
         raise Refused(f"no commit {revision} here. Give a Git commit ID")
     data["followUp"] = []
+    if not data["on"].get("the line") and (line_tip := git("rev-parse", "--verify", "--quiet", LINE)):
+        authority = load("factory.landing.commit_writer").Authority(ROOT)
+        if admitted := pair_replay.resolve(authority, data["commit"], line_tip):
+            data["landedAs"] = admitted
+            data["on"] = {name: git("merge-base", "--is-ancestor", admitted, ref) is not None
+                          for name, ref in PLACES if name in data["on"]}
     if data["on"].get("the line"):
         import sqlite3
         writer = load("factory.landing.commit_writer").Authority(ROOT)
         try:
             with load("factory.landing.writer_ledger").Ledger(writer.directory / "events.sqlite", readonly=True) as ledger:
-                data["followUp"] = ledger.lookup(commit=data["commit"], deliveries=True,
-                                                 include_metrics=not person.in_agent_session())
+                for sha in dict.fromkeys((data["commit"], data.get("landedAs", data["commit"]))):
+                    data["followUp"].extend(ledger.lookup(commit=sha, deliveries=True,
+                                                         include_metrics=not person.in_agent_session()))
         except (sqlite3.Error, ValueError) as exc:
             raise Refused(f"cannot read follow-up work for {data['commit'][:12]} on the line: {exc}", LATER) from None
     return Answer(said(data), data)
@@ -239,6 +248,8 @@ def landing(revision: str, *words, **how) -> Answer:
         why = f"{revision} does not land as it is" if done.code else "no writer receipt, check the line before retrying"
         return Answer([f"{why} (exit {done.code})", *done.end()], {**receipt, "exit": done.code, "log": str(done.log)}, code=NO)
     lines = said_landing(receipt)
+    if source := receipt.get("pairReplay"):
+        lines.append(f"  reviewed {source['original']} landed as {receipt['after']} by clean replay")
     view = receipt.get("workspaceView") or {}
     if view.get("state") == "pending":
         lines.append(f"  workspace refresh pending: {view.get('reason') or 'check its status'}")

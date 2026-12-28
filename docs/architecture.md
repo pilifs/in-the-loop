@@ -49,8 +49,12 @@ A [watcher merge request](../factory/mailbox.md#watcher-merge-requests)
 is a view of two current editor reports. A completed review can still have
 blockers. Automatic admission requires explicit reviewer clearance for the
 particular handoff under the operator's current watcher setting. The writer
-checks this again before admission and cannot build a replacement merge on a
-moving line. A recorded attempt with no confirmed result requires reconciliation.
+checks this again before admission. It can replay the cleared work on a newer
+line only when the individual copies agree with the clean combined tree.
+The original stays pinned in the private request. The accepted writer
+descriptor binds it to the admitted head. A matching tree or title alone
+cannot satisfy a waiting delivery or release a workspace. A recorded attempt
+with no confirmed result requires reconciliation.
 
 In a [blanket window](../factory/pairs.md#use-a-time-limited-blanket-approval),
 the operator authorizes a range of work. The advisor writes the message.

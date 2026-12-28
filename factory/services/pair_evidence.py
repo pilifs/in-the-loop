@@ -8,7 +8,7 @@ import subprocess
 import time
 
 from engine.python import itl_work
-from factory.base import pairing
+from factory.base import pair_replay, pairing
 from factory.base.problem import Problem
 from factory.base.refs import JOURNAL, LINE, full_sha
 from factory.landing.commit_writer import Authority
@@ -239,13 +239,14 @@ def inclusion(authority, incoming, line, journal):
         before, after, candidate, descriptor = (full_sha(receipt[k]) for k in ("before", "after", "candidate", "descriptor"))
         evidence = receipt["evidence"]
         integrity = evidence["integrity"]
-        valid = (receipt["submission"] == submission and included and evidence["checkedBase"] == before
+        replayed = pair_replay.valid(receipt, incoming)
+        valid = (receipt["submission"] == submission and (included or replayed) and evidence["checkedBase"] == before
                  and type(integrity["errors"]) is int and integrity["errors"] == 0
                  and authority.ancestor(descriptor, journal) and authority.ancestor(authority.current_revision(after), line))
         if receipt["state"] == "accepted":
             valid = (valid and receipt["kind"] == "CommitLanded" and integrity["status"] == "passed"
                      and candidate == after == evidence["candidate"] and authority.ancestor(before, after)
-                     and authority.ancestor(incoming, candidate))
+                     and (authority.ancestor(after, line) if replayed else authority.ancestor(incoming, candidate)))
         else:
             valid = (valid and receipt["state"] == "satisfied" and receipt["kind"] == "SubmissionSatisfied"
                      and before == after and candidate == incoming and authority.ancestor(incoming, before)

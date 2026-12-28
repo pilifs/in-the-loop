@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import re
 import subprocess
 
 from factory.base.problem import Problem
-from factory.base.refs import LINE
-from factory.rules.pair_dispatch import HIDDEN, landed, require
+from factory.base import pair_replay
+from factory.base.refs import JOURNAL, LINE, OID, PREFIX, key
+from factory.rules.pair_dispatch import HIDDEN, decode, landed, require
 
 
 def repository(d):
@@ -50,6 +52,29 @@ def tip(d, *, strict=False):
     return git(d, "rev-parse", "--verify", LINE + "^{commit}", strict=strict)
 
 
+def replay(d, revision, head):
+    """The installed reader uses its own Git transport, never an editable checkout reader."""
+    if not re.fullmatch(OID, head) or not re.fullmatch(OID, revision):
+        return None
+    ref = PREFIX + "accepted/" + key("land-candidate/" + revision)
+    oid = git(d, "rev-parse", "--verify", "--quiet", ref)
+    if not oid or not re.fullmatch(OID.encode(), oid):
+        return None
+    raw = git(d, "cat-file", "commit", oid.decode("ascii"), raw=True)
+    if not raw:
+        return None
+    try:
+        doc = decode(raw.partition(b"\n\n")[2])
+    except Problem:
+        return None
+    if (pair_replay.valid(doc, revision)
+            and git(d, "merge-base", "--is-ancestor", oid.decode("ascii"), JOURNAL) is not None
+            and git(d, "merge-base", "--is-ancestor", doc["before"], doc["after"]) is not None
+            and git(d, "merge-base", "--is-ancestor", doc["after"], head) is not None):
+        return doc["after"], doc["before"]
+    return None
+
+
 def missing(d, revisions, *, strict=False):
     """Only verification needs a diagnosis. Observers keep an uncertain landing pending."""
     if not revisions:
@@ -58,7 +83,7 @@ def missing(d, revisions, *, strict=False):
     if not head:
         return list(revisions)
     absent = [rev for rev in revisions if git(d, "merge-base", "--is-ancestor", rev, head.decode("ascii"),
-                                             strict=strict) is None]
+                                             strict=strict) is None and not replay(d, rev, head.decode("ascii"))]
     if tip(d, strict=strict) != head:
         require(not strict, "cannot check the writer line while it is moving, retry the original request")
         return list(revisions)
@@ -209,6 +234,10 @@ def confirmation(d, revisions):
     from .dispatch_permission import utc
     lines = []
     for revision in revisions:
+        head = tip(d)
+        if head and (span := replay(d, revision, head.decode("ascii"))):
+            lines.append(f"{revision[:12]} landed as {span[0][:12]} by clean replay · checked {utc(d.clock())}\n")
+            continue
         at = introduction(d, revision)
         detail = f"since the merge dated {at}" if at else f"checked {utc(d.clock())}"
         lines.append(f"{revision[:12]} is on the line · {detail}\n")

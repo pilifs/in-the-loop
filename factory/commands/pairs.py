@@ -365,7 +365,7 @@ def status(room, state, phase, *, rev="", base="", report="", clear=False):
     For either role use blocked with --report for a required decision. Name
     the decision, who owns it, what it stops and what permits a return.
     Only a reviewer with a clean verdict on the worker's current handoff may
-    add --clear to reviewed. This permits a fast-forward check in auto mode.
+    add --clear to reviewed. This permits a direct fast-forward or clean replay in auto mode.
     Use waiting for a routine wait and incomplete for an unfinished check.
     Keep the reason in the report. Handoff shows the observed review gap."""
     identity = room.status(state, phase, rev or None, base or None, report or None, **({"clear": True} if clear else {}))
@@ -386,7 +386,7 @@ def status(room, state, phase, *, rev="", base="", report="", clear=False):
 def merge_mode(room, mode, *, watcher=""):
     """Set review (default) or auto --watcher NAME in the operator's terminal.
 
-    Auto permits only a newly cleared fast-forward. Switching back to review
+    Auto permits only a newly cleared fast-forward or clean replay. Switching back to review
     invalidates outstanding clearance. A replacement watcher starts in review.
     """
     from ..services import pair_merges
@@ -396,18 +396,22 @@ def merge_mode(room, mode, *, watcher=""):
 
 @command("pairs merge-watch", CHANGE)
 @participant
-def merge_watch(room, *, wait: "SECONDS" = 0):
-    """Watcher only. Check merge mail and try one cleared fast-forward in auto mode.
+def merge_watch(room, *, wait: "SECONDS" = 0, reviewed: "REQUEST" = ""):
+    """Watcher only. Fast-forward or replay one clean, cleared handoff in auto mode.
 
     --wait 1 to 300 watches for mailbox changes when nothing can run now.
-    Repeat after each return. Review mode only reports. Never pushes.
+    Repeat after each return. Review mode only reports unless the authorized
+    watcher explicitly selects --reviewed REQUEST after checking both reports,
+    the preview and all required decisions. A conflict stays manual. Never pushes.
     """
     from ..services import pair_inbox, pair_merges
     from .changes import landing
     if not 0 <= wait <= 300:
         raise Problem("Use a wait between 0 and 300 seconds.")
+    if reviewed and wait:
+        raise Problem("Review one current request or watch for changes, separately.")
     try:
-        answer = pair_merges.process(room, landing)
+        answer = pair_merges.process(room, landing, reviewed=reviewed or None)
         if answer is not None:
             return answer
         mail = pair_inbox.mailbox(room, wait=wait)

@@ -636,7 +636,10 @@ class Authority:
         name = PREFIX + "attempts/" + key(request["attempt"])
         by_submission = PREFIX + "submissions/" + key(submission) + "/" + key(request["attempt"])
         by_candidate = PREFIX + "candidates/" + candidate + "/" + key(request["attempt"])
-        frozen = self.compose(request, [candidate, expected])
+        # The original head is not necessarily an ancestor of a replay. Keep it
+        # reachable through the private request, never as an extra line parent.
+        originals = [selection["incoming"]] if selection and selection.get("pairRequest") else []
+        frozen = self.compose(request, [candidate, expected, *originals])
         oid = frozen[0]
         # Save the observation beside the event. A retry must still find the same request and pin.
         if origin is not None:
@@ -879,6 +882,12 @@ class Authority:
                 "policy": request["policy"],
                 "evidence": evidence,
             }
+            selected = request.get("selection", {})
+            if selected.get("pairRequest") and selected["incoming"] != new:
+                from factory.base import pair_replay
+                doc["pairReplay"] = dict(version=1, original=selected["incoming"], request=selected["pairRequest"])
+                if not fence or not pair_replay.valid(doc, selected["incoming"]):
+                    raise WriterError("invalid automatic replay receipt", reason="fence")
             oid = records.descriptor(doc, [previous])
             line = f"verify {LINE} {old}" if satisfied else f"update {LINE} {new} {old}"
             pin = [] if satisfied or records.oid(checked) else [f"create {checked} {oid}"]
