@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-28T04:03:06Z",
-  "ended": "2026-12-28T04:19:24Z",
-  "duration_seconds": 978,
+  "ended": "2026-12-28T04:19:51Z",
+  "duration_seconds": 1005,
   "stats": {
     "turns": 1,
-    "api_calls": 75,
-    "tool_calls": 159,
+    "api_calls": 79,
+    "tool_calls": 163,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 511789,
     "usage": {
-      "input_tokens": 815301,
-      "output_tokens": 78403,
-      "cache_read_input_tokens": 21876108,
+      "input_tokens": 826093,
+      "output_tokens": 79415,
+      "cache_read_input_tokens": 21998984,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 73,
+    "Bash": 76,
     "Read": 69,
-    "Edit": 8,
+    "Edit": 9,
     "manage_task": 8,
     "Write": 1
   },
@@ -60,24 +60,24 @@
     {
       "index": 1,
       "started": "2026-12-28T04:17:20Z",
-      "ended": "2026-12-28T04:19:24Z",
+      "ended": "2026-12-28T04:19:51Z",
       "turns": 0,
-      "api_calls": 11,
+      "api_calls": 15,
       "usage": {
-        "input_tokens": 45946,
-        "output_tokens": 3239,
-        "cache_read_input_tokens": 236192,
+        "input_tokens": 56738,
+        "output_tokens": 4251,
+        "cache_read_input_tokens": 359068,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 29978
+      "peak_context_tokens": 34621
     }
   ],
   "log": {
-    "sha256": "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d",
-    "bytes": 1539122,
-    "lines": 241,
+    "sha256": "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599",
+    "bytes": 1551227,
+    "lines": 249,
     "gzip_bytes": null,
-    "cutId": "5b2bb3d3006776720f935e212851b2d26247c0ead126f63e267619d258bf477d",
+    "cutId": "d7653cb6cf2821e0c70ce244f7d8b6d724b65f936f965c7f15277f6692eac3ef",
     "generation": 1,
     "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59"
   },
@@ -90,6 +90,14 @@
       "summary": "Keep all seven Quick Python preview lines in lib/README.md",
       "body": "After Quick request (e993ebfcafb4) and Python worker limit (018275ebf156) were added to quick_tests.show_preview, lib/README.md still described five Quick Python preview lines and sliced them with sed -n '/^Quick Python preview/,+4p', dropping Static discovery and the redraw/non-permission line. Update lib/README.md to seven lines (+6p), record esc-9fd4bd2b259641ea88789f4001b61556 with its strategy entry and lib/tests/costs.json inventory update, and add Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows in lib/tools/test_quick_history.py.\n\nVerified: reproduced failure on 6343288588d6 in run 8adea9b1e94c49a9ab8f61164c465366; fixed lib/README.md passed all 21 quick tests in lib/tools/test_quick_history.py in run 171b97216c1f4594a939b27e02a20aed (5 default-tier tests >0.2s filtered; slower suite not run). Also verified test_costs.py lint, doc_links.py --changed, and factory test strategy lib/tools/test_quick_history.py.",
       "log_sha256": "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d"
+    },
+    {
+      "change_id": "mqnqsymnwkpsxzmrxrqstzrrpwnywqmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the preview guide regression to its verified fix",
+      "body": "Associate esc-9fd4bd2b259641ea88789f4001b61556 with prepared fix commit 42ecb6669aa6fb797fff69b7098a870e4b20906e (prmpkoos). Verified with python3 factory test escapes --needs-work --changed --from 6343288588d6 --full (0 of 3 records need work; 3 linked, 3 demonstrated).",
+      "log_sha256": "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599"
     }
   ],
   "logs": {
@@ -99,6 +107,15 @@
       "lines": 241,
       "gzip_bytes": null,
       "cutId": "5b2bb3d3006776720f935e212851b2d26247c0ead126f63e267619d258bf477d",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599": {
+      "url": null,
+      "bytes": 1551227,
+      "lines": 249,
+      "gzip_bytes": null,
+      "cutId": "d7653cb6cf2821e0c70ce244f7d8b6d724b65f936f965c7f15277f6692eac3ef",
       "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
       "generation": 1
     }
