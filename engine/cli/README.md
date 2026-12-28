@@ -253,6 +253,33 @@ to check the links' scope before attributing a step. The index opens
 session details and skips application payloads.
 [Python example](../python/events.md#find-a-recorded-session)
 
+### Resume work after a tool failure
+
+Use an invocation ID to check one step or a session ID or number to check all its
+invocations. For example, after [recording a Codex turn](#follow-the-tools-in-a-codex-turn), run
+
+```sh
+itl show "$step" --tool-summary
+itl show "$step" --tool-summary --at "$head" --offline "$copy"
+```
+
+The summary reads the same checked turns as [the full report](#read-recorded-tools-in-a-program).
+It lists every failed, cancelled, unfinished or ambiguous call, even after the three-call
+preview. Follow the printed `itl events inspect` command to the finish or, if absent,
+the start. The links keep the journal head and offline directory. The last link opens
+all calls with `--tools --json` at that head. A wrapper can exit zero despite a failed
+tool. The next recorded success follows journal finish order and may be unrelated.
+
+A missing turn leaves tool activity unknown. An explicit capture failure, an interruption
+and a finish with unknown status each keep their own evidence. Native OpenCode reports
+tools only at completion. Other unpaired finishes have a missing start. Counts of gaps,
+status and nonzero exits can overlap.
+
+Token figures cover recorded steps in the selected invocations, grouped by source and
+capture basis. Missing counts are `?`. A known subtotal covers just the available
+counts. Fresh input, cache writes and cache reads are separate. Output already includes
+reasoning. Keep the reading private.
+
 ### Read recorded tools in a program
 
 Run `itl show --tools --json` for the latest session. Put a session number,

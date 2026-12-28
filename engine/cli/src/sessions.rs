@@ -380,7 +380,7 @@ fn consumer(out: &mut Vec<u8>, details: &Details, step: &Step, role: &str, suffi
 }
 
 #[derive(PartialEq)]
-pub enum Display { List, ListJson, Preview, Tools, ToolsJson }
+pub enum Display { List, ListJson, Preview, Tools, ToolsJson, ToolSummary }
 
 fn recent(view: &itl_standard::View) -> impl Iterator<Item = &Invocation> {
     let mut seen = HashSet::new();
@@ -504,6 +504,9 @@ pub fn show(store: &Store, history: crate::report::History,
     view.session(session).ok_or_else(|| format!("unknown session or invocation, see itl sessions{suffix}"))?;
     if display == Display::ToolsJson {
         return crate::events::tools(store, history, Some(selected), out);
+    }
+    if display == Display::ToolSummary {
+        return crate::events::tool_summary(store, history, selected, suffix, out);
     }
     let workflow = Workflow::read(&history.ok_or("no recorded history")?)?;
     let steps = workflow.steps.iter().map(|s| (s.invocation, s)).collect();

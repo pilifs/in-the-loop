@@ -469,6 +469,9 @@ single-page command once per page.
 
 ## Build a check from one recorded turn
 
+For a quick read, [open the tool summary](../cli/README.md#resume-work-after-a-tool-failure)
+with `itl show INVOCATION --tool-summary`. It links to the same events and full structured reading.
+
 A client can report a completed turn even when a tool failed. Say you want
 a local list of failures to review before landing a fix. Run the
 [offline fixture](../cli/README.md#record-tools-while-a-command-runs) in a

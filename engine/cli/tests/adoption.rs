@@ -2982,6 +2982,14 @@ fn declared_codex_turns_keep_only_metadata_and_pair_explicit_tool_calls() {
     assert_eq!(full.matches("web_search  no recorded finish").count(), 2);
     assert!(full.contains("web_search  finished, result not reported  no recorded start"));
     assert!(full.contains(&format!("itl events inspect {}", rows[3]["id"].as_str().unwrap())));
+    let summary = cli(&["show",step,"--tool-summary"]);
+    assert!(summary.contains("1 unknown status  ·  2 missing finish  ·  2 missing start"), "{summary}");
+    assert_eq!(summary.matches("web_search  missing finish").count(), 2);
+    assert!(summary.contains("web_search  unknown status  missing start"));
+    assert!(summary.contains("wrapper Exit(17)") && !summary.contains("private-"));
+    for row in [&rows[3], &rows[4], &rows[5], &rows[6]] {
+        assert!(summary.contains(&format!("itl events inspect {} --at {}", row["id"].as_str().unwrap(), head.trim())));
+    }
 
     // A second turn under the same wrapper session has its own edition.
     let next = cli(&["id"]);
@@ -3084,6 +3092,13 @@ print(result, stop, head)
     assert_eq!(turns[1]["source"], "agent-client/codex");
     assert_eq!(turns[2]["interruption"]["event"], stop);
     assert!(turns[2]["tools"][0]["finish_offset"].is_null() && turns[2]["result"].is_null());
+    let id = selected["invocations"][0]["id"].as_str().unwrap();
+    let summary = read(&repo, &["show",id,"--tool-summary"]);
+    assert!(summary.contains("Observation interrupted at result") && summary.contains(&format!("itl events inspect {stop}")));
+    assert!(summary.contains("tools observed on the process only"));
+    assert!(summary.contains("Turn failed") && summary.contains(&format!("itl events inspect {result}")));
+    assert!(summary.contains("command_execution  cancelled  missing start") && summary.contains("file_read  missing finish"));
+    assert!(!summary.contains("private-") && !summary.contains("exit 9"));
     let before = good(itl(tmp.path(), &["show", "--tools", "--json", "--at", head, "--offline", copy.trim()])
         .env("PATH", "").output().unwrap());
     assert!(!before.contains("private-thread") && !tools.contains("private-thread"));
@@ -3802,10 +3817,81 @@ fn failed_stdout_observation_preserves_a_usable_output_and_the_import_slot() {
     assert_eq!(process["capture_failure"], rows[0]["id"]);
     assert_eq!(process["turns"][0]["basis"], "declared");
     assert!(process["turns"][0]["outcome"].is_null());
+    let summary = cli(&["show",step,"--tool-summary"]);
+    assert!(summary.contains("Capture failed") && summary.contains(rows[0]["id"].as_str().unwrap()));
+    assert!(summary.contains("Turn outcome unknown") && !summary.contains("No recorded turn"));
     cli(&["link", "--invocation", step]);
     let linked: serde_json::Value = serde_json::from_str(&cli(&["why", "--tools", "--json"])).unwrap();
     assert_eq!(linked["invocations"][0]["capture_failure"], rows[0]["id"]);
     assert_eq!(linked["invocations"][0]["turns"], process["turns"]);
+}
+
+#[test]
+fn tool_summary_finds_late_failures_and_pins_each_inspection_to_the_same_head() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let cli = |args: &[&str]| read(&repo, args);
+    let record = |id: &str, exits: &[i32]| {
+        let mut child = itl(&repo, &["run","--once",id,"--label","private-label","--tools","codex","--","cat"])
+            .stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+        let mut input = child.stdin.take().unwrap();
+        writeln!(input, r#"{{"type":"turn.started"}}"#).unwrap();
+        for (n, exit) in exits.iter().enumerate() {
+            let mut item = serde_json::json!({"id":format!("private-{n}"),"type":"command_execution","command":"private-command"});
+            writeln!(input, "{}", serde_json::json!({"type":"item.started","item":item})).unwrap();
+            item["exit_code"] = (*exit).into();
+            item["status"] = (if *exit == 0 { "completed" } else { "failed" }).into();
+            item["aggregated_output"] = "private-output".into();
+            writeln!(input, "{}", serde_json::json!({"type":"item.completed","item":item})).unwrap();
+        }
+        writeln!(input, r#"{{"type":"turn.completed"}}"#).unwrap();
+        drop(input);
+        good(child.wait_with_output().unwrap());
+    };
+    let step = cli(&["id"]);
+    let step = step.trim();
+    record(step, &[0,0,0,7,0]);
+    let full = cli(&["show",step,"--tools","--json"]);
+    let view: serde_json::Value = serde_json::from_str(&full).unwrap();
+    let head = view["head"].as_str().unwrap();
+    let session = view["session"].as_str().unwrap();
+    let tools = view["invocations"][0]["turns"][0]["tools"].as_array().unwrap();
+    let finish = |i: usize| tools[i]["finish"].as_str().unwrap();
+    let shown = cli(&["show",session,"--tool-summary"]);
+    assert!(!cli(&["show",step]).contains(finish(3)));
+    assert!(shown.contains("5  ·  1 failed or nonzero") && shown.contains("4 routine completions"), "{shown}");
+    assert!(shown.contains("command_execution  failed  exit 7") && shown.contains("wrapper Exit(0)"));
+    assert!(shown.contains("Next recorded success") && shown.contains("usage unavailable"));
+    assert!(!shown.contains("private-") && !shown.contains("retry") && !shown.contains("resolved"));
+    for i in 0..5 {
+        let link = format!("itl events inspect {} --at {head}", finish(i));
+        assert_eq!(shown.contains(&link),i >= 3);
+    }
+    let inspected: serde_json::Value = serde_json::from_str(&cli(&["events","inspect",finish(3),"--at",head,"--json"])).unwrap();
+    assert_eq!(inspected["data"]["status"],"failed");
+    assert_eq!(inspected["offset"],tools[3]["finish_offset"]);
+    assert_eq!(cli(&["show",step,"--tools","--json"]),full);
+    let absent = cli(&["id"]);
+    cli(&["run","--once",absent.trim(),"--session",session,"--","true"]);
+    let now = cli(&["show",session,"--tool-summary"]);
+    assert!(now.contains("No recorded turn") && now.contains(absent.trim()) && now.contains(finish(3)));
+    assert!(!cli(&["show",step,"--tool-summary"]).contains(absent.trim()));
+    assert_eq!(cli(&["show",session,"--tool-summary","--at",head]),shown);
+    let clean = cli(&["id"]);
+    record(clean.trim(), &[0,0]);
+    let ok = cli(&["show",clean.trim(),"--tool-summary"]);
+    assert!(ok.contains("2 routine completions") && !ok.contains("events inspect") && !ok.contains("No recorded turn"));
+    let dest = tmp.path().join("private copy");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = cli(&["snapshot", dest.to_str().unwrap()]);
+    let offline = good(itl(tmp.path(), &["show",session,"--tool-summary","--at",head,"--offline",copy.trim()])
+        .env("PATH","").output().unwrap());
+    assert_eq!(offline.replace(&format!(" --offline '{}'",copy.trim()),""),shown);
+    for args in [vec!["show","--tool-summary"],vec!["show",step,"--tool-summary","--json"],
+                 vec!["show",absent.trim(),"--tool-summary","--at",head], vec!["show",step,"--tool-summary","--at","missing"]] {
+        let refused = itl(&repo,&args).output().unwrap();
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+    }
 }
 
 #[test]
@@ -3907,6 +3993,8 @@ assert h.contributions(commit, offline=copy, at=linked["head"]) == plain
 text = run("why", commit, "--tools", "--offline", copy)
 assert "Tools omitted" in text and step in text and "Codex turn" not in text
 result = subprocess.run([exe,"why",commit,"--json","--tools","--offline",copy],capture_output=True)
+assert result.returncode and not result.stdout
+result = subprocess.run([exe,"show",step,"--tool-summary","--offline",copy],capture_output=True)
 assert result.returncode and not result.stdout
 "#;
     good(command(&repo, "python3").args(["-c", script, itl_path]).arg(tmp.path().join("copy")).output().unwrap());
@@ -4067,13 +4155,21 @@ fn offline_opencode_and_pi_streams_match_after_restart_and_reject_substitutions(
         assert_eq!(turn["usage"]["output_tokens"], 7);
         let tools = turn["tools"].as_array().unwrap();
         assert_eq!(tools[0]["status"], "failed");
+        let summary = read(&repo,&["show",id,"--tool-summary"]);
+        assert!(!summary.contains("private-") && !summary.contains(&marker) && !summary.contains("cost"));
+        assert!(summary.contains("fresh input 10") && summary.contains("output 7"),"{summary}");
+        assert!(summary.contains(tools[0]["finish"].as_str().unwrap()));
         if format == "pi" {
+            assert!(summary.contains("cache writes 0  ·  cache reads 4") && summary.contains("2 steps"));
+            assert!(!summary.contains("Next recorded success")); // the successful call finished first
             assert_eq!(turn["basis"], "stdout");
             assert_eq!(turn["outcome"], "failed");
             assert_eq!(tools.len(), 2);
             assert_eq!(tools[1]["status"], "completed");
             assert!(tools.iter().all(|tool| tool["start"].is_string() && tool["finish"].is_string()));
         } else {
+            assert!(summary.contains("cache writes 4  ·  cache reads 3") && summary.contains("includes reasoning 2"));
+            assert!(summary.contains("0 missing start  ·  1 completion only"));
             assert_eq!(turn["outcome"], "cancelled");
             assert_eq!(turn["basis"], "declared");
             assert_eq!(tools.len(), 1);
@@ -4103,6 +4199,22 @@ fn offline_opencode_and_pi_streams_match_after_restart_and_reject_substitutions(
         doc["invocations"][0]["turns"].as_array().unwrap().len()
     });
     assert_eq!(turns, [2, 1]);
+    let partial = read(&repo,&["show",&ids[0],"--tool-summary"]);
+    assert!(partial.contains("2/2 turns  ·  2 steps, 2 incomplete, 0 without usage"));
+    assert!(partial.contains("fresh input 10  ·  cache writes ?  ·  cache reads ?  ·  output ?"));
+    // A partial step and a step without usage leave known subtotals.
+    // Output already includes the reasoning from the first step.
+    let incomplete = oc.replace(r#"{"type":"error","sessionID""#, r#"{"type":"step_finish","sessionID":"private-session","part":{"sessionID":"private-session","type":"step-finish","messageID":"b","tokens":{"input":7,"cache":{"read":0}}}}
+{"type":"step_finish","sessionID":"private-session","part":{"sessionID":"private-session","type":"step-finish","messageID":"c"}}
+{"type":"error","sessionID""#);
+    let key = read(&repo, &["id"]);
+    good(send(&["run","--once",key.trim(),"--tools","opencode","--","cat"], &incomplete));
+    let partial = read(&repo,&["show",key.trim(),"--tool-summary"]);
+    assert!(partial.contains("3 steps, 2 incomplete, 1 without usage"), "{partial}");
+    for field in ["fresh input ? (17 known", "output ? (7 known", "includes reasoning ? (2 known",
+                  "cache reads ? (3 known", "cache writes ? (4 known"] {
+        assert!(partial.contains(field), "{partial}");
+    }
     let dest = tmp.path().join("saved");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
