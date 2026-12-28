@@ -155,6 +155,8 @@ def _doubt(execution, attempts):
     if execution == "left out" and last["status"] == "passed":
         tier = last["profile"].get("TEST_COST")
         return f"it passed under TEST_COST={tier}, which isn't for its tier" if tier else "its attempt doesn't say for which tier it ran"
-    if execution == "incomplete" and last["status"] == "passed" and attempts[0]["status"] in (*failed_again.FAILED, "passed"):
+    if execution == "incomplete" and last["status"] == "passed" and attempts[0]["status"] in failed_again.FAILED:
+        return "the recorded pass does not establish a valid retry"
+    if execution == "incomplete" and last["status"] == "passed" and attempts[0]["status"] == "passed":
         return "it passed, and another test of its file failed in that attempt"
     return f"the run's evidence for it is {execution}"

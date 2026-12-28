@@ -43,6 +43,17 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A failed shared Python retry can prove a recovery only for the original failure that passed on that retry.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_the_runner_and_readers_agree_on_each_shared_retry",
+        "lib/tools/test_named_tests.py::Named.test_shared_retries_use_the_tiers_own_method_filters",
+        "lib/tools/test_named_tests.py::Named.test_conflicting_shared_retries_never_show_a_recovery"
+      ],
+      "reason": "Drive the real receipt writer with simulated results, swap sibling outcomes at equal totals and corrupt the evidence independently. A success summary cannot show which attempt justified the verdict.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_a_retry_a_failure_and_a_sibling_stay_apart"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Read a Rust retry as the harness classifies it, and recover nothing if the first failure, the command or the only retry is in doubt.",
       "tests": [
         "lib/tools/test_guard_evidence.py::Guards.test_a_rust_retry_counts_as_the_harness_counts_it",

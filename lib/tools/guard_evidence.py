@@ -121,6 +121,10 @@ def _attempt(folder, doc, link):
         return before
     (row, cases), = again
     after = _outcome(row, cases, link, _planned(row) if link["kind"] == "python" else bool(first) and _repeats(first[0][0], row, name))
+    if (link["kind"] == "python" and before == "mismatch" and cases == ["passed"]
+            and after in ("incomplete", "matched") and (row["exit"] == 1 or run_evidence.failure_names(row))):
+        # A complete Python retry can fail for a sibling. This never supplies a first pass.
+        return "retry-only" if _mixed_retry(doc, link, first[0][0], row) else "incomplete"
     if after != "matched":
         return after
     return {"mismatch": "retry-only", "matched": "ambiguous"}.get(before, "incomplete")
@@ -130,6 +134,60 @@ def _planned(row):
     """Whether an attempt ran exactly what its saved plan names."""
     plan = row.get("planned")
     return isinstance(plan, list) and Counter(plan) == Counter(c["name"] for c in row["cases"])
+
+
+def _mixed_retry(doc, link, first, retry):
+    """Check the two attempts written by python_results when some but not all failures recover."""
+    target, name = link["target"], link["name"]
+    refs = [ref for ref in doc["attempts"] if ref["target"] == target]
+    if (doc["result"] != "failed/incomplete" or doc["selected"].count(target) != 1
+            or not isinstance(doc["failed"], list) or doc["failed"].count(target) != 1
+            or not isinstance(doc["recovered"], list) or target in doc["recovered"]
+            or [ref["number"] for ref in refs] != [1, 2] or any(type(ref["number"]) is not int for ref in refs)):
+        return False
+    profile = first["profile"]
+    if (not _in_tier(link, profile) or profile["TEST_COST"] != profile["JVMCONTRACT_TEST_TIER"]
+            or retry["profile"] != profile or not isinstance(first["cwd"], str) or not first["cwd"] or first["cwd"] != retry["cwd"]):
+        return False
+    module = name.rsplit(".", 2)[0]
+    for attempt in (first, retry):
+        command, cases = attempt["command"], attempt["cases"]
+        names = [c["name"] for c in cases]
+        if (not isinstance(command, list) or len(command) < 4 or not all(isinstance(s, str) and s for s in command)
+                or command[:2] != first["command"][:2] or Path(command[1]).name != "unittest_evidence.py"
+                or Path(command[2]).parts[-3:] != (doc["id"], Path(attempt["log"]).parent.name, "cases.json")
+                or command[3] != module or command[4:] != first["command"][4:] or attempt["case"] is not None):
+            return False
+        if (attempt["complete"] is not True or attempt["unexecuted"] != [] or attempt["fixtureErrors"] != []
+                or not _ended(attempt, 1) or attempt["failureKind"] != ("test-error" if attempt["errors"] else "assertion")
+                or not _planned(attempt) or len(names) != len(set(names)) or names != attempt["order"]
+                or any(not n or not n.isprintable() for n in names)
+                or any(c["status"] not in ("passed", "skipped", "failed", "error") for c in cases)):
+            return False
+    failed = run_evidence.failure_names(first)
+    if (name not in failed or set(retry["planned"]) != failed or retry["leftOut"] is not True
+            or not run_evidence.failure_names(retry)):
+        return False
+    # tier_runs names the tier's methods with -k. The retry further restricts that same command by environment.
+    filters = first["command"][4:]
+    if profile["TEST_COST"] in ("proof", "timing"):
+        import unittest_evidence
+
+        if (len(filters) % 2 or any(flag != "-k" for flag in filters[::2])
+                or not {unittest_evidence.name(n) for n in failed}.issubset(filters[1::2])):
+            return False
+    elif filters:
+        return False
+    # Check the writer's account against the observations, never the reverse.
+    recovered = sorted(c["name"] for c in retry["cases"] if c["status"] == "passed")
+    expected = run_evidence.suite(target, first, "failed/incomplete", first)
+    unresolved = failed.difference(recovered)
+    remaining = run_evidence.counts([c for c in first["cases"] if c["name"] in unresolved])
+    expected.update(recoveredCases=recovered, failed=remaining["failed"], errors=remaining["errors"])
+    fields = ("log", "case", "number", "exit", "termination", "seconds", *run_evidence.counts([]))
+    expected["attempts"] = [{key: row.get(key) for key in fields} for row in (first, retry)]
+    suites = [s for s in doc["suites"] if s["target"] == target]
+    return len(suites) == 1 and all(suites[0].get(k) == value for k, value in expected.items())
 
 
 def _repeats(first, row, name):

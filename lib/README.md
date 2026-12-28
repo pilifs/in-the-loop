@@ -1695,6 +1695,13 @@ expected when positive. A missing `guardSelection` stays absent. A supplied list
 and exact selector. Missing rows become `unavailable` and duplicates `ambiguous`. An empty list with
 no expected guards stays empty. `python3 factory test guards --run RUN_ID` checks an existing receipt.
 
+Python retries the failed methods of one file together. If a complete retry
+passes one and fails another, the [guard reader](tools/guard_evidence.py)
+can report `retry-only` for the recovered method. The named lookup calls
+this `passed on retry`. The other failure still fails the file. A method that
+passed in the failed first attempt has no clean pass either. See the
+[mixed retry example](../llm-dlc/loops/python-retry-evidence-results.md).
+
 [Register new tests](#writing-a-test) and [queue affected proofs](#which-tier-to-run).
 A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) is due at promotion.
 
