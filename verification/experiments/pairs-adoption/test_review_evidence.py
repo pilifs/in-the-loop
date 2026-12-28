@@ -79,6 +79,7 @@ class Review(unittest.TestCase):
             ("agy", ("inventorySha256",), "a"*64), ("claude", ("itl",), self.rows["claude"]["itl"][::-1]),
             ("codex", ("roles", 1), "worker"), ("codex", ("counts", "DispatchDraft"), True),
             ("agy", ("recipients", 0), "Check-reviewer"), ("agy", ("reviews",), 1),
+            ("codex", ("peerCuts", 0, "advice"), 0), ("claude", ("peerCuts", 1, "assignments"), 15),
             ("history", ("histories", "candidate", "fixedCuts", 0, "holds"), 1),
             ("history", ("histories", "candidate", "previousReader"), "identical"),
             ("burst", ("recovery",), "b"*64), ("burst", ("histories", "previous", "recovered"), 11),

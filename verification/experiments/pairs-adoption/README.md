@@ -3,7 +3,8 @@
 For the authorized operator and a second reader. The [B2 record](../../../llm-dlc/loops/pairs-adoption-results.md#one-switch-still-held)
 keeps the decision, owners and remaining checks. To rehearse with invented recipients, use
 [the pinned history comparison](../../../llm-dlc/loops/pairs-adoption-results.md#reader-qualification-and-handback).
-It calls the same comparison twice per disposable history.
+It calls the dispatch comparison twice per disposable history. Each client rehearsal also
+checks the peer and dispatch lists together before collection and after one partner closes.
 
 ## Review the saved rehearsals together
 
@@ -51,6 +52,7 @@ Never alter a list to make a discrepancy disappear.
 | `artifacts` | Object with full SHA-256 values for `user` (the operator's ITL), `protected` (the dispatcher's ITL) and `dispatch` (the installed dispatcher). |
 | `deliveries` | One object per delivery. Include every command except those acknowledged at or before `after`. Include withdrawn commands since they have no dated withdrawal receipt. |
 | `holds` | One object per expected hold. Use `window`, `team`, `round`, `batch` and, when reported, `current` and `revision` as in a successful `dispatch holds --json`. Preserve differences between the held and current rounds. |
+| `peers` | An object with two arrays, `assignments` and `advice`. Include all open peer work regardless of `after`. Use empty arrays only for confirmed empty lists. |
 
 Each delivery has exactly six fields. Use full IDs for `delivery`, `batch` and `owner`
 (the approved session digest). Use the original `route` of `queue`, `relay` or `paste`.
@@ -61,23 +63,46 @@ and acknowledgment yield `["read", "acknowledged"]` with state `completed`. An u
 relay can have `["attempting", "unknown"]`. Keep its uncertainty even after a later read.
 An unoffered command can have an empty array.
 
+### Account for peer work
+
+Use the issuing and receiving owners' records to fix these IDs. Include support roles and a
+partner who is still open after the other has closed. For each active assignment give the
+following seven fields. Use JSON null for absent progress, boundary or move.
+
+| Field | What to retain |
+| --- | --- |
+| `assignment`, `role` | Full PairAssigned ID and assigned role. |
+| `owner`, `generation` | Current session digest and positive generation of the seat's owner binding. A replacement can reuse the same assignment ID. |
+| `progress` | Latest PairHandoff event ID. Confirm the phase, exact revision, verdict and outstanding review separately. |
+| `boundary` | Last PairBoundary event ID, including a declared stop. This alone cannot establish a session is stopped. |
+| `moving` | PairMove ID still awaiting reconciliation. |
+
+For each unresolved item give `advice` (PairAdvice ID), `assignment` (recipient's assignment ID),
+`earliest` (`checkpoint`, `handoff` or `stop`) and `boundary` (null while held, otherwise the ID of
+the break that actually offered it). A later break cannot replace that ID. After a deferral use
+the outstanding successor. A signed acknowledgment cannot clear an item in this list.
+
 ## Read the comparison
 
 With the independent file and digest in `list` and `pin`, use the reviewed checkout.
 
 ```sh
-python3 verification/experiments/pairs-adoption/check_cut.py "$list" --expect "$pin"
+python3 verification/experiments/pairs-adoption/check_cut.py "$list" --expect "$pin" --require-peers
 ```
 
 The [checker](check_cut.py) runs only `work ask` with both installed ITLs in the operator's
 integration repository and `/usr/local/lib/itl-pairs/dispatch holds --json` once.
 It checks each page against the fixed head and sequence, the two delivery and receipt
-histories against each other, and the executable bytes before and after. It returns counts
-and digests. Keep the answer with the private evidence.
+histories against each other, and the executable bytes before and after. It uses the
+[desk reader](../../../factory/services/pair_evidence.py) to check the peer history and both
+queues against the current bindings. It opens no note or report. Keep the returned counts and
+digests with the private evidence. For an older dispatch-only list omit `--require-peers`.
+In that case `peers: null` leaves the entire peer comparison outstanding.
 
 - Exit 0 means the supplied lists match. An unresolved outcome or a landing hold still stands.
 - Exit 1 shows missing and extra commands, outcomes by position within each delivery, and
-  holds. A replacement counts as one missing and one extra. Check the last receipt separately.
+  holds, assignments and advice. A replacement counts as one missing and one extra. Check the
+  last receipt separately.
 - Exit 3 means incomplete evidence, including drift, a failed hold scan or disagreement
   between readers. A nonzero exit never clears a hold. Preserve the first result and remain
   paused. Reconcile the affected records at source before any further action.

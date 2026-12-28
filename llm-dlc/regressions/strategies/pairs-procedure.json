@@ -24,6 +24,17 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Reconcile every active assignment and unresolved peer item against the same stop as the dispatch comparison. A partial queue or changed owner cannot clear a duty.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_open_peers_ignore_the_dispatch_cutoff_and_preserve_the_original_release",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_inconsistent_queues_stale_progress_or_moving_bindings_never_count_as_empty",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_require_peers_refuses_a_dispatch_only_or_ambiguous_list_before_any_observation"
+      ],
+      "reason": "Hold the totals fixed while changing individual obligations. Compare the expected IDs with the desk's actual binding and queue rules, including a changed journal head. The client rehearsals repeat this against two disposable readers before collection and after one close. Only the operator can establish the actual fixed list and stop.",
+      "alternative": "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_older_open_and_late_acknowledged_commands_survive_the_cut"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Compare five saved rehearsals and all three local instruction sources at one pin without starting another rehearsal.",
       "tests": [
         "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_review_checks_each_file_and_uses_only_the_local_prompt_renderer",

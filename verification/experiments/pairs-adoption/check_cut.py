@@ -1,12 +1,13 @@
 """Compare a private, independently pinned list with both installed ITLs and the installed hold scan.
 
-For the authorized operator at a quiet boundary. Reads dispatch metadata only. No delivery,
+For the authorized operator at a quiet boundary. Reads dispatch and optional peer metadata. No delivery,
 acknowledgment, pause, restart or approval. A match cannot establish readiness to switch.
 """
 import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -26,11 +27,37 @@ RESULTS = {"attempting", "accepted", "offered", "unknown", "read", "acknowledged
 STATES = {"pending", "attempting", "accepted", "offered", "unknown", "read", "completed", "withdrawn"}
 
 
+def expected_peers(peers):
+    require(type(peers) is dict and set(peers) == {"assignments", "advice"})
+    require(all(type(rows) is list for rows in peers.values()))
+    members, notes = set(), set()
+    for row in peers["assignments"]:
+        require(set(row) == {"assignment", "owner", "generation", "role", "progress", "boundary", "moving"})
+        member = identity(row["assignment"])
+        require(member not in members and row["role"] in pairing.ROLES)
+        members.add(member)
+        identity(row["owner"])
+        require(type(row["generation"]) is int and row["generation"] > 0)
+        for field in ("progress", "boundary", "moving"):
+            if row[field] is not None:
+                require(re.fullmatch(r"[0-9a-f]{32}(?:[0-9a-f]{32})?", row[field]), "invalid peer event ID")
+    for row in peers["advice"]:
+        require(set(row) == {"advice", "assignment", "earliest", "boundary"})
+        note = identity(row["advice"])
+        require(note not in notes and row["assignment"] in members)
+        notes.add(note)
+        require(row["earliest"] in ("checkpoint", "handoff", "stop"))
+        if row["boundary"] is not None:
+            identity(row["boundary"])
+
+
 def expected(path, pin):
     raw = read_file(path, 16 * 1024 * 1024, private=True)
     require(digest(raw) == identity(pin), "the fixed list changed")
     plan = decode(raw)
-    require(set(plan) == {"head", "seq", "after", "lastReceipt", "artifacts", "deliveries", "holds"})
+    require(set(plan) - {"peers"} == {"head", "seq", "after", "lastReceipt", "artifacts", "deliveries", "holds"})
+    if "peers" in plan:
+        expected_peers(plan["peers"])
     identity(plan["head"])
     require(type(plan["seq"]) is type(plan["after"]) is int and 0 <= plan["after"] <= plan["seq"])
     if plan["lastReceipt"] is not None:
@@ -57,18 +84,68 @@ def expected(path, pin):
     return plan
 
 
-def ask(work, plan, question):
-    reply = work.ask(question)
-    require(reply["head"] == plan["head"] and reply["seq"] == plan["seq"], "journal moved")
-    answer, = reply["answers"]
-    return answer
+class FixedReader:
+    """Apply the same stop to every dispatch page, desk history page and live binding request."""
+
+    def __init__(self, work, plan):
+        self.work, self.plan = work, plan
+
+    def ask(self, *questions):
+        reply = self.work.ask(*questions)
+        require(reply["head"] == self.plan["head"] and type(reply["seq"]) is int
+                and reply["seq"] == self.plan["seq"], "journal moved")
+        require(len(reply["answers"]) == len(questions), "missing journal answer")
+        return reply
+
+    def one(self, question):
+        return self.ask(question)["answers"][0]
+
+
+def peer_observation(work):
+    """Reuse desk reconciliation, without reading reports, advice bodies or writer data."""
+    # The dispatch-only history trial runs from a sealed archive without the desk.
+    from factory.services import pair_evidence as desk
+    from factory.rules import pairs
+
+    journal, counts = desk.history(work, "", None)
+    require(not journal.paused, "journal paused")
+    bindings = list(desk.bindings(work, journal, counts))
+    events, notes, offers = defaultdict(list), {}, {}
+    for event in journal.events:
+        events[event.member].append(event)
+        if event.kind == "PairAdvice":
+            notes[event.id] = event
+        if event.kind == "PairOffer":
+            require(event.id == "offer-" + event.advice and event.advice not in offers, "invalid peer offer")
+            offers[event.advice] = event.boundary
+
+    assignments, advice = [], []
+    for binding in bindings:
+        rows = events[binding.member]
+        first = rows[0]
+        require(binding.member == key(["assignment", first.seat, first.team, first.round]),
+                "inconsistent assignment")
+        seat = pairs.observe(rows, binding)
+        require(not seat["missing"], "incomplete peer ownership, progress, queue or move evidence")
+        require(len(set(binding.held + binding.inbox)) == len(binding.held) + len(binding.inbox),
+                "repeated peer obligation")
+        if not binding.active:
+            continue
+        assignments.append(dict(assignment=binding.member, owner=binding.owner.removeprefix("pairs/session/"),
+                                role=seat["role"], generation=seat["generation"], moving=binding.moving or None,
+                                progress=(seat["progress"] or {}).get("id"), boundary=(seat["boundary"] or {}).get("id")))
+        for note in (*binding.held, *binding.inbox):
+            advice.append(dict(advice=note, assignment=binding.member, earliest=notes[note].point,
+                               boundary=offers.get(note)))
+    history = key([[vars(e) for e in journal.events], [vars(b) for b in bindings]])
+    return dict(assignments=assignments, advice=advice, historySha256=history)
 
 
 def pages(work, plan, kind):
     after = 0
     while True:
         query = dict(keys=dict(kind=kind), after=after, limit=PAGE)
-        page = ask(work, plan, {"list": query})
+        page = work.one({"list": query})
         require(type(page["events"]) is list)
         for row in page["events"]:
             require(after < row["seq"] <= plan["seq"] and row["event"]["kind"] == kind)
@@ -123,7 +200,8 @@ def observation(work, plan):
                 continue
         observed.append(dict(delivery=ref, batch=data["batch"], owner=data["owner"], route=data["route"],
                              state=state, receipts=[r["event"]["data"]["result"] for r in trail]))
-    return dict(history=key(history), deliveries=observed, lastReceipt=last)
+    return dict(history=key(history), deliveries=observed, lastReceipt=last,
+                peers=peer_observation(work) if "peers" in plan else None)
 
 
 def differences(wanted, found):
@@ -141,21 +219,27 @@ def outcomes(rows):
 
 def compare(plan, readers, scan):
     """Bracket the protected scan with observations of the same work head. No automatic retries."""
-    user, protected = readers
+    user, protected = (FixedReader(reader, plan) for reader in readers)
     left = observation(user, plan)
     holds = scan()
     require(type(holds) is list, "missing hold scan")
     right = observation(protected, plan)
-    for reader in readers:
-        require(ask(reader, plan, {"status": {}})["paused"] is False)
+    for reader in (user, protected):
+        require(reader.one({"status": {}})["paused"] is False)
     require(left == right, "ITL readers disagree")
     rows = left["deliveries"]
     deliveries = differences(commands(plan["deliveries"]), commands(rows))
     receipts = differences(outcomes(plan["deliveries"]), outcomes(rows))
     landing = differences(plan["holds"], holds)
     last = left["lastReceipt"] == plan["lastReceipt"]
-    matched = last and not any(d["missing"] or d["extra"] for d in (deliveries, receipts, landing))
-    return dict(matched=matched, lastReceiptMatches=last, deliveries=deliveries, holds=landing,
+    checks = [deliveries, receipts, landing]
+    peers = None
+    if "peers" in plan:
+        peers = {k: differences(plan["peers"][k], left["peers"][k]) for k in ("assignments", "advice")}
+        checks.extend(peers.values())
+        peers["historySha256"] = left["peers"]["historySha256"]
+    matched = last and not any(d["missing"] or d["extra"] for d in checks)
+    return dict(matched=matched, lastReceiptMatches=last, deliveries=deliveries, holds=landing, peers=peers,
                 receipts=receipts, historySha256=left["history"])
 
 
@@ -197,12 +281,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("list", type=Path, help="owner-only JSON with the fixed cut, executable pins, recipients and holds")
     parser.add_argument("--expect", required=True, help="independently retained SHA-256 of the list")
+    parser.add_argument("--require-peers", action="store_true",
+                        help="stop unless the fixed list includes active assignments and unresolved advice")
     args = parser.parse_args()
     try:
         plan = expected(args.list, args.expect)
+        require(not args.require_peers or "peers" in plan, "missing fixed peer list")
         result = installed(plan)
     except (Problem, OSError, itl.WorkError, subprocess.SubprocessError, ValueError, KeyError, TypeError,
-            AttributeError, RecursionError) as error:
+            AttributeError, RecursionError, IndexError) as error:
         # Only our own fixed diagnostics. Child output can contain private details.
         reason = str(error) if isinstance(error, Problem) else "check the list, pins, journal and hold scan"
         print(f"Comparison incomplete · {reason}. Keep the first evidence and remain paused.", file=sys.stderr)

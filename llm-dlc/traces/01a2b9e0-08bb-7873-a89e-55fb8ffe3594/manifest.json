@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T02:24:55.414Z",
-  "duration_seconds": 9898,
+  "ended": "2026-12-28T02:36:15.772Z",
+  "duration_seconds": 10578,
   "stats": {
-    "turns": 6,
-    "api_calls": 951,
-    "tool_calls": 1739,
-    "tool_errors": 45,
-    "compactions": 5,
+    "turns": 7,
+    "api_calls": 1009,
+    "tool_calls": 1842,
+    "tool_errors": 53,
+    "compactions": 6,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1645429,
-      "output_tokens": 318607,
-      "cache_read_input_tokens": 195387926,
+      "input_tokens": 1809964,
+      "output_tokens": 341654,
+      "cache_read_input_tokens": 202469886,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 941,
-    "Bash": 714,
-    "apply_patch": 84
+    "exec": 997,
+    "Bash": 755,
+    "apply_patch": 90
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -86,9 +86,11 @@
     "verification/experiments/pairs-adoption/check_cut.py",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
+    "verification/experiments/pairs-adoption/review_evidence.py",
     "verification/experiments/pairs-adoption/round_trip.py",
     "verification/experiments/pairs-adoption/test_check_cut.py",
     "verification/experiments/pairs-adoption/test_reader_pins.py",
+    "verification/experiments/pairs-adoption/test_review_evidence.py",
     "verification/experiments/pairs-adoption/test_round_trip.py",
     "verification/experiments/pairs-adoption/transition.py",
     "verification/experiments/tokens-review-test-claims/README.md"
@@ -167,24 +169,38 @@
     {
       "index": 5,
       "started": "2026-12-28T02:02:23.513Z",
-      "ended": "2026-12-28T02:24:55.414Z",
+      "ended": "2026-12-28T02:28:17.152Z",
       "turns": 1,
-      "api_calls": 155,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 232555,
-        "output_tokens": 39711,
-        "cache_read_input_tokens": 26341148,
+        "input_tokens": 234485,
+        "output_tokens": 47061,
+        "cache_read_input_tokens": 27064313,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 240348
+      "peak_context_tokens": 242256
+    },
+    {
+      "index": 6,
+      "started": "2026-12-28T02:28:17.159Z",
+      "ended": "2026-12-28T02:36:15.772Z",
+      "turns": 1,
+      "api_calls": 55,
+      "usage": {
+        "input_tokens": 162605,
+        "output_tokens": 15697,
+        "cache_read_input_tokens": 6358795,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 171555
     }
   ],
   "log": {
-    "sha256": "d75d51e9c5932fcf4897f38fc2311c27fb63b6417666e76a504d6eba02e5b6cf",
-    "bytes": 14085222,
-    "lines": 7562,
+    "sha256": "0025719e00b4c8e810a0d5850da67060eebac584c457d8007553fee53c046cce",
+    "bytes": 15465672,
+    "lines": 7996,
     "gzip_bytes": null,
-    "cutId": "72c3cce9baf327a74fc4cc88b11693abfe5de2559353288b7ed4594c1b3f7492",
+    "cutId": "8c262877135332baac56d2eb0ff448f384a2bc3995b5d227d02662678a9bfca0",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -381,6 +397,14 @@
       "summary": "Record the combined Pairs reader and handoff checks",
       "body": "Record the five decisions, corrected Antigravity preflight and partial filter evidence at 0e07c10f0dd85582896c829170fdf3aaabbe942e. Both historical producers, all three disposable clients and the simultaneous collections matched the 132-path inventory. Only the local Codex check could verify prompt markers. Independent review, manual integration, the coordinated switch and genuine use remain outstanding.\n\nGuarded series 0f5961c837024c14b8c71f01fae29041 covered the prepared revision with 3,297 Python executions, 15 skips, 240 matching replays and eight filtered guards. The slower suite and full Cargo build remain unrun. Handoff check 0cdb5604b8064d35ae866da5ad075c83 passed the selected tests, saved cases, links and retired names.",
       "log_sha256": "d75d51e9c5932fcf4897f38fc2311c27fb63b6417666e76a504d6eba02e5b6cf"
+    },
+    {
+      "change_id": "pozysuzwnxkxzpqqtsxvqsrxkqknmskt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check open Pairs assignments and advice at the dispatch cut",
+      "body": "Compare an independent list of active assignments, owners, reports, breaks, moves and pending advice with the desk metadata from both ITLs. Pin every question to the same journal stop as the deliveries and holds. Keep older dispatch-only evidence explicit and require the peer list for a combined check.\n\nThe disposable Codex exercise matched 17 open seats and two peer items, then 16 seats and no unresolved items after one close. Guarded Python series 8fcaca88c2424e3e8b6071e7a9b60b99 passed 318 suites and 240 replays. Both standalone Rust tier checks passed. Keep activation held for the operator and independent review.",
+      "log_sha256": "0025719e00b4c8e810a0d5850da67060eebac584c457d8007553fee53c046cce"
     }
   ],
   "logs": {
@@ -597,6 +621,15 @@
       "lines": 7562,
       "gzip_bytes": null,
       "cutId": "72c3cce9baf327a74fc4cc88b11693abfe5de2559353288b7ed4594c1b3f7492",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "0025719e00b4c8e810a0d5850da67060eebac584c457d8007553fee53c046cce": {
+      "url": null,
+      "bytes": 15465672,
+      "lines": 7996,
+      "gzip_bytes": null,
+      "cutId": "8c262877135332baac56d2eb0ff448f384a2bc3995b5d227d02662678a9bfca0",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

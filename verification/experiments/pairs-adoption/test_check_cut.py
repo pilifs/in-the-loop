@@ -67,6 +67,7 @@ class Cut(unittest.TestCase):
     def test_older_open_and_late_acknowledged_commands_survive_the_cut(self):
         result = self.check()
         self.assertTrue(result["matched"])
+        self.assertIsNone(result["peers"])
         for name, count in (("deliveries", 3), ("receipts", 3), ("holds", 1)):
             self.assertEqual(result[name], dict(expected=count, observed=count, missing=0, extra=0))
         self.scan.assert_called_once_with()
@@ -174,3 +175,143 @@ class Cut(unittest.TestCase):
             with self.assertRaises(cut.Problem):
                 cut.verify(self.plan, files, (self.left, self.right), self.scan)
             self.scan.assert_called_once_with()
+
+
+class PeerReader:
+    """Two open seats. One held note and one offered before the reviewer's last stop."""
+
+    def __init__(self):
+        from factory.services.pairs import slot
+        self.head = key("quiet")
+        self.alter_bindings = False
+        self.rows, self.queues, self.values = {}, {}, {}
+        w, r = (key(["assignment", role, "Oak", "labels"]) for role in ("worker", "reviewer"))
+
+        def append(seq, kind, ident, who, inputs=(), **fields):
+            actor = cut.itl.agent("codex", who)
+            event = dict(id=ident, version=1, kind=kind, actor=actor, inputs=inputs, data=fields)
+            self.rows.setdefault(kind, []).append(dict(event=event, seq=seq, recorded=dict(at=seq)))
+            return event
+
+        for seq, role, member in ((1, "worker", w), (2, "reviewer", r)):
+            record = append(seq, "PairAssigned", member, role, seat=role, role=role, team="Oak", round="labels")
+            owner = cut.pairing.session(record["actor"])
+            self.values["pairs/active/"+role] = member
+            self.values["pairs/owner/"+role] = owner
+            self.values[owner] = role
+        for seq, topic in ((3, "offered"), (6, "held")):
+            note = append(seq, "PairAdvice", key(topic), "worker", [w, r], sender=w, recipient=r,
+                          earliest="checkpoint", topic=topic)
+            self.values[slot(note["data"])] = key(topic)
+        append(4, "PairBoundary", key("edit"), "reviewer", point="checkpoint", member=r)
+        append(5, "PairOffer", "offer-"+key("offered"), "reviewer", member=r, advice=key("offered"), boundary=key("edit"))
+        self.queues["pairs/held/"+r] = [self.rows["PairAdvice"][1]]
+        self.queues["pairs/inbox/"+r] = self.rows["PairOffer"]
+        append(7, "PairHandoff", key("work"), "worker", member=w, state="handoff", phase="labels",
+               report="not opened", base="a"*40, revision="b"*40)
+        append(8, "PairBoundary", key("stop"), "reviewer", point="stop", member=r)
+        append(9, "PairMove", key("move")[:32], "worker", member=w)
+        self.values["pairs/moving/worker"] = key("move")[:32]
+
+    def answer(self, question):
+        if "status" in question:
+            return dict(paused=False, events=10, consumers=[dict(consumer=k, outstanding=len(v)) for k, v in self.queues.items()])
+        if "value" in question:
+            name = question["value"]
+            return dict(name=name, value=self.values.get(name), generation=1)
+        query = question["list"]
+        rows = self.queues[query["consumer"]] if "consumer" in query else self.rows.get(query["keys"]["kind"], [])
+        return dict(events=sorted(rows, key=lambda r: r["seq"]), after=None)
+
+    def ask(self, *questions):
+        moved = self.alter_bindings and any("value" in q for q in questions)
+        return dict(head=key("moved") if moved else self.head, seq=10, answers=[self.answer(q) for q in questions])
+
+
+class Peers(unittest.TestCase):
+    def setUp(self):
+        self.readers = PeerReader(), PeerReader()
+        self.scan = Mock(return_value=[])
+        members = []
+        for role in ("worker", "reviewer"):
+            members.append(dict(assignment=key(["assignment", role, "Oak", "labels"]), role=role,
+                                owner=key(["codex", role]), generation=1, progress=None, boundary=None, moving=None))
+        worker, reviewer = members
+        worker.update(progress=key("work"), moving=key("move")[:32])
+        reviewer["boundary"] = key("stop")
+        notes = [dict(advice=key(name), assignment=reviewer["assignment"], earliest="checkpoint", boundary=release)
+                 for name, release in (("held", None), ("offered", key("edit")))]
+        self.plan = dict(head=key("quiet"), seq=10, after=10, lastReceipt=None, deliveries=[], holds=[],
+                         peers=dict(assignments=members, advice=notes),
+                         artifacts={name: key(name) for name in ("user", "protected", "dispatch")})
+
+    def test_open_peers_ignore_the_dispatch_cutoff_and_preserve_the_original_release(self):
+        result = cut.compare(self.plan, self.readers, self.scan)
+        self.assertTrue(result["matched"])
+        for kind in ("assignments", "advice"):
+            self.assertEqual(result["peers"][kind], dict(expected=2, observed=2, missing=0, extra=0))
+        self.scan.assert_called_once_with()
+        for text in ("reviewer", "not opened", key("held"), key("stop"), key("work"), key(["codex", "worker"])):
+            self.assertNotIn(text, json.dumps(result))
+        worker, reviewer = self.plan["peers"]["assignments"]
+        for kind, field, value in (("assignments", "progress", key("previous head")),
+                                   ("assignments", "owner", reviewer["owner"]), ("assignments", "moving", None),
+                                   ("assignments", "generation", 2), ("advice", "assignment", worker["assignment"]),
+                                   ("advice", "boundary", key("stop")), ("advice", "earliest", "handoff")):
+            with self.subTest(field=field):
+                plan = deepcopy(self.plan)
+                plan["peers"][kind][0][field] = value
+                result = cut.compare(plan, self.readers, self.scan)
+                self.assertFalse(result["matched"])
+                self.assertEqual(result["peers"][kind], dict(expected=2, observed=2, missing=1, extra=1))
+        self.plan["peers"]["advice"].clear()
+        self.assertEqual(cut.compare(self.plan, self.readers, self.scan)["peers"]["advice"]["extra"], 2)
+
+    def test_inconsistent_queues_stale_progress_or_moving_bindings_never_count_as_empty(self):
+        for change in ("missing", "duplicate", "repeated sequence", "owner", "moved"):
+            with self.subTest(change=change):
+                reader = PeerReader()
+                queue = next(iter(reader.queues))
+                if change == "missing":
+                    reader.queues[queue].clear()
+                elif change == "duplicate":
+                    reader.queues[queue].append(dict(reader.queues[queue][0], seq=10))
+                elif change == "repeated sequence":
+                    reader.queues[queue] *= 2
+                elif change == "owner":
+                    reader.values["pairs/owner/worker"] = "pairs/session/" + key("replacement")
+                    reader.values["pairs/session/" + key("replacement")] = "worker"
+                else:
+                    reader.alter_bindings = True
+                with self.assertRaises(ValueError if change == "repeated sequence" else cut.Problem):
+                    cut.compare(self.plan, (reader, reader), self.scan)
+        self.scan.assert_not_called()
+        self.readers[1].rows["PairHandoff"][0]["event"]["data"]["revision"] = "c"*40
+        with self.assertRaisesRegex(cut.Problem, "readers disagree"):
+            cut.compare(self.plan, self.readers, self.scan)
+        self.scan.assert_called_once_with()
+
+    def test_require_peers_refuses_a_dispatch_only_or_ambiguous_list_before_any_observation(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cut, "installed") as installed:
+            path = Path(tmp) / "expectations"
+            raw = json.dumps(self.plan).encode()
+            path.write_bytes(raw)
+            path.chmod(0o600)
+            self.assertEqual(cut.expected(path, cut.digest(raw)), self.plan)
+            for change in ("missing", "generation", "repeated", "recipient"):
+                plan = deepcopy(self.plan)
+                if change == "missing":
+                    del plan["peers"]
+                elif change == "generation":
+                    plan["peers"]["assignments"][0]["generation"] = True
+                elif change == "repeated":
+                    plan["peers"]["advice"] *= 2
+                else:
+                    plan["peers"]["advice"][1]["assignment"] = key("closed")
+                raw = json.dumps(plan).encode()
+                path.write_bytes(raw)
+                with (self.subTest(change=change), redirect_stderr(io.StringIO()) as err,
+                      patch.object(sys, "argv", ["check_cut", str(path), "--expect", cut.digest(raw), "--require-peers"])):
+                    self.assertEqual(cut.main(), 3)
+                    self.assertNotIn(str(path), err.getvalue())
+            installed.assert_not_called()

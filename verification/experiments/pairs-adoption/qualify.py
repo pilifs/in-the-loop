@@ -155,6 +155,12 @@ def exercise(t, client, binaries, copies):
     saved.write_bytes(report.read_bytes())
     writer = round_trip.initialize(t)
     t.assertEqual(observe("reviewer")["dispatch"]["available"], 1)
+    cuts = []
+
+    def check_cutover(review=None):
+        cuts.append(round_trip.fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later, review))
+
+    check_cutover()
     for i, role in enumerate(EDITORS):
         ref = deliveries[i]
         before = t.head()
@@ -195,7 +201,7 @@ def exercise(t, client, binaries, copies):
         t.assertEqual(ids(observe(role, "stop", id_="end")), [note])
         decisions[note] = (role, "decline")
         people[role].decide(note, "decline")
-    revisions, merged = round_trip.return_to_line(t, writer, people, assignments, observe, report, binaries[1])
+    revisions, merged = round_trip.return_to_line(t, writer, people, assignments, observe, report, binaries[1], check_cutover)
     # Count actual events, including any unexpected recipient or repeated effect.
     rows = list(t.work.events(after=start, limit=128))
     t.assertEqual(len(rows), t.head()-start)
@@ -207,7 +213,7 @@ def exercise(t, client, binaries, copies):
     counts = Counter(row["event"]["kind"] for row in rows)
     t.assertEqual(counts, EXPECTED)
     t.assertFalse(lab.calls)
-    return dict(client=client, roles=list(people), recipients=expected, counts=dict(counts),
+    return dict(client=client, roles=list(people), recipients=expected, counts=dict(counts), peerCuts=cuts,
                 reviews=2, inclusion="accepted", followUps=3, interruptedMoves=1, lostCloseReplies=1)
 
 
