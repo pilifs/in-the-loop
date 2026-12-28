@@ -32,6 +32,8 @@ The runner, keeper and dark comparisons continue to read their own inputs.
 
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
+Agent sessions see the same follow-up scope as `pairs finish`. The operator view retains all
+deliveries, including the integration service's background statistics and any failures there.
 
 [Compare native archive objects and the two release origins](session-store-parity.md) in a disposable fixture.
 

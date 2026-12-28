@@ -12,9 +12,10 @@
   "claims": [
     {
       "strategy": "real boundary",
-      "claim": "Pending deliveries on the admitted merge must stop finish even if the incoming revision has none.",
+      "claim": "Outstanding pair follow-ups on either commit must stop finish. The writer's metrics delivery stays outside the pair's obligations.",
       "tests": [
-        "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries"
+        "factory/test_pair_finish.py::Finish.test_merge_follow_up_blocks_even_when_the_incoming_commit_has_no_deliveries",
+        "factory/test_pair_finish.py::Finish.test_both_editors_can_finish_while_the_writer_owns_the_projection"
       ],
       "reason": "A status replay lacks the ledger keys. A disposable SQLite ledger checks both actual lookup keys and counts without a live writer.",
       "alternative": "factory/test_pair_finish.py::Finish.test_preview_both_roles_merge_and_old_close_after_name_reuse",

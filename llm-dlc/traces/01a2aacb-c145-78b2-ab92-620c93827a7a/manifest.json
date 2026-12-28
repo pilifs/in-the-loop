@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T01:34:14.962Z",
-  "ended": "2026-12-28T13:18:07.356Z",
-  "duration_seconds": 301432,
+  "ended": "2026-12-28T13:55:01.392Z",
+  "duration_seconds": 303646,
   "stats": {
-    "turns": 18,
-    "api_calls": 625,
-    "tool_calls": 1125,
-    "tool_errors": 7,
+    "turns": 19,
+    "api_calls": 648,
+    "tool_calls": 1168,
+    "tool_errors": 8,
     "compactions": 3,
-    "peak_context_tokens": 420672,
+    "peak_context_tokens": 447005,
     "usage": {
-      "input_tokens": 2538218,
-      "output_tokens": 299010,
-      "cache_read_input_tokens": 126158991,
+      "input_tokens": 2564372,
+      "output_tokens": 306133,
+      "cache_read_input_tokens": 136162565,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 553,
-    "Bash": 524,
-    "apply_patch": 20,
+    "exec": 575,
+    "Bash": 542,
+    "apply_patch": 23,
     "followup_task": 18,
     "list_agents": 3,
     "spawn_agent": 3,
@@ -41,8 +41,11 @@
   },
   "files_touched": [
     "docs/architecture.md",
+    "factory/README.md",
+    "factory/commands/changes.py",
     "factory/commands/dispatch.py",
     "factory/commands/pairs.py",
+    "factory/landing/writer_ledger.py",
     "factory/landing/writer_workspace.py",
     "factory/mailbox.md",
     "factory/older/sync_commands/writer.py",
@@ -58,8 +61,11 @@
     "factory/services/pairs.py",
     "factory/services/queue_authority.py",
     "factory/services/queue_example.py",
+    "factory/test_commands.py",
+    "factory/test_pair_finish.py",
     "factory/test_pair_inbox.py",
     "factory/test_run.py",
+    "llm-dlc/regressions/strategies/pair-finish.json",
     "llm-dlc/tools/test_writer_merges.py"
   ],
   "context_windows": [
@@ -108,24 +114,24 @@
     {
       "index": 3,
       "started": "2026-12-27T06:19:42.841Z",
-      "ended": "2026-12-28T13:18:07.356Z",
-      "turns": 6,
-      "api_calls": 242,
+      "ended": "2026-12-28T13:55:01.392Z",
+      "turns": 7,
+      "api_calls": 265,
       "usage": {
-        "input_tokens": 892112,
-        "output_tokens": 87540,
-        "cache_read_input_tokens": 62890397,
+        "input_tokens": 918266,
+        "output_tokens": 94663,
+        "cache_read_input_tokens": 72893971,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 420672
+      "peak_context_tokens": 447005
     }
   ],
   "log": {
-    "sha256": "3bcc8cdca8ca8c0e96e96a2613a8f7173298c5894f3eef122398a43559b47395",
-    "bytes": 11733428,
-    "lines": 4818,
+    "sha256": "4255aff445b09cf203ffca18dbe6ca9f4d8057dee3576decd0405a6be1b30ba2",
+    "bytes": 11996776,
+    "lines": 5002,
     "gzip_bytes": null,
-    "cutId": "6f35b9293abd490f4fe172e282b6692556f6d0c55d93da4bfce8e662a617c3b0",
+    "cutId": "a25665b1e1921032063f0d007175811ca00382643604a649999f176a5afbe9d3",
     "generation": 1,
     "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
   },
@@ -218,6 +224,14 @@
       "summary": "Route queue selections and watcher requests through Pairs mailboxes",
       "body": "Show pending selections to the enrolled desk, let pairs collect assignments directly and explain incomplete reads and reviews after one seat has closed. Matching reports reach the watcher in review mode by default. An operator can enable explicitly cleared ordinary fast-forwards for one watcher session. Recheck the reports, line, paths and landing holds before writer admission.\n\nThe changed selection passed 318 targets and 240 saved replays. Disposable tests covered six assignments, twelve reads, the real writer path with a stand-in hold check, late refusal and divergence. No installation, enrollment or live mode change was performed.",
       "log_sha256": "3bcc8cdca8ca8c0e96e96a2613a8f7173298c5894f3eef122398a43559b47395"
+    },
+    {
+      "change_id": "quznnuywlwmvnyxykvoymyxnplstsqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep background metrics out of pair completion and agent status",
+      "body": "Check the incoming and admitted revisions against the indexed writer journal while leaving the metrics delivery entirely to integration. Agent change status uses the same filter. Operator queries and the writer still see all deliveries, including retries and failures.\n\nReproduced the wait with two deliveries and a notification across an incoming revision and its merge. Both editors can now close after the notification settles, with the original ledger entries intact. All 318 selected test targets passed and 240 replays agreed.",
+      "log_sha256": "4255aff445b09cf203ffca18dbe6ca9f4d8057dee3576decd0405a6be1b30ba2"
     }
   ],
   "logs": {
@@ -281,6 +295,15 @@
       "lines": 4818,
       "gzip_bytes": null,
       "cutId": "6f35b9293abd490f4fe172e282b6692556f6d0c55d93da4bfce8e662a617c3b0",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    },
+    "4255aff445b09cf203ffca18dbe6ca9f4d8057dee3576decd0405a6be1b30ba2": {
+      "url": null,
+      "bytes": 11996776,
+      "lines": 5002,
+      "gzip_bytes": null,
+      "cutId": "a25665b1e1921032063f0d007175811ca00382643604a649999f176a5afbe9d3",
       "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
       "generation": 1
     }

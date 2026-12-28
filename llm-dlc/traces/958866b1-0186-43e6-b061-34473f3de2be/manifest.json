@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-27T23:40:23.863Z",
-  "duration_seconds": 284719,
+  "ended": "2026-12-28T13:51:45.061Z",
+  "duration_seconds": 335800,
   "stats": {
-    "turns": 719,
-    "api_calls": 3175,
-    "tool_calls": 4679,
-    "tool_errors": 29,
-    "compactions": 28,
+    "turns": 731,
+    "api_calls": 3239,
+    "tool_calls": 4757,
+    "tool_errors": 30,
+    "compactions": 29,
     "peak_context_tokens": 566331,
     "usage": {
-      "input_tokens": 7672,
-      "output_tokens": 3221979,
-      "cache_read_input_tokens": 942417925,
-      "cache_creation_input_tokens": 14976275
+      "input_tokens": 7826,
+      "output_tokens": 3268480,
+      "cache_read_input_tokens": 953811323,
+      "cache_creation_input_tokens": 15423359
     }
   },
   "tools": {
-    "Bash": 4386,
-    "SendMessage": 230,
-    "ToolSearch": 22,
+    "Bash": 4460,
+    "SendMessage": 231,
+    "ToolSearch": 24,
     "ListAgents": 17,
-    "TaskStop": 15,
+    "TaskStop": 16,
     "AskUserQuestion": 4,
     "Read": 3,
     "CronCreate": 1,
@@ -438,24 +438,38 @@
     {
       "index": 28,
       "started": "2026-12-27T22:22:50.450Z",
-      "ended": "2026-12-27T23:40:23.863Z",
-      "turns": 7,
-      "api_calls": 44,
+      "ended": "2026-12-28T06:26:05.463Z",
+      "turns": 11,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 36113,
-        "cache_read_input_tokens": 7526929,
-        "cache_creation_input_tokens": 202519
+        "input_tokens": 164,
+        "output_tokens": 55421,
+        "cache_read_input_tokens": 14032351,
+        "cache_creation_input_tokens": 493374
       },
-      "peak_context_tokens": 224070
+      "peak_context_tokens": 279878
+    },
+    {
+      "index": 29,
+      "started": "2026-12-28T07:22:17.036Z",
+      "ended": "2026-12-28T13:51:45.061Z",
+      "turns": 8,
+      "api_calls": 37,
+      "usage": {
+        "input_tokens": 90,
+        "output_tokens": 27193,
+        "cache_read_input_tokens": 4887976,
+        "cache_creation_input_tokens": 156229
+      },
+      "peak_context_tokens": 179829
     }
   ],
   "log": {
-    "sha256": "1de80e11bf3caa0c5c3a4218fc382009f8b286a3606c883e3a79b55ce24de0e0",
-    "bytes": 35023028,
-    "lines": 37610,
+    "sha256": "870741ae4203001e10dc91190a125a2ee6c51c520875e1a35ded0efc5c6d09cc",
+    "bytes": 35576217,
+    "lines": 38280,
     "gzip_bytes": null,
-    "cutId": "5e3e1cd085440e6849c7e6c1e3e1631e33487375292f83f009befe92bf2ff020",
+    "cutId": "21a7081c093d95ecab7e1373ac8052ac33a8a08e12891229a32aff30bc20ab98",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -1540,6 +1554,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "1de80e11bf3caa0c5c3a4218fc382009f8b286a3606c883e3a79b55ce24de0e0"
+    },
+    {
+      "change_id": "quznnuywlwmvnyxykvoymyxnplstsqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep background metrics out of pair completion and agent status",
+      "body": "Check the incoming and admitted revisions against the indexed writer journal while leaving the metrics delivery entirely to integration. Agent change status uses the same filter. Operator queries and the writer still see all deliveries, including retries and failures.\n\nReproduced the wait with two deliveries and a notification across an incoming revision and its merge. Both editors can now close after the notification settles, with the original ledger entries intact. All 318 selected test targets passed and 240 replays agreed.",
+      "log_sha256": "870741ae4203001e10dc91190a125a2ee6c51c520875e1a35ded0efc5c6d09cc"
     }
   ],
   "logs": {
@@ -2458,6 +2480,15 @@
       "lines": 37610,
       "gzip_bytes": null,
       "cutId": "5e3e1cd085440e6849c7e6c1e3e1631e33487375292f83f009befe92bf2ff020",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "870741ae4203001e10dc91190a125a2ee6c51c520875e1a35ded0efc5c6d09cc": {
+      "url": null,
+      "bytes": 35576217,
+      "lines": 38280,
+      "gzip_bytes": null,
+      "cutId": "21a7081c093d95ecab7e1373ac8052ac33a8a08e12891229a32aff30bc20ab98",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

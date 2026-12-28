@@ -431,6 +431,14 @@ class Changes(unittest.TestCase):
                 ledger.insert_event({"id": "one", "kind": "CommitAccepted", "after": empty}, ["notify"])
                 row, = changes.show().data["followUp"]
                 self.assertEqual((row["consumer"], row["state"]), ("notify", "pending"))
+                ledger.insert_event({"id": "two", "kind": "CommitLanded", "after": empty}, ["metrics"])
+                with mock.patch("factory.base.person.in_agent_session", return_value=True):
+                    view = changes.show()
+                    self.assertEqual(view.data["followUp"], [row])
+                    self.assertIn("follow-up work: 1 pending", "\n".join(view.lines))
+                    self.assertNotIn("metrics", "\n".join(view.lines))
+                with mock.patch("factory.base.person.in_agent_session", return_value=False):
+                    self.assertEqual({d["consumer"] for d in changes.show().data["followUp"]}, {"metrics", "notify"})
 
     def test_a_commit_says_where_it_landed_and_only_what_is_left_to_follow(self):
         data = {"commit": "0123456789abcdef", "summary": "Do it", "made": LONG, "on": {"the line": True, "develop": False},

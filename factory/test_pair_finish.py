@@ -251,6 +251,35 @@ class Finish(unittest.TestCase):
         self.assertEqual((direct["pending"], direct["followUpCommits"]), (1, [desk.REV]))
         self.moves.assert_not_called()
 
+    def test_both_editors_can_finish_while_the_writer_owns_the_projection(self):
+        # A landed branch can have deliveries on its incoming revision and its merge.
+        with Ledger(self.ledger) as ledger:
+            ledger.insert_event(dict(id="incoming", kind="CommitLanded", after=desk.REV), ["metrics"])
+            ledger.insert_event(dict(id="merge", kind="CommitLanded", after=desk.MERGE), ["metrics", "notify"])
+            ledger.db.execute("UPDATE deliveries SET due=4102444800 WHERE consumer='metrics'")
+        blocked = self.finish()
+        self.assertEqual((blocked["state"], blocked["pending"]), ("stopped", 1))
+        self.moves.assert_not_called()
+        with Ledger(self.ledger) as ledger:
+            ledger.db.execute("UPDATE deliveries SET state='done' WHERE consumer='notify'")
+        for state in ("pending", "leased", "waiting", "retry", "blocked"):
+            with Ledger(self.ledger) as ledger:
+                ledger.db.execute("UPDATE deliveries SET state=? WHERE consumer='metrics'", (state,))
+            result = self.finish(apply=False)
+            self.assertEqual((result["state"], result["pending"]), ("ready", 0), result)
+            self.assertNotIn("metrics", json.dumps(result))
+        for editor in (self.worker, self.reviewer):
+            with patch.object(pairs, "Pairs", return_value=editor):
+                out = []
+                code = run.run(["pairs", "finish", editor.identity, desk.REV, "--apply"], out=out.append)
+                self.assertEqual(code, 0, out)
+                self.assertNotIn("metrics", "".join(out))
+                self.assertTrue(self.finish(editor)["closed"])
+        with Ledger(self.ledger, readonly=True) as ledger:
+            for event in ("incoming", "merge"):
+                row, = ledger.lookup(event=event, consumer="metrics", deliveries=True)
+                self.assertEqual((row["state"], row["due"]), ("blocked", 4102444800))
+
     def test_interruption_after_workspace_move_and_after_successful_close(self):
         w = self.worker
         def interrupted(*args, **kw):

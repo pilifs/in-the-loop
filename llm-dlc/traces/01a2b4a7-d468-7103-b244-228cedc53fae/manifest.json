@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:17.636Z",
-  "ended": "2026-12-27T07:18:45.163Z",
-  "duration_seconds": 26488,
+  "ended": "2026-12-28T13:50:42.921Z",
+  "duration_seconds": 136405,
   "stats": {
-    "turns": 9,
-    "api_calls": 201,
-    "tool_calls": 320,
-    "tool_errors": 5,
+    "turns": 10,
+    "api_calls": 234,
+    "tool_calls": 379,
+    "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 204748,
+    "peak_context_tokens": 245138,
     "usage": {
-      "input_tokens": 197931,
-      "output_tokens": 51254,
-      "cache_read_input_tokens": 23503363,
+      "input_tokens": 438880,
+      "output_tokens": 56827,
+      "cache_read_input_tokens": 30620849,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 192,
-    "Bash": 119,
+    "exec": 223,
+    "Bash": 147,
     "apply_patch": 8,
     "send_message_to_user_async": 1
   },
@@ -43,24 +43,24 @@
     {
       "index": 0,
       "started": "2026-12-26T23:57:17.636Z",
-      "ended": "2026-12-27T07:18:45.163Z",
-      "turns": 9,
-      "api_calls": 201,
+      "ended": "2026-12-28T13:50:42.921Z",
+      "turns": 10,
+      "api_calls": 234,
       "usage": {
-        "input_tokens": 197931,
-        "output_tokens": 51254,
-        "cache_read_input_tokens": 23503363,
+        "input_tokens": 438880,
+        "output_tokens": 56827,
+        "cache_read_input_tokens": 30620849,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 204748
+      "peak_context_tokens": 245138
     }
   ],
   "log": {
-    "sha256": "b56176f68f673be68e51f68a92de871bd5fb256542cfeca14385f26197c68a5b",
-    "bytes": 1712930,
-    "lines": 1572,
+    "sha256": "7b41bdc0c6670c3c74cb1969e4d5a6c9cc6cb240035f6984530b540dc168bec9",
+    "bytes": 2105603,
+    "lines": 1822,
     "gzip_bytes": null,
-    "cutId": "81ba93b35c1208b1c9d99b42a8babbdeb6023484e397f199a45650d4bda3f1c3",
+    "cutId": "8588fe44121b528ac951b7685a330817facd6f7869958d11c6933350d1127fa0",
     "generation": 1,
     "stream": "01a2b4a7-d468-7103-b244-228cedc53fae"
   },
@@ -129,6 +129,14 @@
       "summary": "Distinguish observed problems from refuted review predictions",
       "body": "Explain when the check matched a prediction of a problem and when evidence contradicted the review. Keep example marks separate. Ask for the exact public assessment, what callers saw and any separate judgment on harm.\n\nChecked Jackson Core #1825 q6, Commons CLI #443 all-padding, all 14 investigation vectors and the nested copy against the accepted baseline. All 54 quick tests passed and 218 replays agreed.\n\nWait for Filip before landing. The old Viewer would still label a matched problem Refuted, which conflicts with this copy.",
       "log_sha256": "b56176f68f673be68e51f68a92de871bd5fb256542cfeca14385f26197c68a5b"
+    },
+    {
+      "change_id": "quznnuywlwmvnyxykvoymyxnplstsqzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep background metrics out of pair completion and agent status",
+      "body": "Check the incoming and admitted revisions against the indexed writer journal while leaving the metrics delivery entirely to integration. Agent change status uses the same filter. Operator queries and the writer still see all deliveries, including retries and failures.\n\nReproduced the wait with two deliveries and a notification across an incoming revision and its merge. Both editors can now close after the notification settles, with the original ledger entries intact. All 318 selected test targets passed and 240 replays agreed.",
+      "log_sha256": "7b41bdc0c6670c3c74cb1969e4d5a6c9cc6cb240035f6984530b540dc168bec9"
     }
   ],
   "logs": {
@@ -192,6 +200,15 @@
       "lines": 1572,
       "gzip_bytes": null,
       "cutId": "81ba93b35c1208b1c9d99b42a8babbdeb6023484e397f199a45650d4bda3f1c3",
+      "stream": "01a2b4a7-d468-7103-b244-228cedc53fae",
+      "generation": 1
+    },
+    "7b41bdc0c6670c3c74cb1969e4d5a6c9cc6cb240035f6984530b540dc168bec9": {
+      "url": null,
+      "bytes": 2105603,
+      "lines": 1822,
+      "gzip_bytes": null,
+      "cutId": "8588fe44121b528ac951b7685a330817facd6f7869958d11c6933350d1127fa0",
       "stream": "01a2b4a7-d468-7103-b244-228cedc53fae",
       "generation": 1
     }

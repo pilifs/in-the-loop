@@ -169,8 +169,9 @@ assignment. It checks both final reports for the same phase and range, including
 report immediately before closure, and checks writer inclusion and follow-up work separately.
 A matching report grants no approval. A report-only handoff, a campaign, uncertain evidence
 or work requiring judgment stays on the manual path.
-The ledger cursor must match the observed writer journal before zero deliveries can count
-as no outstanding work. The check covers the incoming commit and the receipt's admitted commit, which can
+Send the close as soon as review and inclusion permit. No fixed delay is needed.
+The ledger cursor must match the observed writer journal before zero outstanding
+pair follow-ups can be confirmed. The check covers the incoming commit and the receipt's admitted commit, which can
 be a merge. For indirect inclusion there is no receipt, so only the incoming commit is checked.
 
 Exit 3 identifies an unmet check. For example, if your stop is missing, finish your own

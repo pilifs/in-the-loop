@@ -5,6 +5,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from ..areas import ROOT, Said, load, tool
+from ..base import person
 from ..base.refs import LINE, PLACES
 from ..run import CHANGE, LATER, NO, START, WRONG, Answer, Refused, command
 from ..words import cut, when
@@ -69,7 +70,8 @@ def show(revision="HEAD"):
         writer = load("factory.landing.commit_writer").Authority(ROOT)
         try:
             with load("factory.landing.writer_ledger").Ledger(writer.directory / "events.sqlite", readonly=True) as ledger:
-                data["followUp"] = ledger.lookup(commit=data["commit"], deliveries=True)
+                data["followUp"] = ledger.lookup(commit=data["commit"], deliveries=True,
+                                                 include_metrics=not person.in_agent_session())
         except (sqlite3.Error, ValueError) as exc:
             raise Refused(f"cannot read follow-up work for {data['commit'][:12]} on the line: {exc}", LATER) from None
     return Answer(said(data), data)

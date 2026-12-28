@@ -62,7 +62,8 @@ def follow_up(root, commits, journal):
             ledger.db.execute("BEGIN")
             require(ledger.cursor() == journal,
                     "Follow-up ledger cursor does not match the writer journal. Wait for indexing and check again.")
-            return [delivery for commit in commits for delivery in ledger.lookup(commit=commit, deliveries=True)]
+            return [delivery for commit in commits
+                    for delivery in ledger.lookup(commit=commit, deliveries=True, include_metrics=False)]
     except (sqlite3.Error, OSError, ValueError):
         raise Problem("Follow-up ledger unavailable. Check factory change show for this revision.") from None
 

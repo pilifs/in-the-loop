@@ -367,7 +367,8 @@ class Ledger:
             ]
         return result
 
-    def lookup(self, *, event=None, command=None, run=None, commit=None, consumer=None, deliveries=False):
+    def lookup(self, *, event=None, command=None, run=None, commit=None, consumer=None, deliveries=False,
+               include_metrics=True):
         columns = {
             "e.id": event,
             "json_extract(e.payload,'$.command')": command,
@@ -377,7 +378,12 @@ class Ledger:
         conditions = {column: value for column, value in columns.items() if value is not None}
         if consumer and deliveries:
             conditions["d.consumer"] = consumer
-        where = " WHERE " + " AND ".join(column + "=?" for column in conditions) if conditions else ""
+        clauses = [column + "=?" for column in conditions]
+        if deliveries and not include_metrics:
+            # Only the integration service owns this projection, including recovery.
+            # Exclude it before decoding private delivery details or counting work.
+            clauses.append("d.consumer != 'metrics'")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         if deliveries:
             query = """SELECT d.event,e.kind,d.consumer,d.state,d.tries,d.created,d.due,d.expiry,d.detail
                 FROM events e JOIN deliveries d ON d.event=e.id"""
