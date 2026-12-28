@@ -75,6 +75,12 @@ itl agents
 It covers this repository and its other worktrees, for this user only. `itl agents` shows what arrives: the last event of
 each running Claude Code session, and for Codex and agy the last one in this worktree. If events were lost or something
 keeps a hook from running, it says so.
+
+If `itl agents` says `incomplete session list`, it could not read some Claude Code entries or
+identify their checkouts. It still shows the sessions it could place here. There may be more,
+even if none appear. A failed query or an entirely unreadable list gives `cannot list its running sessions`.
+If a session is listed but its history is unreadable, the warning appears beside that session.
+
 Start them as usual. A conversation is one session, also after you resume it. Each start that the client reports is an invocation in it.
 `itl sessions` shows each conversation in numbers, and `itl show --tools` its turns and tool calls.
 `itl agents off` ends it. What was recorded stays, and the hook goes once no repository uses it.

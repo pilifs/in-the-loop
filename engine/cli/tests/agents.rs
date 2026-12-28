@@ -495,18 +495,53 @@ fn the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses() {
     machine.git(&one, &["worktree", "add", "-q", linked.to_str().unwrap()]);
     let row = |id: &str, dir: &Path, start: u64| json!({"cwd": dir, "sessionId": id, "startedAt": start, "kind": "interactive"});
     let (early, late) = (1796562515128, 4102444800000);
-    let status = |rows: Value| {
-        fs::write(machine.path("running"), rows.to_string()).unwrap();
-        machine.read(&one, &["agents"])
+    let response = |text: &str| {
+        fs::write(machine.path("running"), text).unwrap();
+        let out = machine.itl(&one, &["agents"]);
+        assert!(out.stderr.is_empty());
+        good(out)
     };
+    let status = |rows: Value| response(&rows.to_string());
+    let empty = status(json!([]));
+    assert!(empty.contains("no session is running here") && !empty.contains("incomplete"));
+    let elsewhere = row("elsewhere", &two, early);
+    assert_eq!(status(json!([elsewhere, row("outside", &machine.path(""), early)])), empty);
     let shown = status(json!([row("seen", &one, early), row("seen", &one, early), row("elsewhere", &two, early)]));
     assert!(shown.contains("1 running\n") && shown.contains("last event 2"), "{shown}");
+    let bad = json!({"cwd": one.join("private-path"), "sessionId": "private-id", "startedAt": "private-value"});
+    assert_eq!(status(json!([row("seen", &one, early), bad])), shown.replace("1 running", "incomplete session list, at least 1 running"));
     let shown = status(json!([row("seen", &one, early), row("seen", &linked, early), row("missed", &one.join("src"), late)]));
     assert!(shown.contains("3 running, 2 without an event since the start\n") && shown.contains("one/src"), "{shown}");
     assert_eq!((shown.matches("no event yet").count(), shown.matches("last event 2").count()), (2, 1), "{shown}");
     let shown = status(json!([row("seen", &one, late)]));
     assert!(shown.contains("1 running, 1 without an event since the start\n") && shown.contains("one, no event since, the last one 2"), "{shown}");
-    assert!(status(json!("unavailable")).contains("cannot list its running sessions"));
+    // A rejected row could be local. Neither it nor a failed checkout may
+    // disappear into a confident empty result or expose its private values.
+    let unavailable = status(json!("unavailable"));
+    assert!(unavailable.contains("cannot list its running sessions") && !unavailable.contains("private-"));
+    assert_eq!(status(json!([bad])), unavailable);
+    let broken = machine.path("private-broken");
+    fs::create_dir(&broken).unwrap();
+    fs::write(broken.join(".git"), "gitdir: private-missing").unwrap();
+    let uncertain = status(json!([elsewhere, bad]));
+    assert!(uncertain.contains("incomplete session list") && !uncertain.contains("no session is running here")
+        && !uncertain.contains("private-") && !uncertain.contains("0 running"), "{uncertain}");
+    let conflict = format!(r#"[{elsewhere}, {{"cwd":{}, "cwd":{}, "sessionId":"private-id", "startedAt":1}}]"#, json!(one), json!(two));
+    assert_eq!(response(&conflict), uncertain);
+    assert_eq!(status(json!([elsewhere, [one, "private-id", early]])), uncertain);
+    for rejected in [row("private-id", &broken, early), row("private-id", &one.join("private-gone"), early),
+                     row("private-id", Path::new("src"), early), row("", &one, early)] {
+        assert_eq!(status(json!([elsewhere, rejected])), uncertain);
+    }
+    let partial = status(json!([row("seen", &one, early), bad, row("seen", &linked, early),
+                                row("seen", &one.join("src"), late), bad, row("private-id", &broken, early)]));
+    assert!(partial.contains("incomplete session list, at least 2 running, 2 without an event since the start"), "{partial}");
+    assert_eq!(partial.matches("incomplete").count(), 1);
+    assert_eq!(partial.matches("started ").count(), 2);
+    assert!(partial.find("one/src").unwrap() < partial.find("linked,").unwrap() && !partial.contains("private-"));
+    machine.script("claude", "#!/bin/sh\necho '[]'\necho private-error >&2\nexit 1");
+    assert_eq!(status(json!([])), unavailable);
+    machine.script("claude", &client("2.1.1000"));
     let hooks = added.replacen('{', "{\"disableAllHooks\": true,", 1);
     fs::write(machine.path("dotfiles.json"), &hooks).unwrap();
     let shown = status(json!([row("seen", &one, early)]));
