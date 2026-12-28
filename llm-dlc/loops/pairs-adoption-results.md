@@ -142,16 +142,38 @@ and attempt are visible before 15 skips. Use `--full` for every filtered selecto
 
 ## Reader qualification and handback
 
-[Rehearsal](../../verification/experiments/pairs-adoption/qualify.py) for each of `codex`, `claude`
-and `agy`, using the reviewed paths as read-only inputs. Use isolated home, state, stores,
-cache and the assigned private scratch. The script builds a new disposable journal and signer
-for every client. It copies binaries and runs only the copies with invented recipients.
+Run the [rehearsal](../../verification/experiments/pairs-adoption/qualify.py) with isolated home,
+state, stores, cache and assigned private scratch. It runs copies with invented recipients.
+Use a full Git commit in `rev` and a separately retained B1 recovery executable in `recovery`.
+For a local build comparison keep the extra executable only in scratch. A reproducible
+build in one workspace leaves independent custody open.
 
-```sh
-python3 verification/experiments/pairs-adoption/qualify.py CLIENT \
-  --previous /usr/local/lib/itl-pairs/dispatch \
-  --user-itl /home/filip/.local/bin/itl --protected-itl /usr/local/lib/itl-pairs/itl
+First collect the [input inventory](../../verification/experiments/pairs-adoption/reader_pins.py).
+In Bash, with the previous reader still at its outgoing path, use the following arguments.
+
+```bash
+check=verification/experiments/pairs-adoption/qualify.py
+inputs=(--rev "$rev" --recovery "$recovery" --previous /usr/local/lib/itl-pairs/dispatch
+        --user-itl /home/filip/.local/bin/itl --protected-itl /usr/local/lib/itl-pairs/itl)
+pins=$(mktemp "$TMPDIR/reader-pins.XXXXXXXX")
+python3 "$check" pins "${inputs[@]}" > "$pins" && sha256sum "$pins"
 ```
+
+Compare each artifact and the listed sources with the independent review. Check settings,
+hooks, skill links and the actual client loads separately. Set `expected` to the inventory
+SHA-256 retained by the verifier. For each of `codex`, `claude`, `agy`, `history` and `burst`
+set `case_name` and run one comparison.
+
+```bash
+python3 "$check" "$case_name" "${inputs[@]}" --expect "$expected"
+```
+
+A mismatch at entry prevents the trial. Drift detected at exit withholds its result.
+Keep the first failed comparison and reconcile the change before any repeat. This check
+covers the listed bytes and their local Git revision. It cannot verify installation,
+actual client loads, continuous stability between observations or permission. Omitting all
+three of `--rev`, `--recovery` and `--expect` runs the original disposable comparison with
+a second local build and no independent expectation.
 
 Two passes per client produced identical results. Worker, reviewer, advisor, actions, log and
 watcher saw their own view. Each journal had exactly two approved recipients, one conditional
@@ -168,8 +190,8 @@ establish live authentication, holds, transport delivery or integration.
 
 On 28 December the integration line reached `d44bec3785d9ca9b095f0cc06c6cb33bb6b86002`.
 The protected bundle inputs, installed binaries and operational hold were unchanged.
-From `75358401955db7192cab647e674a60df843d1eef` or the qualified revision, repeat the rehearsal
-above with `history` in place of CLIENT. The [comparison](../../verification/experiments/pairs-adoption/transition.py)
+Use `history` for the [comparison](../../verification/experiments/pairs-adoption/transition.py)
+introduced at `75358401955db7192cab647e674a60df843d1eef`. It
 runs the previous and candidate archives as separate producers. Each uses a fresh
 disposable signer, fixed list, 60-message window and journal. No transport runs.
 
@@ -189,7 +211,7 @@ Recheck these outcomes whenever the build, reader, ITL, grants or loaded instruc
 
 ## Simultaneous collections
 
-Repeat the reader rehearsal with `burst` in place of CLIENT. It exercises
+Use `burst` for the reader rehearsal of
 [concurrent first reads](../../factory/dispatch-load.md) of six fixed blanket
 starts on separate previous and candidate journals. Each uses a 60-message
 window, an explicit six-pair list and twelve recipients across all three simulated clients.

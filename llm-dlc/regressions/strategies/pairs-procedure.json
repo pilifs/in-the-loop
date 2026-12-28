@@ -10,10 +10,23 @@
     "factory/services/dispatch_campaign.py",
     "factory/services/planning_dispatch.py",
     "factory/commands/pairs.py",
-    "factory/services/pair_finish.py"
+    "factory/services/pair_finish.py",
+    "verification/experiments/pairs-adoption/qualify.py",
+    "verification/experiments/pairs-adoption/reader_pins.py"
   ],
   "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A pinned rehearsal checks the reviewed inputs before starting and withholds its result after drift.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_reader_pins.py::Pins.test_a_reader_mismatch_stops_before_the_first_history",
+        "verification/experiments/pairs-adoption/test_reader_pins.py::Pins.test_shadows_copied_skills_and_changed_files_cannot_supply_a_pin",
+        "verification/experiments/pairs-adoption/test_reader_pins.py::Pins.test_input_replacement_during_a_rehearsal_withholds_the_result"
+      ],
+      "reason": "Change one executable, source file or alias in a disposable inventory and count history calls. Real Git inputs and the independent reader process still need the separate qualification.",
+      "alternative": "factory/test_dispatch_recipient.py::Bundle.test_wait_loads_all_dispatch_modules_before_handling_a_message"
+    },
     {
       "strategy": "deterministic test",
       "claim": "Future work requires the guarded preview and launch. Rechecking one old edition preserves its text and exact conditions.",

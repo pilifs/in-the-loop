@@ -1,7 +1,6 @@
 """Rehearse a complete Pairs reader change on a fresh journal. Never open an installed journal or send a notice."""
 import argparse
 from collections import Counter
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -21,6 +20,7 @@ from factory.commands import pairs as commands
 from factory.rules.pair_dispatch import QUICK_WORK, canonical, deadline
 from factory.services import pair_inbox, pair_receive, pairs
 from factory.test_pair_inbox import Trial, ids
+import reader_pins
 
 CLIENTS = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID", "agy": "ANTIGRAVITY_CONVERSATION_ID"}
 EDITORS = ("worker", "reviewer")
@@ -29,38 +29,48 @@ EXPECTED = Counter(DispatchDraft=1, DispatchApproval=1, DispatchDelivery=2, Disp
                    PairAdvice=6, PairBoundary=8, PairOffer=6, PairDecision=6, PairHandoff=6)
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def stage(folder, args):
+    """Run only private copies. Inventory the copies that will actually be used."""
+    inputs = {"previous": args.previous, "user": args.user_itl, "protected": args.protected_itl}
+    if args.recovery:
+        inputs["recovery"] = args.recovery
+    copies = {}
+    for name, source in inputs.items():
+        if not source.is_file() or not os.access(source, os.X_OK):
+            raise ValueError(f"missing or non-executable {name} input")
+        target = folder / name
+        if name in ("user", "protected"):
+            target.mkdir()
+            target /= "itl"
+        shutil.copyfile(source, target)
+        target.chmod(0o700)
+        copies[name] = target
+    for name in ("candidate", "recovery"):
+        if name not in copies:
+            copies[name] = folder / name
+            dispatch_bundle.build(copies[name])
+    return inputs, copies
 
 
-def history(folder, binaries, previous, mode):
+def history(folder, mode):
     """Produce two independent histories. No checkout modules in either dispatcher process."""
-    old, current, recovery = (folder / name for name in ("previous", "candidate", "recovery"))
-    shutil.copyfile(previous, old)
-    old.chmod(0o700)
-    dispatch_bundle.build(current)
-    dispatch_bundle.build(recovery)
-    if digest(current) != digest(recovery):
-        raise ValueError("the recovery build differs")
     results = {}
-    for source in (old, current):
-        command = [sys.executable, "-ISB", Path(__file__).with_name("transition.py"), source.name, mode]
+    for source in ("previous", "candidate"):
+        command = [sys.executable, "-ISB", Path(__file__).with_name("transition.py"), source, mode]
         answer = subprocess.run(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 text=True, timeout=27, check=True)
-        results[source.name] = json.loads(answer.stdout)
-    return dict(previous=digest(old), candidate=digest(current), recovery=digest(recovery),
-                itl=[digest(p) for p in binaries], histories=results)
+        results[source] = json.loads(answer.stdout)
+    return dict(histories=results)
 
 
-def exercise(t, client, binaries, previous):
+def exercise(t, client, binaries, copies):
     """Use the native disposable fixture's Git line, simulated workspace bindings and independent signer."""
     lab, native = t.lab, t.native
     lab.d.clock = time.time
     top = t.root.parent
     old, current = top / "previous", top / "dispatch"
-    shutil.copyfile(previous, old)
-    old.chmod(0o700)
-    dispatch_bundle.build(current)
+    shutil.copy(copies["previous"], old)
+    shutil.copy(copies["candidate"], current)
     people = {}
     for role in EDITORS + SUPPORT:
         name = "Check-" + role
@@ -134,7 +144,7 @@ def exercise(t, client, binaries, previous):
     t.assertIsNone(missing["dispatch"]["available"])
     t.assertEqual(ids(missing), [early])
     # Damage only the invented note. Neither a gap nor a repaired note makes a decision.
-    saved = worker.notes.folder / digest(report)
+    saved = worker.notes.folder / reader_pins.digest(report)
     saved.write_text("different bytes")
     unreadable = observe("worker", gaps=("note-unavailable",))
     t.assertEqual(ids(unreadable), [early])
@@ -201,43 +211,62 @@ def exercise(t, client, binaries, previous):
     t.assertEqual(Counter(row["event"]["data"]["delivery"] for row in rows
                           if row["event"]["kind"] == "DispatchReceipt"), Counter(deliveries*2))
     t.assertFalse(lab.calls)
-    return dict(client=client, roles=list(people), recipients=expected, counts=dict(counts),
-                previous=digest(old), candidate=digest(current), itl=[digest(p) for p in binaries])
+    return dict(client=client, roles=list(people), recipients=expected, counts=dict(counts))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", choices=(*CLIENTS, "history", "burst"),
-                        help="one client, fixed approval history, or twelve simultaneous collections and recovery")
+    parser.add_argument("client", choices=(*CLIENTS, "history", "burst", "pins"),
+                        help="one client, fixed approval history, twelve simultaneous collections, or just the input inventory")
     for name in ("previous", "user-itl", "protected-itl"):
         parser.add_argument("--"+name, required=True, type=Path)
+    parser.add_argument("--rev", help="full reviewed commit ID for pins or --expect")
+    parser.add_argument("--recovery", type=Path, help="separately retained executable for pins or --expect")
+    parser.add_argument("--expect", help="SHA-256 of the retained pins output, checked before and after the rehearsal")
     args = parser.parse_args()
     if not os.getenv("TMPDIR") or not __debug__:
         parser.error("use a private TMPDIR and ordinary Python checks")
+    if args.client == "pins" or args.expect is not None:
+        if not args.rev or not args.recovery:
+            parser.error("pins and --expect require --rev and --recovery")
+    elif args.rev or args.recovery:
+        parser.error("use pins to inventory inputs or supply --expect for a checked rehearsal")
     with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as scratch:
         folder = Path(scratch)
-        binaries = []
-        for name, source in (("user", args.user_itl), ("protected", args.protected_itl)):
-            binary = folder / name / "itl"
-            binary.parent.mkdir()
-            shutil.copyfile(source, binary)
-            binary.chmod(0o700)
-            binaries.append(binary)
+        inputs, copies = stage(folder, args)
+        binaries = [copies[name] for name in ("user", "protected")]
         env = dict(PATH=str(binaries[0].parent)+":/usr/bin:/bin", HOME=scratch, TMPDIR=scratch,
                    XDG_STATE_HOME=str(folder/"state"), XDG_CACHE_HOME=str(folder/"cache"),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
         with patch.dict(os.environ, env, clear=True):
+            hashes = reader_pins.artifacts(copies, inputs)
+            if args.rev:
+                pins = reader_pins.inventory(args.rev, hashes)
+                if args.expect is not None:
+                    reader_pins.check(pins, args.expect)
+                if args.client == "pins":
+                    print(json.dumps(pins, sort_keys=True))
+                    return
             if args.client in ("history", "burst"):
-                result = history(folder, binaries, args.previous, args.client)
+                result = history(folder, args.client)
+                result.update(recovery=hashes["recovery"])
             else:
                 t = Trial()
                 try:
                     t.setUp()
-                    result = exercise(t, args.client, binaries, args.previous)
+                    result = exercise(t, args.client, binaries, copies)
                 finally:
                     t.doCleanups()
+            result.update(previous=hashes["previous"], candidate=hashes["candidate"], itl=[hashes["user"], hashes["protected"]])
+            if args.expect is not None:
+                after = reader_pins.artifacts(copies, inputs)
+                reader_pins.check(reader_pins.inventory(args.rev, after), args.expect)
+                result.update(revision=args.rev, inventorySha256=args.expect)
     print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"qualification stopped · {error}") from None

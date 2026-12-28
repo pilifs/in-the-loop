@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T00:54:16.330Z",
-  "duration_seconds": 4459,
+  "ended": "2026-12-28T01:01:09.215Z",
+  "duration_seconds": 4872,
   "stats": {
     "turns": 3,
-    "api_calls": 422,
-    "tool_calls": 765,
-    "tool_errors": 20,
+    "api_calls": 458,
+    "tool_calls": 834,
+    "tool_errors": 21,
     "compactions": 2,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 827279,
-      "output_tokens": 149169,
-      "cache_read_input_tokens": 89856049,
+      "input_tokens": 857751,
+      "output_tokens": 162713,
+      "cache_read_input_tokens": 97910133,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 418,
-    "Bash": 308,
-    "apply_patch": 39
+    "exec": 454,
+    "Bash": 334,
+    "apply_patch": 46
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -71,9 +71,12 @@
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
+    "llm-dlc/regressions/strategies/pairs-procedure.json",
     "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
     "verification/experiments/pairs-adoption/qualify.py",
+    "verification/experiments/pairs-adoption/reader_pins.py",
+    "verification/experiments/pairs-adoption/test_reader_pins.py",
     "verification/experiments/pairs-adoption/transition.py",
     "verification/experiments/tokens-review-test-claims/README.md"
   ],
@@ -109,24 +112,24 @@
     {
       "index": 2,
       "started": "2026-12-28T00:43:22.872Z",
-      "ended": "2026-12-28T00:54:16.330Z",
+      "ended": "2026-12-28T01:01:09.215Z",
       "turns": 1,
-      "api_calls": 70,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 198269,
-        "output_tokens": 20114,
-        "cache_read_input_tokens": 10560703,
+        "input_tokens": 228741,
+        "output_tokens": 33658,
+        "cache_read_input_tokens": 18614787,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 207052
+      "peak_context_tokens": 237171
     }
   ],
   "log": {
-    "sha256": "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119",
-    "bytes": 7163788,
-    "lines": 3342,
+    "sha256": "a6e2344d6d1169ba83501d43fadabd7c21c5695b36ca8ef4ae7f438c32d55620",
+    "bytes": 7405345,
+    "lines": 3643,
     "gzip_bytes": null,
-    "cutId": "6822a74816359fdeb4b58d1883b935ee805dccd36fcfb64cdd6d08cefa5e77fc",
+    "cutId": "b6730c0720277cdc19a36c7f56fa3d2ac89b7b7aa6963f7f11f648c65eb564c8",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -203,6 +206,14 @@
       "summary": "Rehearse concurrent Pairs reads across the dispatcher change",
       "body": "Use six fixed pairs under each producer and a fresh trial journal for each history. Collect all twelve pending starts together, then recover every read through the other ITL copy. Compare the exact recipient, wording, receipt order and hold list. No transport or live journal participates.\n\nBoth burst and interrupted history comparisons gave the same counts twice. Factory change check 32254cdec765492eb96dd839b078325f passed with 240 replays, guide checks and the retired names check. The slower suite remains unrun.",
       "log_sha256": "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119"
+    },
+    {
+      "change_id": "nrwtnpxspqwvzlwnxqlynvutvqvpllzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the Pairs rehearsal to reviewed inputs and a recovery reader",
+      "body": "Compare the checkout files, skill alias and settings with the selected Git revision. Inventory copied binaries and a separately retained recovery build. Check that inventory before the disposable trial and withhold results on detected drift. The check conveys no installation or switch authority.\n\nThree new controls covered changed or missing inputs. The three client comparisons, history and burst used one 115-file inventory. Both Rust tier checks and Factory change check 07d2b5f6192c44a899dfd4f85aa600b0 passed with 240 replays. The full Cargo build and slower suite remain unrun.",
+      "log_sha256": "a6e2344d6d1169ba83501d43fadabd7c21c5695b36ca8ef4ae7f438c32d55620"
     }
   ],
   "logs": {
@@ -284,6 +295,15 @@
       "lines": 3342,
       "gzip_bytes": null,
       "cutId": "6822a74816359fdeb4b58d1883b935ee805dccd36fcfb64cdd6d08cefa5e77fc",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "a6e2344d6d1169ba83501d43fadabd7c21c5695b36ca8ef4ae7f438c32d55620": {
+      "url": null,
+      "bytes": 7405345,
+      "lines": 3643,
+      "gzip_bytes": null,
+      "cutId": "b6730c0720277cdc19a36c7f56fa3d2ac89b7b7aa6963f7f11f648c65eb564c8",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }
