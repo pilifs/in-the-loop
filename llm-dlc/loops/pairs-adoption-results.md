@@ -7,14 +7,14 @@ For the Migration register owner, this is the B2 input to the common freeze reco
 
 | Stage | Evidence and next owner |
 | --- | --- |
-| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Test evidence `2ac91398d83a69c9cab5e8d1f2e1189e111b0e24`. Combined source `92f7a527e07fa2a3bcda8b7e585a211c8234cbc6`, tree `74ee0069f7dd9856e81ed6429ae19ededa4b93da`. Both prepared. Review the entire range, including this handoff. |
+| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Latest qualified revision `446ac8b1df4703cab1ed756f5f6ab37faa5fe9fc`, tree `e2c1f0fdb52b770b738ef31c4fce183d90d83d94`. Prepared. Review the entire range, including this handoff. |
 | Active | **No effective UTC.** The installed dispatcher lacks mailbox discovery and collection. No installation, enrollment, permission, start, landing, publication or restart by this work. The operator retains the previous procedure until a single confirmed cut. |
 | Observed in use | Disposable journals only. The first genuine authorized Migration assignment, exact revision, independent review, verified inclusion and closure remain outstanding. Capture actual client loads, later corrections and recovery by a second operator. |
 | Retired | The candidate replaces routine separate polling, unguarded quick-only examples and manual joins of supported claims. No live duty retired yet. Retain peer-only recovery, signed reads by ID, historical readers, explicit decisions, desk inspection and the separate watcher procedure. |
 
 ## Inventory and drift
 
-Pin each path at the base and combined source above. The following SHA-256 prefixes distinguish
+Pin each path at the writer cut and qualified revision. The following SHA-256 prefixes distinguish
 the outgoing integration checkout and incoming files. The full commits identify their bytes.
 The client instruction checks reported no problems on all three clients. They inspect sources.
 They cannot show what a running conversation loaded.
@@ -25,7 +25,8 @@ They cannot show what a running conversation loaded.
 | `.claude/skills/pairs/`, in order `SKILL.md`, `pair.md`, `desk.md` | `2f99777837d5 → f9e90d21d792`, `1be9b3ee9f4f → a935a9c28803`, `8d097f8166d9 → 8ace0188eaf6` | Same directory through `.agents/skills/pairs`. Verified locally. Session owners must inventory pinned, copied or cached instructions elsewhere. |
 | `.codex/config.toml`, `.agents/hooks.json`, `.agents/skills.json` | Unchanged `303217d5dbf4`, `2309d65b63b7`, `c67b47ed2168` | Client owners retain trust settings, existing hooks, notice limits and watcher separation. No root override. |
 | [Operating notes](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), [Pairs](../../factory/pairs.md), [mailbox](../../factory/mailbox.md) | `ed30b5db4290 → 0af305148c76`, `925f679987e0 → fe14054fa9d9`, `6867443bb404 → ea15f56f5fe3` | Factory. One table, one participant procedure. [Peer](../../factory/pair-receive.md) and [dispatcher](../../factory/dispatch-mailbox.md) guides retain recovery. [Q227](../../factory/proposals/pairs-review.md) is historical. |
-| [Factory](../../factory/README.md), [test guide](../../lib/README.md#tests), brief and review templates | `092d42c20f28 → f433bdbb574b`, `681781228e9b → dd0e0e5003c6`, `e9631d66e235 → 6d0f392c349c`, `793d241364b9 → 8f3c06c9046a` | Factory. Only future instructions change. Preserve admitted briefs, approvals, frozen copies, stronger constraints, model choices and reviewer identity. |
+| [Factory](../../factory/README.md), [test guide](../../lib/README.md#tests), brief and review templates | `092d42c20f28 → 4d98316176d9`, `681781228e9b → dd0e0e5003c6`, `e9631d66e235 → 6d0f392c349c`, `793d241364b9 → 8f3c06c9046a` | Factory. Only future instructions change. Preserve admitted briefs, approvals, frozen copies, stronger constraints, model choices and reviewer identity. |
+| Recovery guides and proposal | Peer `4fe6cc12998b → 6ac309513d6a`, dispatcher `472cd40914bc → 833c474065c9`, Q227 `de229beb0f0f → 239b133fb6a4` | Factory. Retain direct recovery and historical terms. Verify the compatible reader before issuing new starts. |
 | Assignment generation | [Wording](../../factory/rules/pair_dispatch.py), standing starts and ordinary fallback, blanket work, verified intake and campaign rehearsal at the combined pin | Factory and B1 operator. Previous signed editions rederive their original wording. New verified drafts cannot choose the previous text. No new queue, campaign, cap or approval authority. |
 | Protected dispatcher | Installed `83ca50336cecdfde68a816900ec010b65387d0d197f1f3ff02923e2290ee4988`. Base build `58e49aed113bb4c44d1d0921b81e0dc33096186aa0d5930d46f2486fd861f29b`. Candidate `e5dcb9fc3a49f33651d8da82e18b48aacdf6044ba6ebb5e7d9b733799137b119` | B1 operator owns the single protected installation, independent pin and fallback. No trial executable belongs in service. |
 | User and dispatcher ITL | Both `804ed2845e2e`, SHA-256 `964e9006f4076c41aefbd74d4fa12061ee46d3b43a19d75d46c0420db9117d99` | Core C1. Retain these for the demonstrated fixed paths. Require the owner to verify real access, history and gaps on the final cut. |
@@ -50,6 +51,16 @@ guard reader, selection code and test register moved. Recheck the merged behavio
 changed inputs before any switch. The writer reserved the preview for this run's watcher.
 No follow-on or group 250 work was started here. Their dispositions remain with the issuing owners.
 
+**Second comparison.** At 00:35 UTC the desk observed writer `d7241097525c214f55e4f15dd0224248764b0d17`.
+All 52 dispatcher inputs still matched the base. A scratch comparison of the two sides found
+disjoint edits to the test guide, named reader and selector. The register had 25 changed rows
+on the line and six in this workspace with no common selector. For run
+`e14c5fc9dd734f8ca39bcaa395deb0a9`, the candidate and the reader with the newer guard and
+retry changes returned identical named and handoff JSON at `7c598dd766bf` and at the base.
+This compared saved evidence only. The watcher still owns the merge, regenerated register
+and integrated check. The desk and installed hold scan were separate read-only observations.
+Open reviews and stopped owners need reconciliation at the cut. Keep their details private.
+
 ## What the checks establish
 
 The isolated timing-only baseline SHA-256 was `f7dbf8225c802fc04a4f3a82582c8db406f9fae568a47bc2ca62ac308150314e`.
@@ -65,24 +76,28 @@ used a simulated launch boundary. A refusal created no worker, build, replay, ti
 | Minimum exactly 0.2, short history or new method beside a filtered sibling | Eligible without proof of speed from a short history | Eligible. Keep the filtered sibling out. A wholly filtered selection keeps its own empty draw. |
 | Lost isolated timings beside warm home or failed parent read | Existing stops | Zero launches. No fallback. Slow, whole and Rust-only requests remain outside this mode. |
 
-**Evidence and measurement.** Run `90df6743afe24a449fa90c5348f22d38` covered the combined source.
-The tested and ending trees matched. Guarded `run --changed --from BASE --only python` passed
-313 suites, 3,265 executions, 15 skips, no retries and 240 saved cases. The separately listed
+**Evidence and measurement.** Run `e204a791128a4bbbbdb7ae54df62b30e` covers `446ac8b1df47`.
+The tested and ending trees matched at `5a957b860065feb061063d9b28458a5ec50c2fb4`.
+Guarded `run --changed --from BASE --only python --quick-only` passed 313 suites,
+3,267 executions, 15 skips, no retries, an empty draw and 240 saved cases. The separately listed
 Rust `tiers.rs` tests both passed with 15 offline dependencies checked against `lib/Cargo.lock`.
 This was a standalone test binary. The full Cargo build, slower suite, full history and promotion
 run were not performed. The Factory change check for the second change, `bf28f85e4847473e92527690be1fc604`,
 passed 312 suites, links, retired names, register and 240 replays. The first change's Python check
-was `7bcef28a6f9646a28f41b9acc194ffb6`. Keep those ranges separate.
+was `7bcef28a6f9646a28f41b9acc194ffb6` at `2ac91398d83a`. The first combined run
+`90df6743afe24a449fa90c5348f22d38` covered `92f7a527e07fa2a3bcda8b7e585a211c8234cbc6`.
+Keep those ranges separate.
 
-Use the authorized run folder from this session's scratch copy, `b2/combined/runs`, as `ITL_TEST_RUNS`.
+Use the authorized run folder from this session's scratch copy, `b2/handoff-series/runs`, as `ITL_TEST_RUNS`.
 This is the worker citation and the [reviewer's lookup](../../verification/experiments/tokens-review-test-claims/README.md#check-one-claim).
 
 ```sh
-run=90df6743afe24a449fa90c5348f22d38
-rev=92f7a527e07fa2a3bcda8b7e585a211c8234cbc6
-test=lib/tools/test_quick_draw.py::QuickDraw.test_the_handoff_keeps_the_exact_filter_and_separates_guard_links_from_selectors
+run=e204a791128a4bbbbdb7ae54df62b30e
+rev=446ac8b1df4703cab1ed756f5f6ab37faa5fe9fc
+test=lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit
+filtered=lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite
 python3 factory test named "$test" --run "$run" --rev "$rev" --json
-python3 factory test handoff "$run" --rev "$rev" --test "$test" --full
+python3 factory test handoff "$run" --rev "$rev" --test "$test" "$filtered" --escape esc-9eba725e36714482a2ac8c53eddd9db3
 ```
 
 My readback showed a covered first pass on attempt 1 in the tool profile, unit tier,
@@ -92,8 +107,8 @@ The [fixture](../../lib/tools/test_quick_draw.py)
 had 8 filtered names with the draw and 9 without. Default registrations changed from 3 to 4.
 One other tier, one duplicate, zero selection-only and three unmatched stayed fixed.
 Four links named three guards. The real selection filtered 2,405 default registrations and
-25 unmatched names. 62 guard links matched, eight distinct selectors stayed filtered.
-The handoff above retains the list and IDs. No inference about token savings or end-to-end
+25 unmatched names. 64 guard links matched, eight distinct selectors stayed filtered.
+Adding `--full` returned all 2,430 names and the guard IDs. No inference about token savings or end-to-end
 timing follows. The [review procedure](../../.claude/skills/pairs/pair.md#check-the-evidence)
 uses Q221's separate operations, inputs, units and timed boundaries in the existing review.
 
@@ -153,7 +168,7 @@ establish live authentication, holds, transport delivery or integration.
 
 On 28 December the integration line reached `d44bec3785d9ca9b095f0cc06c6cb33bb6b86002`.
 The protected bundle inputs, installed binaries and operational hold were unchanged.
-From prepared head `43f8e1a69c99cec4dd62cb108565aa7bcd774ef6`, repeat the rehearsal
+From `75358401955db7192cab647e674a60df843d1eef` or the qualified revision, repeat the rehearsal
 above with `history` in place of CLIENT. The [comparison](../../verification/experiments/pairs-adoption/transition.py)
 runs the previous and candidate archives as separate producers. Each uses a fresh
 disposable signer, fixed list, 60-message window and journal. No transport runs.
