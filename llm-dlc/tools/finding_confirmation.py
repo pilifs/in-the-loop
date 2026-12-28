@@ -1,6 +1,6 @@
 """Interpret qualified proof evidence independently of its prediction and of register membership.
 
-The viewer and the domain prompt use the same trigger. Only an explicit decision can
+The factory's confirmation trigger is independent of the viewer's label. Only an explicit decision can
 support public impact. This module reads the supplied tree and never mutates a review.
 """
 from __future__ import annotations
