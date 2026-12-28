@@ -146,6 +146,20 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
         gaps.append("round-unavailable")
     signed, deliveries, problems = dispatch(availability, owner.person, deadline)
     gaps.extend(problems)
+    extra = {}
+    if me.role == "actions" and hasattr(availability, "desk"):
+        try:
+            desk = availability.desk(deadline)
+            if desk is not None:
+                extra["queue"] = desk
+        except FAILED:
+            gaps.append("queue-receipts")
+    if availability is not None and me.role == "watcher":
+        from . import pair_merges
+        try:
+            extra["merges"] = pair_merges.requests(room, me)
+        except FAILED:
+            gaps.append("merge-requests")
     try:
         incoming, notices, problems, checks = advice(room, owner, me, after, collect)
         gaps.extend(problems)
@@ -169,9 +183,9 @@ def observe(room, owner, me, after, collect, availability, deadline, boundary):
     recipient = {k: me.data[k] for k in ("seat", "team", "role", "round")}
     recipient["workspace"] = owner.workspace or None
     recipient.update(repository=owner.person.repository, assignment=me.id, ownerGeneration=owner.person.generation)
-    result = dict(incoming, schema=SCHEMA, result="current", recipient=recipient, round=view,
+    result = dict(incoming, **extra, schema=SCHEMA, result="current", recipient=recipient, round=view,
                   boundary=boundary, dispatch=signed, gaps=sorted(set(gaps)))
-    return result, key([material, notices, deliveries, result["gaps"]])
+    return result, key([material, notices, deliveries, result["gaps"], extra])
 
 
 def memo_path(owner, integrated):
@@ -203,6 +217,7 @@ def watch(room, owner, me, deadline, availability, clock, sleep):
         if not stamp:
             return result
         ready = (result["checkpoint"] or result["offers"] or result["gaps"] or result["dispatch"]["available"]
+                 or result.get("merges", {}).get("requests") or result.get("queue", {}).get("selections")
                  or result["round"] and result["round"]["attention"])
         if (previous and previous != stamp) or (not previous and ready):
             result["result"] = "changed" if previous else "attention"

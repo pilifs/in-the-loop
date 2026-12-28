@@ -335,6 +335,8 @@ def check_selection(authority, selected):
     root = authority.root
     if queue_state.watcher_root(root).resolve() != root.resolve() or selected["mode"] != authority.mode():
         return "integration workspace or writer generation changed"
+    if selected.get("pairRequest"):
+        return "watcher fast-forward attempts require manual reconciliation, not resume"
     if name := selected.get("workspace"):
         folder = jj(root, "workspace", "root", "--name", name)
         if (early_setup.is_workspace(name) or review_owner(root, name)
@@ -528,7 +530,8 @@ def current_receipt(authority, receipt):
     return receipt if after == receipt["after"] else {**receipt, "after": after, "original": receipt["after"]}
 
 
-def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False):
+def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False,
+                   pair_request=None, pair_fence=None):
     """Admit one immutable producer head, rebuilding only the merge on a lost race.
 
     A dry run takes the same path and is refused for the same reasons. It stops before the submission and drops its merge.
@@ -560,6 +563,9 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         return revisions[0]
 
     incoming = resolve()
+    if pair_request is not None and (target != incoming or message or prepare_on_conflict or dry_run
+                                     or not pair_request or not pair_fence):
+        raise WriterError("a watcher request needs one exact revision and no merge options")
     from factory.landing.held_line import refuse
     refuse(authority, authority.mode(), incoming)
     submission = "land-candidate/" + incoming
@@ -588,19 +594,26 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
     if dry_run and mode["mode"] != "active":
         raise WriterError("writer intake is paused at the cutover barrier")
     selection = {"incoming": incoming, "mode": mode}
+    if pair_request:
+        selection["pairRequest"] = pair_request
     if folder:
         selection.update(workspace=target, folder=str(folder))
 
     def fence(_request=None):
         if resolve() != incoming or authority.mode() != mode:
             return "producer head or writer generation changed"
+        if pair_request:
+            return pair_fence(root, pair_request, incoming, old)
 
     previous = None
-    for _ in range(3):
+    for _ in range(1 if pair_request else 3):
         with asking():
+            if pair_request and _movement(authority, old, incoming) != "forward":
+                raise WriterError("the line is not a fast-forward to the requested revision", reason="fence")
             if reason := fence():
                 raise WriterError(reason, reason="fence")
-            old = authority.ref(LINE)
+            if not pair_request:
+                old = authority.ref(LINE)
             candidate = incoming
             if _movement(authority, old, incoming) == "merge":
                 try:

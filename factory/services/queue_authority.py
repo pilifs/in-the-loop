@@ -19,7 +19,8 @@ PREFIX = "planning/queue/v1/"
 def enrolled(d):
     gate = intake(d)
     need(gate and gate.queue_enabled and d.verifier.rehearsal and gate.d is d,
-         "queue unavailable outside the enrolled disposable dispatcher")
+         "This dispatcher has no enrolled selection reader. No queue action was taken. "
+         "Use the existing operator approval procedure until the coordinated switch.")
     return gate
 
 

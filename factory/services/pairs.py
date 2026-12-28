@@ -188,7 +188,7 @@ class Pairs:
                 if error.reason != "newerEvent":  # Its own report came in between and says more.
                     raise
 
-    def status(self, state, phase, revision=None, base=None, report=None):
+    def status(self, state, phase, revision=None, base=None, report=None, *, clear=False):
         me, guards = self.current()
         if state not in ("working", "waiting", "testing", "blocked", "incomplete", "reviewed", "handoff"):
             raise Problem("unknown state, see pairs status --help")
@@ -209,6 +209,9 @@ class Pairs:
         if report:
             data.update(self.notes.keep(report, "report"))
         identity = uuid.uuid4().hex
+        if clear:
+            from .pair_merges import clearance
+            guards.extend(clearance(self, me, data, identity))
         self.work.apply(*guards, self.record("PairHandoff", identity, data, [me.id]))
         return identity
 

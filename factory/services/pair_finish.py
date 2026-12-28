@@ -210,7 +210,9 @@ class Finish:
                         return self.result
                 except evidence.UNREADABLE:
                     pass
-            reason = str(exc) if isinstance(exc, Problem) else "Evidence unavailable or changed. Recheck the same pins."
+            reason = str(exc) if isinstance(exc, Problem) else (
+                f"The {stage} step could not verify the assignment and writer evidence together. "
+                "Keep the original assignment and revision. Do not repeat a move or close until its outcome is known.")
             if stage == "sync":
                 try:
                     pending = room.work.value(address("moving", me.name))[0]

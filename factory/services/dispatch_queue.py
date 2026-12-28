@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from copy import deepcopy
 from datetime import datetime, timezone
 import re
@@ -321,7 +322,7 @@ def _issue(gate, actor, row, terms, after):
     return _release_once(gate, actor, doc, row["receipt"])
 
 
-def assign(d, actor, receipt, *, teams=None, holds=(), matches=None, after=(), inbox=False):
+def assign(d, actor, receipt, *, teams=None, holds=(), matches=None, after=(), inbox=True):
     """Main:18 schedules one verified selection. A committed start is recovered without another offer."""
     from .dispatch_routes import offer
     gate = authority.enrolled(d)
@@ -364,8 +365,32 @@ def assign(d, actor, receipt, *, teams=None, holds=(), matches=None, after=(), i
             if d.work.value(authority.once(q))[0]:
                 issues[name] = "issued, check delivery before continuing"
             else:
-                issues[name] = str(exc) if isinstance(exc, Problem) else "evidence changed or unavailable, retry by receipt"
+                issues[name] = str(exc) if isinstance(exc, Problem) else (
+                    "The journal did not confirm this issue. Reconcile the original receipt before retrying.")
     return [*_report(d, receipt, issues), *notices]
+
+
+def mailbox(d, actor):
+    """Outstanding operator selections only. Never schedule, claim a delivery or infer an overlap decision."""
+    gate = authority.enrolled(d)
+    origin, expected, _ = permission.origin(d)
+    need(actor == expected, "Only the enrolled actions advisor can see the assignment mailbox.")
+    state, cut = gate.verifier.log.read()
+    pending = []
+    for rid, facts in state.receipts.items():
+        terms = facts.get("authority")
+        if (not terms or terms.get("origin") != origin or state.history[rid]["action"] != "queue"
+                or not terms["start"] <= d.clock() < terms["until"]):
+            continue
+        rows = state.report(rid)
+        todo = sum(1 for r in rows if not r["superseded"] and r["current"] != "withdrawn" and
+                   (r["status"] == "pending" or
+                    r["status"] == r["current"] == "accepted" and not d.work.value(authority.once(r["queues"][0]))[0]))
+        if todo:
+            pending.append(dict(receipt=rid, count=todo, decided=rid in state.results))
+    need(permission.origin(d)[:2] == (origin, actor) and d.work.ask({"status": {}})["head"] == cut,
+         "The desk changed while checking the mailbox. No assignment was issued.")
+    return pending
 
 
 def desk_command(words):
@@ -380,10 +405,15 @@ def desk_command(words):
         parser.add_argument("--match", nargs=2, action="append", default=[], metavar=("ID", "EXISTING"),
                             help="report overlap with an already accepted stable ID without starting new work")
         parser.add_argument("--after", action="append", default=[], metavar="REV", help="require this landing before collection")
-        parser.add_argument("--inbox", action="store_true", help="issue for direct collection with read --next, without offering a notice")
+        delivery = parser.add_mutually_exclusive_group()
+        delivery.add_argument("--inbox", action="store_true", help="use the mailbox only (default)")
+        delivery.add_argument("--notify", action="store_true", help="also offer a neutral notice for each new start")
         control = parser.add_mutually_exclusive_group()
         control.add_argument("--pause", metavar="TEAM", help="pause assignment to this team")
         control.add_argument("--resume", metavar="TEAM", help="end this desk scheduling pause only")
+    else:
+        parser.add_argument("--mailbox", action="store_true", help="show selections awaiting a desk decision or issue")
+        parser.add_argument("--json", action="store_true", help="return mailbox metadata only")
     args = parser.parse_args(words)
     try:
         d, actor = connect(), recipient_actor()
@@ -391,11 +421,24 @@ def desk_command(words):
         _, expected, snap = permission.origin(d)
         need(expected == actor, "only the enrolled actions advisor may use this desk")
         if action == "queue-status":
+            need(not args.json or args.mailbox, "Use --mailbox with --json.")
+            if args.mailbox:
+                need(not args.receipt, "The mailbox selects pending receipts. Omit the receipt ID.")
+                rows = mailbox(d, actor)
+                if args.json:
+                    print(json.dumps(rows))
+                else:
+                    for row in rows:
+                        stage = "awaiting issue" if row["decided"] else "check overlap"
+                        print(f"{row['receipt']} · {row['count']} members · {stage}")
+                    if not rows:
+                        print("No pending assignment receipts in this session. Existing delivery obligations are separate.")
+                return 0
             state, _ = gate.verifier.log.read()
             receipts = [identity(args.receipt)] if args.receipt else list(state.receipts)
             lines = [line for rid in receipts for line in ["Receipt " + rid, *_report(d, rid, state=state)]]
         elif args.pause or args.resume:
-            need(not (args.receipt or args.team or args.hold or args.match or args.after or args.inbox),
+            need(not (args.receipt or args.team or args.hold or args.match or args.after or args.inbox or args.notify),
                  "a scheduling pause is a separate action")
             team = args.pause or args.resume
             marker = authority.pause(team)
@@ -406,11 +449,12 @@ def desk_command(words):
             need(args.receipt and len(dict(args.team)) == len(args.team) and len(dict(args.match)) == len(args.match),
                  "name the receipt and choose each team or match once")
             lines = assign(d, actor, args.receipt, teams=dict(args.team), holds=args.hold, matches=dict(args.match),
-                           after=args.after, inbox=args.inbox)
+                           after=args.after, inbox=not args.notify)
         print("\n".join(lines))
         return 0
     except Problem as exc:
         print(str(exc), file=sys.stderr)
     except (itl.WorkError, OSError, KeyError, ValueError, TypeError):
-        print("Queue evidence unavailable. Check the receipt before retrying.", file=sys.stderr)
+        print("The queue could not confirm the outcome. Keep the original receipt and reconcile it before another attempt.",
+              file=sys.stderr)
     return 1

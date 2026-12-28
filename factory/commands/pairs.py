@@ -58,7 +58,8 @@ def board(room, name=None, *, wait=0):
             if row.get("base"):
                 lines.append("base " + row["base"])
             if "report" in row:
-                lines.extend("  | " + line for line in (row["report"] or "report unavailable or changed").splitlines())
+                lines.extend("  | " + line for line in (row["report"] or
+                             "The private report is missing or no longer matches its digest. Leave the handoff open.").splitlines())
             for action in row["decisions"]:
                 lines.append(f"{action['topic']}  {action['decision']}  {action['advice']}")
     return Answer(lines if rows else [*lines, "No active assignment."], rows)
@@ -137,7 +138,8 @@ def digest(items):
     for item in items:
         lines.append(f"{item['topic']}  {', '.join(item['senders'])}  {item['revision'] or ''}".rstrip())
         lines.extend("  " + identity for identity in item["ids"])
-        lines.extend("  | " + line for line in (item["text"] or "private note unavailable or changed").splitlines())
+        lines.extend("  | " + line for line in (item["text"] or
+                     "This note is missing or no longer matches its digest. Leave its IDs undecided.").splitlines())
     # Never shortened: asking for the rest with --full would declare another break and release what came since.
     return Answer(lines or ["No released advice."], items, whole=True)
 
@@ -156,6 +158,10 @@ def check(room, point, *, id_=""):
 @participant
 def inbox(room):
     """Read your released items again without declaring another boundary."""
+    from ..base.pairing import session
+    from ..services.dispatch_recipient import NO_SEAT
+    if room.actor.get("kind") == "agent" and room.work.value(session(room.actor)) == (None, 0):
+        raise Refused(NO_SEAT, LATER)
     answer = digest(room.inbox())
     answer.lines[:0] = held(room.waiting())
     return answer
@@ -195,23 +201,69 @@ def mailbox(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "
     return receipt(data, combined=True)
 
 
+GAP_TEXT = {
+    "assignment-unavailable": "I could not verify an active Pairs assignment for this session. Peer advice stays private.",
+    "assignment-changed": "Ownership changed during this check. Discard the old page and leave that assignment alone.",
+    "offers-changed": "Advice changed during this check. No decision was recorded.",
+    "watch-deadline": "The mailbox watch ran out of time before it could verify a result.",
+    "watch-interrupted": "The watch ended before a complete check. No break was declared.",
+    "round-overflow": "Round history exceeds the mailbox limit. Leave reconciliation to the desk.",
+    "round-binding": "The current round could not be matched to this session.",
+    "round-unavailable": "The round or writer evidence could not be read. Do not infer a landing.",
+    "round-incomplete": "Some round evidence is missing. Keep unfinished work open.",
+    "advice-unavailable": "The advice journal could not be verified. Leave outstanding decisions open.",
+    "note-unavailable": "A private note could not be verified. Leave it undecided and report the gap.",
+    "worker-unconfirmed": "The round has no confirmed worker. Wait for the desk to reconcile ownership.",
+    "reviewer-unconfirmed": "The round has no active reviewer or verified matching closed review.",
+    "incomplete-handoff": "The handoff lacks a verified base, revision or report. The worker must complete it.",
+    "retry-boundary": "The break was interrupted. Reuse its original ID.",
+    "move": "A workspace move is pending. Keep this round open until it settles.",
+    "binding": "The assignment and current owner could not be matched. Leave that seat's work alone.",
+    "current-owner-report": "The current owner has not confirmed the previous session's report.",
+    "queues": "The advice record and open offers disagree. Leave unresolved advice pending.",
+    "writer-base-unknown": "The writer could not confirm the handoff base. Keep the review open.",
+    "writer-unknown": "The writer could not confirm inclusion. Do not close the assignment.",
+    "writer-conflict": "The writer recorded a conflict. The watcher needs to review the integration.",
+    "merge-requests": "The merge queue could not be verified. Keep pending landings on hold.",
+    "queue-receipts": "The assignment queue could not be verified. Leave existing requests pending.",
+}
+
+
 def receipt(data, *, combined=False):
+    if combined:
+        from ..services.dispatch_recipient import NO_SEAT
+        if data.get("explanation") == NO_SEAT:
+            return Answer([NO_SEAT], data, code=LATER, whole=True)
     action = "mailbox" if combined else "receive"
     label = "Mailbox · " + data["coverage"] + " · " if combined else "Peer receive · "
     lines, details = [label + data["result"]], []
+    if combined and data["result"] == "unavailable":
+        lines = ["Mailbox · incomplete check"]
     if who := data["recipient"]:
         lines.append(f"{who['seat']}  {who['role']}  {who['team']}/{who['round']}")
         details.append(f"Assignment {who['assignment']} · owner generation {who['ownerGeneration']} · "
                        f"{who['workspace'] or 'support role'}")
+    if merges := data.get("merges"):
+        from ..services.pair_merges import messages
+        lines.append(f"Watcher · {merges['mode']} · {len(merges['requests'])} pending merge requests")
+        lines.extend(messages(merges))
+    if queue := data.get("queue"):
+        lines.append(f"Assignment desk · {queue['selections']} pending selections · {queue['members']} members · "
+                     f"{queue['undecided']} selections awaiting overlap review")
+        if queue["selections"]:
+            lines.append("Inspect the original receipts with /usr/local/lib/itl-pairs/dispatch queue-status --mailbox")
     if view := data["round"]:
         for partner in view["partners"]:
             p = partner["report"] or {}
-            lines.append("  ".join(filter(None, [partner["seat"], partner["state"], p.get("phase"),
+            state = partner["state"] if partner["state"] != "unknown" else "current owner has no verified report"
+            lines.append("  ".join(filter(None, [partner["seat"], state, p.get("phase"),
                                                  p.get("revision", "")[:12], partner["watch"]])))
             details.append(f"{partner['seat']} · assignment {partner['assignment']}")
             details.extend(f"  {name} {p[name]}" for name in ("id", "phase", "base", "revision") if name in p)
         if hand := view["handoff"]:
-            lines.append(f"Handoff {hand['phase']} · {hand['revision'][:12]} · review {view['review']['state']}")
+            state = view["review"]["state"]
+            suffix = "" if state in ("unknown", "closed-match") else f" · review {state}"
+            lines.append(f"Handoff {hand['phase']} · {hand['revision'][:12]}{suffix}")
             details.append(f"Report {hand['id']} · base {hand['base']} · revision {hand['revision']}")
         if view["summary"]:
             lines.append(view["summary"])
@@ -224,24 +276,21 @@ def receipt(data, *, combined=False):
     if data["checkpoint"]:
         lines.append(f"Checkpoint notes waiting for your next real break · {data['checkpoint']}")
     if data["gaps"]:
-        lines.append(("Incomplete evidence · " if combined else "Incomplete peer evidence · ") + ", ".join(data["gaps"]))
-        if data["recipient"] is None:
-            lines.append("Check the current session, assignment and workspace. No private advice shown.")
-        elif "round-overflow" in data["gaps"]:
-            lines.append("The round history exceeded the bounded lookup. Check the existing Pairs desk.")
-        if "note-unavailable" in data["gaps"]:
-            lines.append("Leave unreadable offers undecided. Retry with python3 factory pairs inbox.")
+        for gap in data["gaps"]:
+            if not gap.startswith("dispatch-"):
+                lines.append(GAP_TEXT.get(gap, f"Could not verify {gap.replace('-', ' ')}. Leave that step open."))
     if combined:
         signed = data["dispatch"]
         if signed["status"] == "unavailable":
-            lines.append("Protected reader unavailable or incompatible. Check the direct inbox and operator guide.")
+            lines.append(data.get("explanation") or
+                         "The protected reader could not verify signed work. Keep existing obligations and report the gap once.")
         else:
             lines.append(f"Protected availability · {signed['status']} · {signed['available']} available · "
                          f"{signed['awaitingAck']} read and awaiting acknowledgment")
             if signed["held"]:
                 lines.append("A delivery condition is pending.")
             if signed["status"] == "partial":
-                lines.append("The protected check was incomplete. Check the direct reader before waiting again.")
+                lines.append("Only some deliveries could be verified. Collect any shown and leave the rest pending.")
         if data["collection"]:
             lines.extend(["Collect directly in the same conversation. Only the protected reader speaks for the sender.",
                           data["collection"]])
@@ -249,7 +298,7 @@ def receipt(data, *, combined=False):
                 lines.append("Lost a read? Use /usr/local/lib/itl-pairs/dispatch read --next --recover. "
                              "Check prior progress before acknowledging each verified ID separately.")
     else:
-        lines.append("Signed dispatch unavailable here. Use the existing trusted reader separately.")
+        lines.append("This check covers peer advice only. The Pairs mailbox also checks for signed work.")
     if data["advice"]:
         lines.extend(digest(data["advice"]).lines)
     elif data["offers"]:
@@ -307,7 +356,7 @@ def handoff_lines(room, identity):
 
 @command("pairs status", CHANGE)
 @participant
-def status(room, state, phase, *, rev="", base="", report=""):
+def status(room, state, phase, *, rev="", base="", report="", clear=False):
     """Report progress or hand off a phase at an exact revision.
 
     Use working, waiting, testing, blocked, incomplete, reviewed or handoff.
@@ -315,17 +364,60 @@ def status(room, state, phase, *, rev="", base="", report=""):
     --rev SHA and --report FILE. Use full IDs and a short private report.
     For either role use blocked with --report for a required decision. Name
     the decision, who owns it, what it stops and what permits a return.
+    Only a reviewer with a clean verdict on the worker's current handoff may
+    add --clear to reviewed. This permits a fast-forward check in auto mode.
     Use waiting for a routine wait and incomplete for an unfinished check.
     Keep the reason in the report. Handoff shows the observed review gap."""
-    identity = room.status(state, phase, rev or None, base or None, report or None)
+    identity = room.status(state, phase, rev or None, base or None, report or None, **({"clear": True} if clear else {}))
     lines = [f"{phase}  {state}  {identity}"]
     if state == "handoff":
         lines.extend(handoff_lines(room, identity))
+    if state in ("reviewed", "handoff"):
+        lines.append("Matching final reports send one merge request to the watcher. No landing is implied.")
     elif state == "blocked":
         lines.append("Record the decision, owner, effect and resume condition in the private report.")
     elif state == "incomplete":
         lines.append("Keep the reason for stopping and the remaining checks in the private report.")
     return Answer(lines, {"event": identity})
+
+
+@command("pairs merge-mode", CHANGE)
+@participant
+def merge_mode(room, mode, *, watcher=""):
+    """Set review (default) or auto --watcher NAME in the operator's terminal.
+
+    Auto permits only a newly cleared fast-forward. Switching back to review
+    invalidates outstanding clearance. A replacement watcher starts in review.
+    """
+    from ..services import pair_merges
+    pair_merges.configure(room, mode, watcher)
+    return Answer([f"Watcher merge mode · {mode}"], {"mode": mode})
+
+
+@command("pairs merge-watch", CHANGE)
+@participant
+def merge_watch(room, *, wait: "SECONDS" = 0):
+    """Watcher only. Check merge mail and try one cleared fast-forward in auto mode.
+
+    --wait 1 to 300 watches for mailbox changes when nothing can run now.
+    Repeat after each return. Review mode only reports. Never pushes.
+    """
+    from ..services import pair_inbox, pair_merges
+    from .changes import landing
+    if not 0 <= wait <= 300:
+        raise Problem("Use a wait between 0 and 300 seconds.")
+    try:
+        answer = pair_merges.process(room, landing)
+        if answer is not None:
+            return answer
+        mail = pair_inbox.mailbox(room, wait=wait)
+        if wait and any(r["ready"] for r in mail.get("merges", {}).get("requests", [])):
+            answer = pair_merges.process(room, landing)
+            if answer is not None:
+                return answer
+        return receipt(mail, combined=True)
+    except (KeyError, ValueError, TypeError, IndexError):
+        raise Refused(GAP_TEXT["merge-requests"], LATER) from None
 
 
 @command("pairs sync", CHANGE)
@@ -427,7 +519,7 @@ def evidence(row, now_ms=None):
     if result["incoming"]:
         yield f"  {result['incoming']}  {result['state']}  {result['after']}  {result['descriptor']}".rstrip()
     if row["missing"]:
-        yield "  Unknown  " + ", ".join(row["missing"])
+        yield "  Evidence still needed  " + ", ".join(row["missing"])
     for seat in row["seats"]:
         queue = seat["held"]
         held = "unknown" if queue is None else ", ".join(f"{v} {k}" for k, v in queue.items())
@@ -485,7 +577,8 @@ def overview(data):
     for i, row in enumerate(active[:5]):
         lines.append(("Working  " if not i else "         ") + working(row, data["observedAt"]))
     if not active:
-        lines.append("Working  " + ("Roster unknown. Check ITL." if unknown else "No active assignments."))
+        lines.append("Working  " + ("The roster could not be verified. Do not treat missing pairs as idle." if unknown
+                                    else "No active assignments."))
     if len(active) > 5:
         extra = len(active) - 5
         lines.append(f"         {extra} more {'round' if extra == 1 else 'rounds'} with --full")
@@ -493,14 +586,14 @@ def overview(data):
     coming = data["comingUp"]
     steps = [step_text(row) for row in coming["rows"]]
     if not steps:
-        steps.append("Recheck the unavailable sources." if gaps
+        steps.append("Keep affected work pending until the missing evidence is available." if gaps
                      else "No immediate check." if active else "Check again at the next assignment.")
     limit = len(steps) - coming["hidden"]
     for i, step in enumerate(steps[:limit]):
         lines.append(("Coming up  " if not i else "           ") + step)
     if extra := coming["hidden"]:
         lines.append(f"           {extra} more {'check' if extra == 1 else 'checks'} with --full")
-    lines.append("Watcher questions  Unknown here. Check the owning queue.")
+    lines.append("Watcher questions  Merge requests appear in the assigned watcher's mailbox. Other holds stay with their own queues.")
     when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
     details = [f"Observed {when:%Y-%m-%d %H:%M:%S UTC}  ITL {cut['head']}  writer {cut['writerJournal']}",
                "Client availability, required reviewers, tests and approval are outside this view."]

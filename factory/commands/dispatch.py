@@ -14,7 +14,8 @@ def participant(call):
         try:
             return call(Deliveries(connect()), recipient_actor(), *args, **kwargs)
         except (itl.WorkError, OSError, ValueError, KeyError, TypeError):
-            raise Refused("dispatch evidence unavailable, check status before continuing", LATER) from None
+            raise Refused("The dispatcher could not verify the journal response. Leave the operation pending "
+                          "and reconcile the original receipt before repeating it.", LATER) from None
     sig = inspect.signature(call)
     invoke.__signature__ = sig.replace(parameters=list(sig.parameters.values())[2:])
     return invoke
@@ -270,11 +271,14 @@ def _mailbox(desk, actor, *, collect=False, recover=False, cursor="", limit=16, 
                    deadline=time.monotonic() + seconds if seconds else None)
     lines = []
     if page["held"]:
-        lines.append("Waiting on a delivery condition.")
+        lines.append("A signed message is waiting for a required landing. Leave it pending until the line advances.")
     if page["status"] == "ownership-changed":
-        lines.append("Mailbox binding changed. Check your registration and start a fresh lookup.")
+        lines.append("Mailbox ownership changed. Discard this cursor and leave collection to the current owner.")
+    elif page["status"] == "unavailable":
+        from ..services.dispatch_recipient import explanation
+        lines.append(explanation(desk, actor, collect=collect, timed=bool(seconds)))
     elif page["gap"]:
-        lines.append("Mailbox check incomplete. Only verified items can be shown.")
+        lines.append("Some deliveries could not be verified. Only the items shown are actionable. Leave the rest pending.")
     if page["more"]:
         action = "read --next" if collect else "inbox --available"
         lines.append(f"Continue with {action} --cursor {page['cursor']}")
@@ -303,6 +307,10 @@ def inbox(desk, actor, *, available=False, cursor="", limit=16, seconds=0):
         return _mailbox(desk, actor, cursor=cursor, limit=limit, seconds=seconds)
     if cursor or seconds or limit != 16:
         raise Refused("Use --available for a mailbox page.")
+    from ..base.pairing import session
+    from ..services.dispatch_recipient import NO_SEAT
+    if actor.get("kind") == "agent" and desk.work.value(session(actor)) == (None, 0):
+        raise Refused(NO_SEAT, LATER)
     found = desk.inbox(actor)
     return Answer(found or ["No messages."], found)
 

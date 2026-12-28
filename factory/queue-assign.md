@@ -135,6 +135,7 @@ The enrolled actions advisor checks the full receipt and compares the
 objectives with existing work before accepting a selection.
 
 ```sh
+./dispatch queue-status --mailbox
 ./dispatch queue-status RECEIPT
 ./dispatch assign RECEIPT --match factory/duplicate factory/existing --hold factory/unclear
 ./dispatch assign OTHER_RECEIPT --team factory/comparison Cedar --after FULL_REVISION --inbox
@@ -150,8 +151,13 @@ can keep its Q while another proceeds. `assign --pause TEAM` and
 There is no background scheduler. An issued start is recovered without an
 automatic second offer. Reconcile uncertain transport before acting.
 
-With `--inbox`, both sessions collect with `./dispatch read --next`.
-Otherwise the dispatcher offers a notice through simulated clients.
+The [mailbox](mailbox.md#assignment-desk) is the default. Both sessions
+collect with `./dispatch read --next`. Explicit `--inbox` still works.
+Only `--notify` also offers a notice through the simulated clients.
+The desk-only `queue-status --mailbox` shows outstanding signed selections
+and distinguishes overlap review from accepted work awaiting issue.
+An expired, withdrawn or already issued selection does not create a new start.
+Use the original receipt to reconcile uncertain outcomes or inspect history.
 `--after` pins a landing requirement to the desk decision, including during
 a pause. Both recipients must read before either joins. New effects require
 the exact current owners, receipt, acceptance, signed terms and stop checks.

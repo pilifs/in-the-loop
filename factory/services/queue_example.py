@@ -108,6 +108,18 @@ def _receipt(output):
     return re.findall(r"Receipt ([a-f0-9]{64})", output)[-1]
 
 
+def _mail(trial, name):
+    from . import dispatch_recipient, pair_inbox
+    from .pairs import Pairs
+
+    room = Pairs(trial.top / "git", work=trial.d.work, actor=trial.actors[name])
+
+    def fetch(owner, cursor, left):
+        return dispatch_recipient.mailbox(Deliveries(trial.d), owner.actor, cursor=cursor)
+
+    return pair_inbox.mailbox(room, fetch=fetch)
+
+
 def _read(trial, receipt, row, batch):
     name = row["id"].split("/")[1]
     if name in EARLY:
@@ -123,6 +135,8 @@ def _read(trial, receipt, row, batch):
     assert part["source"] == "queue " + row["queues"][0] and part["selection"] == receipt
     assert len(message["recipients"]) == 2
     for seat in message["recipients"]:
+        mail = _mail(trial, seat["name"])
+        assert mail["collection"] and mail["dispatch"]["available"] == 1 and "queue" not in mail
         text = _run(trial, "read", "--next", seat=seat["name"])
         assert all(word in text for word in ("Filip selected", "main:18 assigned it", receipt, seat["delivery"], part["round"]))
         assert name not in REFERENCES or queue_scope.REFERENCE in text
@@ -152,7 +166,13 @@ def main():
         assert _receipt(repeat) == receipt and "Enter passphrase" not in repeat
         serial = limits.lock(pin, "serial")
         assert trial.d.work.value(serial) == (4, 4)
-        result = _run(trial, "assign", receipt, "--inbox", seat="Sketch")
+        pending = _run(trial, "queue-status", "--mailbox", seat="Sketch")
+        assert receipt in pending and "6 members" in pending and "check overlap" in pending
+        assert _mail(trial, "Sketch")["queue"] == dict(selections=1, members=6, undecided=1)
+        assert trial.cli("queue-status", "--mailbox", seat="Birch-W").returncode != 0
+        result = _run(trial, "assign", receipt, seat="Sketch")
+        assert "No pending assignment receipts" in _run(trial, "queue-status", "--mailbox", seat="Sketch")
+        assert _mail(trial, "Sketch")["queue"]["members"] == 0
         assert "10/60 signed" in result and "50 remaining" in result
         state, _ = trial.desk.log.read()
         chosen = state.receipts[receipt]

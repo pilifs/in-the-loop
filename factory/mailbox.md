@@ -10,8 +10,9 @@ procedure and all frozen terms. A checkout alone cannot activate delivery.
 On join, return, compaction or a missed notice, verify the assignment with
 `python3 factory pairs NAME` and check the mailbox. Keep unfinished work.
 Support participants use the same mailbox for their own items. Use the
-[desk](pairs.md#read-the-advisors-overview) for room status. The watcher keeps
-the separate watcher procedure. Never collect or decide another seat's messages.
+[desk](pairs.md#read-the-advisors-overview) for room status. The watcher receives
+[merge requests](#watcher-merge-requests) here and keeps the separate landing procedure.
+Never collect or decide another seat's messages.
 
 Use the command in your assigned checkout. Supply only the circumstance.
 A wait reports changes. Only a genuine break can open held advice.
@@ -56,6 +57,66 @@ For workers and reviewers, agree who checks the last series. Follow the
 [review and handoff procedure](../.claude/skills/pairs/pair.md) for the watch
 limits, exact range, decisions and evidence. A mailbox summary grants no
 approval. Use `--full` to check both reports and verify inclusion separately.
+
+## Watcher merge requests
+
+The worker reports the final `handoff`. The reviewer reports `reviewed` for
+the same phase, base and revision. These two ITL reports form one request in
+the watcher's mailbox. No separate message, manual paste or polling by the
+pair is needed. A new report supersedes the old request. Keep both seats open
+until inclusion and follow-up checks. A closed reviewer with a matching final
+report still counts for the worker's finish check.
+
+**Review is the default.** Register the designated watcher once from its
+own conversation in the integration checkout. Use a fresh duty name for
+a new assignment. For example, the watcher can run
+
+```sh
+python3 factory pairs join wat watcher integration shift-1
+python3 factory pairs mailbox
+python3 factory pairs merge-watch --wait 300
+```
+
+In review mode the watcher reads the reports, checks holds and previews the
+exact revision under the existing landing procedure. A request by itself
+confers no authority. The watcher sees the revision and reason in its mailbox
+until the reports change, a participant closes or the revision reaches the line.
+A plain mailbox check, including a wait, never attempts a landing.
+
+**Automatic fast-forward** is a separate operator choice. In the operator's
+own terminal in this repository, use `python3 factory pairs merge-mode auto --watcher wat`.
+To turn it off use `python3 factory pairs merge-mode review`. The setting
+is bound to this watcher assignment and session. Changing the setting or
+replacing the watcher invalidates earlier clearances.
+
+Only for an unconditional clean verdict, after the worker's exact handoff
+and all required checks, the independent reviewer may add `--clear` to
+`python3 factory pairs status reviewed PHASE --base BASE --rev REV --report FILE`.
+Do not use this flag for incomplete work, a condition, a pending decision or
+a blocker. A plain `reviewed` report always goes to manual review.
+
+The watcher's `merge-watch` handles at most one automatic attempt per call.
+Repeat after a return, keeping one foreground watch. The canonical writer
+requires the current line as the reviewed base, a linear fast-forward,
+ordinary paths, current ownership and verified reports. It checks the
+installed hold reader and rechecks at admission. A conflict, diverged
+base, protected change, failed check or interrupted attempt needs the
+watcher. Check the original writer receipt and line before any manual action.
+Never repeat an uncertain attempt. No merge commit, push, promotion, hold
+release or pair closure is automated by this setting.
+
+## Assignment desk
+
+In an [enrolled queue installation](queue-assign.md) the actions advisor's
+plain mailbox shows counts of pending selections and members. A wait observes
+changes without taking work. Use the protected reader's
+`queue-status --mailbox` to identify pending receipts and `queue-status RECEIPT`
+for details. Check overlap before `assign RECEIPT`. Both recipients use the
+ordinary mailbox, trusted read and individual acknowledgment above.
+Unenrolled dispatchers retain the existing approval route. A missing
+registration means this conversation has no destination. It does not
+mean another seat's mailbox is empty. Continue existing duties without
+repeated queries.
 
 ## Recovery and compatibility
 
@@ -110,7 +171,10 @@ fixed collection command when available, and protected status, count,
 read count and an unmet-condition flag. It exposes no signed locators
 or bodies. `--full` includes the peer report references. A gap returns
 exit 3. An open advice page has a continuation and partial coverage.
-Complete coverage describes the observation, including any held condition.
+For a watcher, `merges` carries the mode and pending requests. The enrolled
+actions seat gets a separate `queue` count. An optional `explanation` gives
+a safe description of a failed check. A `closed-match` reports historical
+coverage only. Complete coverage describes the observation, including any held condition.
 There is no combined empty or approval signal.
 
 A protected scan follows up to eight native pages of 64 candidates each.

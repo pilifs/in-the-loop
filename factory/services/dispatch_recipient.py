@@ -124,6 +124,26 @@ UNREAD = "unread"
 RECOVERY = "read"
 
 
+NO_SEAT = ("This conversation has no Pairs seat, so it cannot receive Pairs mail. "
+           "Continue your existing duties. Rechecking will not help until you join an assigned role.")
+
+
+def explanation(desk, actor, *, collect, timed):
+    """No extra lookups for timed probes, and no claim that a failed read had no effect."""
+    if collect:
+        return ("The reader could not confirm delivery. Do not repeat the task. "
+                "Recover any earlier read with read --next --recover before acknowledging it.")
+    if timed:
+        return "The timed check did not verify the inbox. Keep pending work until the next scheduled check."
+    try:
+        if desk.work.value(pairing.session(actor)) == (None, 0):
+            return NO_SEAT
+    except (Problem, *EVIDENCE_ERRORS):
+        pass
+    return ("The protected reader could not verify this session or its deliveries. "
+            "Keep existing obligations and report the gap once to the operator.")
+
+
 def _binding(desk, actor):
     """Resolve both directions, also for a prior reader whose last seat has closed."""
     from .pair_dispatch import CONTROL

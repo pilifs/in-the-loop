@@ -40,6 +40,83 @@ def refused(f):
 
 
 class Merges(unittest.TestCase):
+    @cost("tool")
+    def test_mailbox_clearance_survives_the_writer_checks_only_while_current(self):
+        import os
+        from engine.python import itl_work as itl
+        from factory.base import pairing, person
+        from factory.services import pair_merges, pair_moves
+        from factory.services.pairs import Pairs
+
+        f = self.set_writer()
+        top = Path(f.tmp.name)
+        self.enterContext(mock.patch.dict(os.environ, XDG_STATE_HOME=str(top/"work-state"), ITL_HOOKS="off"))
+        incoming = f.commit("Add the reviewed introduction", {"docs/intro.md": "Intro\n"})
+        f.jj("new", f.base)
+        kinds = f.root / ".itl/events"
+        kinds.mkdir(parents=True, exist_ok=True)
+        source = Path(__file__).resolve().parents[2] / ".itl/events/pairs.toml"
+        (kinds/"pairs.toml").write_bytes(source.read_bytes())
+        for args in (["init"], ["kinds", "update", "--by", "service:pairs-test"]):
+            subprocess.run(["itl", "work", *args], cwd=f.root, check=True, capture_output=True)
+
+        self.enterContext(mock.patch.object(pairing, "location", side_effect=lambda path: path.name))
+        self.enterContext(mock.patch.object(pair_moves, "ready"))
+        self.enterContext(mock.patch.object(pair_moves, "verify_scope"))
+        self.enterContext(mock.patch.object(pair_merges, "holds"))
+        note = top / "verdict"
+        note.write_text("Verified the isolated change.")
+        watcher = Pairs(f.root, actor=itl.agent("codex", "watcher"))
+        watcher.join("Watch", "watcher", "Desk", "duty")
+        with mock.patch.object(person, "at_terminal", return_value=True):
+            pair_merges.configure(Pairs(f.root, actor=itl.PERSON), "auto", "Watch")
+        for name, role in (("Maker", "worker"), ("Peer", "reviewer")):
+            path = f.root / name
+            path.mkdir()
+            editor = Pairs(path, actor=itl.agent("codex", name))
+            editor.join(name, role, "Album", "first")
+            editor.status("handoff" if role == "worker" else "reviewed", "first", incoming, f.base,
+                          note, clear=role == "reviewer")
+
+        def land(sha, *options, **kwargs):
+            return f.cli("land-candidate", sha, *options)
+
+        with mock.patch.object(person, "actor", return_value=watcher.actor):
+            self.assertEqual(pair_merges.process(watcher, land)["after"], incoming)
+        self.assertIsNone(pair_merges.process(watcher, self.fail))
+
+    @cost("tool")
+    def test_a_late_watcher_refusal_leaves_the_actual_writer_line_unchanged(self):
+        f = self.set_writer()
+        incoming = f.commit("Review", {"docs/read.md": "read\n"})
+        f.jj("new", f.base)
+        check = mock.Mock(side_effect=[None, "The watcher setting changed."])
+        result = writer_workspace.land_candidate(sync.services(), f.authority, incoming,
+                                                 pair_request="e"*64, pair_fence=check)
+        self.assertEqual(result["state"], "blocked")
+        self.assertEqual(check.call_count, 2)
+        self.assertEqual(f.authority.ref(commit_writer.LINE), f.base)
+
+    @cost("tool")
+    def test_watcher_request_never_merges_or_rebuilds_a_moved_candidate(self):
+        from factory.services import pair_merges
+        f = self.set_writer()
+        first = f.commit("Reviewed head", {"one": "first\n"})
+        f.jj("new", f.base)
+        second = f.commit("Other work", {"two": "second\n"})
+        f.jj("new", f.base)
+        request = "d"*64
+        with (mock.patch.object(pair_merges, "fence", return_value=None) as guard,
+              mock.patch.object(writer_workspace, "merge_candidate", side_effect=AssertionError("unexpected merge"))):
+            landed = f.cli("land-candidate", first, "--pair-request", request)
+            self.assertEqual(landed["after"], first)
+            self.assertGreaterEqual(guard.call_count, 2)
+            for call in guard.call_args_list:
+                self.assertEqual(call.args[1:], (request, first, f.base))
+            with self.assertRaisesRegex(commit_writer.WriterError, "fast-forward"):
+                writer_workspace.land_candidate(sync.services(), f.authority, second, pair_request=request, pair_fence=guard)
+        self.assertEqual(f.authority.ref(commit_writer.LINE), first)
+
     def test_replaying_a_landing_stops_at_a_reopened_resolution_workspace(self):
         head = "a" * 40
         name = writer_workspace.RESOLUTION_PREFIX + head

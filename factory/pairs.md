@@ -144,6 +144,14 @@ From each editor's assigned workspace run `python3 factory pairs sync` before st
 
 ITL records both directions of the ownership claim together. The enrolled session and folder opt in to checks on writer-backed `sync.py commit`, including `factory change commit`. Private markers beside the local ITL repository identity select which callers to check. A person at their own terminal retains control. An unrelated checkout and caller need no journal access to commit. This is a guard on participating tools. It cannot stop arbitrary shell edits or an older client. The caller must check for active jobs and background tools before a move.
 
+## Request integration
+
+The [watcher mailbox](mailbox.md#watcher-merge-requests) derives a merge
+request from matching final reports. Review is the default. Use `--clear`
+only for an unconditional final review of the worker's current handoff.
+Only the operator can enable automatic fast-forwards for the assigned watcher.
+Integration and both participants' finish checks remain separate.
+
 ## Finish your own landed assignment
 
 Use this shortcut only when you have already been told to finish and nothing is using your

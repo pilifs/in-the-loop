@@ -212,6 +212,7 @@ def run(services: Services, argv: list[str]) -> int:
     land = commands.add_parser("land-candidate", help="merge and admit an unscoped producer from integration")
     land.add_argument("target", metavar="WORKSPACE|REV")
     land.add_argument("--message", "-m", action="append")
+    land.add_argument("--pair-request", help="watcher only, consume an exact cleared fast-forward request")
     action = land.add_mutually_exclusive_group()
     action.add_argument("--dry-run", action="store_true",
                         help="merge and check without submitting or archiving logs, with advisory test marker checks")
@@ -383,8 +384,12 @@ def run(services: Services, argv: list[str]) -> int:
             if args.action == "land-candidate":
                 from factory.landing.writer_workspace import land_candidate
 
+                pair_fence = None
+                if args.pair_request is not None:
+                    from factory.services.pair_merges import fence as pair_fence
                 result = land_candidate(services, writer, args.target, args.message, dry_run=args.dry_run,
-                                        prepare_on_conflict=args.prepare_on_conflict)
+                                        prepare_on_conflict=args.prepare_on_conflict, pair_request=args.pair_request,
+                                        pair_fence=pair_fence)
             elif args.action == "submit":
                 result = submit(
                     services, writer, args.submission, args.expected, args.rev, paths=args.only, attempt=args.attempt

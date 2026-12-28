@@ -12,33 +12,56 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T01:34:14.962Z",
-  "ended": "2026-12-27T01:06:18.739Z",
-  "duration_seconds": 171124,
+  "ended": "2026-12-28T13:18:07.356Z",
+  "duration_seconds": 301432,
   "stats": {
-    "turns": 12,
-    "api_calls": 382,
-    "tool_calls": 662,
-    "tool_errors": 3,
-    "compactions": 2,
-    "peak_context_tokens": 297839,
+    "turns": 18,
+    "api_calls": 625,
+    "tool_calls": 1125,
+    "tool_errors": 7,
+    "compactions": 3,
+    "peak_context_tokens": 420672,
     "usage": {
-      "input_tokens": 1373000,
-      "output_tokens": 208573,
-      "cache_read_input_tokens": 63259250,
+      "input_tokens": 2538218,
+      "output_tokens": 299010,
+      "cache_read_input_tokens": 126158991,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 318,
-    "exec": 317,
+    "exec": 553,
+    "Bash": 524,
+    "apply_patch": 20,
     "followup_task": 18,
     "list_agents": 3,
     "spawn_agent": 3,
+    "send_message_to_user_async": 2,
     "request_user_input_async": 1,
-    "send_message_to_user_async": 1,
     "wait": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "docs/architecture.md",
+    "factory/commands/dispatch.py",
+    "factory/commands/pairs.py",
+    "factory/landing/writer_workspace.py",
+    "factory/mailbox.md",
+    "factory/older/sync_commands/writer.py",
+    "factory/pairs.md",
+    "factory/queue-assign.md",
+    "factory/rules/pair_receive.py",
+    "factory/services/dispatch_queue.py",
+    "factory/services/dispatch_recipient.py",
+    "factory/services/pair_finish.py",
+    "factory/services/pair_inbox.py",
+    "factory/services/pair_merges.py",
+    "factory/services/pair_receive.py",
+    "factory/services/pairs.py",
+    "factory/services/queue_authority.py",
+    "factory/services/queue_example.py",
+    "factory/test_pair_inbox.py",
+    "factory/test_run.py",
+    "llm-dlc/tools/test_writer_merges.py"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -71,24 +94,38 @@
     {
       "index": 2,
       "started": "2026-12-25T22:06:51.529Z",
-      "ended": "2026-12-27T01:06:18.739Z",
+      "ended": "2026-12-27T06:19:42.792Z",
       "turns": 3,
-      "api_calls": 108,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 638755,
-        "output_tokens": 68995,
-        "cache_read_input_tokens": 18700320,
+        "input_tokens": 911861,
+        "output_tokens": 71892,
+        "cache_read_input_tokens": 18709664,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 281923
+      "peak_context_tokens": 282450
+    },
+    {
+      "index": 3,
+      "started": "2026-12-27T06:19:42.841Z",
+      "ended": "2026-12-28T13:18:07.356Z",
+      "turns": 6,
+      "api_calls": 242,
+      "usage": {
+        "input_tokens": 892112,
+        "output_tokens": 87540,
+        "cache_read_input_tokens": 62890397,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 420672
     }
   ],
   "log": {
-    "sha256": "077bc9adea2d692d907f32d960972d8431e3c15a6b72265a4833ac2deb6f328e",
-    "bytes": 7577959,
-    "lines": 2998,
+    "sha256": "3bcc8cdca8ca8c0e96e96a2613a8f7173298c5894f3eef122398a43559b47395",
+    "bytes": 11733428,
+    "lines": 4818,
     "gzip_bytes": null,
-    "cutId": "b51f4541db7bb8ac11e5c182917c56dff68f17bbd57cfc2d877a6fdf2a76663a",
+    "cutId": "6f35b9293abd490f4fe172e282b6692556f6d0c55d93da4bfce8e662a617c3b0",
     "generation": 1,
     "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
   },
@@ -173,6 +210,14 @@
       "summary": "Release portion 3 of the older proofs",
       "body": "VF-055, at the user's word: the 15 Maven rows on 93f934a892f7, at the user's word of 27 December, with row 287 of portion 2 noted as no answer. Priority 0 instead of -1.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "077bc9adea2d692d907f32d960972d8431e3c15a6b72265a4833ac2deb6f328e"
+    },
+    {
+      "change_id": "lptmzywxxspunkouyxmtrtprqsqznzvy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Route queue selections and watcher requests through Pairs mailboxes",
+      "body": "Show pending selections to the enrolled desk, let pairs collect assignments directly and explain incomplete reads and reviews after one seat has closed. Matching reports reach the watcher in review mode by default. An operator can enable explicitly cleared ordinary fast-forwards for one watcher session. Recheck the reports, line, paths and landing holds before writer admission.\n\nThe changed selection passed 318 targets and 240 saved replays. Disposable tests covered six assignments, twelve reads, the real writer path with a stand-in hold check, late refusal and divergence. No installation, enrollment or live mode change was performed.",
+      "log_sha256": "3bcc8cdca8ca8c0e96e96a2613a8f7173298c5894f3eef122398a43559b47395"
     }
   ],
   "logs": {
@@ -227,6 +272,15 @@
       "lines": 2998,
       "gzip_bytes": null,
       "cutId": "b51f4541db7bb8ac11e5c182917c56dff68f17bbd57cfc2d877a6fdf2a76663a",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    },
+    "3bcc8cdca8ca8c0e96e96a2613a8f7173298c5894f3eef122398a43559b47395": {
+      "url": null,
+      "bytes": 11733428,
+      "lines": 4818,
+      "gzip_bytes": null,
+      "cutId": "6f35b9293abd490f4fe172e282b6692556f6d0c55d93da4bfce8e662a617c3b0",
       "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
       "generation": 1
     }

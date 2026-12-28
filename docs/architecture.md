@@ -45,6 +45,13 @@ A new report can change the timing. It cannot add work. The sender checks the pe
 at delivery, and the reader reconstructs the approved fields. Otherwise changing a report
 or moving a seat could silently expand the operator's decision.
 
+A [watcher merge request](../factory/mailbox.md#watcher-merge-requests)
+is a view of two current editor reports. A completed review can still have
+blockers. Automatic admission requires explicit reviewer clearance for the
+particular handoff under the operator's current watcher setting. The writer
+checks this again before admission and cannot build a replacement merge on a
+moving line. A recorded attempt with no confirmed result requires reconciliation.
+
 In a [blanket window](../factory/pairs.md#use-a-time-limited-blanket-approval),
 the operator authorizes a range of work. The advisor writes the message.
 The recipient must know whose words these are, especially when recovering

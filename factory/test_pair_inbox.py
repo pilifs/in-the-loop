@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "lib/tools")]
 from cost_tier import cost
 from engine.python import itl_work as itl
-from factory import test_pair_mailbox
+from factory import test_pair_mailbox, test_pairs
 from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key, LINE
@@ -349,3 +349,123 @@ class Round(Trial):
         reviewer.close()
         self.assertIsNone(self.get(room=reviewer)["recipient"])
         self.assertFalse(lab.calls)
+
+
+@cost("tool")
+class MergeInbox(test_pairs.Sandbox):
+    def setUp(self):
+        super().setUp()
+        from factory.services import pair_merges
+        self.merge = pair_merges
+        self.watcher = self.room("Watch")
+        self.watcher.join("Watch", "watcher", "Desk", "duty")
+        (self.root / "w").mkdir()
+        (self.root / "r").mkdir()
+        self.worker, self.reviewer = self.room("W", self.root / "w"), self.room("R", self.root / "r")
+        self.enterContext(patch.object(pair_moves, "verify_scope"))
+        self.base, self.tip = "a"*40, "b"*40
+        self.worker.join("W", "worker", "Maple", "first")
+        self.reviewer.join("R", "reviewer", "Maple", "first")
+        self.line = self.enterContext(patch.object(pair_evidence.LocalAuthority, "ref", return_value=self.base))
+        self.enterContext(patch.object(pair_evidence.LocalAuthority, "ancestor", side_effect=lambda a, b: a == self.base))
+        self.enterContext(patch.object(pair_evidence, "writer", return_value=pairs.Writer(
+            self.base, "c"*40, (pairs.Inclusion(self.tip, "outside"),))))
+        self.hand = self.worker.status("handoff", "first", self.tip, self.base, self.file)
+
+    def mode(self, mode):
+        with patch.object(self.merge.person, "at_terminal", return_value=True):
+            self.merge.configure(rooms.Pairs(self.root, actor=itl.PERSON), mode, "Watch" if mode == "auto" else "")
+
+    def get(self, room=None, **kwargs):
+        return pair_inbox.mailbox(room or self.watcher, fetch=lambda *_: recipient._page("complete"), **kwargs)
+
+    def review(self, clear=False):
+        return self.reviewer.status("reviewed", "first", self.tip, self.base, self.file, clear=clear)
+
+    def test_automatic_mode_requires_new_clearance_and_serializes_one_attempt(self):
+        self.assertFalse(self.get()["merges"]["requests"])
+        self.review()
+        row, = self.get()["merges"]["requests"]
+        self.assertFalse(row["ready"])
+        self.assertNotIn("merges", self.get(self.worker))
+        self.assertRaises(Problem, self.merge.configure, self.watcher, "auto", "Watch")
+        self.mode("auto")
+        self.assertFalse(self.get()["merges"]["requests"][0]["ready"])
+        self.review(clear=True)
+        row, = self.get()["merges"]["requests"]
+        self.assertTrue(row["ready"])
+        land = Mock(return_value="attempted")
+        self.assertEqual(self.merge.process(self.watcher, land), "attempted")
+        land.assert_called_once_with(self.tip, "--pair-request", row["id"], slow=True)
+        self.assertIsNone(self.merge.process(self.watcher, land))
+        with patch.object(self.merge, "holds"), patch.object(self.merge, "ordinary_paths"):
+            self.merge.eligible(self.watcher, row["id"], self.tip, self.base)
+            self.mode("review")
+            self.assertRaises(Problem, self.merge.eligible, self.watcher, row["id"], self.tip, self.base)
+        self.assertRaises(Problem, self.merge.process, self.worker, land)
+        self.assertEqual(land.call_count, 1)
+
+    def test_failed_or_ambiguous_holds_block_and_changed_ownership_reverts_to_review(self):
+        self.mode("auto")
+        self.review(clear=True)
+        row, = self.get()["merges"]["requests"]
+        hold = dict(team=row["team"], round="another", batch=key("hold"), window="B1")
+        for code, answer in [(1, []), (0, {}), (0, [{}]), (0, [hold]), (0, [dict(hold, team="else", revision=self.tip)])]:
+            with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], code, json.dumps(answer))):
+                self.assertRaises(Problem, self.merge.holds, self.root, row)
+        replacement = self.room("Other")
+        replacement.join("Watch", "watcher", "Desk", "duty", replace=self.watcher.current()[0].id)
+        self.assertEqual(self.get(replacement)["merges"]["mode"], "review")
+        self.assertRaises(Problem, self.merge.process, self.watcher, Mock())
+
+    def test_unenrolled_conversation_has_one_conclusive_explanation_and_never_checks_again(self):
+        from factory import run
+        from factory.commands import pairs as commands
+        with patch.object(pair_inbox, "installed", side_effect=AssertionError("no protected check")):
+            result = pair_inbox.mailbox(self.room("guest"))
+        answer = commands.receipt(result, combined=True)
+        self.assertEqual(run.render(answer).strip(), pair_inbox.NO_SEAT)
+        self.assertIsNone(result["dispatch"]["available"])
+        self.assertEqual(answer.code, 3)
+        from factory.commands import dispatch
+        guest = self.room("guest")
+        desk = Mock(work=guest.work)
+        response = dispatch._mailbox(desk, guest.actor)
+        self.assertEqual(run.render(response).strip(), pair_inbox.NO_SEAT)
+        self.assertEqual(response.code, 3)
+
+    def test_a_watch_wakes_on_a_review_and_never_lands(self):
+        clock = Clock(step=self.review)
+        with patch.object(self.merge, "process", side_effect=AssertionError("mailbox tried a landing")):
+            mail = self.get(wait=3, clock=clock, sleep=clock.sleep)
+        self.assertEqual(mail["result"], "changed")
+        row, = mail["merges"]["requests"]
+        self.assertEqual(row["handoff"], self.hand)
+        self.assertEqual(self.watcher.work.value(self.merge.ATTEMPT + row["id"]), (None, 0))
+
+    def test_changed_line_review_and_handoff_never_auto_merge(self):
+        self.mode("auto")
+        self.review(clear=True)
+        self.line.return_value = "e"*40
+        self.assertIn("diverged", self.get()["merges"]["requests"][0]["reason"])
+        self.line.return_value = self.base
+        self.worker.status("handoff", "first", self.tip, self.base, self.file)
+        self.assertFalse(self.get()["merges"]["requests"][0]["ready"])
+        self.reviewer.status("blocked", "first")
+        self.assertFalse(self.get()["merges"]["requests"])
+        self.assertRaises(Problem, self.worker.status, "handoff", "first", self.tip, self.base, self.file, clear=True)
+
+    def test_closed_reviewer_is_not_an_unknown_review(self):
+        from factory import run
+        from factory.commands import pairs as commands
+        self.review()
+        self.reviewer.close()
+        mail = self.get(self.worker)
+        self.assertEqual(mail["round"]["review"]["state"], "closed-match")
+        text = run.render(commands.receipt(mail, combined=True))
+        self.assertIn("R closed after reporting a matching review", text)
+        self.assertNotIn("review unknown", text)
+        self.assertNotIn("reviewer-unconfirmed", mail["gaps"])
+        self.worker.status("working", "first")
+        self.worker.status("handoff", "first", self.tip, self.base, self.file)
+        self.assertIn("reviewer-unconfirmed", self.get(self.worker)["gaps"])
