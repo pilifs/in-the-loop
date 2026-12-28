@@ -1,0 +1,44 @@
+{
+  "id": "esc-860c6601f75f4396a26a73c59d292bd2",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review lessons",
+  "head": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "firstFailure": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "submitted": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "paths": [
+    "lib/tools/review_lessons.py"
+  ],
+  "originalRun": "6745db75b82e4f7eb52435865dd09ffb",
+  "detectingRun": "Q250 independent review",
+  "symptom": "A duplicateOf link from a record to itself left the reader reporting a complete register.",
+  "evidence": "llm-dlc/loops/review-lessons-results.md#self-reference",
+  "expected": "A link identifying a separate record must resolve to a different record.",
+  "invariant": "A link identifying a separate record must resolve to a different record.",
+  "cause": "The lookup checked whether a target existed without comparing both IDs.",
+  "whyMissed": "Valid links covered copies of other records only.",
+  "miss": "missing scenario",
+  "next": "Report a self reference alongside missing targets.",
+  "lesson": "Include a reference with an existing but inadmissible target.",
+  "strategy": "review-lessons",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-lessons-results.md#self-reference",
+    "failure": "A duplicateOf link from a record to itself left the reader reporting a complete register.",
+    "fixed": "A link identifying a separate record must resolve to a different record."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_review_lessons.py::Lessons.test_a_self_reference_or_missing_target_is_not_another_account",
+      "strategy": "unit",
+      "claim": "A link identifying a separate record must resolve to a different record.",
+      "control": "Compare the self reference with a link to a nonexistent ID. Neither target counts.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-lessons-results.md#self-reference"
+      }
+    }
+  ],
+  "fix": "cee083c2b500a38f42d58e0de4e91994d47d5f21"
+}

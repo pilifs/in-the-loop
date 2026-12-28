@@ -123,21 +123,31 @@ def added(first: "FIRST", second: "SECOND"):
 
 @command("test escapes")
 def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = None, patterns=False,
-            search: "TEXT" = None, needs_work=False):
+            search: "TEXT" = None, needs_work=False, related: "WORDS|ID" = None):
     """Find prior defects, guard selectors and gaps for a change.
 
     Give a repository path, record ID, VF or exact selector. --changed uses the current diff
     or the series since --from REV. --search finds a symptom, path, invariant or lesson.
+    Add --related "empty home runner" to a scope for up to three explained suggestions, for example
+    test escapes --changed --related "empty home runner". A record ID or VF also works as the reference.
+    This view shows the exact scope's follow-ups first and starts no replay. --full includes all records.
     --patterns flags two independent escapes with the same invariant and missed check.
     Additional sightings count separately. --full includes the records.
     --needs-work shows disputed or missing facts, unproved guards and outstanding
     confirmations. This read-only view never runs a replay, even for VF-150.
     These views do not test the guards. Asking for VF-150 also replays its first pin and controls.
     That check needs jsonschema and returns 1 if it differs or cannot run."""
+    if related is not None and (patterns or search is not None or not (changed or query)):
+        raise Refused("use --related with a path, ID, VF, selector or --changed [--from REV]", WRONG)
     if from_ and not changed or patterns and (changed or query or search or needs_work) or search and (changed or query):
         raise Refused("choose a lookup, --search, --changed [--from REV] or --patterns", WRONG)
     try:
         files = load("test_costs").changed_paths(ROOT, from_) if changed else None
+        if related is not None:
+            lines, data = load("review_lessons").view(ROOT, query, files, related, load("doc_links").anchors)
+            if query and not changed and not data["records"] and query.startswith(("VF-", "esc-")) and data["complete"]:
+                raise Refused("no such record or finding in the current register", WRONG)
+            return Answer(lines, data, details=(json.dumps(data, indent=2),), code=0 if data["complete"] else NO)
         lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search,
                                            needs_work=needs_work, anchors=load("doc_links").anchors if needs_work else None)
     except (OSError, ValueError, SystemExit) as error:

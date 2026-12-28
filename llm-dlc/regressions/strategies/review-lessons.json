@@ -1,0 +1,138 @@
+{
+  "id": "review-lessons",
+  "behavior": "Retrieve related lessons while preserving exact review obligations.",
+  "paths": [
+    "lib/tools/escapes.py",
+    "lib/tools/review_lessons.py",
+    "factory/commands/tests.py"
+  ],
+  "blocker": "Replaying the printed result would assume which records the reader lost or grouped. A disposable register lets the checks replace a record, vary insertion order and forbid replay execution.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The same concern across components finds two lessons despite word order, case and plurals.",
+      "reason": "A disposable register holds one later sighting, a copy, an independent example and a misleading neighbor. Compare with both exact records and the existing needs-work view.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_paraphrased_terms_find_two_lessons_and_one_repeated_sighting"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_changed_scope_preserves_strong_path_and_pending_work_above_suggestions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A direct path and an open follow-up stay visible before suggestions.",
+      "reason": "Use a series that matches twenty records, then move the pending condition to a different record than the direct hit.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_changed_scope_preserves_strong_path_and_pending_work_above_suggestions"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_weak_and_empty_text_leave_suggestions_empty"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An empty concern, one word or a generic class cannot supply a suggestion.",
+      "reason": "Vary only the words and use a different exact path to exclude the same record.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_weak_and_empty_text_leave_suggestions_empty"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_reference_links_and_symbols_are_metadata_even_for_vf_150"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reference links and exact symbols can suggest a lesson without launching a replay.",
+      "reason": "Exercise the command with the special VF, an ordinary ID, a symbol and bad combinations while trapping all attempts to run a guard.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_reference_links_and_symbols_are_metadata_even_for_vf_150"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_a_correction_keeps_the_dispute_and_a_recurrence_stays_separate"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Related failures can be distinct while a correction and copies stay together.",
+      "reason": "Keep a dispute, copy, correction and recurrence on the same first revision. Vary the evidence for the recurrence.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_a_correction_keeps_the_dispute_and_a_recurrence_stays_separate"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_a_partial_register_keeps_valid_matches_and_names_the_bad_record"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An incomplete register leaves readable matches accessible in the related view.",
+      "reason": "Damage a neighbor in several ways. The original lookup still refuses. The advisory must name the faulty record and keep the valid one.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_a_partial_register_keeps_valid_matches_and_names_the_bad_record"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_stable_ties_and_bounded_display_keep_controls_out_of_text"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Tied ranks have a stable order and the short answer keeps record text bounded.",
+      "reason": "Insert more records than the limit in reverse order and compare the complete answers too. Include a control character and a long lesson.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_stable_ties_and_bounded_display_keep_controls_out_of_text"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_two_frequent_terms_need_another_clue"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A common word pair needs additional support while a distinctive pair can qualify.",
+      "reason": "Compare the same register with two frequent terms and then replace just one with a word found in a single record.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_two_frequent_terms_need_another_clue"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_an_account_of_a_direct_match_or_reference_stays_in_the_short_view"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Accounts of a scoped match or reference remain discoverable without becoming more suggestions.",
+      "reason": "Ask by path and by reference ID, then compare the companion IDs against both short and structured answers.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_an_account_of_a_direct_match_or_reference_stays_in_the_short_view"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_an_invalid_optional_gap_marks_the_answer_incomplete"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A damaged gap field leaves an incomplete answer beside a usable exact record.",
+      "reason": "Give a number for a gap, hold the required record fields fixed and check the named problem and exit.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_an_invalid_optional_gap_marks_the_answer_incomplete"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_a_self_reference_or_missing_target_is_not_another_account"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Self references cannot establish another account.",
+      "reason": "Use one unresolved target and one record that names itself. Both must identify the record and field.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_a_self_reference_or_missing_target_is_not_another_account"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_deleted_changed_record_and_missing_or_empty_register_stay_visible"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing or empty registers and a deleted changed record give visible gaps.",
+      "reason": "Vary folder availability separately from a missing ID in a changed scope.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_deleted_changed_record_and_missing_or_empty_register_stay_visible"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_either_direction_of_a_link_precedes_invariants_then_text"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Direct links in either direction and equal invariants outrank word overlap.",
+      "reason": "Rank a link with no terms, a distinctive invariant and a sentence match together, then try only a failure category.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_either_direction_of_a_link_precedes_invariants_then_text"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_correction_in_the_other_direction_and_shared_failure_evidence"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The correction overrides a copy while evidence shared by different suggestions stays visible.",
+      "reason": "Use the reverse correction link and compare two distinct symptoms with the same first revision and evidence. The rarer pair should appear first.",
+      "tests": [
+        "lib/tools/test_review_lessons.py::Lessons.test_correction_in_the_other_direction_and_shared_failure_evidence"
+      ],
+      "alternative": "lib/tools/test_review_lessons.py::Lessons.test_paraphrased_terms_find_two_lessons_and_one_repeated_sighting"
+    }
+  ]
+}

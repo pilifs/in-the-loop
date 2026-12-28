@@ -1,0 +1,44 @@
+{
+  "id": "esc-0fc96fb56fcd4ad8a3161812e751a8ee",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review lessons",
+  "head": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "firstFailure": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "submitted": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "paths": [
+    "lib/tools/review_lessons.py"
+  ],
+  "originalRun": "6745db75b82e4f7eb52435865dd09ffb",
+  "detectingRun": "Q250 independent review",
+  "symptom": "A numeric gap in an otherwise readable record raised TypeError in the short related answer.",
+  "evidence": "llm-dlc/loops/review-lessons-results.md#damaged-gap",
+  "expected": "A malformed optional display field must leave a visible incomplete answer.",
+  "invariant": "A malformed optional display field must leave a visible incomplete answer.",
+  "cause": "The shortener expected every optional register value to be text.",
+  "whyMissed": "Tests covered broken JSON and required fields but omitted optional values of another type.",
+  "miss": "missing scenario",
+  "next": "Report the damaged field and preserve other usable facts.",
+  "lesson": "Vary one optional value while keeping the required fields valid.",
+  "strategy": "review-lessons",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-lessons-results.md#damaged-gap",
+    "failure": "A numeric gap in an otherwise readable record raised TypeError in the short related answer.",
+    "fixed": "A malformed optional display field must leave a visible incomplete answer."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_review_lessons.py::Lessons.test_an_invalid_optional_gap_marks_the_answer_incomplete",
+      "strategy": "unit",
+      "claim": "A malformed optional display field must leave a visible incomplete answer.",
+      "control": "The neighboring exact record remains visible in the same incomplete answer.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-lessons-results.md#damaged-gap"
+      }
+    }
+  ],
+  "fix": "cee083c2b500a38f42d58e0de4e91994d47d5f21"
+}

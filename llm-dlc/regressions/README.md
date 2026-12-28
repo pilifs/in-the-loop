@@ -7,6 +7,38 @@ for a series. `--patterns` groups independent escapes and counts additional sigh
 Use `--full` or `--json` for evidence and open work. Link health and past demonstrations are shown separately.
 The [VF-150 example](esc-9248288247824aef8feceefd20471776.json) also has a named check, `python3 factory test escapes VF-150`.
 
+## Find a related failure
+
+Add `--related` to a path or a changed scope when a review question might apply to other files.
+
+```sh
+python3 factory test escapes verification/experiments/older-proofs-again/again.py --related "home empty generated runner step"
+python3 factory test escapes --changed --from "$base" --related esc-9bf6183f0053486bad3b53e1a9b6d3e4
+```
+
+The first example finds the [recheck](esc-9bf6183f0053486bad3b53e1a9b6d3e4.json) by path
+and suggests the [release match](esc-76957f5e1d654eaa966e70b12e7606eb.json) in another component.
+Trace the generated step to the files available under the runner's home. The release match
+needed the runner's own mirror. The recheck needed declared inputs in isolation.
+
+Exact results and their follow-ups stay separate from up to three suggestions. The reader uses the
+local register. A record ID or VF supplies reference words, symbols, invariant and explicit links.
+Links rank first, then shared symbols, then equal invariants. Word matches ignore case, common
+words and simple plural endings. Three shared terms qualify. Two qualify if at least one occurs
+in at most 2% of the records or at most eight records, whichever is greater. More shared words
+rank higher, with rarer words and then record ID breaking ties. The `miss` category adds no weight.
+
+Treat each suggestion as a question for review. Check the classification, first failure, evidence
+and fix before comparing support. Explicit copies and corrections stay together, as do records with
+the same original revision, evidence and symptom. A later sighting gives no extra vote. Related
+failures can need different fixes. If two suggestions share a first-failure revision and evidence,
+the reader flags the overlap. Check the original observations before counting independent failures.
+
+Use `--full` for the complete records or `--json` for `records`, `needsWork`, `suggestions` and
+`registerIssues`. An incomplete register returns 1 and keeps readable matches. Follow one ID with
+`python3 factory test escapes ID --needs-work --full`. Both that view and `--related` use metadata
+even for VF-150. Neither runs a guard or a replay.
+
 ## Reconcile at handoff
 
 Run `python3 factory test escapes --needs-work --changed --from BASE --full`. Omit

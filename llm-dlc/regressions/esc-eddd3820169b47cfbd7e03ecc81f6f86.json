@@ -1,0 +1,44 @@
+{
+  "id": "esc-eddd3820169b47cfbd7e03ecc81f6f86",
+  "date": "2026-12-27",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Review lessons",
+  "head": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "firstFailure": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "submitted": "93a8585edf6fc7c2b1546033f98b211961cb3531",
+  "paths": [
+    "lib/tools/review_lessons.py"
+  ],
+  "originalRun": "6745db75b82e4f7eb52435865dd09ffb",
+  "detectingRun": "Q250 independent review",
+  "symptom": "Two generic words produced suggestions in 250 of 400 sampled pairs in review. A vague question about a test file recommended another record for the words something and wrong.",
+  "evidence": "llm-dlc/loops/review-lessons-results.md#broad-words",
+  "expected": "Two common terms alone need more context before recommending a lesson.",
+  "invariant": "Two common terms alone need more context before recommending a lesson.",
+  "cause": "Document frequency only broke ties after the overlap had already qualified.",
+  "whyMissed": "Only empty queries, single words and a list of known generic classes had controls.",
+  "miss": "missing scenario",
+  "next": "Use register frequency to reject weak overlap before ranking.",
+  "lesson": "Check frequent pairs from outside the fixed vocabulary as well as useful terms.",
+  "strategy": "review-lessons",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/review-lessons-results.md#broad-words",
+    "failure": "Two generic words produced suggestions in 250 of 400 sampled pairs in review. A vague question about a test file recommended another record for the words something and wrong.",
+    "fixed": "Two common terms alone need more context before recommending a lesson."
+  },
+  "guards": [
+    {
+      "selector": "lib/tools/test_review_lessons.py::Lessons.test_two_frequent_terms_need_another_clue",
+      "strategy": "unit",
+      "claim": "Two common terms alone need more context before recommending a lesson.",
+      "control": "Replace one common term by an uncommon one. Only the record with that term is suggested.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/review-lessons-results.md#broad-words"
+      }
+    }
+  ],
+  "fix": "cee083c2b500a38f42d58e0de4e91994d47d5f21"
+}
