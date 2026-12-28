@@ -3,6 +3,7 @@
   "behavior": "Bring interactive participants to one mailbox and one test procedure without changing frozen work.",
   "paths": [
     "factory/clients/agent_client.py",
+    "factory/clients/agy_client.py",
     "factory/rules/pair_dispatch.py",
     "factory/rules/planning_dispatch.py",
     "factory/rules/standing.py",
@@ -33,6 +34,15 @@
       ],
       "reason": "Hold totals fixed while changing one owner, result, actor, hold, executable or page. Keep missing evidence separate from a mismatch. The history rehearsal checks both native readers and the hold process on disposable data. The real list and common stop still need the operator.",
       "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_an_incomplete_hold_report_preserves_known_holds_and_refuses_the_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Antigravity check cannot pass without the shared instructions and their referenced operating notes.",
+      "tests": [
+        "llm-dlc/tools/test_agent_client.py::InstructionSources.test_agy_needs_the_shared_instructions_and_their_notes"
+      ],
+      "reason": "Remove the shared file or its notes, then compare the complete fixture’s source digests against its bytes. The hook stand-in and file check cannot show what an active conversation loaded.",
+      "alternative": "llm-dlc/tools/test_agy.py::AgyAgentClientTests.test_resolve_plan_and_instructions_parity"
     },
     {
       "strategy": "deterministic test",

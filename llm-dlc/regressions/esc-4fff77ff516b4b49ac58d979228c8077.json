@@ -1,0 +1,44 @@
+{
+  "id": "esc-4fff77ff516b4b49ac58d979228c8077",
+  "date": "2026-12-28",
+  "head": "2ed47e483291f5999059e5fb0dea0ae478fb94ca",
+  "firstFailure": "2ed47e483291f5999059e5fb0dea0ae478fb94ca",
+  "paths": [
+    "factory/clients/agy_client.py",
+    "factory/clients/agent_client.py",
+    "llm-dlc/tools/test_agent_client.py"
+  ],
+  "stage": "use",
+  "classification": "escape",
+  "component": "Client instruction checks",
+  "originalRun": "unknown",
+  "detectingRun": "pairs-adoption",
+  "symptom": "The Antigravity instruction check passed without the shared CLAUDE.md required by GEMINI.md. Its list of sources was identical on the complete fixture.",
+  "evidence": "llm-dlc/loops/pairs-adoption-results.md#shared-instructions",
+  "next": "Remove the shared instructions from a disposable workspace and compare the status and digest list against a complete one.",
+  "expected": "A missing shared procedure stops the source check. A complete checkout identifies the file by digest.",
+  "invariant": "The client instruction check accounts for every shared instruction file the entry point requires.",
+  "cause": "The Antigravity check only required a mention of CLAUDE.md if the file already existed.",
+  "miss": "missing scenario",
+  "whyMissed": "The parity test only checked an intact project and no source identities.",
+  "lesson": "Remove each required shared source and check both its absence and its identity on a complete checkout.",
+  "strategy": "pairs-procedure",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::InstructionSources.test_agy_needs_the_shared_instructions_and_their_notes",
+      "strategy": "unit",
+      "claim": "The Antigravity check cannot pass without the shared instructions and their referenced operating notes.",
+      "control": "An intact checkout returns all four source digests and no prompt delivery claim.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-adoption-results.md#shared-instructions"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-adoption-results.md#shared-instructions",
+    "failure": "With CLAUDE.md missing the check returned zero and listed three sources.",
+    "fixed": "The check exits one and names CLAUDE.md. The complete fixture lists four sources and succeeds."
+  }
+}

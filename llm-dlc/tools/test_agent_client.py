@@ -6,6 +6,7 @@ check that Codex is given this checkout's instructions. Run: python3 llm-dlc/too
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -1150,6 +1151,46 @@ class Compacting(Fixture):
 
 
 class InstructionSources(unittest.TestCase):
+    # guards: esc-4fff77ff516b4b49ac58d979228c8077
+    def test_agy_needs_the_shared_instructions_and_their_notes(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (root / ".agents").mkdir()
+        (root / ".agents/hooks.json").write_text('{"example": {}}')
+        (root / "GEMINI.md").write_text("Read CLAUDE.md and llm-dlc/operating-notes.md")
+        shared, notes = root / "CLAUDE.md", root / "llm-dlc/operating-notes.md"
+        notes.parent.mkdir()
+        notes.write_text("Private note")
+        self.enterContext(mock.patch.object(agent_client, "root_of", return_value=root))
+        self.enterContext(mock.patch.object(agy_client, "guard_problem", return_value=None))
+        self.enterContext(mock.patch.object(agent_client.subprocess, "run", side_effect=AssertionError("started a client")))
+
+        def check(expected):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = agent_client.main(["instructions", "--client", "agy", "--cwd", str(root)])
+            self.assertEqual(code, int(bool(expected)))
+            self.assertNotIn("Private", out.getvalue())
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["client"], "agy")
+            if expected:
+                self.assertIn(expected, " ".join(result["problems"]))
+                return
+            self.assertEqual(result["verification"], "sources-only")
+            self.assertNotIn("delivered", result)
+            paths = [Path(row["path"]) for row in result["sources"]]
+            self.assertCountEqual(paths, [root/"GEMINI.md", root/".agents/hooks.json", shared, notes])
+            for path, row in zip(paths, result["sources"]):
+                self.assertEqual(row["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+
+        check("CLAUDE.md")
+        shared.write_text(" ")
+        check("empty")
+        shared.write_text("Private instructions for llm-dlc/operating-notes.md")
+        check(None)
+        notes.unlink()
+        check("missing")
+        with mock.patch("shutil.which", return_value="agy"):
+            self.assertIn("operating-notes.md", " ".join(agent_client.agy_ready(root)))
+
     # guards: esc-ffc78cbb67e24af39b40cfd9692a168b
     def test_claude_sources_cannot_claim_codex_prompt_delivery(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()

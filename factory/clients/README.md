@@ -10,12 +10,16 @@ describes a separate decision. No terminal recorder is installed by these worker
 
 From the assigned checkout, run `python3 llm-dlc/tools/agent_client.py instructions --client CLIENT`.
 Match the returned `client` and source digests to the intended checkout before using the result.
+All three check the shared `CLAUDE.md` and its operating notes. A missing, empty or unreadable
+required source leaves the check incomplete and the command exits nonzero.
 
 - `claude` reports `verification=sources-only`. It reads `CLAUDE.md`, operating notes, skill entry
   files and any project settings. It reports the skill's user-only flag and checks that the settings
   contain a JSON object. It starts no client and makes no claim about loaded skills or active hooks.
 - `codex` uses the local prompt renderer to check the root markers, skill links and visibility.
-- `agy` checks the Antigravity instructions, links, hooks and exclusions in the checkout.
+- `agy` reports `verification=sources-only`. It checks `GEMINI.md`, its references to both
+  shared files, skill links, hooks and exclusions in the checkout. The same problems stop the
+  Antigravity preflight before a managed worker starts.
 
 An existing conversation can still have older instructions. At a [Pairs switch](../mailbox.md#operator-checks-and-rollback)
 verify the role pages, actual client loads and shared reader separately.

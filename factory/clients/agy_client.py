@@ -494,7 +494,7 @@ def instructions_agy(ac, cwd: Path) -> dict:
     """Verify Antigravity (agy) workspace instructions, skills links, and .agents/hooks.json."""
     root = ac.root_of(cwd)
     source = root / AGY_INSTRUCTIONS
-    out = {"client": "agy", "root": str(root), "sources": [], "problems": [],
+    out = {"client": "agy", "root": str(root), "verification": "sources-only", "sources": [], "problems": [],
            "environment": {"removed": [*ac.PARENT_MARKERS, *(f"{p}*" for p in ac.PARENT_PREFIXES),
                                        *ac.RUN_NAMES, *(f"{p}*" for p in ac.RUN_PREFIXES)],
                            "TMPDIR": str(ac.tmp_of("SESSION"))}}
@@ -506,14 +506,9 @@ def instructions_agy(ac, cwd: Path) -> dict:
     out["sources"].append({"path": str(source), "bytes": len(text), "sha256": hashlib.sha256(text).hexdigest()})
     if len(text) > AGY_DOC_BUDGET:
         out["problems"].append(f"{AGY_INSTRUCTIONS} is {len(text)} bytes, over Antigravity's per-file cap of {AGY_DOC_BUDGET}")
-    if (root / ac.INSTRUCTIONS).is_file() and ac.INSTRUCTIONS not in decoded:
+    if ac.INSTRUCTIONS not in decoded:
         out["problems"].append(f"{AGY_INSTRUCTIONS} does not reference {ac.INSTRUCTIONS}")
-    for name in ac.NOTES:
-        if (root / name).is_file():
-            data = (root / name).read_bytes()
-            out["sources"].append({"path": str(root / name), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-            if name not in decoded:
-                out["problems"].append(f"{name} is there and {AGY_INSTRUCTIONS} does not name it")
+    ac._project_instructions(root, out, entry={AGY_INSTRUCTIONS: text})
     out["skills"] = ac.skills(root, "", out["problems"], out["sources"])
     hooks_path = root / ".agents" / "hooks.json"
     if not hooks_path.is_file():

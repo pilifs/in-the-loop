@@ -121,6 +121,21 @@ the Codex and Antigravity answers stayed identical. The Claude answer named 14 s
 the shared root, operating notes, Pairs skill and project settings. The four digests matched the files.
 Client owners still need to confirm the actual loads.
 
+### Shared instructions
+
+At 02:04 UTC on 28 December, on `2ed47e483291f5999059e5fb0dea0ae478fb94ca`,
+two disposable copies of `GEMINI.md`, the operating notes, Antigravity hooks and guard
+gave the same `instructions --client agy` result. Only one had the required `CLAUDE.md`.
+Both exited 0 with no problems and listed the same three sources, omitting the shared
+instructions. Neither result established that the shared procedure was available.
+
+Run `21efc6f7079c4f479317caf55bda3da1` at `815accb2b511` reproduced the missing-file
+failure. Run `06077fe6891c48a1b68a591f5b2c74cb` at `6c407cdcf969` passed 48 checks
+with 27 filtered. The same incomplete CLI fixture now exits 1 and names the missing file.
+The complete fixture succeeds with four source digests. On this checkout the Antigravity,
+Claude and Codex checks gave 16, 14 and 13 source digests respectively. All matched,
+including the shared root, operating notes and Pairs entry. Only Codex checked prompt markers.
+
 ## What the checks establish
 
 The isolated timing-only baseline SHA-256 was `f7dbf8225c802fc04a4f3a82582c8db406f9fae568a47bc2ca62ac308150314e`.
@@ -262,7 +277,7 @@ the control gets a first pass. The short handoff now gives requested claims and 
 priority after initial failures. On the original combined run the requested method
 and attempt are visible before 15 skips. Use `--full` for every filtered selector.
 
-- Escapes esc-9eba725e36714482a2ac8c53eddd9db3 `lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit` and esc-ffc78cbb67e24af39b40cfd9692a168b `llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery` failed before correction and passed afterward. Integrated verification remains with the watcher.
+- Escapes esc-9eba725e36714482a2ac8c53eddd9db3 `lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit`, esc-ffc78cbb67e24af39b40cfd9692a168b `llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery` and esc-4fff77ff516b4b49ac58d979228c8077 `llm-dlc/tools/test_agent_client.py::InstructionSources.test_agy_needs_the_shared_instructions_and_their_notes` failed before correction and passed afterward. Integrated verification remains with the watcher.
 
 ## Reader qualification and handback
 
