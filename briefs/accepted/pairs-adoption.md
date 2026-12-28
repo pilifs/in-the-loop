@@ -290,13 +290,27 @@ Not yet executed.
 | Timestamp (UTC) | Rev | Kind | Actor | Affected | Reason |
 |---|---|---|---|---|---|
 | 2026-12-27T23:38:19Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | The user asked for this brief first, in a new session and workspace, with ten cycles and an open ending. |
+| 2026-12-28T04:27:10Z | 1 → 1 | review-notes | pairs-adoption-review | annotations.reviewNotes | Recorded pre-landing review & fixer notes from pairs-adoption-review |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
 
 ```json
 {
-  "annotations": [],
+  "annotations": [
+    {
+      "at": "2026-12-28T04:27:10Z",
+      "causalOrder": [
+        "2026-12-28T04:27:10Z",
+        "review-notes-pairs-adoption-review-5ea03d52b416"
+      ],
+      "eventId": "review-notes-pairs-adoption-review-5ea03d52b416",
+      "kind": "review-notes",
+      "reviewRun": "pairs-adoption-review",
+      "sha256": "5ea03d52b416307ec41a7cb5be1f8fe469f1480a0e2f12562f0164b93ee1dd16",
+      "text": "## Review & Fixer Notes\n\n- **Fixes applied:**\n  - `prmpkoos` (`42ecb6669aa6`) + `mqnqsymn` (`cf797bc93002`): Updated `lib/README.md` (`Quick Python preview` summary count `five` -> `seven`, extraction slice `sed -n '/^Quick Python preview/,+4p'` -> `+6p`) after `e993ebfcafb4` (`Quick request`) and `018275ebf156` (`Python worker limit`) added two lines to `quick_tests.show_preview`, causing `+4p` to silently drop `Static discovery` and the redraw/non-permission line. Recorded escape `esc-9fd4bd2b259641ea88789f4001b61556` (first failure `e993ebfcafb4`, reviewed head `6343288588d6`), updated `llm-dlc/regressions/strategies/quick-history.json`, `lib/tests/costs.json`, and `llm-dlc/loops/pairs-adoption-results.md#preview-header-snippet`, and added `lib/tools/test_quick_history.py::Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows`. Reproduced failure on `6343288588d6` in run `8adea9b1e94c49a9ab8f61164c465366`; verified pass in run `171b97216c1f4594a939b27e02a20aed` (21/21 quick tests, 5 >0.2 s filtered).\n  - `rvwltmur` (`a9f80e55bf20`): Completed `2ac91398d83a`'s long managed scratch path adaptation in `factory/test_pairs_provider.py::Provider.setUp` by falling back to `~/.cache/in-the-loop/tmp` when `Path(tempfile.gettempdir()).resolve() / \"tmp12345678\" / \"board.sock\"` exceeds Linux's 107-byte `AF_UNIX` path limit (127 bytes under the 77-byte managed `TMPDIR` + `test_costs.py`'s `own/tmp`, which caused 6/8 socket tests to fail in run `46470b48647847aea75c66ef636b9b6d`). Verified 8/8 passing in run `3c59ad77c4fc4c3481a9d928ed23f6e3` plus a short-`TMPDIR` `unittest` control.\n  - Whole-series verification on `f9692301d1536257c5e20b2296e0e931c705f439..a9f80e55bf20`: `python3 lib/tools/test_costs.py run --changed --from f9692301d1536257c5e20b2296e0e931c705f439` (run `cce40db6af204b3680d4e6217bfdbc7a`) passed 318/319 targets (3,325 executed, 13 skipped), 240/240 saved replays across 48 components, `cargo test --test tiers` (2/2), and 69/69 planned defect guards (9 time-filtered); the single failure is pre-existing and out of scope (below). `python3 lib/tools/replay.py review --from f9692301d153` confirmed 240/240 matching replays with no differing, accepted, or removed replay cases. `python3 factory test compare` on `esc-9fd4bd2b259641ea88789f4001b61556`, `esc-9eba725e36714482a2ac8c53eddd9db3`, `esc-ffc78cbb67e24af39b40cfd9692a168b`, and `esc-4fff77ff516b4b49ac58d979228c8077` matched all 4 guards with 0 needing work. `test_costs.py lint`, `doc_links.py --from f9692301d153`, `retired.py check`, and live `agent_client.py instructions --client claude|agy|codex` all passed with 0 errors. **The slower test suite (`--slow`) has not run**; the user decides when to run it after landing.\n- **Notes / follow-ups:**\n  - `lib/README.md` is in `verification/experiments/pairs-adoption/reader_pins.py::SOURCES`, so fixing the preview `sed` offset changed its SHA-256 (previously `d1ff020feef7` at `f6069ee76b0b`). Refresh the B2 inventory digest and table in `llm-dlc/loops/pairs-adoption-results.md` on the final pass / integrated revision.\n  - Pre-existing failure in `factory/test_backup.py::Copies.test_the_journals_are_copied_whatever_happens_to_the_rest` (out of scope of `f9692301d153..6343288588d6`, surfaced when drawn for remeasurement in run `cce40db6af204b3680d4e6217bfdbc7a`): commit `9466fe5c61ab` (before `f9692301d153`) caught `sqlite3.Error` inside `factory/services/backup.py::unreadable`, so a missing ledger now reports `\"the writer's ledger\"` before `shrunk()` fails. Left untouched for a separate backup fix.\n  - Pre-existing 107-byte `AF_UNIX` path failure in `factory/test_pair_briefing_provider.py` (out of scope of `f9692301d153..6343288588d6`, not selected by the changed run; standalone check `bf609d523ecc45d2a111b0861348ceb1` failed 6/8 socket tests under the 77-byte managed `TMPDIR`). Left untouched for a separate fixture follow-up.\n  - Open operational confirmations remain with their owners as tracked in `llm-dlc/loops/pairs-adoption-results.md`: `esc-88d71a394af94359826edaf4a5730518` (pre-existing mid-round replaced-owner draft/close gap), `esc-32a9bcd5969d46519d8e8411ee6a08fb` / VF-151 (naturally occurring setup wait), live client reload after merge, coordinated B1/C1/Migration cutover checks, and the post-landing `--slow` suite.\n- Escapes esc-9fd4bd2b259641ea88789f4001b61556 · lib/tools/test_quick_history.py::Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows reproduced on 6343288588d6 (run 8adea9b1e94c49a9ab8f61164c465366) and matched on a9f80e55bf20 (runs 171b97216c1f4594a939b27e02a20aed and cce40db6af204b3680d4e6217bfdbc7a) · open gap: refresh the B2 source inventory pin for lib/README.md on the final pass (pre-existing open operational confirmations remain with their owners in Notes)"
+    }
+  ],
   "appliedEvents": {
     "ev-62cf2bfe34a6af46": {
       "at": "2026-12-27T23:38:19Z",
@@ -355,6 +369,14 @@ Not yet executed.
         "d1ee7a7ade6628"
       ],
       "kind": "run-recorded"
+    },
+    "review-notes-pairs-adoption-review-5ea03d52b416": {
+      "at": "2026-12-28T04:27:10Z",
+      "causalOrder": [
+        "2026-12-28T04:27:10Z",
+        "review-notes-pairs-adoption-review-5ea03d52b416"
+      ],
+      "kind": "annotation"
     }
   },
   "briefId": "pairs-adoption",
@@ -375,6 +397,26 @@ Not yet executed.
       "priorDefinitionSha256": null,
       "priorRevision": null,
       "reason": "The user asked for this brief first, in a new session and workspace, with ten cycles and an open ending."
+    },
+    {
+      "actor": "pairs-adoption-review",
+      "affected": [
+        "annotations.reviewNotes"
+      ],
+      "at": "2026-12-28T04:27:10Z",
+      "causalOrder": [
+        "2026-12-28T04:27:10Z",
+        "review-notes-pairs-adoption-review-5ea03d52b416"
+      ],
+      "changes": [],
+      "eventId": "review-notes-pairs-adoption-review-5ea03d52b416",
+      "eventRef": "pairs-adoption-review",
+      "kind": "review-notes",
+      "newDefinitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",
+      "newRevision": 1,
+      "priorDefinitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",
+      "priorRevision": 1,
+      "reason": "Recorded pre-landing review & fixer notes from pairs-adoption-review"
     }
   ],
   "definitionSha256": "88c11ab1e4f63d82af8c0c717579993290ef9fa2a46380f60538bc0c2c873418",

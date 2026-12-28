@@ -64,6 +64,10 @@ Say in the brief which of the two modes it runs in:
 
 ### Tests
 
+Follow the [test decision table](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+Preview the exact scope before running it. Under quick-only terms include `--quick-only` at preview
+and launch. Keep stricter limits. Cite the exact run, revision, attempts and omissions at handoff.
+
 Every loop works by CLAUDE.md's Tests section, inline: a cycle runs the quick tests that its change reaches before its
 commit (`python3 lib/tools/test_costs.py run --changed`). The slower tests run
 [only when the user says so](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), on the integrated line.

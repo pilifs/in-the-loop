@@ -50,7 +50,7 @@ def reports(cut, assignment, revision, moving):
     own = last[assignment]
     boundary = next((e for e in cut.events if e.member == assignment and e.kind == "PairBoundary"), None)
     require(boundary and boundary.point == "stop" and boundary.actor == own.actor and boundary.seq > own.seq,
-            "This owner must complete pairs check stop after the final report and decide any advice.")
+            "This owner must complete pairs mailbox stop --id ID at the real stop after the final report and decide any advice.")
     return worker, review
 
 
@@ -142,7 +142,7 @@ class Finish:
                     for row, (name, value) in zip(answers, required.items())),
                 "Current session, workspace or move does not match the assignment.")
         require(not any(a["events"] for a in answers[-4:-2]),
-                "Check pairs inbox and settle held or released advice manually.")
+                "Check pairs mailbox and decide each readable offer. Held advice waits for a real break.")
         advice = {r["event"]["id"] for r in work.events(kind="PairAdvice", recipient=me.id)}
         if advice:
             advice.difference_update(r["event"]["data"]["advice"] for r in

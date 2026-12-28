@@ -22,6 +22,8 @@ stderr, never into that stream.
     agent_client.py plan --client CLIENT --model MODEL --effort LEVEL  client, model and effort as resolved, JSON
     agent_client.py instructions --client codex [--cwd DIR]            whether the client is given this
                                                                       checkout's own instructions (below)
+    agent_client.py instructions --client claude [--cwd DIR]           checkout sources only, no prompt rendering
+    agent_client.py instructions --client agy [--cwd DIR]              Antigravity and shared sources only
 
 **Models.** A brief names a role's model once, by its Claude name, and the operator's equivalences say what
 Codex runs for it (MODELS): Fable 5.2 is Astra 6.2, Opus 5.6 is Sol 6.2. A Codex model named outright is taken
@@ -47,8 +49,8 @@ removed from the child's environment here; who started the loop is kept in the b
 command line as well as in `.codex/config.toml`, because a fresh sibling workspace is not a project Codex
 trusts and its config file would be skipped. `instructions` renders what the model would be given
 (`codex debug prompt-input`, no model is called) and checks it privately: that CLAUDE.md's first and last lines
-are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits the byte budget. It prints the
-sources' paths and digests and pass or fail, never the text.
+are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits the byte budget. It also reports
+whether the complete project text occurs in one rendered value. It prints paths, digests and results, never the text.
 
 Standard library only. With itl run --events the Codex and agy adapters record the selected context digest,
 dispatch, binding, tool outcomes and result in the worktree journal (client_events.py). A missing observer
@@ -1242,24 +1244,71 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
 
 # -- whether the client is given this checkout's instructions
 
+def _project_instructions(root: Path, out: dict, *, entry: dict[str, bytes] | None = None) -> bytes | None:
+    """Check the shared procedure and each client's references to the same operating notes."""
+    def read(name):
+        path = root / name
+        try:
+            data = path.read_bytes() if path.is_file() else None
+        except OSError:
+            data = None
+        if data is not None:
+            out["sources"].append(dict(path=str(path), bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+            if not data.strip():
+                out["problems"].append(f"{name} is empty")
+        return data
+
+    references = dict(entry or {})
+    text = read(INSTRUCTIONS)
+    if text is None:
+        out["problems"].append(f"{root / INSTRUCTIONS} is missing or unreadable")
+    else:
+        references[INSTRUCTIONS] = text
+    for name in NOTES:
+        data = read(name)
+        for source, body in references.items():
+            if name.encode() in body:
+                if data is None:
+                    out["problems"].append(f"{source} names a missing or unreadable {name}")
+            elif data is not None:
+                out["problems"].append(f"{name} is there and {source} does not name it: no session is sent to read it")
+    return text
+
+
+def instructions_claude(cwd: Path) -> dict:
+    """Inspect the checkout only. The loops launch Claude Code separately and this adapter cannot observe its prompt."""
+    root = root_of(cwd)
+    out = dict(client="claude", root=str(root), verification="sources-only", sources=[], problems=[])
+    try:
+        text = _project_instructions(root, out)
+        if text is None:
+            return out
+        out["skills"] = {skill.name: dict(userOnly=user_only) for skill, user_only in _skill_sources(root, out["sources"])}
+        settings = root / ".claude/settings.json"
+        if settings.is_file():
+            data = settings.read_bytes()
+            out["sources"].append(dict(path=str(settings), bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+            try:
+                if not isinstance(json.loads(data), dict):
+                    out["problems"].append("expected a JSON object in .claude/settings.json")
+            except (ValueError, RecursionError):
+                out["problems"].append("invalid JSON in .claude/settings.json")
+        elif os.path.lexists(settings):
+            out["problems"].append("cannot read .claude/settings.json")
+    except OSError:
+        out["problems"].append("cannot read a Claude Code instruction source")
+    return out
+
+
 def instructions(cwd: Path) -> dict:
     root = root_of(cwd)
-    source = root / INSTRUCTIONS
     out = {"client": "codex", "root": str(root), "sources": [], "problems": [],
            "environment": {"removed": [*PARENT_MARKERS, *(f"{p}*" for p in PARENT_PREFIXES),
                                        *RUN_NAMES, *(f"{p}*" for p in RUN_PREFIXES)],
                            "TMPDIR": str(tmp_of("SESSION"))}}
-    if not source.is_file():
-        out["problems"].append(f"{source} is not there")
+    text = _project_instructions(root, out)
+    if text is None:
         return out
-    text = source.read_bytes()
-    out["sources"].append({"path": str(source), "bytes": len(text), "sha256": hashlib.sha256(text).hexdigest()})
-    for name in NOTES:  # what the instructions send a session to read: the same file for both clients
-        if (root / name).is_file():
-            data = (root / name).read_bytes()
-            out["sources"].append({"path": str(root / name), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-            if name not in text.decode(errors="replace"):
-                out["problems"].append(f"{name} is there and {INSTRUCTIONS} does not name it: no session is sent to read it")
     folder = cwd
     while True:
         for name in SHADOWS:
@@ -1279,11 +1328,19 @@ def instructions(cwd: Path) -> dict:
     except (OSError, subprocess.TimeoutExpired) as e:
         out["problems"].append(f"the client's prompt could not be rendered ({e})")
         return out
-    rendered = r.stdout
     try:  # the text as the model would see it, whatever the JSON escaping
-        rendered = "\n".join(_strings(json.loads(r.stdout)))
+        parts = _strings(json.loads(r.stdout))
     except ValueError:
-        pass
+        parts = [r.stdout]
+    # The two markers can survive a change of edition. Never join different
+    # messages to supply evidence of one complete copy of the project rules.
+    try:
+        project = text.decode().replace("\r\n", "\n").strip("\n")
+    except UnicodeDecodeError:
+        project = ""
+    out["projectTextMatches"] = r.returncode == 0 and bool(project.strip()) and any(
+        "\n" + project + "\n" in "\n" + part.replace("\r\n", "\n") + "\n" for part in parts)
+    rendered = "\n".join(parts)
     out["skills"] = skills(root, rendered, out["problems"], out["sources"])
     lines = [line.strip() for line in text.decode(errors="replace").splitlines() if len(line.strip()) >= 40]
     markers = {"first": lines[0], "last": lines[-1]} if lines else {}
@@ -1296,14 +1353,7 @@ def instructions(cwd: Path) -> dict:
     return out
 
 
-def skills(root: Path, rendered: str, problems: list[str], sources: list[dict]) -> dict:
-    """The checkout's skills as Codex finds them: each `.claude/skills/NAME` is the one source, reached through a
-    relative link at `.agents/skills/NAME`, and a skill only the user may start (`disable-model-invocation: true`)
-    has the same word for Codex beside it (`agents/openai.yaml`, `allow_implicit_invocation: false`), so a work
-    turn cannot pick up publishing or review authority by choosing the skill itself. Where the client's prompt
-    lists skills, each is checked against it."""
-    out = {}
-    listing = "/SKILL.md" in rendered
+def _skill_sources(root: Path, sources: list[dict]):
     folder = root / ".claude" / "skills"
     for skill in sorted(folder.iterdir()) if folder.is_dir() else []:
         body = skill / "SKILL.md"
@@ -1313,6 +1363,18 @@ def skills(root: Path, rendered: str, problems: list[str], sources: list[dict]) 
         sources.append({"path": str(body), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
         head = data.decode(errors="replace").split("\n---", 1)[0]
         user_only = re.search(r"^disable-model-invocation:\s*true\s*$", head, re.M) is not None
+        yield skill, user_only
+
+
+def skills(root: Path, rendered: str, problems: list[str], sources: list[dict]) -> dict:
+    """The checkout's skills as Codex finds them: each `.claude/skills/NAME` is the one source, reached through a
+    relative link at `.agents/skills/NAME`, and a skill only the user may start (`disable-model-invocation: true`)
+    has the same word for Codex beside it (`agents/openai.yaml`, `allow_implicit_invocation: false`), so a work
+    turn cannot pick up publishing or review authority by choosing the skill itself. Where the client's prompt
+    lists skills, each is checked against it."""
+    out = {}
+    listing = "/SKILL.md" in rendered
+    for skill, user_only in _skill_sources(root, sources):
         link = root / ".agents" / "skills" / skill.name
         linked = link.is_symlink() and not os.path.isabs(os.readlink(link)) and link.resolve() == skill.resolve()
         try:
@@ -1405,7 +1467,7 @@ def codex_ready(root: Path) -> list[str]:
 
 
 def agy_ready(root: Path) -> list[str]:
-    """What stands in the way of an Antigravity (agy) worker here: no client, or broken GEMINI.md / hooks / skills."""
+    """Check Antigravity, its shared instructions, hooks and skills before a worker starts."""
     import shutil
     if not shutil.which(os.environ.get("AGENT_CLIENT_AGY") or "agy"):
         return ["the agent is agy's, and there is no `agy` on the PATH"]
@@ -1456,7 +1518,10 @@ def main(argv: list[str] | None = None) -> int:
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
-    ins = sub.add_parser("instructions")
+    ins = sub.add_parser("instructions", help="check checkout instructions for the named client",
+                         description="Check instruction sources. Codex reports projectTextMatches for the complete "
+                                     "CLAUDE.md in a local prompt, separately from its marker checks. Claude Code and "
+                                     "Antigravity inspect files only. No check establishes a running session's context.")
     common(ins, session=False)
     v = sub.add_parser("resolve")
     v.add_argument("--client", choices=ADAPTERS, required=True)
@@ -1543,7 +1608,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(binding(a.session, cwd), indent=1))
             return 0
         if a.command == "instructions":
-            out = instructions_agy(cwd) if a.client == "agy" else instructions(cwd)
+            check = {"claude": instructions_claude, "codex": instructions, "agy": instructions_agy}
+            out = check[a.client](cwd)
             print(json.dumps(out, indent=1))
             return 1 if out["problems"] else 0
         if not SESSION.fullmatch(a.session):

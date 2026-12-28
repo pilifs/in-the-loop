@@ -1,5 +1,6 @@
 """One controlled draw, simulated workers, the compact evidence writer and both Factory answers."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -10,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import default_run
+import guard_evidence
 import quick_tests
 import run_evidence
 import test_costs
@@ -68,7 +70,8 @@ class QuickDraw(unittest.TestCase):
             suites.append(row)
         return failed, flaky, suites
 
-    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None, quick_only=False):
+    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None, quick_only=False,
+               no_slow_exceptions=False, parents=("base",), python_jobs=1):
         self.random.reset_mock()
         self.shuffle.reset_mock()
         self.random.side_effect = rolls
@@ -80,10 +83,11 @@ class QuickDraw(unittest.TestCase):
         own.mkdir(exist_ok=True)
         os.environ["ITL_TEST_GUARD_ROOT"] = str(own)
         # A Rust filter keeps the replay worker out of the changed run.
-        request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=["base"])
+        request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=parents)
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
             code = test_costs.run_tier("default", self.inventory, self.root, dry_run=preview, workload="fixture",
-                                       quick_only=quick_only, **request)
+                                       quick_only=quick_only, no_slow_exceptions=no_slow_exceptions,
+                                       python_jobs=python_jobs, **request)
         self.assertEqual(self.random.call_count, len(rolls))
         self.shuffle.assert_called_once()
         return tests.Said(code, out.getvalue(), self.root / "log")
@@ -243,6 +247,96 @@ class QuickDraw(unittest.TestCase):
         self.assertEqual(doc["quickSelection"]["drawCount"], 0)
         self.assertEqual(list(doc["quickSelection"]["files"].values()), [[["filtered",3,0.4]]]*2)
 
+    def test_preview_and_handoff_identify_the_inputs_of_each_quick_request(self):
+        bases = ["a"*40, "b"*40]
+        path = quick_tests.timing_path()
+        optional = path.with_name("python-cases-once-quick.json")
+        def preview(rolls, **kwargs):
+            result = self.invoke(rolls, preview=True, **kwargs)
+            line, = [s for s in result.text.splitlines() if s.startswith("  Quick request · ")]
+            return json.loads(line.split(" · ")[1])
+
+        def recorded(rolls, **kwargs):
+            answer = self.invoke(rolls, **kwargs)
+            run = tests.account(answer.text)["run"]
+            with (patch.object(guard_evidence, "revision", return_value=(bases[0], bases[0])),
+                  patch.object(quick_tests, "times", side_effect=AssertionError("reread"))):
+                row, = tests.test_handoff(run, rev=bases[0]).data["runs"]
+            return row["invocation"]["quickRequest"]
+
+        request = dict(quick_only=True, parents=bases)
+        first = preview([1, 1], **request)
+        self.assertRegex(first["scopeSha256"], "^[a-f0-9]{64}$")
+        self.assertEqual(first, dict(policy="quick-only", bases=bases, only="python", rustTestFilter=True,
+                                     scopeSha256=first["scopeSha256"],
+                                     timingSha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                                     drawSource=hashlib.sha256(optional.read_bytes()).hexdigest()))
+        self.assertEqual(first, recorded([1, 1], **request))
+        self.assertNotEqual(first["scopeSha256"], recorded([1, 1], changed=["other.py"], **request)["scopeSha256"])
+        self.times[self.a][self.name][0] = 0.45  # No change in minimum, omissions or worker count.
+        later = recorded([1, 1], **request)
+        self.assertNotEqual(first["timingSha256"], later["timingSha256"])
+        self.assertEqual(first["scopeSha256"], later["scopeSha256"])
+        optional.unlink()
+        strict = recorded([], no_slow_exceptions=True, **request)
+        self.assertEqual(strict, dict(later, policy="no-slow-exceptions", drawSource="absent"))
+        ordinary = recorded([], parents=["private/path"])
+        self.assertEqual(ordinary, dict(later, policy="ordinary", bases=None, drawSource="absent"))
+        named = preview([], files=[self.a], quick_only=True)
+        self.assertEqual(named, dict(later, only=None, rustTestFilter=False, bases=[], drawSource="unused",
+                                     scopeSha256=named["scopeSha256"]))
+        self.assertEqual(named, recorded([], files=[self.a], quick_only=True))
+        other = recorded([], files=[self.b], quick_only=True)
+        self.assertNotEqual(named["scopeSha256"], other["scopeSha256"])
+        self.assertEqual(named, dict(other, scopeSha256=named["scopeSha256"]))
+        self.assertEqual(self.workers, [])
+
+    def test_scope_compares_pre_filter_targets_rosters_and_rust_binaries_without_a_second_draw(self):
+        def digest(**updates):
+            reached = [(self.a, [], {}, self.root), (self.b, [], {}, self.root)]
+            fields = dict(files=[self.b, self.a], changed=None, tests=[], reached=reached, rosters=["a", "b"])
+            return quick_tests.scope_digest(**{**fields, **updates})
+
+        self.assertEqual(digest(), digest(files=[self.a, self.b, self.a], rosters=["b", "a"]))
+        self.assertNotEqual(digest(), digest(rosters=["a", "c"]))
+        self.assertNotEqual(digest(), digest(reached=[(self.a, [], {}, self.root), (self.other, [], {}, self.root)]))
+        self.assertNotEqual(digest(tests=["oak"]), digest(tests=["pine"]))
+
+        def rust(binary, jobs):
+            argv = ["cargo", "test", "--test", binary, "--", "--test-threads", str(jobs)]
+            return digest(files=[], changed=["guide.md"], reached=[("cargo test", argv, {}, self.root)])
+
+        self.assertEqual(rust("oak", 1), rust("oak", 2))
+        self.assertNotEqual(rust("oak", 1), rust("pine", 1))
+        preview = self.invoke([1, 0], preview=True)
+        line, = [s for s in preview.text.splitlines() if s.startswith("  Quick request · ")]
+        self.assertNotIn(self.a, line)
+        self.assertNotIn(self.b, line)
+        result = self.invoke([0, 1])
+        run = tests.account(result.text)["run"]
+        doc = json.loads((run_evidence.home()/run/"run.json").read_bytes())
+        self.assertEqual(json.loads(line.split(" · ")[1]), doc["quickSelection"]["request"])
+        self.assertEqual(doc["selected"], [self.a])
+        self.assertEqual(self.workers, [[self.a]])
+
+    def test_the_worker_limit_is_separate_from_scope_draw_and_actual_worker_count(self):
+        self.times[self.a][self.name] = [0.01]
+        requests = []
+        for limit in (1, 4):
+            preview = self.invoke([], preview=True, files=[self.a], python_jobs=limit, quick_only=True)
+            self.assertIn(f"Python worker limit · {limit}", preview.text)
+            actual = self.invoke([], files=[self.a], python_jobs=limit, quick_only=True)
+            run = tests.account(actual.text)["run"]
+            doc = json.loads((run_evidence.home()/run/"run.json").read_bytes())
+            self.assertEqual(doc["workers"]["python"], limit)
+            requests.append(doc["quickSelection"]["request"])
+            with patch.object(guard_evidence, "revision", return_value=("c"*40, "c"*40)):
+                handoff = tests.test_handoff(run, rev="c"*40)
+            self.assertEqual(handoff.data["runs"][0]["invocation"]["pythonJobs"], limit)
+            self.assertIn(f"Python worker limit {limit}", cli.render(handoff))
+        self.assertEqual(requests[0], requests[1])
+        self.assertEqual(self.workers, [[self.a], [self.a]])
+
     def test_edits_are_per_method_and_discovery_does_not_assert_membership(self):
         names = ("Twin.test_first", "Twin.test_second")
         rows = [dict(file=self.a, name=name, tier="unit") for name in (*names, "", "Twin.test_new")]
@@ -289,6 +383,40 @@ class QuickDraw(unittest.TestCase):
         shown = self.invoke([], files=[self.a], rows=rows[1:], preview=True)
         self.assertIn("1 discovered only · 2 unmatched", shown.text)
         self.assertIn("discovered only · 'test_alpha.py' · 'Twin.test_once'", shown.text)
+
+    def test_the_handoff_keeps_the_exact_filter_and_separates_guard_links_from_selectors(self):
+        # Three guards, one linked twice. A fourth default-tier registration alone can return in the draw.
+        names = [self.name, "Twin.test_b", "Twin.test_c", "Twin.test_other", "Twin.test_duplicate",
+                 "Twin.test_old", "Twin.test_removed", "Child.test_inherited"]
+        self.times[self.a] = dict.fromkeys(names, [0.7]*3)
+        rows = [dict(file=self.a, name=n, tier="timing" if i == 3 else "unit") for i, n in enumerate(names[:5])]
+        rows.extend([rows[-1], dict(file=self.b, name=self.name, tier="unit")])
+        links = [dict(escape="esc-"+str(i)*32, selector=self.a+"::"+name, status="time filter")
+                 for i, name in enumerate([names[0], *names[:3]])]
+        rev = "c"*40
+        with (patch.object(test_costs, "linked_guards", return_value=lambda *args: links),
+              patch.object(guard_evidence, "revision", return_value=(rev, rev))):
+            for rolls, drawn in (([1, 0], True), ([1, 1], False)):
+                preview = self.invoke(rolls, rows=rows, preview=True)
+                answer = self.invoke(rolls, rows=rows)
+                count = 3 if drawn else 4
+                expected = f"{count+5} timing names above 0.2 s · {count} default-tier registrations"
+                draw = [self.b+"::"+self.name] if drawn else []
+                for text in (preview.text, answer.text, *self.answers(answer, draw)):
+                    self.assertIn(expected, text)
+                    self.assertIn("3 distinct selectors · 4 links", text)
+                compact = tests.account(answer.text)
+                report = tests.test_handoff(compact["run"], rev=rev)
+                run, = report.data["runs"]
+                groups = run["quickOmissions"]
+                self.assertEqual([len(items) for items in groups.values()], [count, 1, 1, 0, 0, 3])
+                self.assertEqual({k:len(v) for k,v in groups.items()}, compact["quickOmissions"])
+                self.assertEqual(groups["duplicate"], [self.a+"::"+names[4]])
+                self.assertIn(self.a+"::Child.test_inherited", groups["unmatched"])
+                self.assertEqual(run["selectedForRemeasurement"], draw)
+                self.assertIn("3 distinct selectors, 4 links", cli.render(report))
+                self.assertIn(self.a+"::Child.test_inherited", cli.render(report, full=True))
+        self.assertEqual(self.workers, [[self.b]])
 
     def test_missing_and_legacy_reports_cannot_turn_console_text_into_a_draw(self):
         noise = "  usually left out, now measured again: test_decoy.py::False.test_case\n"

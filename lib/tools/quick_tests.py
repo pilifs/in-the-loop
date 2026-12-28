@@ -22,6 +22,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 
 import run_evidence
@@ -46,6 +47,8 @@ def timing_path():
 class TimingProblems:
     reason: str = ""
     invalid: dict[str, dict | None] = field(default_factory=dict)  # None for an entire file's bucket
+    timing_digest: str | None = None
+    draw_source: str = "unused"
 
 
 def _unique(pairs):
@@ -68,6 +71,7 @@ def times(path=None, *, problems=None):
     except OSError:
         problems.reason = "unreadable"
         return {}
+    problems.timing_digest = hashlib.sha256(raw).hexdigest()
     try:
         known = json.loads(raw, object_pairs_hook=_unique) if raw.strip() else {}
     except (ValueError, RecursionError):
@@ -93,11 +97,19 @@ def times(path=None, *, problems=None):
     return usable
 
 
-def quick_once(path=None):
+def quick_once(path=None, *, problems=None):
     """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times"""
     try:
-        known = json.loads((path or timing_path()).with_name("python-cases-once-quick.json").read_bytes())
-    except (OSError, ValueError, RecursionError):
+        raw = (path or timing_path()).with_name("python-cases-once-quick.json").read_bytes()
+    except OSError as error:
+        if problems is not None:
+            problems.draw_source = "absent" if isinstance(error, FileNotFoundError) else "unavailable"
+        return {}
+    if problems is not None:
+        problems.draw_source = hashlib.sha256(raw).hexdigest()
+    try:
+        known = json.loads(raw)
+    except (ValueError, RecursionError):
         return {}
     return {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)} if isinstance(known, dict) else {}
 
@@ -298,7 +310,7 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
         elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, names, reached[file]):
             # A completed suite with every test skipped records {}. It supplies no times for other suites.
             continue
-        affected[file] = len(names - timed)
+        affected[file] = names - timed
     if not affected:
         return None
     direct = candidates.keys() & set(direct)
@@ -314,10 +326,53 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
     if not affected:
         return None
     reason = problems.reason or ("invalid" if damaged & affected.keys() else "no usable")
-    return (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
-            f"estimated {sum(affected.values())} known methods without usable timings · unresolved discovery in {len(unresolved)} file(s)\n"
-            f"Supply an already permitted timing-only baseline at {TIMES} under the selected cache and preview again with --dry-run. "
-            "Otherwise report the block and ask for direction. Preview a new file alone with python3 lib/tools/test_costs.py run FILE --dry-run.")
+    summary = (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
+               f"estimated {sum(map(len, affected.values()))} known methods without usable timings · "
+               f"unresolved discovery in {len(unresolved)} file(s)")
+    guidance = (f"Supply an already permitted timing-only baseline at {TIMES} under the selected cache and preview again with --dry-run. "
+                "Otherwise report the block. Keep the assignment's restrictions on any separately permitted --dry-run.")
+    return "\n".join([summary, guidance, *timing_gaps(affected, unresolved, problems)])
+
+
+def timing_gaps(affected, unresolved, problems):
+    """Only the affected candidates of this request. Never enumerate arbitrary keys or values from the cache."""
+    for file in sorted(affected):
+        bad = problems.invalid.get(file, {})
+        for name in sorted(affected[file]):
+            selector = f"{file}::{name}"
+            if len(selector) > 512 or not PYTHON_SELECTOR.fullmatch(selector):
+                selector = "identity unavailable"
+            reason = problems.reason or ("invalid" if bad is None or name in bad else "no usable sample")
+            yield f"  Timing gap · {selector} · {reason}"
+        if file in unresolved:
+            shown = file if len(file) <= 512 and PYTHON_FILE.fullmatch(file) else "identity unavailable"
+            yield f"  Timing gap · {shown} · discovery incomplete"
+
+
+def scope_digest(files, changed, tests, reached, rosters):
+    """Identify the request before filtering, including targets the timing filter removed entirely."""
+    targets = []
+    for label, argv, *_ in reached:
+        # Cargo can reach a subset of binaries under one label. Leave out paths to tools,
+        # worker settings and the environment, which need not agree between checkouts.
+        binaries = []
+        if argv[:2] == ["cargo", "test"]:
+            binaries = sorted({arg for flag, arg in zip(argv, argv[1:]) if flag == "--test"})
+        targets.append((label, binaries))
+    scope = dict(files=sorted(set(files)) if files else None, changed=sorted(set(changed or ())),
+                 tests=sorted(set(tests)), targets=sorted(targets), rosters=sorted(rosters))
+    return hashlib.sha256(json.dumps(scope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def request(problems, parents, files, only, tests, quick_only, no_slow_exceptions, *, changed, reached, rosters):
+    """Compare preview with launch without copying private arguments or rereading either cache."""
+    policy = "no-slow-exceptions" if no_slow_exceptions else "quick-only" if quick_only else "ordinary"
+    bases = [] if files else list(parents)
+    if not files and (not bases or not all(re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?", p) for p in bases)):
+        bases = None  # Never resolve a moving revset a second time or store it as a commit.
+    return dict(policy=policy, bases=bases, only=only, rustTestFilter=bool(tests),
+                scopeSha256=scope_digest(files, changed, tests, reached, rosters),
+                timingSha256=problems.timing_digest, drawSource=problems.draw_source)
 
 
 def roster(rows, files):
@@ -398,28 +453,58 @@ def only(runs, inventory, changed, parents, root, known, once, *, record=None, f
     return kept, sum(map(len, out.values())), again
 
 
-def omissions(filtered, registered, discovered, guards, named):
-    """Explain one draw using only the names the selector saw and any existing guard comparison."""
+OMISSION_GROUPS = ("default tier", "other tier", "duplicate", "ambiguous", "discovered only", "unmatched")
+REFUSED = "  Refused selection · "
+PYTHON_FILE = re.compile(r"(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.py", re.ASCII)
+PYTHON_SELECTOR = re.compile(PYTHON_FILE.pattern + r"::[A-Za-z_]\w*\.[A-Za-z_]\w*", re.ASCII)
+
+
+def recorded_draw(selection):
+    """Project a complete ordered draw, including an empty one. Never print a partial or nonlocal identity."""
+    draw, count = selection.get("draw"), selection.get("drawCount")
+    if (type(count) is int and isinstance(draw, list) and len(draw) == count
+            and all(isinstance(s, str) and len(s) <= 512 and PYTHON_SELECTOR.fullmatch(s) for s in draw)
+            and len(set(draw)) == count):
+        return draw
+
+
+def refused_selection(selection, scope):
+    """A diagnostic only. A refused request has no run or attachment, even when the selector finished."""
+    counts = {kind: len(rows) for kind, rows in selection["omissions"].items()}
+    return REFUSED + json.dumps(dict(scope=scope, request=selection["request"], drawCount=selection["drawCount"],
+                                     draw=recorded_draw(selection), omissionCounts=counts))
+
+
+def omission_groups(filtered, registered, discovered):
+    """Freeze the post-draw partition while even unmatched and wholly filtered names are available."""
     matches = defaultdict(list)
     for row in registered:
         key = row.get("file"), row.get("name")
         if key in filtered and key[1]:
             matches[key].append(row)
     extra = {(r["file"], r["name"]) for r in discovered if r["name"]}
-    groups = Counter()
-    uncertain = defaultdict(list)
+    groups = {kind: [] for kind in OMISSION_GROUPS}
     for key in sorted(filtered):
         entries = matches.get(key, ())
         if not entries:
             group = "discovered only" if key in extra else "unmatched"
-        elif len(entries) != 1 or entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
+        elif len(entries) != 1:
+            group = "duplicate"
+        elif entries[0].get("tier") not in ("unit", "tool", "proof", "timing"):
             group = "ambiguous"
         else:
             group = "default tier" if _default(entries[0]) else "other tier"
-        groups[group] += 1
-        if group not in ("default tier", "other tier"):
-            uncertain[group, key[0]].append(key[1])
+        groups[group].append(list(key))
+    return groups
 
+
+def omissions(filtered, partition, guards, named):
+    """Explain this selection without doing discovery again or changing the filter."""
+    groups = {kind: len(pairs) for kind, pairs in partition.items()}
+    uncertain = defaultdict(list)
+    for kind in ("ambiguous", "duplicate", "discovered only", "unmatched"):
+        for file, method in partition[kind]:
+            uncertain["ambiguous" if kind == "duplicate" else kind, file].append(method)
     total = len(filtered)
     if groups["default tier"] == total:
         # Keep the familiar line for a clean register, qualifying exactly what matched.
@@ -427,8 +512,9 @@ def omissions(filtered, registered, discovered, guards, named):
         summary = f"by default-tier registration, {total} tests that take over {LIMIT} s are left {where}"
     else:
         summary = (f"{total} timing names above {LIMIT} s · {groups['default tier']} default-tier registrations"
-                   f" · {groups['other tier']} other tier · {groups['ambiguous']} ambiguous"
-                   f" · {groups['discovered only']} discovered only · {groups['unmatched']} unmatched (possibly stale)")
+                   f" · {groups['other tier']} other tier · {groups['ambiguous'] + groups['duplicate']} ambiguous"
+                   f" · {groups['discovered only']} discovered only · {groups['unmatched']} unmatched (possibly stale)"
+                   f" · {groups['duplicate']} of the ambiguous names have duplicate registrations")
     yield f"  Quick filter · {summary} · runtime membership unverified"
     for (reason, file), names in sorted(uncertain.items()):
         yield f"  Quick filter detail · {reason} · {ascii(file)} · " + ", ".join(map(ascii, names))
@@ -438,10 +524,12 @@ def omissions(filtered, registered, discovered, guards, named):
         yield "  Filtered Python guards · unknown (no comparison)"
         return
     guards_out = set()
+    links = 0
     for guard in guards:
         file, _, method = guard["selector"].partition("::")
         if file.endswith(".py") and guard["status"] == "time filter":
             guards_out.add((file, method))
+            links += 1
     if not guards_out:
         yield "  Filtered Python guards · none in the comparison"
         return
@@ -449,7 +537,7 @@ def omissions(filtered, registered, discovered, guards, named):
     missing = len(guards_out - filtered.keys())
     files = ", ".join(map(ascii, above)) or ("unknown" if missing else "none")
     gap = f" · {missing} without timing evidence" if missing else ""
-    yield (f"  Filtered Python guards · {len(guards_out)} distinct selectors"
+    yield (f"  Filtered Python guards · {len(guards_out)} distinct selectors · {links} links"
            f" · at a hypothetical 1 s, files still missing a guard by recorded minimum · {files}{gap}")
 
 
@@ -469,7 +557,7 @@ def automatic_whole(files):
     return set() if files else set(_WHOLE_GROUP).intersection(EVERYWHERE)
 
 
-def quick_only_stop(root, runs, registered, known, again, whole):
+def quick_only_stop(root, runs, registered, known, again, whole, *, named=False):
     """Check the final worker exclusions, before splitting files. Do not change the plan or consult another draw."""
     import cost_inventory
 
@@ -521,7 +609,8 @@ def quick_only_stop(root, runs, registered, known, again, whole):
                     continue  # A draw can still be skipped by the worker's cost decorator.
                 reason = "uncertain tier · source and registration disagree"
             else:
-                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if file in _WHOLE_GROUP
+                why = ("drawn" if f"{file}::{name}" in again else "named whole suite" if named and file in _WHOLE_GROUP
+                       else "automatic suite under --no-slow-exceptions" if file in _WHOLE_GROUP
                        else "other whole suite" if file in EVERYWHERE else "edited")
                 reason = "slow Python method · " + why
             method = name if name.count(".") == 1 and all(s.isidentifier() for s in name.split(".")) else "?"
@@ -579,7 +668,7 @@ def _preview_rows(root, runs, rows, choices, known, scope):
             yield file + "::" + name, gap, count, least, why, tier
 
 
-def show_preview(root, reached, runs, rows, selection, known, once, scope):
+def show_preview(root, reached, runs, rows, selection, known, once, scope, python_jobs):
     """A bounded summary and the full numbered details from this same draw, on stdout only."""
     choices, possible = {}, 0
     for file, key, names in roster(rows, {r[0] for r in reached}):
@@ -618,6 +707,8 @@ def show_preview(root, reached, runs, rows, selection, known, once, scope):
             f"A later run can redraw. With the same inputs, {possible} filtered registration{'s' if possible != 1 else ''} could be drawn.")
     coverage = f"incomplete ({counts['incomplete']} gaps)" if counts["incomplete"] else "no gaps found"
     print(f"Quick Python preview · {scope} · {counts['high']} above {LIMIT} s in all {TRIES} samples")
+    print("  Quick request · " + json.dumps(selection["request"], sort_keys=True))
+    print(f"  Python worker limit · {max(1, python_jobs)}")
     print(f"  High · {counts['automatic']} automatic in the three whole suites · {counts['other']} other quick inclusions"
           f" · {counts['other tier']} other-tier skips · {counts['uncertain']} uncertain")
     print(f"  Timing · {counts['boundary']} at boundary · {counts['short']} short · {counts['missing']} missing"

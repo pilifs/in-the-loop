@@ -238,6 +238,14 @@ class Window(unittest.TestCase):
         self.assertIn("Source: queue Q5", text)
         self.assertIn("Landing waits", text)
         self.assertIn("  | Green", text)
+        self.assertNotIn("--quick-only", text)
+        m["blanket"]["procedure"] = b.PROCEDURE
+        rules.check_text(b.QUICK_WORK)
+        rules.check_text(b.QUICK_WORK, source=True)
+        current = b.reader(None, m, seat, "", [])
+        self.assertIn("--quick-only", current)
+        self.assertIn("pairs mailbox", current)
+        self.assertIn("Landing waits", current)
         self.assertNotIn("From Filip · via Pairs", text)
         self.assertIn("From main:18 · under Filip's blanket approval", (Path(__file__).resolve().parents[1] / "CLAUDE.md").read_text())
 

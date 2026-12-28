@@ -1,0 +1,18 @@
+{
+  "id": "pairs-provider-scratch",
+  "behavior": "Can the Pairs fixture exercise the actual listener inside managed test scratch?",
+  "paths": ["factory/test_pairs_provider.py"],
+  "blocker": "The Linux socket address limit and filesystem cleanup depend on the real path given to the worker. A saved response cannot exercise either.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "A restarted provider serves a request from a private path within the Linux address limit and leaves a replacement file intact.",
+      "tests": [
+        "factory/test_pairs_provider.py::Provider.test_restart_recognizes_own_crash_and_never_unlinks_a_replacement"
+      ],
+      "reason": "The listener and the connecting peer must both accept the address. The long-path case requires the normal runner under managed scratch with an isolated home.",
+      "shrink": "Run the provider file alone with a 100-byte private runner directory and the first socket directories occupied.",
+      "alternative": "factory/test_pairs_provider.py::Provider.test_refuse_unsafe_paths_and_leave_other_files_and_listeners_in_place"
+    }
+  ]
+}

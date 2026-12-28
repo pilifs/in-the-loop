@@ -390,6 +390,7 @@ class Pairs:
         return batch
 
     def decide(self, identity, decision, reason=None, revision=None, until=None):
+        """Return the successor recorded by a deferral, even on an exact retry. It may since have been settled."""
         me, guards = self.current()
         if decision not in DECISIONS:
             raise Problem("choose " + ", ".join(DECISIONS))
@@ -418,7 +419,7 @@ class Pairs:
             # The decision doesn't hold the new boundary. Only the item that followed it does.
             if following and seats.event(self.work, following, "PairAdvice")["data"] != later:
                 raise Problem("already deferred to another boundary, which stays as it was")
-            return
+            return following
         current, generation = self.work.value(slot(data))
         if current != identity:
             raise Problem("this advice has changed")
@@ -428,6 +429,7 @@ class Pairs:
         if following:
             changes.append(self.record("PairAdvice", following, later, [done], address("held", me.id)))
         self.work.apply(*changes, itl.put(slot(data), following, generation), id=request)
+        return following
 
     def board(self, name=None):
         """Staffing and counts only. Never turn a read into a delivery."""

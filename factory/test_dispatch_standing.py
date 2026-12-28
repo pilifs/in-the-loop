@@ -342,6 +342,15 @@ class Boundaries(unittest.TestCase):
         def verify(proposal):
             standing.validate(self.d, dict(start=1, until=5000, origin={}), book, proposal, rules.select(proposal, expiry))
         verify(doc)
+        self.assertTrue(packet["sections"][0]["text"].endswith("Quick tests only."))
+        current = dict(info, procedure=rules.PROCEDURE)
+        revised, _ = policy.packet(book, current, expiry)
+        self.assertIn("--quick-only", revised["sections"][0]["text"])
+        self.assertIn("pairs mailbox", revised["sections"][0]["text"])
+        verify(dict(doc, standing=current, packet=revised, source=rules.digest(canonical(revised))))
+        for wrong in (current, dict(info, procedure="unknown")):
+            with self.assertRaises(Problem):
+                verify(dict(doc, standing=wrong))
         with self.assertRaises(Problem):
             verify(dict(doc, packet=dict(packet, everybody="Different work.")))
         with self.assertRaises(Problem):

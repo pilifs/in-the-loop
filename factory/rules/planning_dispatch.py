@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from factory.base.problem import Problem
 from factory.base.refs import key
-from .pair_dispatch import canonical, identity, landed, validate_packet
+from .pair_dispatch import EARLIER_WORK, QUICK_WORK, canonical, identity, landed, validate_packet
 
 VERSION = "planning-dispatch/1"
 STATUS = "What is the current status?"
@@ -24,7 +24,7 @@ def claim(unit):
     return key(["work", unit["queue"]]) if unit.get("queue") else key([unit["kind"], unit["evidence"]])
 
 
-def section(unit, handle):
+def section(unit, handle, *, legacy=False):
     kind = unit["kind"]
     if kind == "question":
         text = STATUS
@@ -33,7 +33,7 @@ def section(unit, handle):
     elif kind == "close":
         text = "Confirm the landing and close this round. Start no new work."
     else:
-        text = f"Join {unit['round']}. Work only on the verified scope below. Quick tests only."
+        text = f"Join {unit['round']}. Work only on the verified scope below. {EARLIER_WORK if legacy else QUICK_WORK}"
         if "selection" in unit.get("spec", {}):
             text += " References are read only and outside the work scope."
         if unit.get("finalRequires"):
@@ -41,17 +41,20 @@ def section(unit, handle):
     return dict(members=unit["members"], text=f"{text}\nSource {identity(handle)}")
 
 
-def packet(units, expires):
-    sections = [section(u, handle) for handle, u in units]
+def packet(units, expires, *, legacy=False):
+    sections = [section(u, handle, legacy=legacy) for handle, u in units]
     return dict(message="Verified scope", everybody="Use only the scope in your section.",
                 sections=sections, seats=[name for s in sections for name in s["members"]], expires=expires)
 
 
-def exact(doc, units, requests):
+def exact(doc, units, requests, *, frozen=False):
     """Landing conditions can delay a signed instruction. They cannot change its terms."""
     validate_packet(doc)
     need("expires" in doc and len(units) == len(requests) == len(doc["sections"]))
     expected = packet(units, doc["expires"])
+    if frozen and [s["text"] for s in doc["sections"]] != [s["text"] for s in expected["sections"]]:
+        # A previous edition must still match in full. No substitutions within a packet.
+        expected = packet(units, doc["expires"], legacy=True)
     for current, planned, (_, unit), request in zip(doc["sections"], expected["sections"], units, requests):
         if unit.get("landings"):
             need(landed(current) == unit["landings"], "preserve the accepted landing condition")

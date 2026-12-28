@@ -160,6 +160,14 @@ class Send(unittest.TestCase):
         self.assertIn("from the campaign manager", doc["text"])
         self.assertIn("Filip has not read", doc["text"])
         self.assertIn(self.opened["id"], doc["evidence"])
+        self.assertIn("--quick-only", doc["text"])
+        owner = doc["recipients"][0]["owner"]
+        self.c._recheck(self.actor, "grant", doc, owner)
+        prior, _, _ = self.c._build(self.actor, "grant", "start", doc["arguments"], legacy=True)
+        self.assertNotIn("--quick-only", prior["text"])
+        self.c._recheck(self.actor, "grant", prior, owner)
+        with self.assertRaises(Problem):
+            self.c._recheck(self.actor, "grant", dict(prior, text=doc["text"]), owner)
 
     def test_wrong_sender_stale_attempt_and_unapproved_scope_cannot_issue(self):
         with self.assertRaises(Problem):

@@ -1,0 +1,175 @@
+{
+  "id": "pairs-procedure",
+  "behavior": "Bring interactive participants to one mailbox and one test procedure without changing frozen work.",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "factory/clients/agy_client.py",
+    "factory/rules/pair_dispatch.py",
+    "factory/rules/planning_dispatch.py",
+    "factory/rules/standing.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/planning_dispatch.py",
+    "factory/commands/pairs.py",
+    "factory/services/pairs.py",
+    "factory/services/pair_finish.py",
+    "verification/experiments/pairs-adoption/qualify.py",
+    "verification/experiments/pairs-adoption/reader_pins.py",
+    "verification/experiments/pairs-adoption/round_trip.py",
+    "verification/experiments/pairs-adoption/check_cut.py",
+    "verification/experiments/pairs-adoption/transition.py",
+    "verification/experiments/pairs-adoption/review_evidence.py"
+  ],
+  "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py. A single saved answer cannot demonstrate agreement between installed processes at an unchanged journal head or a successful protected scan.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "The Pairs check requires a complete copy of the reviewed project instructions in one local Codex prompt value.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_the_previous_edition_cannot_pass_with_the_same_markers_and_listing"
+      ],
+      "reason": "At 7a65e66ced2e substituting the previous CLAUDE.md passed with the same first and last lines and skill listing. Change the middle and the line boundaries separately, then split the intact text over several values. Only a complete render can pass. This cannot verify a live reload.",
+      "alternative": "llm-dlc/tools/test_agent_client.py::TheInstructions.test_the_live_file_is_found_in_what_the_client_would_be_given"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A fixed list can match while an old delivery has lost its owner. Compare both directions of each outstanding session binding and count changes of owner separately from list differences.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_matching_lists_still_show_a_pending_delivery_for_a_replaced_owner",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_a_later_round_replaces_the_closed_seat_comparison_but_cannot_retire_a_command",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_each_page_of_delivery_bindings_uses_the_fixed_head"
+      ],
+      "reason": "Keep counts fixed while changing a reverse binding, introduce a newer round and move the head on the final page. Reorder the fixed list and remove an expected delivery to check the positions. Disposable clients replace an assignment under the same ID after one lost read reply and one unread command. The comparison cannot restore a binding or approval.",
+      "alternative": "factory/test_pair_receive.py::Receive.test_replacement_keeps_the_round_but_drops_predecessor_reports"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A deferral receipt names the recorded successor and its earliest eligible break. Recovering a lost reply preserves the original terms and creates no second item.",
+      "tests": [
+        "factory/test_pairs.py::Policy.test_a_deferral_receipt_names_the_successor_in_the_same_write",
+        "factory/test_pairs.py::Policy.test_a_repeat_keeps_the_boundary_of_a_deferral"
+      ],
+      "reason": "Compare the receipt with the atomic write, then use a fixed journal to confirm the link without a write and refuse altered or missing evidence. The disposable advisor loses two replies and recovers the exact offer cutoff using the other ITL. No local observation grants permission to return.",
+      "alternative": "factory/test_pair_receive.py::Receive.test_outside_dependency_declared_return_and_explicit_per_id_decisions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "After a dispatcher replacement the same fixed list, desk and complete outgoing answer must match with the reviewed incoming inventory and a separate recovery executable.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_incoming_reproduces_the_original_answer_including_each_history_and_list_pin",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_replacement_needs_the_reviewed_line_both_itls_and_a_distinct_recovery_file",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_drift_during_the_incoming_scan_withholds_an_otherwise_matching_result"
+      ],
+      "reason": "Change individual pins, the retained result or the files during a scan. Count calls to the scan and check the exit and withheld output. The three client rehearsals repeat the comparison with both dispatcher versions in a disposable Git repository. Installation, independent custody and a stable stop require the operator.",
+      "alternative": "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_the_fixed_list_and_binaries_are_checked_on_the_actual_bytes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Bind the private desk to the same repository, ITL history and writer positions as the fixed list. A changed review range or inclusion invalidates a comparison even with identical event IDs and counts.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_the_desk_checks_the_reviewed_range_and_inclusion_even_at_identical_counts",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_a_different_writer_line_journal_control_or_repository_stops_the_scan",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_incomplete_unpinned_or_stale_desks_stop_before_reading_installed_sources"
+      ],
+      "reason": "Vary the saved bytes, range or writer pins independently in a fixed history. The client rehearsals compare a real disposable desk during uncovered review and after admission. Neither a saved answer nor a second observation establishes uninterrupted quiescence or approval.",
+      "alternative": "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_open_peers_ignore_the_dispatch_cutoff_and_preserve_the_original_release"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Reconcile every active assignment and unresolved peer item against the same stop as the dispatch comparison. A partial queue or changed owner cannot clear a duty.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_open_peers_ignore_the_dispatch_cutoff_and_preserve_the_original_release",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_inconsistent_queues_stale_progress_or_moving_bindings_never_count_as_empty",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_require_peers_refuses_a_dispatch_only_or_ambiguous_list_before_any_observation"
+      ],
+      "reason": "Hold the totals fixed while changing individual obligations. Compare the expected IDs with the desk's actual binding and queue rules, including a changed journal head. The client rehearsals repeat this against two disposable readers before collection and after one close. Only the operator can establish the actual fixed list and stop.",
+      "alternative": "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_older_open_and_late_acknowledged_commands_survive_the_cut"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Compare five saved rehearsals and all three local instruction sources at one pin without starting another rehearsal.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_review_checks_each_file_and_uses_only_the_local_prompt_renderer",
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_exchanging_actors_counts_or_pins_stops_before_any_client_check",
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_a_missing_listing_stale_role_or_another_clients_sources_cannot_confirm_pairs"
+      ],
+      "reason": "Vary a single identity or result and count prompt and trial calls. A saved reply cannot establish that current sources still match, and no local check proves a live conversation reloaded.",
+      "alternative": "llm-dlc/tools/test_agent_client.py::InstructionSources.test_agy_needs_the_shared_instructions_and_their_notes"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Both ITLs must agree at the fixed head. The expected recipients, ordered outcomes and holds must each match, including earlier open deliveries and late acknowledgments.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_older_open_and_late_acknowledged_commands_survive_the_cut",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_equal_totals_cannot_hide_a_different_recipient_receipt_order_or_hold",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_a_wrong_reader_a_missing_answer_or_a_different_history_stops_comparison",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_movement_during_the_scan_or_a_lost_page_cannot_be_reported_as_a_match",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_a_failed_protected_scan_never_counts_as_an_empty_list",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_the_fixed_list_and_binaries_are_checked_on_the_actual_bytes"
+      ],
+      "reason": "Hold totals fixed while changing one owner, result, actor, hold, executable or page. Compare missing row numbers with the original list, including receipt positions on a late delivery. Keep missing evidence separate from a mismatch. The history rehearsal checks both native readers and the hold process on disposable data. The real list and common stop still need the operator.",
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_an_incomplete_hold_report_preserves_known_holds_and_refuses_the_landing"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The Antigravity check cannot pass without the shared instructions and their referenced operating notes.",
+      "tests": [
+        "llm-dlc/tools/test_agent_client.py::InstructionSources.test_agy_needs_the_shared_instructions_and_their_notes"
+      ],
+      "reason": "Remove the shared file or its notes, then compare the complete fixture’s source digests against its bytes. The hook stand-in and file check cannot show what an active conversation loaded.",
+      "alternative": "llm-dlc/tools/test_agy.py::AgyAgentClientTests.test_resolve_plan_and_instructions_parity"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A shared root file cannot transfer prompt or skill delivery evidence from Codex to Claude.",
+      "tests": [
+        "llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery"
+      ],
+      "reason": "Count calls to a stand-in renderer on identical checkout sources and vary only the requested client. A saved answer cannot show which client ran. Actual session loads remain unobserved.",
+      "alternative": "llm-dlc/tools/test_agent_client.py::TheInstructions.test_the_live_file_is_found_in_what_the_client_would_be_given"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The client comparison checks the recipient and outcome of every obligation, both reviewed ranges and each owner's return to the admitted commit.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_round_trip.py::ReturnChecks.test_exchange_actors_and_ids_without_changing_receipt_or_decision_counts",
+        "verification/experiments/pairs-adoption/test_round_trip.py::ReturnChecks.test_a_review_of_the_first_revision_or_a_different_move_cannot_cover_the_return"
+      ],
+      "reason": "Exchange actor, advice, revision, order and move references at equal totals. The disposable client exercise also checks actual ITL writes, Git admission and ledger reads. It simulates the clients, integrity verdict, effect handlers and jj movements.",
+      "alternative": "factory/test_pair_finish.py::Finish.test_interruption_after_workspace_move_and_after_successful_close"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A pinned rehearsal checks the reviewed inputs before starting and withholds its result after drift.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_reader_pins.py::Pins.test_a_reader_mismatch_stops_before_the_first_history",
+        "verification/experiments/pairs-adoption/test_reader_pins.py::Pins.test_shadows_copied_skills_and_changed_files_cannot_supply_a_pin",
+        "verification/experiments/pairs-adoption/test_reader_pins.py::Pins.test_input_replacement_during_a_rehearsal_withholds_the_result"
+      ],
+      "reason": "Change one executable, source file or alias in a disposable inventory and count history calls. Real Git inputs and the independent reader process still need the separate qualification.",
+      "alternative": "factory/test_dispatch_recipient.py::Bundle.test_wait_loads_all_dispatch_modules_before_handling_a_message"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Future work requires the guarded preview and launch. Rechecking one old edition preserves its text and exact conditions.",
+      "tests": [
+        "factory/test_dispatch_standing.py::Boundaries.test_verify_rebuilds_the_packet_and_pages",
+        "factory/test_dispatch_blanket.py::Window.test_header_names_the_advisor_and_grants_no_decisions",
+        "factory/test_queue_scope.py::QueueScope.test_match_has_no_start_and_a_deferred_landing_cannot_be_dropped",
+        "factory/test_campaign_dispatch.py::Send.test_sender_matches_the_shared_cam01_example"
+      ],
+      "reason": "Vary the edition independently of membership, deadlines, sources, hold and revision. A valid prior start must remain distinct from a new draft.",
+      "alternative": "factory/test_dispatch_standing.py::Decisions.test_work_comes_from_signed_entry"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Join points to the mailbox and an outstanding read prompts direct recovery without automatic collection.",
+      "tests": [
+        "factory/test_pair_inbox.py::Schema.test_participant_entry_and_recovery_keep_collection_out_of_the_checkout"
+      ],
+      "reason": "Observe the join and mailbox calls, then change only the number of unacknowledged reads. Preserve the native locator-free JSON.",
+      "alternative": "factory/test_pair_inbox.py::Schema.test_fixed_probe_is_scoped_and_has_no_read_or_fallback_to_another_program"
+    }
+  ]
+}

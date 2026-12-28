@@ -1,0 +1,46 @@
+{
+  "id": "esc-9fd4bd2b259641ea88789f4001b61556",
+  "date": "2026-12-28",
+  "stage": "review",
+  "classification": "escape",
+  "component": "Quick test preview guide",
+  "head": "6343288588d6ced4eda5d7128210c0593eb191a4",
+  "submitted": "6343288588d6ced4eda5d7128210c0593eb191a4",
+  "firstFailure": "e993ebfcafb4be6ea94220d5a5b5c258be884c29",
+  "fix": "42ecb6669aa6fb797fff69b7098a870e4b20906e",
+  "originalRun": "pairs-adoption",
+  "detectingRun": "pairs-adoption-review",
+  "paths": [
+    "lib/README.md",
+    "lib/tools/quick_tests.py",
+    "lib/tools/test_quick_history.py"
+  ],
+  "symptom": "lib/README.md still described five Quick Python preview summary lines and sliced them with sed -n '/^Quick Python preview/,+4p', dropping Static discovery (the numbered row count) and the redraw/non-permission line after Quick request and Python worker limit were added.",
+  "evidence": "llm-dlc/loops/pairs-adoption-results.md#preview-header-snippet",
+  "next": "Update lib/README.md to the seven summary lines (+6p) and guard the documented sed offset against quick_tests.show_preview output.",
+  "expected": "Running the documented preview summary slice prints every header line from Quick Python preview through the redraw/non-permission line and stops right before Preview 1/.",
+  "invariant": "The documented preview extraction command in lib/README.md must print the complete show_preview header, including the Static discovery row count and redraw notice.",
+  "cause": "Two new header lines (Quick request in e993ebfcafb4 and Python worker limit in 018275ebf156) were inserted into quick_tests.show_preview without updating the fixed +4p sed range and five-line description in lib/README.md.",
+  "miss": "missing scenario",
+  "whyMissed": "Preview tests asserted substrings in the full stdout rather than applying the documented sed line range from lib/README.md.",
+  "lesson": "When adding lines to a documented CLI summary, verify the guide's extraction command against the rendered output.",
+  "strategy": "quick-history",
+  "guards": [
+    {
+      "selector": "lib/tools/test_quick_history.py::Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows",
+      "strategy": "unit",
+      "claim": "The sed range documented in lib/README.md prints every Quick Python preview summary line through the redraw/non-permission line and stops before Preview 1/.",
+      "control": "Both --changed and named-file previews match the exact offset, while offset - 1 drops the final header line.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-adoption-results.md#preview-header-snippet"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-adoption-results.md#preview-header-snippet",
+    "failure": "On 6343288588d6, run 8adea9b1e94c49a9ab8f61164c465366 failed both --changed and named-file subtests because sed -n '/^Quick Python preview/,+4p' dropped Static discovery and the redraw/non-permission line.",
+    "fixed": "After updating lib/README.md to seven lines (+6p), run 171b97216c1f4594a939b27e02a20aed passed all 21 quick tests in lib/tools/test_quick_history.py, including both subtests and the offset - 1 negative control."
+  }
+}

@@ -1,0 +1,996 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Build out the capabilities in `~/code/in-the-loop/.git/itl-writer-v1/run-inputs/a598ec91e540ca893ad86ca586579f32693ce57476312390811742dc28a24b89`. It is critical that we streamline our capabilities to",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-27T23:39:57.511Z",
+  "ended": "2026-12-28T04:43:47.831Z",
+  "duration_seconds": 18230,
+  "stats": {
+    "turns": 12,
+    "api_calls": 1557,
+    "tool_calls": 2818,
+    "tool_errors": 78,
+    "compactions": 10,
+    "peak_context_tokens": 361619,
+    "usage": {
+      "input_tokens": 2882655,
+      "output_tokens": 542877,
+      "cache_read_input_tokens": 303194044,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 1536,
+    "Bash": 1125,
+    "apply_patch": 157
+  },
+  "files_touched": [
+    ".claude/skills/pairs/SKILL.md",
+    ".claude/skills/pairs/pair.md",
+    "CLAUDE.md",
+    "factory/README.md",
+    "factory/clients/README.md",
+    "factory/clients/agent_client.py",
+    "factory/clients/agy_client.py",
+    "factory/commands/changes.py",
+    "factory/commands/pairs.py",
+    "factory/commands/tests.py",
+    "factory/dispatch-load.md",
+    "factory/dispatch-mailbox.md",
+    "factory/mailbox.md",
+    "factory/operational/test_pairs_read.py",
+    "factory/pair-receive.md",
+    "factory/pairs.md",
+    "factory/proposals/pairs-review.md",
+    "factory/rules/pair_dispatch.py",
+    "factory/rules/planning_dispatch.py",
+    "factory/rules/standing.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/pair_finish.py",
+    "factory/services/pair_inbox.py",
+    "factory/services/pairs.py",
+    "factory/services/planning_dispatch.py",
+    "factory/test_campaign_dispatch.py",
+    "factory/test_dispatch_blanket.py",
+    "factory/test_dispatch_standing.py",
+    "factory/test_pair_inbox.py",
+    "factory/test_pairs.py",
+    "factory/test_pairs_provider.py",
+    "factory/test_queue_scope.py",
+    "lib/README.md",
+    "lib/tools/handoff_evidence.py",
+    "lib/tools/named_tests.py",
+    "lib/tools/quick_tests.py",
+    "lib/tools/run_evidence.py",
+    "lib/tools/test_costs.py",
+    "lib/tools/test_handoff_evidence.py",
+    "lib/tools/test_named_tests.py",
+    "lib/tools/test_quick_draw.py",
+    "lib/tools/test_quick_history.py",
+    "lib/tools/test_quick_only.py",
+    "llm-dlc/loops/pairs-adoption-results.md",
+    "llm-dlc/operating-notes.md",
+    "llm-dlc/regressions/esc-88d71a394af94359826edaf4a5730518.json",
+    "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
+    "llm-dlc/regressions/esc-a6ef8031f18e422e9b370bf9aab58e9f.json",
+    "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
+    "llm-dlc/regressions/strategies/named-tests.json",
+    "llm-dlc/regressions/strategies/pairs-procedure.json",
+    "llm-dlc/regressions/strategies/pairs-provider-scratch.json",
+    "llm-dlc/regressions/strategies/quick-history.json",
+    "llm-dlc/regressions/strategies/quick-omissions.json",
+    "llm-dlc/regressions/strategies/quick-only.json",
+    "llm-dlc/regressions/strategies/test-handoff.json",
+    "llm-dlc/tools/test_agent_client.py",
+    "verification/experiments/pairs-adoption/README.md",
+    "verification/experiments/pairs-adoption/check_cut.py",
+    "verification/experiments/pairs-adoption/qualify.py",
+    "verification/experiments/pairs-adoption/reader_pins.py",
+    "verification/experiments/pairs-adoption/review_evidence.py",
+    "verification/experiments/pairs-adoption/round_trip.py",
+    "verification/experiments/pairs-adoption/test_check_cut.py",
+    "verification/experiments/pairs-adoption/test_reader_pins.py",
+    "verification/experiments/pairs-adoption/test_review_evidence.py",
+    "verification/experiments/pairs-adoption/test_round_trip.py",
+    "verification/experiments/pairs-adoption/transition.py",
+    "verification/experiments/tokens-review-test-claims/README.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-27T23:39:57.511Z",
+      "ended": "2026-12-28T00:18:44.049Z",
+      "turns": 1,
+      "api_calls": 209,
+      "usage": {
+        "input_tokens": 354112,
+        "output_tokens": 82105,
+        "cache_read_input_tokens": 49257240,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 361619
+    },
+    {
+      "index": 1,
+      "started": "2026-12-28T00:18:44.055Z",
+      "ended": "2026-12-28T00:43:22.868Z",
+      "turns": 1,
+      "api_calls": 143,
+      "usage": {
+        "input_tokens": 274898,
+        "output_tokens": 46950,
+        "cache_read_input_tokens": 30038106,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 282881
+    },
+    {
+      "index": 2,
+      "started": "2026-12-28T00:43:22.872Z",
+      "ended": "2026-12-28T01:07:55.336Z",
+      "turns": 1,
+      "api_calls": 135,
+      "usage": {
+        "input_tokens": 250265,
+        "output_tokens": 46723,
+        "cache_read_input_tokens": 25792737,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 258345
+    },
+    {
+      "index": 3,
+      "started": "2026-12-28T01:07:55.342Z",
+      "ended": "2026-12-28T01:39:49.857Z",
+      "turns": 1,
+      "api_calls": 191,
+      "usage": {
+        "input_tokens": 317320,
+        "output_tokens": 59883,
+        "cache_read_input_tokens": 44929029,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 324538
+    },
+    {
+      "index": 4,
+      "started": "2026-12-28T01:39:49.862Z",
+      "ended": "2026-12-28T02:02:23.507Z",
+      "turns": 1,
+      "api_calls": 118,
+      "usage": {
+        "input_tokens": 216279,
+        "output_tokens": 43235,
+        "cache_read_input_tokens": 19029666,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 224540
+    },
+    {
+      "index": 5,
+      "started": "2026-12-28T02:02:23.513Z",
+      "ended": "2026-12-28T02:28:17.152Z",
+      "turns": 1,
+      "api_calls": 158,
+      "usage": {
+        "input_tokens": 234485,
+        "output_tokens": 47061,
+        "cache_read_input_tokens": 27064313,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 242256
+    },
+    {
+      "index": 6,
+      "started": "2026-12-28T02:28:17.159Z",
+      "ended": "2026-12-28T02:52:29.991Z",
+      "turns": 1,
+      "api_calls": 133,
+      "usage": {
+        "input_tokens": 257790,
+        "output_tokens": 49019,
+        "cache_read_input_tokens": 23941125,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 265894
+    },
+    {
+      "index": 7,
+      "started": "2026-12-28T02:52:29.997Z",
+      "ended": "2026-12-28T03:14:12.867Z",
+      "turns": 1,
+      "api_calls": 115,
+      "usage": {
+        "input_tokens": 257072,
+        "output_tokens": 45705,
+        "cache_read_input_tokens": 20744516,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 265330
+    },
+    {
+      "index": 8,
+      "started": "2026-12-28T03:14:12.874Z",
+      "ended": "2026-12-28T03:38:34.968Z",
+      "turns": 1,
+      "api_calls": 128,
+      "usage": {
+        "input_tokens": 266189,
+        "output_tokens": 49166,
+        "cache_read_input_tokens": 23612902,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 265078
+    },
+    {
+      "index": 9,
+      "started": "2026-12-28T03:38:34.973Z",
+      "ended": "2026-12-28T03:59:19.664Z",
+      "turns": 1,
+      "api_calls": 127,
+      "usage": {
+        "input_tokens": 272810,
+        "output_tokens": 40364,
+        "cache_read_input_tokens": 25647459,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 280986
+    },
+    {
+      "index": 10,
+      "started": "2026-12-28T03:59:19.671Z",
+      "ended": "2026-12-28T04:43:47.831Z",
+      "turns": 2,
+      "api_calls": 100,
+      "usage": {
+        "input_tokens": 181435,
+        "output_tokens": 32666,
+        "cache_read_input_tokens": 13136951,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 189657
+    }
+  ],
+  "log": {
+    "sha256": "65a546f449732aae056635f745046115421895db3396e42d5f85ba39f6c82168",
+    "bytes": 24161619,
+    "lines": 12330,
+    "gzip_bytes": null,
+    "cutId": "f15fd7940c8e1ad8c18dd87a73e18a1fe6340d37aa8b4bfe739e2ff819d98a82",
+    "generation": 1,
+    "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "mlspzlzqrxnvvnsullzrprnwmmqnyqpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve quick-test omissions and enforce stricter assignments",
+      "body": "Extend the landed quick-only check through both Factory commands, including an explicit exclusion of slower methods even in automatic suites. Point short refusals to the original log. Bind an optional private filter list to each run so a reviewer can distinguish registrations, unknowns, guard links and the actual draw without recreating the selection. Keep old receipts readable.\n\nA named-test guard caught stale names in run.json during development. The list now lives separately. Two Pairs fixtures use a private home and a directory-relative marker to support long managed scratch paths. Guarded Python change run 7bcef28a6f9646a28f41b9acc194ffb6 passed 311 suites and 240 replays, with 15 skips. Both Rust tiers tests passed in a standalone build with offline lockfile dependencies. Lint, retired names and links passed. The full Cargo build and slower suite were not run. This is part of one pending B2 switch.",
+      "log_sha256": "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca"
+    },
+    {
+      "change_id": "vlnprsqokokwrxtknqrlnvztmqlrmxxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare one Pairs procedure for all three clients",
+      "body": "Use the mailbox at join, real breaks and recovery. Keep the protected reader separate. Put the amended quick-only table in the operating notes and use exact run evidence, independent measurement scope and revision coverage in the existing review. Preserve frozen assignment wording, old recovery routes, watcher duties and existing limits. No operational activation is included.\n\nFactory change check bf28f85e4847473e92527690be1fc604 passed 312 Python suites and 240 saved cases with 15 skips. Guide, register, retired names and client instruction checks passed. The disposable qualification compared both installed ITL versions and the previous and candidate readers with the same expected events for each client. Activation needs independent review, an operator cut and verified reloading of all clients.",
+      "log_sha256": "3c5943b2e32574acbf15efd0e145078d49b3afcba8e3e0051b4ed5c1d7ebbf31"
+    },
+    {
+      "change_id": "kssxxzosuklttxolzotvwlkwwmrqrnnk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record B2 qualification and the remaining cutover checks",
+      "body": "Pin the combined Pairs code, instructions, installed readers and disposable comparison for the migration owner. Record the common cut, operational proof and independent acceptance that remain open. No service was switched.\n\nThe combined source passed 313 Python suites and 240 replays in run 90df6743afe24a449fa90c5348f22d38. Both separately compiled Rust tier tests passed. Each supported client reproduced the same expected events in two disposable journals. The report-only change passed three suites and 240 replays in run b74e13dc3e8b446789ce165ce62c5bda and its guide links resolved.",
+      "log_sha256": "66760ecb8ce9dedf412da3ed747530d1db68ee69bf61155934bf7bbde97cbcc4"
+    },
+    {
+      "change_id": "mlxvmmrlzutwrqwnorqytxwzvznkzsot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse the Pairs reader switch with old and new approvals",
+      "body": "Run both dispatcher builds as producers in disposable journals. Reconcile six recipients and every receipt, keep an uncertain relay blocked, check both holds before replacement and retain the offered hold afterward. A separately rebuilt reader recovers both editions. The old reader rejects new standing work and omits the new blanket instructions, which bounds rollback.\n\nBoth isolated history runs agree on 15 receipts each, including recovery across the two ITL copies. Quick-only run 2dd145989b584304a4a0956226b44388 passed 76 tests across seven suites and 240 replays. Guide links passed. No live switch or slower run.",
+      "log_sha256": "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9"
+    },
+    {
+      "change_id": "olksupktyqxonslxnyoumlymoynonttu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep named claims visible when test evidence is incomplete",
+      "body": "A missing or damaged registration caused a tier lookup error while formatting both handoff views. Preserve the invocation, withhold the named result and show a bounded reason. Put requested methods and guards ahead of incidental skips, and reserve the full selector list for --full and JSON.\n\nRecorded esc-9eba725e36714482a2ac8c53eddd9db3 before repair. Run 9bb3a3eddc89490296ba19d0244321d1 reproduced the error. The focused check passed 49 tests. Quick-only e14c5fc9dd734f8ca39bcaa395deb0a9 passed 310 suites, 240 replays and five guards. One guard stayed filtered. Register lint, standalone Rust tier checks and guide checks passed. The slower suite has not run.",
+      "log_sha256": "b502313d525f53f6ab1914c476bb92939019dc5f79fb80fd99950754fb62d60f"
+    },
+    {
+      "change_id": "zmmmsnoxszkmmlxrrxwqwlntxootnltw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the handoff regression to its verified fix",
+      "body": "Associate esc-9eba725e36714482a2ac8c53eddd9db3 with 7c598dd766bfa67b981e4548ca9f401ed9e9f1ef. The quick-only Python series from f9692301d153 passed 3,267 executions in 313 suites with 15 skips and 240 matching replays in e204a791128a4bbbbdb7ae54df62b30e. Of 72 linked guards 64 matched and eight were filtered. Both standalone Rust tier tests passed separately. The full Cargo build and slower suite remain unrun.",
+      "log_sha256": "a3d1918ba1012a9c6d216e5f4d8fe6ccff904109695a8273bc0abeef4f9c7d21"
+    },
+    {
+      "change_id": "utppssqxmkvtlmrtzllppyokxxyyszkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the qualified Pairs revision and recovery boundary",
+      "body": "Pin the second comparison to 446ac8b1df4703cab1ed756f5f6ab37faa5fe9fc. The handoff reproduces a first pass and an excluded method from run e204a791128a4bbbbdb7ae54df62b30e. Both stay unknown at the base. Record the writer drift, disjoint source checks and outstanding operator steps. Quick-only change check fc62163ee4bd4fc5ab334f66cb68e7eb passed the three automatic suites, 240 saved replays, guide links and retired names. Live activation remains held.",
+      "log_sha256": "dd10fbdd5890446ff0808eac3e839ce8ccd9c7c729a0b3d558e187dae6cf1719"
+    },
+    {
+      "change_id": "stvyqqplwzsmtnuulxqlkzmsqppmwpqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record quick test policy and timing inputs for reviewers",
+      "body": "Distinguish ordinary, guarded and stricter selections in the private receipt and both review commands. The preview and launch hash the same bytes they each read, and retain exact comparison IDs and language restrictions when known. Keep valid observations usable if older receipts omit this metadata.\n\nGuarded Python run 043ac2d955df4b9da35e3d9ee0489662 passed 311 suites and 240 replays with the previewed inputs. Five linked guards were filtered. Both standalone Rust tier checks, register, guide and retirement checks passed. No full Cargo build or slower run.",
+      "log_sha256": "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b"
+    },
+    {
+      "change_id": "txpkmslvmroryvkkytwxsqlvsorlxxwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse concurrent Pairs reads across the dispatcher change",
+      "body": "Use six fixed pairs under each producer and a fresh trial journal for each history. Collect all twelve pending starts together, then recover every read through the other ITL copy. Compare the exact recipient, wording, receipt order and hold list. No transport or live journal participates.\n\nBoth burst and interrupted history comparisons gave the same counts twice. Factory change check 32254cdec765492eb96dd839b078325f passed with 240 replays, guide checks and the retired names check. The slower suite remains unrun.",
+      "log_sha256": "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119"
+    },
+    {
+      "change_id": "nrwtnpxspqwvzlwnxqlynvutvqvpllzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the Pairs rehearsal to reviewed inputs and a recovery reader",
+      "body": "Compare the checkout files, skill alias and settings with the selected Git revision. Inventory copied binaries and a separately retained recovery build. Check that inventory before the disposable trial and withhold results on detected drift. The check conveys no installation or switch authority.\n\nThree new controls covered changed or missing inputs. The three client comparisons, history and burst used one 115-file inventory. Both Rust tier checks and Factory change check 07d2b5f6192c44a899dfd4f85aa600b0 passed with 240 replays. The full Cargo build and slower suite remain unrun.",
+      "log_sha256": "a6e2344d6d1169ba83501d43fadabd7c21c5695b36ca8ef4ae7f438c32d55620"
+    },
+    {
+      "change_id": "wwoszywlxrlwszlotwxxrzppmykolkko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record verified Pairs inputs, receipt checks and remaining guards",
+      "body": "Keep the local comparison at b3dd40491646 distinct from installation and independent review. Include the inventory digest, actual quick request, eight filtered guards and the scope of the scratch comparison against the writer line.\n\nSeries run 63f444a261b1464b8a7b878621fb744c passed 3,272 Python tests and 240 saved cases. All five pinned rehearsals matched. Factory change check d7eab4be5c404beb80630bcb2b3e5cc4 passed on the handoff. The slower run, full Cargo build, combined landing and authorized activation remain outstanding.",
+      "log_sha256": "1dcdc454a7bf8cc72bcbfa544574e249a0940faf265c24662a5c712079a8e7b8"
+    },
+    {
+      "change_id": "urrkkqzmwqqykvqwyksxxttronktttyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the ordered draw when a quick-only request stops",
+      "body": "Keep the actual draw, policy, timing inputs and filter counts alongside the conflicting methods in the original log and both Factory answers. A tier skip and a conflict can be drawn together. A stop before selection has no such record. No test receipt, redraw or launch follows a refusal.\n\nA disposable two-name draw first exposed the gap in b5604508c8594699a3bf20519f54b36a. The corrected reader passed 88 focused checks and the guarded Python change run 2bdc5717be9c4316883551a4174a0940 passed 312 suites and 240 saved cases. Five linked guards were filtered. Register, links, retired names and both standalone Rust tier checks passed. Slower tests and the full Cargo build remain outside this check.",
+      "log_sha256": "9a107d4a0ce90dbb5d344f2bc385d7a9e41746486aee6471b94e0df3de6fdb4a"
+    },
+    {
+      "change_id": "pnpzusovruvzmuuwzywwrpwywyrtrzty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify Pairs closure through a disposable writer and ledger",
+      "body": "Exercise two reviews on distinct trees, then admit a merge in the disposable Git fixture. Confirm that an incoming ID with no follow-up still has three effects on its merge. Require completion, a clean work area and the exact reports before sync and closure. Recover lost workspace and closure replies using the other ITL, compare both journal reads and check each actor, decision, review and move.\n\nThe three client comparisons passed with simulated clients, jj snapshots, integrity evaluation and effect handlers. The isolated run c1f6e52fc9074665a13f40463f09c5bc passed 17 checks. Guarded change run 04dfac03a882461da099a0910bcea7ea passed 81 checks and all 240 replays. The cost register, both standalone Rust checks, links and retired names passed. The client inventory still needs separate Claude attribution. No live operator action or slower suite ran.",
+      "log_sha256": "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba"
+    },
+    {
+      "change_id": "yxtswqrowxyzopvyuvzzkpnyqmlqumyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report Claude instruction sources without invoking Codex",
+      "body": "The Pairs inventory exposed a Claude request that returned Codex prompt delivery markers. Identify the requested client explicitly, list the shared checkout sources, Claude skills and project settings without rendering a prompt, and keep proof of active session loads with the operator.\n\nThe regression failed at 61e38cb18ce8 and passed with the correction. Codex and Antigravity output stayed unchanged. Quick-only change check e3b61e2aa85d45538ba47a1830624a82 passed 312 suites, 240 replays, all three linked guards, guides, register and retired names. Both standalone Rust tier checks passed. No slower suite or full Cargo build ran.",
+      "log_sha256": "434c00655a66cee66d4c9b0d617655155b1024d3725837a025685aa0cb44d479"
+    },
+    {
+      "change_id": "swuswowoxvwwlpqqxtwrtlvovqkukprr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Pairs return checks and link the client correction",
+      "body": "Record the reviewed inputs still needed from the operator, the receipt checks and the new guard reference. Guarded Python series c73aac4044dc47c694579f49c1c56c65 tested f8627ab13b36 with 3,276 executions, 15 skips, 240 matching cases and eight filtered guards. All five disposable comparisons matched the same 125 paths and five executable copies. The metadata check 17118bef240244b494396d466141424f passed the three automatic suites, links, retired names and replays. The new fix reference changes the guard definition, so its lookup against the previous revision now stays open pending requalification.",
+      "log_sha256": "78d95c204a31fb3d9ecdc958e654d4ee67534a7d06cf54d2e2203a15b8570a01"
+    },
+    {
+      "change_id": "qvosokypnulyzwnvwrxqlovryznvvrkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cite the Pairs run that covers both corrected guards",
+      "body": "Run 57993ec1507647a1a295f9f94ed7e823 tested 69ac6bad793727d631cc62bedfe1099b880bacf3 with the current regression definitions. All 315 selected Python suites and 240 saved cases passed. The exact lookup named in the record shows two first passes and one filtered case. All 125 source and five executable digests still match the rehearsals.\n\nThe evidence page alone passed quick check 30b1650099024492930066da8df116db, including links, retired names and all saved replays. Eight filtered guards, the slower suite, integrated review and the single operator switch remain outstanding.",
+      "log_sha256": "fcd4a9e8399b2c068f496165ab817030b995a8127cf93e03a43de9bfde2fd4fc"
+    },
+    {
+      "change_id": "nwrkrvmlqkrnnvvusyyqmslrpoxzmpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare Pairs obligations against a fixed list at one journal head",
+      "body": "Give the Migration operator a read-only comparison for both ITL copies and the protected hold scan. Check every command still due, ordered receipts, the last receipt, the executable pins and the full hold list. A mismatch and an incomplete observation both stop the check. Only counts and digests leave a successful comparison.\n\nDisposable histories on both dispatcher editions matched six deliveries, eight receipts and two holds before recovery, then fifteen receipts and one hold. The current-change preview stopped on three methods without timings. No launch followed that request. The independently required series preview and run kept the same timing-only input. Run 7c826039793340ab8b37f9821817274b passed all 316 selected Python suites and 240 replays from f9692301d153. Both standalone Rust tier checks passed. The slower suite, full Cargo build and operator cut remain outstanding.",
+      "log_sha256": "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706"
+    },
+    {
+      "change_id": "kyyxkzxrwynkvykpklzoloturtqrumoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify missing timing evidence before a quick test draw",
+      "body": "A B2 preview stopped with three untimed methods and no way to tell which of the reached files needed history. Keep each affected name and discovery gap from the original selection. Both Factory commands show the first two rows and point to the same private log. Full answers and JSON preserve the rest. The filter, draw and launch rules stay unchanged.\n\nA preview of test_reader_pins.py named all three methods and stopped without a timing update or receipt. Run ef07687a4640441386dad0d6e99df8e5 passed 53 focused checks. Changed Python run 6a63f567b35e4c778f174b254e6a875f passed 314 suites and 240 replays. The register, guides, retired names and standalone Rust tier checks passed. The slower suite and full Cargo build remain unrun.",
+      "log_sha256": "07a389f544ac8b3e34440547c357673c99e73992ed796fd6ce71415751207dc2"
+    },
+    {
+      "change_id": "ovrvvvrnsszornoxqnzkvmuxxynormtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the B2 fixed lists and timing refusal checks",
+      "body": "Use the reviewed range from f9692301d153 through 215789248fd5 for the new comparison. The five rehearsals used one inventory of 127 paths and five executable copies. Both disposable histories preserved the expected commands, receipts and holds. Live admission, independent review, the common operator cut and genuine use are outstanding.\n\nThe full quick Python series c41cb280390f42f29faf4c87d80b4ae6 passed 316 suites and 240 replays. Eight linked guards remain filtered. Record the two observed memory overruns for subsequent verification planning. No slower suite or full Cargo build. Report check c5b040d7c4734ef48c2670d0feb5d017 passed 29 checks, 240 replays, guide links and retired names.",
+      "log_sha256": "dece8f05e995b4f5b6284bebcbbc6973949f60d37098b13212cb36825b782105"
+    },
+    {
+      "change_id": "mxvznzzslooolslqmksrntuouvonmmrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify shared instructions in the Antigravity preflight",
+      "body": "Antigravity accepted a checkout missing the procedure its entry page required. Check the actual shared file and referenced notes with the same reader for all three clients. Report their digests once and label Antigravity evidence as local sources only.\n\nReproduced the incorrect exit on a disposable checkout and in guard run 21efc6f7079c4f479317caf55bda3da1. The corrected controls passed 48 checks. Changed Python run 9ed1b21cc048487b941fdcb1ad5d525c passed 314 suites and 240 replays using eight workers. Both standalone Rust tier checks passed. The slower suite and the full Cargo build remain unrun.",
+      "log_sha256": "8814cb8ee147406e63601384dbf0be456b3d8ab87248813e09e1af605417862d"
+    },
+    {
+      "change_id": "tmlnpolvpqtpwtoqtoqrkrwqtlvwyxlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check saved Pairs rehearsals and local client sources at one pin",
+      "body": "Use qualify.py review to compare five private results with the reviewed revision and reader inventory, then match each client’s own instruction sources and check the local Codex prompt markers. Withhold the comparison on missing evidence, a different outcome or drift. This neither repeats a rehearsal nor establishes live adoption.\n\nLinked the Antigravity correction at 986f8b25669d4fac05ef76fc9315a8c13860cb64. The three comparison controls passed in 61def29ac7cd440eb323a70b287b902a. Results from an earlier inventory stopped the comparison. Series run ac5e9d7a9441429aae6c9bf52d4d0166 passed 318 Python suites and 240 replays. Eight slower guards were filtered. Both standalone Rust tier checks passed.",
+      "log_sha256": "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b"
+    },
+    {
+      "change_id": "qrpouoysqyrumwtqnrnmrnpmyqproynv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recorded omission counts when a test handoff loses names",
+      "body": "Report a missing, unreadable or inconsistent filter separately from the run’s recorded category counts. Show the original names only after checking the attachment against the run. A gap does not erase independent attempt evidence.\n\nCovered a missing attachment, a replacement at equal totals, conflicting and malformed counts, a legacy neighbor and a restored list. Run 3b847f4322764656aed8b6cf7014dc8d passed 52 focused checks. Series 72cecb2b4ec54f76a69e8c4f4f5f8249 passed 318 Python suites and 240 replays with eight linked guards filtered. Both standalone Rust tier checks passed.",
+      "log_sha256": "cde34128c998bc3568412d9192ff9c2ea84e8d0701e799da08b31819f11459c3"
+    },
+    {
+      "change_id": "pxxrtqtowsnsqkmrtzlyqstxmzsxlmvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the Pairs client and simultaneous collection guides",
+      "body": "The review inventory now includes the client setup guide and the concurrent read comparison linked from the operator procedure. Cross-checking the changed instructions against the revision found no remaining missing guides. The five executable hashes stayed the same.\n\nThe expanded inventory covered 132 sources. Series 0f5961c837024c14b8c71f01fae29041 passed 318 Python suites with 240 matching replays and eight linked guards filtered.",
+      "log_sha256": "dc58f0ebf183928d3586d7954030947afb9a4e7f862dab0098bcc3f1565f03dd"
+    },
+    {
+      "change_id": "xtsmzyyllkppsvxtkmumonwmusozlymw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the combined Pairs reader and handoff checks",
+      "body": "Record the five decisions, corrected Antigravity preflight and partial filter evidence at 0e07c10f0dd85582896c829170fdf3aaabbe942e. Both historical producers, all three disposable clients and the simultaneous collections matched the 132-path inventory. Only the local Codex check could verify prompt markers. Independent review, manual integration, the coordinated switch and genuine use remain outstanding.\n\nGuarded series 0f5961c837024c14b8c71f01fae29041 covered the prepared revision with 3,297 Python executions, 15 skips, 240 matching replays and eight filtered guards. The slower suite and full Cargo build remain unrun. Handoff check 0cdb5604b8064d35ae866da5ad075c83 passed the selected tests, saved cases, links and retired names.",
+      "log_sha256": "d75d51e9c5932fcf4897f38fc2311c27fb63b6417666e76a504d6eba02e5b6cf"
+    },
+    {
+      "change_id": "pozysuzwnxkxzpqqtsxvqsrxkqknmskt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check open Pairs assignments and advice at the dispatch cut",
+      "body": "Compare an independent list of active assignments, owners, reports, breaks, moves and pending advice with the desk metadata from both ITLs. Pin every question to the same journal stop as the deliveries and holds. Keep older dispatch-only evidence explicit and require the peer list for a combined check.\n\nThe disposable Codex exercise matched 17 open seats and two peer items, then 16 seats and no unresolved items after one close. Guarded Python series 8fcaca88c2424e3e8b6071e7a9b60b99 passed 318 suites and 240 replays. Both standalone Rust tier checks passed. Keep activation held for the operator and independent review.",
+      "log_sha256": "0025719e00b4c8e810a0d5850da67060eebac584c457d8007553fee53c046cce"
+    },
+    {
+      "change_id": "squxmtrvlkopkppvllonuuylxvuqtkrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify the full quick test scope in previews and saved runs",
+      "body": "A named-file preview and a different named-file invocation could show the same policy, comparison, language and timing inputs. Keep a digest of the paths, reached targets, Rust filters and Python registration keys before filtering. Even an empty selection can now be compared without copying command arguments, changing the draw or rereading the cache. Keep earlier requests readable.\n\nThe two file controls now give different digests. The four-file preview agreed with Factory run 63e2b6a4b8104457924227817f2e405d. Series f507f2b75e64442fa7956820a985ac32 matched its preview and passed 3,301 Python executions and 240 replays. Both standalone Rust tier checks passed. The slower suite remains outstanding.",
+      "log_sha256": "ae224221390b4b12dbd89e29061d98a2287847fabc870b08dad57e7a7229ea9c"
+    },
+    {
+      "change_id": "pluxqvtxktylmuysvlpsnmxkwzmvpqll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Flag disagreements between the saved draw and method choices",
+      "body": "An equal-sized substitution in the ordered draw could contradict the recorded choices in a test handoff. Reconcile the draw only against matching registration keys. Report the conflict in the named and handoff readers without disclosing unrelated names or discarding independent attempts. Keep earlier per-method evidence when no order is available.\n\nControlled run f56fc51e564a4eef9e92022fd32f0514 exposed the disagreement. Run bbfa05f901f64fe6a5b24e91c86501e9 passed 54 focused checks. Guarded series 029a9cac4f1b469fb8aab4dee322fc70 passed 318 suites and 240 replays. Both standalone Rust tier checks passed.",
+      "log_sha256": "911e139f1e41af94930c3aab15e5c06843ea02d453248a9d3f000664a10d51fd"
+    },
+    {
+      "change_id": "ltzxytumklwzumxxxluxrzzuxsqxpzqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the joint Pairs obligation and quick evidence checks",
+      "body": "Record the fixed peer lists, scope and draw comparisons, first failures and corrections for Migration B2. The three client rehearsals retained the open reviewer after one close. The two histories and concurrent collections matched under one 132-path inventory. The older dispatcher still cannot recover new assignment terms.\n\nThe evidence update passed change check 305237a9d5614b688b21544d10ed6b48 with 240 replays. The independent reviewer and operator still own the combined review, actual stop and switch. No live activation or retirement occurred.",
+      "log_sha256": "8ca48446e05685534e9cdf60eedf5e54dde99175a1779ad7ab88a82d6f8973a8"
+    },
+    {
+      "change_id": "nlytysrrtwyzprrspukwvxouqwnnyuvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the Pairs desk and writer at the fixed migration stop",
+      "body": "The operator can pin a private desk export alongside the independent recipient and hold list. Verify the repository, writer and work journal at both ends of the comparison. Reconstruct review ranges and inclusion from the agreed history at the original observation time. Keep older comparisons explicit about missing desk evidence.\n\nThe Codex rehearsal retained an uncovered revision and distinguished a closed partner from a current review. Run 105ce1b21793402e9406f778c9a02563 passed 43 focused checks. Python series cfcd5669b4a245799305a2a514722750 passed 318 suites and 240 replays with eight slower guards filtered. Both standalone Rust tier tests passed. No live switch.",
+      "log_sha256": "f886f747082dc8f81d7a29bddc4d27eb888958a4f19a2ca573b4fcfb0c0609d2"
+    },
+    {
+      "change_id": "mnknsntqynmylmxotrpzvomsuvrsznqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry Python test limits from preview through Factory and handoff",
+      "body": "Broad quick-only checks needed the shared runner to keep Python workers within the inline memory budget. Both Factory commands now accept --python-jobs and support explicitly Python-only changes. Mark Rust checks as separate, including on refusal. Show the receipt's worker limit in each named lookup and handoff without changing the scope digest.\n\nFactory run 6506acdeed5e435e9dbe1d6fa3d93fdc passed 77 focused checks. Factory change check 14c8aa0c000d483ea915cefc463059ab matched the preview at five workers, passed 318 suites and 240 replays, and left eight slower guards filtered. Both standalone Rust tier tests passed. The full Cargo build and slower tests remain unrun.",
+      "log_sha256": "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10"
+    },
+    {
+      "change_id": "kztnwvzkrrunlnzwnxsywxptxllrovvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the combined desk checks and bounded Python series",
+      "body": "Put the remaining installation decision, owner checks and return conditions first in the B2 record. Capture the three desk comparisons per simulated client, fixed approvals, burst recovery and the five-worker series at 018275ebf1564328ab4017fbc5b858c2a950f991. Preserve the earlier inventory and first failures by revision.\n\nAll five pinned rehearsals and the combined reader check passed. Named and handoff readers found 31 first passes and one filtered method on the covered tree, and withheld all 32 claims on the base. Run 2e31200f4601438eb7550b43b4688a1f passed 29 checks and 240 replays on the record update. Independent review, manual integration, one authorized switch and live observations remain open.",
+      "log_sha256": "e7c97b725120be4c8be12875f991355117f55eeea3c156a70d00a2ea8788281a"
+    },
+    {
+      "change_id": "qlvwstttquyykxrwuozwvzkpnyulutpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare both dispatchers against one pinned Pairs stop",
+      "body": "The operator can retain the same private list, desk and outgoing result after a dispatcher replacement. Reconstruct the incoming inventory on the fixed writer line before and after the scan. Require unchanged ITLs and a distinct recovery executable. Check the complete outgoing answer including the two history digests.\n\nA disposable Codex trial reproduced the outgoing answer on the replacement. Changed run b147c2bc71db4ffaa3f56e07843b1632 passed 99 Python executions and 240 replays. All 23 rehearsal guards matched on first attempts. An earlier file-only preview had no applicable timings and launched nothing. Both standalone Rust tier checks passed. The full Cargo and slower runs remain outstanding. No operational switch.",
+      "log_sha256": "b96671b5cece7b9270d4a165e27a12927165a3fede601201ff3bad919fdf73ba"
+    },
+    {
+      "change_id": "nlstpozrklrttxntwmrktxoyzqlzzvnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify the deferred Pairs item and recover interrupted returns",
+      "body": "Return the successor ID and earliest eligible break with each deferral. An exact retry can recover the same link even after settlement. Preserve existing decision, ownership and release rules. Exercise lost deferral and return replies on a disposable advisor and check held and offered notes against both ITLs.\n\nThe Antigravity rehearsal found one decision per item across eight offers. Run 9d850cd541a444d68ac7a5e791bed405 passed 3,280 Python executions and 240 replays. Two linked guards matched and one slower guard was excluded. Both standalone Rust tier tests passed. The full Cargo build and slower suite remain unrun. Session replacement stays with the existing assignment and dispatcher owners.",
+      "log_sha256": "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329"
+    },
+    {
+      "change_id": "nnwsqpnwspxuvpqosnyplosrnsukutmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Flag Pairs deliveries left behind by a session change",
+      "body": "Check both directions of every outstanding delivery's owner binding at the same fixed head. Count active and closing owners who differ from the original assignment separately from fixed-list equality. Preserve the original command across a new round. Leave approval and owner policy with their existing authorities.\n\nA disposable Codex comparison reproduced esc-88d71a394af94359826edaf4a5730518. The Claude rehearsal kept the pending delivery visible after replacement, closure and a fresh round. Series 44b468374e9448a984eb47222a58c10e passed 3,316 Python executions and 240 replays. Both standalone Rust tier checks passed. Eight guards remain filtered and the slower suite and full Cargo build remain unrun.",
+      "log_sha256": "e1476c270c6820c2f1389eafe766a78e5724e85bf449dca3662d446f98381ee0"
+    },
+    {
+      "change_id": "zynwylnkwuknuvrzptkuxvxuxqknsmkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the Pairs replacement checks and outstanding owner gap",
+      "body": "Keep the B2 handoff on the tested revision with both operator comparisons, deferral recovery and the pre-existing draft refusal after a session change. Each of the three client trials reproduced the outgoing comparison and tracked one stranded command through a new round.\n\nThe five pinned results agreed at 25d2d4fab79a69704bf95e0cb29426cdc3adaec1. Named evidence confirmed 31 first passes and one filtered case. The evidence update passed 29 checks and 240 replays in 3dea560618c2411ca5f1f4dfe927c2a6. Independent review, the integrated check and activation remain outstanding.",
+      "log_sha256": "98171756f0ea85af1b1fa7f9a575a354a1b7c244ec1d9eac590e818f88b75d2a"
+    },
+    {
+      "change_id": "xsvsukvqtuzvqqqrspsllwxwlmwxyyto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the entire shared guide in the Pairs prompt comparison",
+      "body": "The previous and candidate guides share both Codex markers. Substituting the older edition while retaining the skill list passed at 7a65e66ced2e. Report a separate whole-text observation from the local renderer and require it for Pairs qualification. Preserve the ordinary marker preflight and the file-only checks on other clients.\n\nThe local renderer included the complete guide. The earlier edition was refused. Run b1d3b47730c04c8d8f652ac24dde63af passed 3,284 Python executions and 240 replays. Both standalone Rust tier checks passed. The full Cargo build and slower suite remain unrun.",
+      "log_sha256": "500ea91e397951fd2cfb4144a68ee614ff891745ae1376a64e238672e157ac52"
+    },
+    {
+      "change_id": "xnrqmuzwttooyqqsmkzxuvttyvxquptw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reconcile quick omissions with recorded choices and attempts",
+      "body": "An internally consistent attachment could list a method as excluded even when the run showed a first pass. Compare all recorded attempts and the choices and categories of matching rosters, including an empty filter. Withhold contradictory lists, retain counts and keep execution evidence independent. A later registration cannot relabel a previous run.\n\nAt 3146af306599 a swapped method, wrong tier and empty list were accepted. The disposable comparison now flags each. An earlier series retained all 2,430 exclusions. Run f10dd8389bea4067a7a5d9ba02e692af passed 3,285 Python executions and 240 replays with one linked guard filtered. Both standalone Rust tier checks passed. Full Cargo and the slower suite remain unrun.",
+      "log_sha256": "9d4108144d7232e718a5958bc5f8bd53621277051a032994635a9d353d52fd91"
+    },
+    {
+      "change_id": "uvtmvputxllppuwrslppyuslvtmrnzxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Locate missing and stranded Pairs work in the pinned list",
+      "body": "Return zero-based positions for missing obligations, including each outcome within its delivery. Show the rows of active replacements and unbound deliveries even when the list matches. Keep private identities out of the answer. Extend the disposable comparison to lose a read reply before the owner changes, alongside an unread command.\n\nThe changed preview stopped before launch on 27 untimed rehearsal methods. On the same baseline the series from f9692301d153 passed 3,318 Python executions including those methods, two standalone Rust tier tests and 240 replays. Run 1da8517903054caea8cd39df6a08ca3a left eight linked slower guards filtered. No slower suite, full Cargo build or installation.",
+      "log_sha256": "b4a885fe7e374bef33cddcddd8c3c0c7beee5c2c8df5b9055303b76603e8fc82"
+    },
+    {
+      "change_id": "qkzqvrwxlxklppkxooopuupqzxmqwosw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hand off the Pairs checks for the coordinated migration",
+      "body": "Record the five disposable comparisons at f6069ee76b0b8cfa5ccedbaffa0b67eef8af09bc and the fixed-list positions for two stranded deliveries. The local renderer confirmed the complete Codex guide. The other two client checks establish source availability. Preserve the current installation and approval boundaries through independent review and the authorized switch.\n\nSeries 1da8517903054caea8cd39df6a08ca3a passed 3,318 Python executions and 240 replays. Thirty-one first passes and one omission remained unknown on the uncovered base. Eight slower guards remain filtered. Both standalone Rust tier checks passed. The report check a0e5bcc67bdb4040a761fe25716fd48b passed 29 checks and 240 replays. Full Cargo, the slower suite and live client reloads remain unverified.",
+      "log_sha256": "cbe5a07b425c8a4be7970dc3da056ae81019c80b490ba343ab182dce102cb933"
+    },
+    {
+      "change_id": "kvqxzlxxsnvokyloykwvzuqsoksxowkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Pairs socket fixtures inside managed test scratch",
+      "body": "With an isolated home and a 77-byte managed scratch prefix, six provider checks failed twice on 1c424af97831. The review fallback could still exceed the Linux address limit. Reserve a short private directory under the same runner only when necessary and keep the production listener unchanged.\n\nRecorded esc-a6ef8031f18e422e9b370bf9aab58e9f before repair. Run 4f5b549f06c74872a42dd46e83b60a0e passed all eight provider and 21 selected history checks. The occupied-directory control preserved both earlier entries. Guarded change check 5692fd7795604da292418f85dee5c0e8 matched the restart guard and all 240 replays. The slower suite remains unrun.",
+      "log_sha256": "973cc286d4e1ebe98b98e68a89e535927848103d1a4f34e290f8901b86bc945e"
+    },
+    {
+      "change_id": "nmtsnqpkxxnkntzwrnnyrwwnoonktrlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the managed socket failure to the verified fixture fix",
+      "body": "Associate esc-a6ef8031f18e422e9b370bf9aab58e9f with prepared revision 7fc8d02ecc7a7c2bcdefd429c6e8c3660f769a95. The quick-only series from 6343288588d6 in 1dd0b2fc80a549f7bd6571be3c752322 matched the preview, restart and saved skip guards and all 240 replays. One earlier timing guard stayed filtered. Both standalone Rust tier checks passed. The slower suite remains unrun.",
+      "log_sha256": "d1863b0e392535fa74c81c499955f32fe9870a1f2a123f91ac05e08e1ded259b"
+    },
+    {
+      "change_id": "ruqqrvzptqmwnryuqwopnxmkursxolrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refresh Pairs qualification after the pre-landing fixes",
+      "body": "The reviewed preview guide and test register changed two of the 133 input digests. All five disposable rehearsals at prepared revision 2809bb506b81a81b467b16a3c913432b024232bf reproduced the earlier outcomes with the same executables. Preserve the review annotation and distinguish the separate backup and briefing failures.\n\nRun 8aed70ac44f34a1d83c37e24ff680915 passed 3,319 Python executions across 318 suites and all 240 replays. Both standalone Rust tier checks passed. Eight slower guards remained filtered. Report check 2bfe1085b93b4e6b8009dafdacbdadf8 passed the automatic suites, guide checks and saved cases. The slower suite, integrated qualification and operator switch remain open.",
+      "log_sha256": "65a546f449732aae056635f745046115421895db3396e42d5f85ba39f6c82168"
+    }
+  ],
+  "logs": {
+    "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca": {
+      "url": null,
+      "bytes": 2106488,
+      "lines": 885,
+      "gzip_bytes": null,
+      "cutId": "83f1ba8b09e2f7aef3a61d56a3e650ae4f553ee86179439802d719edc973ac41",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "3c5943b2e32574acbf15efd0e145078d49b3afcba8e3e0051b4ed5c1d7ebbf31": {
+      "url": null,
+      "bytes": 2820301,
+      "lines": 1447,
+      "gzip_bytes": null,
+      "cutId": "c979a96523961bbe65a282a459607e837b029af283f030329a9c671927ee9488",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "66760ecb8ce9dedf412da3ed747530d1db68ee69bf61155934bf7bbde97cbcc4": {
+      "url": null,
+      "bytes": 2987690,
+      "lines": 1649,
+      "gzip_bytes": null,
+      "cutId": "893ac7e4cd499cfb6010aecea4aabd9bc59fdc8df89f528248492c08f5492b08",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9": {
+      "url": null,
+      "bytes": 4764374,
+      "lines": 2090,
+      "gzip_bytes": null,
+      "cutId": "57a708f002020114021228c56cdba8fa7ff94745bd5a7ffaa71c3616b7e0a879",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "b502313d525f53f6ab1914c476bb92939019dc5f79fb80fd99950754fb62d60f": {
+      "url": null,
+      "bytes": 5160668,
+      "lines": 2372,
+      "gzip_bytes": null,
+      "cutId": "1334bd9ba3912374dc25f2b7d37437d6ddaeb7e83a4bdba7d73efb88ac461d82",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "a3d1918ba1012a9c6d216e5f4d8fe6ccff904109695a8273bc0abeef4f9c7d21": {
+      "url": null,
+      "bytes": 5407468,
+      "lines": 2645,
+      "gzip_bytes": null,
+      "cutId": "f91d24983b3f29e6c22967d11c694fc9eb863786299a3383eb9242256bbc0b3b",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "dd10fbdd5890446ff0808eac3e839ce8ccd9c7c729a0b3d558e187dae6cf1719": {
+      "url": null,
+      "bytes": 5458232,
+      "lines": 2745,
+      "gzip_bytes": null,
+      "cutId": "22a3ab338fe2ec7197279d32858ee0cf3eef047c79de3d54867986c716939ffd",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b": {
+      "url": null,
+      "bytes": 6811165,
+      "lines": 3091,
+      "gzip_bytes": null,
+      "cutId": "eb3584a6106f29d81685725f5d37d4b407ab023a37b7983d012cda2c950b8e62",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119": {
+      "url": null,
+      "bytes": 7163788,
+      "lines": 3342,
+      "gzip_bytes": null,
+      "cutId": "6822a74816359fdeb4b58d1883b935ee805dccd36fcfb64cdd6d08cefa5e77fc",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "a6e2344d6d1169ba83501d43fadabd7c21c5695b36ca8ef4ae7f438c32d55620": {
+      "url": null,
+      "bytes": 7405345,
+      "lines": 3643,
+      "gzip_bytes": null,
+      "cutId": "b6730c0720277cdc19a36c7f56fa3d2ac89b7b7aa6963f7f11f648c65eb564c8",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "1dcdc454a7bf8cc72bcbfa544574e249a0940faf265c24662a5c712079a8e7b8": {
+      "url": null,
+      "bytes": 7580270,
+      "lines": 3863,
+      "gzip_bytes": null,
+      "cutId": "f524dc42634d3ebb42e233b59daa6bc2a5372e6a19f30c21f2e5a546ca6b1147",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "9a107d4a0ce90dbb5d344f2bc385d7a9e41746486aee6471b94e0df3de6fdb4a": {
+      "url": null,
+      "bytes": 9106642,
+      "lines": 4274,
+      "gzip_bytes": null,
+      "cutId": "0fd8b72b6f1ece9b78741955c681e7f87df31883e53a44c9a0eaf645a7d64cab",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba": {
+      "url": null,
+      "bytes": 9852646,
+      "lines": 4694,
+      "gzip_bytes": null,
+      "cutId": "fae22872629b0fde1ee62d025aec3af48d0fbd0d8e2624a2fafe153629c1278d",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "434c00655a66cee66d4c9b0d617655155b1024d3725837a025685aa0cb44d479": {
+      "url": null,
+      "bytes": 10015343,
+      "lines": 4914,
+      "gzip_bytes": null,
+      "cutId": "07828bf35aa9f618ea481622d3cbc186219fe390f013a59ef7531a2362026448",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "78d95c204a31fb3d9ecdc958e654d4ee67534a7d06cf54d2e2203a15b8570a01": {
+      "url": null,
+      "bytes": 10193815,
+      "lines": 5205,
+      "gzip_bytes": null,
+      "cutId": "3479232c5f2c411f48813bc7e44a7ec5821751da84d2eb31109abd3f6079e787",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "fcd4a9e8399b2c068f496165ab817030b995a8127cf93e03a43de9bfde2fd4fc": {
+      "url": null,
+      "bytes": 10305656,
+      "lines": 5361,
+      "gzip_bytes": null,
+      "cutId": "ad90a8f4cd4cc19a343ce786a946e211bbc9d80218fcb37934da2619f8fd1cd2",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706": {
+      "url": null,
+      "bytes": 11495776,
+      "lines": 5817,
+      "gzip_bytes": null,
+      "cutId": "1c758a72298eb1545e9ef883e183a642f20e769a7193f0914c0134beb54395e3",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "07a389f544ac8b3e34440547c357673c99e73992ed796fd6ce71415751207dc2": {
+      "url": null,
+      "bytes": 11908639,
+      "lines": 6047,
+      "gzip_bytes": null,
+      "cutId": "d4bb8fdd650c99a031affe59496a26d9d52218adb4a97423f19891dfe36350b3",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "dece8f05e995b4f5b6284bebcbbc6973949f60d37098b13212cb36825b782105": {
+      "url": null,
+      "bytes": 12113302,
+      "lines": 6317,
+      "gzip_bytes": null,
+      "cutId": "55396dddc19c4c0b8ae27642d8d9280556b32b697a0cd615553945e274a859db",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "8814cb8ee147406e63601384dbf0be456b3d8ab87248813e09e1af605417862d": {
+      "url": null,
+      "bytes": 13218709,
+      "lines": 6657,
+      "gzip_bytes": null,
+      "cutId": "a3abc943644024bae274960e4e5b40c3804e8c4149121f494ef1f8fee09cc5f5",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b": {
+      "url": null,
+      "bytes": 13470735,
+      "lines": 6870,
+      "gzip_bytes": null,
+      "cutId": "3ee3616ebb21d56d544d38a020e1cd5f81912642d7f50de595bc7da7431cb1c1",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "cde34128c998bc3568412d9192ff9c2ea84e8d0701e799da08b31819f11459c3": {
+      "url": null,
+      "bytes": 13772408,
+      "lines": 7151,
+      "gzip_bytes": null,
+      "cutId": "1ced3f96777ad73d940a43ec8868457affe7e52f8955be73c33bef4111e04b02",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "dc58f0ebf183928d3586d7954030947afb9a4e7f862dab0098bcc3f1565f03dd": {
+      "url": null,
+      "bytes": 13918971,
+      "lines": 7375,
+      "gzip_bytes": null,
+      "cutId": "52d85f6ac1125d147f14cfb8f255bb202ed39e58af841e71410ba044009e9d00",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "d75d51e9c5932fcf4897f38fc2311c27fb63b6417666e76a504d6eba02e5b6cf": {
+      "url": null,
+      "bytes": 14085222,
+      "lines": 7562,
+      "gzip_bytes": null,
+      "cutId": "72c3cce9baf327a74fc4cc88b11693abfe5de2559353288b7ed4594c1b3f7492",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "0025719e00b4c8e810a0d5850da67060eebac584c457d8007553fee53c046cce": {
+      "url": null,
+      "bytes": 15465672,
+      "lines": 7996,
+      "gzip_bytes": null,
+      "cutId": "8c262877135332baac56d2eb0ff448f384a2bc3995b5d227d02662678a9bfca0",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "ae224221390b4b12dbd89e29061d98a2287847fabc870b08dad57e7a7229ea9c": {
+      "url": null,
+      "bytes": 15732230,
+      "lines": 8164,
+      "gzip_bytes": null,
+      "cutId": "16cef9ea0bf747566cae4d3d32d5067fc90bc7b28deb9d93b06357bce39e6e36",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "911e139f1e41af94930c3aab15e5c06843ea02d453248a9d3f000664a10d51fd": {
+      "url": null,
+      "bytes": 16028734,
+      "lines": 8367,
+      "gzip_bytes": null,
+      "cutId": "9008573c364bdb2e3d8063f8ffed2d9e97d58d98e4505da70c2163a8be43d704",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "8ca48446e05685534e9cdf60eedf5e54dde99175a1779ad7ab88a82d6f8973a8": {
+      "url": null,
+      "bytes": 16226343,
+      "lines": 8596,
+      "gzip_bytes": null,
+      "cutId": "d0b50566e5a66cbfc16f7d9fa64c26a796afc350b0afe32305c91388b0d745e4",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "f886f747082dc8f81d7a29bddc4d27eb888958a4f19a2ca573b4fcfb0c0609d2": {
+      "url": null,
+      "bytes": 17440858,
+      "lines": 8944,
+      "gzip_bytes": null,
+      "cutId": "637cb299f5d2bff3b7f3755341ee82e8985d306d2288c164f331f5007c0119a0",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10": {
+      "url": null,
+      "bytes": 17944159,
+      "lines": 9166,
+      "gzip_bytes": null,
+      "cutId": "5ef38badf8f569d5e6d71bb02bd435252c0614c214a4a9fb5baa358a91c7eea4",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "e7c97b725120be4c8be12875f991355117f55eeea3c156a70d00a2ea8788281a": {
+      "url": null,
+      "bytes": 18311635,
+      "lines": 9487,
+      "gzip_bytes": null,
+      "cutId": "b5b4a3debd9594a654ccef9453ce445ac35b8555e74170d960f99722e5fb0b00",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "b96671b5cece7b9270d4a165e27a12927165a3fede601201ff3bad919fdf73ba": {
+      "url": null,
+      "bytes": 19376524,
+      "lines": 9811,
+      "gzip_bytes": null,
+      "cutId": "6c3bb343ee0a5dadabc64d22e3ace4bce2d1167008af1f40abda7f3ad9e0b7f5",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329": {
+      "url": null,
+      "bytes": 19956492,
+      "lines": 10047,
+      "gzip_bytes": null,
+      "cutId": "98e1f91f2424098295d711b05c4436ebcc8c1f06fe9c11227c0f3a8db9428898",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "e1476c270c6820c2f1389eafe766a78e5724e85bf449dca3662d446f98381ee0": {
+      "url": null,
+      "bytes": 20191868,
+      "lines": 10263,
+      "gzip_bytes": null,
+      "cutId": "f69c92fe39483903772273ea6fa932d246d0a2e757941c3cf4e5838ac7b99cc8",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "98171756f0ea85af1b1fa7f9a575a354a1b7c244ec1d9eac590e818f88b75d2a": {
+      "url": null,
+      "bytes": 20379254,
+      "lines": 10501,
+      "gzip_bytes": null,
+      "cutId": "48bd89f6c6817202d1b66744aaea5eaac24ef38cf45a52d866c85c8e342fa284",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "500ea91e397951fd2cfb4144a68ee614ff891745ae1376a64e238672e157ac52": {
+      "url": null,
+      "bytes": 22062275,
+      "lines": 10854,
+      "gzip_bytes": null,
+      "cutId": "b1bb55c3eda4cebd8fba719b33232c48abf68544f74f92a3dc42199d1a11cc3d",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "9d4108144d7232e718a5958bc5f8bd53621277051a032994635a9d353d52fd91": {
+      "url": null,
+      "bytes": 22274863,
+      "lines": 11010,
+      "gzip_bytes": null,
+      "cutId": "09ce1663fe228aa54c1a82282d97103ebf3b56ebe14f3cdca8df21fd197f2313",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "b4a885fe7e374bef33cddcddd8c3c0c7beee5c2c8df5b9055303b76603e8fc82": {
+      "url": null,
+      "bytes": 22524106,
+      "lines": 11234,
+      "gzip_bytes": null,
+      "cutId": "165fe6f8b4befa1d2d3da22f7dcb6cc29f2d13506b7bbb820040badcfd0cec74",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "cbe5a07b425c8a4be7970dc3da056ae81019c80b490ba343ab182dce102cb933": {
+      "url": null,
+      "bytes": 22785214,
+      "lines": 11503,
+      "gzip_bytes": null,
+      "cutId": "c0f91cdb8e48b90b1f352dfaf044ec9a1ef9210086f9afb9f7da1b28a45fe201",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "973cc286d4e1ebe98b98e68a89e535927848103d1a4f34e290f8901b86bc945e": {
+      "url": null,
+      "bytes": 23851299,
+      "lines": 11970,
+      "gzip_bytes": null,
+      "cutId": "c0bf2d8e2105cf2b8580b7983358906cb7873db9a5dfbc72a279a27b944462d9",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "d1863b0e392535fa74c81c499955f32fe9870a1f2a123f91ac05e08e1ded259b": {
+      "url": null,
+      "bytes": 23921678,
+      "lines": 12063,
+      "gzip_bytes": null,
+      "cutId": "855b59af939cff58fd5a77f7fa7d6b27d948674bf83424fd37895da7aae09e3b",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "65a546f449732aae056635f745046115421895db3396e42d5f85ba39f6c82168": {
+      "url": null,
+      "bytes": 24161619,
+      "lines": 12330,
+      "gzip_bytes": null,
+      "cutId": "f15fd7940c8e1ad8c18dd87a73e18a1fe6340d37aa8b4bfe739e2ff819d98a82",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-pairs-adoption"
+}

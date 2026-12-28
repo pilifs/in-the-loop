@@ -3,11 +3,39 @@
   "behavior": "Regenerate a private test handoff for exact saved runs and one revision.",
   "paths": [
     "lib/tools/handoff_evidence.py",
+    "lib/tools/named_tests.py",
     "factory/commands/tests.py",
     "factory/commands/changes.py"
   ],
   "blocker": "Replaying a displayed handoff would assume the receipt, attempt, tree and guard joins. Real attempts are private. Disposable structured records exercise the existing readers and Factory parser together.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Named and handoff readers distinguish a guarded request from an ordinary one without inventing a policy on older or damaged evidence.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_both_readers_distinguish_quick_policies_without_inferring_a_guard_from_a_pass"
+      ],
+      "reason": "Keep a valid attempt beside three policies and independently damaged metadata. Both readers must keep the pass and withhold an unsupported policy. The fixture cannot establish permission.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_preview_and_handoff_identify_the_inputs_of_each_quick_request"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An unavailable register cannot hide other evidence or supply a named verdict.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit"
+      ],
+      "reason": "Remove or damage the register after a successful lookup, then force a failed lookup. Compare both renderings and the direct reader.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_a_pass_without_credit_keeps_the_named_readers_reason"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "An exact request precedes unrelated skips and the full filter remains retrievable.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_named_claims_stay_in_view_across_large_filters_and_unrelated_skips"
+      ],
+      "reason": "Use 200 omitted names with and without enough skips to exhaust the line limit. Compare the short, full and structured reports.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_long_report_expands_without_changing_evidence"
+    },
     {
       "strategy": "deterministic test",
       "claim": "The same saved invocation contributes once and regenerates byte for byte even without a saved selection.",

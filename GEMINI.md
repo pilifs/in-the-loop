@@ -22,9 +22,15 @@ Before a fresh workspace, merge, default test run, separate build or external fe
   - Don't print secrets: `llm-dlc/infra/langfuse/.env`, `~/.config/llm-traces/cloudflare-token`, `~/.config/llm-traces/r2-credentials`, the wrangler OAuth token, and Antigravity's own `~/.gemini/antigravity-cli/antigravity-oauth-token`. Transcripts are published. Don't print raw transcripts or `~/.claude.json` either, and test redaction with made-up values only, each built from pieces at run time and never written as one literal: the checkpoint refuses a credential-shaped value new to the remote, made up or not ([operating notes](llm-dlc/operating-notes.md#a-tests-made-up-credential-is-built-at-run-time)). The tokens in `~/.config/in-the-loop/` are never read, printed or named in a command. The key of the finding ids and the record of redacted values in the tools' state folder are private too: never read, print or name them in a command; only `sync.py` reads them.
 - **Verification jobs, tests & runs:**
   - Queue proofs, model checks, setup jobs, and anything over 1 minute or 1 GB via `python3 jobs/pipeline.py submit` (or `/run-setup`), following `CLAUDE.md#verification-jobs`.
-  - For [one Python test file](lib/README.md#which-tier-to-run), use `python3 factory test run FILE`. It runs only quick tests and no replays. Running the file directly can start slower tests.
-  - Before committing, run `python3 lib/tools/test_costs.py run --changed` for the affected quick tests and replays, even after a file check. For a series, add `--from REV` with its base revision.
-  - Report omitted tests at handoff. Landing does not trigger `--slow`. The user decides when it runs on the integrated line. If assigned **quick tests only**, skip even [the one named slower test](CLAUDE.md#tests).
+  - Follow the [quick-test decision table](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays).
+    Preview the exact scope first. Under quick-only orders use `--quick-only` at both steps, including
+    `python3 factory test run FILE --quick-only` or `python3 factory change check --from BASE --quick-only`.
+    A file leaves the series and replays due. Respect stricter orders. Report omitted tests. The user controls `--slow`.
+  - In Pairs check your assignment and `python3 factory pairs mailbox` on join, return or a missed notice.
+    Follow [the mailbox procedure](factory/mailbox.md). Only the original conversation may use
+    `/usr/local/lib/itl-pairs/dispatch read --next` directly. Verify, reconcile and acknowledge each ID separately.
+    Keep [one background wait](factory/pairs.md#collect-messages-in-antigravity) with the eight-hour bound,
+    five-minute grace and manual paste fallback. Mailbox watches stay in the foreground.
   - Never start a run or invoke `/orchestrate-run` as a step of your own work (VF-045).
 - **Temp files & sandbox notes:**
   - Keep temporary files off `/tmp`; use a directory under `~/.cache/in-the-loop/` (never inside the checkout).

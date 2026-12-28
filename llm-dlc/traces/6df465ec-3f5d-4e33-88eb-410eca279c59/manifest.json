@@ -1,0 +1,186 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/pairs-adoption.md`. You are reviewing the unlanded commits `f9692301d153..6343288588d6` produced by `pairs-adoption` in this workspace",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-28T04:03:06Z",
+  "ended": "2026-12-28T04:29:07Z",
+  "duration_seconds": 1561,
+  "stats": {
+    "turns": 2,
+    "api_calls": 136,
+    "tool_calls": 222,
+    "tool_errors": 8,
+    "compactions": 1,
+    "peak_context_tokens": 511789,
+    "usage": {
+      "input_tokens": 1003592,
+      "output_tokens": 113211,
+      "cache_read_input_tokens": 26795396,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 115,
+    "Read": 88,
+    "Edit": 10,
+    "manage_task": 8,
+    "Write": 1
+  },
+  "files_touched": [
+    "factory/test_pairs_provider.py",
+    "lib/README.md",
+    "lib/tools/test_quick_history.py",
+    "llm-dlc/loops/pairs-adoption-results.md",
+    "llm-dlc/regressions/esc-9fd4bd2b259641ea88789f4001b61556.json",
+    "llm-dlc/regressions/strategies/quick-history.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-28T04:03:06Z",
+      "ended": "2026-12-28T04:17:20Z",
+      "turns": 1,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 769355,
+        "output_tokens": 75164,
+        "cache_read_input_tokens": 21639916,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511789
+    },
+    {
+      "index": 1,
+      "started": "2026-12-28T04:17:20Z",
+      "ended": "2026-12-28T04:29:07Z",
+      "turns": 1,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 234237,
+        "output_tokens": 38047,
+        "cache_read_input_tokens": 5155480,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 142655
+    }
+  ],
+  "log": {
+    "sha256": "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3",
+    "bytes": 1845337,
+    "lines": 371,
+    "gzip_bytes": null,
+    "cutId": "177185e52bc0629a7d82caa096032f2348e7f8d7149231d6ae6aa15f74734d0d",
+    "generation": 1,
+    "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "prmpkoosrvrxpvvnrzlwwzuwprnpvpvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep all seven Quick Python preview lines in lib/README.md",
+      "body": "After Quick request (e993ebfcafb4) and Python worker limit (018275ebf156) were added to quick_tests.show_preview, lib/README.md still described five Quick Python preview lines and sliced them with sed -n '/^Quick Python preview/,+4p', dropping Static discovery and the redraw/non-permission line. Update lib/README.md to seven lines (+6p), record esc-9fd4bd2b259641ea88789f4001b61556 with its strategy entry and lib/tests/costs.json inventory update, and add Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows in lib/tools/test_quick_history.py.\n\nVerified: reproduced failure on 6343288588d6 in run 8adea9b1e94c49a9ab8f61164c465366; fixed lib/README.md passed all 21 quick tests in lib/tools/test_quick_history.py in run 171b97216c1f4594a939b27e02a20aed (5 default-tier tests >0.2s filtered; slower suite not run). Also verified test_costs.py lint, doc_links.py --changed, and factory test strategy lib/tools/test_quick_history.py.",
+      "log_sha256": "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d"
+    },
+    {
+      "change_id": "mqnqsymnwkpsxzmrxrqstzrrpwnywqmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the preview guide regression to its verified fix",
+      "body": "Associate esc-9fd4bd2b259641ea88789f4001b61556 with prepared fix commit 42ecb6669aa6fb797fff69b7098a870e4b20906e (prmpkoos). Verified with python3 factory test escapes --needs-work --changed --from 6343288588d6 --full (0 of 3 records need work; 3 linked, 3 demonstrated).",
+      "log_sha256": "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599"
+    },
+    {
+      "change_id": "rvwltmurrwyulvlozkznnswvvlwrzqyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep test_pairs_provider sockets within 107 bytes under long TMPDIR",
+      "body": "Commit 2ac91398d83a adapted test_restart_recognizes_own_crash_and_never_unlinks_a_replacement in factory/test_pairs_provider.py for long managed scratch paths where .pairs-provider.sock exceeded Linux's 107-byte AF_UNIX path limit, but Provider.setUp still placed board.sock directly under TMPDIR. Under a 77-byte managed TMPDIR (agent-tmp/<uuid>) plus test_costs.py's own/tmp directory, board.sock reached 127 bytes and caused all six socket tests to fail with ValueError: pairs-socket-unavailable (run 46470b48647847aea75c66ef636b9b6d). Fall back to ~/.cache/in-the-loop/tmp when the resolved TMPDIR socket path exceeds 107 bytes, matching factory/services/pair_briefing_rehearsal.py.\n\nVerified: python3 lib/tools/test_costs.py run factory/test_pairs_provider.py passed all 8 tests in 0.301s under the 77-byte managed TMPDIR (run 3c59ad77c4fc4c3481a9d928ed23f6e3), python3 -m unittest factory.test_pairs_provider passed all 8 tests with a short TMPDIR control, and python3 lib/tools/test_costs.py lint passed. Slower suite not run.",
+      "log_sha256": "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9"
+    },
+    {
+      "change_id": "mzxklyskytupvwuyqppkunzvtykrtlyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for pairs-adoption",
+      "body": "Add the pairs-adoption-review delivery-ledger annotation to durable brief briefs/accepted/pairs-adoption.md via brief_records.py review-notes without changing definitionSha256, summarizing the lib/README.md Quick Python preview fix (esc-9fd4bd2b259641ea88789f4001b61556, commits 42ecb6669aa6 and cf797bc93002), the factory/test_pairs_provider.py long-TMPDIR socket path fix (a9f80e55bf20), whole-series quick verification (run cce40db6af204b3680d4e6217bfdbc7a; slower suite not run), replay review (240/240), and follow-up notes.",
+      "log_sha256": "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8"
+    },
+    {
+      "change_id": "kvqxzlxxsnvokyloykwvzuqsoksxowkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Pairs socket fixtures inside managed test scratch",
+      "body": "With an isolated home and a 77-byte managed scratch prefix, six provider checks failed twice on 1c424af97831. The review fallback could still exceed the Linux address limit. Reserve a short private directory under the same runner only when necessary and keep the production listener unchanged.\n\nRecorded esc-a6ef8031f18e422e9b370bf9aab58e9f before repair. Run 4f5b549f06c74872a42dd46e83b60a0e passed all eight provider and 21 selected history checks. The occupied-directory control preserved both earlier entries. Guarded change check 5692fd7795604da292418f85dee5c0e8 matched the restart guard and all 240 replays. The slower suite remains unrun.",
+      "log_sha256": "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3"
+    },
+    {
+      "change_id": "nmtsnqpkxxnkntzwrnnyrwwnoonktrlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the managed socket failure to the verified fixture fix",
+      "body": "Associate esc-a6ef8031f18e422e9b370bf9aab58e9f with prepared revision 7fc8d02ecc7a7c2bcdefd429c6e8c3660f769a95. The quick-only series from 6343288588d6 in 1dd0b2fc80a549f7bd6571be3c752322 matched the preview, restart and saved skip guards and all 240 replays. One earlier timing guard stayed filtered. Both standalone Rust tier checks passed. The slower suite remains unrun.",
+      "log_sha256": "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3"
+    }
+  ],
+  "logs": {
+    "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d": {
+      "url": null,
+      "bytes": 1539122,
+      "lines": 241,
+      "gzip_bytes": null,
+      "cutId": "5b2bb3d3006776720f935e212851b2d26247c0ead126f63e267619d258bf477d",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599": {
+      "url": null,
+      "bytes": 1551227,
+      "lines": 249,
+      "gzip_bytes": null,
+      "cutId": "d7653cb6cf2821e0c70ce244f7d8b6d724b65f936f965c7f15277f6692eac3ef",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9": {
+      "url": null,
+      "bytes": 1647860,
+      "lines": 290,
+      "gzip_bytes": null,
+      "cutId": "462e7b1bee9400f434509e3a1f0365ed43d8495ac8ebdadb9696077b98a6960b",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8": {
+      "url": null,
+      "bytes": 1785750,
+      "lines": 351,
+      "gzip_bytes": null,
+      "cutId": "25bcc1c6ef839c0d605437215de55c82c1a8b21c2fe35a39e2faa6959894279f",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3": {
+      "url": null,
+      "bytes": 1845337,
+      "lines": 371,
+      "gzip_bytes": null,
+      "cutId": "177185e52bc0629a7d82caa096032f2348e7f8d7149231d6ae6aa15f74734d0d",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-pairs-adoption"
+}

@@ -8,7 +8,7 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import blanket as policy
-from factory.rules.pair_dispatch import MAX_SEATS, SCOPE, canonical, decode, identity, label, require
+from factory.rules.pair_dispatch import EARLIER_WORK, MAX_SEATS, PROCEDURE, QUICK_WORK, SCOPE, canonical, decode, identity, label, require
 from . import dispatch_list as lists, dispatch_permission as permission, dispatch_sources as sources
 from .pair_dispatch import CONTROL, guards, intake, roster, slot, still_current
 from .dispatch_permission import utc
@@ -318,6 +318,7 @@ def verify_message(d, raw, proof, ref):
     grant = verify(d, ref)
     m = BlanketKey(grant["public"], True).verify(raw, proof)
     info = m["blanket"]
+    require("procedure" not in info or info["procedure"] == PROCEDURE, "unknown assignment procedure")
     doc = d.proposal(m["draft"])
     expected = doc["group"].get("checked", {}).get("sections")
     require(info["grant"] == ref and info["until"] == grant["until"] and info["hold"] == grant["hold"]
@@ -404,6 +405,8 @@ def release_one(d, actor, doc, g, ref):
     at = int(d.clock())
     require(at < g["until"], ENDED)
     m["blanket"] = dict(grant=ref, at=at, until=g["until"], hold=g["hold"])
+    if any(part["category"] in policy.WORK for part in parts):
+        m["blanket"]["procedure"] = PROCEDURE
     raw = canonical(m)
     signature = permission.sign_selection(d, g, BlanketKey, raw)
     verify_message(d, raw, signature, ref)
@@ -537,10 +540,11 @@ def reader(d, m, seat, confirmation, pages):
     attribution = "Filip has not read this"
     if part["category"] == "queue" and "selection" in part:
         attribution = f"Filip selected the work · main:18 assigned it · selection {identity(part['selection'])}"
+    terms = QUICK_WORK if part["category"] in policy.WORK and info.get("procedure") == PROCEDURE else EARLIER_WORK
     lines = [f"{policy.HEADER} until {utc(info['until'])} · {attribution}",
              f"Source: {part['source']} · checked at {utc(info['at'])}",
              f"For {seat['name']} · {part['team']}/{part['round']} · Delivery {seat['delivery']}",
-             "Quick tests only. No landing, push, publication, installation, permission, rule change or exception.",
+             f"{terms} No landing, push, publication, installation, permission, rule change or exception.",
              "If a step needs a user decision, leave it and ask the user."]
     if part["category"] in policy.WORK:
         lines.append(f"Start round {part['round']} · " +

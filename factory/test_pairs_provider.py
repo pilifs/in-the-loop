@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import stat
 import sys
@@ -65,8 +66,30 @@ class SocketFixture:
 
 class Provider(SocketFixture, unittest.TestCase):
     def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.path = self.home / "board.sock"
+        if len(os.fsencode(self.path)) <= 107:
+            return
+
+        # test_costs gives workers <own>/tmp and <own>/state. On managed runs
+        # <own> alone takes 100 of the 107 address bytes. Reserve a short,
+        # private sibling for each parallel worker inside that same run.
+        scratch = self.home.parent
+        state = os.environ.get("XDG_STATE_HOME")
+        if not (os.environ.get("ITL_UNDER_TEST") == "1" and scratch.name == "tmp"
+                and state and Path(state).resolve() == scratch.parent / "state"):
+            self.fail("long socket path needs the test runner's private scratch")
+        for slot in range(1000):
+            self.home = scratch.parent / f"p{slot}"
+            self.path = self.home / "s"
+            self.assertLessEqual(len(os.fsencode(self.path)), 107, "socket address exceeds the Linux limit")
+            try:
+                self.home.mkdir(mode=0o700)
+            except FileExistsError:
+                continue
+            self.addCleanup(shutil.rmtree, self.home)
+            return
+        self.fail("no free socket directory in test scratch")
 
     def expect(self, request, status, body):
         head = (f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\n"
@@ -195,11 +218,18 @@ class Provider(SocketFixture, unittest.TestCase):
         refuse(self.path)  # Even a refused connection cannot identify an unrelated socket as ours.
         self.assertTrue(self.path.is_socket())
 
+    # guards: esc-a6ef8031f18e422e9b370bf9aab58e9f
     @cost("tool")
     def test_restart_recognizes_own_crash_and_never_unlinks_a_replacement(self):
         mark = self.home / provider._MARK
         with socket.socket(socket.AF_UNIX) as old:
-            old.bind(str(mark))
+            # Use the service's directory-relative address. The private marker can
+            # exceed the socket path limit even when the public address fits.
+            directory = os.open(self.home, os.O_DIRECTORY | os.O_RDONLY)
+            try:
+                old.bind(f"/proc/self/fd/{directory}/{provider._MARK}")
+            finally:
+                os.close(directory)
             old.listen()
             os.link(mark, self.path)
         with self.running(lambda: (200, BOARD)):

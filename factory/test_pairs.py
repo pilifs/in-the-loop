@@ -132,6 +132,7 @@ class Policy(unittest.TestCase):
 
     def test_a_repeat_keeps_the_boundary_of_a_deferral(self):
         """`journal` holds a note for a checkpoint that its recipient deferred to "stop". A repeat confirms that or fails."""
+        from factory.commands.pairs import decide
         def event(kind, **data):
             return {"event": {"kind": kind, "data": data}}
 
@@ -150,14 +151,43 @@ class Policy(unittest.TestCase):
             self.assertEqual(room.leave("ME", "scope", "text"), (after, "stop", True))
         self.enterContext(patch.object(room, "current", return_value=(me, [])))
         right = dict(decision="defer", reason="why", until="stop")
-        room.decide(first, **right)
+        receipt = decide.__wrapped__(room, first, **right)
+        self.assertEqual(receipt.data, dict(advice=first, decision="defer", successor=after, earliest="stop"))
+        self.assertIn(after, receipt.lines[1])
+        self.assertIn("stop", receipt.lines[1])
+        self.assertNotIn("why", str(receipt))
         for wrong in (dict(until="handoff"), dict(until=None), dict(until="checkpoint"), dict(until="soon"), dict(reason=None),
                       dict(reason="other"), dict(revision="a" * 40), dict(decision="adopt"), dict(decision="adopt", until=None)):
             with self.subTest(wrong), self.assertRaises(Problem):
                 room.decide(first, **right | wrong)
         del journal[after]
         with self.assertRaises(Problem):
-            room.decide(first, **right)
+            decide.__wrapped__(room, first, **right)
+
+    def test_a_deferral_receipt_names_the_successor_in_the_same_write(self):
+        from factory.commands.pairs import decide
+        data = dict(sender="sender", recipient="me", topic="labels", earliest="checkpoint")
+        first = pairs.key(["advice", data])
+        journal = {first: dict(event=dict(kind="PairAdvice", data=data)),
+                   "offer-" + first: dict(event=dict(kind="PairOffer", data=dict(member="me")))}
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        room.actor = itl.agent("agy", "me")
+        room.current = Mock(return_value=(seats.Member("me", {}, {}), []))
+        room.work = Mock(show=journal.get, **{"value.return_value": (first, 1)})
+        room.notes = Mock(**{"keep.return_value": {"reason": "private", "digest": "d"}})
+        for point in ("handoff", "stop"):
+            receipt = decide.__wrapped__(room, first, "defer", reason="why", until=point)
+            decision, successor = [c["record"] for c in room.work.apply.call_args.args if "record" in c]
+            self.assertEqual(successor["inputs"], [decision["id"]])
+            self.assertEqual(successor["data"], dict(data, earliest=point))
+            self.assertEqual(receipt.data, dict(advice=first, decision="defer", successor=successor["id"], earliest=point))
+            self.assertNotIn("private", str(receipt))
+        settled = decide.__wrapped__(room, first, "decline")
+        self.assertEqual(settled.data, dict(advice=first, decision="decline"))
+        self.assertEqual(settled.lines, [first + "  decline"])
+        room.work.apply.side_effect = itl.Unrecorded("lost reply")
+        with self.assertRaises(itl.Unrecorded):
+            decide.__wrapped__(room, first, "defer", reason="why", until="stop")
 
     def test_a_draft_moves_only_past_a_line_that_leaves_its_exact_paths_alone(self):
         changed = {"line": [" a", " shared", "\nx", "top", "old"], "free": ["shared", "\rx", "topmost"], "same-name": [" shared"],

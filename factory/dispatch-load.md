@@ -123,6 +123,10 @@ one read and one acknowledgment for the original actor and delivery.
 The other seat could not collect it. No client, production journal,
 operator credential or live installation participated.
 
+For a [repeatable upgrade check](../llm-dlc/loops/pairs-adoption-results.md#simultaneous-collections),
+use the disposable `burst` comparison. It verifies receipt identities, recovery and landing holds
+on both editions of the fixed approvals. Use the earlier measurements above for their own versions only.
+
 ## Status and landing waits
 
 Review of `3e6901ba644bbfb7628c6ac7f20eb3720c829514` before integration found

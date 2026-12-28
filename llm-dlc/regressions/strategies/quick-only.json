@@ -11,6 +11,37 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Both Factory commands can keep the preview's Python worker limit and explicit language restriction. Only the receipt establishes the configured worker limit for a saved run.",
+      "tests": [
+        "lib/tools/test_quick_only.py::Refusal.test_factory_forwards_the_previewed_worker_limit_and_marks_python_only_coverage",
+        "lib/tools/test_quick_only.py::Refusal.test_invalid_worker_or_language_choices_cannot_launch_another_scope",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_worker_limit_is_separate_from_scope_draw_and_actual_worker_count",
+        "lib/tools/test_handoff_evidence.py::Handoff.test_only_the_receipt_can_identify_the_python_worker_limit"
+      ],
+      "reason": "Compare launch arguments and independent checks, including a real refusal and a simulated success. Vary the worker limit at fixed scope and the saved worker record at fixed attempts. A recorded limit cannot prove actual concurrency, memory use or Rust coverage.",
+      "alternative": "lib/tools/test_quick_only.py::Refusal.test_both_factory_wrappers_report_the_stop_and_other_checks"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preview and launch can distinguish equal-sized requests before filtering without exposing the paths or tying the scope to a random draw.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_scope_compares_pre_filter_targets_rosters_and_rust_binaries_without_a_second_draw",
+        "lib/tools/test_handoff_evidence.py::Handoff.test_both_readers_distinguish_quick_policies_without_inferring_a_guard_from_a_pass"
+      ],
+      "reason": "Swap targets, registration keys and Rust test names separately. Reverse file order and vary the worker count or actual draw without changing scope. Keep earlier requests readable and reject a malformed digest. Matching scope cannot establish matching source bytes or test results.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_preview_and_handoff_identify_the_inputs_of_each_quick_request"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Preview and launch record their own quick policy, comparison and timing inputs, including for an empty selection.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_preview_and_handoff_identify_the_inputs_of_each_quick_request"
+      ],
+      "reason": "Hold the minimum and worker counts fixed while changing a timing sample, removing the optional list in a disposable fixture and varying policy, parents and file scope. A real request can have different draws.",
+      "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_the_opposite_swap_and_unchanged_worker_selection"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "The invocation stops a retained slow method even if an independent preview drew a tier skip.",
       "tests": [
         "lib/tools/test_quick_only.py::QuickOnly.test_same_number_drawn_can_change_a_clear_preview_into_a_refusal"
@@ -161,6 +192,24 @@
       ],
       "reason": "Provide more cases than the short view can hold, then read the short, full and structured answers from the same refusal.",
       "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_same_number_drawn_can_change_a_clear_preview_into_a_refusal"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A refusal after the draw preserves the actual order and omission counts separately from the conflicts.",
+      "tests": [
+        "lib/tools/test_quick_only.py::QuickOnly.test_a_refusal_keeps_the_whole_draw_separate_from_the_conflicts"
+      ],
+      "reason": "Draw a tier skip before a conflict, filter a registered name and an unmatched one, then check both wrappers on the same output. Earlier and damaged observations cannot supply missing identities.",
+      "alternative": "lib/tools/test_quick_only.py::Refusal.test_the_same_refusal_keeps_every_identity_beyond_the_short_answer"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "A stricter assignment can exclude even an automatic suite at preview and launch.",
+      "tests": [
+        "lib/tools/test_quick_only.py::Refusal.test_a_stricter_assignment_checks_the_automatic_suites_through_both_wrappers"
+      ],
+      "reason": "Check the same mandatory file with both policies and fail on any launch or receipt.",
+      "alternative": "lib/tools/test_quick_only.py::QuickOnly.test_only_automatic_inclusion_of_the_three_named_suites_is_exempt"
     }
   ]
 }

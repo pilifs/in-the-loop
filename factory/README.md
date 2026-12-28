@@ -134,6 +134,9 @@ Run `python3 factory pairs` to see interactive assignments and `python3 factory 
 
 Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) for one message per open editor round. Add an exact seat name to check that assignment and optionally wait for a change.
 
+For your own assignment use [`python3 factory pairs mailbox`](mailbox.md)
+on join, return and at real breaks. Signed work stays with the direct installed reader.
+
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
 
 The [collector of outstanding revisions](watcher-collector.md) lists what pairs have handed over and the line doesn't have. It is switched off and has only seen invented pairs.
@@ -171,18 +174,34 @@ readable receipt, check the writer's history before retrying.
 
 `python3 factory test run` and `python3 factory change check` stop the quick tests before launch if lost or damaged
 timings could expand the selection. The answer estimates how many known methods lack usable timings in the affected
-Python files. Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
+Python files. The first two `Timing gap` lines show affected methods or incomplete discovery.
+Use the original log, `--full` or the `quickStop` lines in `--json` (`tests.quickStop` for
+`change check`) for the rest. No draw or filter count exists at that point.
+Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
 with an already permitted timing file. If none is available, report the block and ask for direction.
 
 An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`
 revision named in the answer, then repeat the [same preview](../lib/README.md#how-changed-tests-are-selected).
 
-After the [required preview](../lib/README.md#how-changed-tests-are-selected), use
+Quick-only assignments require `--quick-only` for the [preview](../lib/README.md#how-changed-tests-are-selected) and launch. Use
 `python3 factory test run FILE --quick-only` or `python3 factory change check --from BASE --quick-only`
 to check the actual Python selection before launch. An edit or draw can still retain a slow method.
 A refusal stops the whole test workload. The short answer names up to three methods.
 Use `--full` or `--json` on the original call for all of them. The JSON fields are
-`quickStop` and `tests.quickStop` respectively. Independent checks keep their own results.
+`quickStop` and `tests.quickStop` respectively. When the selector finished, the same answer includes
+`refusedSelection` or `tests.refusedSelection`. Check its request, ordered draw and filter counts.
+A drawn tier skip can appear beside the conflict. A missing draw is unknown. An empty list means the
+selector drew nothing. No tests or bundled replays ran. Read the saved log named in a shortened refusal
+before it rotates. Never rerun for the missing names. Add `--no-slow-exceptions` alongside
+`--quick-only` at both steps if all slower methods are excluded. Independent checks keep their own results.
+
+For a broad check, carry the same `--python-jobs N` from preview to either Factory command.
+It limits concurrent Python test workers. Replays, Rust and the other checks have separate costs.
+For an explicitly Python-only change or series include `--only python` at both steps.
+The usual replay selection still applies. Check reached Rust targets separately within the assignment.
+The short answer marks this restriction and `change check` leaves the commit hint out.
+The JSON records explicit limits in `requestedPythonJobs` and `requestedOnly`
+(under `tests` for `change check`), including on refusal. These are what you requested.
 
 **Selected for remeasurement** lists the exact `file.py::Class.test_method` names drawn for this invocation.
 Selection alone says nothing about execution. A case can skip, fail, pass on retry or never start.
@@ -238,11 +257,24 @@ verification and coverage. Keep `uncreditedAttempts` separate from `attempts`. F
 uncovered tree still shows what happened there. A missing attempt keeps its `slot` if the receipt has a valid reference.
 The run ID and slot identify the private attempt record without printing its path.
 
+For a quick-only assignment check `invocation.quickRequest` against the saved preview and the
+assignment. `policy` distinguishes `ordinary`, `quick-only` and `no-slow-exceptions`. The last
+includes the check on all three automatic suites. Compare `scopeSha256` to catch a change of files
+or targets even if the counts agree. Earlier requests can identify the policy without this digest.
+Check `bases`, `only`, `rustTestFilter` and [timing inputs](../lib/README.md#how-changed-tests-are-selected)
+separately. A missing or invalid request leaves the policy unknown even when the method passed.
+Compare `invocation.pythonJobs` with the preview's Python worker limit. This value comes
+from the run receipt and can be null, including for an empty selection. It says nothing
+about actual concurrency or peak memory.
+
 For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), read each method's `selection`.
 `filtered` means the quick filter excluded it, even when the whole file disappeared. `drawn` means remeasurement.
 `included` gives another reason, such as an edit or an unconditional file. `other tier` identifies a method
 outside the quick profile. A recorded draw or filter still stands on its own for such a method. `unknown` names the gap.
 `invocation.drawCount` counts the entire draw. A missing count leaves the draw unknown.
+Check `invocation.drawGap` before relying on the order. If a name disagrees with an identifiable
+method choice, the handoff withholds the ordered list. Each conflicting choice stays unknown.
+Without an ordered list the registered choice can still identify a drawn method.
 Selection establishes neither launch nor permission. Use the attempts for execution and the assignment for permission.
 
 For a private handoff, set `run` to the 32 hex digits from a test run or change check and
@@ -256,8 +288,25 @@ python3 factory test handoff "$run" --rev "$revision" \
 
 Give up to six run IDs before `--rev` in the order you want to see them. Repeats count once.
 Both filters are optional and take lists of exact Python selectors or record IDs, up to 32 in total.
-The first line repeats the request with the resolved commit. Add `--full` for all exceptions and
-attempt slots or `--json` for the structured report. Exit 0 means the reader produced the report.
+The first line repeats the request with the resolved commit. After initial failures the short report
+shows requested methods and guards ahead of unrelated skips. Add `--full` for every exception,
+attempt slot and filtered name or `--json` for the structured report. Exit 0 means the reader
+produced the report. If the register is unreadable, named results stay unknown. The receipt can
+still show the scope, trees and saved replays.
+
+For a new quick run, `quickOmissions` in the test answer (`tests.quickOmissions` in a change check)
+counts registrations and uncertain timing names after the draw. The handoff expands those groups into
+selectors and gives the recorded draw in order. Duplicate registrations remain separate from other
+ambiguous names. If the attachment is missing or inconsistent, the handoff returns
+`quickOmissions: null`. Read `filterGap` for the reason. `recordedOmissionCounts` preserves
+the receipt's category counts when present and valid. Counts alone identify no method.
+Even a list with the right digest must agree with observed attempts and with the saved
+per-method choices and tiers wherever the registration key still matches. An inconsistency
+withholds the list, including a claim of zero names. A changed register cannot reclassify
+an old name. The named reader uses the receipt and attempts independently of the list.
+A legacy total counts timing names alone. Check guard links separately from distinct filtered guards. Use the
+[named-test recipe](../verification/experiments/tokens-review-test-claims/README.md#check-one-claim)
+for credit on one exact method.
 
 Keep the numbered runs separate. Counts describe observations on the tested tree. Credit for a named
 test requires the reader's evidence on the requested revision. A later pass leaves the initial failure

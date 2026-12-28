@@ -64,6 +64,10 @@ def save(path, doc):
             Path(tmp.name).unlink(missing_ok=True)
 
 
+def filter_digest(groups):
+    return hashlib.sha256(json.dumps(groups, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def timings(path):
     try:
         old = json.loads(path.read_bytes()) if path else {}
@@ -187,7 +191,14 @@ class Run:
         )
         if quick_selection is not None:
             # An interrupted invocation can still tell us its selection. This is never a launch receipt.
-            self.doc["quickSelection"] = dict(quick_selection, run=self.id, tree=tree, scope=scope)
+            selection = dict(quick_selection, run=self.id, tree=tree, scope=scope)
+            if groups := selection.pop("omissions", None):
+                # Unmatched timing names must stay out of the registered selection and compact evidence.
+                selection["omissionCounts"] = {kind: len(pairs) for kind, pairs in groups.items()}
+                if any(groups.values()):
+                    save(self.folder / "quick-filter.json", groups)
+                    selection["filterDigest"] = filter_digest(groups)
+            self.doc["quickSelection"] = selection
         save(self.folder / "run.json", self.doc)
         print(BEGIN + self.id, flush=True)
 
@@ -310,6 +321,9 @@ class Run:
         # This invocation's choice belongs in the answer. Only the attempt evidence can establish execution.
         if remeasurement is not None:
             summary["selectedForRemeasurement"] = remeasurement
+            counts = self.doc.get("quickSelection", {}).get("omissionCounts")
+            if counts is not None:
+                summary["quickOmissions"] = counts
         print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
         if self.uses and any(self.folder.glob("*/uses")):
             learn_later(self.folder)

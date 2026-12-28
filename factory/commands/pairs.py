@@ -28,7 +28,7 @@ def participant(call):
 @command("pairs", group=True)
 @participant
 def board(room, name=None, *, wait=0):
-    """List interactive pairs. See pairs --help for feedback and workspace commands.
+    """List interactive pairs. Use pairs mailbox for your own assignment.
 
     Give a name for that seat's latest handoff and recent decisions on its advice. A handoff
     records evidence only. "stopped" gives the time of a declared stop without a return since.
@@ -103,7 +103,7 @@ def briefing(operation, fixture):
 
 def held(notes):
     """Say that notes wait, never what they say. Only a check releases them."""
-    return [f"notes waiting for you: {notes}. At your next break run pairs check checkpoint"] if notes else []
+    return [f"notes waiting for you: {notes}. At your next real checkpoint use pairs mailbox checkpoint --id ID"] if notes else []
 
 
 @command("pairs join", CHANGE)
@@ -115,7 +115,7 @@ def join(room, name, role, team, round_, *, replace=""):
     ROUND for both partners. Editors join from their private jj workspace. Only after
     the user confirms a session replacement, pass --replace with the exact assignment ID."""
     identity = room.join(name, role, team, round_, replace)
-    return Answer([f"{name}  {team}/{round_}  assignment {identity}"], {"assignment": identity})
+    return Answer([f"{name}  {team}/{round_}  assignment {identity}"], {"assignment": identity}, next="pairs mailbox")
 
 
 @command("pairs leave", CHANGE)
@@ -145,7 +145,7 @@ def digest(items):
 @command("pairs check", CHANGE)
 @participant
 def check(room, point, *, id_=""):
-    """Collect advice at your own checkpoint, handoff, stop or fresh start.
+    """Recover peer advice at a real break. Use pairs mailbox for ordinary checks.
 
     Use stop only after completing work. Start is the next authorized return after a
     stop. A repeated --id reuses the same cutoff. Read again with pairs inbox."""
@@ -164,7 +164,7 @@ def inbox(room):
 @command("pairs receive", CHANGE)
 @participant
 def receive(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "PAGE" = ""):
-    """Receive ordinary peer updates and open advice for your current assignment.
+    """Recover peer updates and advice without checking protected availability.
 
     No name is needed. --wait SECONDS watches up to 300 seconds without opening
     notes or declaring a break. For a real checkpoint, handoff or stop give
@@ -181,13 +181,14 @@ def receive(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "
 @command("pairs mailbox", CHANGE)
 @participant
 def mailbox(room, point=None, *, id_: "NAME" = "", wait: "SECONDS" = 0, after: "PAGE" = ""):
-    """Check peer updates, advice and protected availability together. Opt-in.
+    """Check your assignment, advice and protected availability on join or return.
 
     --wait SECONDS observes both sources for up to 300 seconds without reading
     messages. Give checkpoint, handoff, stop or an authorized start with --id NAME
     only at a real break. Retry with the same point and ID. Continue open advice
-    with --after PAGE. Only the separate protected read --next presents signed
-    instructions. See factory/mailbox.md for compatibility and recovery.
+    with --after PAGE on a plain check. Only the original conversation can collect
+    directly with /usr/local/lib/itl-pairs/dispatch read --next. Recover lost output
+    with read --next --recover. Reconcile progress before ack ID. See factory/mailbox.md.
     """
     from ..services import pair_inbox
     data = pair_inbox.mailbox(room, point, request=id_ or None, wait=wait, after=after)
@@ -244,6 +245,9 @@ def receipt(data, *, combined=False):
         if data["collection"]:
             lines.extend(["Collect directly in the same conversation. Only the protected reader speaks for the sender.",
                           data["collection"]])
+            if signed["awaitingAck"]:
+                lines.append("Lost a read? Use /usr/local/lib/itl-pairs/dispatch read --next --recover. "
+                             "Check prior progress before acknowledging each verified ID separately.")
     else:
         lines.append("Signed dispatch unavailable here. Use the existing trusted reader separately.")
     if data["advice"]:
@@ -262,9 +266,16 @@ def decide(room, advice, decision, *, reason="", rev="", until=""):
 
     Use adopt, adapt, already-handled, stale, duplicate, decline or defer. Include
     --reason FILE or --rev FULL_SHA for evidence. Deferral needs a reason and
-    --until handoff or stop. This never executes the suggestion."""
-    room.decide(advice, decision, reason or None, rev or None, until or None)
-    return Answer([f"{advice}  {decision}"], {"advice": advice, "decision": decision})
+    --until handoff or stop. Keep the successor ID for its later offer. An exact
+    retry returns the same link even if the successor has since been settled.
+    This never executes the suggestion."""
+    following = room.decide(advice, decision, reason or None, rev or None, until or None)
+    lines = [f"{advice}  {decision}"]
+    data = {"advice": advice, "decision": decision}
+    if following:
+        lines.append(f"Deferred advice · successor {following} · earliest {until}")
+        data.update(successor=following, earliest=until)
+    return Answer(lines, data)
 
 
 @command("pairs withdraw", CHANGE)

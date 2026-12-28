@@ -11,6 +11,8 @@ from factory import run as cli
 from factory.commands import changes, tests
 import failed_again
 import guard_evidence
+import quick_tests
+import run_evidence
 import test_guard_evidence as fixture
 
 
@@ -55,6 +57,172 @@ class Handoff(unittest.TestCase):
             self.assertEqual(r["tests"][0]["evidence"], "first pass")
             self.assertEqual(r["tests"][0]["attempts"][0]["slot"], "1"*32)
             self.assertEqual([x["execution"] for x in r["records"][0]["guards"]], ["matched", "matched"])
+
+    def test_omissions_stay_with_one_selection_and_never_establish_a_pass(self):
+        g = self.g
+        self.second()
+        groups = {kind: [] for kind in quick_tests.OMISSION_GROUPS}
+        groups["unmatched"] = [[g.path, "Parent.test_old"]]
+        path = g.folder/"quick-filter.json"
+        g.write(path, groups)
+        counts = {k:len(v) for k,v in groups.items()}
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run, files={},
+                                          limit=0.2, tries=3, drawCount=0, draw=[], omissionCounts=counts,
+                                          filterDigest=run_evidence.filter_digest(groups))
+        current, old = self.read(self.other).data["runs"]
+        self.assertEqual(current["quickOmissions"]["unmatched"], [g.path+"::Parent.test_old"])
+        self.assertIsNone(old["quickOmissions"])
+        self.assertIsNone(old["selectedForRemeasurement"])
+        for change in (dict(run=self.other), dict(omissionCounts={}), dict(filterDigest="a"*64),
+                       dict(omissionCounts={**counts, "unmatched":2})):
+            g.doc["quickSelection"] = {**q, **change}
+            self.assertIsNone(self.read().data["runs"][0]["quickOmissions"])
+        for bad in ({**groups, "unmatched":[["/outside/private", "Parent.test_old"]]},
+                    {**groups, "duplicate":groups["unmatched"]}):
+            g.write(path, bad)
+            g.doc["quickSelection"] = dict(q, filterDigest=run_evidence.filter_digest(bad),
+                                           omissionCounts={k:len(v) for k,v in bad.items()})
+            result = self.read()
+            self.assertIsNone(result.data["runs"][0]["quickOmissions"])
+            self.assertNotIn("/outside/private", cli.render(result, as_json=True))
+        path.unlink()
+        self.assertIsNone(self.read().data["runs"][0]["quickOmissions"])
+
+    def test_both_readers_distinguish_quick_policies_without_inferring_a_guard_from_a_pass(self):
+        g = self.g
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run,
+                                          files={}, limit=0.2, tries=3, drawCount=0)
+        request = dict(policy="quick-only", bases=[], only=None, rustTestFilter=False,
+                       timingSha256="a"*64, drawSource="unused")
+        def check(expected, label):
+            report = self.read(selectors=[g.selector])
+            direct = tests.named(g.selector, run=g.run, rev=g.rev)
+            row, = report.data["runs"]
+            self.assertEqual(direct.data["invocation"], row["invocation"])
+            self.assertEqual(row["invocation"]["quickRequest"], expected)
+            for reply in (direct, report):
+                self.assertIn(label, cli.render(reply))
+                self.assertIn("first pass", cli.render(reply))
+                self.assertNotIn("/private", cli.render(reply, as_json=True))
+        check(None, "quick policy unknown")
+        for mode, label in (("ordinary", "ordinary quick run"), ("quick-only", "--quick-only"),
+                            ("no-slow-exceptions", "--quick-only --no-slow-exceptions")):
+            q["request"] = dict(request, policy=mode)
+            check(q["request"], label)
+            q["request"] = dict(request, policy=mode, scopeSha256="b"*64)
+            check(q["request"], label)
+        for bad in (dict(policy="/private"), dict(bases=["a"*40]), dict(only="rust"), dict(rustTestFilter=1),
+                    dict(scopeSha256="/private"), dict(scopeSha256=None), dict(scopeSha256="b"*63),
+                    dict(timingSha256="/private"), dict(drawSource="absent"), dict(extra="/private")):
+            q["request"] = dict(request, **bad)
+            check(None, "quick policy unknown")
+        q.update(request=request, drawCount=1)
+        check(None, "quick policy unknown")
+        q.update(drawCount=0, run=self.other)
+        check(None, "quick policy unknown")
+
+    def test_only_the_receipt_can_identify_the_python_worker_limit(self):
+        g = self.g
+        for workers in ({"python": 4}, {}, None, "private", {"python": True}, {"python": -1}, {"python": "private"}):
+            g.doc["workers"] = workers
+            report = self.read(selectors=[g.selector])
+            direct = tests.named(g.selector, run=g.run, rev=g.rev)
+            info = report.data["runs"][0]["invocation"]
+            self.assertEqual(direct.data["invocation"], info)
+            self.assertEqual(info["pythonJobs"], 4 if workers == {"python": 4} else None)
+            for answer in (direct, report):
+                self.assertEqual("Python worker limit 4" in cli.render(answer), info["pythonJobs"] == 4)
+                self.assertIn("first pass", cli.render(answer))
+                self.assertNotIn("private", cli.render(answer, as_json=True))
+
+    def test_receipt_counts_survive_a_lost_filter_without_naming_unverified_methods(self):
+        g = self.g
+        self.second()
+        pairs = {kind: [] for kind in quick_tests.OMISSION_GROUPS}
+        pairs["default tier"] = [[g.path, "Other.test_slow"]]
+        pairs["unmatched"] = [[g.path, "Other.test_old"]]
+        counts = {key: len(rows) for key, rows in pairs.items()}
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run, files={},
+                                          limit=0.2, tries=3, drawCount=0, draw=[], omissionCounts=counts,
+                                          filterDigest=run_evidence.filter_digest(pairs))
+        path = g.folder/"quick-filter.json"
+
+        def gap(expected, recorded):
+            answer = self.read(self.other, selectors=[g.selector])
+            row, legacy = answer.data["runs"]
+            self.assertEqual(row["recordedOmissionCounts"], recorded)
+            self.assertEqual(row["filterGap"], expected)
+            self.assertIsNone(row["quickOmissions"])
+            self.assertIsNone(legacy["recordedOmissionCounts"])
+            self.assertEqual(row["tests"][0]["evidence"], "first pass")
+            self.assertEqual(row["selectedForRemeasurement"], [])
+            self.assertIn(expected, cli.render(answer))
+            self.assertEqual("recorded counts only" in cli.render(answer), recorded is not None)
+            for text in (cli.render(answer, full=True), cli.render(answer, as_json=True)):
+                self.assertNotIn("Other.test", text)
+                self.assertNotIn("Private", text)
+
+        gap("quick-filter.json missing or unreadable", counts)
+        g.write(path, {**pairs, "unmatched": [[g.path, "Other.test_different"]]})
+        gap("quick-filter.json digest mismatch", counts)
+        g.write(path, pairs)
+        q["omissionCounts"] = {**counts, "default tier": 0, "unmatched": 2}
+        gap("filter groups disagree with recorded counts", q["omissionCounts"])
+        for bad in [True, -1, "Private"]:
+            q["omissionCounts"] = {**counts, "unmatched": bad}
+            gap("invalid omission counts", None)
+        q["omissionCounts"] = counts
+        restored, = self.read().data["runs"]
+        self.assertIsNone(restored["filterGap"])
+        self.assertEqual(restored["recordedOmissionCounts"], counts)
+        self.assertEqual(restored["quickOmissions"]["unmatched"], [g.path+"::Other.test_old"])
+
+    def test_a_matching_digest_cannot_reconcile_a_filter_with_different_choices_or_attempts(self):
+        g = self.g
+        g.shared_guards()
+        inventory = json.loads((g.root / "lib/tests/costs.json").read_bytes())
+        _, roster, names = next(quick_tests.roster(inventory["python"], {g.path}))
+        slow = "Example.test_first"
+        choices = [["filtered", 3, .4] if name == slow else ["timing", 3, .1] for name in names]
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run,
+                                          files={roster: choices}, limit=.2, tries=3, drawCount=0, draw=[])
+
+        def check(gap, method=slow, kind="default tier", file=g.path):
+            groups = {k: [] for k in quick_tests.OMISSION_GROUPS}
+            if method:
+                groups[kind] = [[file, method]]
+                g.write(g.folder / "quick-filter.json", groups)
+                q["filterDigest"] = run_evidence.filter_digest(groups)
+            else:
+                q.pop("filterDigest", None)
+            q["omissionCounts"] = {k: len(v) for k, v in groups.items()}
+            for selectors in ((), (g.selector,)):
+                reply = self.read(selectors=selectors)
+                row, = reply.data["runs"]
+                self.assertEqual(row["filterGap"], gap)
+                self.assertEqual(row["recordedOmissionCounts"], q["omissionCounts"])
+                self.assertEqual(row["selectedForRemeasurement"], [])
+                if gap:
+                    self.assertIsNone(row["quickOmissions"])
+                    self.assertIn(gap, cli.render(reply))
+                    self.assertNotIn(" filtered · ", cli.render(reply, full=True))
+                else:
+                    self.assertEqual(row["quickOmissions"][kind], [file + "::" + method])
+                if selectors:
+                    self.assertEqual(row["tests"][0]["evidence"], "first pass")
+
+        check(None)
+        check("filter conflicts with observed attempt", g.name)
+        check("filter conflicts with method choices", "Example.test_second")
+        check("filter conflicts with method choices", None)
+        check("filter conflicts with recorded tiers or membership", kind="other tier")
+        # Today's changed registration cannot identify the anonymous slots.
+        # Actual observations still count and a namesake in another file stays independent.
+        inventory["python"][-1]["tier"] = "timing"
+        g.write("lib/tests/costs.json", inventory)
+        check(None, "Example.test_second", "unmatched")
+        check(None, g.name, "unmatched", "another.py")
+        check("filter conflicts with observed attempt", g.name, "unmatched")
 
     def test_an_earlier_retry_and_skip_survive_a_later_clean_run(self):
         g = self.g
@@ -167,6 +335,61 @@ class Handoff(unittest.TestCase):
         self.assertIn("more lines with --full", cli.render(answer))
         self.assertIn("mod.T.test_34", cli.render(answer, full=True))
         self.assertEqual(len(answer.data["runs"][0]["python"]["exceptions"]), 35)
+
+    # guards: esc-9eba725e36714482a2ac8c53eddd9db3
+    def test_a_missing_register_keeps_the_other_evidence_and_withholds_credit(self):
+        g = self.g
+        clean = self.read(selectors=[g.selector]).data["runs"][0]
+        self.assertEqual(clean["tests"][0]["evidence"], "first pass")
+        register = g.root / "lib/tests/costs.json"
+        register.unlink()
+        for damage in ("missing", "unreadable"):
+            if damage == "unreadable":
+                register.write_text("bad register")
+            with self.subTest(damage=damage):
+                reply = self.read(selectors=[g.selector])
+                run, = json.loads(cli.render(reply, as_json=True))["runs"]
+                self.assertEqual(run["python"], clean["python"])
+                self.assertEqual(run["replays"], clean["replays"])
+                claim, = run["tests"]
+                self.assertEqual((claim["selector"], claim["tier"], claim["evidence"]), (g.selector, None, "unknown"))
+                self.assertEqual(claim["attempts"], [])
+                named = tests.named(g.selector, run=g.run, rev=g.rev)
+                self.assertNotEqual(named.code, 0)
+                self.assertEqual(named.data["invocation"], run["invocation"])
+                self.assertEqual(named.data["tests"][0]["problem"], claim["problem"])
+                self.assertIn("registration can't be read", cli.render(reply))
+                self.assertNotIn(str(g.root), cli.render(reply, as_json=True))
+        with patch.object(tests.load("named_tests"), "read", side_effect=ValueError("private detail")):
+            unavailable = self.read(selectors=[g.selector])
+            self.assertIn("unknown tier · unknown", cli.render(unavailable))
+            self.assertIn("lookup unavailable", cli.render(unavailable))
+            self.assertNotIn("private detail", cli.render(unavailable, as_json=True))
+
+    def test_named_claims_stay_in_view_across_large_filters_and_unrelated_skips(self):
+        g = self.g
+        groups = {kind: [] for kind in quick_tests.OMISSION_GROUPS}
+        groups["unmatched"] = [[g.path, f"Old.test_{i}"] for i in range(200)]
+        g.write(g.folder / "quick-filter.json", groups)
+        g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run, files={},
+                                       limit=0.2, tries=3, drawCount=0, draw=[], filterDigest=run_evidence.filter_digest(groups),
+                                       omissionCounts={k:len(v) for k,v in groups.items()})
+        for count in (0, 25):
+            cases = [dict(name=g.exact, status="passed")]
+            cases.extend(dict(name=f"mod.T.test_{i}", status="skipped") for i in range(count))
+            g.attempt(cases=cases, planned=[c["name"] for c in cases], skipped=count)
+            reply = self.read(selectors=[g.selector], ids=[g.key])
+            short = cli.render(reply)
+            self.assertIn(g.selector + " · unit · first pass", short)
+            self.assertIn("checked " + g.key, short)
+            self.assertIn("200 unmatched", short)
+            self.assertIn("--full", short)
+            self.assertNotIn("Old.test_", short)
+            full = cli.render(reply, full=True)
+            self.assertEqual(full.count("Old.test_"), 200)
+            self.assertEqual(full.count("mod.T.test_"), count)
+            row, = json.loads(cli.render(reply, as_json=True))["runs"]
+            self.assertEqual(len(row["quickOmissions"]["unmatched"]), 200)
 
     def test_run_id_survives_both_successful_wrappers_without_related_records(self):
         g = self.g

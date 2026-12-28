@@ -1746,6 +1746,7 @@ def run_tier(
     parents=(),
     files=(),
     quick_only=False,
+    no_slow_exceptions=False,
 ):
     """Run one tier and report a verified retry separately from a clean pass.
 
@@ -1757,6 +1758,9 @@ def run_tier(
     retries a file's failed cases, and only those, after other Python files finish and checks that each executed and passed.
     The attempt journal keeps both results.
     """
+    if no_slow_exceptions and not quick_only:
+        print("--no-slow-exceptions requires --quick-only", file=sys.stderr)
+        return 2
     if quick_only and (tier != "default" or slow or only == "rust" or not files and changed is None):
         print(QUICK_ONLY_SCOPE, file=sys.stderr)
         return 2
@@ -1779,25 +1783,38 @@ def run_tier(
         problems = quick_tests.TimingProblems()
         known = quick_tests.times(problems=problems)
         whole = quick_tests.automatic_whole(files) if quick_only else None
+        if no_slow_exceptions:
+            whole = set()
         stop = quick_tests.timing_stop(runs, doc["python"][:registered], doc["python"][registered:],
                                        known, problems, Path(root), files or changed, parents, whole=whole)
         if not stop:
             try:
                 selection = {}
-                once = quick_tests.quick_once() if here else {}
+                once = quick_tests.quick_once(problems=problems) if here and changed else {}
                 runs, _, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
                                                   once, record=(registered, selection), filtered=filtered)
+                selection["request"] = quick_tests.request(problems, parents, files, only, tests, quick_only,
+                                                           no_slow_exceptions, changed=changed, reached=reached,
+                                                           rosters=selection["files"])
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")
         if quick_only and not stop:
-            stop = quick_tests.quick_only_stop(Path(root), runs, doc["python"][:registered], known, again, whole)
+            stop = quick_tests.quick_only_stop(Path(root), runs, doc["python"][:registered], known, again, whole,
+                                               named=bool(files))
             if stop and dry_run:
                 quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
-                                         once if changed else {}, changed_scope)
+                                         once if changed else {}, changed_scope, python_jobs)
+        if selection:
+            selection["draw"] = again
+            selection["omissions"] = quick_tests.omission_groups(filtered, doc["python"][:registered], doc["python"][registered:])
         if stop:
+            if filtered:
+                print(*quick_tests.omissions(filtered, selection["omissions"], None, bool(files)), sep="\n")
             sys.stdout.flush()  # Factory combines both streams and keeps the final diagnostic.
             print(stop, file=sys.stderr)
+            if selection:
+                print(quick_tests.refused_selection(selection, changed_scope), file=sys.stderr)
             return 1
         if again:
             print("  usually left out, now measured again: " + ", ".join(again))
@@ -1808,7 +1825,7 @@ def run_tier(
 
     def show_guards(rows):
         if filtered:
-            print(*quick_tests.omissions(filtered, doc["python"][:registered], doc["python"][registered:], rows, bool(files)), sep="\n")
+            print(*quick_tests.omissions(filtered, selection["omissions"], rows, bool(files)), sep="\n")
         if rows:
             import guard_evidence
 
@@ -1816,7 +1833,7 @@ def run_tier(
 
     if dry_run and selection is not None and only != "rust":
         quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
-                                 once if changed else {}, changed_scope)
+                                 once if changed else {}, changed_scope, python_jobs)
     if part:
         if not runs and not replay_only:
             if dry_run:
@@ -2160,6 +2177,7 @@ def main(argv=None):
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
     r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons, show selected Python exceptions and print commands without running them. "
+                   "Compare the Quick request scope digest with the saved run. A timing stop lists affected methods and discovery gaps. "
                    "An execution repeats these checks and makes its own draw for remeasurement")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",
@@ -2167,12 +2185,16 @@ def main(argv=None):
                         "machine's, at most 4, and one per 1.5 GB of $VERIFY_MEMORY_LIMIT_MB); 1 is plain cargo "
                         "test, one binary after another")
     r.add_argument("--python-jobs", type=int, default=PYTHON_JOBS, metavar="N",
-                   help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
+                   help=f"Python worker limit (default {PYTHON_JOBS}). Use the same limit at preview and launch. "
+                        "This does not limit the separate replay or Rust processes")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
     r.add_argument("--quick-only", action="store_true",
                    help="with files or --changed/--from, refuse the entire request before launch for a retained slow "
                         "Python method or an unresolved conflict. Only the three automatic whole suites are exempt. "
-                        "Preview first. Each invocation checks its own draw. Rust timings are outside this check.")
+                        "Preview first. A refusal after selection reports its own draw and filter counts. "
+                        "Rust timings are outside this check.")
+    r.add_argument("--no-slow-exceptions", action="store_true",
+                   help="with --quick-only, check the three automatic suites too when all slower methods are excluded")
     r.add_argument("--changed", action="store_true", help="only the quick tests that what changed in @ (jj diff) reaches, "
                    "also through other modules; cargo test when lib/ or engine/ changed. A case's own file "
                    "(verification/projects/OWNER/REPO/NUMBER/...) chooses the tests of its case alone. When @ is a merge, "
@@ -2244,6 +2266,8 @@ def main(argv=None):
         run_evidence.report()
         return 0
     if a.command == "run":
+        if a.no_slow_exceptions and not a.quick_only:
+            p.error("--no-slow-exceptions requires --quick-only")
         if a.quick_only and (a.whole or a.slow or a.tier != "default" or a.only == "rust" or not (a.changed or a.since or a.files)):
             p.error(QUICK_ONLY_SCOPE)
         if a.slow and not (a.changed or a.since):
@@ -2275,7 +2299,8 @@ def main(argv=None):
                 return 1
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
-                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files, quick_only=a.quick_only)
+                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files,
+                            quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -2295,7 +2320,7 @@ def main(argv=None):
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
                         workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents, files=files,
-                        quick_only=a.quick_only)
+                        quick_only=a.quick_only, no_slow_exceptions=a.no_slow_exceptions)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

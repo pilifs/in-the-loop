@@ -75,6 +75,58 @@ class QuickOnly(unittest.TestCase):
         self.assertEqual(self.ask([0, 1]).code, 0)  # The old command still draws and runs it.
         self.assertEqual(f.workers[-1], [f.a])
 
+    def test_a_refusal_keeps_the_whole_draw_separate_from_the_conflicts(self):
+        f = self.f
+        f.times[f.a]["Twin.test_earlier"] = [0.7]*3
+        f.times[f.a]["Twin.test_other"] = [0.5]*3
+        rows = [self.a, self.b, dict(self.a, name="Twin.test_other")]
+        # Keep a tier skip in the draw, ahead of the one actual conflict.
+        f.shuffle.side_effect = lambda cases: cases.reverse()
+        preview = self.ask([1, 0], preview=True, quick_only=True, rows=rows)
+        self.assertEqual(preview.code, 0)
+        actual = self.ask([0, 0], quick_only=True, rows=rows)
+        self.assertEqual(actual.code, 1)
+        self.assertEqual(f.workers, [])
+        self.assertFalse(run_evidence.home().exists())
+        names = [file+"::"+f.name for file in (f.b, f.a)]
+        ok = tests.Said(0, "", f.root/"other")
+        with (patch.object(tests, "tool", return_value=actual),
+              patch.object(changes, "tool", side_effect=lambda p,*a: actual if p == tests.RUNNER and a[0] == "run" else ok),
+              patch.object(tests, "handoff", return_value=([], {}))):
+            direct, combined = tests.run_tests(quick_only=True), changes.check(quick_only=True)
+        for answer in (direct, combined):
+            data = answer.data if answer is direct else answer.data["tests"]
+            self.assertEqual(answer.code, 1)
+            self.assertTrue({"run", "selectedForRemeasurement", "quickOmissions"}.isdisjoint(data))
+            self.assertIn(names[1], data["quickStop"][0])
+            self.assertNotIn(names[0], "\n".join(data["quickStop"]))
+            selection = data["refusedSelection"]
+            self.assertEqual(selection["draw"], names)
+            self.assertEqual(selection["request"]["policy"], "quick-only")
+            line, = [s for s in preview.text.splitlines() if s.startswith("  Quick request · ")]
+            self.assertEqual(selection["request"], json.loads(line.split(" · ")[1]))
+            self.assertEqual(selection["omissionCounts"], {"default tier":1, "other tier":0, "duplicate":0,
+                                                            "ambiguous":0, "discovered only":0, "unmatched":1})
+            short = cli.render(answer)
+            self.assertIn("2 drawn", short)
+            self.assertIn("2 filtered timing names", short)
+            self.assertIn(str(actual.log), short)
+            self.assertNotIn(names[0], short)
+            self.assertIn(names[0], cli.render(answer, full=True))
+            self.assertNotIn("Twin.test_earlier", cli.render(answer, as_json=True))
+        self.assertEqual(tests.account(actual.text), {})
+        header, marker, raw = actual.text.rpartition(quick.REFUSED)
+        self.assertTrue(marker)
+        for damaged in (header, header+marker+"{", "ITL test run "+("a"*32)+"\n"+actual.text):
+            report = {}
+            tests.keep_refusal(tests.Said(1, damaged, actual.log), report)
+            self.assertNotIn("refusedSelection", report)
+        unsafe = dict(json.loads(raw), draw=[names[0], "/private/unknown.py::Twin.test_old"])
+        report = {}
+        tests.keep_refusal(tests.Said(1, header+marker+json.dumps(unsafe), actual.log), report)
+        self.assertIsNone(report["refusedSelection"]["draw"])
+        self.assertNotIn("/private", json.dumps(report))
+
     def test_only_automatic_inclusion_of_the_three_named_suites_is_exempt(self):
         f = self.f
         rows = []
@@ -263,6 +315,7 @@ class Refusal(test_quick_history.QuickFixture):
             stopped = self.invoke(*request, "--quick-only")
             self.assertEqual(stopped.code, 1)
             self.assertIn("missing timing history", stopped.text)
+            self.assertNotIn(quick.REFUSED, stopped.text)
 
     def test_both_factory_wrappers_report_the_stop_and_other_checks(self):
         fixed = quick.EVERYWHERE[0]
@@ -298,6 +351,73 @@ class Refusal(test_quick_history.QuickFixture):
         self.assertEqual(commands[::2], [("run",fixed,"--quick-only"),
                                          ("run","--changed","--from","base","--quick-only"),
                                          ("run","--changed","--from","base","--quick-only")])
+
+    def test_a_stricter_assignment_checks_the_automatic_suites_through_both_wrappers(self):
+        fixed = quick.EVERYWHERE[0]
+        path = self.root/fixed
+        path.parent.mkdir(parents=True)
+        path.write_text(self.source)
+        self.rows = [dict(file=fixed, name=self.slow, tier="unit")]
+        self.path.write_text(json.dumps({fixed:self.samples[self.file]}))
+        strict = ["--quick-only", "--no-slow-exceptions"]
+        self.assertIn("automatic whole suite", self.preview("--changed", "--quick-only"))
+        self.assertEqual(self.invoke("--changed", *strict, "--dry-run").code, 1)
+        def tool(path, *args, **kw):
+            if path == tests.RUNNER and args[0] == "run":
+                self.assertEqual(list(args[1:]), ["--changed", *strict])
+                return self.invoke(*args[1:])
+            return tests.Said(0, "", self.root/"other")
+        with patch.object(tests, "tool", tool), patch.object(changes, "tool", tool), patch.object(tests, "handoff", return_value=([], {})):
+            for words in (["test", "run"], ["change", "check"]):
+                shown = []
+                self.assertEqual(cli.run([*words, *strict], out=shown.append), 1)
+                self.assertIn("automatic suite under --no-slow-exceptions", shown[0])
+                self.assertIn(fixed+"::"+self.slow, shown[0])
+                self.assertEqual(cli.run([*words, strict[-1]], err=lambda _: None), 2)
+
+    def test_factory_forwards_the_previewed_worker_limit_and_marks_python_only_coverage(self):
+        flags = ["--quick-only", "--no-slow-exceptions", "--python-jobs", "4", "--only", "python"]
+        preview = self.invoke("--changed", *flags, "--dry-run")
+        self.assertEqual(preview.code, 1)
+        self.assertIn("Python worker limit · 4", preview.text)
+        commands = []
+        ok = tests.Said(0, "ITL test evidence {\"suites\":[]}\ndefault tier: 2 of 2 passed", self.root/"log")
+
+        def tool(path, *args, **options):
+            if path == tests.RUNNER and args[0] == "run":
+                commands.append(args)
+                return self.invoke(*args[1:]) if refuse else ok
+            self.assertTrue({"--only", "--python-jobs"}.isdisjoint(args))
+            return tests.Said(0, "", self.root/"other")
+
+        with (patch.object(tests, "tool", tool), patch.object(changes, "tool", tool),
+              patch.object(tests, "handoff", return_value=([], {}))):
+            for refuse in (True, False):
+                for words in (["test", "run"], ["change", "check"]):
+                    answer = cli._answer(cli.TABLE[" ".join(words)], flags)
+                    self.assertEqual(answer.code, int(refuse))
+                    self.assertEqual(commands[-1], ("run", "--changed", *flags))
+                    self.assertIn("Python only · check Rust separately", cli.render(answer))
+                    self.assertNotIn("change commit", cli.render(answer))
+                    data = answer.data if words[0] == "test" else answer.data["tests"]
+                    self.assertEqual((data["requestedPythonJobs"], data["requestedOnly"]), (4, "python"))
+                    if refuse:
+                        self.assertIn(self.file+"::"+self.slow, data["quickStop"][0])
+                        self.assertNotIn("run", data)
+            named = tests.run_tests(self.file, python_jobs="1", quick_only=True)
+            self.assertEqual(commands[-1], ("run", self.file, "--quick-only", "--python-jobs", "1"))
+            self.assertNotIn("requestedOnly", named.data)
+            self.assertEqual(len(commands), 5)
+
+    def test_invalid_worker_or_language_choices_cannot_launch_another_scope(self):
+        with (patch.object(tests, "tool", side_effect=AssertionError("launched")),
+              patch.object(changes, "tool", side_effect=AssertionError("launched"))):
+            for words in (["test", "run"], ["change", "check"]):
+                for args in (["--only", "rust"], ["--only", ""], ["--python-jobs", "0"],
+                             ["--python-jobs", "-1"], ["--python-jobs", "two"]):
+                    with self.subTest(words=words, args=args):
+                        self.assertEqual(cli.run([*words, "--quick-only", *args], err=lambda _: None), 2)
+            self.assertEqual(cli.run(["test", "run", self.file, "--only", "python"], err=lambda _: None), 2)
 
     def test_reject_incompatible_requests_before_any_run(self):
         for args in ([], ["--whole"], ["--changed","--slow"], ["--changed","--tier","unit"],
@@ -346,4 +466,6 @@ class Refusal(test_quick_history.QuickFixture):
             short = cli.render(answer)
             self.assertEqual([name for name in ids if name in short], ids[:3])
             self.assertIn("17 more", short)
+            self.assertIn(str(stopped.log), short)
+            self.assertEqual(data["refusedSelection"]["draw"], [])
             self.assertNotIn("run", data)

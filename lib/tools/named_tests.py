@@ -18,7 +18,60 @@ def _tree(value):
     return value if isinstance(value, str) and re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?", value) else None
 
 
-def _invocation(doc, covered):
+def _request(saved, scope, draws):
+    """Optional quick-run inputs. Missing or inconsistent metadata cannot establish the requested policy."""
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+
+    fields = {"policy", "bases", "only", "rustTestFilter", "timingSha256", "drawSource"}
+    if not isinstance(saved, dict) or set(saved) - {"scopeSha256"} != fields:
+        return None
+    if "scopeSha256" in saved and not digest(saved["scopeSha256"]):
+        return None
+    policy, bases, only = saved["policy"], saved["bases"], saved["only"]
+    if (policy not in ("ordinary", "quick-only", "no-slow-exceptions") or only not in (None, "python", "rust")
+            or only == "rust" and policy != "ordinary" or type(saved["rustTestFilter"]) is not bool
+            or saved["timingSha256"] is not None and not digest(saved["timingSha256"])
+            or saved["drawSource"] not in ("absent", "unavailable", "unused") and not digest(saved["drawSource"])):
+        return None
+    if draws and (not digest(saved["drawSource"]) or saved["timingSha256"] is None):
+        return None
+    if scope == "files-quick":
+        if bases != [] or only or saved["rustTestFilter"] or saved["drawSource"] != "unused":
+            return None
+    elif bases is not None and (not isinstance(bases, list) or not bases or not all(map(_tree, bases))):
+        return None
+    return saved
+
+
+def _inventory(root):
+    try:
+        inventory = json.loads((Path(root) / test_costs.INVENTORY_PATH).read_bytes())
+    except (OSError, ValueError, RecursionError):
+        return {}
+    return inventory if isinstance(inventory, dict) else {}
+
+
+def _registrations(inventory):
+    rows = inventory.get("python")
+    if not isinstance(rows, list):
+        return []
+    return [r for r in rows if isinstance(r, dict) and isinstance(r.get("file"), str)
+            and isinstance(r.get("name"), str)]
+
+
+def _choices(selection, registered):
+    """Only a matching registration key identifies the methods in a receipt's anonymous slots."""
+    for file, key, names in quick_tests.roster(registered, {r["file"] for r in registered}):
+        choices = selection["files"].get(key)
+        if not isinstance(choices, list) or len(choices) != len(names):
+            continue
+        for name, item in zip(names, choices):
+            if isinstance(item, list) and len(item) == 3:
+                yield file, name, item[0]
+
+
+def _invocation(doc, covered, inventory):
     """Only disclose known fields of a receipt, never paths, command arguments or unrelated selectors."""
     scope = doc.get("scope")
     quick = ("files-quick", "changed-quick")
@@ -28,9 +81,14 @@ def _invocation(doc, covered):
                 endTree=_tree(doc.get("endTree")), covered=covered,
                 treeVerified=doc.get("treeVerified") if type(doc.get("treeVerified")) is bool else None,
                 result=result if result in ("clean-pass", "verified-retry", "failed/incomplete", "incomplete") else None)
+    if scope in quick:
+        info["quickRequest"] = None
+        workers = doc.get("workers")
+        limit = workers.get("python") if isinstance(workers, dict) else None
+        info["pythonJobs"] = limit if type(limit) is int and limit > 0 else None
     if "quickSelection" not in doc:
         info["selectionGap"] = "not a quick selection" if scope in other else "selection not recorded"
-        return info, {}
+        return info, {}, set()
     q = doc["quickSelection"]
     # Version 1 uses three samples and a strict 0.2 second threshold. A policy change needs a new
     # format version. Never interpret an older selection using the current machine's settings.
@@ -40,9 +98,26 @@ def _invocation(doc, covered):
             or q.get("limit") != 0.2 or q.get("tries") != 3
             or type(q.get("drawCount")) is not int or q["drawCount"] < 0 or not isinstance(q.get("files"), dict)):
         info["selectionGap"] = "invalid or mismatched selection"
-        return info, {}
-    info.update(drawCount=q["drawCount"], limitSeconds=q["limit"], tries=q["tries"])
-    return info, q["files"]
+        return info, {}, set()
+    info.update(drawCount=q["drawCount"], limitSeconds=q["limit"], tries=q["tries"],
+                quickRequest=_request(q.get("request"), scope, q["drawCount"]))
+    draw = quick_tests.recorded_draw(q)
+    conflicts = set()
+    if draw:
+        drawn = set(draw)
+        for file, name, choice in _choices(q, _registrations(inventory)):
+            selector = file + "::" + name
+            if (choice == "drawn") != (selector in drawn):
+                conflicts.add(selector)
+    if conflicts or not q["drawCount"] and any(
+            isinstance(item, list) and item and item[0] == "drawn"
+            for choices in q["files"].values() if isinstance(choices, list) for item in choices):
+        info["drawGap"] = "recorded draw conflicts with method choices"
+    elif scope == "files-quick" and q["drawCount"]:
+        info["drawGap"] = "named files have no draw"
+    elif draw is None and (q["drawCount"] or "draw" in q):
+        info["drawGap"] = "draw order unavailable"
+    return info, q["files"], conflicts
 
 
 def _unknown(reason):
@@ -85,12 +160,13 @@ def _selection(info, files, group, row, selected):
                 roster=key, position=pos)
 
 
-def read(root, run, rev, selectors, *, receipt=None):
+def read(root, run, rev, selectors, *, receipt=None, inventory=None):
     """One row for each of SELECTORS, FILE.py::Class.test, with its result in RUN if that run covers the commit REV.
 
     A name that can't be resolved, a test file that isn't the one of REV and an unreadable attempt stay with their own row."""
     root, sources = Path(root).resolve(), {}
-    inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+    if inventory is None:
+        inventory = _inventory(root)
     rows = [dict(selector=selector, execution="unavailable", evidence="unknown", attempts=[]) for selector in dict.fromkeys(selectors)]
     for row in rows:
         try:
@@ -109,14 +185,18 @@ def read(root, run, rev, selectors, *, receipt=None):
     _, doc = receipt
     if not isinstance(doc, dict) or doc.get("id") != run or doc.get("schema") != "test-run/v1":
         return data
-    info, files = _invocation(doc, "problem" not in data)
+    info, files, conflicts = _invocation(doc, "problem" not in data, inventory)
     data["invocation"] = info
     found = [row for row in found if "problem" not in row]
+    if not found:
+        return data
     targets = {row["target"] for row in found}
     groups = {f: (key, names) for f, key, names in quick_tests.roster(inventory["python"], targets)}
     _, attempts, _ = failed_again._read(run, targets, receipt=receipt)
     for row in found:
         row["selection"] = _selection(info, files, groups[row["target"]], row, doc.get("selected"))
+        if row["selector"] in conflicts:
+            row["selection"] = _unknown(info["drawGap"])
         observed = failed_again._case(attempts, row["target"], row["name"], references=True)
         choice = row["selection"]
         first = observed[0]

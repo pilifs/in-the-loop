@@ -69,6 +69,16 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A timing refusal names only affected candidates and incomplete discovery from that invocation, without drawing or launching.",
+      "tests": [
+        "lib/tools/test_quick_history.py::TimingHistory.test_a_stop_before_the_draw_names_only_affected_methods_and_unresolved_discovery",
+        "lib/tools/test_quick_history.py::TimingHistory.test_a_timing_gap_never_quotes_an_unusable_identity_or_a_sample"
+      ],
+      "reason": "Supply one valid neighbor, a damaged sibling, stale timings, another tier and a discovery marker. Check the same refused output through both wrappers and replace invalid identifiers. A saved pass has no such diagnostics.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_both_short_factory_answers_lead_with_the_stop_and_keep_the_failure"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "The three automatic suites remain distinct from a named request or a newly unconditional file.",
       "tests": [
         "lib/tools/test_quick_history.py::Preview.test_automatic_named_and_additional_whole_files_are_distinct"
@@ -93,6 +103,15 @@
       ],
       "reason": "Count calls and compare the complete set with the fixture, including a namesake in an entirely filtered file.",
       "alternative": "lib/tools/test_quick_history.py::Preview.test_history_boundary_incomplete_discovery_and_a_valid_neighbor"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The preview extraction command documented in lib/README.md keeps every Quick Python preview header line through the redraw/non-permission line without swallowing Preview 1/.",
+      "tests": [
+        "lib/tools/test_quick_history.py::Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows"
+      ],
+      "reason": "Extract the documented sed offset from lib/README.md and slice both --changed and named-file previews from show_preview, with offset - 1 as a negative control. A saved full-output assertion alone does not test the guide's fixed line slice.",
+      "alternative": "lib/tools/test_quick_history.py::Preview.test_the_same_draw_exposes_other_tier_skips_and_every_long_list_member"
     },
     {
       "strategy": "deterministic test",

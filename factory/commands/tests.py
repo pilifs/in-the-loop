@@ -240,6 +240,32 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     return Answer(lines, data, code=0 if matched else NO)
 
 
+def _quick_request(info):
+    if "quickRequest" not in info:
+        return ""
+    jobs = f" · Python worker limit {info['pythonJobs']}" if info.get("pythonJobs") else ""
+    request = info["quickRequest"]
+    if request is None:
+        return " · quick policy unknown" + jobs
+    policy = {"ordinary": "ordinary quick run", "quick-only": "--quick-only",
+              "no-slow-exceptions": "--quick-only --no-slow-exceptions"}[request["policy"]]
+    language = " --only " + request["only"] if request["only"] else ""
+    filtered = " · Rust test filter supplied" if request["rustTestFilter"] else ""
+    bases = request["bases"]
+    comparison = " · comparison unknown" if bases is None else ""
+    if bases:
+        comparison = " · against " + ", ".join(bases)
+    return f" · {policy}{language}{filtered}{comparison}{jobs}"
+
+
+def _draw_summary(info):
+    if "selectionGap" in info:
+        return info["selectionGap"]
+    if "drawGap" in info:
+        return f"{info['drawCount']} recorded · {info['drawGap']}"
+    return f"{info['drawCount']} drawn"
+
+
 @command("test named")
 def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     """See what one saved run shows about Python tests that you name.
@@ -247,7 +273,8 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
     pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
     what is missing. Recorded quick choices and timings describe selection only. --json includes the tested tree,
-    coverage and attempt references. Uncovered observations give no credit. Exit 0 needs a first pass of every test.
+    coverage, quick policy, scope digest, Python worker limit when recorded, and attempt references. Uncovered observations give no credit.
+    Check drawGap for a missing order or a conflict with method choices. Exit 0 needs a first pass of every test.
     No log or other run is read, and nothing runs."""
     if not tests:
         raise Refused("name at least one test as FILE.py::Class.test", WRONG)
@@ -262,8 +289,8 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
         lines.append(f"  {data['problem']}")
     info = data.get("invocation", {})
     if info:
-        draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
-        lines.append(f"  {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · {draw}")
+        draw = _draw_summary(info)
+        lines.append(f"  {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · {draw}" + _quick_request(info))
     for row in rows:
         lines.append(" · ".join(filter(None, (f"  {row['evidence']}", row.get("tier"), row["selector"], _attempts(row["attempts"]), row.get("problem")))))
         if parts := row.get("uncreditedAttempts"):
@@ -286,24 +313,44 @@ def _references(parts):
     return ", ".join(_attempts([p]) + (" " + p["slot"] if "slot" in p else "") for p in parts)
 
 
-def _handoff_lines(data):
+def _handoff_answer(data):
     args = ["python3", "factory", "test", "handoff", *(r["run"] for r in data["runs"]), "--rev", data["revision"]]
     for flag, key in (("--test", "selectors"), ("--escape", "escapes")):
         if data[key]:
             args.extend([flag, *data[key]])
     data["command"] = " ".join(args)
     lines = [data["command"], f"Requested tree {data['tree']} · separate runs · counts are observations only"]
-    failures, exceptions, details, totals = [], [], [], []
+    failures, claims, checks = [], [], []
+    exceptions, details, totals, filters = [], [], [], []
     for number, row in enumerate(data["runs"], 1):
         label = f"[{number}]"
         run, info = row["run"], row["invocation"]
         if not info:
             lines.append(f"{label} {run} · {row['problem']} · scope, tree and selection unknown · no credit")
             continue
-        draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
+        draw = _draw_summary(info)
         coverage = "tree covered" if info["covered"] else "no credit"
         lines.append(f"{label} {run} · {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · "
-                     f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}")
+                     f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}" + _quick_request(info))
+        omitted = row["quickOmissions"]
+        if omitted is None:
+            lines[-1] += " · filter names unavailable"
+            if row["filterGap"] != info.get("selectionGap"):
+                lines[-1] += f" · {row['filterGap']}"
+            if row["recordedOmissionCounts"] is not None:
+                counts = ", ".join(f"{n} {kind}" for kind, n in row["recordedOmissionCounts"].items())
+                lines[-1] += f" · recorded counts only ({counts})"
+        else:
+            counts = ", ".join(f"{len(names)} {kind}" for kind, names in omitted.items())
+            lines[-1] += f" · filtered timing names ({counts}) · runtime membership unverified"
+            if any(omitted.values()):
+                lines[-1] += " · names with --full"
+            for kind, names in omitted.items():
+                filters.extend(f"{label} filtered · {kind} · {name}" for name in names)
+        if row["selectedForRemeasurement"]:
+            details.append(f"{label} draw · " + ", ".join(row["selectedForRemeasurement"]))
+        elif info.get("drawCount") and "drawGap" not in info:
+            lines[-1] += " · draw order unavailable"
         if row["problem"]:
             exceptions.append(f"{label} {row['problem']} · ending tree {info['endTree'] or '?'}")
         py = row["python"]
@@ -340,6 +387,11 @@ def _handoff_lines(data):
         else:
             gaps = sum(g["status"] != "matched" for g in saved)
             lines[-1] += f" · recorded guard gaps {gaps}/{len(saved)}"
+            if any(g["status"] in ("unknown", "ambiguous") for g in saved):
+                lines[-1] += " · filtered guards uncertain"
+            else:
+                filtered = [g["selector"] for g in saved if g["status"] == "time filter" and ".py::" in g["selector"]]
+                lines[-1] += f" · filtered Python guards {len(set(filtered))} distinct selectors, {len(filtered)} links"
             for g in saved:
                 into = details if g["status"] == "matched" else exceptions
                 into.append(f"{label} recorded guard #{g['position']} {g['escape'] or '?'} {g['selector'] or '?'} · {g['status']}")
@@ -349,10 +401,9 @@ def _handoff_lines(data):
         for r in row["records"]:
             if r["problem"] or r["needs"]:
                 reason = r["problem"] or "register needs · " + ", ".join(r["needs"])
-                exceptions.append(f"{label} {r['id']} · {reason}")
+                checks.append(f"{label} {r['id']} · {reason}")
             for g in r["guards"]:
-                into = details if g["execution"] == "matched" else exceptions
-                into.append(f"{label} checked {r['id']} {g['selector'] or '?'} · {g['execution']}")
+                checks.append(f"{label} checked {r['id']} {g['selector'] or '?'} · {g['execution']}")
         if row["tests"]:
             other = sum(test["evidence"] != "first pass" for test in row["tests"])
             lines[-1] += f" · named without first pass {other}/{len(row['tests'])}"
@@ -362,13 +413,13 @@ def _handoff_lines(data):
             heard = _references(test["attempts"])
             if test.get("uncreditedAttempts"):
                 heard = "run only, no credit · " + _references(test["uncreditedAttempts"])
-            into = details if test["evidence"] == "first pass" else exceptions
             problem = " · " + test["problem"] if "problem" in test else ""
-            into.append(f"{label} {test['selector']} · {test['tier'] or 'unknown tier'} · {test['evidence']} · "
-                        f"{heard or 'no attempt evidence'}{problem} · selection {choice['state']}{why}")
+            claims.append(f"{label} {test['selector']} · {test['tier'] or 'unknown tier'} · {test['evidence']} · "
+                          f"{heard or 'no attempt evidence'}{problem} · selection {choice['state']}{why}")
             if "warning" in choice:
-                exceptions.append(f"{label} {test['selector']} · {choice['warning']}")
-    return [*lines, *failures, *exceptions, *details, *totals]
+                claims.append(f"{label} {test['selector']} · {choice['warning']}")
+    # The CLI bounds lines, not characters. A single filter group can contain thousands of selectors.
+    return Answer([*lines, *failures, *claims, *checks, *exceptions, *details, *totals], data, details=tuple(filters))
 
 
 @command("test handoff")
@@ -377,7 +428,10 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
 
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
-    Each run stands alone. Repeated IDs count once. Use --full for every exception and slot or --json for structured evidence.
+    Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
+    Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and Python worker limit.
+    A missing filter list or a conflict with method choices or attempts leaves only recorded counts and a gap.
+    Check invocation.drawGap before relying on the draw order.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
         data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)
@@ -385,7 +439,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
         raise Refused(str(error), WRONG) from None
     except LookupError:
         raise Refused("requested revision unavailable") from None
-    return Answer(_handoff_lines(data), data)
+    return _handoff_answer(data)
 
 
 def account(text: str) -> dict:
@@ -406,6 +460,10 @@ def account(text: str) -> dict:
                 or not isinstance(draw, list)
                 or not all(isinstance(name, str) and name.isprintable() and ".py::" in name for name in draw)):
             del data["selectedForRemeasurement"]
+    counts = data.get("quickOmissions")
+    if ("selectedForRemeasurement" not in data or not isinstance(counts, dict)
+            or any(type(n) is not int or n < 0 for n in counts.values())):
+        data.pop("quickOmissions", None)
     return data
 
 
@@ -484,21 +542,56 @@ def handoff(files, since, output):
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
-STOP_LINES = 4  # first identity, guidance, two more identities
+STOP_LINES = 4  # summary, guidance and two more rows
 
 
-def quick_stop(run: Said, *, full=False) -> list[str]:
-    """The selector refuses before there is a test receipt. Keep the reason and recovery together."""
+def _refusal(run: Said):
+    """Keep a completed draw apart from the conflicts. Earlier stops have neither a draw nor a receipt."""
     lines = run.text.rstrip().splitlines() if run.code else []
+    if any(line.startswith(("ITL test run ", "ITL test evidence ")) for line in lines):
+        return [], None
     for i, line in enumerate(lines):
-        if line.startswith("Quick tests stopped before launch") and not account(run.text):
+        if line.startswith("Quick tests stopped before launch"):
             stop = lines[i:i + 2]
-            if line.startswith("Quick tests stopped before launch · --quick-only · "):
+            if " timing history · " in line:
+                stop.extend(s for s in lines[i+2:] if s.startswith("  Timing gap · "))
+            elif line.startswith("Quick tests stopped before launch · --quick-only · "):
                 stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
-            if not full and len(stop) > STOP_LINES:
-                return [*stop[:STOP_LINES], f"  {len(stop)-STOP_LINES} more quick-only details"]
-            return stop
-    return []
+                prefix = load("quick_tests").REFUSED
+                if len(lines) == i + len(stop) + 1 and lines[-1].startswith(prefix):
+                    try:
+                        return stop, load("handoff_evidence").refusal(json.loads(lines[-1][len(prefix):]))
+                    except (ValueError, RecursionError):
+                        pass
+            return stop, None
+    return [], None
+
+
+def quick_stop(run: Said) -> list[str]:
+    stop, selection = _refusal(run)
+    summary = stop[:STOP_LINES]
+    if selection:
+        total = sum(selection["omissionCounts"].values())
+        summary.append(f"  Refused before launch · {selection['drawCount']} drawn · {total} filtered timing names")
+    if len(stop) > STOP_LINES:
+        if stop[STOP_LINES].startswith("  Timing gap · "):
+            summary.append(f"  {len(stop)-STOP_LINES} more timing gaps in {run.log} · stopped before the draw")
+        else:
+            summary.append(f"  {len(stop)-STOP_LINES} more quick-only details in {run.log} · do not redraw")
+    elif selection:
+        summary.append(f"  Refused selection in {run.log} · do not redraw")
+    return summary
+
+
+def keep_refusal(run: Said, report: dict) -> tuple:
+    stop, selection = _refusal(run)
+    if stop:
+        report["quickStop"] = stop
+    details = stop[STOP_LINES:]
+    if selection:
+        report["refusedSelection"] = selection
+        details.append(load("quick_tests").REFUSED + json.dumps(selection))
+    return tuple(details)
 
 
 def show_draw(lines, data):
@@ -535,7 +628,11 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
         lines.extend(row for row in end if row.startswith(("  Quick filter · ", "  Filtered Python guards · ")))
     # Earlier runners printed a single raw count before launch. Keep its original wording.
     before = run.text.partition("ITL test run ")[0].splitlines()
-    lines.extend(row for row in before if row.strip()[:1].isdigit() and " tests that take over " in row)
+    legacy = [row for row in before if row.strip()[:1].isdigit() and " tests that take over " in row]
+    if legacy:
+        lines.extend([*legacy, "  Legacy timing count only · registrations and runtime membership unverified"])
+    if any(data.get("quickOmissions", {}).values()):
+        lines.append(f"  Filtered names · python3 factory test handoff {data['run']} --rev COMMIT --full")
     if saved := data.get("replaySummary"):
         counts = saved["counts"]
         detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))
@@ -556,30 +653,66 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
     return show_draw(lines, data) if with_draw else lines
 
 
+def quick_flags(quick_only, no_slow_exceptions, python_jobs, only):
+    if no_slow_exceptions and not quick_only:
+        raise Refused("--no-slow-exceptions requires --quick-only", WRONG)
+    flags = []
+    if quick_only:
+        flags.append("--quick-only")
+    if no_slow_exceptions:
+        flags.append("--no-slow-exceptions")
+    if python_jobs is not None:
+        try:
+            limit = int(str(python_jobs))
+        except ValueError:
+            limit = 0
+        if limit <= 0:
+            raise Refused("--python-jobs needs a positive integer", WRONG)
+        flags.extend(("--python-jobs", str(limit)))
+    if only is not None:
+        if only != "python":
+            raise Refused("Use --only python for a Python change check. See lib/README.md for Rust alone.", WRONG)
+        flags.extend(("--only", only))
+    return tuple(flags)
+
+
+def requested_limits(lines, data, python_jobs, only):
+    """Keep explicit limits visible even on refusal. A request cannot establish how many workers ran."""
+    if only:
+        lines[0] += " · Python only · check Rust separately"
+        data["requestedOnly"] = only
+    if python_jobs is not None:
+        lines[0] += f" · requested Python worker limit {int(python_jobs)}"
+        data["requestedPythonJobs"] = int(python_jobs)
+
+
 @command("test run", START, replaces=["test_costs.py run --changed"])
-def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False):
+def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False, no_slow_exceptions=False,
+              python_jobs: "N" = None, only: "python" = None):
     """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
-    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out.
+    longer and the whole recorded history. Only the user decides when those run. A named whole suite bypasses filtering.
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
-    After previewing, use --quick-only to stop the whole request on a retained slow Python method or an
-    uncertain conflict. Only automatic inclusion of the three whole suites is exempt. Rust timings are outside this check.
+    Use the same --python-jobs N at preview and launch to limit Python test workers.
+    With a change or series, --only python leaves Rust checks separate. Keep any required replays.
+    Use --full or --json on the original call for all affected timing names and discovery gaps.
+    Quick-only assignments require preview and --quick-only to stop the whole request on a retained slow Python method
+    or an uncertain conflict. Add --no-slow-exceptions to check even the three automatic suites. Rust timings are outside this check.
+    After a refusal, the original log has the draw and filter counts if selection finished. Never redraw to recover them.
     Selections for remeasurement describe this run's draw. They do not show whether a case ran or passed.
     See lib/README.md for recovery."""
     if quick_only and slow:
         raise Refused("--quick-only and --slow cannot be combined", WRONG)
-    if files and (from_ or slow):
-        raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
+    if files and (from_ or slow or only is not None):
+        raise Refused("name test files, or choose by the change with --from, --only python or --slow", WRONG)
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
-    done = tool(RUNNER, "run", *which, *(["--quick-only"] if quick_only else []), slow=True)
+    done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions, python_jobs, only), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
-    details = ()
-    if quick_only and (stop := quick_stop(done, full=True)):
-        report["quickStop"] = stop
-        details = tuple(stop[STOP_LINES:])
+    requested_limits(lines, report, python_jobs, only)
+    details = keep_refusal(done, report)
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
     return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)

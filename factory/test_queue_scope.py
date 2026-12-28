@@ -334,3 +334,10 @@ class QueueScope(unittest.TestCase):
         self.assertRaises(Problem, rule.exact, doc, units, [{}])
         doc["sections"][0]["after"] = {"landed": [key("future")]}
         rule.exact(doc, units, [{}])
+        self.assertIn("--quick-only", doc["sections"][0]["text"])
+        old = rule.packet(units, doc["expires"], legacy=True)
+        old["sections"][0]["after"] = doc["sections"][0]["after"]
+        self.assertRaises(Problem, rule.exact, old, units, [{}])
+        rule.exact(old, units, [{}], frozen=True)
+        old["sections"][0]["text"] += " Another task."
+        self.assertRaises(Problem, rule.exact, old, units, [{}], frozen=True)

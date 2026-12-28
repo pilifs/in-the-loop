@@ -2,6 +2,11 @@
 
 Use `python3 factory pairs` for the roster and `python3 factory pairs NAME --full` for a participant's latest report and recent decisions. A count tells you nothing about the content. Never pull or settle somebody else's queue. Work from reported status, current revisions and the owning system's receipts. Avoid collecting pane text. If identity, status or evidence is unclear say what is unknown.
 
+For your own assignment use `python3 factory pairs mailbox` on join, return or a missed notice.
+Follow [the participant procedure](../../../factory/mailbox.md) at your real breaks and during an assigned watch.
+Acknowledge signed work directly and decide each readable peer ID separately. Keep the desk for room status.
+The watcher keeps the separate watcher procedure and its safe boundaries.
+
 ## Responsibilities
 
 - **log** keeps observations separate from confirmed issues and decisions. Assign a stable ID, owner, evidence, trigger and closure test. Split independent follow-ups, link duplicates and retain unresolved items across shifts. Summarize material changes in a private report. Filing an issue is a separate decision.

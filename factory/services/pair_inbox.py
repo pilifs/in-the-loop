@@ -1,4 +1,4 @@
-"""Opt-in ordinary mailbox. Only the separate protected reader can collect a signed body."""
+"""Participant mailbox. Only the separate protected reader can collect a signed body."""
 import json
 import os
 from pathlib import Path

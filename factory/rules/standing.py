@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import re
 
-from .pair_dispatch import label, landed, prose, require
+from .pair_dispatch import EARLIER_WORK, PROCEDURE, QUICK_WORK, label, landed, prose, require
 
 LIMITS = dict(messages=40, hours=24, idle=1800, misses=3, outstanding=1, starts=1)
 NOTE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,31} (?:works|is working) in the same file\.?")
@@ -56,8 +56,11 @@ def packet(book, info, expiry):
         pages = [dict(p, members=names) for p in entry["pages"]]
         title = f"{req['queue']} · {entry['title']}"
         common = f"Team {team} · {worker} builds, {reviewer} reviews."
+        # The signed envelope, never the request, selects the original edition on a reread.
+        require("procedure" not in info or info["procedure"] == PROCEDURE, "unknown assignment procedure")
+        terms = QUICK_WORK if "procedure" in info else EARLIER_WORK
         task = (f"Start round {number}. Join and sync in your existing workspaces. "
-                "Follow only the frozen work pages below. Quick tests only.")
+                f"Follow only the frozen work pages below. {terms}")
         if info["revision"]:
             task = f"Sync and close the previous round if still open. {task}"
     elif kind == "close":

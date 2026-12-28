@@ -17,6 +17,16 @@ ROUTES = {"codex": "queue", "claude": "relay", "agy": "paste"}
 FORMAT = "pairs.dispatch.message/1"
 SCOPE = "message-only"
 
+# Keep the wording fixed wherever an assignment is derived again for verification.
+PROCEDURE = "pairs/2"
+QUICK_WORK = ("Quick tests only. Check python3 factory pairs mailbox on join and return. "
+              "Preview the exact scope with --dry-run. Use --quick-only at preview and launch. "
+              "Only automatic inclusion of factory/test_borders.py, llm-dlc/tools/test_architecture.py "
+              "or verification/test_workflow_replay.py is exempt. "
+              "No exception for edits, draws or named files. Stricter frozen terms prevail. "
+              "Agree who checks the final series. Cite the run and revision for independent review.")
+EARLIER_WORK = "Quick tests only."
+
 
 def require(condition, reason="invalid dispatch document"):
     if not condition:
