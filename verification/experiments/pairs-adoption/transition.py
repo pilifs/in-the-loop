@@ -125,6 +125,48 @@ def active_reader(d, top):
         assert all(active.read(member) == bare.read(member) for member in bare.namelist())
 
 
+def fixed_cut(lab, start, batches, ids, holds, *, settled=False):
+    """Derive the expected recipients and effects from the scenario, before requesting either index."""
+    from factory.base import pairing
+    from factory.base.refs import key
+    from factory.rules.pair_dispatch import canonical, digest
+
+    checker = runpy.run_path(str(Path(__file__).with_name("check_cut.py")))
+    top = lab.packet.parent
+    binaries = {name: Path.cwd() / name / "itl" for name in ("user", "protected")}
+    files = dict(binaries, dispatch=top / "dispatch")
+    env = dict(HOME=str(top), PATH=str(binaries["protected"].parent)+":/usr/bin:/bin",
+               XDG_STATE_HOME=str(top / "state"), ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
+    wanted = []
+    for name in seats(PAIRS):
+        effects, state = [], "pending"
+        if name in STATES:
+            state = STATES[name]
+            effects = ["attempting"] if state == "attempting" else ["attempting", state]
+            if settled or name == "Cedar-W":
+                effects.append("read")
+                state = "read"
+            if settled:
+                effects.append("acknowledged")
+                state = "completed"
+        owner = pairing.session(lab.actors[name]).split("/")[-1]
+        wanted.append(dict(delivery=ids[name], batch=batches[name.split("-")[0]], owner=owner,
+                           route="relay" if name.endswith("-R") else "queue", state=state, receipts=effects))
+    last = (ids["Cedar-R"], "acknowledged") if settled else (ids["Cedar-W"], "read")
+    cut = lab.dispatch.work.ask({"status": {}})
+    raw = canonical(dict(head=cut["head"], seq=cut["seq"], after=start, lastReceipt=key(["receipt", *last]),
+                         artifacts={name: digest(file.read_bytes()) for name, file in files.items()},
+                         deliveries=wanted, holds=holds))
+    path = top / ("settled.json" if settled else "offered.json")
+    path.write_bytes(raw)
+    path.chmod(0o600)
+    plan = checker["expected"](path, digest(raw))
+    with patch.dict(os.environ, env):
+        result = checker["observe"](plan, top / "git", files, env)
+    assert result["matched"] and result["receipts"]["observed"] == (15 if settled else 8)
+    return {name: result[name]["observed"] for name in ("deliveries", "receipts", "holds")}
+
+
 def replace(lab, desk, ids, missing, held, call):
     """Supersede only the trial window. A later landing cannot release its unoffered starts."""
     from factory.base.problem import Problem
@@ -206,6 +248,7 @@ def exercise(lab, producer, mode):
 
     # One read loses its output. The two ITL copies must give the same item-by-item answer.
     call(producer, "protected", "Cedar-W", "read", ids["Cedar-W"])
+    before = fixed_cut(lab, start, batches, ids, [held, waiting])
     impact = []
     for itl in ("user", "protected"):
         assert call("dispatch", itl, "Sketch", "holds") == [held, waiting]
@@ -248,6 +291,7 @@ def exercise(lab, producer, mode):
         assert "Already acknowledged" in call("recovery", "user", name, "read", ids[name])["text"]
     assert d.work.value(limits.lock(pin, ["pair", "Cedar"]))[0] == "unknown"
     assert audit.holds(desk) == [held]
+    after = fixed_cut(lab, start, batches, ids, [held], settled=True)
     # Probe a downgrade only after acknowledgment, when even the old reader cannot consume a new delivery.
     if producer == "candidate":
         refused = call("previous", "user", "Birch-W", "read", ids["Birch-W"], refused=True)
@@ -263,7 +307,7 @@ def exercise(lab, producer, mode):
     assert Counter(e["id"] for e in events if e["kind"] == "DispatchDelivery") == Counter(ids.values())
     assert Counter((e["data"]["delivery"], e["data"]["result"]) for e in events if e["kind"] == "DispatchReceipt") == receipts
     return dict(deliveries=len(ids), settled=len(STATES), endedUnoffered=2, receipts=sum(receipts.values()),
-                holds=2, surviving=1, blockedPairs=1,
+                holds=2, surviving=1, blockedPairs=1, fixedCuts=[before, after],
                 previousReader="identical" if producer == "previous" else "standing refused, blanket wording stale")
 
 

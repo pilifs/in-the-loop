@@ -14,10 +14,26 @@
     "factory/services/pair_finish.py",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
-    "verification/experiments/pairs-adoption/round_trip.py"
+    "verification/experiments/pairs-adoption/round_trip.py",
+    "verification/experiments/pairs-adoption/check_cut.py",
+    "verification/experiments/pairs-adoption/transition.py"
   ],
-  "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py.",
+  "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py. A single saved answer cannot demonstrate agreement between installed processes at an unchanged journal head or a successful protected scan.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Both ITLs must agree at the fixed head. The expected recipients, ordered outcomes and holds must each match, including earlier open deliveries and late acknowledgments.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_older_open_and_late_acknowledged_commands_survive_the_cut",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_equal_totals_cannot_hide_a_different_recipient_receipt_order_or_hold",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_a_wrong_reader_a_missing_answer_or_a_different_history_stops_comparison",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_movement_during_the_scan_or_a_lost_page_cannot_be_reported_as_a_match",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_a_failed_protected_scan_never_counts_as_an_empty_list",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_the_fixed_list_and_binaries_are_checked_on_the_actual_bytes"
+      ],
+      "reason": "Hold totals fixed while changing one owner, result, actor, hold, executable or page. Keep missing evidence separate from a mismatch. The history rehearsal checks both native readers and the hold process on disposable data. The real list and common stop still need the operator.",
+      "alternative": "factory/test_dispatch_blanket.py::Boundaries.test_an_incomplete_hold_report_preserves_known_holds_and_refuses_the_landing"
+    },
     {
       "strategy": "deterministic test",
       "claim": "A shared root file cannot transfer prompt or skill delivery evidence from Codex to Claude.",

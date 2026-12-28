@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T01:37:08.178Z",
-  "duration_seconds": 7031,
+  "ended": "2026-12-28T01:50:27.665Z",
+  "duration_seconds": 7830,
   "stats": {
-    "turns": 4,
-    "api_calls": 674,
-    "tool_calls": 1227,
-    "tool_errors": 33,
-    "compactions": 3,
+    "turns": 5,
+    "api_calls": 731,
+    "tool_calls": 1331,
+    "tool_errors": 36,
+    "compactions": 4,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1195277,
-      "output_tokens": 229922,
-      "cache_read_input_tokens": 148722344,
+      "input_tokens": 1341090,
+      "output_tokens": 256472,
+      "cache_read_input_tokens": 156156080,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 668,
-    "Bash": 491,
-    "apply_patch": 68
+    "exec": 723,
+    "Bash": 536,
+    "apply_patch": 72
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -79,9 +79,11 @@
     "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
     "llm-dlc/tools/test_agent_client.py",
+    "verification/experiments/pairs-adoption/check_cut.py",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
     "verification/experiments/pairs-adoption/round_trip.py",
+    "verification/experiments/pairs-adoption/test_check_cut.py",
     "verification/experiments/pairs-adoption/test_reader_pins.py",
     "verification/experiments/pairs-adoption/test_round_trip.py",
     "verification/experiments/pairs-adoption/transition.py",
@@ -133,24 +135,38 @@
     {
       "index": 3,
       "started": "2026-12-28T01:07:55.342Z",
-      "ended": "2026-12-28T01:37:08.178Z",
+      "ended": "2026-12-28T01:39:49.857Z",
       "turns": 1,
-      "api_calls": 187,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 316002,
-        "output_tokens": 54144,
-        "cache_read_input_tokens": 43634261,
+        "input_tokens": 317320,
+        "output_tokens": 59883,
+        "cache_read_input_tokens": 44929029,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 323261
+      "peak_context_tokens": 324538
+    },
+    {
+      "index": 4,
+      "started": "2026-12-28T01:39:49.862Z",
+      "ended": "2026-12-28T01:50:27.665Z",
+      "turns": 1,
+      "api_calls": 53,
+      "usage": {
+        "input_tokens": 144495,
+        "output_tokens": 20811,
+        "cache_read_input_tokens": 6138968,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 153453
     }
   ],
   "log": {
-    "sha256": "fcd4a9e8399b2c068f496165ab817030b995a8127cf93e03a43de9bfde2fd4fc",
-    "bytes": 10305656,
-    "lines": 5361,
+    "sha256": "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706",
+    "bytes": 11495776,
+    "lines": 5817,
     "gzip_bytes": null,
-    "cutId": "ad90a8f4cd4cc19a343ce786a946e211bbc9d80218fcb37934da2619f8fd1cd2",
+    "cutId": "1c758a72298eb1545e9ef883e183a642f20e769a7193f0914c0134beb54395e3",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -283,6 +299,14 @@
       "summary": "Cite the Pairs run that covers both corrected guards",
       "body": "Run 57993ec1507647a1a295f9f94ed7e823 tested 69ac6bad793727d631cc62bedfe1099b880bacf3 with the current regression definitions. All 315 selected Python suites and 240 saved cases passed. The exact lookup named in the record shows two first passes and one filtered case. All 125 source and five executable digests still match the rehearsals.\n\nThe evidence page alone passed quick check 30b1650099024492930066da8df116db, including links, retired names and all saved replays. Eight filtered guards, the slower suite, integrated review and the single operator switch remain outstanding.",
       "log_sha256": "fcd4a9e8399b2c068f496165ab817030b995a8127cf93e03a43de9bfde2fd4fc"
+    },
+    {
+      "change_id": "nwrkrvmlqkrnnvvusyyqmslrpoxzmpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare Pairs obligations against a fixed list at one journal head",
+      "body": "Give the Migration operator a read-only comparison for both ITL copies and the protected hold scan. Check every command still due, ordered receipts, the last receipt, the executable pins and the full hold list. A mismatch and an incomplete observation both stop the check. Only counts and digests leave a successful comparison.\n\nDisposable histories on both dispatcher editions matched six deliveries, eight receipts and two holds before recovery, then fifteen receipts and one hold. The current-change preview stopped on three methods without timings. No launch followed that request. The independently required series preview and run kept the same timing-only input. Run 7c826039793340ab8b37f9821817274b passed all 316 selected Python suites and 240 replays from f9692301d153. Both standalone Rust tier checks passed. The slower suite, full Cargo build and operator cut remain outstanding.",
+      "log_sha256": "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706"
     }
   ],
   "logs": {
@@ -427,6 +451,15 @@
       "lines": 5361,
       "gzip_bytes": null,
       "cutId": "ad90a8f4cd4cc19a343ce786a946e211bbc9d80218fcb37934da2619f8fd1cd2",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706": {
+      "url": null,
+      "bytes": 11495776,
+      "lines": 5817,
+      "gzip_bytes": null,
+      "cutId": "1c758a72298eb1545e9ef883e183a642f20e769a7193f0914c0134beb54395e3",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

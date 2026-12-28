@@ -34,9 +34,11 @@ SOURCES = {
     "factory/services/pair_updates.py", "factory/contracts/pairs_mailbox_v1/examples.json",
     *(f"factory/landing/{name}.py" for name in ("commit_writer", "landing_record", "landing_relay", "writer_ledger",
                                               "landing", "held_line", "campaign_line")),
+    "verification/experiments/pairs-adoption/README.md",
     "factory/test_pair_inbox.py", "factory/test_pair_mailbox.py", "factory/test_pair_receive.py",
     "factory/test_dispatch_landings.py", "factory/test_pair_updates.py", "llm-dlc/tools/git_objects.py",
-    *(f"verification/experiments/pairs-adoption/{name}.py" for name in ("qualify", "transition", "reader_pins", "round_trip")),
+    *(f"verification/experiments/pairs-adoption/{name}.py" for name in
+      ("qualify", "transition", "reader_pins", "round_trip", "check_cut")),
 }
 
 
