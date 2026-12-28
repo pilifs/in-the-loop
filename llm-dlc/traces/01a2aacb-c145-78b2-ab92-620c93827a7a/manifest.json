@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T01:34:14.962Z",
-  "ended": "2026-12-28T14:37:16.588Z",
-  "duration_seconds": 306182,
+  "ended": "2026-12-28T16:31:39.393Z",
+  "duration_seconds": 313044,
   "stats": {
-    "turns": 20,
-    "api_calls": 753,
-    "tool_calls": 1371,
+    "turns": 21,
+    "api_calls": 773,
+    "tool_calls": 1406,
     "tool_errors": 9,
     "compactions": 4,
     "peak_context_tokens": 550034,
     "usage": {
-      "input_tokens": 2694592,
-      "output_tokens": 350020,
-      "cache_read_input_tokens": 186863121,
+      "input_tokens": 2727474,
+      "output_tokens": 354888,
+      "cache_read_input_tokens": 187852202,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 678,
-    "Bash": 625,
-    "apply_patch": 40,
+    "exec": 697,
+    "Bash": 639,
+    "apply_patch": 42,
     "followup_task": 18,
     "list_agents": 3,
     "spawn_agent": 3,
@@ -75,7 +75,8 @@
     "factory/test_pair_inbox.py",
     "factory/test_run.py",
     "llm-dlc/regressions/strategies/pair-finish.json",
-    "llm-dlc/tools/test_writer_merges.py"
+    "llm-dlc/tools/test_writer_merges.py",
+    "replays/README.md"
   ],
   "context_windows": [
     {
@@ -137,24 +138,24 @@
     {
       "index": 4,
       "started": "2026-12-28T14:36:52.344Z",
-      "ended": "2026-12-28T14:37:16.588Z",
-      "turns": 0,
-      "api_calls": 5,
+      "ended": "2026-12-28T16:31:39.393Z",
+      "turns": 1,
+      "api_calls": 25,
       "usage": {
-        "input_tokens": 27246,
-        "output_tokens": 592,
-        "cache_read_input_tokens": 109651,
+        "input_tokens": 60128,
+        "output_tokens": 5460,
+        "cache_read_input_tokens": 1098732,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 33416
+      "peak_context_tokens": 66399
     }
   ],
   "log": {
-    "sha256": "679ba194cb153ce4a1f862e8730ed14030cdffd2efa84ca1f904d5d39082eddd",
-    "bytes": 13205492,
-    "lines": 5814,
+    "sha256": "1716dac2227c9b8356339fa71d0a70a4331df5eaa51e2b0058792ac52c716d5c",
+    "bytes": 13588578,
+    "lines": 5950,
     "gzip_bytes": null,
-    "cutId": "0f76c7f2d1c32c113ec5e794f9a43a247e253132d2ada7bcefa0e206c4d5d798",
+    "cutId": "3971fdc89dae8e5c6731cff0e7547c7193c6cd70a75b43c7446855b7882c2b90",
     "generation": 1,
     "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
   },
@@ -263,6 +264,14 @@
       "summary": "Replay clean pair handoffs onto the current writer line",
       "body": "Keep direct fast-forwards intact. Compare individual jj copies with Git and require the final tree to match a clean merge. A receipt connects the reviewed head to its admitted copy for dispatch, status and both workspace closures. Keep conflicts and protected work with the watcher.\n\nChecked disposable writer admissions, a line change during evaluation, retained holds, divergent work and receipt recovery. All 317 selected test targets passed and 240 replays agreed. No installation or live mode change.",
       "log_sha256": "679ba194cb153ce4a1f862e8730ed14030cdffd2efa84ca1f904d5d39082eddd"
+    },
+    {
+      "change_id": "tzrpyqznxmormropumwyxlunsyrmrypk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain how saved replays check decisions from real runs",
+      "body": "Walk through the writer's ancestry cases, explain where the saved answers come from and show how to investigate a difference. Verified the three examples against their inputs, checked all nine links, and ran the changed suite. All 240 saved cases agreed.",
+      "log_sha256": "1716dac2227c9b8356339fa71d0a70a4331df5eaa51e2b0058792ac52c716d5c"
     }
   ],
   "logs": {
@@ -344,6 +353,15 @@
       "lines": 5814,
       "gzip_bytes": null,
       "cutId": "0f76c7f2d1c32c113ec5e794f9a43a247e253132d2ada7bcefa0e206c4d5d798",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    },
+    "1716dac2227c9b8356339fa71d0a70a4331df5eaa51e2b0058792ac52c716d5c": {
+      "url": null,
+      "bytes": 13588578,
+      "lines": 5950,
+      "gzip_bytes": null,
+      "cutId": "3971fdc89dae8e5c6731cff0e7547c7193c6cd70a75b43c7446855b7882c2b90",
       "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
       "generation": 1
     }
