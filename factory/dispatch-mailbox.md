@@ -1,8 +1,7 @@
 # Collecting a signed instruction in the protected reader
 
-An operator can rehearse the extra modes in a **disposable bundle**. Deployment
-and adoption by clients are separate decisions. Existing [participant
-procedures](pairs.md#use-the-separately-installed-dispatcher) still apply.
+See the [participant procedure](mailbox.md) for installed commands.
+The examples here use only a **disposable bundle** for operator qualification.
 Only the trusted program can present signed text. A notice, a peer observation,
 a copied header or a checkout command supplies no authority.
 

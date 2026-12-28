@@ -12,12 +12,11 @@ The user chooses the participants. Give each editor an existing private jj works
 
 ## Check the current work update
 
-For an ordinary worker or reviewer, [pairs receive](pair-receive.md)
-selects the current peer reports and open advice without a seat name.
-It covers peer sources only. Signed delivery stays with the trusted reader.
-The [opt-in mailbox and proposed adoption procedure](mailbox.md) combine
-that view with protected availability in one foreground check. Deployment
-and changes to participant instructions need separate decisions.
+For your own obligations check the current assignment and
+[`python3 factory pairs mailbox`](mailbox.md) on join, return or a missed notice.
+Use `python3 factory pairs mailbox --wait 300` in the foreground while assigned to watch.
+Only the installed reader can present signed work. Keep [peer-only checks](pair-receive.md)
+for recovery. Use the following named updates when inspecting other rounds.
 
 ```sh
 python3 factory pairs updates
@@ -29,7 +28,7 @@ python3 factory pairs updates Cedar --json
 python3 factory pairs -- updates   # roster entry for a participant literally named updates
 ```
 
-At a natural break, read one current message per open worker or reviewer round. Give the exact, case-sensitive seat name to narrow the list. Each row names the seats still open. One partner closing leaves the other partner's row in place, even if the worker has already started another round. Support roles have no row of their own. A blocker from any active participant appears with the round. Checks and blockers come first, then inclusion, matching reviews, other handoffs and ordinary progress. The short answer counts any hidden rows at the end.
+The updates view shows one current message per open worker or reviewer round. Give the exact, case-sensitive seat name to narrow the list. Each row names the seats still open. One partner closing leaves the other partner's row in place, even if the worker has already started another round. Support roles have no row of their own. A blocker from any active participant appears with the round. Checks and blockers come first, then inclusion, matching reviews, other handoffs and ordinary progress. The short answer counts any hidden rows at the end.
 
 A review can match the phase, base and revision while the handoff remains outside the line. A review from another base covers a different range. Only writer evidence establishes inclusion, including through a different merge. A blocker or an open review can remain after inclusion. A request to recheck ownership or inclusion withholds the success message. A newer handoff or resumed work supersedes the old one. Check the full range with `--full` or `--json` before relying on a short revision. An unchecked base or an incomplete handoff still needs a check even when the writer can place the revision on or outside the line. A replaced base, equal endpoints, contradictory evidence or uncertain ownership still withhold a success message.
 
@@ -118,6 +117,11 @@ Exit 3 means coverage is partial. Check the listed gaps and retry at a safe boun
 
 ## Start a round
 
+For new assignments use the [quick-test decision table](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
+and the [participant mailbox](mailbox.md). Generated starts name the guarded procedure.
+Earlier frozen packets keep their exact terms on reread. Never replace a held or incompatible
+packet with a new send. A new start must pass the existing checks on its own terms.
+
 Load `/pairs worker WORKER` in Claude or `$pairs reviewer REVIEWER` in Codex, or read the skill directly. Use the team name and round to identify the current piece of work. Example commands for three different sessions follow. Each runs from its own assigned checkout.
 
 ```sh
@@ -162,7 +166,7 @@ as no outstanding work. The check covers the incoming commit and the receipt's a
 be a merge. For indirect inclusion there is no receipt, so only the incoming commit is checked.
 
 Exit 3 identifies an unmet check. For example, if your stop is missing, finish your own
-`pairs check stop --id ID --full` at the actual stopping point and decide the advice.
+`pairs mailbox stop --id ID --full` at the actual stopping point and decide the advice.
 The shortcut never takes those steps for you. It leaves drafts alone. After an interruption,
 inspect the same IDs. A recorded close settles that assignment even if the seat has been
 reused. A pending clean move is reconciled before another move can start. If the sync
@@ -175,19 +179,22 @@ Write a short note in a private file outside the checkout. Use plain UTF-8 up to
 
 ```sh
 python3 factory pairs leave WORKER timing NOTE_FILE --at stop
-python3 factory pairs check checkpoint --id first-commit
-python3 factory pairs check stop --id end-of-slice
-python3 factory pairs inbox --full
+python3 factory pairs mailbox checkpoint --id first-commit
+python3 factory pairs mailbox stop --id end-of-slice
 python3 factory pairs decide ADVICE_ID already-handled --rev FULL_SHA
 ```
 
-The first command runs in the sender's session. The rest run in the recipient's. All answers also support `--json`. Use `pairs NAME --wait 300` to wait up to five minutes for a reported change without declaring a break. The wait also ends when a note is held for your own next checkpoint, and `pairs inbox` counts such notes. Choose a shorter wait if the client’s command timeout would interrupt it. Between workers and reviewers of one round checkpoint delivery is the default, so a reviewer can also hand over to the next one. A related pair may request `handoff` for a dependency. Other input waits for `stop`, including advisors' notes. A completed stop includes earlier classes. Use `check start` only at the next authorized return after a stop. A pause, compaction, timer or client failure releases nothing. No agent is launched to drain advice.
+The first command runs in the sender's session. The rest run in the recipient's. All answers also support `--json`. Follow the [mailbox table](mailbox.md#participant-procedure) at real breaks. Waits never release advice. Choose a shorter wait if the client's timeout would interrupt it. Between workers and reviewers of one round checkpoint delivery is the default, so a reviewer can also hand over to the next one. A related pair may request `handoff` for a dependency. Other input waits for `stop`, including advisors' notes. A completed stop includes earlier classes. Use `mailbox start --id ID` only at the next authorized return after a stop. A pause, compaction, timer or client failure releases nothing. No agent is launched to drain advice.
 
 A boundary freezes a journal sequence. Newer items wait. A stable `--id` reuses the cutoff on retry. Repeating an identical note is idempotent. Reusing a topic with different content replaces your open suggestion. Use another topic for independent work. `pairs withdraw ADVICE_ID` retires your outstanding suggestion. Matching copies in a digest retain their own IDs. Decide each ID. A missing or changed note is reported as unavailable.
 
 Use discretion. Choose `adopt`, `adapt`, `already-handled`, `stale`, `duplicate` or `decline`. A short reason can go in `--reason FILE`. Use `defer --until stop --reason FILE` for a later check and name the condition in the reason. Check conditions again before acting, especially when a setup had to be idle. A decision never runs the suggestion. Repeating a deferral with another boundary is refused. `pairs NAME` shows recent dispositions and the participant's latest progress report. Beside it, `stopped` gives the time of a declared stop until its owner checks again or reports work. Notes for a stopped partner wait until the user returns to it.
 
 ## Review and handoff
+
+Follow the [worker and reviewer procedure](../.claude/skills/pairs/pair.md) from join through closure.
+Agree who checks the final series. Give feedback before reporting reviewed.
+Keep the question, decision owner and next check with a waiting or blocked report.
 
 Use `pairs status working PHASE --rev FULL_SHA` at a checkpoint. The first `pairs sync` of a round reports `working` for you. Record testing, waiting, blocked or incomplete work using the corresponding state. The reviewer uses `pairs status reviewed PHASE --base BASE --rev FULL_SHA --report FILE`. The worker uses the same form with `handoff`. Keep reports short with links to evidence. Include dispositions, limits and the final series check. Review the uncovered delta after a later change.
 
@@ -333,8 +340,10 @@ after a positive answer or `dispatch relayed ID unknown` after an uncertain one.
 window can invalidate that answer. Antigravity can collect a notice in the background.
 Keep the paste line for recovery if the [recipient wait](#collect-messages-in-antigravity) stops.
 
-The recipient uses the installed `dispatch read ID` and `dispatch ack ID` in the original
-session. Reading an acknowledged message again shows the original acknowledgment time
+On [mailbox](mailbox.md) availability the original recipient runs
+`/usr/local/lib/itl-pairs/dispatch read --next` directly. For a notice with a known ID
+or a reread use the installed `dispatch read ID`. Reconcile prior progress and
+acknowledge the verified ID separately with `dispatch ack ID` in the original session. Reading an acknowledged message again shows the original acknowledgment time
 in UTC above the same instructions. Check earlier progress before resuming the work.
 A neutral notice, a copied header and a message from a relay establish no authority.
 The signature covers the final text, audience, expiration and the limit to ordinary messages.
@@ -718,7 +727,7 @@ switch permissions to get a release.
     "seats": ["Birch-W", "Birch-R"],
     "expires": "2027-01-02T08:00:00Z",
     "message": "Count the leaves for the class album.",
-    "everybody": "Quick tests only. Use your existing workspaces.",
+    "everybody": "Quick tests only. Preview the same scope with --dry-run. Include --quick-only at both steps. Check python3 factory pairs mailbox on join and return. Use your existing workspaces.",
     "sections": [{
       "members": ["Birch-W", "Birch-R"],
       "category": "queue", "reference": "Q1", "list": "L1",

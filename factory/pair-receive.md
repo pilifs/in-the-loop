@@ -1,14 +1,14 @@
 # Receive peer updates and advice
 
-The peer command is for the current ordinary worker or reviewer in their
-assigned workspace. It takes no peer name, topic, delivery ID or subscription.
-[Existing checks, decisions and direct recovery](pairs.md#exchange-advice)
-still work. This stage has no connection to the protected inbox. A message
-from a peer never carries dispatcher authority.
-The [opt-in mailbox](mailbox.md) uses the same peer checks with a protected
-availability adapter. It keeps signed collection with the direct reader.
+Use the [mailbox](mailbox.md) for ordinary work. This peer-only recovery route
+remains available to the current worker or reviewer in their assigned workspace.
+It cannot observe protected availability. Use the installed reader separately
+for that gap. A peer message never carries dispatcher authority.
 
 ## What to run
+
+For a peer-only recovery use the original point and ID across both commands.
+Never repeat a completed break to retrieve a page.
 
 | Circumstance | Command | Effect |
 | --- | --- | --- |

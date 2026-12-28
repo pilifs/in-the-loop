@@ -25,6 +25,26 @@ from factory.test_pair_receive import Clock, ids
 
 
 class Schema(unittest.TestCase):
+    def test_participant_entry_and_recovery_keep_collection_out_of_the_checkout(self):
+        from factory.commands import pairs as commands
+        from factory import run
+        room = Mock()
+        room.join.return_value = "fictional"
+        joined = commands.join.__wrapped__(room, "Ash", "advisor", "Desk", "today")
+        self.assertIn("python3 factory pairs mailbox", run.render(joined))
+        self.assertEqual(len(room.method_calls), 1)
+        data = dict(coverage="complete", result="current", recipient=None, round=None, boundary=None,
+                    checkpoint=0, advice=[], offers=0, gaps=[], after="", collection=pair_inbox.READ,
+                    dispatch=dict(status="complete", held=False, available=1, awaitingAck=1))
+        with patch.object(pair_inbox, "mailbox", return_value=data) as check:
+            answer = commands.mailbox.__wrapped__(room)
+            check.assert_called_once_with(room, None, request=None, wait=0, after="")
+        self.assertEqual(len(room.method_calls), 1)
+        self.assertIn(pair_inbox.READ + " --recover", run.render(answer))
+        self.assertNotIn("--recover", run.render(answer, as_json=True))
+        self.assertNotIn("--recover", run.render(commands.receipt(dict(data, dispatch=dict(data["dispatch"], awaitingAck=0)),
+                                                                  combined=True)))
+
     # guards: esc-61771839db234e9dae75cfde4efb2450
     def test_later_gap_or_timeout_keeps_an_earlier_verified_delivery_unless_ownership_changes(self):
         item = dict(kind="delivery", identity=key(1), version="unread", state="unread")

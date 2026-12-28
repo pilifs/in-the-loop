@@ -8,7 +8,7 @@ from factory.base import pairing
 from factory.base.refs import key
 from factory.base.problem import Problem
 from factory.rules import campaign_dispatch as rules
-from factory.rules.pair_dispatch import canonical, decode, require
+from factory.rules.pair_dispatch import EARLIER_WORK, PROCEDURE, QUICK_WORK, canonical, decode, require
 from factory.rules.campaigns import DISPATCHER, owner
 from .dispatch_delivery import reconcile
 from .dispatch_campaign_evidence import Evidence
@@ -363,7 +363,7 @@ class CampaignDispatch(Permissions):
             proof.integrated(original, review)
         return review
 
-    def _build(self, actor, grant, kind, args, *, delivery=None):
+    def _build(self, actor, grant, kind, args, *, delivery=None, legacy=False):
         g, view, advisor = self._current(grant)
         require(isinstance(kind, str) and kind in g["operations"], "operation outside this permission")
         if kind in rules.EXCHANGE:
@@ -378,12 +378,13 @@ class CampaignDispatch(Permissions):
         pair = rules.recipients(view, team)
         to = pair
         evidence = [opened]
+        terms = EARLIER_WORK if legacy else QUICK_WORK
         if kind == "start":
             require(args.keys() <= {"item", "after"} and work["task"] in g["work"],
                     "start outside signed work")
             root = g["work"][work["task"]]
             require(work["phase"] == root["phase"], "phase outside signed work")
-            body = f"Start this campaign round. {root['goal']} Quick tests only."
+            body = f"Start this campaign round. {root['goal']} {terms}"
         elif kind == "question":
             if intake(self.d):
                 from factory.rules.planning_dispatch import STATUS
@@ -415,7 +416,7 @@ class CampaignDispatch(Permissions):
                     "doubtful discovery scope · leave for personal review")
             evidence.append(source)
             body = (f"Follow up the {fact['issue']} finding about {fact['area']} in {original['task']}. "
-                    f"Evidence {source}. Stay within this task. Quick tests only.")
+                    f"Evidence {source}. Stay within this task. {terms}")
         elif kind == "revision":
             require(set(args) == {"item", "review"}, "give the rejected review")
             evidence.append(self.started(item, pair, grant))
@@ -452,7 +453,10 @@ class CampaignDispatch(Permissions):
             review = self._dependency(view, grant, args["after"], delivering=delivery is not None)
             evidence.append(review)
             body += f" Depends on private acceptance of review {review}."
-        return rules.message(g, grant, actor, kind, args, to, body, work=work, evidence=evidence), g, cut
+        message = rules.message(g, grant, actor, kind, args, to, body, work=work, evidence=evidence)
+        if kind in ("start", "follow-up") and not legacy:
+            message["procedure"] = PROCEDURE
+        return message, g, cut
 
     @reconcile
     def draft(self, actor, grant, kind, **args):
@@ -652,7 +656,8 @@ class CampaignDispatch(Permissions):
         return doc, state, g, cut
 
     def _recheck(self, actor, grant, doc, recipient):
-        rebuilt, g, cut = self._build(actor, grant, doc["operation"], doc["arguments"], delivery=recipient)
+        rebuilt, g, cut = self._build(actor, grant, doc["operation"], doc["arguments"], delivery=recipient,
+                                      legacy="procedure" not in doc)
         require(dict(rebuilt, grant=doc["grant"]) == doc, "message or assignment changed")
         if grant != doc["grant"]:
             require(self._same_scope(doc["grant"], grant),

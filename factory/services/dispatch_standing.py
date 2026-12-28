@@ -201,6 +201,8 @@ def schedule(d, actor, request):
         checks += evidence
     at = int(d.clock())
     info = dict(request=request, members=members, revision=rev, at=at, grant=ref, until=grant["until"])
+    if request["kind"] == "start":
+        info["procedure"] = rules.PROCEDURE
     expiry = at + history.DAY
     packet, info["pages"] = policy.packet(book, info, expiry)
     checks += history.admission(d, ref, schedule=True)
@@ -362,7 +364,7 @@ def alternative(d, actor, request, reason):
             pages.append(dict(copy, members=names))
         heading = f"Start {queue} · " + entry["title"]
         text = (f"Check and finish your previous round before joining {number}. Sync in your existing workspaces. "
-                "Follow the attached pages. Quick tests only.\n" + "\n".join(copy["path"] for copy in pages))
+                f"Follow the attached pages. {rules.QUICK_WORK}\n" + "\n".join(copy["path"] for copy in pages))
         if "note" in request:
             text += "\nFile overlap · " + request["note"]
     else:

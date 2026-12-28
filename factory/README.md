@@ -134,6 +134,9 @@ Run `python3 factory pairs` to see interactive assignments and `python3 factory 
 
 Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) for one message per open editor round. Add an exact seat name to check that assignment and optionally wait for a change.
 
+For your own assignment use [`python3 factory pairs mailbox`](mailbox.md)
+on join, return and at real breaks. Signed work stays with the direct installed reader.
+
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
 
 The [collector of outstanding revisions](watcher-collector.md) lists what pairs have handed over and the line doesn't have. It is switched off and has only seen invented pairs.

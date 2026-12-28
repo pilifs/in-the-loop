@@ -12,62 +12,82 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-27T23:59:01.978Z",
-  "duration_seconds": 1144,
+  "ended": "2026-12-28T00:11:57.952Z",
+  "duration_seconds": 1920,
   "stats": {
     "turns": 1,
-    "api_calls": 115,
-    "tool_calls": 218,
-    "tool_errors": 11,
+    "api_calls": 183,
+    "tool_calls": 349,
+    "tool_errors": 13,
     "compactions": 0,
-    "peak_context_tokens": 255191,
+    "peak_context_tokens": 339623,
     "usage": {
-      "input_tokens": 246654,
-      "output_tokens": 40358,
-      "cache_read_input_tokens": 19529540,
+      "input_tokens": 331745,
+      "output_tokens": 68227,
+      "cache_read_input_tokens": 40147454,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 115,
-    "Bash": 92,
-    "apply_patch": 11
+    "exec": 183,
+    "Bash": 149,
+    "apply_patch": 17
   },
   "files_touched": [
+    ".claude/skills/pairs/SKILL.md",
+    "CLAUDE.md",
     "factory/commands/changes.py",
+    "factory/commands/pairs.py",
     "factory/commands/tests.py",
     "factory/operational/test_pairs_read.py",
+    "factory/pairs.md",
+    "factory/proposals/pairs-review.md",
+    "factory/rules/pair_dispatch.py",
+    "factory/rules/planning_dispatch.py",
+    "factory/rules/standing.py",
+    "factory/services/dispatch_blanket.py",
+    "factory/services/dispatch_campaign.py",
+    "factory/services/dispatch_standing.py",
+    "factory/services/pair_finish.py",
+    "factory/services/pair_inbox.py",
+    "factory/services/planning_dispatch.py",
+    "factory/test_campaign_dispatch.py",
+    "factory/test_dispatch_blanket.py",
+    "factory/test_dispatch_standing.py",
+    "factory/test_pair_inbox.py",
     "factory/test_pairs_provider.py",
+    "factory/test_queue_scope.py",
     "lib/tools/handoff_evidence.py",
     "lib/tools/quick_tests.py",
     "lib/tools/run_evidence.py",
     "lib/tools/test_costs.py",
     "lib/tools/test_handoff_evidence.py",
     "lib/tools/test_quick_draw.py",
-    "lib/tools/test_quick_only.py"
+    "lib/tools/test_quick_only.py",
+    "verification/experiments/pairs-adoption/qualify.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-27T23:39:57.511Z",
-      "ended": "2026-12-27T23:59:01.978Z",
+      "ended": "2026-12-28T00:11:57.952Z",
       "turns": 1,
-      "api_calls": 115,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 246654,
-        "output_tokens": 40358,
-        "cache_read_input_tokens": 19529540,
+        "input_tokens": 331745,
+        "output_tokens": 68227,
+        "cache_read_input_tokens": 40147454,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 255191
+      "peak_context_tokens": 339623
     }
   ],
   "log": {
-    "sha256": "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca",
-    "bytes": 2106488,
-    "lines": 885,
+    "sha256": "3c5943b2e32574acbf15efd0e145078d49b3afcba8e3e0051b4ed5c1d7ebbf31",
+    "bytes": 2820301,
+    "lines": 1447,
     "gzip_bytes": null,
-    "cutId": "83f1ba8b09e2f7aef3a61d56a3e650ae4f553ee86179439802d719edc973ac41",
+    "cutId": "c979a96523961bbe65a282a459607e837b029af283f030329a9c671927ee9488",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -80,6 +100,14 @@
       "summary": "Preserve quick-test omissions and enforce stricter assignments",
       "body": "Extend the landed quick-only check through both Factory commands, including an explicit exclusion of slower methods even in automatic suites. Point short refusals to the original log. Bind an optional private filter list to each run so a reviewer can distinguish registrations, unknowns, guard links and the actual draw without recreating the selection. Keep old receipts readable.\n\nA named-test guard caught stale names in run.json during development. The list now lives separately. Two Pairs fixtures use a private home and a directory-relative marker to support long managed scratch paths. Guarded Python change run 7bcef28a6f9646a28f41b9acc194ffb6 passed 311 suites and 240 replays, with 15 skips. Both Rust tiers tests passed in a standalone build with offline lockfile dependencies. Lint, retired names and links passed. The full Cargo build and slower suite were not run. This is part of one pending B2 switch.",
       "log_sha256": "6b246061c70747f26f68d702a38eaa48a8aaccd6b965259a269487ab2519d2ca"
+    },
+    {
+      "change_id": "vlnprsqokokwrxtknqrlnvztmqlrmxxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare one Pairs procedure for all three clients",
+      "body": "Use the mailbox at join, real breaks and recovery. Keep the protected reader separate. Put the amended quick-only table in the operating notes and use exact run evidence, independent measurement scope and revision coverage in the existing review. Preserve frozen assignment wording, old recovery routes, watcher duties and existing limits. No operational activation is included.\n\nFactory change check bf28f85e4847473e92527690be1fc604 passed 312 Python suites and 240 saved cases with 15 skips. Guide, register, retired names and client instruction checks passed. The disposable qualification compared both installed ITL versions and the previous and candidate readers with the same expected events for each client. Activation needs independent review, an operator cut and verified reloading of all clients.",
+      "log_sha256": "3c5943b2e32574acbf15efd0e145078d49b3afcba8e3e0051b4ed5c1d7ebbf31"
     }
   ],
   "logs": {
@@ -89,6 +117,15 @@
       "lines": 885,
       "gzip_bytes": null,
       "cutId": "83f1ba8b09e2f7aef3a61d56a3e650ae4f553ee86179439802d719edc973ac41",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "3c5943b2e32574acbf15efd0e145078d49b3afcba8e3e0051b4ed5c1d7ebbf31": {
+      "url": null,
+      "bytes": 2820301,
+      "lines": 1447,
+      "gzip_bytes": null,
+      "cutId": "c979a96523961bbe65a282a459607e837b029af283f030329a9c671927ee9488",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

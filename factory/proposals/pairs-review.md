@@ -1,13 +1,11 @@
 # One review and test procedure for pairs
 
-**Q227 · Proposed edition 1 · inactive**
+**Historical Q227 edition 1.** The adopted [test decision table](../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays),
+[participant procedure](../mailbox.md) and [review instructions](../../.claude/skills/pairs/pair.md)
+supersede this proposal at the coordinated switch. The original proposal below is retained for comparison.
+Its proposed edit and draw exceptions were rejected.
 
-This page grants no permission. It changes no guide, selector, role or
-client. It assumes the [Q191 proposal](../mailbox.md) for collection
-only if that proposal is adopted. Until then use the existing Pairs
-commands and the separate trusted reader.
-
-## What applies today
+## Procedure at the time of the proposal
 
 Read the assignment first. [The pair procedure](../../.claude/skills/pairs/pair.md)
 bars even one named slower test under a quick-only order. The narrower
@@ -177,7 +175,7 @@ a selection record.
   also needs a current report. A real question can supersede a final
   report. Preserve both records and resolve the question first.
 
-## Decision for Filip
+## Original decision request
 
 Decide whether to adopt this single edition, including the definition
 that an unqualified quick-only order covers the standard automatic

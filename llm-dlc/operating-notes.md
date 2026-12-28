@@ -109,23 +109,38 @@ of `cargo test` because `costs.json` had changed filled a stream's memory and go
 
 ## A commit runs the quick tests and the replays
 
-The user's decision, 2026-12-22, in place of the direct tests of the day before. Before a commit,
-`python3 lib/tools/test_costs.py run --changed` runs each test that [the change reaches](../lib/README.md#how-changed-tests-are-selected)
-and that takes at most 0.2 seconds on this machine. It also asks today's code what [real runs asked](../lib/README.md#replays).
-For a merge resolved by hand, leave out `--from`. The run then compares the result with each parent.
+**Choose the narrowest authorized scope.** The assignment and its frozen terms control.
+Preview each request with `--dry-run` first. Keep the [full numbered selection](../lib/README.md#how-changed-tests-are-selected).
+Check the targets, gaps, timing exceptions and possible redraws. A preview proves neither permission nor execution.
+For a current change or hand-resolved merge omit `--from BASE` to compare every parent.
 
-**The slower tests wait for the user** (the user's decision, 2026-12-24, in place of one run before each landing).
-The user says when they run on the integrated line, with the whole recorded history:
+| Situation | What to do |
+| --- | --- |
+| Ordinary precommit check | Preview and run `python3 lib/tools/test_costs.py run --changed`. Add `--from BASE` for a series. Run the reached quick targets and selected replays. Ordinary sampling and edited methods can include slower tests. |
+| Quick-only Python file | Preview `python3 lib/tools/test_costs.py run FILE --quick-only --dry-run`, then use `python3 factory test run FILE --quick-only` within permission. A file has no draw or replays. It leaves the series due. Never start the file or unittest directly. |
+| Quick-only change or series | Preview `python3 lib/tools/test_costs.py run --changed --from BASE --quick-only --dry-run`, then use `python3 factory change check --from BASE --quick-only` for that same scope. Only automatic inclusion of `factory/test_borders.py`, `llm-dlc/tools/test_architecture.py` or `verification/test_workflow_replay.py` permits their slower methods. Naming a file, editing a method or drawing it for remeasurement earns no exception. |
+| All slower methods excluded | Add `--no-slow-exceptions` alongside `--quick-only` in **both** commands. Even the three automatic suites must pass this check. Other limits on files, methods, time or resources still apply. |
+| One slower method by name | Only outside quick-only or stricter limits, one may run by name, once, if it checks the exact change. Record its selector, reason and result. Respect the tier, resource and queue rules. |
+| Full slower run | Only the user decides when to run `python3 lib/tools/test_costs.py run --changed --from BASE --slow` on the integrated line with full recorded history. BASE is the last covered commit. The old spelling `--indirect` has the same restriction. No agent initiates either, including through delegation, at review, merge or landing. |
 
-```sh
-python3 lib/tools/test_costs.py run --changed --from BASE --slow
-```
+These quick-only examples cover default-tier requests. Use the applicable procedure for another tier or Rust alone.
+The guard checks Python. Inspect any accompanying Rust targets separately. A slower method has three valid
+retained times **all above 0.2 seconds**. Exactly 0.2 is within the limit. A shorter history can allow selection
+without establishing speed. Tier skips still apply. Preserve discovery of genuine new tests.
 
-`BASE` is the last commit that such a run covered. No agent starts this on its own: not before a landing, not after a
-merge, not in a review and not through a subagent. One slower test may run by name, once, if it checks the very thing
-that changed, such as a test you have just written. The quick run prints how many tests it left out. Say in the handoff
-that they haven't run. A watcher lands the work without them. If the later run finds a problem, the user passes it
-on, and it is fixed on the line. Earlier texts call `--slow` by its old name, `--indirect`, which still works.
+For broad quick-only work choose a fresh isolated cache **before preview**. Seed only
+`in-the-loop/python-case-seconds.json` under that cache root from the permitted baseline. Verify the copy
+and keep the same environment and inputs through launch. Never clear history, remove an existing optional list
+or switch inputs after refusal to get a pass. Preserve ordinary sampling. Launch checks its own draw.
+Stop the affected request for a conflict or unresolved eligibility. Keep the original refusal and log,
+recover incomplete output from that invocation and report the omitted work and owner. No redraw, direct
+invocation or alternate wrapper. Resolve missing or corrupt inputs and parent comparisons before proceeding.
+Continue independently permitted checks.
+
+At handoff report base, candidate, scope, run IDs, actual draw, attempts, skips, retries, excluded or pending
+tests, guard gaps and replay differences. Say the slower suite hasn't run. Keep long lists by private reference.
+Use [the saved invocation](../verification/experiments/tokens-review-test-claims/README.md#check-one-claim)
+to settle a named result. A zero exit, a preview or a passing neighbor cannot establish a pass.
 
 A replay that differs fails nothing. The change may intend it. Whoever makes the change says why with
 `python3 lib/tools/replay.py accept`, and the reviewer reads the reasons.

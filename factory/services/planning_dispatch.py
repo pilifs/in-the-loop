@@ -225,7 +225,7 @@ class Gate:
         need(canonical(item) == canonical(expected), "wrong list binding or generation")
 
     @checked
-    def preflight(self, packet, requests, *, use="draft", member=None):
+    def preflight(self, packet, requests, *, use="draft", member=None, frozen=False):
         handles = [s["text"].split()[-1] for s in packet["sections"]]
         need(handles and len(set(handles)) == len(handles), "missing or repeated scope")
         bound = []
@@ -242,7 +242,7 @@ class Gate:
                 source = key(original)
                 self._match(book["entries"][unit["queue"]], self._entry(source, original), source, unit["queue"])
             bound.append((handle, unit))
-        rule.exact(packet, bound, requests)
+        rule.exact(packet, bound, requests, frozen=frozen)
         return self.stamp(handles)
 
     @checked
@@ -296,7 +296,7 @@ class Gate:
             group = doc.get("group", {})
             need(not group.get("pages"), "unbound attachments")
             requests = group.get("requests", [{} for _ in doc["packet"]["sections"]])
-            stamp = self.preflight(doc["packet"], requests, use=use, member=member)
+            stamp = self.preflight(doc["packet"], requests, use=use, member=member, frozen=True)
             # A personal close uses the same review and landing as the recorded one.
             # The first freeze supplies its evidence through sources.check.
             if "checked" in group or checks is not None:
