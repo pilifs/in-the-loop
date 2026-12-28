@@ -7,17 +7,21 @@ For the Migration register owner, this is the B2 input to the common freeze reco
 
 | Stage | Evidence and next owner |
 | --- | --- |
-| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Latest tested revision `69ac6bad793727d631cc62bedfe1099b880bacf3`, tree `96f7bbe0b56e663e814b589bc24c519bb7aa6303`. Prepared. Review the entire range, including this evidence update. |
+| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Latest tested revision `215789248fd50492f993c15633645b3f41d74577`, tree `a51d9e8886555d472483713f2ca9752eab13856e`. Prepared. Review the entire range, including this evidence update. |
 | Active | **No effective UTC.** The installed dispatcher lacks mailbox discovery and collection. No installation, enrollment, permission, start, landing, publication or restart by this work. The operator retains the previous procedure until a single confirmed cut. |
 | Observed in use | Disposable journals only. The first genuine authorized Migration assignment, exact revision, independent review, verified inclusion and closure remain outstanding. Capture actual client loads, later corrections and recovery by a second operator. |
 | Retired | The candidate replaces routine separate polling, unguarded quick-only examples and manual joins of supported claims. No live duty retired yet. Retain peer-only recovery, signed reads by ID, historical readers, explicit decisions, desk inspection and the separate watcher procedure. |
 
 **Latest local checks.** All five [disposable comparisons](#reader-qualification-and-handback)
-matched one inventory of 125 paths and five executable copies. The [series](#what-the-checks-establish)
-passed 315 Python suites and 240 replays. Eight linked guards remain filtered. The three
-changes since `c2d8d0fd5752` preserve [refused draws](#reviewer-handoff), check
-[closure through the writer](#closure-after-inclusion) and correct [client attribution](#client-attribution).
-Independent verification, the operator boundary and first authorized use remain open.
+matched one inventory of 127 paths and five executable copies. Both ITLs agreed on the
+[fixed lists](#compare-the-outgoing-obligations) before and after recovery.
+The [series](#what-the-checks-establish) passed 316 Python suites and 240 replays. Eight
+linked guards remain filtered. Two runs exceeded the inline budget by sampled process tree RSS.
+[Timing refusals](#reviewer-handoff) now identify the affected methods before a draw.
+
+**Next decision.** Keep the [single switch](#one-switch-still-held) on hold. The watcher
+owns independent review and manual integration. The operator needs the common cut,
+independent pins and the last outgoing receipt before activation. No live assignment was issued.
 
 ## Inventory and drift
 
@@ -33,7 +37,7 @@ None establishes what a running conversation loaded.
 | `.claude/skills/pairs/`, in order `SKILL.md`, `pair.md`, `desk.md` | `2f99777837d5 → f9e90d21d792`, `1be9b3ee9f4f → feca7ad0fcdd`, `8d097f8166d9 → 8ace0188eaf6` | Same directory through `.agents/skills/pairs`. Verified locally. Session owners must inventory pinned, copied or cached instructions elsewhere. |
 | `.codex/config.toml`, `.agents/hooks.json`, `.agents/skills.json`, `.claude/settings.json`, `.codex/hooks.json` | Unchanged `303217d5dbf4`, `2309d65b63b7`, `c67b47ed2168`, `ca4ac22ca76a`, `f5e4a6833070` | Client owners retain trust settings, existing hooks, notice limits and watcher separation. No root override. |
 | [Operating notes](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), [Pairs](../../factory/pairs.md), [mailbox](../../factory/mailbox.md) | `ed30b5db4290 → 0af305148c76`, `925f679987e0 → fe14054fa9d9`, `6867443bb404 → ea15f56f5fe3` | Factory. One table, one participant procedure. [Peer](../../factory/pair-receive.md) and [dispatcher](../../factory/dispatch-mailbox.md) guides retain recovery. [Q227](../../factory/proposals/pairs-review.md) is historical. |
-| [Factory](../../factory/README.md), [test guide](../../lib/README.md#tests), brief and review templates | `092d42c20f28 → e8d5e4946ca3`, `681781228e9b → 4d3a07e8c030`, `e9631d66e235 → 6d0f392c349c`, `793d241364b9 → 8f3c06c9046a` | Factory. Only future instructions change. Preserve admitted briefs, approvals, frozen copies, stronger constraints, model choices and reviewer identity. |
+| [Factory](../../factory/README.md), [test guide](../../lib/README.md#tests), brief and review templates | `092d42c20f28 → dc48f5262a15`, `681781228e9b → 1908b07aba82`, `e9631d66e235 → 6d0f392c349c`, `793d241364b9 → 8f3c06c9046a` | Factory. Only future instructions change. Preserve admitted briefs, approvals, frozen copies, stronger constraints, model choices and reviewer identity. |
 | [Client adapter](../../factory/clients/agent_client.py) and [guide](../../factory/clients/README.md#check-the-instruction-sources) | `77d0739cb5b9 → 2b356f5d6575`, `24830b0a2432 → 9d662686692b` | Factory. Match the client name and kind of observation before using any source check. |
 | Recovery guides and proposal | Peer `4fe6cc12998b → 6ac309513d6a`, dispatcher `472cd40914bc → 833c474065c9`, Q227 `de229beb0f0f → 239b133fb6a4` | Factory. Retain direct recovery and historical terms. Verify the compatible reader before issuing new starts. |
 | Assignment generation | [Wording](../../factory/rules/pair_dispatch.py), standing starts and ordinary fallback, blanket work, verified intake and campaign rehearsal at the combined pin | Factory and B1 operator. Previous signed editions rederive their original wording. New verified drafts cannot choose the previous text. No new queue, campaign, cap or approval authority. |
@@ -49,6 +53,18 @@ over `6ffcdc442d5545c6119c7d311d33caabd56a8d0d`, integrated via `acd0da2a3587`.
 range at sequences 37041 and 37065, each followed by closure. `itl why REV --collaboration`
 reported `pair-evidence-unavailable` on both. Use the indexed records for coverage and JET's
 review for the verdict. A report state alone supplies no approval.
+
+**Latest comparison.** The 01:40 and 01:57 UTC desk observations agreed on
+`a916b0c255a3`. The journal moved, without a gap in the desk comparison. The installed
+hold scans succeeded separately. These observations cannot establish a common cut.
+Six of the 127 paths differed on the line since the base. The test guide, selector
+and named reader combined cleanly in scratch. The line changed 27 register rows and
+this candidate changed 23, with no common selector. The combined readers and this
+candidate returned identical named and handoff JSON for run `c41cb280390f42f29faf4c87d80b4ae6`
+at the qualified revision and at the base. Recheck the actual merge and register.
+
+<details>
+<summary>Earlier integration checks and dependency revisions</summary>
 
 **Recheck at the cut.** The base includes Q119 `1b84a2efdbfa`, Q120 `244cf525a72d`,
 Q190 `4a2946cdc801`, Q201 `eff323f58ab4`, Q224 `deda97d28875` and Q225 `2127c7613e7d`.
@@ -78,13 +94,15 @@ on the line and eleven here, with no overlap. Using the newer guard readers and 
 selector and named reader gave byte-identical named and handoff answers for the latest run
 at the qualified revision and at the uncovered base. No writer merge or integrated run occurred.
 
-**Latest comparison.** At 01:31 UTC the desk observed `a916b0c255a3`. The journal moved and
+**Prior comparison.** At 01:31 UTC the desk observed `a916b0c255a3`. The journal moved and
 the separate installed hold scan succeeded. Keep the current obligations with their owners.
 Six of the 125 paths differed on the line since the base. Three shared files combined cleanly
 in scratch. Of 27 changed register rows on the line and 15 here, none shared a selector.
 The updated readers and current readers returned identical named and handoff JSON on the
 latest run at both the qualified head and the base. A scratch comparison cannot authorize
 integration or settle pending effects.
+
+</details>
 
 ## Client attribution
 
@@ -118,13 +136,26 @@ used a simulated launch boundary. A refusal created no worker, build, replay, ti
 | Minimum exactly 0.2, short history or new method beside a filtered sibling | Eligible without proof of speed from a short history | Eligible. Keep the filtered sibling out. A wholly filtered selection keeps its own empty draw. |
 | Lost isolated timings beside warm home or failed parent read | Existing stops | Zero launches. No fallback. Slow, whole and Rust-only requests remain outside this mode. |
 
-**Evidence and measurement.** Run `57993ec1507647a1a295f9f94ed7e823` covers `69ac6bad7937`.
+**Evidence and measurement.** Run `c41cb280390f42f29faf4c87d80b4ae6` covers `215789248fd5`.
 Both tested and ending trees matched the qualified tree above.
-Guarded `run --changed --from BASE --only python --quick-only` passed 315 suites,
-3,276 executions, 15 skips, no retries, an empty draw and 240 saved cases. The separately listed
+Guarded `run --changed --from BASE --only python --quick-only` passed 316 suites,
+3,284 executions, 15 skips, no retries, an empty draw and 240 saved cases. The separately listed
 Rust `tiers.rs` tests both passed with 15 offline dependencies checked against `lib/Cargo.lock`.
 This was a standalone test binary. The full Cargo build, slower suite, full history and promotion
-run were not performed. The prior series run `63f444a261b1464b8a7b878621fb744c` covered
+run were not performed.
+
+**Resource exception.** The runner sampled a peak sum of descendant RSS of 950.4 MiB on
+the first series check of this cycle. The later changed and series runs reported 1,032.4
+and 1,026.8 MiB respectively, above the 1 GB inline budget. This is a process sum and
+can count shared pages more than once. Both finished. No further broad launch here.
+For a later check, budget fewer parallel workers at preview and launch. Leave any work
+that needs more capacity with the operator under the assignment's queue restrictions.
+
+<details>
+<summary>Previous ranges and the legacy receipt comparison</summary>
+
+Run `57993ec1507647a1a295f9f94ed7e823` covered `69ac6bad7937` in `b2/linked-series/runs`
+with 3,276 executions and 240 cases. The prior series run `63f444a261b1464b8a7b878621fb744c` covered
 `b3dd40491646` with 3,272 executions. The Factory change check for the second change, `bf28f85e4847473e92527690be1fc604`,
 passed 312 suites, links, retired names, register and 240 replays. The first change's Python check
 was `7bcef28a6f9646a28f41b9acc194ffb6` at `2ac91398d83a`. The first combined run
@@ -133,12 +164,14 @@ Earlier run `e204a791128a4bbbbdb7ae54df62b30e` covered `446ac8b1df47` with 3,267
 Keep those ranges separate. On that older receipt the unchanged opposite-draw test still
 gets a first pass. The policy stays unknown and the changed handoff test file receives no credit.
 
-Use the authorized run folder from this session's scratch copy, `b2/linked-series/runs`, as `ITL_TEST_RUNS`.
+</details>
+
+Use the authorized run folder from this session's scratch copy, `b2/cut-series/runs`, as `ITL_TEST_RUNS`.
 This is the worker citation and the [reviewer's lookup](../../verification/experiments/tokens-review-test-claims/README.md#check-one-claim).
 
 ```sh
-run=57993ec1507647a1a295f9f94ed7e823
-rev=69ac6bad793727d631cc62bedfe1099b880bacf3
+run=c41cb280390f42f29faf4c87d80b4ae6
+rev=215789248fd50492f993c15633645b3f41d74577
 test=lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit
 client=llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery
 filtered=lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite
@@ -148,11 +181,11 @@ python3 factory test handoff "$run" --rev "$rev" --test "$test" "$client" "$filt
 ```
 
 Both readers returned the preview's `Quick request` including the exact base, quick-only policy,
-Python restriction, timing digest and absent optional list. My readback showed a covered first
-pass on attempt 1 in the tool profile, unit tier,
-without timing samples. The client attribution, refused draw and both return controls also
-passed on attempt 1. The filtered established-suite history guard was absent.
-Requesting the base instead left all six claims unknown. Independent review remains due.
+Python restriction, timing digest and absent optional list. Both corrected guards and the
+long-refusal guard matched. Sixteen requested methods passed on attempt 1, including all
+six fixed-list checks, all three inventory checks and both new timing checks. The filtered
+established-suite history guard was absent. Requesting the base left all 17 claims unknown.
+The private `b2/cut-series/verify.sh` has the extended list. Independent review remains due.
 The [fixture](../../lib/tools/test_quick_draw.py)
 had 8 filtered names with the draw and 9 without. Default registrations changed from 3 to 4.
 One other tier, one duplicate, zero selection-only and three unmatched stayed fixed.
@@ -190,6 +223,21 @@ ordinary isolated workers. A guarded preview stopped an incidental slower board-
 at 0.202 seconds. That method stays unchanged. No refused workload was launched.
 
 ## Reviewer handoff
+
+**Before a draw.** At working snapshot `50521d8f012d72e5370fe06c9a065d5c4d8cce9f` the
+change-only preview refused three untimed methods without naming them. Kept the refusal
+in `b2/cut-checked/refused-current` and left that request unstarted. The required series
+since the original base includes established timing coverage. With the same timing file
+and environment its separate preview and run `7c826039793340ab8b37f9821817274b`
+passed 316 suites and 240 cases. Prepared the fixed-list check at `d9508e63263a`.
+
+Development run `48d4dfe70b964219be2fe2faf1bc284c` at `0d405660` showed the missing detail.
+Run `ef07687a4640441386dad0d6e99df8e5` passed 53 focused checks with five filtered.
+A preview of the pin test file alone then refused and named all three methods.
+No draw, timing update, receipt or launch followed. Both Factory commands preserve the
+[original stop](../../factory/README.md#what-every-command-keeps-to), including discovery
+gaps, in the private log, full answer and JSON. Changed Python run
+`6a63f567b35e4c778f174b254e6a875f` passed 314 suites and 240 saved cases.
 
 **Refused selections.** At `c2d8d0fd5752` a conflict named only the default-tier method.
 The original log could not reconstruct a second drawn name that would skip for its tier.
@@ -251,6 +299,15 @@ actual client loads, continuous stability between observations or permission. Om
 three of `--rev`, `--recovery` and `--expect` runs the original disposable comparison with
 a second local build and no independent expectation.
 
+**Latest rehearsal.** The `215789248fd5` inventory SHA-256 is
+`bba67e73a10ed78a2aa2865088eaae34432ce2727627094cfff024c75e4263df`.
+The private `b2/cut-qualified` folder holds the inventory and five results. All five
+used the same 127 source paths and five executables. All earlier outcomes below matched.
+The [fixed list comparison](#compare-the-outgoing-obligations) adds two checks per history.
+
+<details>
+<summary>Earlier inventories, corrections and return checks</summary>
+
 **After linking the correction.** Adding the fix ID changed the guard definition. The
 earlier series receipt `c73aac4044dc47c694579f49c1c56c65` could no longer certify that guard
 on the new tree. The latest series above matched both corrected guards and the earlier
@@ -277,6 +334,8 @@ source revision and mismatched digest each stopped the check. The
 also varied client overrides, the skill alias and a reader during use.
 Recompute the inventory for the reviewed combined commit. This local digest carries
 no independent approval.
+
+</details>
 
 Two passes per client produced identical results. Worker, reviewer, advisor, actions, log and
 watcher saw their own view. Each journal had exactly two approved recipients, one conditional
@@ -347,6 +406,23 @@ Both comparisons reproduced twelve matching recovered replies, twelve reads,
 twelve acknowledgments, no extra effect, zero available deliveries and six
 unchanged landing holds per journal. These are counts for the disposable cases.
 They establish no live load limit, delivery authority or response-time guarantee.
+
+## Compare the outgoing obligations
+
+The [operator comparison](../../verification/experiments/pairs-adoption/README.md) uses
+a private list fixed independently by the owners. It checks the installed executable pins,
+both ITLs at one journal head and the protected hold scan. An earlier unresolved delivery,
+a withdrawal without a dated receipt or a recent acknowledgment on old work stays in scope.
+Compare each recipient, command state, receipt position and hold. A changed head, disagreement
+between readers or failed scan leaves the comparison incomplete. A match grants no authority.
+
+In both disposable histories six expected deliveries matched. Before recovery there were
+eight receipts and two holds. After recovery there were fifteen receipts and one remaining
+hold. No missing or extra effects. An uncertain relay still blocked its pair. The
+[controls](../../verification/experiments/pairs-adoption/test_check_cut.py) vary the owner,
+actor, order, last receipt, prior history, hold and binary pins, including equal totals.
+This is a rehearsal. The actual owner list, compatible installation, hold evidence and last
+outgoing receipt must still be checked together by the authorized operator and second reader.
 
 ## One switch, still held
 
