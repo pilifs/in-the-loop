@@ -11,6 +11,15 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "The ordered draw and registered choices must agree on each identifiable selector. A conflict leaves the affected choices open while independent attempts remain available.",
+      "tests": [
+        "lib/tools/test_named_tests.py::Named.test_swapping_a_drawn_name_at_equal_counts_leaves_only_the_conflicting_choices_open"
+      ],
+      "reason": "At bfceb85b0873340198211bddfe7b2a4565a5f42a the reader still said drawn after an equal-count substitution in a disposable receipt. Run f56fc51e564a4eef9e92022fd32f0514 exposed the disagreement. Compare both readers with the intact receipt and a legacy one. A record without the ordered list cannot establish its original order.",
+      "alternative": "lib/tools/test_named_tests.py::Named.test_positive_attempt_evidence_survives_a_conflicting_selection"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Swapping the method that ran at equal counts swaps the answers, and a namesake in another file supplies none.",
       "tests": [
         "lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran"

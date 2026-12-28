@@ -2195,6 +2195,8 @@ A file key binds its path, names, tiers and pending markers. The named answer id
 `selection.roster` and the zero-based slot as `selection.position`. A changed roster leaves the selection
 unknown. Only named methods with matching registration and source definitions can be looked up. A stale
 timing name or an unnamed discovery entry does not establish membership.
+If an ordered draw conflicts with a matching roster, the [named and handoff readers](../factory/README.md)
+leave the conflicting choices open and report `invocation.drawGap`. Keep independently verified attempts.
 
 A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
 all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its

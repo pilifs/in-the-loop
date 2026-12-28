@@ -244,6 +244,17 @@ at 0.202 seconds. That method stays unchanged. No refused workload was launched.
 
 ## Reviewer handoff
 
+**Conflicting draw.** On parent `bfceb85b0873340198211bddfe7b2a4565a5f42a` at working
+snapshot `e0a85d1fcdaf373c69381aaa67f1c8bb87a981f2`, development run
+`f56fc51e564a4eef9e92022fd32f0514` failed on the first attempt and on retry.
+Changing only the drawn name in a disposable receipt left the count at one. The named
+reader still identified the first method as drawn and the replacement as included.
+The three independent first passes were unchanged.
+Run `bbfa05f901f64fe6a5b24e91c86501e9` then passed 54 checks with one method filtered.
+Both readers flagged the disagreement, withheld the conflicting choices and kept the
+unaffected method and first passes. A missing or malformed list supplies no order.
+The [control](../../lib/tools/test_named_tests.py) also checks a false count of zero.
+
 **Incomplete evidence.** Run `3b847f4322764656aed8b6cf7014dc8d` passed 52 checks with
 one method filtered. At `72f0c0b04b8e` the [handoff](../../factory/README.md) keeps
 `recordedOmissionCounts` even if the private list is missing. Check `filterGap` before

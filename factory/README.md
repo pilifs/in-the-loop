@@ -257,6 +257,9 @@ For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), r
 `included` gives another reason, such as an edit or an unconditional file. `other tier` identifies a method
 outside the quick profile. A recorded draw or filter still stands on its own for such a method. `unknown` names the gap.
 `invocation.drawCount` counts the entire draw. A missing count leaves the draw unknown.
+Check `invocation.drawGap` before relying on the order. If a name disagrees with an identifiable
+method choice, the handoff withholds the ordered list. Each conflicting choice stays unknown.
+Without an ordered list the registered choice can still identify a drawn method.
 Selection establishes neither launch nor permission. Use the attempts for execution and the assignment for permission.
 
 For a private handoff, set `run` to the 32 hex digits from a test run or change check and

@@ -467,6 +467,56 @@ class Named(unittest.TestCase):
         self.assertIn("absent", absent["warning"])
         self.assertIn(absent["warning"], cli.render(self.shown))
 
+    def test_swapping_a_drawn_name_at_equal_counts_leaves_only_the_conflicting_choices_open(self):
+        timings = {FLOW: {"Flow.test_reads": [0.35]*3, "Flow.test_baseline": [0.1]*3},
+                   SAME: {"Flow.test_baseline": [0.1]*3}}
+        with (patch.object(test_costs, "ROOT", self.root), patch.object(test_costs, "linked_guards", return_value=None),
+              patch.object(quick_tests, "quick_once", return_value={FLOW: {"Flow.test_reads"}}),
+              patch.object(quick_tests.random, "random", return_value=0)):
+            run = self.ran((FLOW, dict(reads="passed", baseline="passed")), (SAME, dict(baseline="passed")), timings=timings)
+        receipt = self.root/"runs"/run/"run.json"
+        doc = json.loads(receipt.read_bytes())
+        q = doc["quickSelection"]
+        self.assertEqual((q["drawCount"], q["draw"]), (1, [READS]))
+
+        def handoff(*names):
+            return tests.test_handoff(run, rev=self.rev, test=names).data["runs"][0]
+
+        names = (READS, BASELINE, ALIKE)
+        self.assertEqual(self.ask(run, *names), ["first pass"]*3)
+        self.assertEqual(handoff()["selectedForRemeasurement"], [READS])
+        q["draw"] = [ALIKE]
+        receipt.write_text(json.dumps(doc))
+        self.assertEqual(self.ask(run, *names), ["first pass"]*3)
+        choices = [row["selection"] for row in self.shown.data["tests"]]
+        self.assertEqual([choice["state"] for choice in choices], ["unknown", "included", "unknown"])
+        self.assertEqual(choices[0]["reason"], choices[2]["reason"])
+        self.assertIn("draw conflicts", cli.render(self.shown))
+        for answer in (handoff(), handoff(*names)):
+            self.assertIsNone(answer["selectedForRemeasurement"])
+            self.assertIn("draw conflicts", answer["invocation"]["drawGap"])
+            self.assertIsNone(answer["filterGap"])
+        self.assertEqual([row["selection"] for row in answer["tests"]], choices)
+        self.assertEqual([row["evidence"] for row in answer["tests"]], ["first pass"]*3)
+        self.ask(run, READS)
+        self.assertNotIn(ALIKE, cli.render(self.shown, as_json=True))
+        q.update(drawCount=0, draw=[])
+        receipt.write_text(json.dumps(doc))
+        self.assertIn("draw conflicts", handoff()["invocation"]["drawGap"])
+        self.assertIsNone(handoff()["selectedForRemeasurement"])
+        q.update(drawCount=1, draw=["/private/unknown.py::Flow.test_reads"])
+        receipt.write_text(json.dumps(doc))
+        invalid = handoff(READS)
+        self.assertEqual(invalid["invocation"]["drawGap"], "draw order unavailable")
+        self.assertNotIn("/private", json.dumps(invalid))
+        self.assertEqual(invalid["tests"][0]["evidence"], "first pass")
+        # A legacy receipt with no ordered list can still establish the per-method decision.
+        del q["draw"]
+        receipt.write_text(json.dumps(doc))
+        self.assertEqual(self.ask(run, READS), ["first pass"])
+        self.assertEqual(self.shown.data["tests"][0]["selection"]["state"], "drawn")
+        self.assertIsNone(handoff()["selectedForRemeasurement"])
+
     def test_private_slots_stay_out_of_the_two_comparison_answers(self):
         first = self.ran((FLOW, dict(reads="failed passed")))
         second = self.ran((FLOW, dict(reads="passed")))

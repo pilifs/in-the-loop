@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T02:40:01.336Z",
-  "duration_seconds": 10804,
+  "ended": "2026-12-28T02:45:07.112Z",
+  "duration_seconds": 11110,
   "stats": {
     "turns": 7,
-    "api_calls": 1031,
-    "tool_calls": 1882,
-    "tool_errors": 53,
+    "api_calls": 1057,
+    "tool_calls": 1931,
+    "tool_errors": 54,
     "compactions": 6,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1841974,
-      "output_tokens": 349347,
-      "cache_read_input_tokens": 206642346,
+      "input_tokens": 1879428,
+      "output_tokens": 360142,
+      "cache_read_input_tokens": 212492021,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1019,
-    "Bash": 770,
-    "apply_patch": 93
+    "exec": 1045,
+    "Bash": 788,
+    "apply_patch": 98
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -71,12 +71,14 @@
     "lib/tools/run_evidence.py",
     "lib/tools/test_costs.py",
     "lib/tools/test_handoff_evidence.py",
+    "lib/tools/test_named_tests.py",
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_history.py",
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
     "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
+    "llm-dlc/regressions/strategies/named-tests.json",
     "llm-dlc/regressions/strategies/pairs-procedure.json",
     "llm-dlc/regressions/strategies/quick-history.json",
     "llm-dlc/regressions/strategies/quick-only.json",
@@ -183,24 +185,24 @@
     {
       "index": 6,
       "started": "2026-12-28T02:28:17.159Z",
-      "ended": "2026-12-28T02:40:01.336Z",
+      "ended": "2026-12-28T02:45:07.112Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 194615,
-        "output_tokens": 23390,
-        "cache_read_input_tokens": 10531255,
+        "input_tokens": 232069,
+        "output_tokens": 34185,
+        "cache_read_input_tokens": 16380930,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 203370
+      "peak_context_tokens": 240630
     }
   ],
   "log": {
-    "sha256": "ae224221390b4b12dbd89e29061d98a2287847fabc870b08dad57e7a7229ea9c",
-    "bytes": 15732230,
-    "lines": 8164,
+    "sha256": "911e139f1e41af94930c3aab15e5c06843ea02d453248a9d3f000664a10d51fd",
+    "bytes": 16028734,
+    "lines": 8367,
     "gzip_bytes": null,
-    "cutId": "16cef9ea0bf747566cae4d3d32d5067fc90bc7b28deb9d93b06357bce39e6e36",
+    "cutId": "9008573c364bdb2e3d8063f8ffed2d9e97d58d98e4505da70c2163a8be43d704",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -413,6 +415,14 @@
       "summary": "Identify the full quick test scope in previews and saved runs",
       "body": "A named-file preview and a different named-file invocation could show the same policy, comparison, language and timing inputs. Keep a digest of the paths, reached targets, Rust filters and Python registration keys before filtering. Even an empty selection can now be compared without copying command arguments, changing the draw or rereading the cache. Keep earlier requests readable.\n\nThe two file controls now give different digests. The four-file preview agreed with Factory run 63e2b6a4b8104457924227817f2e405d. Series f507f2b75e64442fa7956820a985ac32 matched its preview and passed 3,301 Python executions and 240 replays. Both standalone Rust tier checks passed. The slower suite remains outstanding.",
       "log_sha256": "ae224221390b4b12dbd89e29061d98a2287847fabc870b08dad57e7a7229ea9c"
+    },
+    {
+      "change_id": "pluxqvtxktylmuysvlpsnmxkwzmvpqll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Flag disagreements between the saved draw and method choices",
+      "body": "An equal-sized substitution in the ordered draw could contradict the recorded choices in a test handoff. Reconcile the draw only against matching registration keys. Report the conflict in the named and handoff readers without disclosing unrelated names or discarding independent attempts. Keep earlier per-method evidence when no order is available.\n\nControlled run f56fc51e564a4eef9e92022fd32f0514 exposed the disagreement. Run bbfa05f901f64fe6a5b24e91c86501e9 passed 54 focused checks. Guarded series 029a9cac4f1b469fb8aab4dee322fc70 passed 318 suites and 240 replays. Both standalone Rust tier checks passed.",
+      "log_sha256": "911e139f1e41af94930c3aab15e5c06843ea02d453248a9d3f000664a10d51fd"
     }
   ],
   "logs": {
@@ -647,6 +657,15 @@
       "lines": 8164,
       "gzip_bytes": null,
       "cutId": "16cef9ea0bf747566cae4d3d32d5067fc90bc7b28deb9d93b06357bce39e6e36",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "911e139f1e41af94930c3aab15e5c06843ea02d453248a9d3f000664a10d51fd": {
+      "url": null,
+      "bytes": 16028734,
+      "lines": 8367,
+      "gzip_bytes": null,
+      "cutId": "9008573c364bdb2e3d8063f8ffed2d9e97d58d98e4505da70c2163a8be43d704",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

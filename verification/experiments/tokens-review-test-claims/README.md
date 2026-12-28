@@ -50,9 +50,10 @@ available. JSON also gives the coverage decision and attempt references.
 
 ### When to open another record
 
-- **Draw order or missing selection.** `invocation.drawCount` counts
-  methods drawn across the run. Zero means none. A missing count leaves
-  a gap. `invocation.selectionGap` explains why a readable receipt lacks
+- **Draw order or missing selection.** `invocation.drawCount` gives the
+  recorded count. Check `invocation.drawGap` for disagreement with method
+  choices or a missing order. Do not credit conflicting names, even if
+  the totals agree. `invocation.selectionGap` explains why a readable receipt lacks
   a usable selection. The receipt's `quickSelection` groups choices by
   file in method-name order. Use `python3 factory test handoff "$run" --rev "$revision" --full`
   for the ordered draw, exclusions and guard gaps. If an older receipt lacks

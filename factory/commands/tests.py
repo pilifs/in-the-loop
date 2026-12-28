@@ -247,6 +247,14 @@ def _quick_request(info):
     return f" · {policy}{language}{filtered}{comparison}"
 
 
+def _draw_summary(info):
+    if "selectionGap" in info:
+        return info["selectionGap"]
+    if "drawGap" in info:
+        return f"{info['drawCount']} recorded · {info['drawGap']}"
+    return f"{info['drawCount']} drawn"
+
+
 @command("test named")
 def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     """See what one saved run shows about Python tests that you name.
@@ -255,7 +263,7 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
     what is missing. Recorded quick choices and timings describe selection only. --json includes the tested tree,
     coverage, quick policy, scope digest and inputs when recorded, and attempt references. Uncovered observations give no credit.
-    Exit 0 needs a first pass of every test.
+    Check drawGap for a missing order or a conflict with method choices. Exit 0 needs a first pass of every test.
     No log or other run is read, and nothing runs."""
     if not tests:
         raise Refused("name at least one test as FILE.py::Class.test", WRONG)
@@ -270,7 +278,7 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
         lines.append(f"  {data['problem']}")
     info = data.get("invocation", {})
     if info:
-        draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
+        draw = _draw_summary(info)
         lines.append(f"  {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · {draw}" + _quick_request(info))
     for row in rows:
         lines.append(" · ".join(filter(None, (f"  {row['evidence']}", row.get("tier"), row["selector"], _attempts(row["attempts"]), row.get("problem")))))
@@ -309,7 +317,7 @@ def _handoff_answer(data):
         if not info:
             lines.append(f"{label} {run} · {row['problem']} · scope, tree and selection unknown · no credit")
             continue
-        draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
+        draw = _draw_summary(info)
         coverage = "tree covered" if info["covered"] else "no credit"
         lines.append(f"{label} {run} · {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · "
                      f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}" + _quick_request(info))
@@ -330,7 +338,7 @@ def _handoff_answer(data):
                 filters.extend(f"{label} filtered · {kind} · {name}" for name in names)
         if row["selectedForRemeasurement"]:
             details.append(f"{label} draw · " + ", ".join(row["selectedForRemeasurement"]))
-        elif info.get("drawCount"):
+        elif info.get("drawCount") and "drawGap" not in info:
             lines[-1] += " · draw order unavailable"
         if row["problem"]:
             exceptions.append(f"{label} {row['problem']} · ending tree {info['endTree'] or '?'}")
@@ -412,6 +420,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
     Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and structured evidence.
     A missing or inconsistent filter list leaves only the receipt's recorded counts and a gap.
+    Check invocation.drawGap before relying on the draw order.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
         data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)

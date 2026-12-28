@@ -157,11 +157,11 @@ def _reason(row):
     return "named evidence unavailable"
 
 
-def _named(root, run, rev, selectors, receipt):
+def _named(root, run, rev, selectors, receipt, inventory):
     if not selectors:
         return []
     try:
-        rows = named_tests.read(root, run, rev, selectors, receipt=receipt)["tests"]
+        rows = named_tests.read(root, run, rev, selectors, receipt=receipt, inventory=inventory)["tests"]
     except _DAMAGED:
         return [dict(selector=s, tier=None, execution="unavailable", evidence="unknown", attempts=[],
                      selection=dict(state="unknown", reason="lookup unavailable"))
@@ -208,7 +208,8 @@ def _filter(folder, doc, info):
     draw, counts = quick_tests.recorded_draw(selection), _counts(selection)
 
     def report(names=None, *, gap=None):
-        return dict(quickOmissions=names, recordedOmissionCounts=counts, filterGap=gap, selectedForRemeasurement=draw)
+        return dict(quickOmissions=names, recordedOmissionCounts=counts, filterGap=gap,
+                    selectedForRemeasurement=None if "drawGap" in info else draw)
 
     if counts is None:
         return report(gap="invalid omission counts" if "omissionCounts" in selection else "omission counts not recorded")
@@ -252,7 +253,9 @@ def _run(root, run, rev, tree, tests, ids, anchors):
     if not isinstance(doc, dict) or doc.get("schema") != "test-run/v1" or doc.get("id") != run:
         return dict(run=run, problem="receipt missing, unreadable or mismatched", invocation=None)
     status, problem = guard_evidence._coverage(folder, doc, tree, root)
-    info, _ = named_tests._invocation(doc, status is None)
+    selection = doc.get("quickSelection")
+    inventory = named_tests._inventory(root) if tests or isinstance(selection, dict) and selection.get("draw") else {}
+    info, _, _ = named_tests._invocation(doc, status is None, inventory)
     filtered = _filter(folder, doc, info)
     try:
         python = _exceptions(run, receipt)
@@ -261,7 +264,7 @@ def _run(root, run, rev, tree, tests, ids, anchors):
     return dict(run=run, problem=problem, invocation=info, python=python, replays=_replays(doc),
                 **filtered,
                 recordedGuards=_recorded(doc), records=_guards(root, run, rev, ids, receipt, anchors),
-                tests=_named(root, run, rev, tests, receipt))
+                tests=_named(root, run, rev, tests, receipt, inventory))
 
 
 def read(root, runs, rev, tests, ids, anchors):
