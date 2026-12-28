@@ -12,29 +12,29 @@
     "gemini-4-carbon"
   ],
   "started": "2026-12-27T08:13:32Z",
-  "ended": "2026-12-27T21:49:35Z",
-  "duration_seconds": 48963,
+  "ended": "2026-12-28T06:12:02Z",
+  "duration_seconds": 79110,
   "stats": {
     "turns": 3,
-    "api_calls": 534,
-    "tool_calls": 759,
+    "api_calls": 550,
+    "tool_calls": 772,
     "tool_errors": 23,
     "compactions": 5,
     "peak_context_tokens": 510953,
     "usage": {
-      "input_tokens": 3869166,
-      "output_tokens": 1156382,
-      "cache_read_input_tokens": 143094040,
+      "input_tokens": 4305408,
+      "output_tokens": 1168278,
+      "cache_read_input_tokens": 148769088,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
     "Read": 342,
-    "Bash": 256,
+    "Bash": 266,
     "Edit": 53,
-    "update_steps": 48,
-    "Write": 40,
-    "manage_task": 20
+    "update_steps": 49,
+    "Write": 41,
+    "manage_task": 21
   },
   "files_touched": [
     "lib/tests/effect_snapshots.rs",
@@ -62,7 +62,8 @@
     "~/.cache/in-the-loop/reports/lc-5-q144-L-C-5.md",
     "~/.cache/in-the-loop/reports/lc-5-q170-L-C-5.md",
     "~/.cache/in-the-loop/reports/lc-5-q182-L-C-5.md",
-    "~/.cache/in-the-loop/reports/lc-5-q204-L-C-5.md"
+    "~/.cache/in-the-loop/reports/lc-5-q204-L-C-5.md",
+    "~/.cache/in-the-loop/reports/lc-5-q209-L-C-5.md"
   ],
   "context_windows": [
     {
@@ -138,24 +139,24 @@
     {
       "index": 5,
       "started": "2026-12-27T20:49:31Z",
-      "ended": "2026-12-27T21:49:35Z",
+      "ended": "2026-12-28T06:12:02Z",
       "turns": 1,
-      "api_calls": 38,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 392431,
-        "output_tokens": 144712,
-        "cache_read_input_tokens": 8708537,
+        "input_tokens": 828673,
+        "output_tokens": 156608,
+        "cache_read_input_tokens": 14383585,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 365654
+      "peak_context_tokens": 392322
     }
   ],
   "log": {
-    "sha256": "3157a19cd11a954f0d82dc9f0ef4507ae07a2bb7771fe7356c267a0a3b10da6c",
-    "bytes": 8469073,
-    "lines": 1412,
+    "sha256": "8bc2f5b3cbaaf62c56666e91b28244a01d6b13319164b64864aa007aeb9934a7",
+    "bytes": 8513484,
+    "lines": 1448,
     "gzip_bytes": null,
-    "cutId": "cb74c41c1d37592791fc7103d0381b8acfa2e26c4088ab8a2294fa254874a623",
+    "cutId": "36e11bc0bf7907efa93039540da67def5ff27a5afec73be56ae0ad1d0a9d4f92",
     "generation": 1,
     "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7"
   },
@@ -288,6 +289,14 @@
       "summary": "Verify recorded effect snapshots against an in-memory sink",
       "body": "Add lib/tests/effect_snapshots.rs (nine bounded tool-tier checks registered in lib/tests/costs.json) to compare jvmcontract's POST /quotes effect recorder against an independent in-memory KafkaTemplate sink executing the unmodified compiled controllers under java -Xverify:all without checker rewrites or generated stubs.\n\nCovers shared mutable payloads reused across two sends ([1, 2] vs [2, 2] ending in identical state, fresh-object [1, 2], post-final-send mutation, and reversed [2, 1]), an independent negative/post-send mutable payload matrix ([-17, 23] -> -31, [23, 23] -> -31, fresh [-17, 23], reversed [23, -17] -> -31, and post-send 83) across exact bound 2 and overrun bound 1 (verifying the recorded prefix before requiring Unresolved), first-differing-position detection for missing, extra, changed and prefix-sharing reordered attempts, explicit -g:none LocalVariableTable omission refusal alongside supported same-type immutable record QuoteEvent sends, disposable reference-retaining and order-insensitive faulty controls, and separate classifications for failure to reach a send, missing model data and a failed harness.\n\nVerified with cargo test --profile test-fast --test effect_snapshots (9/9), --test tiers (2/2), test_costs.py lint, test_costs.py run --changed, doc_links.py --changed, factory test escapes --changed, and sync.py scan.",
       "log_sha256": "3157a19cd11a954f0d82dc9f0ef4507ae07a2bb7771fe7356c267a0a3b10da6c"
+    },
+    {
+      "change_id": "unmqpvsplkmuzpuotusouppklqzukwsk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the watcher’s decisions and queue log for pairs-adoption",
+      "body": "Record the watcher’s progress on the single-agent run pairs-adoption and its pre-landing review run pairs-adoption-review and final pass pairs-adoption-final before landing its work.",
+      "log_sha256": "8bc2f5b3cbaaf62c56666e91b28244a01d6b13319164b64864aa007aeb9934a7"
     }
   ],
   "logs": {
@@ -432,6 +441,15 @@
       "lines": 1412,
       "gzip_bytes": null,
       "cutId": "cb74c41c1d37592791fc7103d0381b8acfa2e26c4088ab8a2294fa254874a623",
+      "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
+      "generation": 1
+    },
+    "8bc2f5b3cbaaf62c56666e91b28244a01d6b13319164b64864aa007aeb9934a7": {
+      "url": null,
+      "bytes": 8513484,
+      "lines": 1448,
+      "gzip_bytes": null,
+      "cutId": "36e11bc0bf7907efa93039540da67def5ff27a5afec73be56ae0ad1d0a9d4f92",
       "stream": "86700b3f-1726-4dd5-b43f-351a05f457e7",
       "generation": 1
     }
