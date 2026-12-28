@@ -134,6 +134,23 @@ list also omit `--require-peers`. In that case `peers: null` leaves the peer com
   between readers. A nonzero exit never clears a hold. Preserve the first result and remain
   paused. Reconcile the affected records at source before any further action.
 
+### Check for a change of owner
+
+Inspect `peers.ownerDifferences` even on a match. Both readers check the underlying
+records. A correct list can include stranded work.
+
+| Field | What the count means |
+| --- | --- |
+| `active` | Active seats whose current owner differs from the actor who joined this assignment. |
+| `closedEditors` | Seats whose latest assignment is a closed worker or reviewer assignment and whose closing actor differs from its first owner. |
+| `unboundDeliveries` | Commands still open whose approved session no longer maps to a seat and back to that session. Includes prior rounds and unacknowledged reads. |
+
+Reconcile nonzero counts with the issuing and receiving owners before restart. Use the
+private list and original approvals. A [replacement](../../../llm-dlc/loops/pairs-adoption-results.md#a-session-changed-during-an-assignment)
+can see an empty inbox while the old command stays pending. A later round can restore
+drafting without settling that command. Zeroes cannot establish a working transport,
+a valid approval or the absence of intermediate owner changes.
+
 A match depends on the independent list, trusted readers and a stable operator boundary.
 It cannot verify an approval, notice delivery, current access, client reload or the absence
 of changes between observations. Check peer obligations with the [desk](../../../factory/pairs.md#read-the-advisors-overview).

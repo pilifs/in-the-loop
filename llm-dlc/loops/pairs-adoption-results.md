@@ -82,6 +82,15 @@ matched six deliveries. Eight receipts and two holds before recovery became fift
 receipts and one hold. The uncertain relay kept its pair blocked. Neither a successful
 comparison nor a separate hold scan can authorize a switch.
 
+### A session changed during an assignment
+
+On `b22626ff59ed3eb5957e14613e5caa7d5dea765a` the disposable Codex owner comparison
+reproduced [the earlier refusal](pairs-dispatch-jet-9-results.md#replacement-of-a-session-during-a-round).
+The first owner could collect a pending delivery. After replacement and a new progress report
+the assignment ID was unchanged. Neither owner could collect. A fresh draft failed both then
+and after the replacement closed. A new round allowed a fresh draft. The old command stayed
+pending with zero receipts throughout. This observation leaves the approval and owner rules intact.
+
 ## Inventory and drift
 
 Compare these SHA-256 prefixes from integration `a916b0c255a38367b6e8e8350321e185634779af`

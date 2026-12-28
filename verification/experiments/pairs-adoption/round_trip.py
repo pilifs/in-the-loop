@@ -140,10 +140,65 @@ def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early,
             result = check_cut.report(incoming, digest(raw), check_cut.observe(incoming, t.root, files, env))
             t.assertTrue(result["outgoingMatches"])
     t.assertTrue(result["matched"] and result["deskMatches"], result)
+    t.assertEqual(result["peers"]["ownerDifferences"], dict(active=0, closedEditors=0, unboundDeliveries=0))
     t.assertEqual(stop, t.work.ask({"status": {}}))
     return dict(assignments=result["peers"]["assignments"]["observed"], advice=result["peers"]["advice"]["observed"],
                 receipts=result["receipts"]["observed"], review=coverage, inclusion=inclusion,
                 outgoingMatches=result.get("outgoingMatches"))
+
+
+def replaced_owner(t, worker, binary, availability):
+    """Reproduce the known same-round draft refusal after the completed trial, on a separate invented assignment."""
+    lab = t.lab
+    name = worker.root.name
+    other = reader(t.root.parent, binary)
+    start = t.head()
+    assignment = worker.join(name, "worker", "Check", "colors")
+    lab.lab.packet.write_bytes(canonical(dict(seats=[name], message="Leaf colors", everybody="One label.",
+                                              sections=[dict(members=[name], text="Choose a leaf.")])))
+    draft = lab.lab.draft()
+    raw = canonical(lab.d.review(draft, int(lab.d.clock()) + 1800))
+    batch = lab.d.release(raw, lab.lab.sign(raw))
+    recipient, = lab.desk.manifest(batch)["recipients"]
+    delivery = recipient["delivery"]
+    t.assertEqual(lab.desk.ticket(delivery, worker.actor).state, "pending")
+    t.assertEqual([item["identity"] for item in availability(worker.actor)["items"]], [delivery])
+    worker.check("stop", "pause")
+    actor = itl.agent(worker.actor["client"], "fictional-replacement")
+    new = pairs.Pairs(worker.root, work=other, actor=actor)
+    t.assertEqual(new.join(name, "worker", "Check", "colors", replace=assignment), assignment)
+    new.status("working", "colors")
+
+    def inspect(active, closed):
+        stop = t.work.ask({"status": {}})
+        plan = dict(head=stop["head"], seq=stop["seq"], after=start, peers={})
+        left, right = [check_cut.observation(check_cut.FixedReader(work, plan), plan) for work in (t.work, other)]
+        t.assertEqual(left, right)
+        expected = dict(delivery=delivery, batch=batch, owner=pairing.session(worker.actor).split("/")[-1],
+                        route=ROUTES[worker.actor["client"]], state="pending", receipts=[])
+        t.assertEqual(left["deliveries"], [expected])
+        counts = left["peers"]["ownerDifferences"]
+        t.assertEqual(counts, dict(active=active, closedEditors=closed, unboundDeliveries=1))
+        for owner in (actor, worker.actor):
+            with t.assertRaises(Problem):
+                lab.desk.ticket(delivery, owner)
+        t.assertTrue(availability(actor)["empty"])
+        t.assertEqual(stop, t.work.ask({"status": {}}))
+        return counts
+
+    with t.assertRaisesRegex(Problem, "assignment, owner or workspace changed"):
+        lab.lab.draft()
+    observations = [inspect(1, 0)]
+    new.check("stop", "end")
+    new.close()
+    with t.assertRaisesRegex(Problem, "no active assignment or confirmed close"):
+        lab.lab.draft()
+    observations.append(inspect(0, 1))
+    new.join(name, "worker", "Check", "next")
+    t.assertEqual(lab.d.proposal(lab.lab.draft())["recipients"][0]["owner"], pairing.session(actor).split("/")[-1])
+    observations.append(inspect(0, 0))
+    t.assertFalse(list(t.work.events(kind="DispatchReceipt", after=start)))
+    return observations
 
 
 def deferred_return(t, people, observe, check_cutover, report, decisions, binary):

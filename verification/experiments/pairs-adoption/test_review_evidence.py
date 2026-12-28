@@ -82,6 +82,8 @@ class Review(unittest.TestCase):
             ("codex", ("peerCuts", 0, "advice"), 0), ("claude", ("peerCuts", 4, "assignments"), 15),
             ("agy", ("peerCuts", 0, "outgoingMatches"), False),
             ("codex", ("peerCuts", 1, "advice"), 0), ("agy", ("peerCuts", 2, "advice"), 1),
+            ("claude", ("ownerDifferences", 1, "closedEditors"), 0),
+            ("agy", ("ownerDifferences", 2, "unboundDeliveries"), 0),
             ("agy", ("peerCuts", 3, "review"), "observed-match"), ("codex", ("peerCuts", 4, "inclusion"), "outside"),
             ("history", ("histories", "candidate", "fixedCuts", 0, "holds"), 1),
             ("history", ("histories", "candidate", "previousReader"), "identical"),

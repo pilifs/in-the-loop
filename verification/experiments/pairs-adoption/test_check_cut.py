@@ -248,6 +248,65 @@ class Peers(unittest.TestCase):
                          peers=dict(assignments=members, advice=notes),
                          artifacts={name: key(name) for name in ("user", "protected", "dispatch")})
 
+    def test_matching_lists_still_show_a_pending_delivery_for_a_replaced_owner(self):
+        worker = self.plan["peers"]["assignments"][0]
+        original = worker["owner"]
+        worker["owner"] = key(["codex", "replacement"])
+        data = dict(owner=original, batch=key("batch"), route="queue")
+        event = dict(kind="DispatchDelivery", id=key("delivery"), data=data, inputs=[data["batch"]])
+        command = dict(state="pending", selected=True, answer=None)
+        self.plan["deliveries"].append(dict(data, delivery=event["id"], state="pending", receipts=[]))
+        for reader in self.readers:
+            reader.rows["DispatchDelivery"] = [dict(seq=10, event=event, command=command)]
+            reader.rows["PairHandoff"][0]["event"]["actor"] = cut.itl.agent("codex", "replacement")
+            reader.values["pairs/owner/worker"] = "pairs/session/" + worker["owner"]
+            reader.values["pairs/session/" + worker["owner"]] = "worker"
+        result = cut.compare(self.plan, self.readers, self.scan)
+        self.assertTrue(result["matched"])
+        self.assertEqual(result["peers"]["ownerDifferences"], dict(active=1, closedEditors=0, unboundDeliveries=1))
+        for text in ("worker", original, worker["owner"]):
+            self.assertNotIn(text, json.dumps(result))
+        # Both readers count one unbound command. Only the second lost the reverse binding.
+        del self.readers[1].values["pairs/session/" + original]
+        with self.assertRaisesRegex(cut.Problem, "readers disagree"):
+            cut.compare(self.plan, self.readers, self.scan)
+
+    def test_a_later_round_replaces_the_closed_seat_comparison_but_cannot_retire_a_command(self):
+        old = pairs.Fact(1, "old", "PairAssigned", "old", seat="Oak", actor="first", role="worker")
+        close = pairs.Fact(2, "close", "PairHandoff", "old", state="closed", actor="second")
+        new = pairs.Fact(3, "new", "PairAssigned", "new", seat="Oak", actor="second", role="worker")
+        history = pairs.Journal("repo", "head", 2, (old, close), (pairs.Binding("old", False),))
+        rows = [dict(owner=key("earlier"), state=s) for s in ("attempting", "read", "completed", "withdrawn")]
+        check = cut.FixedReader(self.readers[0], self.plan)
+        counts, _ = cut.owner_differences(check, history, rows)
+        self.assertEqual(counts, dict(active=0, closedEditors=1, unboundDeliveries=2))
+        history = cut.replace(history, seq=3, events=(*history.events, new),
+                              bindings=(*history.bindings, pairs.Binding("new", True, 3, "second")))
+        counts, _ = cut.owner_differences(check, history, rows)
+        self.assertEqual(counts, dict(active=0, closedEditors=0, unboundDeliveries=2))
+
+    def test_each_page_of_delivery_bindings_uses_the_fixed_head(self):
+        reader = self.readers[0]
+        rows = [dict(owner=key(i), state="unknown") for i in range(129)]
+        for i, row in enumerate(rows):
+            session = "pairs/session/" + row["owner"]
+            seat = "Oak-" + str(i)
+            reader.values[session] = seat
+            reader.values["pairs/owner/" + seat] = session
+        work = cut.FixedReader(reader, self.plan)
+        history = pairs.Journal("repo", reader.head, 10)
+        with patch.object(reader, "ask", wraps=reader.ask) as ask:
+            counts, _ = cut.owner_differences(work, history, rows)
+            self.assertEqual(counts["unboundDeliveries"], 0)
+            self.assertEqual([len(call.args) for call in ask.call_args_list], [128, 1, 128, 1])
+        original = reader.ask
+        def move(*questions):
+            if len(questions) == 1 and questions[0]["value"].startswith("pairs/owner/"):
+                reader.head = key("another head")
+            return original(*questions)
+        with patch.object(reader, "ask", side_effect=move), self.assertRaisesRegex(cut.Problem, "moved"):
+            cut.owner_differences(work, history, rows)
+
     def test_open_peers_ignore_the_dispatch_cutoff_and_preserve_the_original_release(self):
         result = cut.compare(self.plan, self.readers, self.scan)
         self.assertTrue(result["matched"])

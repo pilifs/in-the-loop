@@ -121,7 +121,51 @@ class FixedReader:
         return self.ask(question)["answers"][0]
 
 
-def peer_observation(work, repository):
+def owner_differences(work, journal, deliveries):
+    """Flag possible handovers. A correct fixed list alone cannot show who can still collect."""
+    assigned, closed = {}, {}
+    for event in journal.events:
+        if event.kind == "PairAssigned":
+            assigned[event.seat] = event  # The dispatcher only considers the newest round of a seat.
+        elif event.kind == "PairHandoff" and event.state == "closed":
+            closed[event.member] = event.actor
+    bindings = {b.member: b for b in journal.bindings}
+    active = editors = 0
+    for first in assigned.values():
+        binding = bindings[first.member]
+        if binding.active:
+            active += binding.owner != first.actor
+        elif first.role in pairing.EDITORS:
+            editors += closed[first.member] != first.actor
+
+    # A closed or later round can still have an unread or unacknowledged command.
+    # Use the same two directions as the protected reader, including the reverse
+    # binding of an earlier owner who no longer occupies any active seat.
+    def values(names):
+        ordered = sorted(set(names))
+        result = {}
+        for i in range(0, len(ordered), 128):
+            batch = ordered[i:i+128]
+            rows = work.ask(*({"value": k} for k in batch))["answers"]
+            for name, row in zip(batch, rows, strict=True):
+                require(row["name"] == name and type(row["generation"]) is int
+                        and row["generation"] >= (0 if row["value"] is None else 1))
+                result[name] = row["value"], row["generation"]
+        return result
+
+    owners = ["pairs/session/" + identity(row["owner"]) for row in deliveries
+              if row["state"] not in ("completed", "withdrawn")]
+    reverse = values(owners)
+    forward = values("pairs/owner/" + pairing.word(name) for name, _ in reverse.values() if name is not None)
+    unbound = 0
+    for session in owners:
+        name, _ = reverse[session]
+        if not name or forward["pairs/owner/" + name][0] != session:
+            unbound += 1
+    return dict(active=active, closedEditors=editors, unboundDeliveries=unbound), key([reverse, forward])
+
+
+def peer_observation(work, repository, deliveries=()):
     """Reuse desk reconciliation, without reading reports, advice bodies or writer data."""
     # The dispatch-only history trial runs from a sealed archive without the desk.
     from factory.services import pair_evidence as desk
@@ -157,9 +201,10 @@ def peer_observation(work, repository):
         for note in (*binding.held, *binding.inbox):
             advice.append(dict(advice=note, assignment=binding.member, earliest=notes[note].point,
                                boundary=offers.get(note)))
-    history = key([[vars(e) for e in journal.events], [vars(b) for b in bindings]])
-    return dict(assignments=assignments, advice=advice, historySha256=history,
-                journal=replace(journal, bindings=tuple(bindings)))
+    journal = replace(journal, bindings=tuple(bindings))
+    owners, directions = owner_differences(work, journal, deliveries)
+    history = key([[vars(e) for e in journal.events], [vars(b) for b in bindings], directions])
+    return dict(assignments=assignments, advice=advice, historySha256=history, ownerDifferences=owners, journal=journal)
 
 
 def check_desk(root, saved, journal=None):
@@ -246,7 +291,7 @@ def observation(work, plan):
                              state=state, receipts=[r["event"]["data"]["result"] for r in trail]))
     repository = plan["desk"]["cut"]["repository"] if "desk" in plan else ""
     return dict(history=key(history), deliveries=observed, lastReceipt=last,
-                peers=peer_observation(work, repository) if "peers" in plan else None)
+                peers=peer_observation(work, repository, observed) if "peers" in plan else None)
 
 
 def differences(wanted, found):
@@ -288,6 +333,7 @@ def compare(plan, readers, scan, *, root=None):
         peers = {k: differences(plan["peers"][k], left["peers"][k]) for k in ("assignments", "advice")}
         checks.extend(peers.values())
         peers["historySha256"] = left["peers"]["historySha256"]
+        peers["ownerDifferences"] = left["peers"]["ownerDifferences"]
     matched = last and desk_matches is not False and not any(d["missing"] or d["extra"] for d in checks)
     return dict(matched=matched, lastReceiptMatches=last, deliveries=deliveries, holds=landing, peers=peers,
                 receipts=receipts, historySha256=left["history"], deskMatches=desk_matches)

@@ -25,6 +25,17 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "A fixed list can match while an old delivery has lost its owner. Compare both directions of each outstanding session binding and count changes of owner separately from list differences.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_matching_lists_still_show_a_pending_delivery_for_a_replaced_owner",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_a_later_round_replaces_the_closed_seat_comparison_but_cannot_retire_a_command",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_each_page_of_delivery_bindings_uses_the_fixed_head"
+      ],
+      "reason": "Keep counts fixed while changing a reverse binding, introduce a newer round and move the head on the final page. Disposable client rehearsals also replace an actual assignment under the same ID and check the refusal before and after closing. The comparison cannot restore a binding or approval.",
+      "alternative": "factory/test_pair_receive.py::Receive.test_replacement_keeps_the_round_but_drops_predecessor_reports"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A deferral receipt names the recorded successor and its earliest eligible break. Recovering a lost reply preserves the original terms and creates no second item.",
       "tests": [
         "factory/test_pairs.py::Policy.test_a_deferral_receipt_names_the_successor_in_the_same_write",

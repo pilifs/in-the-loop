@@ -221,8 +221,16 @@ def exercise(t, client, binaries, copies, pins=None):
     round_trip.verify_obligations(rows, people, assignments, dict(zip(EDITORS, deliveries, strict=True)), decisions)
     counts = Counter(row["event"]["kind"] for row in rows)
     t.assertEqual(counts, EXPECTED)
+
+    def availability(actor):
+        env = environment("worker", binaries[1])
+        env[CLIENTS[client]] = actor["id"]
+        return pair_inbox._available(current, "", 5, env=env)
+
+    owner_checks = round_trip.replaced_owner(t, worker, binaries[1], availability)
     t.assertFalse(lab.calls)
     return dict(client=client, roles=list(people), recipients=expected, counts=dict(counts), peerCuts=cuts,
+                ownerDifferences=owner_checks,
                 reviews=2, inclusion="accepted", followUps=3, interruptedMoves=1, lostCloseReplies=1)
 
 

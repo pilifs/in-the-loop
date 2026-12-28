@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T03:25:54.603Z",
-  "duration_seconds": 13557,
+  "ended": "2026-12-28T03:31:46.223Z",
+  "duration_seconds": 13909,
   "stats": {
     "turns": 9,
-    "api_calls": 1270,
-    "tool_calls": 2316,
+    "api_calls": 1297,
+    "tool_calls": 2365,
     "tool_errors": 68,
     "compactions": 8,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 2372068,
-      "output_tokens": 444895,
-      "cache_read_input_tokens": 249937662,
+      "input_tokens": 2404256,
+      "output_tokens": 457700,
+      "cache_read_input_tokens": 256095770,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1254,
-    "Bash": 933,
-    "apply_patch": 129
+    "exec": 1281,
+    "Bash": 948,
+    "apply_patch": 136
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -81,6 +81,7 @@
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
     "llm-dlc/operating-notes.md",
+    "llm-dlc/regressions/esc-88d71a394af94359826edaf4a5730518.json",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
     "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
     "llm-dlc/regressions/strategies/named-tests.json",
@@ -218,24 +219,24 @@
     {
       "index": 8,
       "started": "2026-12-28T03:14:12.874Z",
-      "ended": "2026-12-28T03:25:54.603Z",
+      "ended": "2026-12-28T03:31:46.223Z",
       "turns": 1,
-      "api_calls": 68,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 209847,
-        "output_tokens": 24214,
-        "cache_read_input_tokens": 9140930,
+        "input_tokens": 242035,
+        "output_tokens": 37019,
+        "cache_read_input_tokens": 15299038,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 209327
+      "peak_context_tokens": 241276
     }
   ],
   "log": {
-    "sha256": "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329",
-    "bytes": 19956492,
-    "lines": 10047,
+    "sha256": "e1476c270c6820c2f1389eafe766a78e5724e85bf449dca3662d446f98381ee0",
+    "bytes": 20191868,
+    "lines": 10263,
     "gzip_bytes": null,
-    "cutId": "98e1f91f2424098295d711b05c4436ebcc8c1f06fe9c11227c0f3a8db9428898",
+    "cutId": "f69c92fe39483903772273ea6fa932d246d0a2e757941c3cf4e5838ac7b99cc8",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -504,6 +505,14 @@
       "summary": "Identify the deferred Pairs item and recover interrupted returns",
       "body": "Return the successor ID and earliest eligible break with each deferral. An exact retry can recover the same link even after settlement. Preserve existing decision, ownership and release rules. Exercise lost deferral and return replies on a disposable advisor and check held and offered notes against both ITLs.\n\nThe Antigravity rehearsal found one decision per item across eight offers. Run 9d850cd541a444d68ac7a5e791bed405 passed 3,280 Python executions and 240 replays. Two linked guards matched and one slower guard was excluded. Both standalone Rust tier tests passed. The full Cargo build and slower suite remain unrun. Session replacement stays with the existing assignment and dispatcher owners.",
       "log_sha256": "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329"
+    },
+    {
+      "change_id": "nnwsqpnwspxuvpqosnyplosrnsukutmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Flag Pairs deliveries left behind by a session change",
+      "body": "Check both directions of every outstanding delivery's owner binding at the same fixed head. Count active and closing owners who differ from the original assignment separately from fixed-list equality. Preserve the original command across a new round. Leave approval and owner policy with their existing authorities.\n\nA disposable Codex comparison reproduced esc-88d71a394af94359826edaf4a5730518. The Claude rehearsal kept the pending delivery visible after replacement, closure and a fresh round. Series 44b468374e9448a984eb47222a58c10e passed 3,316 Python executions and 240 replays. Both standalone Rust tier checks passed. Eight guards remain filtered and the slower suite and full Cargo build remain unrun.",
+      "log_sha256": "e1476c270c6820c2f1389eafe766a78e5724e85bf449dca3662d446f98381ee0"
     }
   ],
   "logs": {
@@ -801,6 +810,15 @@
       "lines": 10047,
       "gzip_bytes": null,
       "cutId": "98e1f91f2424098295d711b05c4436ebcc8c1f06fe9c11227c0f3a8db9428898",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "e1476c270c6820c2f1389eafe766a78e5724e85bf449dca3662d446f98381ee0": {
+      "url": null,
+      "bytes": 20191868,
+      "lines": 10263,
+      "gzip_bytes": null,
+      "cutId": "f69c92fe39483903772273ea6fa932d246d0a2e757941c3cf4e5838ac7b99cc8",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }
