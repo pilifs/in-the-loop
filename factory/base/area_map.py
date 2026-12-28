@@ -1,0 +1,55 @@
+"""One area order for borders and deprecation. Keep both tables literal for pinned readers."""
+import re
+
+FLAT = "llm-dlc/tools"
+FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
+           "factory/rules": "proof", "factory/operational": "commands", "factory/contracts/pairs_board_v1": "tests",
+           "factory/contracts/pairs_board_v2": "tests", "factory/contracts/pairs_briefing_v1": "tests", "factory/campaign_rehearsal": "tests",
+           "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
+           "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
+           "llm-dlc/tools/publication_guard": "publish", "llm-dlc/tools/viewer_export": "viewer", "llm-dlc/tools/viewer_snapshot": "viewer"}
+AREAS = {
+    "base": """
+        cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
+        queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
+    "publish": """
+        agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
+        disclosure experiment_results held_policy held_results hold_impact metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
+        review_attention review_index served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
+        trace_uploader transfer_budget transfers""",
+    "clients": "agy_guard opencode_transcript pi_transcript",  # The offline readers use the clients' native checks.
+    "landing": "",
+    "jobs": """
+        raw_logs_until_itl vm_inventory""",
+    "proof": """
+        assessment_evidence backlog_campaigns backlog_links backlog_observations backlog_projects backlog_targets
+        case_helpers certificate_details finding_confirmation finding_decisions finding_disclosure finding_reports
+        finding_workflow finite_review frame_evidence frame_qualifiers merge_discovery merge_provider pinned_first_evidence
+        project_assessment project_call_path project_callback_entry project_caller_qualification project_cold_qualification
+        project_consumer project_environment project_evidence project_exchange_entry project_first_evidence
+        project_formal_predicate project_frame_transfer project_lean project_observations project_permission_history
+        project_plan project_pr project_protocol project_qualifiers project_registration project_remote_source project_reuse
+        project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
+        project_worker proof_backlog qualifier_registry receipt_observers release_check judged_results upstream_results review_candidates review_conditions
+        review_findings review_preparation writer_projections writer_reviews writer_staging""",
+    "briefs": "",
+    "tests": "",
+    "viewer": """
+        brief_lifecycle viewer_export viewer_invalidations""",
+    "recording": """
+        attempt_events brief_evidence claim_events claude_events client_events discovery_events evidence_coverage
+        evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
+        java_readback job_evidence loop_events native_events native_session observation_roster plan_attempts queue_events
+        reassessment_events recording_archive review_observer run_events writer_details writer_events writer_observe""",
+    "commands": "",
+}
+
+
+MOVED = re.compile(r'"""Moved to (factory/[\w/]+)\.py\.')
+
+
+def module(folder, stem):
+    """The package name used by the border check, including the flat tools."""
+    package = next((folder[len(top):].strip("/") for top in (FLAT, "jobs") if folder.startswith(top + "/")),
+                   folder if folder.startswith("factory") else "")
+    return ".".join(part for part in (*package.split("/"), "" if stem == "__init__" else stem) if part)

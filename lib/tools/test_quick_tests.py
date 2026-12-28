@@ -294,6 +294,43 @@ class QuickTests(unittest.TestCase):
             with self.subTest(words), contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(SystemExit, says):
                 test_costs.main(["run", *words])
 
+    def test_only_a_whole_default_run_needs_the_cold_deprecation_check(self):
+        inventory = self.root / "inventory.json"
+        inventory.write_text('{"python": [], "rust": []}')
+        self.enterContext(mock.patch.multiple(test_costs, ROOT=self.root, INVENTORY=inventory,
+                                              selected_runs=mock.Mock(return_value=[]),
+                                              python_results=mock.Mock(return_value=([], [], []))))
+        self.enterContext(mock.patch.object(default_run, "tree_of", return_value=("tree", "revision")))
+        journal = self.enterContext(mock.patch.object(run_evidence, "Run")).return_value
+        journal.doc, journal.begin = {"result": "clean-pass"}, 0
+        replay = self.enterContext(mock.patch.object(test_costs.subprocess, "Popen"))
+        replay.return_value.communicate.return_value = ("replays ok",)
+        replay.return_value.returncode = 0
+        checked = self.enterContext(mock.patch("factory.base.deprecation.local"))
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        self.enterContext(contextlib.redirect_stderr(io.StringIO()))
+
+        def run(**options):
+            with mock.patch.dict("os.environ", ITL_TEST_GUARD_ROOT=str(self.root)):
+                return test_costs.run_tier("default", inventory, self.root, **options)
+
+        self.assertEqual(run(), 0)  # the rehearsal's copy of the runner
+        (self.root / "factory/deprecations").mkdir(parents=True)
+        self.assertEqual(run(dry_run=True), 0)
+        self.assertEqual(run(only="python"), 0)
+        checked.assert_not_called()
+        replay.reset_mock()
+        checked.return_value = dict(candidate="revision", ok=False, gaps=[dict(stop=True, reason="missing input")], findings=[])
+        self.assertEqual(run(), 1)
+        checked.assert_called_once_with(self.root, cold=True)
+        checked.return_value = dict(candidate="elsewhere", ok=True, gaps=[], findings=[])
+        self.assertEqual(run(), 1)
+        replay.assert_not_called()
+        checked.return_value["candidate"] = "revision"
+        self.assertEqual(run(), 0)
+        self.assertEqual(journal.doc["deprecations"], checked.return_value)
+        replay.assert_called_once()
+
     def test_an_agent_says_whole_before_it_starts_every_test(self):
         self.enterContext(mock.patch.multiple(test_costs, join_kill_order=mock.DEFAULT, changed_paths=mock.Mock(return_value=[])))
         self.enterContext(mock.patch.multiple(default_run, lock=mock.DEFAULT, Started=mock.DEFAULT, attempted=mock.DEFAULT))

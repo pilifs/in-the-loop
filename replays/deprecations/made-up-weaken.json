@@ -1,0 +1,78 @@
+{
+ "id": "made-up/weaken",
+ "why": "A new warning-only edition cannot permit an increase in the same proposal.",
+ "input": {
+  "before": {
+   "factory/deprecations/old.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"old\", \"mode\": \"no-new-uses\", \"owner\": \"base\", \"targets\": {\"files\": [\"llm-dlc/tools/old.py\"]}, \"reason\": \"Use the package.\", \"replacement\": {\"pythonModule\": \"factory.base.new\"}}",
+   "llm-dlc/tools/old.py": "",
+   "factory/base/new.py": "",
+   "factory/commands/read.py": "from ..areas import load\ndef read():\n    load(\"old\")\n"
+  },
+  "edits": [
+   {
+    "factory/deprecations/old.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"old\", \"mode\": \"warn\", \"owner\": \"base\", \"targets\": {\"files\": [\"llm-dlc/tools/old.py\"]}, \"reason\": \"Use the package.\", \"replacement\": {\"pythonModule\": \"factory.base.new\"}}",
+    "factory/commands/read.py": "from ..areas import load\ndef read():\n    load(\"old\")\n    load(\"old\")\n"
+   }
+  ]
+ },
+ "answer": [
+  [
+   false,
+   [
+    {
+     "rule": "old",
+     "mode": "warn",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "factory/deprecations/",
+     "message": "review changed policy",
+     "stop": false
+    },
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "factory/commands/read.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "read",
+     "kind": "load",
+     "spelling": "old",
+     "operation": "",
+     "count": 1,
+     "line": 4,
+     "alias": "llm-dlc/tools/old.py",
+     "target": "llm-dlc/tools/old.py"
+    },
+    {
+     "rule": "old",
+     "mode": "warn",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "factory/commands/read.py",
+     "message": "new use",
+     "stop": false,
+     "definition": "read",
+     "kind": "load",
+     "spelling": "old",
+     "operation": "",
+     "count": 1,
+     "line": 4,
+     "alias": "llm-dlc/tools/old.py",
+     "target": "llm-dlc/tools/old.py"
+    }
+   ],
+   []
+  ]
+ ]
+}

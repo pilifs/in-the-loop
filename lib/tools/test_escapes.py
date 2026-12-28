@@ -33,6 +33,8 @@ class Escapes(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(mock.patch.object(tests, "ROOT", self.root))
+        self.enterContext(mock.patch("factory.base.deprecation.explain", return_value=dict(ok=True, findings=[])))
+        self.enterContext(mock.patch("factory.base.deprecation.local", return_value=dict(ok=True, findings=[], gaps=[])))
 
     def test_a_minimal_capture_is_visible_before_attribution_or_a_guard(self):
         first = capture(self.root)

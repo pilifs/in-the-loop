@@ -49,6 +49,7 @@ class Lessons(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(tests, "ROOT", self.root))
+        self.enterContext(patch("factory.base.deprecation.explain", return_value=dict(ok=True, findings=[])))
         self.enterContext(patch.object(escapes, "_commits", return_value=set()))
         self.enterContext(patch.object(escapes, "check_pin", side_effect=AssertionError("pin replay")))
         self.enterContext(patch.object(replay, "ask", side_effect=AssertionError("guard ran")))

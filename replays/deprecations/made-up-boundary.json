@@ -1,0 +1,58 @@
+{
+ "id": "made-up/boundary",
+ "why": "The directory boundary includes nested additions and excludes siblings. Repairing a file adds no path.",
+ "input": {
+  "before": {
+   "factory/deprecations/old.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"old\", \"mode\": \"no-new-uses\", \"owner\": \"base\", \"targets\": {\"trees\": [\"old/\"]}, \"reason\": \"Use the package.\", \"replacement\": {\"pythonModule\": \"factory.base.new\"}, \"noNewFiles\": true}",
+   "old/a.rs": "a",
+   "factory/base/new.py": ""
+  },
+  "edits": [
+   {
+    "old/a.rs": "b",
+    "older/c.rs": ""
+   },
+   {
+    "old/nested/c.rs": ""
+   }
+  ]
+ },
+ "answer": [
+  [
+   true,
+   [
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "old/a.rs",
+     "message": "review repair or migration",
+     "stop": false
+    }
+   ],
+   []
+  ],
+  [
+   false,
+   [
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "old/nested/c.rs",
+     "message": "closed to new files",
+     "stop": true
+    }
+   ],
+   []
+  ]
+ ]
+}

@@ -396,6 +396,7 @@ class Handoff(unittest.TestCase):
         summary = json.dumps(dict(run=g.run, selectedForRemeasurement=[]))
         done = tests.Said(0, f"ITL test run {g.run}\nITL test evidence {summary}\ndefault tier: 1 passed", Path("/unused"))
         with (patch.object(changes, "tool", return_value=done), patch.object(tests, "tool", return_value=done),
+              patch("factory.base.deprecation.local", return_value=dict(ok=True, findings=[], gaps=[])),
               patch.object(tests.load("test_costs"), "changed_paths", return_value=["one.py"]),
               patch.object(tests.load("escapes"), "lookup", return_value=[])):
             checked = changes.check()

@@ -24,6 +24,11 @@ For [run landings](../factory/landing/landing.py), only the canonical writer can
 A missing writer stops the request. Merging directly into the shared checkout would bypass the
 ownership check and could mix another session’s edits into the result.
 
+The [deprecation check](../factory/deprecation.md) compares direct uses in that final candidate
+with those on the admitted line. An older workspace can still contain a caller another change
+removed. Counting against the workspace alone would let that caller return. The writer applies
+both editions of each rule so a policy change cannot grant its own new dependency.
+
 In the [planning intake rehearsal](../factory/planning-selection.md), identical
 files can have different histories. A desk can copy a ready edition without the
 operator ever selecting it. Only the committed, purpose-bound selection can lead

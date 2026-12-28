@@ -7,16 +7,71 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import subprocess
+import sys
 
 import artifacts
 import checkpoint
+from factory.base.places import scratch
 from factory.landing import change_log
-from factory.landing.commit_writer import BASE, WriterError, key
+from factory.landing.commit_writer import BASE, ChecksRefused, WriterError, key
 from repo_context import LEGACY_TRACES
 from trace_publication import MANIFEST, CUT_FACTS
 
 
 SHA = re.compile(r"[0-9a-f]{64}")
+
+
+_COMPARE = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from factory.base import deprecation
+report = deprecation.check(Path(sys.argv[1]), *sys.argv[2:])
+print(json.dumps([report, deprecation.lines(report)]))
+"""
+
+
+def _deprecations(authority, old, new, changed):
+    """Even the integration working copy can have edits to the checker beside a partial commit."""
+    from factory.landing.writer_outputs import materialize
+
+    folder, checker = "factory/deprecations", "factory/base/deprecation.py"
+    regular = ("100644", "100755")
+
+    def modes(revision, path):
+        rows = authority.call("ls-tree", "-z", revision, "--", folder, path).decode().split("\0")
+        return {name: meta.split()[0] for row in rows if row for meta, name in [row.split("\t", 1)]}
+
+    prior = modes(old, "factory/base/")
+    if folder not in prior and not any(p == folder or p.startswith(folder + "/") for p in changed):
+        return {}
+    if prior.get(checker) in regular:
+        # Select the code from the admitted parent only. Neither revision under review
+        # nor the caller's checkout is on the isolated interpreter's import path.
+        with scratch("deprecations-") as tmp:
+            materialize(authority, old, [p for p, mode in prior.items() if p.endswith(".py") and mode in regular], Path(tmp))
+            try:
+                result = subprocess.run([sys.executable, "-I", "-B", "-S", "-c", _COMPARE,
+                                         str(authority.root.resolve()), old, new], cwd=tmp, check=True,
+                                        capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
+                report, lines = json.loads(result.stdout)
+            except (subprocess.SubprocessError, ValueError) as exc:
+                raise WriterError(f"could not run the deprecation checker at {old}") from exc
+    elif folder in prior or checker in prior:
+        raise WriterError(f"missing deprecation checker at {old}")
+    else:
+        # The first installation has neither an admitted checker nor any rules.
+        from factory.base import deprecation
+        report = deprecation.check(authority.root, old, new)
+        lines = deprecation.lines(report)
+    if not report["ok"]:
+        raise ChecksRefused("candidate refused: " + " | ".join(lines), deprecations=report)
+    if checker in changed or checker not in prior:
+        current = modes(new, checker)
+        if folder in current and current.get(checker) not in regular:
+            raise WriterError(f"active deprecation rules need a regular {checker} at {new}")
+    return {"deprecations": report}
 
 
 def _in_scope(path, scope):
@@ -229,6 +284,7 @@ class Evidence:
         problems.extend(self.s.decisions.decision_problems(new))
         if problems:
             raise WriterError("candidate refused: " + " | ".join(problems[:8]))
+        checks = _deprecations(self.authority, old, new, changed)
         bindings, legacy = self.bindings(old, new, commits, changed)
         receipts = []
         if bindings:
@@ -238,10 +294,11 @@ class Evidence:
                 receipts = [self.custody(archive, *b, new) for b in bindings]
         integrity = {"status": "passed", "errors": 0, "commits": len(commits), "bindings": len(receipts)}
         if self.preview:
-            return {"integrity": integrity}
+            return {"integrity": integrity, **checks}
         return {
             "checkedBase": old,
             "integrity": integrity,
+            **checks,
             "candidate": new,
             "tree": request["tree"],
             "exposure": stats,

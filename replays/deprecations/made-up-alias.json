@@ -1,0 +1,57 @@
+{
+ "id": "made-up/alias",
+ "why": "An unchanged caller can resolve to a different implementation when a forwarding header changes.",
+ "input": {
+  "before": {
+   "factory/deprecations/old.json": "{\"schema\": \"factory-deprecation/v1\", \"id\": \"old\", \"mode\": \"no-new-uses\", \"owner\": \"base\", \"targets\": {\"files\": [\"llm-dlc/tools/old.py\"]}, \"reason\": \"Use the package.\", \"replacement\": {\"pythonModule\": \"factory.base.new\"}}",
+   "llm-dlc/tools/old.py": "",
+   "factory/base/new.py": "",
+   "factory/commands/read.py": "from ..areas import load\ndef read():\n    load(\"old\")\n"
+  },
+  "edits": [
+   {
+    "llm-dlc/tools/old.py": "\"\"\"Moved to factory/base/new.py.\"\"\""
+   }
+  ]
+ },
+ "answer": [
+  [
+   false,
+   [
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "llm-dlc/tools/old.py",
+     "message": "review repair or migration",
+     "stop": false
+    },
+    {
+     "rule": "old",
+     "mode": "no-new-uses",
+     "owner": "base",
+     "reason": "Use the package.",
+     "replacement": {
+      "pythonModule": "factory.base.new"
+     },
+     "path": "factory/commands/read.py",
+     "message": "new use",
+     "stop": true,
+     "definition": "read",
+     "kind": "load",
+     "spelling": "old",
+     "operation": "",
+     "count": 1,
+     "line": 3,
+     "alias": "llm-dlc/tools/old.py",
+     "target": "factory/base/new.py"
+    }
+   ],
+   []
+  ]
+ ]
+}

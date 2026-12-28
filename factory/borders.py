@@ -2,59 +2,16 @@
 
 An area may use the ones before it in `AREAS`, never the ones after it. Then each can be read, tested and changed without
 the rest, and a program loads only what it needs. The folder says the area. Part of the code still lies in one flat folder, so
-the area of each of its files is written here. Files that have moved leave a short one behind where their old name is still used.
+base/area_map.py names the area of each file. Files that have moved leave a short one behind where their old name is still used.
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
+from .base.area_map import AREAS, FLAT, FOLDERS, MOVED, module
+
 ROOT = Path(__file__).resolve().parents[1]
-FLAT = "llm-dlc/tools"
-FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
-           "factory/rules": "proof", "factory/operational": "commands", "factory/contracts/pairs_board_v1": "tests",
-           "factory/contracts/pairs_board_v2": "tests", "factory/contracts/pairs_briefing_v1": "tests", "factory/campaign_rehearsal": "tests",
-           "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
-           "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
-           f"{FLAT}/publication_guard": "publish", f"{FLAT}/viewer_export": "viewer", f"{FLAT}/viewer_snapshot": "viewer"}
-AREAS = {
-    "base": """
-        cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
-        queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
-    "publish": """
-        agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections
-        disclosure experiment_results held_policy held_results hold_impact metrics policy_client profile_rules promotion promotion_records redaction_rules redactor release_delivery
-        review_attention review_index served_logs session_table sync_interfaces trace_cut trace_literals trace_publication trace_publisher trace_store
-        trace_uploader transfer_budget transfers""",
-    "clients": "agy_guard opencode_transcript pi_transcript",  # The offline readers use the clients' native checks.
-    "landing": "",
-    "jobs": """
-        raw_logs_until_itl vm_inventory""",
-    "proof": """
-        assessment_evidence backlog_campaigns backlog_links backlog_observations backlog_projects backlog_targets
-        case_helpers certificate_details finding_confirmation finding_decisions finding_disclosure finding_reports
-        finding_workflow finite_review frame_evidence frame_qualifiers merge_discovery merge_provider pinned_first_evidence
-        project_assessment project_call_path project_callback_entry project_caller_qualification project_cold_qualification
-        project_consumer project_environment project_evidence project_exchange_entry project_first_evidence
-        project_formal_predicate project_frame_transfer project_lean project_observations project_permission_history
-        project_plan project_pr project_protocol project_qualifiers project_registration project_remote_source project_reuse
-        project_review project_routing project_schedule_cover project_selector_domain project_startup_qualification
-        project_worker proof_backlog qualifier_registry receipt_observers release_check judged_results upstream_results review_candidates review_conditions
-        review_findings review_preparation writer_projections writer_reviews writer_staging""",
-    "briefs": "",
-    "tests": "",
-    "viewer": """
-        brief_lifecycle viewer_export viewer_invalidations""",
-    "recording": """
-        attempt_events brief_evidence claim_events claude_events client_events discovery_events evidence_coverage
-        evidence_follow evidence_match evidence_projection evidence_tags execution_observer factory_events intake_events
-        java_readback job_evidence loop_events native_events native_session observation_roster plan_attempts queue_events
-        reassessment_events recording_archive review_observer run_events writer_details writer_events writer_observe""",
-    "commands": "",
-}
-
-
-MOVED = re.compile(r'"""Moved to (factory/[\w/]+)\.py\.')
 
 
 def moved(root: Path = ROOT) -> dict[str, str]:
@@ -78,12 +35,10 @@ def _names(root: Path):
     """Every module that is not a test: the name it is imported by, its folder and its file."""
     old = moved(root)
     for folder in (*FOLDERS, FLAT):
-        package = next((folder[len(top):].strip("/") for top in (FLAT, "jobs") if folder.startswith(top + "/")), folder if folder.startswith("factory") else "")
         for path in (root / folder).glob("*.py"):
             if path.name.startswith("test_") and path.name != "test_costs.py" or folder == FLAT and path.stem in old:
                 continue
-            own = "" if path.stem == "__init__" else path.stem
-            name = ".".join(part for part in (*package.split("/"), own) if part)
+            name = module(folder, path.stem)
             if name and not (folder == "verification" and path.stem == "pipeline"):    # a forward to the one in jobs
                 yield name, folder, path
 

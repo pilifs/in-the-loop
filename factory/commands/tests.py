@@ -126,8 +126,9 @@ def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = No
             search: "TEXT" = None, needs_work=False, related: "WORDS|ID" = None):
     """Find prior defects, guard selectors and gaps for a change.
 
-    Give a repository path, record ID, VF or exact selector. --changed uses the current diff
-    or the series since --from REV. --search finds a symptom, path, invariant or lesson.
+    Give a repository path, record ID, VF or exact selector. A path also shows deprecation
+    advice before editing or adding a file. --changed uses the current diff or the series
+    since --from REV. --search finds a symptom, path, invariant or lesson.
     Add --related "empty home runner" to a scope for up to three explained suggestions, for example
     test escapes --changed --related "empty home runner". A record ID or VF also works as the reference.
     This view shows the exact scope's follow-ups first and starts no replay. --full includes all records.
@@ -144,14 +145,23 @@ def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = No
     try:
         files = load("test_costs").changed_paths(ROOT, from_) if changed else None
         if related is not None:
-            lines, data = load("review_lessons").view(ROOT, query, files, related, load("doc_links").anchors)
+            lines, data = load("review_lessons").view(ROOT, query, files, related, load("factory.older.doc_links").anchors)
             if query and not changed and not data["records"] and query.startswith(("VF-", "esc-")) and data["complete"]:
                 raise Refused("no such record or finding in the current register", WRONG)
-            return Answer(lines, data, details=(json.dumps(data, indent=2),), code=0 if data["complete"] else NO)
-        lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search,
-                                           needs_work=needs_work, anchors=load("doc_links").anchors if needs_work else None)
+        else:
+            lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search,
+                                               needs_work=needs_work, anchors=load("factory.older.doc_links").anchors if needs_work else None)
     except (OSError, ValueError, SystemExit) as error:
         raise Refused(str(error)) from None
+    if query and not changed and "::" not in query and not query.startswith(("VF-", "esc-", "replay:")):
+        from ..base import deprecation
+
+        report = deprecation.explain(ROOT, query.removeprefix("./").rstrip("/"))
+        if report["findings"] or not report["ok"]:
+            lines = deprecation.lines(report) + lines
+            data["deprecations"] = report
+    if related is not None:
+        return Answer(lines, data, details=(json.dumps(data, indent=2),), code=0 if data["complete"] else NO)
     if query and not changed and not data["records"] and query.startswith(("VF-", "esc-")):
         raise Refused(f"no escape record for {query}", WRONG)
     details = [json.dumps(r, indent=2, ensure_ascii=False) for r in data["records"]
@@ -201,7 +211,7 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     if not all(map(load("escapes").ID.fullmatch, ids)):
         raise Refused("give exact esc- record IDs", WRONG)
     try:
-        data = load("guard_evidence").compare(ROOT, ids, run, rev, load("doc_links").anchors)
+        data = load("guard_evidence").compare(ROOT, ids, run, rev, load("factory.older.doc_links").anchors)
     except (OSError, ValueError) as exc:
         raise Refused(str(exc)) from None
     rows = data["records"]
@@ -434,7 +444,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Check invocation.drawGap before relying on the draw order.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
-        data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)
+        data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("factory.older.doc_links").anchors)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except LookupError:

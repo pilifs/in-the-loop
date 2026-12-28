@@ -31,7 +31,7 @@ class Preview(unittest.TestCase):
         self.enterContext(patch.object(held_line, "refuse"))
         self.enterContext(patch.object(writer, "check_owners"))
         self.submit = self.enterContext(patch.object(writer, "submit", side_effect=AssertionError("preview submitted")))
-        self.enterContext(patch.object(workspace, "_rehearse", return_value={"errors": 0}))
+        self.rehearse = self.enterContext(patch.object(workspace, "_rehearse", return_value={"integrity": {"errors": 0}}))
         self.enterContext(patch.object(workspace, "_movement", return_value="merge"))
         self.merge = self.enterContext(patch.object(workspace, "merge_candidate"))
         self.drop = self.enterContext(patch.object(workspace, "abandon_candidate"))
@@ -48,10 +48,12 @@ class Preview(unittest.TestCase):
         self.merge.side_effect = [first, second]
         moved = "e" * 40
         self.auth.ref.side_effect = ["a" * 40, "a" * 40, moved, moved, moved]
+        self.rehearse.side_effect = [dict(integrity={"errors": 0}, deprecations={"candidate": rev}) for rev in (first, second)]
         with patch.object(workspace, "_guard_preview",
                           side_effect=[{"state": "issues", "strategyIssue": "stale"}, SystemExit(2)]) as read:
             answer = self.preview()
         self.assertEqual(answer["before"], moved)
+        self.assertEqual(answer["deprecations"], {"candidate": second})
         self.assertEqual(answer["guardAdvice"]["state"], "unknown")
         self.assertNotIn("strategyIssue", answer["guardAdvice"])
         self.assertEqual([c.args[-1] for c in read.call_args_list], [first, second])

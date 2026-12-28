@@ -37,6 +37,14 @@ WRITER_REF = re.escape(PREFIX) + r"[a-z0-9_-]+(?:/[a-z0-9_-]+)*"
 CHANGE = re.compile(rf"(?:(?:create|verify) {WRITER_REF}|update {WRITER_REF} {OID}) {OID}")
 
 
+class ChecksRefused(WriterError):
+    """A failed comparison with structured evidence for both preview and submission."""
+
+    def __init__(self, reason, **evidence):
+        super().__init__(reason)
+        self.detail = dict(reason=reason, **evidence)
+
+
 def git_error(command, result):
     said = result.stderr.decode(errors="replace").strip()[:400] or f"exit status {result.returncode}"
     return WriterError(f"git {command} failed: {said}")
@@ -827,6 +835,11 @@ class Authority:
             if returning:
                 evidence = {**evidence, "campaignReturn": returning.document}
             aliases = receipt_aliases(submission, evidence)
+        except ChecksRefused as exc:
+            current = self.ref(LINE)
+            if current != old:
+                return self.pending(request, "stale", expected=old, observed=current)
+            return self.pending(request, "blocked", why="checks", **exc.detail)
         except (OSError, ValueError, RuntimeError) as exc:
             return self.pending(request, "blocked", why="trouble" if isinstance(exc, OSError) else "checks", reason=str(exc))
         accepted_ref, checked = PREFIX + "accepted/" + key(submission), PREFIX + "checked/" + new

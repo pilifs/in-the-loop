@@ -1,0 +1,11 @@
+{
+  "schema": "factory-deprecation/v1",
+  "id": "doc-links-short-name",
+  "owner": "commands",
+  "targets": {"files": ["llm-dlc/tools/doc_links.py"]},
+  "callers": {"trees": ["factory/commands/"]},
+  "interfaces": {"pythonModules": ["doc_links"]},
+  "replacement": {"pythonModule": "factory.older.doc_links"},
+  "reason": "Factory commands can load the package directly. Keep the script for existing guides and callers.",
+  "mode": "no-new-uses"
+}

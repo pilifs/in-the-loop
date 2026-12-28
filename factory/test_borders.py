@@ -16,7 +16,7 @@ from cost_tier import cost  # noqa: E402
 class Borders(unittest.TestCase):
     def test_every_module_has_one_area_and_every_listed_one_is_there(self):
         known, listed = borders.modules(), [name for names in borders.AREAS.values() for name in names.split()]
-        self.assertEqual([name for name, (area, _) in known.items() if area is None], [], "give a new module its area in factory/borders.py")
+        self.assertEqual([name for name, (area, _) in known.items() if area is None], [], "give a new module its area in factory/base/area_map.py")
         self.assertEqual([name for name in listed if name not in known], [])
         self.assertEqual(len(listed), len(set(listed)))
 

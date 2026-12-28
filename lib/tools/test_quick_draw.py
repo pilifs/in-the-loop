@@ -35,6 +35,7 @@ class QuickDraw(unittest.TestCase):
         self.enterContext(patch.object(default_run, "tree_of", return_value=None))
         self.enterContext(patch.object(run_evidence, "tree_rss", return_value=0))
         self.enterContext(patch.object(test_costs.subprocess, "Popen", side_effect=AssertionError("unexpected launch")))
+        self.enterContext(patch("factory.base.deprecation.local", return_value=dict(ok=True, findings=[], gaps=[])))
         self.enterContext(patch.multiple(test_costs, ROOT=self.root, python_results=self.work, linked_guards=lambda *_: None,
                                         changed_paths=lambda *_: ["helper.py"], changed_selection=lambda *_: (None, self.chosen)))
         self.random = self.enterContext(patch.object(quick_tests.random, "random"))

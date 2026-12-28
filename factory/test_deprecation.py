@@ -1,0 +1,163 @@
+"""Small controls for the policy language, pinned reader and public answers."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base import deprecation as d
+from cost_tier import cost
+
+RULE = "factory/deprecations/legacy.json"
+TARGET = "llm-dlc/tools/legacy.py"
+CALLER = "factory/commands/read.py"
+BASE = {"id": "legacy", "schema": "factory-deprecation/v1", "owner": "base", "mode": "no-new-uses",
+        "reason": "Use the public API.", "replacement": {"pythonModule": "factory.base.api"}, "targets": {"files": [TARGET]}}
+
+
+def tree(**options):
+    return {RULE: json.dumps(BASE | options), TARGET: "", "factory/base/api.py": ""}
+
+
+class Decisions(unittest.TestCase):
+    def test_reject_malformed_and_circular_records(self):
+        cases = [dict(typo=True), dict(owner=""), dict(targets={}), dict(targets={"files": []}),
+                 dict(targets={"areas": ["missing"]}), dict(interfaces={}), dict(interfaces={"tool": 1}),
+                 dict(replacement={"path": TARGET}), dict(replacement={"pythonModule": "absent"}),
+                 dict(noNewFiles=True, mode="warn"), dict(visibleTo={"trees": ["pkg/"]})]
+        for path in ("/other", "./other", "a//b", "..", "a/../b", "a/*.py", "missing", "LLM-dlc/tools/legacy.py"):
+            cases.append(dict(targets={"files": [path]}))
+        base = tree()
+        other = "factory/deprecations/other.json"
+        for invalid in [tree(**change) for change in cases] + [
+            {RULE: base[RULE].replace('"id":', '"id":"another","id":')}, {other: base[RULE]},
+            {other: json.dumps(dict(BASE, id="reverse", targets={"files": ["factory/base/api.py"]}, replacement={"path": TARGET}))}
+        ]:
+            with self.subTest(invalid=invalid):
+                decision = d.replay(base, base | invalid)
+                self.assertFalse(decision["ok"])
+                self.assertIn("factory/deprecations/", decision["gaps"][0]["reason"])
+
+    def test_visibility_is_independent_of_public_entry_and_other_rules(self):
+        base = tree(mode="visibility", targets={"trees": ["factory/base/"]}, visibleTo={"trees": ["factory/base/"]},
+                    public=["factory/base/api.py"])
+        base["factory/base/storage.py"] = ""
+        edit = {CALLER: "from ..base import api", "factory/base/api.py": "from . import storage"}
+        self.assertTrue(d.replay(base, base | edit)["ok"])
+        bad = {CALLER: "from ..base import storage"}
+        self.assertFalse(d.replay(base, base | bad)["ok"])
+        second = dict(BASE, id="another", mode="warn", targets={"files": ["factory/base/storage.py"]})
+        base["factory/deprecations/another.json"] = json.dumps(second)
+        self.assertEqual({r["stop"] for r in d.replay(base, base | bad)["findings"]}, {True, False})
+
+    def test_area_rules_follow_membership_without_allowing_self_exemption(self):
+        base = tree(targets={"areas": ["old"]}, noNewFiles=True)
+        area_map = "FOLDERS = {'factory/base': 'base'}\nAREAS = {'base': '', 'old': 'legacy another'}"
+        base[d.MAP] = area_map
+        base["llm-dlc/tools/another.py"] = ""
+        self.assertFalse(d.replay(base, base | {CALLER: "import legacy", d.MAP: area_map.replace("legacy ", "")})["ok"])
+        proposed = d.snapshot("example", base | {d.MAP: area_map.replace("another", "another proposed")})
+        self.assertEqual(d.lookup(proposed, "llm-dlc/tools/proposed.py")["area"], "old")
+        self.assertFalse(d.replay(base, base | {d.MAP: area_map.replace("another", "another proposed"),
+                                              "llm-dlc/tools/proposed.py": ""})["ok"])
+        self.assertTrue(d.replay(base, base | {"llm-dlc/tools/test_legacy.py": ""})["ok"])
+
+    def test_operation_uses_declared_words_and_ignores_options(self):
+        base = tree(mode="warn", interfaces={"tool": True, "subcommands": ["writer land-candidate"]})
+        src = f"from factory.areas import tool\ntool('{TARGET}', 'hold', '--reason', 'a')"
+        base[CALLER] = src
+        self.assertFalse(d.replay(base, base | {CALLER: src.replace("'a'", "'b'")})["findings"])
+        for spelling, verb in (("'another'", "another"), ("'writer','land-candidate'", "writer land-candidate")):
+            after = base | {CALLER: src.replace("'hold'", spelling)}
+            result = d.replay(base, after)
+            self.assertTrue(result["ok"])
+            self.assertEqual([row["operation"] for row in result["findings"]], [verb])
+
+    def test_unreadable_source_stops_strict_checks_and_dynamic_uses_stay_advisory(self):
+        for mode in ("warn", "no-new-uses"):
+            base = tree(mode=mode)
+            result = d.replay(base, base | {CALLER: "this is invalid python"})
+            self.assertEqual(result["ok"], mode == "warn")
+            self.assertTrue(result["gaps"])
+        for edit in ({CALLER: "from factory.areas import load\nload(name)"},
+                     {CALLER: "import legacy", "jobs/legacy.py": ""}):
+            result = d.replay(base, base | edit)
+            self.assertTrue(result["ok"])
+            self.assertTrue(result["gaps"])
+        after = base | {TARGET: '"""Moved to factory/base/missing.py."""', CALLER: "import legacy"}
+        self.assertFalse(d.replay(base, after)["ok"])
+
+    def test_retirement_needs_a_complete_entry_and_same_id(self):
+        base = tree()
+        register = """# Register
+
+## Entries
+
+### legacy
+
+- **Status:** retired
+- **What it was:** compatibility
+- **Replaced by:** package
+- **Names:** `legacy`
+- **Files:** `llm-dlc/tools/legacy.py`
+- **Removed in:** change `kkkkllllmmmm`
+"""
+        for text in ("", register.replace("retired", "planned"), register.replace("### legacy", "### other"), register):
+            after = {"llm-dlc/retired.md": text}
+            self.assertEqual(d.replay(base, after)["ok"], text == register)
+
+    def test_reverse_paths_separate_test_mentions_and_dynamic_calls(self):
+        paths = tree() | {CALLER: "import legacy\nfrom factory.areas import load\nload(name)",
+                          "test_read.py": "from factory.commands import read", "README.md": TARGET}
+        result = d.inventory(d.snapshot("example", paths), TARGET)
+        self.assertEqual(result["groups"], {"confirmed import": 1, "text mention": 1})
+        self.assertEqual(result["indirect"], [["test_read.py", CALLER, TARGET]])
+        self.assertEqual(result["gaps"][0]["line"], 3)
+
+    def test_new_tool_resolution_rechecks_unchanged_users(self):
+        base = tree(targets={"trees": ["scripts/"]})
+        base.update({"scripts/one": "", CALLER: "from factory.areas import tool\ntool('./scripts/two', 'run')"})
+        old, new = d.snapshot("a", base), d.snapshot("b", base | {"scripts/two": ""})
+        for cold in (False, True):
+            self.assertFalse(d.compare(old, new, {"scripts/two"}, cold=cold)["ok"])
+
+
+class Pins(unittest.TestCase):
+    @cost("tool")
+    def test_merge_checks_each_parent_and_reads_git_objects_after_checkout_changes(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, JJ_USER="Fixture", JJ_EMAIL="test@example.invalid", JJ_CONFIG=os.devnull):
+            root = Path(folder)
+
+            def jj(*args):
+                return subprocess.check_output(["jj", "--quiet", *args], cwd=root, text=True).strip()
+
+            jj("git", "init", "--colocate")
+            for name, data in tree().items():
+                (root / name).parent.mkdir(exist_ok=True, parents=True)
+                (root / name).write_text(data)
+            jj("commit", "-m", "base")
+            base = d.revisions(root)[1][0]
+            (root / CALLER).parent.mkdir(parents=True)
+            (root / CALLER).write_text("import legacy")
+            a = d.revisions(root)[0]
+            jj("new", base)
+            (root / "keep").touch()
+            b = d.revisions(root)[0]
+            jj("new", a, b)
+            local = d.local(root)
+            self.assertEqual(sorted(r["ok"] for r in local["comparisons"]), [False, True])
+            self.assertFalse(local["ok"])
+            self.assertTrue(d.local(root, a)["ok"])
+            self.assertFalse(d.local(root, b)["ok"])
+            self.assertEqual(d.explain(root, TARGET)["rules"][0]["id"], "legacy")
+            (root / CALLER).write_text("import factory.base.api")
+            self.assertTrue(d.local(root, b)["ok"])
+            self.assertFalse(d.check(root, b, a)["ok"])
+            self.assertFalse(d.check(root, "0" * 40, a)["ok"])
+            (root / RULE).unlink()
+            (root / RULE).symlink_to(root / CALLER)
+            self.assertIn("regular", d.local(root, b)["gaps"][0]["reason"])

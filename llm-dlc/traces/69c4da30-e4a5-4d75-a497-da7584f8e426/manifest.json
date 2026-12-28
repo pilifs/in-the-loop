@@ -12,27 +12,27 @@
     "claude-sonnet-5-6"
   ],
   "started": "2026-12-25T17:34:30.072Z",
-  "ended": "2026-12-28T13:51:20.914Z",
-  "duration_seconds": 245811,
+  "ended": "2026-12-28T17:50:58.051Z",
+  "duration_seconds": 260188,
   "stats": {
     "turns": 6,
-    "api_calls": 551,
-    "tool_calls": 452,
+    "api_calls": 573,
+    "tool_calls": 466,
     "tool_errors": 2,
     "compactions": 2,
     "peak_context_tokens": 367008,
     "usage": {
-      "input_tokens": 1394,
-      "output_tokens": 346258,
-      "cache_read_input_tokens": 123349323,
-      "cache_creation_input_tokens": 940602
+      "input_tokens": 1456,
+      "output_tokens": 350789,
+      "cache_read_input_tokens": 129227510,
+      "cache_creation_input_tokens": 950460
     }
   },
   "tools": {
-    "Bash": 416,
+    "Bash": 428,
     "Read": 13,
-    "ToolSearch": 12,
-    "CronList": 5,
+    "ToolSearch": 13,
+    "CronList": 6,
     "Write": 4,
     "CronCreate": 1,
     "Edit": 1
@@ -76,24 +76,24 @@
     {
       "index": 2,
       "started": "2026-12-27T06:21:00.973Z",
-      "ended": "2026-12-28T13:51:20.914Z",
+      "ended": "2026-12-28T17:50:58.051Z",
       "turns": 0,
-      "api_calls": 231,
+      "api_calls": 253,
       "usage": {
-        "input_tokens": 594,
-        "output_tokens": 92453,
-        "cache_read_input_tokens": 45079533,
-        "cache_creation_input_tokens": 250623
+        "input_tokens": 656,
+        "output_tokens": 96984,
+        "cache_read_input_tokens": 50957720,
+        "cache_creation_input_tokens": 260481
       },
-      "peak_context_tokens": 261791
+      "peak_context_tokens": 271649
     }
   ],
   "log": {
-    "sha256": "56401524eb49270e0b4729b2586544c98f7ff81dbfe09f1487b8676e14fba5ad",
-    "bytes": 2651757,
-    "lines": 4132,
+    "sha256": "d0b581836d3d34b4e51b11fc799100f6215a489dee92c84e6bfb1eb9a77ca86d",
+    "bytes": 2706117,
+    "lines": 4277,
     "gzip_bytes": null,
-    "cutId": "01e940fd04b8c1ea0146a5a067ffae3045282e17fa222d32ddd95970d32770a9",
+    "cutId": "65664fffde506a4e638f018b5c559f6965c89088c645c66022c5dd61c6c57bd2",
     "generation": 1,
     "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426"
   },
@@ -490,6 +490,14 @@
       "summary": "Keep background metrics out of pair completion and agent status",
       "body": "Check the incoming and admitted revisions against the indexed writer journal while leaving the metrics delivery entirely to integration. Agent change status uses the same filter. Operator queries and the writer still see all deliveries, including retries and failures.\n\nReproduced the wait with two deliveries and a notification across an incoming revision and its merge. Both editors can now close after the notification settles, with the original ledger entries intact. All 318 selected test targets passed and 240 replays agreed.",
       "log_sha256": "56401524eb49270e0b4729b2586544c98f7ff81dbfe09f1487b8676e14fba5ad"
+    },
+    {
+      "change_id": "kznluovnmymqppyqnkyvtvzrrmlqztml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guide Factory migrations and enforce deprecation at admission",
+      "body": "Give agents path advice and direct and indirect caller evidence before they edit. Compare confirmed uses by caller and operation in the final candidate with the admitted tree, keeping both policy editions in force. Reuse area assignments and the retirement register. Protect the packaged guide reader and private checker modules while observing the queue launcher.\n\nThe pilot found all four additions in 40 historical comparisons. Disposable writer tests covered partial selection, a concurrent landing and preview parity. The changed run passed 324 targets and 246 replays. Link checks, the retirement register and tier lint passed.",
+      "log_sha256": "d0b581836d3d34b4e51b11fc799100f6215a489dee92c84e6bfb1eb9a77ca86d"
     }
   ],
   "logs": {
@@ -679,6 +687,15 @@
       "lines": 4132,
       "gzip_bytes": null,
       "cutId": "01e940fd04b8c1ea0146a5a067ffae3045282e17fa222d32ddd95970d32770a9",
+      "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426",
+      "generation": 1
+    },
+    "d0b581836d3d34b4e51b11fc799100f6215a489dee92c84e6bfb1eb9a77ca86d": {
+      "url": null,
+      "bytes": 2706117,
+      "lines": 4277,
+      "gzip_bytes": null,
+      "cutId": "65664fffde506a4e638f018b5c559f6965c89088c645c66022c5dd61c6c57bd2",
       "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426",
       "generation": 1
     }

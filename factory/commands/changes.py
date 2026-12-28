@@ -86,6 +86,28 @@ def show(revision="HEAD"):
     return Answer(said(data), data)
 
 
+@command("change explain")
+def explain(path):
+    """Show the rules and replacements for a current or proposed repository path.
+
+    Includes inherited directory and area rules. Use change callers PATH to plan a migration."""
+    from ..base import deprecation
+
+    report = deprecation.explain(ROOT, path)
+    return Answer(deprecation.lines(report), report, code=0 if report["ok"] else NO)
+
+
+@command("change callers")
+def callers(path):
+    """Find callers of a repository path and show what the search could miss.
+
+    Use --json for the evidence. Check the remaining compatibility obligations before removal."""
+    from ..base import deprecation
+
+    report = deprecation.callers(ROOT, path)
+    return Answer(deprecation.lines(report), report, code=0 if report["ok"] else NO)
+
+
 RUNNER, GUIDES, RETIRED = tests.RUNNER, "llm-dlc/tools/doc_links.py", "llm-dlc/tools/retired.py"
 
 
@@ -125,8 +147,10 @@ def said_check(name: str, run: Said, *, with_draw=True) -> list[str]:
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
 def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False,
           python_jobs: "N" = None, only: "python" = None):
-    """Check the quick tests, links, retired names and register, and show related defects.
+    """Check quick tests, links, deprecations, retired names and the test register.
 
+    Compare direct uses and new files with the parent or --from REV. See change explain PATH
+    for replacements and --json for the check alongside related defects.
     Lost timings or an uncertain edit that could expand the quick selection stop the tests before launch.
     Use --full or --json on the original call for all affected timing names and discovery gaps.
     Quick-only assignments require preview and --quick-only on the actual Python draw.
@@ -138,6 +162,8 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False,
     Cases selected for remeasurement are identified separately from the results of test attempts.
     Guard comparison results appear beside the test verdict. A missing comparison leaves
     execution unknown. These results are advisory and do not change the exit code."""
+    from ..base import deprecation
+
     # A clean merge can have no resolutions and still bring in tests from both parents.
     # Use the runner's selection, which also includes both sides of a rename.
     flags = tests.quick_flags(quick_only, no_slow_exceptions, python_jobs, only)
@@ -149,12 +175,20 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False,
         raise Refused("nothing has changed")
     asked = checks(files, from_)
     asked["tests"] += flags
-    with ThreadPoolExecutor(len(asked)) as side_by_side:
+    with ThreadPoolExecutor(len(asked) + 1) as side_by_side:
+        policy = side_by_side.submit(deprecation.local, ROOT, from_)
         done = dict(zip(asked, side_by_side.map(lambda words: tool(*words), asked.values())))
     stop = [name for name, run in done.items() if run.code]
     # Leave the draw until the failure details and guard notices are in place.
     lines = [line for name, run in done.items() for line in said_check(name, run, with_draw=False)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
+    decision = data["deprecations"] = policy.result()
+    if not decision["ok"]:
+        stop.append("deprecations")
+        # Keep both stops visible even when the test report fills the short answer.
+        lines[1:1] = deprecation.lines(decision)
+    else:
+        lines.extend(deprecation.lines(decision))
     tests.requested_limits(lines, data["tests"], python_jobs, only)
     report = tests.account(done["tests"].text)
     details = tests.keep_refusal(done["tests"], data["tests"])
@@ -189,6 +223,24 @@ def integrity(receipt: dict) -> dict:
     return receipt.get("integrity") or (receipt.get("evidence") or {}).get("integrity") or {}
 
 
+def migration_notes(receipt: dict) -> list[str]:
+    """Use the writer's comparison even when the checkout has since moved."""
+    report = receipt.get("deprecations") or (receipt.get("evidence") or {}).get("deprecations")
+    if report and (not report["ok"] or report["findings"] or report["gaps"]):
+        from ..base import deprecation
+
+        return deprecation.lines(report)
+    return []
+
+
+def writer_failure(done: Said, receipt: dict) -> list[str]:
+    notes = migration_notes(receipt)
+    if notes and receipt.get("state") == "blocked":
+        # The receipt's last line would just repeat the comparison as truncated JSON.
+        return [*notes, f"  all it said: {done.log}"]
+    return [*done.end(), *notes]
+
+
 def said_commit(receipt: dict, summary: str, left: list[str] | None) -> list[str]:
     state = {"prepared": "prepared, waits for its landing"}.get(receipt.get("state"), receipt.get("state"))
     errors = integrity(receipt).get("errors")
@@ -214,7 +266,7 @@ def commit_change(*, m: "TEXT" = (), only: "PATH" = ()):
     if done.code or not receipt.get("state"):
         made = receipt.get("state") in ("prepared", "accepted", "satisfied")  # but a named file was held back
         why = "committed, but not every file you named" if made else "not committed" if done.code else "no writer receipt, check the history before retrying"
-        return Answer([f"{why} (exit {done.code})", *missed, *(line for line in done.end() if not warns(line))],
+        return Answer([f"{why} (exit {done.code})", *missed, *(line for line in writer_failure(done, receipt) if not warns(line))],
                       {**receipt, "exit": done.code, "log": str(done.log), **kept}, code=NO)
     # The writer already answered. A second look at the workspace cannot undo that result.
     view = receipt.get("workspaceView") or {}
@@ -231,7 +283,7 @@ def commit_change(*, m: "TEXT" = (), only: "PATH" = ()):
         lines.append(f"  a merge is in progress: the other side ({' '.join(p[:12] for p in others)}) stays out. Commit the whole merge without --only")
     if warning:
         lines.append(f"  {warning}")
-    return Answer(lines + missed, {**receipt, "left": left, **({"leftProblem": warning} if warning else {}), **kept})
+    return Answer(lines + missed + migration_notes(receipt), {**receipt, "left": left, **({"leftProblem": warning} if warning else {}), **kept})
 
 
 def said_landing(receipt: dict) -> list[str]:
@@ -246,21 +298,23 @@ def landing(revision: str, *words, **how) -> Answer:
     receipt = receipt_of(done)
     if done.code or not receipt.get("state"):
         why = f"{revision} does not land as it is" if done.code else "no writer receipt, check the line before retrying"
-        return Answer([f"{why} (exit {done.code})", *done.end()], {**receipt, "exit": done.code, "log": str(done.log)}, code=NO)
+        return Answer([f"{why} (exit {done.code})", *writer_failure(done, receipt)],
+                      {**receipt, "exit": done.code, "log": str(done.log)}, code=NO)
     lines = said_landing(receipt)
     if source := receipt.get("pairReplay"):
         lines.append(f"  reviewed {source['original']} landed as {receipt['after']} by clean replay")
     view = receipt.get("workspaceView") or {}
     if view.get("state") == "pending":
         lines.append(f"  workspace refresh pending: {view.get('reason') or 'check its status'}")
-    return Answer(lines, receipt)
+    return Answer(lines + migration_notes(receipt), receipt)
 
 
 @command("change preview", replaces=["sync.py writer land-candidate REV --dry-run"])
 def preview(revision):
     """What landing a prepared revision would do. Nothing is landed.
 
-    It names conflicts and integrity errors. The checkout that lands is asked, also from a private workspace."""
+    It names conflicts, deprecations and integrity errors. The checkout that lands is asked,
+    also from a private workspace."""
     return landing(revision, "--dry-run", root=load("factory.briefs.queue_state").watcher_root(ROOT))
 
 

@@ -8,7 +8,9 @@ python3 factory --full             # include every command in each group
 python3 factory now                # what is running, what waits, and what needs somebody
 python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
-python3 factory change check       # what would stop a commit
+python3 factory change explain PATH  # where new work belongs
+python3 factory change callers PATH  # who still uses an entry point
+python3 factory change check         # what would stop a commit
 python3 factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
 python3 factory job show --help    # one command explained
 ```
@@ -224,7 +226,11 @@ and tier decisions afresh. To rebuild the register from scratch, run `python3 li
 Check the diff after tagging. `python3 factory change check` runs the independent register lint for changed tests
 and for Rust sources that can contain tests.
 
-`python3 factory test escapes PATH` finds [recorded defects](../llm-dlc/regressions/README.md), lessons,
+Before editing or adding a file, use `python3 factory change explain PATH` for
+[deprecation and visibility rules](deprecation.md), including inherited rules and supported replacements.
+Use `python3 factory change callers PATH --json` to plan a migration. The writer checks the final candidate.
+
+`python3 factory test escapes PATH` includes this advice and finds [recorded defects](../llm-dlc/regressions/README.md), lessons,
 guard selectors and gaps. Use an ID, VF or exact test selector instead of PATH, or `--search TEXT` for symptoms
 and invariants. `--changed [--from REV]` reads the diff. `--patterns` flags two independent escapes with
 the same invariant and missed check. Additional sightings count separately.
@@ -415,7 +421,7 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **`rules/` says what follows from what happened,** one file for each area. A rule is asked about an event with a reader for the
   files of a revision, and answers. It writes nothing. So the code that acts and the replays ask the same rule.
 - **The other areas still lie in `llm-dlc/tools`:** publish, proof, viewer, recording and the older helpers of the base.
-  `borders.py` says which area each file there belongs to. Give a new one its area.
+  The [area map](base/area_map.py) says which area each file there belongs to. Give a new one its area.
 - **The old names keep working.** Where a guide, hook, job or pinned file still uses the name of a file that has moved, a short
   file under that name starts or imports the moved one. New code uses the new place: `from factory.clients import agent_client`.
   That works from the root of the checkout without any setup: the package itself knows where the older tools lie.

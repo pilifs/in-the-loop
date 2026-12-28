@@ -1725,6 +1725,11 @@ def linked_guards(root, *change):
 QUICK_ONLY_SCOPE = "--quick-only needs default-tier Python files or --changed/--from, without --whole, --slow or --only rust"
 
 
+def full_default(tier, changed, only, tests, files, path):
+    """The same scope earns coverage and checks every caller, including ones left untouched."""
+    return tier == "default" and changed is None and not (only or tests or files) and Path(path) == INVENTORY
+
+
 def run_tier(
     tier,
     path=INVENTORY,
@@ -1771,6 +1776,9 @@ def run_tier(
     changed_scope = "files-quick" if files else "changed" if slow else "changed-quick"
     part = bool(files) or changed is not None
     here = Path(root).resolve() == ROOT
+    full = full_default(tier, changed, only, tests, files, path)
+    # The small writer rehearsal copies this runner without Factory's checker or policies.
+    cold = here and full and ((ROOT / "factory/base/deprecation.py").exists() or (ROOT / "factory/deprecations").exists())
     replay_selected = here and tier == "default" and only != "rust" and not tests and not files
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     reached = runs
@@ -1856,6 +1864,8 @@ def run_tier(
     if tier in ("proof", "timing") and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
         print(f"python: no {tier}-tier tests")
     if dry_run:
+        if cold:
+            print("deprecations · check every caller before the full default run")
         for label, argv, env, cwd in runs:
             print(_shown(argv, env))
         if replay_selected:
@@ -1881,8 +1891,18 @@ def run_tier(
     scope = tier + "-selection"
     if part:
         scope = changed_scope
-    elif tier == "default" and not only and not tests and Path(path) == INVENTORY:
+    elif full:
         scope = "full-default"
+    if cold:
+        from factory.base import deprecation
+
+        report = deprecation.local(ROOT, cold=True)
+        print(*deprecation.lines(report), sep="\n", flush=True)
+        if not report["ok"]:
+            return 1
+        if identity and identity[1] != report["candidate"]:
+            print("The working copy moved during the deprecation check. Run it again.", file=sys.stderr)
+            return 1
     journal = run_evidence.Run(
         root,
         scope,
@@ -1897,6 +1917,8 @@ def run_tier(
     journal.doc["context"] = os.environ.get("ITL_TEST_CONTEXT", "command")
     journal.doc["treeBasis"] = "working-copy snapshot" if identity else ("frozen job input" if journal.doc["tree"] else "unknown")
     journal.doc["sourceCommit"] = os.environ.get("VERIFY_SOURCE_COMMIT")
+    if cold:
+        journal.doc["deprecations"] = report
 
     def rust():
         # Build and test one workspace at a time within the same Rust worker budget.
@@ -2315,7 +2337,7 @@ def main(argv=None):
         held = default_run.lock(ROOT)
         wait=time.monotonic()-before_lock
         # The whole default run, as it is run before a push, is recorded when it passes; a part of it is not.
-        whole = a.tier == "default" and changed is None and not (a.only or a.test or files) and Path(a.path) == INVENTORY
+        whole = full_default(a.tier, changed, a.only, a.test, files, a.path)
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,

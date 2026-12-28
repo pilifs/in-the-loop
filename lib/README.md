@@ -2288,6 +2288,10 @@ and test any shared code separately.
 
 ### Which tier to run
 
+The whole default run checks [deprecations and visibility](../factory/deprecation.md) from a cold cache
+before launching workers. A strict violation or incomplete check stops the run. The run record keeps the
+comparison. Changed runs use the separate comparison in `python3 factory change check`.
+
 - **The default run** includes `cargo test --manifest-path lib/Cargo.toml --profile test-fast`, `cargo test --manifest-path engine/Cargo.toml --workspace --locked` and every Python suite, with nothing skipped that ran before the tiers. `test-fast` ([`Cargo.toml`](Cargo.toml)) is the dev profile, its checks kept, at the first optimisation level: the tests that run the tool's own engine are several times faster in it, and a build after an edit takes about twice as long. Plain `cargo test` is still the dev profile, in its own folder of `target/`, so the two don't rebuild each other. The default run is much more expensive than the tests of one change, so it is not run for every commit:
   - **While iterating**, [preview the file](#how-changed-tests-are-selected), then use
     `python3 factory test run FILE --quick-only` under a quick-only assignment.

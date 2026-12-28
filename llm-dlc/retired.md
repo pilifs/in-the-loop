@@ -16,6 +16,9 @@ merged-PR campaign and the generation phase as well, before several briefs can r
   `git show before-orchestrate-run:PATH`.
 - **To see what a removal took out:** `jj show --stat CHANGE`, with the change an entry names.
 
+For a route that still works, use [Factory deprecation](../factory/deprecation.md).
+When it goes, reuse the decision ID here and name the removed files.
+
 ## How this page is kept
 
 - **Status.** An entry is `planned` while its files are still in the repository, and `retired` once they are gone.

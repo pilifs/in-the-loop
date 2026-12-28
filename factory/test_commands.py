@@ -455,6 +455,77 @@ def test_run(last, *suites, code=0, more=""):
     return Said(code, f"{more}\nITL test evidence {json.dumps(account)}\ndefault tier: {last}\n", Path("/l"))
 
 
+class Migrations(unittest.TestCase):
+    def test_lookup_and_pre_edit_advice_agree_for_a_proposed_file(self):
+        from factory import run
+        from factory.base import deprecation
+
+        path = "closed/new.py"
+        report = dict(ok=True, findings=[dict(id="closed-tree")], gaps=[])
+        with (mock.patch.object(deprecation, "explain", return_value=report) as explain,
+              mock.patch.object(deprecation, "callers", return_value=report) as callers,
+              mock.patch.object(deprecation, "lines", return_value=["closed-tree"]),
+              mock.patch("escapes.view", return_value=(["earlier defect"], dict(records=[])))):
+            for verb, lookup in (("explain", explain), ("callers", callers)):
+                shown = []
+                self.assertEqual(run.run(["change", verb, path, "--json"], out=shown.append), 0)
+                self.assertEqual(json.loads(shown[0]), report)
+                lookup.assert_called_once_with(ROOT, path)
+            answer = tests.escapes("./" + path)
+            explain.assert_called_with(ROOT, path)
+            self.assertEqual(answer.lines, ["closed-tree", "earlier defect"])
+            self.assertEqual(answer.data["deprecations"], report)
+            explain.reset_mock()
+            tests.escapes("closed/test_a.py::T.test_one")
+            tests.escapes("replay:demo:first")
+            explain.assert_not_called()
+
+    def test_warnings_and_stops_reach_local_checks_preview_and_commit(self):
+        from factory import run
+        from factory.base import deprecation
+
+        for ok in (True, False):
+            report = dict(ok=ok, findings=[dict(id="old-name")], gaps=[])
+            code = 0 if ok else 1
+            text = "WARN  old-name" if ok else "STOP  old-name"
+            with (mock.patch.object(deprecation, "local", return_value=report) as local,
+                  mock.patch.object(deprecation, "lines", return_value=[text]),
+                  mock.patch("test_costs.changed_paths", return_value=["new.py"]),
+                  mock.patch.object(tests, "handoff", return_value=([], {})),
+                  mock.patch.object(changes, "tool", return_value=test_run("1 passed")) as tool,
+                  mock.patch("factory.briefs.queue_state.watcher_root", return_value=ROOT)):
+                checked = changes.check(from_="base")
+                self.assertEqual(bool(checked.next), ok)
+                tool.return_value = Said(code, json.dumps(dict(state="planned" if ok else "blocked", deprecations=report)), Path("/unused"))
+                preview = changes.preview("rev")
+                if ok:
+                    tool.return_value = Said(0, json.dumps(dict(state="accepted", evidence=dict(deprecations=report),
+                                                                workspaceView=dict(state="pending"))), Path("/unused"))
+                committed = changes.commit_change(m=["Change"])
+                local.assert_called_once_with(ROOT, "base")
+                for answer in (checked, preview, committed):
+                    self.assertEqual(answer.code, code)
+                    self.assertIn(text, run.render(answer))
+                    self.assertEqual(run.render(answer).count("old-name"), 1)
+                    self.assertEqual(answer.data.get("evidence", answer.data)["deprecations"], report)
+
+    def test_all_four_anchor_lookups_work_without_the_old_module_name(self):
+        from factory.older.doc_links import anchors
+
+        def stop(*args, **kwargs):
+            self.assertIs(kwargs.get("anchors", args[-1]), anchors)
+            raise ValueError("received anchors")
+
+        cases = [("review_lessons.view", lambda: tests.escapes("a.py", related="edit")),
+                 ("escapes.view", lambda: tests.escapes("a.py", needs_work=True)),
+                 ("guard_evidence.compare", lambda: tests.compare("esc-" + "a" * 32, run="one", rev="rev")),
+                 ("handoff_evidence.read", lambda: tests.test_handoff("one", rev="rev"))]
+        with mock.patch.dict(sys.modules, doc_links=None):
+            for name, invoke in cases:
+                with self.subTest(name), mock.patch(name, side_effect=stop), self.assertRaisesRegex(Refused, "received anchors"):
+                    invoke()
+
+
 class Checks(unittest.TestCase):
     # guards: esc-f8fcbe02fc3a4fa1a7e2269cbabb234b
     def test_only_the_exact_pin_failure_reproduces_vf_150(self):
@@ -513,6 +584,7 @@ class Checks(unittest.TestCase):
         selection = mock.Mock()
         selection.changed_paths.return_value = ["jobs/test_old.py", "jobs/new.py"]
         with (mock.patch.object(changes, "load", return_value=selection),
+              mock.patch("factory.base.deprecation.local", return_value=dict(ok=True, findings=[], gaps=[])),
               mock.patch.object(changes, "changed", return_value=[]) as left,
               mock.patch.object(changes, "tool", return_value=ok)):
             self.assertIn("test register", changes.check().data)

@@ -1,0 +1,140 @@
+"""A revision's paths, areas and import names. The Python in the observed tree is only data."""
+from __future__ import annotations
+
+import ast
+from collections import defaultdict
+from functools import lru_cache
+import os
+from pathlib import PurePosixPath
+
+from . import area_map, references
+from .git_pinned import GitPinned
+
+MAP = "factory/base/area_map.py"
+RULES = "factory/deprecations/"
+VERSION = "factory-deprecation/v1"
+ROOTS = ("llm-dlc/tools/", "lib/tools/", "jobs/", "verification/")
+
+
+def tables(data):
+    """Read only the two literal dictionaries. A missing map in an earlier tree classifies no modules."""
+    values = {}
+    for node in ast.parse(data, MAP).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name in ("FOLDERS", "AREAS"):
+                value = ast.literal_eval(node.value)
+                if (name in values or not isinstance(value, dict) or len(value) != len(node.value.keys)
+                        or not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items())):
+                    raise ValueError(f"{MAP} needs one literal {name} table with unique string keys")
+                values[name] = value
+    if set(values) != {"FOLDERS", "AREAS"} or not set(values["FOLDERS"].values()) <= values["AREAS"].keys():
+        raise ValueError(f"invalid area tables in {MAP}")
+    return values["FOLDERS"], values["AREAS"]
+
+
+def name_of(path):
+    return path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
+
+
+def moved(data):
+    header = data.split(b"\n", 2)
+    line = header[1] if len(header) > 1 and header[0].startswith(b"#!") else header[0]
+    if match := area_map.MOVED.match(line.decode(errors="replace")):
+        return match[1] + ".py"
+
+
+@lru_cache(maxsize=512)
+def parsed(version, source, package):
+    # Cache syntax only, never a resolution, policy decision or fact about another revision.
+    return references.scan(source, package)
+
+
+class Tree:
+    def __init__(self, revision, paths, read):
+        self.revision, self.paths, self.read = revision, paths, read
+        self.python = {p for p in paths if p.endswith(".py")}
+        self.records = sorted(p for p in paths if p.startswith(RULES) or p == RULES[:-1])
+        self.names = defaultdict(set)
+        self.moves, self.areas = {}, {}
+        self.folders, self.listed = {}, {}
+        if MAP in paths:
+            self.folders, self.listed = tables(self.contents([MAP])[MAP])
+        self.flat = {name: area for area, names in self.listed.items() for name in names.split()}
+        wrappers = self.contents([p for p in self.python if p.startswith(ROOTS[0])
+                                  and not p.split("/")[-1].startswith("test_") and paths[p]])
+        for path, data in wrappers.items():
+            if target := moved(data):
+                self.moves[path] = target
+        for path in self.python:
+            self.names[name_of(path)].add(path)
+            for root in ROOTS:
+                if path.startswith(root):
+                    self.names[name_of(path[len(root):])].add(path)
+            if area := self.area(path):
+                self.areas[path] = area
+
+    def contents(self, paths):
+        for path in paths:
+            if not self.paths.get(path):
+                raise ValueError(f"expected regular file at {path}")
+        data = self.read(paths)
+        if missing := set(paths) - data.keys():
+            raise ValueError(f"missing object for {min(missing)} at {self.revision}")
+        return data
+
+    def area(self, path):
+        folder, _, file = path.rpartition("/")
+        if not file.endswith(".py") or (file.startswith("test_") and file != "test_costs.py"):
+            return None
+        if folder not in self.folders and folder != area_map.FLAT:
+            return None
+        if path == "verification/pipeline.py" or (folder == area_map.FLAT and path in self.moves):
+            return None
+        name = area_map.module(folder, file[:-3])
+        return self.flat.get(name, self.folders.get(folder)) if name else None
+
+    def resolve(self, ref):
+        """Return the first path, implementation and uncertainty. Never choose between competing imports."""
+        paths = {str(PurePosixPath(ref.spelling))} if ref.kind == "tool" else self.names.get(ref.spelling, set())
+        if len(paths) != 1:
+            return "", "", "ambiguous module" if paths else ref.uncertain
+        path, = paths
+        target = self.moves.get(path, path)
+        why = ref.uncertain
+        if not self.paths.get(path) or not self.paths.get(target):
+            why = why or "missing or non-regular destination"
+        return path, target, why
+
+    def references(self, paths, *, mentions=None):
+        files = sorted(self.python.intersection(paths))
+        for i in range(0, len(files), 64):
+            batch = files[i:i+64]
+            source = self.contents([p for p in batch if self.paths[p]])
+            for path in batch:
+                if path not in source:
+                    yield path, (), "not a regular Python source"
+                    continue
+                package = name_of(path) if path.endswith("/__init__.py") else name_of(path).rpartition(".")[0]
+                if mentions:
+                    mentions(path, source[path])
+                try:
+                    yield path, parsed(VERSION, source[path], package), ""
+                except (SyntaxError, ValueError, UnicodeError) as exc:
+                    yield path, (), f"cannot parse Python ({exc})"
+
+
+def pinned(pin: GitPinned):
+    raw = pin._git_bytes("ls-tree", "-rz", pin.sha)
+    paths = {}
+    for row in raw.split(b"\0"):
+        if row:
+            meta, path = row.split(b"\t", 1)
+            paths[os.fsdecode(path)] = meta.split()[2] if meta.startswith(b"100") else None
+    return Tree(pin.sha, paths, pin.read_many)
+
+
+def snapshot(revision, files):
+    """A small recorded tree for replay, keyed by path with source text as the value."""
+    data = {p: s.encode() for p, s in files.items()}
+    return Tree(revision, {p: b"blob " + s for p, s in data.items()}, lambda paths: {p: data[p] for p in paths})

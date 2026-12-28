@@ -26,6 +26,7 @@ NEW += ("redaction", "redaction list", "redaction show", "redaction impact")
 NEW += ("store pairs", "store pairs-access", "store serve-pairs")
 NEW += ("test", "test failures", "test escapes", "test strategy", "test guards", "test compare", "test named", "test added")
 NEW += ("test handoff",)
+NEW += ("change explain", "change callers")
 NEW += ("memory-limit",)
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs changes", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",

@@ -680,6 +680,13 @@ It checks a legacy gzip log where it is. Only a real landing archives the log an
 It exits 1 with the reason if the landing would be refused. Paused intake counts, and so does an owner, a selected head or a writer generation that changed during the checks.
 If the canonical line moves meanwhile, it tries again on the new tip, three times at most like a landing.
 
+Preview and admission compare [deprecations and visibility](../factory/deprecation.md) from the current line
+to the complete candidate, including a merge or a commit made with `--only`. The writer runs the admitted
+parent's checker before it takes the admission lock. Only the first installation, with neither checker nor
+rules on the line, uses the integration writer's checker. A rule violation or incomplete strict check
+blocks the change. Read `deprecations` in a preview or refusal and `evidence.deprecations` in an accepted
+receipt. A private preparation still awaits these checks. An already reachable revision adds no uses.
+
 A planned preview includes `guardAdvice` for its combined tree. The trusted reader inspects source and
 [escape records](regressions/README.md#link-a-guard) in a temporary directory. It never imports candidate
 modules. `state` is `clean`, `issues` or `unknown`. Each identified marker problem names the escape ID,

@@ -1,0 +1,77 @@
+{
+  "id": "deprecations",
+  "behavior": "Can this change add a dependency on a deprecated or private interface?",
+  "paths": [
+    "factory/base/deprecation.py",
+    "factory/base/deprecation_rules.py",
+    "factory/base/references.py",
+    "factory/base/dependencies.py",
+    "factory/base/area_map.py",
+    "factory/base/retirement.py",
+    "factory/commands/changes.py",
+    "factory/commands/tests.py",
+    "factory/landing/writer_checks.py",
+    "lib/tools/test_costs.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Only an increase in a particular caller and route is new. Keep admitted restrictions during policy changes.",
+      "tests": [
+        "replay:deprecations:made-up/ratchet",
+        "replay:deprecations:made-up/alias",
+        "replay:deprecations:made-up/boundary",
+        "replay:deprecations:made-up/exception",
+        "replay:deprecations:made-up/weaken",
+        "replay:deprecations:made-up/integration"
+      ],
+      "rule": "factory/base/deprecation.py::compare",
+      "origin": "synthetic",
+      "expected": "The accepted tree supplies the counts for the next comparison. Repetition, transfer and restoration add a use. A prior exception covers one exact route until its removal. Closing a tree excludes siblings."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Resolve the supported Python forms, validate policy and distinguish ambiguous, unreadable and confirmed references.",
+      "tests": [
+        "factory/test_references.py::References.test_imports_keep_spelling_and_both_interpretations_of_from",
+        "factory/test_references.py::References.test_a_second_lookup_in_the_same_function_still_counts",
+        "factory/test_references.py::References.test_only_the_unshadowed_helper_is_confirmed",
+        "factory/test_references.py::References.test_tool_literals_stop_at_a_flag_or_a_dynamic_argument",
+        "factory/test_deprecation.py::Decisions.test_reject_malformed_and_circular_records",
+        "factory/test_deprecation.py::Decisions.test_visibility_is_independent_of_public_entry_and_other_rules",
+        "factory/test_deprecation.py::Decisions.test_area_rules_follow_membership_without_allowing_self_exemption",
+        "factory/test_deprecation.py::Decisions.test_operation_uses_declared_words_and_ignores_options",
+        "factory/test_deprecation.py::Decisions.test_unreadable_source_stops_strict_checks_and_dynamic_uses_stay_advisory",
+        "factory/test_deprecation.py::Decisions.test_retirement_needs_a_complete_entry_and_same_id",
+        "factory/test_deprecation.py::Decisions.test_reverse_paths_separate_test_mentions_and_dynamic_calls",
+        "factory/test_deprecation.py::Decisions.test_new_tool_resolution_rechecks_unchanged_users"
+      ],
+      "reason": "The replay trees omit malformed inputs, alternate import bindings, live register syntax, reverse paths, area changes and alternate operation spellings. These finite cases leave arbitrary dynamic Python outside coverage.",
+      "alternative": "replay:deprecations:made-up/ratchet"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Carry the decision to the right command and the whole default run. Keep the four package lookups independent of the short module.",
+      "tests": [
+        "factory/test_commands.py::Migrations.test_lookup_and_pre_edit_advice_agree_for_a_proposed_file",
+        "factory/test_commands.py::Migrations.test_warnings_and_stops_reach_local_checks_preview_and_commit",
+        "factory/test_commands.py::Migrations.test_all_four_anchor_lookups_work_without_the_old_module_name",
+        "lib/tools/test_quick_tests.py::QuickTests.test_only_a_whole_default_run_needs_the_cold_deprecation_check"
+      ],
+      "reason": "Replay assumes the caller supplied both trees. Stubbed answers check command selection, status and display, without exercising a live checkout.",
+      "alternative": "replay:deprecations:made-up/weaken"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Pin the actual product of a merge or partial selection and reject a use introduced after another landing changes policy.",
+      "tests": [
+        "factory/test_deprecation.py::Pins.test_merge_checks_each_parent_and_reads_git_objects_after_checkout_changes",
+        "factory/test_deprecation_writer.py::Writer.test_preview_and_partial_submission_use_only_the_pinned_inputs",
+        "factory/test_deprecation_writer.py::Writer.test_a_rule_landing_during_admission_is_rechecked_on_the_merge"
+      ],
+      "reason": "Recorded inputs assume the correct Git and jj trees and checker were selected. A changed checkout or stale line can invalidate that assumption.",
+      "alternative": "replay:deprecations:made-up/integration",
+      "shrink": "Use one disposable writer, one caller and one decision. Change the line during the first evaluation and inspect admission and preview."
+    }
+  ]
+}

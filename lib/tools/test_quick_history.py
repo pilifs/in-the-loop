@@ -44,6 +44,7 @@ class QuickFixture(unittest.TestCase):
         self.enterContext(patch.object(guard_links, "validate", return_value=[]))
         self.enterContext(patch.object(default_run, "lock"))
         self.enterContext(patch.object(tests, "ROOT", self.root))
+        self.enterContext(patch("factory.base.deprecation.local", return_value=dict(ok=True, findings=[], gaps=[])))
         self.save_fixture = quick.save
         for module, name in ((runner, "python_results"), (runner.rust_test_run, "run"), (runner.subprocess, "Popen"),
                              (runner.run_evidence, "Run"), (quick, "save"), (default_run, "Started"), (default_run, "attempted")):

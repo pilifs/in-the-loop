@@ -7,7 +7,7 @@ from contextvars import ContextVar
 import json
 from pathlib import PurePosixPath, Path
 
-from factory.landing.commit_writer import Authority, BASE, LINE, PREFIX, WriterError
+from factory.landing.commit_writer import Authority, BASE, ChecksRefused, LINE, PREFIX, WriterError
 import run_common
 
 
@@ -497,7 +497,11 @@ def _rehearse(services, authority, old, candidate, producer_root):
     tree = authority.call("show", "-s", "--format=%T", candidate).decode().strip()
     request = {"before": old, "candidate": candidate, "tree": tree, "paths": authority.changes(old, candidate),
                "policy": check.policy(candidate)}
-    return check.evaluate(request, authority.ancestor(candidate, old))["integrity"]
+    try:
+        checked = check.evaluate(request, authority.ancestor(candidate, old))
+    except ChecksRefused as exc:
+        return {"state": "blocked", **exc.detail}
+    return {name: checked[name] for name in ("integrity", "deprecations") if name in checked}
 
 
 def _guard_preview(root, old, candidate):
@@ -640,12 +644,14 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
             return handed_over(updates)
         if dry_run:
             try:
-                integrity = _rehearse(services, authority, old, candidate, folder)
-                try:
-                    advice = _guard_preview(root, old, candidate)
-                except (Exception, SystemExit):
-                    # Only the original admission checks can refuse a preview.
-                    advice = {"state": "unknown", "history": "unknown", "issues": []}
+                checked = _rehearse(services, authority, old, candidate, folder)
+                if checked.get("state") != "blocked":
+                    try:
+                        advice = _guard_preview(root, old, candidate)
+                    except (Exception, SystemExit):
+                        # Only admission checks can refuse a preview.
+                        advice = {"state": "unknown", "history": "unknown", "issues": []}
+                    checked.update(state="planned", guardAdvice=advice)
                 # A scan can outlast the selected head, owner or generation.
                 # Recheck before reporting success and retry a moving line.
                 check_owners(authority, old, candidate)
@@ -655,8 +661,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
                 if current != old:
                     result = {"state": "stale", "incoming": incoming, "expected": old, "observed": current}
                     continue
-                return {"state": "planned", "before": old, "incoming": incoming, "submission": submission,
-                        "integrity": integrity, "guardAdvice": advice}
+                return {"before": old, "incoming": incoming, "submission": submission, **checked}
             finally:
                 if candidate != incoming:
                     abandon_candidate(root, candidate)
