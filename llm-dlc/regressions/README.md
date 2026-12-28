@@ -33,6 +33,12 @@ Each record keeps its own source and marker checks. The inventory at the
 requested commit is checked separately. A later call reads current files
 again. See the [read counts](../loops/guard-inputs-results.md).
 
+The guard check reads each requested attempt once per assessment and
+checks each reference separately. Only the active target's attempts are
+kept together. A later call reads the evidence again. The named-test
+view still reads attempt details independently. See the
+[attempt comparison](../loops/guard-attempts-results.md).
+
 Read `followUp` and `demonstrated` as in the current register's `--needs-work` view. Read `execution`
 as in [the exact guard check](#link-a-guard) for that record and selector. A broken link can prevent
 verification of that record. A changed definition affects the selectors that depend on it. A missing

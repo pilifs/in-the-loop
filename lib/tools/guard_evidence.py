@@ -1,5 +1,5 @@
 """Verify only the requested obligations in one private test run. Never replay or start a test here."""
-from collections import Counter
+from collections import Counter, defaultdict
 from itertools import takewhile
 import json
 from pathlib import Path
@@ -81,18 +81,36 @@ def _case(doc, link):
     return row["status"] if row["status"] in ("matched", "mismatch", "refused", "timed out", "unavailable") else "incomplete"
 
 
-def read_attempt(folder, doc, ref):
+def _version(path):
+    info = path.stat()
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def read_attempt(folder, doc, ref, *, saved=None):
     """Follow one receipt reference to its structured sibling without opening the log."""
     slot = ref["log"]
     if not re.fullmatch("[0-9a-f]{32}/output.log", slot):
         raise ValueError("invalid attempt reference")
-    row = _read(folder, Path(slot).with_name("attempt.json"))
+    relative = Path(slot).with_name("attempt.json")
+    if saved is None:
+        row = _read(folder, relative)
+    else:
+        # Only share the decoded file. A failed or changing read stays unavailable for this target.
+        if slot not in saved:
+            saved[slot] = None
+            before = _version(folder / relative)
+            value = _read(folder, relative)
+            if before == _version(folder / relative):
+                saved[slot] = value
+        row = saved[slot]
+        if row is None:
+            raise ValueError("attempt unavailable or changed during read")
     if row.get("run") != doc["id"] or any(row[k] != ref[k] for k in ("log", "target", "number")):
         raise ValueError("attempt identity differs from its reference")
     return row
 
 
-def _attempt(folder, doc, link):
+def _attempt(folder, doc, link, saved=None):
     target, name = link["target"], link["name"]
     targets = doc["selected"] if link["kind"] == "python" else doc.get("rustTargets", [])
     if not isinstance(targets, list):
@@ -102,7 +120,7 @@ def _attempt(folder, doc, link):
     for ref in doc["attempts"]:
         if ref["target"] != target:
             continue
-        row = read_attempt(folder, doc, ref)
+        row = read_attempt(folder, doc, ref, saved=saved)
         if row["build"] is True:
             continue
         if row["build"] is not False or not selected or type(row["number"]) is not int:
@@ -258,9 +276,9 @@ def _coverage(folder, doc, tree, root):
     return None, None
 
 
-def _execution(folder, doc, link):
+def _execution(folder, doc, link, saved=None):
     try:
-        return _case(doc, link) if link["kind"] == "replay" else _attempt(folder, doc, link)
+        return _case(doc, link) if link["kind"] == "replay" else _attempt(folder, doc, link, saved)
     except (KeyError, TypeError, ValueError, AttributeError, OSError):
         return "unavailable"
 
@@ -268,7 +286,52 @@ def _execution(folder, doc, link):
 def assess(folder, doc, link, tree, root):
     """A summary, a build, a namesake in a different target or a proxy proves nothing here."""
     status, _ = _coverage(folder, doc, tree, root)
-    return status or _execution(folder, doc, link)
+    return status or _execution(folder, doc, link, {})
+
+
+def _other_claims(refs, pending, saved, invalid):
+    """A damaged receipt can assign one slot to several targets. Only its recorded target can use it.
+
+    A foreign row ends the current target's scan, so at most one such row can need a turn next.
+    For other claimants remember only the first invalid slot in receipt order. Earlier errors still win.
+    """
+    next_target, carry = None, {}
+    if saved and pending:
+        for i, ref in enumerate(refs):
+            if not isinstance(ref, dict):
+                continue
+            target, slot = ref.get("target"), ref.get("log")
+            if not isinstance(target, str) or not isinstance(slot, str) or target not in pending or slot not in saved:
+                continue
+            row = saved[slot]
+            if isinstance(row, dict) and row.get("target") == target:
+                next_target, carry = target, {slot: row}
+            elif target not in invalid or i < invalid[target][0]:
+                invalid[target] = i, slot
+    return next_target, carry
+
+
+def _assess_many(folder, doc, links, tree, root):
+    """Keep only one target's attempts, returning individual answers in the original order."""
+    status, problem = _coverage(folder, doc, tree, root)
+    answers = [status] * len(links)
+    if not status:
+        groups = defaultdict(list)
+        for i, link in enumerate(links):
+            if link.get("kind") == "replay" or not isinstance(link.get("target"), str):
+                answers[i] = _execution(folder, doc, link)
+            else:
+                groups[link["target"]].append(i)
+        invalid, saved, target = {}, {}, None
+        while groups:
+            if target is None:
+                target = next(iter(groups))
+            if target in invalid:
+                saved[invalid.pop(target)[1]] = None
+            for i in groups.pop(target):
+                answers[i] = _execution(folder, doc, links[i], saved)
+            target, saved = _other_claims(doc.get("attempts", ()), groups, saved, invalid)
+    return answers, problem
 
 
 def planned(root, changed, inventory, reached, runs, replays):
@@ -303,12 +366,16 @@ def planned(root, changed, inventory, reached, runs, replays):
 
 def selection(root, plan, run=None):
     """PLAN as rows for a reader. With RUN, a finished one, a planned guard has its result there. The same rules as in `verify` decide."""
-    def result(link):
-        found = assess(run.folder, run.doc, link, run.doc["tree"], root)
-        return "unavailable" if found == "left out" else found  # it was planned, and the receipt doesn't have it
-
-    return [dict(escape=link["escape"], selector=link["selector"], status=result(link) if run and status == "planned" else status)
-            for link, status in plan]
+    rows, planned = [], []
+    for link, status in plan:
+        rows.append(dict(escape=link["escape"], selector=link["selector"], status=status))
+        if run and status == "planned":
+            planned.append((link, rows[-1]))
+    if planned:
+        answers, _ = _assess_many(run.folder, run.doc, [link for link, _ in planned], run.doc["tree"], root)
+        for (_, row), found in zip(planned, answers, strict=True):
+            row["status"] = "unavailable" if found == "left out" else found
+    return rows
 
 
 def told(rows):
@@ -348,8 +415,9 @@ def verify(root, run, *, escape=None, guard=(), rev=None):
         raise ValueError("no active guards for this request")
     folder, doc = _receipt(run)
     commit, tree = revision(root, rev, links)
-    for link in links:
-        link.update(linked=True, execution=assess(folder, doc, link, tree, root))
+    answers, _ = _assess_many(folder, doc, links, tree, root)
+    for link, answer in zip(links, answers, strict=True):
+        link.update(linked=True, execution=answer)
     return dict(run=run, revision=commit, tree=tree, guards=links,
                 passed=all(g["execution"] == "matched" for g in links))
 
@@ -396,12 +464,12 @@ def results_and_receipt(root, run, rev, links, data, *, receipt=None):
         folder, doc = receipt if receipt is not None else _receipt(run)
     except (ValueError, OSError) as error:
         return dict(data, problem=str(error)), None
-    status, problem = _coverage(folder, doc, tree, root)
+    eligible = [link for link in links if "problem" not in link]
+    answers, problem = _assess_many(folder, doc, eligible, tree, root)
     if problem:
         data["problem"] = problem
-    for link in links:
-        if "problem" not in link:
-            link["execution"] = status or _execution(folder, doc, link)
+    for link, answer in zip(eligible, answers, strict=True):
+        link["execution"] = answer
     return data, (folder, doc)
 
 

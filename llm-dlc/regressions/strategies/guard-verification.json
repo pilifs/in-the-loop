@@ -50,6 +50,20 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "One assessment reads each relevant attempt once and returns every selector and record in request order.",
+      "tests": ["lib/tools/test_guard_evidence.py::Guards.test_guard_views_share_attempts_only_within_one_assessment"],
+      "reason": "Count actual attempt reads in three views, repeat the same selectors and insert another attempt. A replay of the final answers would not reveal extra reads.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_shared_attempt_bytes_do_not_merge_references_or_hide_a_change"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Sharing a file keeps each reference's identity checks, isolates neighboring targets and cannot hide a changing or malformed attempt.",
+      "tests": ["lib/tools/test_guard_evidence.py::Guards.test_shared_attempt_bytes_do_not_merge_references_or_hide_a_change"],
+      "reason": "Use both target orders, conflict on number and target, change the file during a read and restore it for a later call. A single static observation cannot distinguish permanent failure from an invalidated read.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_guard_views_share_attempts_only_within_one_assessment"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A failed shared Python retry can prove a recovery only for the original failure that passed on that retry.",
       "tests": [
         "lib/tools/test_named_tests.py::Named.test_the_runner_and_readers_agree_on_each_shared_retry",
