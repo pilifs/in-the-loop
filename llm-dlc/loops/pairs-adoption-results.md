@@ -132,10 +132,34 @@ and one-sided closure. The [reader controls](../../factory/test_dispatch_mailbox
 changed owner, expiry and delayed notice. Simulated membership and writer observations cannot
 establish live authentication, holds, transport delivery or integration.
 
-**One switch, still held.** No common freeze receipt, last outgoing event, independently
-qualified return reader or reload evidence is established here. Retain the last working
-installation and previous instructions. The last safe return is before any incompatible
-activation or new terms. The old reader alone is insufficient for the mailbox.
+## Fixed approvals and the return point
+
+On 28 December the integration line reached `d44bec3785d9ca9b095f0cc06c6cb33bb6b86002`.
+The protected bundle inputs, installed binaries and operational hold were unchanged.
+From prepared head `43f8e1a69c99cec4dd62cb108565aa7bcd774ef6`, repeat the rehearsal
+above with `history` in place of CLIENT. The [comparison](../../verification/experiments/pairs-adoption/transition.py)
+runs the previous and candidate archives as separate producers. Each uses a fresh
+disposable signer, fixed list, 60-message window and journal. No transport runs.
+
+| Check in each history | Expected and observed |
+| --- | --- |
+| Six deliveries | One standing pair, one offered blanket pair, one unoffered pair waiting for a landing. The two ITL copies agreed on each blanket ID, state and condition. |
+| Holds | The candidate with the trial roster saw both holds. Removing a disposable manifest stopped the scan and kept the other hold visible. Restoring it recovered both. A bare trial has no transport and reported only the offered hold. Never use that count to clear active work. |
+| Replacement | The offered hold survived replacement, simulated expiry and activation change. Neither unoffered delivery became eligible when the missing landing arrived after replacement. The uncertain relay kept its pair blocked. |
+| Recovery | A second build reproduced the candidate digest. Cold processes recovered the lost read and the other three offers. Repeated acknowledgments left exactly 15 receipts across the four deliveries, checked by ID and result. Both editions preserved prior wording byte for byte. |
+
+**The previous bundle is unsuitable for recovery after a new start.** On acknowledged
+candidate work it refused the standing reread and showed outdated blanket instructions
+without `--quick-only`. Keep the previous procedure only up to the last compatible
+activation and before issuing new terms. B1 must retain an independently verified copy
+of the compatible reader, preserve the journal and repair forward beyond that point.
+Recheck these outcomes whenever the build, reader, ITL, grants or loaded instructions change.
+
+## One switch, still held
+
+No common freeze receipt, last outgoing event, independently qualified return reader
+or reload evidence is established here. Retain the last working installation and previous
+instructions until the operator's cut.
 
 1. Migration owner `planning:16` reconciles this exception with the common freeze receipts.
    Dispatch `main:18` and the recipients account for every existing offer, conditional start,

@@ -89,11 +89,18 @@ under the same protection as the existing reader, with a compatible ITL,
 independent public pin, activation and private stores. Verify the exact
 reader in each supported client before adoption. Keep activation scope
 and journal continuity for pending work. A new activation invalidates
-old approvals. No event format, receipt, permission or client rule changes.
-For rollback, stop using these modes and have the operator restore the
-previous compatible protected reader. Keep the journal and use explicit
-IDs from the original inbox. Discard transient cursors. Never restore an
-old grant or replay a transport as part of rollback.
+old approvals. The mailbox adds no event format, receipt or permission.
+
+Before the first new assignment, pin a recovery reader that understands
+both editions. The [fixed history rehearsal](../llm-dlc/loops/pairs-adoption-results.md#fixed-approvals-and-the-return-point)
+found that the previous reader rejects a new standing start and omits
+the new test instructions on a blanket start. A successful reread by ID
+alone cannot qualify a rollback. Once a new assignment is recorded,
+keep that older reader out of service. Recover with the compatible build
+or stay paused and repair forward. Compare the actual holds against the
+fixed list, including unoffered starts in the active window. A disconnected
+trial reader can see fewer holds. Discard transient cursors. Never restore
+an old grant or replay a transport as part of rollback.
 
 [Disposable tests](test_dispatch_mailbox.py) exercise the bundle, native
 receipts, controlled races and [opt-in intake](planning-dispatch.md).

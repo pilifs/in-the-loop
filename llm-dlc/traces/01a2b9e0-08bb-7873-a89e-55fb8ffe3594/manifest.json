@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T00:16:22.440Z",
-  "duration_seconds": 2185,
+  "ended": "2026-12-28T00:28:01.970Z",
+  "duration_seconds": 2884,
   "stats": {
-    "turns": 1,
-    "api_calls": 205,
-    "tool_calls": 391,
-    "tool_errors": 14,
-    "compactions": 0,
-    "peak_context_tokens": 359907,
+    "turns": 2,
+    "api_calls": 263,
+    "tool_calls": 492,
+    "tool_errors": 15,
+    "compactions": 1,
+    "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 352346,
-      "output_tokens": 78435,
-      "cache_read_input_tokens": 47815279,
+      "input_tokens": 544910,
+      "output_tokens": 100482,
+      "cache_read_input_tokens": 56860233,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 205,
-    "Bash": 168,
-    "apply_patch": 18
+    "exec": 261,
+    "Bash": 209,
+    "apply_patch": 22
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -39,6 +39,7 @@
     "factory/commands/changes.py",
     "factory/commands/pairs.py",
     "factory/commands/tests.py",
+    "factory/dispatch-mailbox.md",
     "factory/operational/test_pairs_read.py",
     "factory/pairs.md",
     "factory/proposals/pairs-review.md",
@@ -65,30 +66,45 @@
     "lib/tools/test_quick_draw.py",
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
-    "verification/experiments/pairs-adoption/qualify.py"
+    "verification/experiments/pairs-adoption/qualify.py",
+    "verification/experiments/pairs-adoption/transition.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-27T23:39:57.511Z",
-      "ended": "2026-12-28T00:16:22.440Z",
+      "ended": "2026-12-28T00:18:44.049Z",
       "turns": 1,
-      "api_calls": 205,
+      "api_calls": 209,
       "usage": {
-        "input_tokens": 352346,
-        "output_tokens": 78435,
-        "cache_read_input_tokens": 47815279,
+        "input_tokens": 354112,
+        "output_tokens": 82105,
+        "cache_read_input_tokens": 49257240,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 359907
+      "peak_context_tokens": 361619
+    },
+    {
+      "index": 1,
+      "started": "2026-12-28T00:18:44.055Z",
+      "ended": "2026-12-28T00:28:01.970Z",
+      "turns": 1,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 190798,
+        "output_tokens": 18377,
+        "cache_read_input_tokens": 7602993,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 199809
     }
   ],
   "log": {
-    "sha256": "66760ecb8ce9dedf412da3ed747530d1db68ee69bf61155934bf7bbde97cbcc4",
-    "bytes": 2987690,
-    "lines": 1649,
+    "sha256": "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9",
+    "bytes": 4764374,
+    "lines": 2090,
     "gzip_bytes": null,
-    "cutId": "893ac7e4cd499cfb6010aecea4aabd9bc59fdc8df89f528248492c08f5492b08",
+    "cutId": "57a708f002020114021228c56cdba8fa7ff94745bd5a7ffaa71c3616b7e0a879",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -117,6 +133,14 @@
       "summary": "Record B2 qualification and the remaining cutover checks",
       "body": "Pin the combined Pairs code, instructions, installed readers and disposable comparison for the migration owner. Record the common cut, operational proof and independent acceptance that remain open. No service was switched.\n\nThe combined source passed 313 Python suites and 240 replays in run 90df6743afe24a449fa90c5348f22d38. Both separately compiled Rust tier tests passed. Each supported client reproduced the same expected events in two disposable journals. The report-only change passed three suites and 240 replays in run b74e13dc3e8b446789ce165ce62c5bda and its guide links resolved.",
       "log_sha256": "66760ecb8ce9dedf412da3ed747530d1db68ee69bf61155934bf7bbde97cbcc4"
+    },
+    {
+      "change_id": "mlxvmmrlzutwrqwnorqytxwzvznkzsot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse the Pairs reader switch with old and new approvals",
+      "body": "Run both dispatcher builds as producers in disposable journals. Reconcile six recipients and every receipt, keep an uncertain relay blocked, check both holds before replacement and retain the offered hold afterward. A separately rebuilt reader recovers both editions. The old reader rejects new standing work and omits the new blanket instructions, which bounds rollback.\n\nBoth isolated history runs agree on 15 receipts each, including recovery across the two ITL copies. Quick-only run 2dd145989b584304a4a0956226b44388 passed 76 tests across seven suites and 240 replays. Guide links passed. No live switch or slower run.",
+      "log_sha256": "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9"
     }
   ],
   "logs": {
@@ -144,6 +168,15 @@
       "lines": 1649,
       "gzip_bytes": null,
       "cutId": "893ac7e4cd499cfb6010aecea4aabd9bc59fdc8df89f528248492c08f5492b08",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "a1f08e3d18e89a978cdd255b7742d033e1288459fc60a1d4f5b95ca3ead7abb9": {
+      "url": null,
+      "bytes": 4764374,
+      "lines": 2090,
+      "gzip_bytes": null,
+      "cutId": "57a708f002020114021228c56cdba8fa7ff94745bd5a7ffaa71c3616b7e0a879",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

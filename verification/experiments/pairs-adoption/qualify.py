@@ -33,6 +33,25 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def history(folder, binaries, previous):
+    """Produce two independent histories. No checkout modules in either dispatcher process."""
+    old, current, recovery = (folder / name for name in ("previous", "candidate", "recovery"))
+    shutil.copyfile(previous, old)
+    old.chmod(0o700)
+    dispatch_bundle.build(current)
+    dispatch_bundle.build(recovery)
+    if digest(current) != digest(recovery):
+        raise ValueError("the recovery build differs")
+    results = {}
+    for source in (old, current):
+        command = [sys.executable, "-ISB", Path(__file__).with_name("transition.py"), source.name]
+        answer = subprocess.run(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                text=True, timeout=25, check=True)
+        results[source.name] = json.loads(answer.stdout)
+    return dict(previous=digest(old), candidate=digest(current), recovery=digest(recovery),
+                itl=[digest(p) for p in binaries], histories=results)
+
+
 def exercise(t, client, binaries, previous):
     """Use the native disposable fixture's Git line, simulated workspace bindings and independent signer."""
     lab, native = t.lab, t.native
@@ -188,7 +207,8 @@ def exercise(t, client, binaries, previous):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", choices=CLIENTS)
+    parser.add_argument("client", choices=(*CLIENTS, "history"),
+                        help="one client or the fixed standing and blanket history comparison")
     for name in ("previous", "user-itl", "protected-itl"):
         parser.add_argument("--"+name, required=True, type=Path)
     args = parser.parse_args()
@@ -207,12 +227,15 @@ def main():
                    XDG_STATE_HOME=str(folder/"state"), XDG_CACHE_HOME=str(folder/"cache"),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
         with patch.dict(os.environ, env, clear=True):
-            t = Trial()
-            try:
-                t.setUp()
-                result = exercise(t, args.client, binaries, args.previous)
-            finally:
-                t.doCleanups()
+            if args.client == "history":
+                result = history(folder, binaries, args.previous)
+            else:
+                t = Trial()
+                try:
+                    t.setUp()
+                    result = exercise(t, args.client, binaries, args.previous)
+                finally:
+                    t.doCleanups()
     print(json.dumps(result, sort_keys=True))
 
 
