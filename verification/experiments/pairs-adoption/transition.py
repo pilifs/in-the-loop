@@ -1,5 +1,6 @@
 """Child of qualify.py history. Generate real fixed approvals with one of the copied archives."""
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import json
 import os
@@ -8,19 +9,25 @@ import runpy
 import shutil
 import subprocess
 import sys
+import threading
 from unittest.mock import patch
 import zipfile
 
 
 # These are expectations, independent of both the returned roster and the event counts.
 PAIRS = {"Birch": "Q1", "Cedar": "Q2", "Elm": "Q3"}
+BURST = {**PAIRS, "Fir": "Q4", "Juniper": "Q5", "Willow": "Q6"}
 STATES = {"Birch-W": "accepted", "Birch-R": "attempting", "Cedar-W": "accepted", "Cedar-R": "unknown"}
-CLIENTS = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID"}
+CLIENTS = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID", "agy": "ANTIGRAVITY_CONVERSATION_ID"}
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def seed(lab):
-    """Use only the throwaway writer line. Leave Elm behind a missing landing."""
+def seats(pairs):
+    return [team + suffix for team in pairs for suffix in ("-W", "-R")]
+
+
+def seed(lab, pairs):
+    """Close the requested seats in the throwaway journal. Return a revision outside its writer line."""
     from engine.python import itl_work as itl
     from factory.base import pairing
     from factory.base.refs import LINE, key
@@ -35,7 +42,7 @@ def seed(lab):
     base = git("commit-tree", tree, "-m", "album")
     git("update-ref", LINE, base)
     work = lab.dispatch.work
-    for name in ("Birch-W", "Birch-R", "Cedar-W", "Cedar-R", "Elm-W", "Elm-R"):
+    for name in seats(pairs):
         member = pairing.member(work, name)
         ref = key(["closed", member.id])
         work.apply(itl.record(ref, "PairHandoff", 1, "pairs/" + ref, inputs=[member.id], actor=lab.actors[name],
@@ -53,8 +60,8 @@ def attended(lab):
         yield
 
 
-def prepare(lab, desk, missing):
-    """Freeze the pages under the original producer. Record transport states without sending anything."""
+def prepare(lab, desk, pairs, *, standing_team=None, waiting_for=None):
+    """Freeze the pages under the original producer without sending anything."""
     from factory.rules.pair_dispatch import canonical
     from factory.services import dispatch_blanket as window
     from factory.services import dispatch_groups as groups, dispatch_list as lists, dispatch_standing as standing
@@ -62,24 +69,29 @@ def prepare(lab, desk, missing):
 
     d, actor = lab.dispatch, lab.actors["Sketch"]
     entries = []
-    for team, queue in PAIRS.items():
+    for team, queue in pairs.items():
         page = lab.packet.with_name(team + ".md")
         page.write_text(f"Check the {team} labels.")
         entries.append(dict(queue=queue, title=team, pairs=[team], pages=[page.name]))
     lab.packet.write_bytes(canonical(dict(entries=entries)))
     book = lists.freeze(d, actor, lab.packet)
+    blankets = [team for team in pairs if team != standing_team]
     with attended(lab):
-        lists.authorize(d, book, 1)
-        window.authorize(d, hours=1, number=book, hold=True, requested=["Cedar-W", "Cedar-R", "Elm-W", "Elm-R"])
+        if standing_team:
+            lists.authorize(d, book, 1)
+        window.authorize(d, hours=1, number=book, hold=True, requested=seats(blankets))
     grant, pin = window.current(d)
     assert grant["format"] == "pairs.dispatch.blanket/1" and grant["limits"]["messages"] == 60
-    batches = {"Birch": standing.schedule(d, actor, dict(list=book, team="Birch", kind="start", queue="Q1"))}
-    for team in ("Cedar", "Elm"):
-        names = [team+"-W", team+"-R"]
-        section = dict(members=names, text="Check the labels.", category="queue", reference=PAIRS[team],
-                       round=team+"-"+PAIRS[team].lower(), list=book, sensitive="no")
-        if team == "Elm":
-            section["after"] = dict(landed=[missing])
+    batches = {}
+    if standing_team:
+        request = dict(list=book, team=standing_team, kind="start", queue=pairs[standing_team])
+        batches[standing_team] = standing.schedule(d, actor, request)
+    for team in blankets:
+        names = seats([team])
+        section = dict(members=names, text="Check the labels.", category="queue", reference=pairs[team],
+                       round=team+"-"+pairs[team].lower(), list=book, sensitive="no")
+        if waiting_for and team in waiting_for:
+            section["after"] = dict(landed=[waiting_for[team]])
         packet = dict(seats=names, message="Tree album", everybody="Use the sample.", sections=[section])
         packet["expires"] = utc(int(d.clock())+7200).replace(" ", "T", 1).replace(" UTC", "Z")
         lab.packet.write_bytes(canonical(dict(messages=[packet], windows=dict(zip(names, [1, 2])))))
@@ -89,16 +101,19 @@ def prepare(lab, desk, missing):
     ids = {}
     for team, batch in batches.items():
         people = desk.manifest(batch)["recipients"]
-        assert [p["name"] for p in people] == [team+"-W", team+"-R"]
+        assert [p["name"] for p in people] == seats([team])
         ids.update({p["name"]: p["delivery"] for p in people})
-    assert len(set(ids.values())) == 6
+    assert list(ids) == seats(pairs) and len(set(ids.values())) == len(ids)
+    return batches, ids, pin
+
+
+def interrupted(desk, ids, actor):
     for name, state in STATES.items():
         relay = name.endswith("-R")
         notice = desk.begin(ids[name], "relay" if relay else "queue", relay=actor if relay else None)
         assert notice and notice.delivery == ids[name]
         if state != "attempting":
             desk.finish(ids[name], state, relay=actor if relay else None)
-    return batches, ids, pin
 
 
 def active_reader(d, top):
@@ -137,7 +152,7 @@ def replace(lab, desk, ids, missing, held, call):
             raise AssertionError("replacement revived an unoffered start")
 
 
-def exercise(lab, producer):
+def exercise(lab, producer, mode):
     from factory.base.problem import Problem
     from factory.base.refs import key
     from factory.services import dispatch_blanket_audit as audit, dispatch_blanket_limits as limits
@@ -152,22 +167,27 @@ def exercise(lab, producer):
     d.programs = Programs(d.scope, d.verifier, frozenset((n, a["client"], a["id"]) for n, a in lab.actors.items()))
     active_reader(d, top)
     desk = Deliveries(d)
-    missing = seed(lab)
+    pairs = BURST if mode == "burst" else PAIRS
+    missing = seed(lab, pairs)
     start = d.work.ask({"status": {}})["seq"]
-    batches, ids, pin = prepare(lab, desk, missing)
 
     def call(program, itl, name, *args, refused=False):
         actor = lab.actors[name]
         env = dict(PATH=str(Path.cwd() / itl)+":/usr/bin:/bin", HOME=str(top), TMPDIR=str(top),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1", **{CLIENTS[actor["client"]]: actor["id"]})
         out = subprocess.run([top/program, *args, "--json"], env=env, cwd=top, stdin=subprocess.DEVNULL,
-                             capture_output=True, timeout=5, text=True)
+                             capture_output=True, timeout=22 if mode == "burst" else 5, text=True)
         if refused:
             assert out.returncode != 0 and "labels" not in out.stdout
             return out.stdout + out.stderr
         assert out.returncode == 0, (program, itl, name, args[0], out.returncode)
         return json.loads(out.stdout)
 
+    if mode == "burst":
+        batches, ids, _ = prepare(lab, desk, pairs)
+        return burst(lab, producer, call, start, ids, batches)
+    batches, ids, pin = prepare(lab, desk, pairs, standing_team="Birch", waiting_for={"Elm": missing})
+    interrupted(desk, ids, lab.actors["Sketch"])
     held = dict(window="B1", team="Cedar", round="Cedar-q2", batch=batches["Cedar"])
     waiting = dict(window="B1", team="Elm", round="Elm-q3", batch=batches["Elm"])
     assert audit.holds(desk) == [held, waiting]
@@ -247,8 +267,78 @@ def exercise(lab, producer):
                 previousReader="identical" if producer == "previous" else "standing refused, blanket wording stale")
 
 
+def burst(lab, producer, call, start, ids, batches):
+    """Collect pending starts together, then recover all output in fresh processes with the other ITL."""
+    work = lab.dispatch.work
+    names = seats(BURST)
+    assert {lab.actors[name]["client"] for name in names} == set(CLIENTS)
+    expected = [dict(window="B1", team=team, round=team+"-"+queue.lower(), batch=batches[team])
+                for team, queue in BURST.items()]
+    readers = ("user", "protected")
+
+    def check_holds(program):
+        for itl in readers:
+            assert call(program, itl, "Sketch", "holds") == expected
+
+    def receipts(*results):
+        events = [row["event"] for row in work.events(after=start, limit=100)]
+        assert len(events) == work.ask({"status": {}})["seq"] - start
+        counts = Counter(DispatchGroup=6, DispatchDraft=6, DispatchDelivery=12, DispatchBlanketApproval=6,
+                         DispatchReceipt=12*len(results))
+        assert Counter(e["kind"] for e in events) == counts
+        assert Counter(e["id"] for e in events if e["kind"] == "DispatchDelivery") == Counter(ids.values())
+        seen = {ref: [] for ref in ids.values()}
+        for event in events:
+            if event["kind"] == "DispatchReceipt":
+                ref = event["data"]["delivery"]
+                assert event["inputs"] == [ref]
+                seen[ref].append((event["data"]["result"], event["actor"]))
+        assert seen == {ids[name]: [(result, lab.actors[name]) for result in results] for name in names}
+
+    def collect(index, recover):
+        name = names[index]
+        program = "recovery" if recover else "dispatch"
+        itl = readers[(index + int(recover)) % 2]
+        team = name.split("-")[0]
+        gate.wait(timeout=5)
+        page = call(program, itl, name, "read", "--next", *(["--recover"] if recover else []))
+        assert page["delivery"] == ids[name] and page["status"] == "complete"
+        item, = page["items"]
+        assert item["identity"] == ids[name] and item["state"] == ("read" if recover else "unread")
+        text = page["text"]
+        assert f"For {name} · {team}/{team}-{BURST[team].lower()} · Delivery {ids[name]}" in text
+        assert [t for t in BURST if f"Check the {t} labels." in text] == [team]
+        assert "Landing waits" in text and ("--quick-only" in text) == (producer == "candidate")
+        return text
+
+    def acknowledge(index):
+        name = names[index]
+        for side, program in enumerate(("dispatch", "recovery")):
+            assert call(program, readers[(index+side) % 2], name, "ack", ids[name]) == dict(acknowledged=ids[name])
+        page = call("dispatch", readers[index % 2], name, "inbox", "--available")
+        assert page["empty"] and not page["items"] and page["status"] == "complete"
+
+    check_holds("dispatch")
+    receipts()
+    gate = threading.Barrier(len(names))
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        first = list(pool.map(lambda i: collect(i, False), range(len(names))))
+        receipts("read")
+        recovered = list(pool.map(lambda i: collect(i, True), range(len(names))))
+        assert first == recovered
+        receipts("read")
+        list(pool.map(acknowledge, range(len(names))))
+    receipts("read", "acknowledged")
+    check_holds("recovery")
+    check_holds("dispatch")
+    return dict(recipients=len(names), clients=sorted(CLIENTS), recovered=len(recovered),
+                receipts=2*len(names), holds=len(expected), pending=0)
+
+
 if __name__ == "__main__":
-    source, = sys.argv[1:]
+    source, mode = sys.argv[1:]
+    if mode not in ("history", "burst"):
+        raise SystemExit("unknown history comparison")
     if not __debug__ or not sys.flags.isolated or source not in ("previous", "candidate") or os.getenv("HOME") != os.getcwd():
         raise SystemExit("run qualify.py history in a private TMPDIR")
     sys.path.insert(0, str(Path.cwd() / source))
@@ -256,5 +346,6 @@ if __name__ == "__main__":
     assert Path(dispatch_lab.__file__).is_relative_to(Path.cwd() / source)
     # The portable reader omits event definitions and the trial signer. Use the existing test fixture for those only.
     dispatch_lab.ROOT = ROOT
-    with patch.object(dispatch_clients.Programs, "_run", side_effect=AssertionError("client call")), dispatch_lab.rehearsal(6) as lab:
-        print(json.dumps(exercise(lab, source), sort_keys=True))
+    with (patch.object(dispatch_clients.Programs, "_run", side_effect=AssertionError("client call")),
+          dispatch_lab.rehearsal(16 if mode == "burst" else 6) as lab):
+        print(json.dumps(exercise(lab, source, mode), sort_keys=True))

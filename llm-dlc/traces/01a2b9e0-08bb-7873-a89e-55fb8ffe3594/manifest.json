@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T00:49:08.612Z",
-  "duration_seconds": 4151,
+  "ended": "2026-12-28T00:54:16.330Z",
+  "duration_seconds": 4459,
   "stats": {
     "turns": 3,
-    "api_calls": 391,
-    "tool_calls": 709,
-    "tool_errors": 18,
+    "api_calls": 422,
+    "tool_calls": 765,
+    "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 786585,
-      "output_tokens": 140209,
-      "cache_read_input_tokens": 83878305,
+      "input_tokens": 827279,
+      "output_tokens": 149169,
+      "cache_read_input_tokens": 89856049,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 387,
-    "Bash": 288,
-    "apply_patch": 34
+    "exec": 418,
+    "Bash": 308,
+    "apply_patch": 39
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -40,6 +40,7 @@
     "factory/commands/changes.py",
     "factory/commands/pairs.py",
     "factory/commands/tests.py",
+    "factory/dispatch-load.md",
     "factory/dispatch-mailbox.md",
     "factory/operational/test_pairs_read.py",
     "factory/pairs.md",
@@ -108,24 +109,24 @@
     {
       "index": 2,
       "started": "2026-12-28T00:43:22.872Z",
-      "ended": "2026-12-28T00:49:08.612Z",
+      "ended": "2026-12-28T00:54:16.330Z",
       "turns": 1,
-      "api_calls": 39,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 157575,
-        "output_tokens": 11154,
-        "cache_read_input_tokens": 4582959,
+        "input_tokens": 198269,
+        "output_tokens": 20114,
+        "cache_read_input_tokens": 10560703,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 166654
+      "peak_context_tokens": 207052
     }
   ],
   "log": {
-    "sha256": "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b",
-    "bytes": 6811165,
-    "lines": 3091,
+    "sha256": "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119",
+    "bytes": 7163788,
+    "lines": 3342,
     "gzip_bytes": null,
-    "cutId": "eb3584a6106f29d81685725f5d37d4b407ab023a37b7983d012cda2c950b8e62",
+    "cutId": "6822a74816359fdeb4b58d1883b935ee805dccd36fcfb64cdd6d08cefa5e77fc",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -194,6 +195,14 @@
       "summary": "Record quick test policy and timing inputs for reviewers",
       "body": "Distinguish ordinary, guarded and stricter selections in the private receipt and both review commands. The preview and launch hash the same bytes they each read, and retain exact comparison IDs and language restrictions when known. Keep valid observations usable if older receipts omit this metadata.\n\nGuarded Python run 043ac2d955df4b9da35e3d9ee0489662 passed 311 suites and 240 replays with the previewed inputs. Five linked guards were filtered. Both standalone Rust tier checks, register, guide and retirement checks passed. No full Cargo build or slower run.",
       "log_sha256": "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b"
+    },
+    {
+      "change_id": "txpkmslvmroryvkkytwxsqlvsorlxxwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse concurrent Pairs reads across the dispatcher change",
+      "body": "Use six fixed pairs under each producer and a fresh trial journal for each history. Collect all twelve pending starts together, then recover every read through the other ITL copy. Compare the exact recipient, wording, receipt order and hold list. No transport or live journal participates.\n\nBoth burst and interrupted history comparisons gave the same counts twice. Factory change check 32254cdec765492eb96dd839b078325f passed with 240 replays, guide checks and the retired names check. The slower suite remains unrun.",
+      "log_sha256": "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119"
     }
   ],
   "logs": {
@@ -266,6 +275,15 @@
       "lines": 3091,
       "gzip_bytes": null,
       "cutId": "eb3584a6106f29d81685725f5d37d4b407ab023a37b7983d012cda2c950b8e62",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "57fbc17ed63b064f7df64ef4145fdb66ae238447d5c230d2a45cc09392fa9119": {
+      "url": null,
+      "bytes": 7163788,
+      "lines": 3342,
+      "gzip_bytes": null,
+      "cutId": "6822a74816359fdeb4b58d1883b935ee805dccd36fcfb64cdd6d08cefa5e77fc",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

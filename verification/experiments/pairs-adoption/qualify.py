@@ -33,7 +33,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def history(folder, binaries, previous):
+def history(folder, binaries, previous, mode):
     """Produce two independent histories. No checkout modules in either dispatcher process."""
     old, current, recovery = (folder / name for name in ("previous", "candidate", "recovery"))
     shutil.copyfile(previous, old)
@@ -44,9 +44,9 @@ def history(folder, binaries, previous):
         raise ValueError("the recovery build differs")
     results = {}
     for source in (old, current):
-        command = [sys.executable, "-ISB", Path(__file__).with_name("transition.py"), source.name]
+        command = [sys.executable, "-ISB", Path(__file__).with_name("transition.py"), source.name, mode]
         answer = subprocess.run(command, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                text=True, timeout=25, check=True)
+                                text=True, timeout=27, check=True)
         results[source.name] = json.loads(answer.stdout)
     return dict(previous=digest(old), candidate=digest(current), recovery=digest(recovery),
                 itl=[digest(p) for p in binaries], histories=results)
@@ -207,8 +207,8 @@ def exercise(t, client, binaries, previous):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", choices=(*CLIENTS, "history"),
-                        help="one client or the fixed standing and blanket history comparison")
+    parser.add_argument("client", choices=(*CLIENTS, "history", "burst"),
+                        help="one client, fixed approval history, or twelve simultaneous collections and recovery")
     for name in ("previous", "user-itl", "protected-itl"):
         parser.add_argument("--"+name, required=True, type=Path)
     args = parser.parse_args()
@@ -227,8 +227,8 @@ def main():
                    XDG_STATE_HOME=str(folder/"state"), XDG_CACHE_HOME=str(folder/"cache"),
                    ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
         with patch.dict(os.environ, env, clear=True):
-            if args.client == "history":
-                result = history(folder, binaries, args.previous)
+            if args.client in ("history", "burst"):
+                result = history(folder, binaries, args.previous, args.client)
             else:
                 t = Trial()
                 try:

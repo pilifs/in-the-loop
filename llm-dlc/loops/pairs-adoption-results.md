@@ -187,6 +187,23 @@ activation and before issuing new terms. B1 must retain an independently verifie
 of the compatible reader, preserve the journal and repair forward beyond that point.
 Recheck these outcomes whenever the build, reader, ITL, grants or loaded instructions change.
 
+## Simultaneous collections
+
+Repeat the reader rehearsal with `burst` in place of CLIENT. It exercises
+[concurrent first reads](../../factory/dispatch-load.md) of six fixed blanket
+starts on separate previous and candidate journals. Each uses a 60-message
+window, an explicit six-pair list and twelve recipients across all three simulated clients.
+The candidate collects pending starts together with `read --next`. The rehearsal
+withholds the replies and restarts each reader with the other ITL copy and
+`read --next --recover`. It compares the signed text for each recipient,
+checks the delivery and actor on each receipt in order, repeats acknowledgments
+and checks each final mailbox. Both ITLs must agree on the exact holds.
+
+Both comparisons reproduced twelve matching recovered replies, twelve reads,
+twelve acknowledgments, no extra effect, zero available deliveries and six
+unchanged landing holds per journal. These are counts for the disposable cases.
+They establish no live load limit, delivery authority or response-time guarantee.
+
 ## One switch, still held
 
 No common freeze receipt, last outgoing event, independently qualified return reader
