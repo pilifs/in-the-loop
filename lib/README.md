@@ -2055,6 +2055,10 @@ parent checks still apply.
 The option works with files, `--changed` or `--from` on the default tier.
 It rejects a full, slow or Rust-only request. It checks no Rust timings.
 A guarded preview checks its own draw. Keep the original log on refusal.
+When the selection finished, its `Refused selection` line gives the request,
+ordered draw and omission counts. The draw includes any selected tier skips.
+An unreadable identity leaves the list unknown. A stop before the draw has
+no such line. All linked guards remain unverified by this invocation.
 Report the reason, unstarted work and owner. Never switch wrappers, inputs
 or draws to get past it. The option cannot decide whether an assignment
 permits a run.

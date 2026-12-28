@@ -1776,6 +1776,8 @@ def run_tier(
                 print(*quick_tests.omissions(filtered, selection["omissions"], None, bool(files)), sep="\n")
             sys.stdout.flush()  # Factory combines both streams and keeps the final diagnostic.
             print(stop, file=sys.stderr)
+            if selection:
+                print(quick_tests.refused_selection(selection, changed_scope), file=sys.stderr)
             return 1
         if again:
             print("  usually left out, now measured again: " + ", ".join(again))
@@ -2150,7 +2152,8 @@ def main(argv=None):
     r.add_argument("--quick-only", action="store_true",
                    help="with files or --changed/--from, refuse the entire request before launch for a retained slow "
                         "Python method or an unresolved conflict. Only the three automatic whole suites are exempt. "
-                        "Preview first. Each invocation checks its own draw. Rust timings are outside this check.")
+                        "Preview first. A refusal after selection reports its own draw and filter counts. "
+                        "Rust timings are outside this check.")
     r.add_argument("--no-slow-exceptions", action="store_true",
                    help="with --quick-only, check the three automatic suites too when all slower methods are excluded")
     r.add_argument("--changed", action="store_true", help="only the quick tests that what changed in @ (jj diff) reaches, "

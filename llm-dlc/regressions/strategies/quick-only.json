@@ -173,6 +173,15 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A refusal after the draw preserves the actual order and omission counts separately from the conflicts.",
+      "tests": [
+        "lib/tools/test_quick_only.py::QuickOnly.test_a_refusal_keeps_the_whole_draw_separate_from_the_conflicts"
+      ],
+      "reason": "Draw a tier skip before a conflict, filter a registered name and an unmatched one, then check both wrappers on the same output. Earlier and damaged observations cannot supply missing identities.",
+      "alternative": "lib/tools/test_quick_only.py::Refusal.test_the_same_refusal_keeps_every_identity_beyond_the_short_answer"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A stricter assignment can exclude even an automatic suite at preview and launch.",
       "tests": [
         "lib/tools/test_quick_only.py::Refusal.test_a_stricter_assignment_checks_the_automatic_suites_through_both_wrappers"

@@ -16,7 +16,7 @@ import run_evidence
 
 # Only repository identities, never absolute or dot paths, shell words or diagnostic text.
 _PATH = r"(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*"
-_PYTHON = re.compile(_PATH + r"\.py::[A-Za-z_]\w*\.[A-Za-z_]\w*", re.ASCII)
+_PYTHON = quick_tests.PYTHON_SELECTOR
 _GUARD = re.compile(_PATH + r"(?:\.py::\w+\.\w+|\.rs::\w+(?:::\w+)*|\.json)", re.ASCII)
 _GUARD_STATES = ("matched", "mismatch", "retry-only", "timed out", "skipped", "incomplete", "ambiguous",
                  "refused", "unavailable", "stale tree", "file not reached", "time filter", "other tier")
@@ -177,18 +177,35 @@ def _named(root, run, rev, selectors, receipt):
     return results
 
 
+def _counts(selection):
+    counts = selection.get("omissionCounts")
+    if (isinstance(counts, dict) and set(counts) == set(quick_tests.OMISSION_GROUPS)
+            and all(type(n) is int and n >= 0 for n in counts.values())):
+        return counts
+
+
+def refusal(selection):
+    """A stopped invocation has no receipt. Project only the fields a finished quick selection can disclose."""
+    if not isinstance(selection, dict) or selection.get("scope") not in ("changed-quick", "files-quick"):
+        return None
+    scope, size = selection["scope"], selection.get("drawCount")
+    counts = _counts(selection)
+    if type(size) is not int or size < 0 or counts is None or scope == "files-quick" and size:
+        return None
+    request = named_tests._request(selection.get("request"), scope, size)
+    if request and request["policy"] == "ordinary":
+        return None
+    return dict(scope=scope, request=request, drawCount=size, draw=quick_tests.recorded_draw(selection),
+                omissionCounts=counts)
+
+
 def _filter(folder, doc, info):
     """Use only this run's validated selection. Never join old totals to today's register."""
     if "selectionGap" in info:
         return None, None
     selection = doc["quickSelection"]
-    draw = selection.get("draw")
-    if (not isinstance(draw, list) or len(draw) != info["drawCount"]
-            or not all(_identity(name, _PYTHON) for name in draw) or len(set(draw)) != len(draw)):
-        draw = None
-    counts = selection.get("omissionCounts")
-    if (not isinstance(counts, dict) or set(counts) != set(quick_tests.OMISSION_GROUPS)
-            or any(type(n) is not int or n < 0 for n in counts.values())):
+    draw, counts = quick_tests.recorded_draw(selection), _counts(selection)
+    if counts is None:
         return None, draw
     if not any(counts.values()) and "filterDigest" not in selection:
         return {kind: [] for kind in quick_tests.OMISSION_GROUPS}, draw

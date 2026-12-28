@@ -119,6 +119,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
     Quick-only assignments require preview and --quick-only on the actual Python draw.
     Add --no-slow-exceptions to check even the three automatic suites. A refusal
     stops the tests and bundled replays. The independent checks still report their own results.
+    Check the original log for any refused draw and filter counts. Never redraw to recover them.
     Cases selected for remeasurement are identified separately from the results of test attempts.
     Guard comparison results appear beside the test verdict. A missing comparison leaves
     execution unknown. These results are advisory and do not change the exit code."""
@@ -140,8 +141,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
     lines = [line for name, run in done.items() for line in said_check(name, run, with_draw=False)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
     report = tests.account(done["tests"].text)
-    if quick_only and (reason := tests.quick_stop(done["tests"], full=True)):
-        data["tests"]["quickStop"] = reason
+    details = tests.keep_refusal(done["tests"], data["tests"]) if quick_only else ()
     for key in ("replaySummary", "selectedForRemeasurement", "quickOmissions"):
         if key in report:
             data["tests"][key] = report[key]
@@ -155,7 +155,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
         if not evidence.get("run"):
             lines[0] += f" · run {run}"
     return Answer(tests.show_draw([*lines, *lessons], report), data, code=NO if stop else 0,
-                  details=tuple(data["tests"].get("quickStop", ())[tests.STOP_LINES:]),
+                  details=details,
                   next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
 
 

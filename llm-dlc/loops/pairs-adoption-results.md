@@ -153,6 +153,14 @@ at 0.202 seconds. That method stays unchanged. No refused workload was launched.
 
 ## Reviewer handoff
 
+**Refused selections.** At `c2d8d0fd5752` a conflict named only the default-tier method.
+The original log could not reconstruct a second drawn name that would skip for its tier.
+Development run `b5604508c8594699a3bf20519f54b36a` at `f1e6bed24913` showed the gap.
+Run `1abc7813d5034506bcaf5453cfcb15ac` passed 88 checks in five files with six methods filtered.
+Both wrappers kept the tier skip first in the two-name draw, a single conflict, one filtered
+default registration and one unmatched name. No worker or receipt was created by the refused
+fixture. [Recover the selection](../../factory/README.md#what-every-command-keeps-to) from that call's private log.
+
 At `75358401955db7192cab647e674a60df843d1eef` a missing test register in a
 controlled lookup of run `90df6743afe24a449fa90c5348f22d38` raised
 `KeyError: 'tier'` before the CLI could return a report. The same request

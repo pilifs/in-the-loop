@@ -185,7 +185,10 @@ Quick-only assignments require `--quick-only` for the [preview](../lib/README.md
 to check the actual Python selection before launch. An edit or draw can still retain a slow method.
 A refusal stops the whole test workload. The short answer names up to three methods.
 Use `--full` or `--json` on the original call for all of them. The JSON fields are
-`quickStop` and `tests.quickStop` respectively. Read the saved log named in a shortened refusal
+`quickStop` and `tests.quickStop` respectively. When the selector finished, the same answer includes
+`refusedSelection` or `tests.refusedSelection`. Check its request, ordered draw and filter counts.
+A drawn tier skip can appear beside the conflict. A missing draw is unknown. An empty list means the
+selector drew nothing. No tests or bundled replays ran. Read the saved log named in a shortened refusal
 before it rotates. Never rerun for the missing names. Add `--no-slow-exceptions` alongside
 `--quick-only` at both steps if all slower methods are excluded. Independent checks keep their own results.
 

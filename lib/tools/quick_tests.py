@@ -421,6 +421,25 @@ def only(runs, inventory, changed, parents, root, known, once, *, record=None, f
 
 
 OMISSION_GROUPS = ("default tier", "other tier", "duplicate", "ambiguous", "discovered only", "unmatched")
+REFUSED = "  Refused selection · "
+PYTHON_SELECTOR = re.compile(r"(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*"
+                             r"\.py::[A-Za-z_]\w*\.[A-Za-z_]\w*", re.ASCII)
+
+
+def recorded_draw(selection):
+    """Project a complete ordered draw, including an empty one. Never print a partial or nonlocal identity."""
+    draw, count = selection.get("draw"), selection.get("drawCount")
+    if (type(count) is int and isinstance(draw, list) and len(draw) == count
+            and all(isinstance(s, str) and len(s) <= 512 and PYTHON_SELECTOR.fullmatch(s) for s in draw)
+            and len(set(draw)) == count):
+        return draw
+
+
+def refused_selection(selection, scope):
+    """A diagnostic only. A refused request has no run or attachment, even when the selector finished."""
+    counts = {kind: len(rows) for kind, rows in selection["omissions"].items()}
+    return REFUSED + json.dumps(dict(scope=scope, request=selection["request"], drawCount=selection["drawCount"],
+                                     draw=recorded_draw(selection), omissionCounts=counts))
 
 
 def omission_groups(filtered, registered, discovered):

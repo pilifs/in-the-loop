@@ -519,18 +519,48 @@ def handoff(files, since, output):
 STOP_LINES = 4  # first identity, guidance, two more identities
 
 
-def quick_stop(run: Said, *, full=False) -> list[str]:
-    """The selector refuses before there is a test receipt. Keep the reason and recovery together."""
+def _refusal(run: Said):
+    """Keep a completed draw apart from the conflicts. Earlier stops have neither a draw nor a receipt."""
     lines = run.text.rstrip().splitlines() if run.code else []
+    if any(line.startswith(("ITL test run ", "ITL test evidence ")) for line in lines):
+        return [], None
     for i, line in enumerate(lines):
-        if line.startswith("Quick tests stopped before launch") and not account(run.text):
+        if line.startswith("Quick tests stopped before launch"):
             stop = lines[i:i + 2]
             if line.startswith("Quick tests stopped before launch · --quick-only · "):
                 stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
-            if not full and len(stop) > STOP_LINES:
-                return [*stop[:STOP_LINES], f"  {len(stop)-STOP_LINES} more quick-only details in {run.log} · do not redraw"]
-            return stop
-    return []
+                prefix = load("quick_tests").REFUSED
+                if len(lines) == i + len(stop) + 1 and lines[-1].startswith(prefix):
+                    try:
+                        return stop, load("handoff_evidence").refusal(json.loads(lines[-1][len(prefix):]))
+                    except (ValueError, RecursionError):
+                        pass
+            return stop, None
+    return [], None
+
+
+def quick_stop(run: Said) -> list[str]:
+    stop, selection = _refusal(run)
+    summary = stop[:STOP_LINES]
+    if selection:
+        total = sum(selection["omissionCounts"].values())
+        summary.append(f"  Refused before launch · {selection['drawCount']} drawn · {total} filtered timing names")
+    if len(stop) > STOP_LINES:
+        summary.append(f"  {len(stop)-STOP_LINES} more quick-only details in {run.log} · do not redraw")
+    elif selection:
+        summary.append(f"  Refused selection in {run.log} · do not redraw")
+    return summary
+
+
+def keep_refusal(run: Said, report: dict) -> tuple:
+    stop, selection = _refusal(run)
+    if stop:
+        report["quickStop"] = stop
+    details = stop[STOP_LINES:]
+    if selection:
+        report["refusedSelection"] = selection
+        details.append(load("quick_tests").REFUSED + json.dumps(selection))
+    return tuple(details)
 
 
 def show_draw(lines, data):
@@ -609,6 +639,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
     Quick-only assignments require preview and --quick-only to stop the whole request on a retained slow Python method
     or an uncertain conflict. Add --no-slow-exceptions to check even the three automatic suites. Rust timings are outside this check.
+    After a refusal, the original log has the draw and filter counts if selection finished. Never redraw to recover them.
     Selections for remeasurement describe this run's draw. They do not show whether a case ran or passed.
     See lib/README.md for recovery."""
     if quick_only and slow:
@@ -620,10 +651,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
-    details = ()
-    if quick_only and (stop := quick_stop(done, full=True)):
-        report["quickStop"] = stop
-        details = tuple(stop[STOP_LINES:])
+    details = keep_refusal(done, report) if quick_only else ()
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
     return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)
