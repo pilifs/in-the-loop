@@ -4,8 +4,8 @@ For the authorized operator and a second reader. The [B2 record](../../../llm-dl
 keeps the decision, owners and remaining checks. To rehearse with invented recipients, use
 [the pinned history comparison](../../../llm-dlc/loops/pairs-adoption-results.md#reader-qualification-and-handback).
 It calls the dispatch comparison twice per disposable history. Each client rehearsal checks
-the saved desk, peer and dispatch lists before collection, during review of a newer revision
-and after one partner closes.
+the saved desk, peer and dispatch lists before collection, after a deferral, on return,
+during review of a newer revision and after one partner closes.
 
 ## Review the saved rehearsals together
 
@@ -82,7 +82,9 @@ following seven fields. Use JSON null for absent progress, boundary or move.
 For each unresolved item give `advice` (PairAdvice ID), `assignment` (recipient's assignment ID),
 `earliest` (`checkpoint`, `handoff` or `stop`) and `boundary` (null while held, otherwise the ID of
 the break that actually offered it). A later break cannot replace that ID. After a deferral use
-the outstanding successor. A signed acknowledgment cannot clear an item in this list.
+the outstanding successor. Start with `successor` and `earliest` on the recipient's
+[decision receipt](../../../factory/pairs.md#exchange-advice). Check for any later
+decision or withdrawal. A signed acknowledgment cannot clear an item in this list.
 
 ## Bind the saved desk
 

@@ -51,7 +51,7 @@ Use the existing named view for a permitted report body.
   binding invalidates the position. Restart with plain receive.
 - Read every group and use [the existing decisions](pairs.md#exchange-advice)
   for each ID, including identical copies from different senders. Deferral
-  leaves a new linked item for a later break. A missing or changed note is
+  names the new ID and its earliest break in the decision receipt. A missing or changed note is
   unavailable. Leave that ID undecided. Unreadable bytes do not settle an
   offer or its neighbors.
 - A real break can release up to 250 eligible items at a time. If it reports
@@ -109,10 +109,6 @@ a probe is an evidence gap. The stand-in test uses an injected clock.
 [Disposable comparisons](test_pair_receive.py) use Q188's invented seats
 and the normal ITL events. [The replay](../replays/pair-receive/made-up-new-range.json)
 distinguishes equivalent progress from two revisions with the same prefix.
-Preview and run the quick file from the checkout root.
-
-```sh
-python3 lib/tools/test_costs.py run --dry-run factory/test_pair_receive.py
-python3 lib/tools/test_costs.py run factory/test_pair_receive.py
-python3 lib/tools/replay.py run pair-receive
-```
+Follow the [test decision table](../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
+for `factory/test_pair_receive.py`. A named file leaves the replay due.
+Check it with `python3 lib/tools/replay.py run pair-receive` when authorized.

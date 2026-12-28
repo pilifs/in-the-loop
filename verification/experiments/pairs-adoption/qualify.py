@@ -27,7 +27,7 @@ CLIENTS = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID", "agy"
 EDITORS = ("worker", "reviewer")
 SUPPORT = ("advisor", "actions", "log", "watcher")
 EXPECTED = Counter(DispatchDraft=1, DispatchApproval=1, DispatchDelivery=2, DispatchReceipt=4,
-                   PairAdvice=6, PairBoundary=9, PairOffer=6, PairDecision=6, PairHandoff=6,
+                   PairAdvice=8, PairBoundary=11, PairOffer=8, PairDecision=8, PairHandoff=6,
                    PairMove=2, PairMoveChecked=2)
 
 
@@ -102,11 +102,11 @@ def exercise(t, client, binaries, copies, pins=None):
         t.assertEqual(result.returncode, 0, f"reader failed on {words[0]} with exit {result.returncode}")
         return result.stdout
 
-    def observe(role, *args, program=current, gaps=(), **options):
+    def observe(role, *args, program=current, gaps=(), room=None, **options):
         def probe(room, cursor, seconds):
             return pair_inbox._available(program, cursor, seconds, env=environment(role, binaries[1]))
         with patch.object(pair_inbox, "installed", side_effect=probe):
-            answer = commands.mailbox.__wrapped__(people[role], *args, **options)
+            answer = commands.mailbox.__wrapped__(room or people[role], *args, **options)
         for text in (run.render(answer, full=True), run.render(answer, as_json=True)):
             for body in markers.values():
                 t.assertNotIn(body, text)
@@ -202,11 +202,14 @@ def exercise(t, client, binaries, copies, pins=None):
         worker.decide(note, "already-handled")
         worker.decide(note, "already-handled")
     for role in SUPPORT:
+        if role == "advisor":
+            continue  # Exercise this seat separately through a stop and an interrupted authorized return.
         note = worker.leave(people[role].root.name, "support", report)[0]
         t.assertFalse(ids(observe(role)))
         t.assertEqual(ids(observe(role, "stop", id_="end")), [note])
         decisions[note] = (role, "decline")
         people[role].decide(note, "decline")
+    round_trip.deferred_return(t, people, observe, check_cutover, report, decisions, binaries[1])
     revisions, merged = round_trip.return_to_line(t, writer, people, assignments, observe, report, binaries[1], check_cutover)
     # Count actual events, including any unexpected recipient or repeated effect.
     rows = list(t.work.events(after=start, limit=128))

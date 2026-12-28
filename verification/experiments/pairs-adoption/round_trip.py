@@ -8,6 +8,7 @@ from unittest.mock import patch
 from engine.python import itl_work as itl
 from factory import run
 from factory.base import pairing
+from factory.base.problem import Problem
 from factory.base.refs import LINE, key
 from factory.commands import changes, pairs as commands
 from factory.landing.commit_writer import Authority
@@ -15,6 +16,7 @@ from factory.rules.pair_dispatch import ROUTES, canonical, digest
 from factory.services import dispatch_lab, pair_moves, pairs
 from factory.services.pair_moves import ready
 from factory.test_pair_mailbox import CASES
+from factory.test_pair_receive import ids
 import check_cut
 import reader_pins
 
@@ -51,7 +53,7 @@ def reader(top, binary):
 
 
 def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later, stage, *,
-              handoff=None, review=None, revision=None, replacement=None):
+              handoff=None, review=None, revision=None, replacement=None, deferred=None, late=None):
     """Fix the complete trial roster from its enrollment inputs, including the original lab seats."""
     top = t.root.parent
     files = dict(user=binaries[0], protected=binaries[1], dispatch=top / ("previous" if replacement else "dispatch"))
@@ -70,21 +72,30 @@ def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early,
             seat(key(["assignment", name, team, phase]), role, t.rooms[name].actor)
 
     worker = assignments["worker"]
-    edit = key(["boundary", worker, "edit"])
+    advisor = assignments["advisor"]
     initial = stage == "open"
+    points = dict.fromkeys(assignments, "end")
+    if initial:
+        points = {"worker": "edit"}
+    elif stage in ("deferred", "returned"):
+        points.update(worker="revision", reviewer=None, advisor="pause" if stage == "deferred" else "back")
+    elif stage == "uncovered":
+        points.update(worker="updated", reviewer=None)
     for role, member in assignments.items():
         if stage == "one-closed" and role == "worker":
             continue
-        if initial:
-            boundary = edit if role == "worker" else None
-        elif stage == "uncovered" and role in ("worker", "reviewer"):
-            boundary = key(["boundary", member, "updated"]) if role == "worker" else None
-        else:
-            boundary = key(["boundary", member, "end"])
+        boundary = key(["boundary", member, points[role]]) if points.get(role) else None
         progress = {"worker": handoff, "reviewer": review}.get(role)
         seat(member, role, people[role].actor, progress=progress, boundary=boundary)
-    notes = [dict(advice=ref, assignment=worker, earliest="checkpoint", boundary=boundary)
-             for ref, boundary in ((early, edit), (later, None))] if initial else []
+    notes = []
+    if initial:
+        notes = [dict(advice=early, assignment=worker, earliest="checkpoint", boundary=key(["boundary", worker, "edit"])),
+                 dict(advice=later, assignment=worker, earliest="checkpoint", boundary=None)]
+    if deferred:
+        release = key(["boundary", advisor, "back"]) if stage == "returned" else None
+        notes.append(dict(advice=key(["defer", deferred]), assignment=advisor, earliest="stop", boundary=release))
+    if late:
+        notes.append(dict(advice=late, assignment=advisor, earliest="stop", boundary=None))
     signed = []
     for role, ref in zip(("worker", "reviewer"), deliveries, strict=True):
         actor = people[role].actor
@@ -101,9 +112,8 @@ def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early,
     current, = [row for row in desk.data["rounds"] if row["team"] == "Check"]
     coverage = current["review"]["state"]
     inclusion = current["integration"]["state"]
-    t.assertEqual((coverage, inclusion), {"open": ("no-current-handoff", "unreported"),
-                                          "uncovered": ("unmatched", "outside"),
-                                          "one-closed": ("unknown", "accepted")}[stage])
+    expected = {"uncovered": ("unmatched", "outside"), "one-closed": ("unknown", "accepted")}
+    t.assertEqual((coverage, inclusion), expected.get(stage, ("no-current-handoff", "unreported")))
     t.assertEqual(current["integration"]["incoming"], revision or "")
     desk_path = top / (stage + "-desk.json")
     desk_raw = (run.render(desk, as_json=True) + "\n").encode()
@@ -134,6 +144,65 @@ def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early,
     return dict(assignments=result["peers"]["assignments"]["observed"], advice=result["peers"]["advice"]["observed"],
                 receipts=result["receipts"]["observed"], review=coverage, inclusion=inclusion,
                 outgoingMatches=result.get("outgoingMatches"))
+
+
+def deferred_return(t, people, observe, check_cutover, report, decisions, binary):
+    """The trial authorizes one advisor return. Lose the deferral reply and then the offer reply."""
+    advisor, worker = people["advisor"], people["worker"]
+    note = worker.leave(advisor.root.name, "support", report)[0]
+    t.assertFalse(ids(observe("advisor")))
+    t.assertEqual(ids(observe("advisor", "stop", id_="pause")), [note])
+    reason = report.with_name("reason")
+    reason.write_text("Check the labels on return.")
+    apply = advisor.work.apply
+
+    def lose_reply(*args, **kwargs):
+        apply(*args, **kwargs)
+        raise itl.Unrecorded("lost deferral reply")
+
+    def defer(room):
+        return commands.decide.__wrapped__(room, note, "defer", until="stop", reason=reason)
+
+    with patch.object(advisor.work, "apply", side_effect=lose_reply), t.assertRaises(itl.Unrecorded):
+        defer(advisor)
+    before = t.head()
+    cold = pairs.Pairs(advisor.root, work=reader(t.root.parent, binary), actor=advisor.actor)
+    receipt = defer(cold)
+    successor = key(["defer", note])
+    t.assertEqual(receipt.data, dict(advice=note, decision="defer", successor=successor, earliest="stop"))
+    t.assertIn(successor, run.render(receipt))
+    t.assertNotIn(reason.read_text(), run.render(receipt, as_json=True))
+    t.assertFalse(ids(observe("advisor", room=cold)))
+    with t.assertRaisesRegex(Problem, "outstanding advice"):
+        cold.close()
+    check_cutover("deferred", deferred=note)
+    t.assertEqual(t.head(), before)
+
+    def interrupt(*args, **kwargs):
+        cold.release(*args, **kwargs)
+        raise itl.Unrecorded("lost offer reply")
+
+    with patch.object(advisor, "release", side_effect=interrupt):
+        lost = observe("advisor", "start", id_="back", gaps=("retry-boundary",))
+    t.assertFalse(ids(lost))
+    late = worker.leave(advisor.root.name, "after", report)[0]
+    before = t.head()
+    returned = observe("advisor", "start", id_="back", room=cold)
+    t.assertEqual((returned["boundary"]["cutoff"], ids(returned)), (lost["boundary"]["cutoff"], [successor]))
+    t.assertEqual(returned["advice"][0]["text"], report.read_text())
+    with t.assertRaisesRegex(Problem, "outstanding stop"):
+        observe("advisor", "start", id_="again", room=cold)
+    check_cutover("returned", deferred=note, late=late)
+    t.assertEqual(t.head(), before)
+    cold.decide(successor, "already-handled")
+    t.assertEqual(ids(observe("advisor", "stop", id_="end", room=cold)), [late])
+    cold.decide(late, "decline")
+    before = t.head()
+    t.assertEqual(defer(cold).data, receipt.data)
+    t.assertFalse(ids(observe("advisor", room=cold)))
+    t.assertEqual(t.head(), before)
+    decisions.update({note: ("advisor", "defer"), successor: ("advisor", "already-handled"),
+                      late: ("advisor", "decline")})
 
 
 def reviewed(t, writer, worker, reviewer, observe, report, check_cutover):

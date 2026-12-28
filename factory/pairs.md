@@ -188,7 +188,18 @@ The first command runs in the sender's session. The rest run in the recipient's.
 
 A boundary freezes a journal sequence. Newer items wait. A stable `--id` reuses the cutoff on retry. Repeating an identical note is idempotent. Reusing a topic with different content replaces your open suggestion. Use another topic for independent work. `pairs withdraw ADVICE_ID` retires your outstanding suggestion. Matching copies in a digest retain their own IDs. Decide each ID. A missing or changed note is reported as unavailable.
 
-Use discretion. Choose `adopt`, `adapt`, `already-handled`, `stale`, `duplicate` or `decline`. A short reason can go in `--reason FILE`. Use `defer --until stop --reason FILE` for a later check and name the condition in the reason. Check conditions again before acting, especially when a setup had to be idle. A decision never runs the suggestion. Repeating a deferral with another boundary is refused. `pairs NAME` shows recent dispositions and the participant's latest progress report. Beside it, `stopped` gives the time of a declared stop until its owner checks again or reports work. Notes for a stopped partner wait until the user returns to it.
+Use discretion. Choose `adopt`, `adapt`, `already-handled`, `stale`, `duplicate` or `decline`. A short reason can go in `--reason FILE`. Check conditions again before acting, especially when a setup had to be idle. A decision never runs the suggestion.
+
+To reconsider later, use `pairs decide ADVICE_ID defer --until stop --reason FILE` and
+name the trigger. Use `--until handoff` only if the original delivery terms allow it.
+Keep the **successor ID** and earliest eligible break from the receipt (`successor`
+and `earliest` in JSON). Decide that new ID when the mailbox offers it. After a lost
+reply check ownership and progress before retrying the exact original decision with
+the same reason and terms. A changed boundary is refused. The link remains the same
+even after a withdrawal, replacement or later decision. It cannot establish what is
+currently open.
+
+`pairs NAME` shows recent dispositions and the participant's latest progress report. Beside it, `stopped` gives the time of a declared stop until its owner checks again or reports work. Notes for a stopped partner wait until the user returns to it.
 
 ## Review and handoff
 

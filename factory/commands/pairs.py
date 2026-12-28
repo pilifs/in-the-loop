@@ -266,9 +266,16 @@ def decide(room, advice, decision, *, reason="", rev="", until=""):
 
     Use adopt, adapt, already-handled, stale, duplicate, decline or defer. Include
     --reason FILE or --rev FULL_SHA for evidence. Deferral needs a reason and
-    --until handoff or stop. This never executes the suggestion."""
-    room.decide(advice, decision, reason or None, rev or None, until or None)
-    return Answer([f"{advice}  {decision}"], {"advice": advice, "decision": decision})
+    --until handoff or stop. Keep the successor ID for its later offer. An exact
+    retry returns the same link even if the successor has since been settled.
+    This never executes the suggestion."""
+    following = room.decide(advice, decision, reason or None, rev or None, until or None)
+    lines = [f"{advice}  {decision}"]
+    data = {"advice": advice, "decision": decision}
+    if following:
+        lines.append(f"Deferred advice · successor {following} · earliest {until}")
+        data.update(successor=following, earliest=until)
+    return Answer(lines, data)
 
 
 @command("pairs withdraw", CHANGE)

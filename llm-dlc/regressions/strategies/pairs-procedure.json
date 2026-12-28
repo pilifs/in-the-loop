@@ -12,6 +12,7 @@
     "factory/services/dispatch_campaign.py",
     "factory/services/planning_dispatch.py",
     "factory/commands/pairs.py",
+    "factory/services/pairs.py",
     "factory/services/pair_finish.py",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
@@ -22,6 +23,16 @@
   ],
   "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py. A single saved answer cannot demonstrate agreement between installed processes at an unchanged journal head or a successful protected scan.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A deferral receipt names the recorded successor and its earliest eligible break. Recovering a lost reply preserves the original terms and creates no second item.",
+      "tests": [
+        "factory/test_pairs.py::Policy.test_a_deferral_receipt_names_the_successor_in_the_same_write",
+        "factory/test_pairs.py::Policy.test_a_repeat_keeps_the_boundary_of_a_deferral"
+      ],
+      "reason": "Compare the receipt with the atomic write, then use a fixed journal to confirm the link without a write and refuse altered or missing evidence. The disposable advisor loses two replies and recovers the exact offer cutoff using the other ITL. No local observation grants permission to return.",
+      "alternative": "factory/test_pair_receive.py::Receive.test_outside_dependency_declared_return_and_explicit_per_id_decisions"
+    },
     {
       "strategy": "deterministic test",
       "claim": "After a dispatcher replacement the same fixed list, desk and complete outgoing answer must match with the reviewed incoming inventory and a separate recovery executable.",

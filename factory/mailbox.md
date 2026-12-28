@@ -42,7 +42,8 @@ A wait reports changes. Only a genuine break can open held advice.
 3. A checkpoint hint keeps all text held until the real break. Follow
    `--after PAGE` on a **plain** mailbox check to continue open advice.
    Each ID needs its own `python3 factory pairs decide ID DECISION`.
-   Use a permitted deferral with reason and trigger if appropriate.
+   For a [deferral](pairs.md#exchange-advice), give the reason and trigger.
+   Keep its successor ID and decide it when offered at a later eligible break.
    Leave unreadable notes undecided and report the gap. When several
    items share text, keep every ID. Never infer a decision from a count.
 4. Use a fresh short ID per real break, replacing the example ID. Retry a break with the same point

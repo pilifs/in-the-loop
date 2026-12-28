@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T03:20:32.789Z",
-  "duration_seconds": 13235,
+  "ended": "2026-12-28T03:25:54.603Z",
+  "duration_seconds": 13557,
   "stats": {
     "turns": 9,
-    "api_calls": 1241,
-    "tool_calls": 2261,
-    "tool_errors": 64,
+    "api_calls": 1270,
+    "tool_calls": 2316,
+    "tool_errors": 68,
     "compactions": 8,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 2305554,
-      "output_tokens": 433298,
-      "cache_read_input_tokens": 244633679,
+      "input_tokens": 2372068,
+      "output_tokens": 444895,
+      "cache_read_input_tokens": 249937662,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1225,
-    "Bash": 916,
-    "apply_patch": 120
+    "exec": 1254,
+    "Bash": 933,
+    "apply_patch": 129
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -46,7 +46,9 @@
     "factory/commands/tests.py",
     "factory/dispatch-load.md",
     "factory/dispatch-mailbox.md",
+    "factory/mailbox.md",
     "factory/operational/test_pairs_read.py",
+    "factory/pair-receive.md",
     "factory/pairs.md",
     "factory/proposals/pairs-review.md",
     "factory/rules/pair_dispatch.py",
@@ -57,11 +59,13 @@
     "factory/services/dispatch_standing.py",
     "factory/services/pair_finish.py",
     "factory/services/pair_inbox.py",
+    "factory/services/pairs.py",
     "factory/services/planning_dispatch.py",
     "factory/test_campaign_dispatch.py",
     "factory/test_dispatch_blanket.py",
     "factory/test_dispatch_standing.py",
     "factory/test_pair_inbox.py",
+    "factory/test_pairs.py",
     "factory/test_pairs_provider.py",
     "factory/test_queue_scope.py",
     "lib/README.md",
@@ -214,24 +218,24 @@
     {
       "index": 8,
       "started": "2026-12-28T03:14:12.874Z",
-      "ended": "2026-12-28T03:20:32.789Z",
+      "ended": "2026-12-28T03:25:54.603Z",
       "turns": 1,
-      "api_calls": 39,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 143333,
-        "output_tokens": 12617,
-        "cache_read_input_tokens": 3836947,
+        "input_tokens": 209847,
+        "output_tokens": 24214,
+        "cache_read_input_tokens": 9140930,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 143053
+      "peak_context_tokens": 209327
     }
   ],
   "log": {
-    "sha256": "b96671b5cece7b9270d4a165e27a12927165a3fede601201ff3bad919fdf73ba",
-    "bytes": 19376524,
-    "lines": 9811,
+    "sha256": "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329",
+    "bytes": 19956492,
+    "lines": 10047,
     "gzip_bytes": null,
-    "cutId": "6c3bb343ee0a5dadabc64d22e3ace4bce2d1167008af1f40abda7f3ad9e0b7f5",
+    "cutId": "98e1f91f2424098295d711b05c4436ebcc8c1f06fe9c11227c0f3a8db9428898",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -492,6 +496,14 @@
       "summary": "Compare both dispatchers against one pinned Pairs stop",
       "body": "The operator can retain the same private list, desk and outgoing result after a dispatcher replacement. Reconstruct the incoming inventory on the fixed writer line before and after the scan. Require unchanged ITLs and a distinct recovery executable. Check the complete outgoing answer including the two history digests.\n\nA disposable Codex trial reproduced the outgoing answer on the replacement. Changed run b147c2bc71db4ffaa3f56e07843b1632 passed 99 Python executions and 240 replays. All 23 rehearsal guards matched on first attempts. An earlier file-only preview had no applicable timings and launched nothing. Both standalone Rust tier checks passed. The full Cargo and slower runs remain outstanding. No operational switch.",
       "log_sha256": "b96671b5cece7b9270d4a165e27a12927165a3fede601201ff3bad919fdf73ba"
+    },
+    {
+      "change_id": "nlstpozrklrttxntwmrktxoyzqlzzvnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify the deferred Pairs item and recover interrupted returns",
+      "body": "Return the successor ID and earliest eligible break with each deferral. An exact retry can recover the same link even after settlement. Preserve existing decision, ownership and release rules. Exercise lost deferral and return replies on a disposable advisor and check held and offered notes against both ITLs.\n\nThe Antigravity rehearsal found one decision per item across eight offers. Run 9d850cd541a444d68ac7a5e791bed405 passed 3,280 Python executions and 240 replays. Two linked guards matched and one slower guard was excluded. Both standalone Rust tier tests passed. The full Cargo build and slower suite remain unrun. Session replacement stays with the existing assignment and dispatcher owners.",
+      "log_sha256": "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329"
     }
   ],
   "logs": {
@@ -780,6 +792,15 @@
       "lines": 9811,
       "gzip_bytes": null,
       "cutId": "6c3bb343ee0a5dadabc64d22e3ace4bce2d1167008af1f40abda7f3ad9e0b7f5",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "7690aca840dbfe25f2f6200a5918255eb26c54ad7879870a15a9b6eb03864329": {
+      "url": null,
+      "bytes": 19956492,
+      "lines": 10047,
+      "gzip_bytes": null,
+      "cutId": "98e1f91f2424098295d711b05c4436ebcc8c1f06fe9c11227c0f3a8db9428898",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }
