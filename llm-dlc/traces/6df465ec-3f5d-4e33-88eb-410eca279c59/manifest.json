@@ -12,30 +12,31 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-28T04:03:06Z",
-  "ended": "2026-12-28T04:19:51Z",
-  "duration_seconds": 1005,
+  "ended": "2026-12-28T04:22:28Z",
+  "duration_seconds": 1162,
   "stats": {
     "turns": 1,
-    "api_calls": 79,
-    "tool_calls": 163,
+    "api_calls": 98,
+    "tool_calls": 185,
     "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 511789,
     "usage": {
-      "input_tokens": 826093,
-      "output_tokens": 79415,
-      "cache_read_input_tokens": 21998984,
+      "input_tokens": 883337,
+      "output_tokens": 89526,
+      "cache_read_input_tokens": 22976861,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 76,
-    "Read": 69,
-    "Edit": 9,
+    "Bash": 88,
+    "Read": 78,
+    "Edit": 10,
     "manage_task": 8,
     "Write": 1
   },
   "files_touched": [
+    "factory/test_pairs_provider.py",
     "lib/README.md",
     "lib/tools/test_quick_history.py",
     "llm-dlc/loops/pairs-adoption-results.md",
@@ -60,24 +61,24 @@
     {
       "index": 1,
       "started": "2026-12-28T04:17:20Z",
-      "ended": "2026-12-28T04:19:51Z",
+      "ended": "2026-12-28T04:22:28Z",
       "turns": 0,
-      "api_calls": 15,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 56738,
-        "output_tokens": 4251,
-        "cache_read_input_tokens": 359068,
+        "input_tokens": 113982,
+        "output_tokens": 14362,
+        "cache_read_input_tokens": 1336945,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 34621
+      "peak_context_tokens": 68139
     }
   ],
   "log": {
-    "sha256": "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599",
-    "bytes": 1551227,
-    "lines": 249,
+    "sha256": "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9",
+    "bytes": 1647860,
+    "lines": 290,
     "gzip_bytes": null,
-    "cutId": "d7653cb6cf2821e0c70ce244f7d8b6d724b65f936f965c7f15277f6692eac3ef",
+    "cutId": "462e7b1bee9400f434509e3a1f0365ed43d8495ac8ebdadb9696077b98a6960b",
     "generation": 1,
     "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59"
   },
@@ -98,6 +99,14 @@
       "summary": "Link the preview guide regression to its verified fix",
       "body": "Associate esc-9fd4bd2b259641ea88789f4001b61556 with prepared fix commit 42ecb6669aa6fb797fff69b7098a870e4b20906e (prmpkoos). Verified with python3 factory test escapes --needs-work --changed --from 6343288588d6 --full (0 of 3 records need work; 3 linked, 3 demonstrated).",
       "log_sha256": "d4840cb4f30217c3c581bfbfdc758f8cf5a1afe7b381db4376d84c71f573a599"
+    },
+    {
+      "change_id": "rvwltmurrwyulvlozkznnswvvlwrzqyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep test_pairs_provider sockets within 107 bytes under long TMPDIR",
+      "body": "Commit 2ac91398d83a adapted test_restart_recognizes_own_crash_and_never_unlinks_a_replacement in factory/test_pairs_provider.py for long managed scratch paths where .pairs-provider.sock exceeded Linux's 107-byte AF_UNIX path limit, but Provider.setUp still placed board.sock directly under TMPDIR. Under a 77-byte managed TMPDIR (agent-tmp/<uuid>) plus test_costs.py's own/tmp directory, board.sock reached 127 bytes and caused all six socket tests to fail with ValueError: pairs-socket-unavailable (run 46470b48647847aea75c66ef636b9b6d). Fall back to ~/.cache/in-the-loop/tmp when the resolved TMPDIR socket path exceeds 107 bytes, matching factory/services/pair_briefing_rehearsal.py.\n\nVerified: python3 lib/tools/test_costs.py run factory/test_pairs_provider.py passed all 8 tests in 0.301s under the 77-byte managed TMPDIR (run 3c59ad77c4fc4c3481a9d928ed23f6e3), python3 -m unittest factory.test_pairs_provider passed all 8 tests with a short TMPDIR control, and python3 lib/tools/test_costs.py lint passed. Slower suite not run.",
+      "log_sha256": "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9"
     }
   ],
   "logs": {
@@ -116,6 +125,15 @@
       "lines": 249,
       "gzip_bytes": null,
       "cutId": "d7653cb6cf2821e0c70ce244f7d8b6d724b65f936f965c7f15277f6692eac3ef",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9": {
+      "url": null,
+      "bytes": 1647860,
+      "lines": 290,
+      "gzip_bytes": null,
+      "cutId": "462e7b1bee9400f434509e3a1f0365ed43d8495ac8ebdadb9696077b98a6960b",
       "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
       "generation": 1
     }

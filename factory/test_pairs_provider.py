@@ -65,7 +65,13 @@ class SocketFixture:
 
 class Provider(SocketFixture, unittest.TestCase):
     def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        base = None
+        if len(os.fsencode(Path(tempfile.gettempdir()).resolve() / "tmp12345678" / "board.sock")) > 107:
+            short = (Path.home() / ".cache/in-the-loop/tmp").resolve()
+            if len(os.fsencode(short / "tmp12345678" / "board.sock")) <= 107:
+                short.mkdir(parents=True, exist_ok=True, mode=0o700)
+                base = short
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory(dir=base))).resolve()
         self.path = self.home / "board.sock"
 
     def expect(self, request, status, body):
