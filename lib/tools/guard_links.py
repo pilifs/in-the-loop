@@ -1,6 +1,8 @@
 """Resolve the small set of linked guards from source, inventory and saved inputs. No run history."""
 import ast
 from collections import Counter, defaultdict
+from copy import copy
+from functools import cached_property
 import json
 from pathlib import Path
 import re
@@ -66,6 +68,31 @@ def _saved(root, selector, guard, cache):
                 identity=f"replay:{component}:{key}", file=selector)
 
 
+def _inventory(root):
+    import test_costs
+
+    return json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+
+
+class WorkingInventory:
+    """One comparison's language lookups. Replay-only records never request a language."""
+    def __init__(self, root):
+        self.root = root
+
+    @cached_property
+    def _data(self):
+        try:
+            return _inventory(Path(self.root).resolve())
+        except (OSError, ValueError) as error:
+            # Keep a failed read too. Each selector needs its own diagnostic, without retaining a caller's frames.
+            return error.with_traceback(None)
+
+    def __getitem__(self, language):
+        if isinstance(self._data, Exception):
+            raise copy(self._data)
+        return self._data[language]
+
+
 def _registered(root, selector, inventory, sources):
     import test_costs
     target, _, name = selector.partition("::")
@@ -116,7 +143,7 @@ def inspect(root, rows, changed=(), inventory=None, scope=None, *, report=None):
                     facts = _saved(root, selector, guard, cases)
                 else:
                     if inventory is None:
-                        inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+                        inventory = _inventory(root)
                     facts = _registered(root, selector, inventory, sources)
                     wanted[facts["file"]][key, selector] += 1
                 links.append(dict(escape=key, selector=selector, demonstrated=demonstrated(guard), **facts))

@@ -358,12 +358,13 @@ def compare(root, ids, run, rev, anchors, *, receipt=None):
     """Join current follow-up and one receipt. Scope metadata checks to each record as in verify(escape=...)."""
     register = {r["id"]: r for r in escapes.records(root)}
     records, links = [], []
+    inventory = guard_links.WorkingInventory(root)
     for key in dict.fromkeys(ids):
         if key not in register:
             records.append(dict(id=key, missing=True, guards=[]))
             continue
         row = register[key]
-        health = escapes.health(root, [row])
+        health = escapes.health(root, [row], inventory=inventory)
         follow, = escapes.follow_ups(root, [row], health["guards"], anchors)
         found = {g["selector"]: dict(g, execution="unavailable") for g in health["guards"]}
         guards = [found.get(s, dict(selector=s, linked=False, demonstrated=False, execution="unavailable"))
@@ -373,6 +374,7 @@ def compare(root, ids, run, rev, anchors, *, receipt=None):
         fields = {k: row[k] for k in ("id", "owner", "gap", "next", "settledBy") if k in row}
         records.append(dict(fields, followUp=follow, guards=guards, issues=health["issues"]))
 
+    del inventory  # Release the current register before the independent revision check reads its pinned copy.
     return results_and_receipt(root, run, rev, links, dict(run=run, requestedRevision=rev, records=records), receipt=receipt)[0]
 
 

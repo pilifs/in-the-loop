@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-26T23:57:19.660Z",
-  "ended": "2026-12-27T23:55:50.816Z",
-  "duration_seconds": 86311,
+  "ended": "2026-12-28T00:11:44.821Z",
+  "duration_seconds": 87265,
   "stats": {
     "turns": 23,
-    "api_calls": 1263,
-    "tool_calls": 2344,
-    "tool_errors": 33,
+    "api_calls": 1307,
+    "tool_calls": 2436,
+    "tool_errors": 34,
     "compactions": 2,
     "peak_context_tokens": 552066,
     "usage": {
-      "input_tokens": 2118076,
-      "output_tokens": 443272,
-      "cache_read_input_tokens": 350157880,
+      "input_tokens": 2150288,
+      "output_tokens": 456837,
+      "cache_read_input_tokens": 362027190,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1235,
-    "Bash": 1002,
-    "apply_patch": 103,
+    "exec": 1279,
+    "Bash": 1046,
+    "apply_patch": 107,
     "wait": 4
   },
   "files_touched": [
@@ -47,8 +47,10 @@
     "~/code/in-the-loop-eff/jobs/test_receipt_evidence.py",
     "~/code/in-the-loop-eff/jobs/test_script_inventory.py",
     "~/code/in-the-loop-eff/lib/README.md",
+    "~/code/in-the-loop-eff/lib/tools/escapes.py",
     "~/code/in-the-loop-eff/lib/tools/failed_again.py",
     "~/code/in-the-loop-eff/lib/tools/guard_evidence.py",
+    "~/code/in-the-loop-eff/lib/tools/guard_links.py",
     "~/code/in-the-loop-eff/lib/tools/named_tests.py",
     "~/code/in-the-loop-eff/lib/tools/quick_tests.py",
     "~/code/in-the-loop-eff/lib/tools/run_evidence.py",
@@ -61,6 +63,7 @@
     "~/code/in-the-loop-eff/lib/tools/test_quick_draw.py",
     "~/code/in-the-loop-eff/lib/tools/test_quick_history.py",
     "~/code/in-the-loop-eff/llm-dlc/README.md",
+    "~/code/in-the-loop-eff/llm-dlc/loops/guard-inputs-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/job-waits-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/python-retry-evidence-results.md",
     "~/code/in-the-loop-eff/llm-dlc/loops/quick-history-results.md",
@@ -116,24 +119,24 @@
     {
       "index": 2,
       "started": "2026-12-27T22:05:28.290Z",
-      "ended": "2026-12-27T23:55:50.816Z",
+      "ended": "2026-12-28T00:11:44.821Z",
       "turns": 3,
-      "api_calls": 203,
+      "api_calls": 247,
       "usage": {
-        "input_tokens": 414641,
-        "output_tokens": 58509,
-        "cache_read_input_tokens": 33529082,
+        "input_tokens": 446853,
+        "output_tokens": 72074,
+        "cache_read_input_tokens": 45398392,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252445
+      "peak_context_tokens": 284361
     }
   ],
   "log": {
-    "sha256": "25bcbaeb6cd9999bfc651ca2ee2bf92947003a4bc69409e54edce64646a02237",
-    "bytes": 11330806,
-    "lines": 10298,
+    "sha256": "43f42ad7131fd0bbb1d253e03bbfe8b44b47eaf086ff27eedd6c8d9a1fcf5ef5",
+    "bytes": 11623456,
+    "lines": 10652,
     "gzip_bytes": null,
-    "cutId": "7cdd78fd7016ea20f1a2df8e20c153e200d2e780c02b6eb762c58f025c998007",
+    "cutId": "8990e3c8b1b29207399f20184a4041d6cadc55c8050fa5a6c3bae905e16863db",
     "generation": 1,
     "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03"
   },
@@ -386,6 +389,14 @@
       "summary": "Validate tier filters on shared Python retries",
       "body": "The tier command builder appends method filters for proof and timing profiles. Accept matching filters that cover the retried failures. Refuse a malformed recovered-target list. Keep the first submitted head and both review findings in the regression records.\n\nBoth controls failed on 1034cd0592bd in run 54e74bc578ba4b208e198428f735775a. They passed after the correction. Isolated named quick run d91203e25dc04556979c6b960d9d1bb1 passed 307 targets, and 240 saved cases agreed separately. Register and guide checks passed. Edited slow Q132 expectation, three whole suites and other slower cases omitted.",
       "log_sha256": "25bcbaeb6cd9999bfc651ca2ee2bf92947003a4bc69409e54edce64646a02237"
+    },
+    {
+      "change_id": "yunnqnomxnxpvrstorrzzxurunlsyzpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share the working test inventory within one guard comparison",
+      "body": "Read and decode the working inventory only at the first test guard, carrying even a read error to the remaining checks. Each record keeps its own validation scope. Release the inventory before independently checking the requested revision.\n\nSix synthetic records with eleven links needed one current decode instead of six. All sixteen comparisons retained identical structured answers, short and full text, and exit codes. Quick run f52fecd9137a463eba0c807cd80e6d28 passed 311 targets and matched 240 saved cases. Register, strategy and guide checks passed. Slower and whole runs were omitted.",
+      "log_sha256": "43f42ad7131fd0bbb1d253e03bbfe8b44b47eaf086ff27eedd6c8d9a1fcf5ef5"
     }
   ],
   "logs": {
@@ -620,6 +631,15 @@
       "lines": 10298,
       "gzip_bytes": null,
       "cutId": "7cdd78fd7016ea20f1a2df8e20c153e200d2e780c02b6eb762c58f025c998007",
+      "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
+      "generation": 1
+    },
+    "43f42ad7131fd0bbb1d253e03bbfe8b44b47eaf086ff27eedd6c8d9a1fcf5ef5": {
+      "url": null,
+      "bytes": 11623456,
+      "lines": 10652,
+      "gzip_bytes": null,
+      "cutId": "8990e3c8b1b29207399f20184a4041d6cadc55c8050fa5a6c3bae905e16863db",
       "stream": "01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03",
       "generation": 1
     }
