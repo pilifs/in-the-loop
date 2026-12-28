@@ -12,32 +12,34 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T01:25:20.700Z",
-  "duration_seconds": 6323,
+  "ended": "2026-12-28T01:29:49.257Z",
+  "duration_seconds": 6592,
   "stats": {
     "turns": 4,
-    "api_calls": 593,
-    "tool_calls": 1081,
-    "tool_errors": 28,
+    "api_calls": 621,
+    "tool_calls": 1133,
+    "tool_errors": 30,
     "compactions": 3,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1143178,
-      "output_tokens": 208653,
-      "cache_read_input_tokens": 124589927,
+      "input_tokens": 1162042,
+      "output_tokens": 217565,
+      "cache_read_input_tokens": 132486921,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 587,
-    "Bash": 433,
-    "apply_patch": 61
+    "exec": 615,
+    "Bash": 452,
+    "apply_patch": 66
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
     ".claude/skills/pairs/pair.md",
     "CLAUDE.md",
     "factory/README.md",
+    "factory/clients/README.md",
+    "factory/clients/agent_client.py",
     "factory/commands/changes.py",
     "factory/commands/pairs.py",
     "factory/commands/tests.py",
@@ -72,9 +74,11 @@
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
+    "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
     "llm-dlc/regressions/strategies/pairs-procedure.json",
     "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
+    "llm-dlc/tools/test_agent_client.py",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
     "verification/experiments/pairs-adoption/round_trip.py",
@@ -129,24 +133,24 @@
     {
       "index": 3,
       "started": "2026-12-28T01:07:55.342Z",
-      "ended": "2026-12-28T01:25:20.700Z",
+      "ended": "2026-12-28T01:29:49.257Z",
       "turns": 1,
-      "api_calls": 106,
+      "api_calls": 134,
       "usage": {
-        "input_tokens": 263903,
-        "output_tokens": 32875,
-        "cache_read_input_tokens": 19501844,
+        "input_tokens": 282767,
+        "output_tokens": 41787,
+        "cache_read_input_tokens": 27398838,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 272277
+      "peak_context_tokens": 290848
     }
   ],
   "log": {
-    "sha256": "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba",
-    "bytes": 9852646,
-    "lines": 4694,
+    "sha256": "434c00655a66cee66d4c9b0d617655155b1024d3725837a025685aa0cb44d479",
+    "bytes": 10015343,
+    "lines": 4914,
     "gzip_bytes": null,
-    "cutId": "fae22872629b0fde1ee62d025aec3af48d0fbd0d8e2624a2fafe153629c1278d",
+    "cutId": "07828bf35aa9f618ea481622d3cbc186219fe390f013a59ef7531a2362026448",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -255,6 +259,14 @@
       "summary": "Verify Pairs closure through a disposable writer and ledger",
       "body": "Exercise two reviews on distinct trees, then admit a merge in the disposable Git fixture. Confirm that an incoming ID with no follow-up still has three effects on its merge. Require completion, a clean work area and the exact reports before sync and closure. Recover lost workspace and closure replies using the other ITL, compare both journal reads and check each actor, decision, review and move.\n\nThe three client comparisons passed with simulated clients, jj snapshots, integrity evaluation and effect handlers. The isolated run c1f6e52fc9074665a13f40463f09c5bc passed 17 checks. Guarded change run 04dfac03a882461da099a0910bcea7ea passed 81 checks and all 240 replays. The cost register, both standalone Rust checks, links and retired names passed. The client inventory still needs separate Claude attribution. No live operator action or slower suite ran.",
       "log_sha256": "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba"
+    },
+    {
+      "change_id": "yxtswqrowxyzopvyuvzzkpnyqmlqumyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report Claude instruction sources without invoking Codex",
+      "body": "The Pairs inventory exposed a Claude request that returned Codex prompt delivery markers. Identify the requested client explicitly, list the shared checkout sources, Claude skills and project settings without rendering a prompt, and keep proof of active session loads with the operator.\n\nThe regression failed at 61e38cb18ce8 and passed with the correction. Codex and Antigravity output stayed unchanged. Quick-only change check e3b61e2aa85d45538ba47a1830624a82 passed 312 suites, 240 replays, all three linked guards, guides, register and retired names. Both standalone Rust tier checks passed. No slower suite or full Cargo build ran.",
+      "log_sha256": "434c00655a66cee66d4c9b0d617655155b1024d3725837a025685aa0cb44d479"
     }
   ],
   "logs": {
@@ -372,6 +384,15 @@
       "lines": 4694,
       "gzip_bytes": null,
       "cutId": "fae22872629b0fde1ee62d025aec3af48d0fbd0d8e2624a2fafe153629c1278d",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "434c00655a66cee66d4c9b0d617655155b1024d3725837a025685aa0cb44d479": {
+      "url": null,
+      "bytes": 10015343,
+      "lines": 4914,
+      "gzip_bytes": null,
+      "cutId": "07828bf35aa9f618ea481622d3cbc186219fe390f013a59ef7531a2362026448",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

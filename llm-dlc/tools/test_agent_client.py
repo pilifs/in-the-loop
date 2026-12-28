@@ -1149,6 +1149,59 @@ class Compacting(Fixture):
         self.assertIn("not confirmed", err)
 
 
+class InstructionSources(unittest.TestCase):
+    # guards: esc-ffc78cbb67e24af39b40cfd9692a168b
+    def test_claude_sources_cannot_claim_codex_prompt_delivery(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        text = "Read llm-dlc/operating-notes.md before choosing a command.\n"
+        (root / "CLAUDE.md").write_text(text)
+        (root / "llm-dlc").mkdir()
+        notes = root / "llm-dlc/operating-notes.md"
+        notes.write_text("Local advice")
+        self.enterContext(mock.patch.object(agent_client, "root_of", return_value=root))
+        render = self.enterContext(mock.patch.object(agent_client.subprocess, "run",
+                                                     return_value=SimpleNamespace(stdout=text, returncode=0)))
+
+        def check(client, expected=0):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = agent_client.main(["instructions", "--client", client, "--cwd", str(root)])
+            self.assertEqual(code, expected)
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["client"], client)
+            self.assertNotIn("Local advice", out.getvalue())
+            self.assertNotIn("Private wording", out.getvalue())
+            return result
+
+        codex = check("codex")
+        self.assertEqual(codex["delivered"], {"first": True, "last": True})
+        render.assert_called_once()
+        render.reset_mock()
+        claude = check("claude")
+        self.assertEqual(claude["sources"], codex["sources"])
+        self.assertEqual(claude["verification"], "sources-only")
+        self.assertNotIn("delivered", claude)
+        skill = root / ".claude/skills/pairs/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("---\ndisable-model-invocation: true\n---\nPrivate wording")
+        settings = root / ".claude/settings.json"
+        settings.write_text('{"hooks":{}}')
+        found = check("claude")
+        self.assertEqual(found["skills"], {"pairs": {"userOnly": True}})
+        self.assertEqual({Path(s["path"]) for s in found["sources"]}, {root/"CLAUDE.md", notes, skill, settings})
+        self.assertTrue(all(len(s["sha256"]) == 64 for s in found["sources"]))
+        for invalid in ("Private wording", "[]"):
+            settings.write_text(invalid)
+            self.assertTrue(check("claude", 1)["problems"])
+        settings.unlink()
+        notes.unlink()
+        self.assertIn("missing", check("claude", 1)["problems"][0])
+        (root / "CLAUDE.md").write_text("")
+        self.assertIn("empty", check("claude", 1)["problems"][0])
+        (root / "CLAUDE.md").unlink()
+        self.assertTrue(check("claude", 1)["problems"])
+        render.assert_not_called()
+
+
 class TheInstructions(Fixture):
     """Whether Codex is given the checkout's own CLAUDE.md: rendered by the client, compared here, never printed."""
 

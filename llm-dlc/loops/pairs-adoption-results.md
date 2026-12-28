@@ -79,6 +79,14 @@ and working snapshot `6022371a8fe73d1622a4b91d6aa7edb01405b675`,
 gave the same result. The original check counted three successes without comparing the client.
 Withdraw the Claude inference. The two clients share a file. Each still needs its own evidence.
 
+The [client check](../../factory/clients/README.md#check-the-instruction-sources) now reports
+`client=claude` and `verification=sources-only`. It omits prompt delivery and listing claims.
+Guard run `0cb9098c93c44de38487ed69b8a5bbdb` at `61e38cb18ce8` first returned the wrong client.
+Run `a1281d4e967e4eb188d0c10969969d41` passed 47 checks with 27 filtered. On the same checkout
+the Codex and Antigravity answers stayed identical. The Claude answer named 14 sources including
+the shared root, operating notes, Pairs skill and project settings. The four digests matched the files.
+Client owners still need to confirm the actual loads.
+
 ## What the checks establish
 
 The isolated timing-only baseline SHA-256 was `f7dbf8225c802fc04a4f3a82582c8db406f9fae568a47bc2ca62ac308150314e`.
@@ -186,7 +194,7 @@ the control gets a first pass. The short handoff now gives requested claims and 
 priority after initial failures. On the original combined run the requested method
 and attempt are visible before 15 skips. Use `--full` for every filtered selector.
 
-- Escapes esc-9eba725e36714482a2ac8c53eddd9db3. `lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit` failed before correction and passed afterward. Integrated verification remains with the watcher.
+- Escapes esc-9eba725e36714482a2ac8c53eddd9db3 `lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit` and esc-ffc78cbb67e24af39b40cfd9692a168b `llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery` failed before correction and passed afterward. Integrated verification remains with the watcher.
 
 ## Reader qualification and handback
 

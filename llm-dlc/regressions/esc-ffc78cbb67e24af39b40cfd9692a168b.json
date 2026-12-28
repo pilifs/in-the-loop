@@ -1,0 +1,40 @@
+{
+  "id": "esc-ffc78cbb67e24af39b40cfd9692a168b",
+  "date": "2026-12-28",
+  "head": "e2c33b9407de8ec8dc38caeda38f163bcb5fb651",
+  "firstFailure": "e2c33b9407de8ec8dc38caeda38f163bcb5fb651",
+  "paths": ["factory/clients/agent_client.py", "llm-dlc/tools/test_agent_client.py"],
+  "stage": "use",
+  "classification": "escape",
+  "component": "Client instruction checks",
+  "originalRun": "unknown",
+  "detectingRun": "pairs-adoption",
+  "symptom": "The Claude instruction check returned success with a Codex prompt, delivered flags and a Codex skill listing.",
+  "evidence": "llm-dlc/loops/pairs-adoption-results.md#client-attribution",
+  "next": "Check the requested and returned client and observe which renderer ran for each.",
+  "expected": "The Claude check identifies its own sources and makes no prompt delivery claim.",
+  "invariant": "An instruction observation belongs only to the client that produced it.",
+  "cause": "Every supported non-offline client except Antigravity used the Codex renderer.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests covered a Codex prompt and an Antigravity source check without requesting Claude by name.",
+  "lesson": "Compare the client identity and observation type before using a successful check.",
+  "strategy": "pairs-procedure",
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-adoption-results.md#client-attribution",
+    "failure": "The same file produced a Codex answer for both client names.",
+    "fixed": "Claude reports only source evidence. The Codex request alone calls its renderer."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery",
+      "strategy": "unit",
+      "claim": "A Claude source check can neither start the Codex renderer nor claim its delivered markers.",
+      "control": "The Codex request on the same checkout calls its renderer and checks both markers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-adoption-results.md#client-attribution"
+      }
+    }
+  ]
+}

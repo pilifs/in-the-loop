@@ -2,6 +2,7 @@
   "id": "pairs-procedure",
   "behavior": "Bring interactive participants to one mailbox and one test procedure without changing frozen work.",
   "paths": [
+    "factory/clients/agent_client.py",
     "factory/rules/pair_dispatch.py",
     "factory/rules/planning_dispatch.py",
     "factory/rules/standing.py",
@@ -17,6 +18,15 @@
   ],
   "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "A shared root file cannot transfer prompt or skill delivery evidence from Codex to Claude.",
+      "tests": [
+        "llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery"
+      ],
+      "reason": "Count calls to a stand-in renderer on identical checkout sources and vary only the requested client. A saved answer cannot show which client ran. Actual session loads remain unobserved.",
+      "alternative": "llm-dlc/tools/test_agent_client.py::TheInstructions.test_the_live_file_is_found_in_what_the_client_would_be_given"
+    },
     {
       "strategy": "deterministic test",
       "claim": "The client comparison checks the recipient and outcome of every obligation, both reviewed ranges and each owner's return to the admitted commit.",
