@@ -12,25 +12,25 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-28T04:03:06Z",
-  "ended": "2026-12-28T04:22:28Z",
-  "duration_seconds": 1162,
+  "ended": "2026-12-28T04:27:30Z",
+  "duration_seconds": 1464,
   "stats": {
     "turns": 1,
-    "api_calls": 98,
-    "tool_calls": 185,
-    "tool_errors": 6,
+    "api_calls": 127,
+    "tool_calls": 215,
+    "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 511789,
     "usage": {
-      "input_tokens": 883337,
-      "output_tokens": 89526,
-      "cache_read_input_tokens": 22976861,
+      "input_tokens": 970886,
+      "output_tokens": 102899,
+      "cache_read_input_tokens": 25641075,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 88,
-    "Read": 78,
+    "Bash": 108,
+    "Read": 88,
     "Edit": 10,
     "manage_task": 8,
     "Write": 1
@@ -61,24 +61,24 @@
     {
       "index": 1,
       "started": "2026-12-28T04:17:20Z",
-      "ended": "2026-12-28T04:22:28Z",
+      "ended": "2026-12-28T04:27:30Z",
       "turns": 0,
-      "api_calls": 34,
+      "api_calls": 63,
       "usage": {
-        "input_tokens": 113982,
-        "output_tokens": 14362,
-        "cache_read_input_tokens": 1336945,
+        "input_tokens": 201531,
+        "output_tokens": 27735,
+        "cache_read_input_tokens": 4001159,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 68139
+      "peak_context_tokens": 120202
     }
   ],
   "log": {
-    "sha256": "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9",
-    "bytes": 1647860,
-    "lines": 290,
+    "sha256": "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8",
+    "bytes": 1785750,
+    "lines": 351,
     "gzip_bytes": null,
-    "cutId": "462e7b1bee9400f434509e3a1f0365ed43d8495ac8ebdadb9696077b98a6960b",
+    "cutId": "25bcc1c6ef839c0d605437215de55c82c1a8b21c2fe35a39e2faa6959894279f",
     "generation": 1,
     "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59"
   },
@@ -107,6 +107,14 @@
       "summary": "Keep test_pairs_provider sockets within 107 bytes under long TMPDIR",
       "body": "Commit 2ac91398d83a adapted test_restart_recognizes_own_crash_and_never_unlinks_a_replacement in factory/test_pairs_provider.py for long managed scratch paths where .pairs-provider.sock exceeded Linux's 107-byte AF_UNIX path limit, but Provider.setUp still placed board.sock directly under TMPDIR. Under a 77-byte managed TMPDIR (agent-tmp/<uuid>) plus test_costs.py's own/tmp directory, board.sock reached 127 bytes and caused all six socket tests to fail with ValueError: pairs-socket-unavailable (run 46470b48647847aea75c66ef636b9b6d). Fall back to ~/.cache/in-the-loop/tmp when the resolved TMPDIR socket path exceeds 107 bytes, matching factory/services/pair_briefing_rehearsal.py.\n\nVerified: python3 lib/tools/test_costs.py run factory/test_pairs_provider.py passed all 8 tests in 0.301s under the 77-byte managed TMPDIR (run 3c59ad77c4fc4c3481a9d928ed23f6e3), python3 -m unittest factory.test_pairs_provider passed all 8 tests with a short TMPDIR control, and python3 lib/tools/test_costs.py lint passed. Slower suite not run.",
       "log_sha256": "993a0a6f96b9853ae8d96ef8b50f5b068637d6593b8490985ec6efebfba12ad9"
+    },
+    {
+      "change_id": "mzxklyskytupvwuyqppkunzvtykrtlyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record pre-landing review notes for pairs-adoption",
+      "body": "Add the pairs-adoption-review delivery-ledger annotation to durable brief briefs/accepted/pairs-adoption.md via brief_records.py review-notes without changing definitionSha256, summarizing the lib/README.md Quick Python preview fix (esc-9fd4bd2b259641ea88789f4001b61556, commits 42ecb6669aa6 and cf797bc93002), the factory/test_pairs_provider.py long-TMPDIR socket path fix (a9f80e55bf20), whole-series quick verification (run cce40db6af204b3680d4e6217bfdbc7a; slower suite not run), replay review (240/240), and follow-up notes.",
+      "log_sha256": "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8"
     }
   ],
   "logs": {
@@ -134,6 +142,15 @@
       "lines": 290,
       "gzip_bytes": null,
       "cutId": "462e7b1bee9400f434509e3a1f0365ed43d8495ac8ebdadb9696077b98a6960b",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8": {
+      "url": null,
+      "bytes": 1785750,
+      "lines": 351,
+      "gzip_bytes": null,
+      "cutId": "25bcc1c6ef839c0d605437215de55c82c1a8b21c2fe35a39e2faa6959894279f",
       "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
       "generation": 1
     }
