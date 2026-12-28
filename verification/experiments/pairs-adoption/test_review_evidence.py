@@ -80,6 +80,7 @@ class Review(unittest.TestCase):
             ("codex", ("roles", 1), "worker"), ("codex", ("counts", "DispatchDraft"), True),
             ("agy", ("recipients", 0), "Check-reviewer"), ("agy", ("reviews",), 1),
             ("codex", ("peerCuts", 0, "advice"), 0), ("claude", ("peerCuts", 2, "assignments"), 15),
+            ("agy", ("peerCuts", 0, "outgoingMatches"), False),
             ("agy", ("peerCuts", 1, "review"), "observed-match"), ("codex", ("peerCuts", 2, "inclusion"), "outside"),
             ("history", ("histories", "candidate", "fixedCuts", 0, "holds"), 1),
             ("history", ("histories", "candidate", "previousReader"), "identical"),

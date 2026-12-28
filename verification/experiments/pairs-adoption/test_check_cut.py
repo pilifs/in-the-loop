@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[3]), str(Path(__file__).resolve().parent)]
 import check_cut as cut
+import reader_pins
 from factory.base.refs import JOURNAL, LINE, key
 from factory.rules import pairs
 from factory.services import pair_evidence
@@ -344,6 +345,97 @@ class Peers(unittest.TestCase):
             path.chmod(0o600)
         self.pin = cut.digest(self.fixed.read_bytes())
         return cut.expected(self.fixed, self.pin, self.desk_path)
+
+    def replacement(self):
+        plan = self.save_desk()
+        root = self.fixed.parent
+        self.files = {name: root / name for name in plan["artifacts"]}
+        for name, path in self.files.items():
+            path.write_bytes(json.dumps(name).encode())
+            path.chmod(0o700)
+        self.enterContext(patch.object(cut, "installed", side_effect=lambda p:
+                                      cut.verify(p, self.files, self.readers, self.scan, root=root)))
+        self.args = ["check_cut", str(self.fixed), "--expect", self.pin, "--desk", str(self.desk_path)]
+        self.outgoing = self.invoke(0)
+        self.scan.reset_mock()
+        self.source = root / "CLAUDE.md"
+        self.source.write_bytes(b"Shared procedure")
+        self.enterContext(patch.object(reader_pins, "SOURCES", {self.source.name}))
+        entry = ("100644", reader_pins.git_objects.git_blob_id(self.source.read_bytes(), 40))
+        self.enterContext(patch.object(reader_pins, "committed", return_value={self.source.name: entry}))
+        self.recovery = root / "recovery"
+        for path in (self.recovery, self.files["dispatch"]):
+            path.write_bytes(b"incoming reader")
+            path.chmod(0o700)
+        hashes = dict(user=key("user"), protected=key("protected"), previous=key("dispatch"),
+                      recovery=cut.digest(b"incoming reader"), candidate=cut.digest(b"incoming reader"))
+        self.inventory = reader_pins.inventory("c"*40, hashes, root=root)
+        self.recheck = ["--incoming", reader_pins.inventory_digest(self.inventory),
+                        cut.digest(self.outgoing.encode()), str(self.recovery)]
+
+    def invoke(self, code, *options):
+        with (patch.object(sys, "argv", [*self.args, *options]), redirect_stderr(io.StringIO()) as errors,
+              redirect_stdout(io.StringIO()) as output):
+            self.assertEqual(cut.main(), code, errors.getvalue())
+        self.assertNotIn(str(self.fixed.parent), output.getvalue() + errors.getvalue())
+        if code == 3:
+            self.assertFalse(output.getvalue())
+        return output.getvalue()
+
+    def test_incoming_reproduces_the_original_answer_including_each_history_and_list_pin(self):
+        self.replacement()
+        self.invoke(3)  # The ordinary check still requires the outgoing executable.
+        self.scan.assert_not_called()
+        result = json.loads(self.invoke(0, *self.recheck))
+        self.assertTrue(result["matched"] and result["outgoingMatches"])
+        self.assertEqual(result["inventorySha256"], self.recheck[1])
+        for field in ("dispatch", "peers", "list"):
+            earlier = json.loads(self.outgoing)
+            if field == "list":
+                earlier["expectedSha256"] = key("another list")
+            else:
+                (earlier["peers"] if field == "peers" else earlier)["historySha256"] = key("other history")
+            changed = cut.digest(cut.render(earlier).encode())
+            result = json.loads(self.invoke(1, *self.recheck[:2], changed, str(self.recovery)))
+            self.assertFalse(result["matched"] or result["outgoingMatches"])
+            self.assertTrue(result["deskMatches"])
+        self.scan.return_value = [dict(batch=key("new hold"))]
+        result = json.loads(self.invoke(1, *self.recheck))
+        self.assertEqual(result["holds"]["extra"], 1)
+        self.assertFalse(result["matched"])
+
+    def test_replacement_needs_the_reviewed_line_both_itls_and_a_distinct_recovery_file(self):
+        self.replacement()
+        with self.assertRaisesRegex(cut.Problem, "desk"):
+            cut.incoming(self.plan, *self.recheck[1:])
+        for change in (dict(revision="d"*40), dict(artifacts=dict(self.inventory["artifacts"], previous=key("old")))):
+            pin = reader_pins.inventory_digest(dict(self.inventory, **change))
+            self.invoke(3, "--incoming", pin, *self.recheck[2:])
+        for path in (*self.files.values(), self.source, self.recovery):
+            original = path.read_bytes()
+            path.write_bytes(b"changed")
+            self.invoke(3, *self.recheck)
+            path.write_bytes(original)
+        self.recovery.chmod(0o600)
+        self.invoke(3, *self.recheck)
+        self.recovery.unlink()
+        self.invoke(3, *self.recheck)
+        self.recovery.hardlink_to(self.files["dispatch"])
+        self.invoke(3, *self.recheck)
+        self.scan.assert_not_called()
+
+    def test_drift_during_the_incoming_scan_withholds_an_otherwise_matching_result(self):
+        self.replacement()
+        for path in (self.source, self.recovery, self.files["dispatch"], self.files["user"]):
+            original = path.read_bytes()
+            def drift():
+                path.write_bytes(b"changed")
+                return []
+            self.scan.side_effect = drift
+            self.invoke(3, *self.recheck)
+            self.scan.assert_called_once_with()
+            self.scan.reset_mock()
+            path.write_bytes(original)
 
     def test_the_desk_checks_the_reviewed_range_and_inclusion_even_at_identical_counts(self):
         plan = self.save_desk()

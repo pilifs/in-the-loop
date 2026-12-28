@@ -65,7 +65,7 @@ def history(folder, mode):
     return dict(histories=results)
 
 
-def exercise(t, client, binaries, copies):
+def exercise(t, client, binaries, copies, pins=None):
     """Use the native disposable fixture's Git line, simulated workspace bindings and independent signer."""
     lab = t.lab
     lab.d.clock = time.time
@@ -161,7 +161,12 @@ def exercise(t, client, binaries, copies):
         cuts.append(round_trip.fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later,
                                          stage, **progress))
 
-    check_cutover("open")
+    # Only the commit ID changes for the trial writer. Pinned trials must retain
+    # the full source list and all five executable digests from qualification.
+    if pins is None:
+        pins = reader_pins.inventory(lab.a, reader_pins.artifacts(copies, {}), root=t.root)
+    inventory = reader_pins.inventory_digest(dict(pins, revision=lab.a))
+    check_cutover("open", replacement=(inventory, copies["recovery"]))
     for i, role in enumerate(EDITORS):
         ref = deliveries[i]
         before = t.head()
@@ -271,7 +276,7 @@ def main():
                 t = Native()
                 try:
                     t.setUp()
-                    result = exercise(t, args.client, binaries, copies)
+                    result = exercise(t, args.client, binaries, copies, pins if args.rev else None)
                 finally:
                     t.doCleanups()
             result.update(previous=hashes["previous"], candidate=hashes["candidate"], itl=[hashes["user"], hashes["protected"]])

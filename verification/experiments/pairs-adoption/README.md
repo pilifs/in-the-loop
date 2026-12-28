@@ -106,9 +106,12 @@ unknown even when the writer confirms inclusion. Check verdicts and open work wi
 ## Read the comparison
 
 With the independent file and digest in `list` and `pin`, use the reviewed checkout.
+Keep the answer in a fresh private file named by `outgoing`. Retain its digest on success.
 
 ```sh
-python3 verification/experiments/pairs-adoption/check_cut.py "$list" --expect "$pin" --require-peers --desk "$desk"
+umask 077
+compare=verification/experiments/pairs-adoption/check_cut.py
+python3 "$compare" "$list" --expect "$pin" --require-peers --desk "$desk" > "$outgoing" && sha256sum "$outgoing"
 ```
 
 The [checker](check_cut.py) runs `work ask` with both installed ITLs in the operator's
@@ -134,3 +137,34 @@ It cannot verify an approval, notice delivery, current access, client reload or 
 of changes between observations. Check peer obligations with the [desk](../../../factory/pairs.md#read-the-advisors-overview).
 Only the recipient uses the [protected reader](../../../factory/mailbox.md#participant-procedure).
 Do not resend, acknowledge, release or restart anything because two observations match.
+
+## Compare after a dispatcher replacement
+
+Use this check when **only the dispatcher executable changes**. Qualify the reviewed
+integration line before the stop. Its full commit ID must be the writer line in the desk.
+Keep the SHA-256 of that [qualification inventory](#review-the-saved-rehearsals-together)
+in `expected` and the SHA-256 of the successful outgoing answer in `before`. Keep the
+separate, executable recovery copy in `recovery`. Verify its custody independently.
+
+After the administrator's authorized replacement, while still paused, run from the
+incoming integration checkout. Reuse the **same** list, digest and desk. Keep the old
+dispatcher digest in the list.
+
+```sh
+python3 "$compare" "$list" --expect "$pin" --require-peers --desk "$desk" \
+    --incoming "$expected" "$before" "$recovery"
+```
+
+Before and after the scan the checker reconstructs the inventory from the desk's writer
+line, local sources, previous digest, installed executable, recovery copy and both ITLs.
+The two ITL pins must stay unchanged. The checker never runs the recovery copy.
+It reproduces the full outgoing JSON including both history digests and the list pin.
+Check `matched` and `outgoingMatches`. Both must be true. The disposable client
+rehearsals exercise this step with all the reviewed files on a temporary writer line.
+
+Exit 1 includes a different outgoing answer even at equal counts. Exit 3 includes a
+changed inventory, a missing desk or a recovery file shared with the installed reader.
+An activation can invalidate approvals or change holds. Keep the original evidence and
+reconcile every difference with the owners. If the line, journal or ITLs move, this
+comparison cannot establish continuity. Keep service paused for a fresh qualification
+of the affected inputs. Check loaded clients, access and activation separately.

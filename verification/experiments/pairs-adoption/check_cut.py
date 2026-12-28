@@ -7,6 +7,7 @@ import argparse
 from collections import Counter, defaultdict
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -292,10 +293,36 @@ def compare(plan, readers, scan, *, root=None):
                 receipts=receipts, historySha256=left["history"], deskMatches=desk_matches)
 
 
+def incoming(plan, inventory, outgoing, recovery):
+    """Keep the original list unchanged. Only the dispatcher is being replaced."""
+    require("desk" in plan, "incoming comparison needs the original desk and fixed peer list")
+    return dict(plan, incoming=dict(inventory=identity(inventory), outgoing=identity(outgoing), recovery=Path(recovery)))
+
+
+def check_incoming(plan, files, hashes, root):
+    import reader_pins
+
+    previous = plan["artifacts"]["dispatch"]
+    require(plan["artifacts"] == dict(hashes, dispatch=previous), "an ITL changed since the outgoing comparison")
+    change = plan["incoming"]
+    recovery = change["recovery"]
+    require(recovery.is_file() and os.access(recovery, os.X_OK) and not recovery.samefile(files["dispatch"]),
+            "keep a separately retained executable for recovery")
+    artifacts = dict(previous=previous, candidate=hashes["dispatch"], recovery=reader_pins.digest(recovery),
+                     user=hashes["user"], protected=hashes["protected"])
+    require(artifacts["recovery"] == artifacts["candidate"], "recovery and incoming readers differ")
+    revision = plan["desk"]["cut"]["line"]
+    pins = reader_pins.inventory(revision, artifacts, root=root)
+    require(reader_pins.inventory_digest(pins) == change["inventory"], "check the incoming inventory and writer line")
+
+
 def verify(plan, files, readers, scan, *, root=None):
     def check():
-        require({name: digest(file.read_bytes()) for name, file in files.items()} == plan["artifacts"],
-                "installed files differ from the fixed list")
+        hashes = {name: digest(file.read_bytes()) for name, file in files.items()}
+        if "incoming" in plan:
+            check_incoming(plan, files, hashes, root)
+        else:
+            require(hashes == plan["artifacts"], "installed files differ from the fixed list")
     check()
     result = compare(plan, readers, scan, root=root)
     check()
@@ -320,10 +347,28 @@ def observe(plan, root, files, env):
 
 def installed(plan):
     home = dispatch_installation.home()
+    root = home / "code/in-the-loop"
+    if "incoming" in plan:
+        require(root.resolve() == Path(__file__).resolve().parents[3], "use the incoming integration checkout")
     files = dict(user=home / ".local/bin/itl", protected=dispatch_installation.INSTALL / "itl",
                  dispatch=dispatch_installation.COMMAND)
     env = dict(HOME=str(home), XDG_STATE_HOME=str(home / ".local/state"), ITL_HOOKS="off", PATH="/usr/bin:/bin")
-    return observe(plan, home / "code/in-the-loop", files, env)
+    return observe(plan, root, files, env)
+
+
+def render(answer):
+    return json.dumps(answer, sort_keys=True) + "\n"
+
+
+def report(plan, pin, result):
+    """Reproduce the entire outgoing answer, including both histories and the original list digest."""
+    answer = dict(result, expectedSha256=pin)
+    if "incoming" in plan:
+        change = plan["incoming"]
+        same = digest(render(answer).encode()) == change["outgoing"]
+        answer.update(matched=result["matched"] and same, outgoingMatches=same,
+                      outgoingSha256=change["outgoing"], inventorySha256=change["inventory"])
+    return answer
 
 
 def main():
@@ -334,18 +379,23 @@ def main():
                         help="stop unless the fixed list includes active assignments and unresolved advice")
     parser.add_argument("--desk", type=Path,
                         help="compare a private pairs desk --json at this stop, with peers and deskSha256 in the list")
+    parser.add_argument("--incoming", nargs=3, metavar=("INVENTORY_SHA256", "OUTGOING_SHA256", "RECOVERY"),
+                        help="after dispatcher replacement only, compare with the retained qualification inventory, "
+                        "successful outgoing result and separate recovery executable at the same desk and stop")
     args = parser.parse_args()
     try:
         plan = expected(args.list, args.expect, args.desk)
         require(not args.require_peers or "peers" in plan, "missing fixed peer list")
-        result = installed(plan)
+        if args.incoming:
+            plan = incoming(plan, *args.incoming)
+        result = report(plan, args.expect, installed(plan))
     except (Problem, OSError, itl.WorkError, subprocess.SubprocessError, ValueError, KeyError, TypeError,
             AttributeError, RecursionError, IndexError, StopIteration, OverflowError) as error:
         # Only our own fixed diagnostics. Child output can contain private details.
         reason = str(error) if isinstance(error, Problem) else "check the list, pins, journal and hold scan"
         print(f"Comparison incomplete · {reason}. Keep the first evidence and remain paused.", file=sys.stderr)
         return 3
-    print(json.dumps(dict(result, expectedSha256=args.expect), sort_keys=True))
+    sys.stdout.write(render(result))
     return 0 if result["matched"] else 1
 
 

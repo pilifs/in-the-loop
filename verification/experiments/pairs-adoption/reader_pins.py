@@ -105,12 +105,17 @@ def artifacts(binaries, originals):
     return hashes
 
 
-def inventory(revision, hashes):
-    return dict(revision=revision, sources=sources(ROOT, committed(ROOT, revision)), artifacts=hashes)
+def inventory(revision, hashes, *, root=None):
+    root = ROOT if root is None else root
+    return dict(revision=revision, sources=sources(root, committed(root, revision)), artifacts=hashes)
+
+
+def inventory_digest(observation):
+    raw = (json.dumps(observation, sort_keys=True) + "\n").encode()
+    return hashlib.sha256(raw).hexdigest()
 
 
 def check(observation, expected):
     """The operator can reproduce this digest with sha256sum on the saved pins output."""
-    raw = (json.dumps(observation, sort_keys=True) + "\n").encode()
-    if hashlib.sha256(raw).hexdigest() != expected:
+    if inventory_digest(observation) != expected:
         raise ValueError("rehearsal inputs changed, compare the pins with the retained inventory")

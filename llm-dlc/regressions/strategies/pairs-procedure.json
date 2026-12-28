@@ -24,6 +24,17 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "After a dispatcher replacement the same fixed list, desk and complete outgoing answer must match with the reviewed incoming inventory and a separate recovery executable.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_incoming_reproduces_the_original_answer_including_each_history_and_list_pin",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_replacement_needs_the_reviewed_line_both_itls_and_a_distinct_recovery_file",
+        "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_drift_during_the_incoming_scan_withholds_an_otherwise_matching_result"
+      ],
+      "reason": "Change individual pins, the retained result or the files during a scan. Count calls to the scan and check the exit and withheld output. The three client rehearsals repeat the comparison with both dispatcher versions in a disposable Git repository. Installation, independent custody and a stable stop require the operator.",
+      "alternative": "verification/experiments/pairs-adoption/test_check_cut.py::Cut.test_the_fixed_list_and_binaries_are_checked_on_the_actual_bytes"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Bind the private desk to the same repository, ITL history and writer positions as the fixed list. A changed review range or inclusion invalidates a comparison even with identical event IDs and counts.",
       "tests": [
         "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_the_desk_checks_the_reviewed_range_and_inclusion_even_at_identical_counts",

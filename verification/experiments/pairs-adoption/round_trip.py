@@ -2,6 +2,7 @@
 from collections import Counter
 import os
 from pathlib import Path
+import shutil
 from unittest.mock import patch
 
 from engine.python import itl_work as itl
@@ -15,6 +16,7 @@ from factory.services import dispatch_lab, pair_moves, pairs
 from factory.services.pair_moves import ready
 from factory.test_pair_mailbox import CASES
 import check_cut
+import reader_pins
 
 
 def initialize(t):
@@ -24,11 +26,19 @@ def initialize(t):
     assert lab.d.verifier.rehearsal and t.root.parent.parent == Path(os.environ["TMPDIR"])
     assert t.root == lab.lab.packet.parent / "git" and writer.directory.parent == t.root / ".git"
     assert os.environ["ITL_LANDING_RELAY"] == "off" and not writer.directory.exists()
-    # The signer creates these two declarations in an unborn checkout. Track them so the
-    # normal clean-workspace check still detects any edit left by a participant.
-    lab.git("add", "--", ".itl/events/pairs.toml", ".itl/events/pair-dispatch.toml")
+    # Give the writer a real source tree. Keep the trial signer's two declarations and
+    # the skill alias, so the installed comparison can check every file against Git.
+    for name in sorted(reader_pins.SOURCES):
+        source, target = reader_pins.ROOT / name, t.root / name
+        if target.exists():
+            t.assertEqual(target.read_bytes(), source.read_bytes())
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source, target, follow_symlinks=False)
+    lab.git("add", "-f", "--", *sorted(reader_pins.SOURCES))
     lab.tree = lab.git("write-tree")
-    lab.git("update-ref", "HEAD", lab.commit("Disposable declarations"))
+    lab.a = lab.commit("Disposable procedure", lab.a)
+    lab.git("update-ref", "HEAD", lab.a)
     lab.git("update-ref", "-d", LINE, lab.start)
     writer.initialize(lab.a, repository="pairs-rehearsal")
     return writer
@@ -41,10 +51,10 @@ def reader(top, binary):
 
 
 def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later, stage, *,
-              handoff=None, review=None, revision=None):
+              handoff=None, review=None, revision=None, replacement=None):
     """Fix the complete trial roster from its enrollment inputs, including the original lab seats."""
     top = t.root.parent
-    files = dict(user=binaries[0], protected=binaries[1], dispatch=top / "dispatch")
+    files = dict(user=binaries[0], protected=binaries[1], dispatch=top / ("previous" if replacement else "dispatch"))
     roster = []
 
     def seat(member, role, actor, *, progress=None, boundary=None):
@@ -110,10 +120,20 @@ def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early,
     env["PATH"] = str(binaries[1].parent)+":/usr/bin:/bin"
     with patch.dict(os.environ, env):
         result = check_cut.observe(plan, t.root, files, env)
+        if replacement:
+            t.assertTrue(initial and result["matched"] and result["deskMatches"], result)
+            before = check_cut.report(plan, digest(raw), result)
+            outgoing = digest(check_cut.render(before).encode())
+            pin, recovery = replacement
+            incoming = check_cut.incoming(plan, pin, outgoing, recovery)
+            files["dispatch"] = top / "dispatch"
+            result = check_cut.report(incoming, digest(raw), check_cut.observe(incoming, t.root, files, env))
+            t.assertTrue(result["outgoingMatches"])
     t.assertTrue(result["matched"] and result["deskMatches"], result)
     t.assertEqual(stop, t.work.ask({"status": {}}))
     return dict(assignments=result["peers"]["assignments"]["observed"], advice=result["peers"]["advice"]["observed"],
-                receipts=result["receipts"]["observed"], review=coverage, inclusion=inclusion)
+                receipts=result["receipts"]["observed"], review=coverage, inclusion=inclusion,
+                outgoingMatches=result.get("outgoingMatches"))
 
 
 def reviewed(t, writer, worker, reviewer, observe, report, check_cutover):
@@ -148,6 +168,8 @@ def reviewed(t, writer, worker, reviewer, observe, report, check_cutover):
 def merge(t, writer, final):
     """The admission and its ledger are real. The integrity evaluation and follow-up consumers are stand-ins."""
     lab = t.lab
+    entries = writer.call("ls-tree", lab.a) + writer.call("ls-tree", final)
+    lab.tree = writer.call("mktree", data=entries).decode().strip()
     merged = lab.commit("Merge the reviewed labels", lab.a, final)
     request = writer.request("land-candidate/"+final, lab.a, merged)
 
