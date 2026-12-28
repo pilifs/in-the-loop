@@ -5438,13 +5438,13 @@
    ],
    "pages": [
     "lib/tests/costs.json",
+    "llm-dlc/regressions/README.md",
     "llm-dlc/regressions/esc-54f6257861de4aa69fc057253bd26ef3.json",
     "llm-dlc/regressions/esc-9bf6183f0053486bad3b53e1a9b6d3e4.json",
     "llm-dlc/regressions/esc-e2cf521361904f8189960d6c0ee8f175.json",
-    "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json",
-    "llm-dlc/regressions/strategies/full-assumptions-in-the-reports.json"
+    "llm-dlc/regressions/strategies/experiment-scripts-in-one-run.json"
    ],
-   "pagesCount": 14,
+   "pagesCount": 15,
    "records": [
     "llm-dlc/loops/recheck-experiments-results.md",
     "verification/findings.md"
@@ -5499,6 +5499,310 @@
    "pagesCount": 9,
    "records": [],
    "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/check_cut.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_check_cut.py"
+   },
+   "tests": [
+    "verification/experiments/pairs-adoption/test_check_cut.py"
+   ],
+   "code": [
+    "verification/experiments/pairs-adoption/round_trip.py",
+    "verification/experiments/pairs-adoption/transition.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-102f9208ba89240a.md",
+    "itl/changes/2026/12/pairs-reader-transition-ad730bb0008fe520.md",
+    "itl/changes/2026/12/pairs-reader-transition-ea976c0b81b226a7.md",
+    "itl/changes/2026/12/pairs-reader-transition-fc03168fb46ceddf.md",
+    "llm-dlc/regressions/strategies/pairs-procedure.json",
+    "verification/experiments/pairs-adoption/README.md"
+   ],
+   "pagesCount": 6,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/qualify.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_reader_pins.py"
+   },
+   "tests": [
+    "verification/experiments/pairs-adoption/test_reader_pins.py",
+    "verification/experiments/pairs-adoption/test_review_evidence.py"
+   ],
+   "code": [
+    "verification/experiments/pairs-adoption/transition.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/pairs-procedure-b9d2ae118947d01c.md",
+    "itl/changes/2026/12/pairs-procedure-d06d13184e9c8a0f.md",
+    "itl/changes/2026/12/pairs-reader-transition-102f9208ba89240a.md",
+    "itl/changes/2026/12/pairs-reader-transition-15ac8b7952d9790b.md",
+    "itl/changes/2026/12/pairs-reader-transition-17c4ef53b12c1f40.md",
+    "itl/changes/2026/12/pairs-reader-transition-24e0c9a2622c09fb.md"
+   ],
+   "pagesCount": 11,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/reader_pins.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_check_cut.py"
+   },
+   "tests": [
+    "verification/experiments/pairs-adoption/test_check_cut.py",
+    "verification/experiments/pairs-adoption/test_reader_pins.py",
+    "verification/experiments/pairs-adoption/test_review_evidence.py"
+   ],
+   "code": [
+    "verification/experiments/pairs-adoption/check_cut.py",
+    "verification/experiments/pairs-adoption/qualify.py",
+    "verification/experiments/pairs-adoption/round_trip.py"
+   ],
+   "pages": [
+    "briefs/accepted/pairs-adoption.md",
+    "itl/changes/2026/12/pairs-reader-transition-17c4ef53b12c1f40.md",
+    "itl/changes/2026/12/pairs-reader-transition-24e0c9a2622c09fb.md",
+    "itl/changes/2026/12/pairs-reader-transition-ad730bb0008fe520.md",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 5,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/review_evidence.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_review_evidence.py"
+   },
+   "tests": [
+    "verification/experiments/pairs-adoption/test_review_evidence.py"
+   ],
+   "code": [
+    "verification/experiments/pairs-adoption/qualify.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-102f9208ba89240a.md",
+    "itl/changes/2026/12/pairs-reader-transition-24e0c9a2622c09fb.md",
+    "itl/changes/2026/12/pairs-reader-transition-ad730bb0008fe520.md",
+    "itl/changes/2026/12/pairs-reader-transition-ea976c0b81b226a7.md",
+    "itl/changes/2026/12/pairs-reader-transition-fc03168fb46ceddf.md",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 7,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/round_trip.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_round_trip.py"
+   },
+   "tests": [
+    "verification/experiments/pairs-adoption/test_round_trip.py"
+   ],
+   "code": [
+    "verification/experiments/pairs-adoption/qualify.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/pairs-procedure-b9d2ae118947d01c.md",
+    "itl/changes/2026/12/pairs-reader-transition-102f9208ba89240a.md",
+    "itl/changes/2026/12/pairs-reader-transition-ad730bb0008fe520.md",
+    "itl/changes/2026/12/pairs-reader-transition-ea976c0b81b226a7.md",
+    "itl/changes/2026/12/pairs-reader-transition-f6281d3d4e72c884.md",
+    "itl/changes/2026/12/pairs-reader-transition-fc03168fb46ceddf.md"
+   ],
+   "pagesCount": 7,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/test_check_cut.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_check_cut.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-102f9208ba89240a.md",
+    "itl/changes/2026/12/pairs-reader-transition-ad730bb0008fe520.md",
+    "itl/changes/2026/12/pairs-reader-transition-ea976c0b81b226a7.md",
+    "itl/changes/2026/12/pairs-reader-transition-fc03168fb46ceddf.md",
+    "lib/tests/costs.json",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 6,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/test_reader_pins.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_reader_pins.py"
+   },
+   "tests": [
+    "verification/experiments/pairs-adoption/test_review_evidence.py"
+   ],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-17c4ef53b12c1f40.md",
+    "lib/tests/costs.json",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/test_review_evidence.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_review_evidence.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-24e0c9a2622c09fb.md",
+    "itl/changes/2026/12/pairs-reader-transition-fc03168fb46ceddf.md",
+    "lib/tests/costs.json",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 4,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/test_round_trip.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/pairs-adoption/test_round_trip.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-f6281d3d4e72c884.md",
+    "lib/tests/costs.json",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 3,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/pairs-adoption/transition.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "none",
+    "by": null
+   },
+   "tests": [],
+   "code": [
+    "verification/experiments/pairs-adoption/qualify.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/pairs-reader-transition-15ac8b7952d9790b.md",
+    "itl/changes/2026/12/pairs-reader-transition-d5f529038dfe36a0.md",
+    "llm-dlc/regressions/strategies/pairs-procedure.json"
+   ],
+   "pagesCount": 3,
+   "records": [
+    "llm-dlc/loops/pairs-adoption-results.md"
+   ],
+   "recordsCount": 1
   },
   {
    "script": "verification/experiments/pr-consumer-evidence/account.py",
@@ -9245,6 +9549,7 @@
     "factory/briefs/single_run.py",
     "factory/briefs/upcoming_work.py",
     "factory/briefs/writer_upcoming.py",
+    "factory/clients/agy_client.py",
     "factory/commands/results.py",
     "factory/harness_fixture.py",
     "factory/older/event_demo.py",
@@ -13668,9 +13973,11 @@
     "by": "verification/test_workflow_replay.py"
    },
    "tests": [
-    "lib/tools/test_quick_history.py"
+    "lib/tools/test_quick_history.py",
+    "lib/tools/test_quick_only.py"
    ],
    "code": [
+    "factory/rules/pair_dispatch.py",
     "lib/tools/quick_tests.py"
    ],
    "pages": [
@@ -13679,9 +13986,9 @@
     "itl/changes/2026/12/workflow-replay-boundary-42311b22cc3b89c2.md",
     "lib/README.md",
     "lib/tests/costs.json",
-    "verification/test-costs/observations/d6/d648a192b4089b06a9a24c3d2bcb71eb08125f1ff7e9dc0ed6955fc3c782f055.json"
+    "llm-dlc/operating-notes.md"
    ],
-   "pagesCount": 6,
+   "pagesCount": 7,
    "records": [
     "llm-dlc/loops/16-durable-brief-records-results.md"
    ],
@@ -13809,12 +14116,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 511,
+  "of": 521,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 22,
-   "supported campaign replay": 352,
+   "test": 26,
+   "supported campaign replay": 358,
    "historical-only tool": 103,
    "orphan candidate": 31
   }
