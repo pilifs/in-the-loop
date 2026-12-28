@@ -95,7 +95,14 @@ cover packed v1 segments, memory, inherited proofs and independent restore.
    proof and bytes, including all ancestors. Equal content elsewhere cannot satisfy it.
 6. Use `Reader.restore(request, out)` or add `compressed=True` for a compatibility gzip.
    Preflight the complete chain before emitting bytes. The second pass streams checked blocks.
-   Discard interrupted output. `restore_legacy` accepts only an explicit legacy grant and a
+   The caller owns the binary output stream. For gzip, each nonempty write to that stream
+   must return the exact number of bytes offered, including the header and the trailer
+   written on close. A short or missing count stops the restore without retrying.
+   Discard interrupted output and retry into a fresh stream. The reader leaves the caller's
+   stream open. A successful return confirms acceptance of the bytes, without guaranteeing
+   durability.
+
+   `restore_legacy` accepts only an explicit legacy grant and a
    trusted legacy resolver that already checks the original occurrence, inventory, receipt
    and withdrawals. It rechecks the decoded identity and preserves the gzip. A missing new
    store never triggers an old-store lookup.

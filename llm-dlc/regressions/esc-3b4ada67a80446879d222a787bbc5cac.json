@@ -1,0 +1,47 @@
+{
+  "id": "esc-3b4ada67a80446879d222a787bbc5cac",
+  "paths": [
+    "factory/services/session_archive.py"
+  ],
+  "date": "2026-12-27",
+  "stage": "review",
+  "classification": "escape",
+  "head": "022e48a2a6c65597c1d7e819a429d9d86641518f",
+  "submitted": "022e48a2a6c65597c1d7e819a429d9d86641518f",
+  "firstFailure": "022e48a2a6c65597c1d7e819a429d9d86641518f",
+  "landedAtDetection": "no",
+  "landingEvidence": "llm-dlc/loops/age-q257-results.md#failure-during-close",
+  "originalRun": "age-q257",
+  "detectingRun": "age-q257 review",
+  "symptom": "A rejected gzip buffer flush on close left a second failure in the buffer finalizer.",
+  "evidence": "llm-dlc/loops/age-q257-results.md#failure-during-close",
+  "next": "Check a failed write while closing a partly filled compressor buffer and observe finalization.",
+  "strategy": "session-archive",
+  "component": "Compressed session restore",
+  "expected": "A failed write while gzip drains buffered input reaches the caller once and leaves no error for a finalizer.",
+  "invariant": "A failed write while gzip drains buffered input reaches the caller once and leaves no error for a finalizer.",
+  "cause": "A write failed while GzipFile.close drained the input buffer. The buffer retried after losing its weak reference to the gzip file.",
+  "miss": "missing scenario",
+  "whyMissed": "The empty, small and multi-block probes missed deflate output generated only when a partially filled buffer drained on close.",
+  "lesson": "Exercise the compression threshold below a full input buffer and observe finalization after a failed destination write.",
+  "guards": [
+    {
+      "selector": "factory/test_session_archive.py::SessionArchive.test_a_failed_gzip_buffer_flush_leaves_no_unraisable_error",
+      "strategy": "unit",
+      "claim": "A failed write while gzip drains buffered input reaches the caller once and leaves no error for a finalizer.",
+      "control": "Exercise four failures with a partly filled input buffer. Observe finalization, then decompress a fresh successful restore.",
+      "reason": "Only exercising gzip with the destination failure can expose a second error during finalization.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/age-q257-results.md#comparison"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "Four unraisable lost gzip_file errors appeared after the expected output failures.",
+    "fixed": "The same four failures propagated with no finalizer errors and a fresh restore succeeded.",
+    "evidence": "llm-dlc/loops/age-q257-results.md#comparison"
+  },
+  "fix": "54ac2ce6be00f3d64c6b0a82e15a0ff9a7daf2ae"
+}

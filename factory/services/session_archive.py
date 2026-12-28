@@ -6,6 +6,7 @@ import json
 import re
 from secrets import token_hex
 from typing import Callable
+import zlib
 
 from factory.services import session_events as cuts
 from factory.services.session_archive_store import (
@@ -116,6 +117,29 @@ def _plan(subject, source, prior):
         offset += len(data)
     _require(source.read(1) == b"" and running.hexdigest() == cut["digest"], "wrong rendered source")
     return dict(schema="session-archive-cut/v1", **subject, start=start, parent=parent, parts=parts)
+
+
+class _GzipDestination:
+    """GzipFile counts input bytes. Check the actual writes, including its header and trailer."""
+
+    def __init__(self, out):
+        self.out = out
+        self.aborted = False
+
+    def write(self, data):
+        size = len(data)
+        if not size or self.aborted:
+            return size
+        try:
+            count = self.out.write(data)
+        except OSError as error:
+            error.add_note("Discard the partial compressed restore.")
+            raise
+        _require(type(count) is int and count == size, "short restore write or invalid byte count. Please discard partial gzip output.")
+        return count
+
+    def flush(self):
+        """GzipFile flushes its file object too. Only the caller flushes the underlying destination."""
 
 
 class Reader:
@@ -235,8 +259,17 @@ class Reader:
         chain = self._verify(s)
         self._admit(request, read=True, pinned=s)
         if compressed:
-            with gzip.GzipFile(fileobj=out, filename="", mode="wb", mtime=0) as packed:
-                self._copy(s, chain, packed)
+            destination = _GzipDestination(out)
+            with gzip.GzipFile(fileobj=destination, filename="", mode="wb", mtime=0) as packed:
+                try:
+                    self._copy(s, chain, packed)
+                    # Drain buffered input while a failed write can still abort the copy. Z_NO_FLUSH
+                    # preserves the compressed stream and leaves the final deflate block to close().
+                    packed.flush(zlib.Z_NO_FLUSH)
+                except BaseException:
+                    # Close drains gzip's buffers even on failure. Discard those bytes while the original error propagates.
+                    destination.aborted = True
+                    raise
         else:
             self._copy(s, chain, out)
         self._admit(request, read=True, pinned=s)

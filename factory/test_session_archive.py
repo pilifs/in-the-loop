@@ -84,6 +84,27 @@ class History:
         return self.event("CutReceipt", request=req, attempt=done, target=t, observed="verified")
 
 
+class LimitedOutput(BytesIO):
+    """Accept a prefix of the physical stream, then simulate a partial write or a failed sink."""
+
+    def __init__(self, limit, result="short"):
+        super().__init__()
+        self.limit, self.result, self.failed = limit, result, False
+
+    def write(self, data):
+        if self.failed:
+            raise AssertionError("another write after the destination failed")
+        room = self.limit - self.tell()
+        if len(data) <= room:
+            return super().write(data)
+        self.failed = True
+        if self.result == "short":
+            return super().write(data[:room])
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
 class SessionArchive(unittest.TestCase):
     def setUp(self):
         home = Path(self.enterContext(scratch("archive-case-")))
@@ -126,6 +147,98 @@ class SessionArchive(unittest.TestCase):
             self.assertEqual(self.restored(req, compressed=True), data)
         self.assertEqual(self.writer.transfer(ids[0], None, self.lease), self.reader.verified(ids[0]))
         self.assertEqual(self.origin.counts["PUT current"], 3)
+
+    def test_short_gzip_header_body_and_last_byte_fail_even_for_empty_input(self):
+        for stream, data in enumerate((b"", b"invented data"), 11):
+            req = self.store(data, stream=stream)
+            normal = BytesIO()
+            self.reader.restore(req, normal, compressed=True)
+            self.assertFalse(normal.closed)
+            encoded = normal.getvalue()
+            self.assertEqual(gzip.decompress(encoded), data)
+            # No filename, so the gzip header is ten bytes. The last byte is written on close.
+            for limit in (1, 11, len(encoded) - 1):
+                with self.subTest(stream=stream, limit=limit):
+                    out = LimitedOutput(limit)
+                    with self.assertRaisesRegex(cuts.Gap, "discard"):
+                        self.reader.restore(req, out, compressed=True)
+                    self.assertFalse(out.closed)
+                    self.assertEqual(out.getvalue(), encoded[:limit])
+            self.assertEqual(self.restored(req, compressed=True), data)
+
+    def test_gzip_requires_a_real_count_and_preserves_output_errors(self):
+        req = self.store(b"invented")
+        for result in (None, 0, -1, 2, True, 1.0):
+            # The method byte follows the two magic bytes. Its correct count is exactly one.
+            out = LimitedOutput(2, result)
+            with self.subTest(result=result), self.assertRaisesRegex(cuts.Gap, "discard"):
+                self.reader.restore(req, out, compressed=True)
+            self.assertFalse(out.closed)
+        with self.assertRaisesRegex(cuts.Gap, "short restore write"):
+            self.reader.restore(req, LimitedOutput(1))
+        self.assertEqual(self.restored(req), b"invented")
+
+    def test_failed_multiblock_restore_stops_the_sink_and_retries_into_a_fresh_one(self):
+        import random
+        data = random.Random(23).randbytes(65536) + bytes(archive.PART)
+        req = self.store(data)
+        fault = OSError("output unavailable")
+        out = LimitedOutput(10, fault)
+        with self.assertRaises(OSError) as stopped:
+            self.reader.restore(req, out, compressed=True)
+        self.assertIs(stopped.exception, fault)
+        self.assertIn("Discard the partial compressed restore.", fault.__notes__)
+        self.assertFalse(out.closed)
+        before = self.origin.octets["GET parts"]
+        self.assertEqual(self.restored(req, compressed=True), data)
+        self.assertEqual(self.origin.octets["GET parts"] - before, 2 * len(data))
+
+    # guards: esc-3b4ada67a80446879d222a787bbc5cac
+    def test_a_failed_gzip_buffer_flush_leaves_no_unraisable_error(self):
+        import gc
+        import random
+        # Enough for a deflate block, small enough to stay in gzip's input buffer until close.
+        data = random.Random(257).randbytes(20_000)
+        req = self.store(data)
+
+        def fail(result):
+            out = LimitedOutput(11, result)
+            with self.assertRaises(OSError if isinstance(result, OSError) else cuts.Gap):
+                self.reader.restore(req, out, compressed=True)
+            self.assertFalse(out.closed)
+
+        gc.collect()
+        ignored = []
+        with patch.object(sys, "unraisablehook", lambda event: ignored.append(str(event.exc_value))):
+            for result in ("short", 0, None, OSError("output unavailable")):
+                fail(result)
+            gc.collect()
+        self.assertEqual(ignored, [])
+        self.assertEqual(self.restored(req, compressed=True), data)
+
+    def test_compressed_restore_checks_the_source_before_the_header_and_authority_after_close(self):
+        req = self.store(b"one")
+        part = self.path("parts")
+        part.write_bytes(b"bad")
+        out = BytesIO()
+        with self.assertRaises(cuts.Gap):
+            self.reader.restore(req, out, compressed=True)
+        self.assertEqual(out.getvalue(), b"")
+        part.write_bytes(b"one")
+        history = self.history
+
+        class WithdrawOnTrailer(BytesIO):
+            def write(self, data):
+                count = super().write(data)
+                if data == (3).to_bytes(4, "little"):  # ISIZE
+                    history.withdraw(req)
+                return count
+
+        with self.assertRaises(Denied):
+            self.reader.restore(req, WithdrawOnTrailer(), compressed=True)
+        with self.assertRaises(Denied):
+            self.reader.restore(req, out, compressed=True)
+        self.assertEqual(out.getvalue(), b"")
 
     def test_same_size_rewrite_rotation_revision_and_policy_do_not_inherit_a_prefix(self):
         first = self.store(b"before")

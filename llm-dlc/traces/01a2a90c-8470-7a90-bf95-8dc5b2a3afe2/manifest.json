@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-27T22:42:20.947Z",
-  "duration_seconds": 278717,
+  "ended": "2026-12-27T23:56:25.463Z",
+  "duration_seconds": 283161,
   "stats": {
-    "turns": 42,
-    "api_calls": 2829,
-    "tool_calls": 5653,
-    "tool_errors": 56,
+    "turns": 45,
+    "api_calls": 2943,
+    "tool_calls": 5905,
+    "tool_errors": 58,
     "compactions": 5,
     "peak_context_tokens": 550500,
     "usage": {
-      "input_tokens": 3888638,
-      "output_tokens": 938846,
-      "cache_read_input_tokens": 814546284,
+      "input_tokens": 3996692,
+      "output_tokens": 972322,
+      "cache_read_input_tokens": 858258061,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2862,
-    "exec": 2682,
+    "Bash": 3003,
+    "exec": 2793,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 10,
@@ -115,24 +115,24 @@
     {
       "index": 5,
       "started": "2026-12-27T20:39:13.026Z",
-      "ended": "2026-12-27T22:42:20.947Z",
-      "turns": 0,
-      "api_calls": 349,
+      "ended": "2026-12-27T23:56:25.463Z",
+      "turns": 3,
+      "api_calls": 463,
       "usage": {
-        "input_tokens": 332556,
-        "output_tokens": 104804,
-        "cache_read_input_tokens": 63832303,
+        "input_tokens": 440610,
+        "output_tokens": 138280,
+        "cache_read_input_tokens": 107544080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 337921
+      "peak_context_tokens": 425185
     }
   ],
   "log": {
-    "sha256": "6a550b5ba95009cd3d74ceb0b14944ab0d261f295287cd5f5de3c28c3ca5fdd5",
-    "bytes": 26384137,
-    "lines": 23224,
+    "sha256": "7e97f0420db8211499da366bfb1d37272a1df0d0a27f66cfea2c66232e94b494",
+    "bytes": 27284895,
+    "lines": 24182,
     "gzip_bytes": null,
-    "cutId": "7ba1a17b483c0fb77878d2587fba3677103603786d6d1013940fa2b9059225e4",
+    "cutId": "0aa26c53c4227868774ed5ffd458227bfa05d4da3023a4288bdf0098e2945848",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -657,6 +657,30 @@
       "summary": "Distinguish a reused inode in the backup location warning",
       "body": "A disposable replacement checkout reused the former Git folder’s device and inode. Compare the recorded creation time down to nanoseconds as well, using GNU stat when Python does not expose it. Report uncertainty when creation times cannot be compared. The directory remains diagnostic only and cannot select the journal or authorize retention.\n\nThe repeated two-repository trial with the same inode warned on the replacement and independently verified both journals. The final file preview kept the slower methods out. All 127 checks across nine quick targets and all 240 saved replays passed. The five work-backup tests had passed before this follow-up, and the one new slower sample was left out thereafter.",
       "log_sha256": "6a550b5ba95009cd3d74ceb0b14944ab0d261f295287cd5f5de3c28c3ca5fdd5"
+    },
+    {
+      "change_id": "xkmkxnylpuyslqnzvxvzouplrmmwpozp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check compressed restore writes through the gzip trailer",
+      "body": "On Python 3.14.4 the gzip writer counts the input it consumed even when its destination accepted only part of the header, body or trailer. Check each nonempty physical write. Fail immediately on missing or incorrect counts and discard any cleanup bytes while unwinding a failed copy so the original exception reaches the caller. Keep the output open, the two source passes and admission checks intact, and the rehearsal disabled.\n\nAn isolated origin reproduced false success with empty and multi-block sources. All 95 short prefixes of three sample streams failed after the change and all exact outputs round-tripped. The quick selection passed 159 checks across 16 targets, including legacy and withdrawal controls. All 240 saved replays agreed. Three suites with slow methods were left out after preview.",
+      "log_sha256": "bb6f42b41cbad7f0252fead75930de1cceb2d8826e8a01f15b211128be184474"
+    },
+    {
+      "change_id": "mnrrsurzpuzytsxqpxpowrtkvnksnvyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drain buffered restore input before closing gzip",
+      "body": "On Python 3.14.4 a short write during GzipFile.close could leave the input buffer holding data. Its finalizer then raised a second error after losing the gzip file. Flush the input while the existing error handler can still disconnect the destination. Z_NO_FLUSH keeps the compressed bytes identical. The caller owns flushing its destination.\n\nThe new regression test exposed four unraisable errors on 022e48a2a6c6 and none with the fix. A separate isolated probe covered 96 failures at six sizes, without extra destination writes or changed gzip bytes. All 160 checks in 16 quick targets and 240 saved replays passed. The timed cases remain omitted.",
+      "log_sha256": "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674"
+    },
+    {
+      "change_id": "uzusuxmovurovuyvmsnsrvsvwnkylksn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link the gzip finalizer regression to its verified fix",
+      "body": "Record 54ac2ce6be00 as the fixing commit for esc-3b4ada67a80446879d222a787bbc5cac. The exact method matched its first-attempt evidence on that revision. Only the fix link changes. All 21 selected registry checks and 240 saved replays passed. The changed preview reached three suites containing slower methods, which stayed out.",
+      "log_sha256": "7e97f0420db8211499da366bfb1d37272a1df0d0a27f66cfea2c66232e94b494"
     }
   ],
   "logs": {
@@ -1224,6 +1248,33 @@
       "lines": 23224,
       "gzip_bytes": null,
       "cutId": "7ba1a17b483c0fb77878d2587fba3677103603786d6d1013940fa2b9059225e4",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "bb6f42b41cbad7f0252fead75930de1cceb2d8826e8a01f15b211128be184474": {
+      "url": null,
+      "bytes": 26918303,
+      "lines": 23761,
+      "gzip_bytes": null,
+      "cutId": "af5860cd92c1dfbc4df633657ef68f90535c45f476d218a89445194bf6a6c3c5",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "b2d8c4ca0e2b5d56789686274ace696c218f5f624312bb219b79d1d8094ee674": {
+      "url": null,
+      "bytes": 27216806,
+      "lines": 24087,
+      "gzip_bytes": null,
+      "cutId": "f718e9dc27689ee0386e1f0b63f77d3efa79d835c7b8219dc4187d6b647dc456",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "7e97f0420db8211499da366bfb1d37272a1df0d0a27f66cfea2c66232e94b494": {
+      "url": null,
+      "bytes": 27284895,
+      "lines": 24182,
+      "gzip_bytes": null,
+      "cutId": "0aa26c53c4227868774ed5ffd458227bfa05d4da3023a4288bdf0098e2945848",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
