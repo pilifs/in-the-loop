@@ -7,7 +7,7 @@ For the Migration register owner, this is the B2 input to the common freeze reco
 
 | Stage | Evidence and next owner |
 | --- | --- |
-| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Latest qualified revision `f8627ab13b36b15523ff524defbf2cb2af922290`, tree `5cabb4531fc515e7c21d1aebaf2a59ac65f9ff1c`. Prepared. Review the entire range, including the subsequent evidence and guard reference. |
+| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Latest tested revision `69ac6bad793727d631cc62bedfe1099b880bacf3`, tree `96f7bbe0b56e663e814b589bc24c519bb7aa6303`. Prepared. Review the entire range, including this evidence update. |
 | Active | **No effective UTC.** The installed dispatcher lacks mailbox discovery and collection. No installation, enrollment, permission, start, landing, publication or restart by this work. The operator retains the previous procedure until a single confirmed cut. |
 | Observed in use | Disposable journals only. The first genuine authorized Migration assignment, exact revision, independent review, verified inclusion and closure remain outstanding. Capture actual client loads, later corrections and recovery by a second operator. |
 | Retired | The candidate replaces routine separate polling, unguarded quick-only examples and manual joins of supported claims. No live duty retired yet. Retain peer-only recovery, signed reads by ID, historical readers, explicit decisions, desk inspection and the separate watcher procedure. |
@@ -118,7 +118,7 @@ used a simulated launch boundary. A refusal created no worker, build, replay, ti
 | Minimum exactly 0.2, short history or new method beside a filtered sibling | Eligible without proof of speed from a short history | Eligible. Keep the filtered sibling out. A wholly filtered selection keeps its own empty draw. |
 | Lost isolated timings beside warm home or failed parent read | Existing stops | Zero launches. No fallback. Slow, whole and Rust-only requests remain outside this mode. |
 
-**Evidence and measurement.** Run `c73aac4044dc47c694579f49c1c56c65` covers `f8627ab13b36`.
+**Evidence and measurement.** Run `57993ec1507647a1a295f9f94ed7e823` covers `69ac6bad7937`.
 Both tested and ending trees matched the qualified tree above.
 Guarded `run --changed --from BASE --only python --quick-only` passed 315 suites,
 3,276 executions, 15 skips, no retries, an empty draw and 240 saved cases. The separately listed
@@ -133,16 +133,18 @@ Earlier run `e204a791128a4bbbbdb7ae54df62b30e` covered `446ac8b1df47` with 3,267
 Keep those ranges separate. On that older receipt the unchanged opposite-draw test still
 gets a first pass. The policy stays unknown and the changed handoff test file receives no credit.
 
-Use the authorized run folder from this session's scratch copy, `b2/return-series/runs`, as `ITL_TEST_RUNS`.
+Use the authorized run folder from this session's scratch copy, `b2/linked-series/runs`, as `ITL_TEST_RUNS`.
 This is the worker citation and the [reviewer's lookup](../../verification/experiments/tokens-review-test-claims/README.md#check-one-claim).
 
 ```sh
-run=c73aac4044dc47c694579f49c1c56c65
-rev=f8627ab13b36b15523ff524defbf2cb2af922290
+run=57993ec1507647a1a295f9f94ed7e823
+rev=69ac6bad793727d631cc62bedfe1099b880bacf3
 test=lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit
+client=llm-dlc/tools/test_agent_client.py::InstructionSources.test_claude_sources_cannot_claim_codex_prompt_delivery
 filtered=lib/tools/test_quick_history.py::TimingHistory.test_the_first_run_after_a_commit_needs_coverage_from_an_established_suite
 python3 factory test named "$test" --run "$run" --rev "$rev" --json
-python3 factory test handoff "$run" --rev "$rev" --test "$test" "$filtered" --escape esc-9eba725e36714482a2ac8c53eddd9db3
+python3 factory test handoff "$run" --rev "$rev" --test "$test" "$client" "$filtered" \
+    --escape esc-9eba725e36714482a2ac8c53eddd9db3 esc-ffc78cbb67e24af39b40cfd9692a168b
 ```
 
 Both readers returned the preview's `Quick request` including the exact base, quick-only policy,
@@ -249,7 +251,14 @@ actual client loads, continuous stability between observations or permission. Om
 three of `--rev`, `--recovery` and `--expect` runs the original disposable comparison with
 a second local build and no independent expectation.
 
-**Latest prepared revision.** The `f8627ab13b36` inventory SHA-256 was
+**After linking the correction.** Adding the fix ID changed the guard definition. The
+earlier series receipt `c73aac4044dc47c694579f49c1c56c65` could no longer certify that guard
+on the new tree. The latest series above matched both corrected guards and the earlier
+long-refusal guard. The new inventory for `69ac6bad7937` in `b2/linked-check` has SHA-256
+`d74be9beafbf30d14400cceeb1f44a7e36880d0252b7ba6eb9cee395a8320a7a`.
+Only its commit ID changed. Every source and executable digest matched the five trials below.
+
+**Rehearsal revision.** The `f8627ab13b36` inventory SHA-256 was
 `3725e146fbf562ec816b6a3503a56e64f06fcb56ced31a896d92604ee049ce07`.
 The folder `b2/return-qualified` holds the inventory and all five results. Each used
 the same 125 paths and five binaries. All three client results reproduced the
