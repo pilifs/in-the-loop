@@ -1,0 +1,159 @@
+# B2 · One Pairs procedure
+
+**28 December 2026 UTC · Built in a private workspace. Activation held.**
+Filip selected the five changes together on 27 December. This direct Migration exception covers
+`pairs-adoption` revision 1 only. Factory owns the procedure. Working Efficiency owns the evidence.
+For the Migration register owner, this is the B2 input to the common freeze record. It proves no other stop.
+
+| Stage | Evidence and next owner |
+| --- | --- |
+| Built | Base `f9692301d1536257c5e20b2296e0e931c705f439`. Test evidence `2ac91398d83a69c9cab5e8d1f2e1189e111b0e24`. Combined source `92f7a527e07fa2a3bcda8b7e585a211c8234cbc6`, tree `74ee0069f7dd9856e81ed6429ae19ededa4b93da`. Both prepared. Review the entire range, including this handoff. |
+| Active | **No effective UTC.** The installed dispatcher lacks mailbox discovery and collection. No installation, enrollment, permission, start, landing, publication or restart by this work. The operator retains the previous procedure until a single confirmed cut. |
+| Observed in use | Disposable journals only. The first genuine authorized Migration assignment, exact revision, independent review, verified inclusion and closure remain outstanding. Capture actual client loads, later corrections and recovery by a second operator. |
+| Retired | The candidate replaces routine separate polling, unguarded quick-only examples and manual joins of supported claims. No live duty retired yet. Retain peer-only recovery, signed reads by ID, historical readers, explicit decisions, desk inspection and the separate watcher procedure. |
+
+## Inventory and drift
+
+Pin each path at the base and combined source above. The following SHA-256 prefixes distinguish
+the outgoing integration checkout and incoming files. The full commits identify their bytes.
+The client instruction checks reported no problems on all three clients. They inspect sources.
+They cannot show what a running conversation loaded.
+
+| Surface | Outgoing → incoming | Owner and disposition |
+| --- | --- | --- |
+| `CLAUDE.md`, `GEMINI.md` | `7c5139830d7d → 38a66b003d79`, `11edc5fde61f → 3f2be3c47fb5` | Factory. Claude and Codex share the first. Antigravity reads both. Reload together. |
+| `.claude/skills/pairs/`, in order `SKILL.md`, `pair.md`, `desk.md` | `2f99777837d5 → f9e90d21d792`, `1be9b3ee9f4f → a935a9c28803`, `8d097f8166d9 → 8ace0188eaf6` | Same directory through `.agents/skills/pairs`. Verified locally. Session owners must inventory pinned, copied or cached instructions elsewhere. |
+| `.codex/config.toml`, `.agents/hooks.json`, `.agents/skills.json` | Unchanged `303217d5dbf4`, `2309d65b63b7`, `c67b47ed2168` | Client owners retain trust settings, existing hooks, notice limits and watcher separation. No root override. |
+| [Operating notes](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), [Pairs](../../factory/pairs.md), [mailbox](../../factory/mailbox.md) | `ed30b5db4290 → 0af305148c76`, `925f679987e0 → fe14054fa9d9`, `6867443bb404 → ea15f56f5fe3` | Factory. One table, one participant procedure. [Peer](../../factory/pair-receive.md) and [dispatcher](../../factory/dispatch-mailbox.md) guides retain recovery. [Q227](../../factory/proposals/pairs-review.md) is historical. |
+| [Factory](../../factory/README.md), [test guide](../../lib/README.md#tests), brief and review templates | `092d42c20f28 → f433bdbb574b`, `681781228e9b → dd0e0e5003c6`, `e9631d66e235 → 6d0f392c349c`, `793d241364b9 → 8f3c06c9046a` | Factory. Only future instructions change. Preserve admitted briefs, approvals, frozen copies, stronger constraints, model choices and reviewer identity. |
+| Assignment generation | [Wording](../../factory/rules/pair_dispatch.py), standing starts and ordinary fallback, blanket work, verified intake and campaign rehearsal at the combined pin | Factory and B1 operator. Previous signed editions rederive their original wording. New verified drafts cannot choose the previous text. No new queue, campaign, cap or approval authority. |
+| Protected dispatcher | Installed `83ca50336cecdfde68a816900ec010b65387d0d197f1f3ff02923e2290ee4988`. Base build `58e49aed113bb4c44d1d0921b81e0dc33096186aa0d5930d46f2486fd861f29b`. Candidate `e5dcb9fc3a49f33651d8da82e18b48aacdf6044ba6ebb5e7d9b733799137b119` | B1 operator owns the single protected installation, independent pin and fallback. No trial executable belongs in service. |
+| User and dispatcher ITL | Both `804ed2845e2e`, SHA-256 `964e9006f4076c41aefbd74d4fa12061ee46d3b43a19d75d46c0420db9117d99` | Core C1. Retain these for the demonstrated fixed paths. Require the owner to verify real access, history and gaps on the final cut. |
+
+**Reuse decision.** Q198 `68999fad25bf`, Q219 `5ad0bd138692`, Q222 `38a2f01a37b7`,
+Q191 `56e559d7722c`, Q227 `8a3921bfc34e`, Q229 `fa3841745099` and Q244 `2590063e0eef`
+are ancestors. Reused the exact JET-reviewed Q247 `edaf41089a2571bd9ec28c42971ecfc5781ee040`
+over `6ffcdc442d5545c6119c7d311d33caabd56a8d0d`, integrated via `acd0da2a3587`.
+`factory change show` placed it on develop with no follow-up on record. Both ITL copies answered
+`itl work list --kind PairHandoff --key revision=REV` identically. Four rows included the same
+range at sequences 37041 and 37065, each followed by closure. `itl why REV --collaboration`
+reported `pair-evidence-unavailable` on both. Use the indexed records for coverage and JET's
+review for the verdict. A report state alone supplies no approval.
+
+**Recheck at the cut.** The base includes Q119 `1b84a2efdbfa`, Q120 `244cf525a72d`,
+Q190 `4a2946cdc801`, Q201 `eff323f58ab4`, Q224 `deda97d28875` and Q225 `2127c7613e7d`.
+Q199 `5931800bf740`, Q223 `8e6741b3ec51` and Q246 `b974bd7c507d` are in source.
+The integration checkout reached `9369d671f05b1ce1b84381744212d72c58feb070` by 00:13 UTC.
+It also includes Q238 `b50a4cddfcf6`, Q239 `b243a9542d02`, Q249 `598bbe16186c` and Q252
+`fb468ce1a1e7`. The protected bundle inputs still matched the base. The named retry reader,
+guard reader, selection code and test register moved. Recheck the merged behavior and all
+changed inputs before any switch. The writer reserved the preview for this run's watcher.
+No follow-on or group 250 work was started here. Their dispositions remain with the issuing owners.
+
+## What the checks establish
+
+The isolated timing-only baseline SHA-256 was `f7dbf8225c802fc04a4f3a82582c8db406f9fae568a47bc2ca62ac308150314e`.
+Each scope was previewed before launch. The combined selection had no possible redraw, nine high
+methods in the three automatic suites and no other high inclusions. [Controlled invocations](../../lib/tools/test_quick_only.py)
+used a simulated launch boundary. A refusal created no worker, build, replay, timing update or pass receipt.
+
+| Input | Ordinary command or prior evidence | Guarded outcome |
+| --- | --- | --- |
+| Preview draws a tier skip, actual draw selects a high default method | Equal totals hide the swap | Zero launches. The refusal names the drawn selector. Reverse the swap and one worker reports a skip. |
+| Edited high method or named mandatory suite | Whole-file or edit exemption could retain it | Zero launches. The original log keeps all 20 conflicts when the short answer shows three. |
+| Automatic mandatory suites | One ordinary selection includes all three | One guarded worker batch. Explicit `--no-slow-exceptions` stopped the high automatic control in both wrappers. |
+| Minimum exactly 0.2, short history or new method beside a filtered sibling | Eligible without proof of speed from a short history | Eligible. Keep the filtered sibling out. A wholly filtered selection keeps its own empty draw. |
+| Lost isolated timings beside warm home or failed parent read | Existing stops | Zero launches. No fallback. Slow, whole and Rust-only requests remain outside this mode. |
+
+**Evidence and measurement.** Run `90df6743afe24a449fa90c5348f22d38` covered the combined source.
+The tested and ending trees matched. Guarded `run --changed --from BASE --only python` passed
+313 suites, 3,265 executions, 15 skips, no retries and 240 saved cases. The separately listed
+Rust `tiers.rs` tests both passed with 15 offline dependencies checked against `lib/Cargo.lock`.
+This was a standalone test binary. The full Cargo build, slower suite, full history and promotion
+run were not performed. The Factory change check for the second change, `bf28f85e4847473e92527690be1fc604`,
+passed 312 suites, links, retired names, register and 240 replays. The first change's Python check
+was `7bcef28a6f9646a28f41b9acc194ffb6`. Keep those ranges separate.
+
+Use the authorized run folder from this session's scratch copy, `b2/combined/runs`, as `ITL_TEST_RUNS`.
+This is the worker citation and the [reviewer's lookup](../../verification/experiments/tokens-review-test-claims/README.md#check-one-claim).
+
+```sh
+run=90df6743afe24a449fa90c5348f22d38
+rev=92f7a527e07fa2a3bcda8b7e585a211c8234cbc6
+test=lib/tools/test_quick_draw.py::QuickDraw.test_the_handoff_keeps_the_exact_filter_and_separates_guard_links_from_selectors
+python3 factory test named "$test" --run "$run" --rev "$rev" --json
+python3 factory test handoff "$run" --rev "$rev" --test "$test" --full
+```
+
+My readback showed a covered first pass on attempt 1 in the tool profile, unit tier,
+without timing samples. In the same run the filtered established-suite history guard was absent.
+Requesting the base instead left both claims unknown. Independent review remains due.
+The [fixture](../../lib/tools/test_quick_draw.py)
+had 8 filtered names with the draw and 9 without. Default registrations changed from 3 to 4.
+One other tier, one duplicate, zero selection-only and three unmatched stayed fixed.
+Four links named three guards. The real selection filtered 2,405 default registrations and
+25 unmatched names. 62 guard links matched, eight distinct selectors stayed filtered.
+The handoff above retains the list and IDs. No inference about token savings or end-to-end
+timing follows. The [review procedure](../../.claude/skills/pairs/pair.md#check-the-evidence)
+uses Q221's separate operations, inputs, units and timed boundaries in the existing review.
+
+**First failures.** Development run `206a38359cfd4a3c811cb3c8dd6819fa` at `49fd5a808b96`
+caught a stale name entering `run.json`. A digest now binds the separate private name list.
+The original named-test guard passed unchanged. The broader run exposed a misplaced CDN
+stand-in, fixture home and socket length problems. Kept isolated scratch, used the fixture's
+own home and directory-relative socket marker, and removed the unrelated stand-in from the
+test environment. A nested sandbox also prevented workflow probes. The final checks used
+ordinary isolated workers. A guarded preview stopped an incidental slower board-test edit
+at 0.202 seconds. That method stays unchanged. No refused workload was launched.
+
+- Escapes none
+
+## Reader qualification and handback
+
+[Rehearsal](../../verification/experiments/pairs-adoption/qualify.py) for each of `codex`, `claude`
+and `agy`, using the reviewed paths as read-only inputs. Use isolated home, state, stores,
+cache and the assigned private scratch. The script builds a new disposable journal and signer
+for every client. It copies binaries and runs only the copies with invented recipients.
+
+```sh
+python3 verification/experiments/pairs-adoption/qualify.py CLIENT \
+  --previous /usr/local/lib/itl-pairs/dispatch \
+  --user-itl /home/filip/.local/bin/itl --protected-itl /usr/local/lib/itl-pairs/itl
+```
+
+Two passes per client produced identical results. Worker, reviewer, advisor, actions, log and
+watcher saw their own view. Each journal had exactly two approved recipients, one conditional
+hold, four signed receipts, six offers and six decisions. No extra events, leaked bodies in
+mailbox output or missing obligations were observed. The old reader reported an availability
+gap. A lost ID read on the old version and lost collection on the candidate recovered on the
+candidate. Both could reread the acknowledged fixed IDs. Evidence includes missing reader,
+unreadable and paginated advice, interrupted cutoff, late arrival, changed revision after review
+and one-sided closure. The [reader controls](../../factory/test_dispatch_mailbox.py) also cover
+changed owner, expiry and delayed notice. Simulated membership and writer observations cannot
+establish live authentication, holds, transport delivery or integration.
+
+**One switch, still held.** No common freeze receipt, last outgoing event, independently
+qualified return reader or reload evidence is established here. Retain the last working
+installation and previous instructions. The last safe return is before any incompatible
+activation or new terms. The old reader alone is insufficient for the mailbox.
+
+1. Migration owner `planning:16` reconciles this exception with the common freeze receipts.
+   Dispatch `main:18` and the recipients account for every existing offer, conditional start,
+   unknown relay, hold, approval, stopped owner and unfinished review. Integration `main:0`
+   alone seals the writer line, queues and outstanding effects. Preserve restrictions and
+   publication holds. The independent reviewer checks the exact combined head and merged delta.
+2. At an authorized pause record the last outgoing receipt, fixed expected recipients and holds,
+   tested return point and UTC. B1 rebuilds with `python3 factory/dispatch_bundle.py NEW_FILE`
+   and independently checks its digest. The administrator must replace the protected
+   `/usr/local/lib/itl-pairs/dispatch` in place under existing custody with the compatible ITL,
+   pin and journal. Revalidate approvals invalidated by activation. C1 checks both readers on
+   the same history. Bind the reviewed checkout, settings, templates and skills and reload every
+   consumer together. A mismatch keeps service paused.
+3. A second reader checks every effect and hold against the fixed list. For any loss, duplicate,
+   unexpected launch, unsupported pass or failed scan, preserve first evidence and stop.
+   Use [compatible recovery](../../factory/mailbox.md#operator-checks-and-rollback) or repair forward.
+   Never replay a send, reset the journal, restore grants or infer review.
+4. Record the first genuine authorized migration assignment through receipt, review, delta,
+   inclusion and closure. Verify each client's loaded version, each role, interruption recovery,
+   displaced lookups and any rechecks. Only then confirm retirement with the owners.
+   No automatic reopening follows.
