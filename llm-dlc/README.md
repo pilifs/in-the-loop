@@ -610,7 +610,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5543 | 7467 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5547 | 7468 | open |
 | the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1239 | 5937 | open |
 
 **Every other session:**
@@ -638,7 +638,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-26 23:57 UTC | [b97e9627-95c9-4e67-9a18-0295730d203a](traces/b97e9627-95c9-4e67-9a18-0295730d203a/summary.md) | 3 | 13 | open |
 | 2026-12-26 23:57 UTC | [01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03](traces/01a2b4a7-dbd5-7c31-bcac-dc07cb36bc03/summary.md) | 23 | 33 | open |
 | 2026-12-26 23:57 UTC | [0b79a973-f33b-46ea-91f5-bbd8dda14368](traces/0b79a973-f33b-46ea-91f5-bbd8dda14368/summary.md) | 1 | 11 | open |
-| 2026-12-26 23:57 UTC | [01a2b4a7-d468-7103-b244-228cedc53fae](traces/01a2b4a7-d468-7103-b244-228cedc53fae/summary.md) | 8 | 7 | open |
+| 2026-12-26 23:57 UTC | [01a2b4a7-d468-7103-b244-228cedc53fae](traces/01a2b4a7-d468-7103-b244-228cedc53fae/summary.md) | 9 | 8 | open |
 | 2026-12-26 23:57 UTC | [e6c06adf-80a7-4ece-a4b0-39cfa84d877f](traces/e6c06adf-80a7-4ece-a4b0-39cfa84d877f/summary.md) | 2 | 18 | open |
 | 2026-12-26 23:57 UTC | [01a2b4a7-cc08-7353-afeb-972e204de7f7](traces/01a2b4a7-cc08-7353-afeb-972e204de7f7/summary.md) | 24 | 22 | open |
 | 2026-12-26 23:57 UTC | [0b233af2-1f61-4c4c-8cd7-7dff06de9654](traces/0b233af2-1f61-4c4c-8cd7-7dff06de9654/summary.md) | 4 | 13 | open |
@@ -659,7 +659,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-25 14:48 UTC | [01a2adab-dde9-7d93-b725-4f462a191226](traces/01a2adab-dde9-7d93-b725-4f462a191226/summary.md) | 2 | 1 | open |
 | 2026-12-25 14:46 UTC | [01a2adaa-7a21-72f0-a4e5-6065374fd151](traces/01a2adaa-7a21-72f0-a4e5-6065374fd151/summary.md) | 11 | 5 | open |
 | 2026-12-25 02:02 UTC | [bccebfea-366d-4c22-a3ec-563bf0c457c6](traces/bccebfea-366d-4c22-a3ec-563bf0c457c6/summary.md) | 15 | 27 | open |
-| 2026-12-25 01:34 UTC | [01a2aacb-c145-78b2-ab92-620c93827a7a](traces/01a2aacb-c145-78b2-ab92-620c93827a7a/summary.md) | 12 | 10 | open |
+| 2026-12-25 01:34 UTC | [01a2aacb-c145-78b2-ab92-620c93827a7a](traces/01a2aacb-c145-78b2-ab92-620c93827a7a/summary.md) | 18 | 11 | open |
 | 2026-12-25 00:41 UTC | [b849930f-3079-4855-858d-d433ad6435d3](traces/b849930f-3079-4855-858d-d433ad6435d3/summary.md) | 29 | 65 | open |
 | 2026-12-25 00:41 UTC | [01a2aa9f-e107-74b2-ab0a-99cace6d752d](traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 44 | 79 | open |
 | 2026-12-24 21:48 UTC | [Tmux agent monitor findings review](traces/b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | 50 | 24 | open |
