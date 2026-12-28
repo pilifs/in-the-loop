@@ -195,6 +195,14 @@ selector drew nothing. No tests or bundled replays ran. Read the saved log named
 before it rotates. Never rerun for the missing names. Add `--no-slow-exceptions` alongside
 `--quick-only` at both steps if all slower methods are excluded. Independent checks keep their own results.
 
+For a broad check, carry the same `--python-jobs N` from preview to either Factory command.
+It limits concurrent Python test workers. Replays, Rust and the other checks have separate costs.
+For an explicitly Python-only change or series include `--only python` at both steps.
+The usual replay selection still applies. Check reached Rust targets separately within the assignment.
+The short answer marks this restriction and `change check` leaves the commit hint out.
+The JSON records explicit limits in `requestedPythonJobs` and `requestedOnly`
+(under `tests` for `change check`), including on refusal. These are what you requested.
+
 **Selected for remeasurement** lists the exact `file.py::Class.test_method` names drawn for this invocation.
 Selection alone says nothing about execution. A case can skip, fail, pass on retry or never start.
 The same names appear in `--json` under `selectedForRemeasurement` for `test run` and
@@ -251,6 +259,9 @@ includes the check on all three automatic suites. Compare `scopeSha256` to catch
 or targets even if the counts agree. Earlier requests can identify the policy without this digest.
 Check `bases`, `only`, `rustTestFilter` and [timing inputs](../lib/README.md#how-changed-tests-are-selected)
 separately. A missing or invalid request leaves the policy unknown even when the method passed.
+Compare `invocation.pythonJobs` with the preview's Python worker limit. This value comes
+from the run receipt and can be null, including for an empty selection. It says nothing
+about actual concurrency or peak memory.
 
 For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), read each method's `selection`.
 `filtered` means the quick filter excluded it, even when the whole file disappeared. `drawn` means remeasurement.

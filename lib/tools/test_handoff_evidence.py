@@ -121,6 +121,20 @@ class Handoff(unittest.TestCase):
         q.update(drawCount=0, run=self.other)
         check(None, "quick policy unknown")
 
+    def test_only_the_receipt_can_identify_the_python_worker_limit(self):
+        g = self.g
+        for workers in ({"python": 4}, {}, None, "private", {"python": True}, {"python": -1}, {"python": "private"}):
+            g.doc["workers"] = workers
+            report = self.read(selectors=[g.selector])
+            direct = tests.named(g.selector, run=g.run, rev=g.rev)
+            info = report.data["runs"][0]["invocation"]
+            self.assertEqual(direct.data["invocation"], info)
+            self.assertEqual(info["pythonJobs"], 4 if workers == {"python": 4} else None)
+            for answer in (direct, report):
+                self.assertEqual("Python worker limit 4" in cli.render(answer), info["pythonJobs"] == 4)
+                self.assertIn("first pass", cli.render(answer))
+                self.assertNotIn("private", cli.render(answer, as_json=True))
+
     def test_receipt_counts_survive_a_lost_filter_without_naming_unverified_methods(self):
         g = self.g
         self.second()

@@ -233,9 +233,10 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
 def _quick_request(info):
     if "quickRequest" not in info:
         return ""
+    jobs = f" · Python worker limit {info['pythonJobs']}" if info.get("pythonJobs") else ""
     request = info["quickRequest"]
     if request is None:
-        return " · quick policy unknown"
+        return " · quick policy unknown" + jobs
     policy = {"ordinary": "ordinary quick run", "quick-only": "--quick-only",
               "no-slow-exceptions": "--quick-only --no-slow-exceptions"}[request["policy"]]
     language = " --only " + request["only"] if request["only"] else ""
@@ -244,7 +245,7 @@ def _quick_request(info):
     comparison = " · comparison unknown" if bases is None else ""
     if bases:
         comparison = " · against " + ", ".join(bases)
-    return f" · {policy}{language}{filtered}{comparison}"
+    return f" · {policy}{language}{filtered}{comparison}{jobs}"
 
 
 def _draw_summary(info):
@@ -262,7 +263,7 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
     pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
     what is missing. Recorded quick choices and timings describe selection only. --json includes the tested tree,
-    coverage, quick policy, scope digest and inputs when recorded, and attempt references. Uncovered observations give no credit.
+    coverage, quick policy, scope digest, Python worker limit when recorded, and attempt references. Uncovered observations give no credit.
     Check drawGap for a missing order or a conflict with method choices. Exit 0 needs a first pass of every test.
     No log or other run is read, and nothing runs."""
     if not tests:
@@ -418,7 +419,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
-    Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and structured evidence.
+    Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and Python worker limit.
     A missing or inconsistent filter list leaves only the receipt's recorded counts and a gap.
     Check invocation.drawGap before relying on the draw order.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
@@ -642,21 +643,49 @@ def said(run: Said, seconds: float, *, failures_first=False, with_draw=True) -> 
     return show_draw(lines, data) if with_draw else lines
 
 
-def quick_flags(quick_only, no_slow_exceptions):
+def quick_flags(quick_only, no_slow_exceptions, python_jobs, only):
     if no_slow_exceptions and not quick_only:
         raise Refused("--no-slow-exceptions requires --quick-only", WRONG)
+    flags = []
+    if quick_only:
+        flags.append("--quick-only")
     if no_slow_exceptions:
-        return ("--quick-only", "--no-slow-exceptions")
-    return ("--quick-only",) if quick_only else ()
+        flags.append("--no-slow-exceptions")
+    if python_jobs is not None:
+        try:
+            limit = int(str(python_jobs))
+        except ValueError:
+            limit = 0
+        if limit <= 0:
+            raise Refused("--python-jobs needs a positive integer", WRONG)
+        flags.extend(("--python-jobs", str(limit)))
+    if only is not None:
+        if only != "python":
+            raise Refused("Use --only python for a Python change check. See lib/README.md for Rust alone.", WRONG)
+        flags.extend(("--only", only))
+    return tuple(flags)
+
+
+def requested_limits(lines, data, python_jobs, only):
+    """Keep explicit limits visible even on refusal. A request cannot establish how many workers ran."""
+    if only:
+        lines[0] += " · Python only · check Rust separately"
+        data["requestedOnly"] = only
+    if python_jobs is not None:
+        lines[0] += f" · requested Python worker limit {int(python_jobs)}"
+        data["requestedPythonJobs"] = int(python_jobs)
 
 
 @command("test run", START, replaces=["test_costs.py run --changed"])
-def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False, no_slow_exceptions=False):
+def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False, no_slow_exceptions=False,
+              python_jobs: "N" = None, only: "python" = None):
     """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
     longer and the whole recorded history. Only the user decides when those run. A named whole suite bypasses filtering.
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
+    Use the same --python-jobs N at preview and launch to limit Python test workers.
+    With a change or series, --only python leaves Rust checks separate. Keep any required replays.
     Use --full or --json on the original call for all affected timing names and discovery gaps.
     Quick-only assignments require preview and --quick-only to stop the whole request on a retained slow Python method
     or an uncertain conflict. Add --no-slow-exceptions to check even the three automatic suites. Rust timings are outside this check.
@@ -665,13 +694,14 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     See lib/README.md for recovery."""
     if quick_only and slow:
         raise Refused("--quick-only and --slow cannot be combined", WRONG)
-    if files and (from_ or slow):
-        raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
+    if files and (from_ or slow or only is not None):
+        raise Refused("name test files, or choose by the change with --from, --only python or --slow", WRONG)
     began = time.monotonic()
     which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
-    done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions), slow=True)
+    done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions, python_jobs, only), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
+    requested_limits(lines, report, python_jobs, only)
     details = keep_refusal(done, report)
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"

@@ -83,6 +83,9 @@ def _invocation(doc, covered, inventory):
                 result=result if result in ("clean-pass", "verified-retry", "failed/incomplete", "incomplete") else None)
     if scope in quick:
         info["quickRequest"] = None
+        workers = doc.get("workers")
+        limit = workers.get("python") if isinstance(workers, dict) else None
+        info["pythonJobs"] = limit if type(limit) is int and limit > 0 else None
     if "quickSelection" not in doc:
         info["selectionGap"] = "not a quick selection" if scope in other else "selection not recorded"
         return info, {}, set()

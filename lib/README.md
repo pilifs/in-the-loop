@@ -2049,6 +2049,11 @@ python3 lib/tools/test_costs.py run --changed --from "$base" --quick-only --dry-
 python3 factory change check --from "$base" --quick-only
 ```
 
+To limit concurrent Python test workers, add `--python-jobs N` with a positive integer
+to both commands in either example. Allow separately for replays, Rust and other Factory
+checks. If the series check covers Python alone, add `--only python` to both commands.
+The preview still identifies reached Rust targets. Check them separately under the assigned limits.
+
 `--quick-only` checks the actual Python selection **after** the draw.
 If a retained default-tier method has three readings strictly above
 200 ms, or the runner cannot resolve a possible conflict, the whole
@@ -2180,6 +2185,8 @@ requested Rust filters, reached targets and Cargo binaries, and the reached Pyth
 before timing exclusions. File order and worker counts do not matter. A different digest means
 the scopes differ. Without it, keep the original file and target lists for comparison.
 A match says nothing about file contents, draw or execution. Check the revision and attempts separately.
+The preview gives the Python worker limit separately. Compare it with `invocation.pythonJobs`
+from the receipt's `workers.python`. An empty selection can leave this unknown.
 
 The private `quickSelection.request` also records the policy, language choice, presence of a Rust
 test filter and comparison commits. Use a full Git ID for `--from`. A named file has an empty `bases` list.

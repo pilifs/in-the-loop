@@ -124,7 +124,8 @@ For a current change or hand-resolved merge omit `--from BASE` to compare every 
 | Full slower run | Only the user decides when to run `python3 lib/tools/test_costs.py run --changed --from BASE --slow` on the integrated line with full recorded history. BASE is the last covered commit. The old spelling `--indirect` has the same restriction. No agent initiates either, including through delegation, at review, merge or landing. |
 
 These quick-only examples cover default-tier requests. Use the applicable procedure for another tier or Rust alone.
-The guard checks Python. Inspect any accompanying Rust targets separately. A slower method has three valid
+The guard checks Python. Keep any [Python worker limit or language restriction](../lib/README.md#how-changed-tests-are-selected)
+the same at preview and launch. Inspect any accompanying Rust targets separately. A slower method has three valid
 retained times **all above 0.2 seconds**. Exactly 0.2 is within the limit. A shorter history can allow selection
 without establishing speed. Tier skips still apply. Preserve discovery of genuine new tests.
 

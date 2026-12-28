@@ -112,12 +112,15 @@ def said_check(name: str, run: Said, *, with_draw=True) -> list[str]:
 
 
 @command("change check", replaces=["test_costs.py run --changed", "doc_links.py --changed", "retired.py check", "test_costs.py lint"])
-def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
+def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False,
+          python_jobs: "N" = None, only: "python" = None):
     """Check the quick tests, links, retired names and register, and show related defects.
 
     Lost timings or an uncertain edit that could expand the quick selection stop the tests before launch.
     Use --full or --json on the original call for all affected timing names and discovery gaps.
     Quick-only assignments require preview and --quick-only on the actual Python draw.
+    Keep --python-jobs N at both steps to limit Python test workers. --only python leaves Rust checks
+    separate. Neither option limits the other checks or removes the runner's replay obligations.
     Add --no-slow-exceptions to check even the three automatic suites. A refusal
     stops the tests and bundled replays. The independent checks still report their own results.
     Check the original log for any refused draw and filter counts. Never redraw to recover them.
@@ -126,7 +129,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
     execution unknown. These results are advisory and do not change the exit code."""
     # A clean merge can have no resolutions and still bring in tests from both parents.
     # Use the runner's selection, which also includes both sides of a rename.
-    flags = tests.quick_flags(quick_only, no_slow_exceptions)
+    flags = tests.quick_flags(quick_only, no_slow_exceptions, python_jobs, only)
     try:
         files = load("test_costs").changed_paths(ROOT, from_)
     except (SystemExit, OSError, UnicodeError) as no:
@@ -141,6 +144,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
     # Leave the draw until the failure details and guard notices are in place.
     lines = [line for name, run in done.items() for line in said_check(name, run, with_draw=False)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
+    tests.requested_limits(lines, data["tests"], python_jobs, only)
     report = tests.account(done["tests"].text)
     details = tests.keep_refusal(done["tests"], data["tests"])
     for key in ("replaySummary", "selectedForRemeasurement", "quickOmissions"):
@@ -157,7 +161,7 @@ def check(*, from_: "REV" = None, quick_only=False, no_slow_exceptions=False):
             lines[0] += f" · run {run}"
     return Answer(tests.show_draw([*lines, *lessons], report), data, code=NO if stop else 0,
                   details=details,
-                  next="test add FILE ..." if stop == ["test register"] else "" if stop else "change commit -m SUMMARY -m PARAGRAPH")
+                  next="test add FILE ..." if stop == ["test register"] else "" if stop or only else "change commit -m SUMMARY -m PARAGRAPH")
 
 
 def receipt_of(run: Said) -> dict:

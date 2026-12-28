@@ -11,6 +11,18 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Both Factory commands can keep the preview's Python worker limit and explicit language restriction. Only the receipt establishes the configured worker limit for a saved run.",
+      "tests": [
+        "lib/tools/test_quick_only.py::Refusal.test_factory_forwards_the_previewed_worker_limit_and_marks_python_only_coverage",
+        "lib/tools/test_quick_only.py::Refusal.test_invalid_worker_or_language_choices_cannot_launch_another_scope",
+        "lib/tools/test_quick_draw.py::QuickDraw.test_the_worker_limit_is_separate_from_scope_draw_and_actual_worker_count",
+        "lib/tools/test_handoff_evidence.py::Handoff.test_only_the_receipt_can_identify_the_python_worker_limit"
+      ],
+      "reason": "Compare launch arguments and independent checks, including a real refusal and a simulated success. Vary the worker limit at fixed scope and the saved worker record at fixed attempts. A recorded limit cannot prove actual concurrency, memory use or Rust coverage.",
+      "alternative": "lib/tools/test_quick_only.py::Refusal.test_both_factory_wrappers_report_the_stop_and_other_checks"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Preview and launch can distinguish equal-sized requests before filtering without exposing the paths or tying the scope to a random draw.",
       "tests": [
         "lib/tools/test_quick_draw.py::QuickDraw.test_scope_compares_pre_filter_targets_rosters_and_rust_binaries_without_a_second_draw",

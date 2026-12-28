@@ -71,7 +71,7 @@ class QuickDraw(unittest.TestCase):
         return failed, flaky, suites
 
     def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None, quick_only=False,
-               no_slow_exceptions=False, parents=("base",)):
+               no_slow_exceptions=False, parents=("base",), python_jobs=1):
         self.random.reset_mock()
         self.shuffle.reset_mock()
         self.random.side_effect = rolls
@@ -86,7 +86,8 @@ class QuickDraw(unittest.TestCase):
         request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=parents)
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
             code = test_costs.run_tier("default", self.inventory, self.root, dry_run=preview, workload="fixture",
-                                       quick_only=quick_only, no_slow_exceptions=no_slow_exceptions, **request)
+                                       quick_only=quick_only, no_slow_exceptions=no_slow_exceptions,
+                                       python_jobs=python_jobs, **request)
         self.assertEqual(self.random.call_count, len(rolls))
         self.shuffle.assert_called_once()
         return tests.Said(code, out.getvalue(), self.root / "log")
@@ -317,6 +318,24 @@ class QuickDraw(unittest.TestCase):
         self.assertEqual(json.loads(line.split(" · ")[1]), doc["quickSelection"]["request"])
         self.assertEqual(doc["selected"], [self.a])
         self.assertEqual(self.workers, [[self.a]])
+
+    def test_the_worker_limit_is_separate_from_scope_draw_and_actual_worker_count(self):
+        self.times[self.a][self.name] = [0.01]
+        requests = []
+        for limit in (1, 4):
+            preview = self.invoke([], preview=True, files=[self.a], python_jobs=limit, quick_only=True)
+            self.assertIn(f"Python worker limit · {limit}", preview.text)
+            actual = self.invoke([], files=[self.a], python_jobs=limit, quick_only=True)
+            run = tests.account(actual.text)["run"]
+            doc = json.loads((run_evidence.home()/run/"run.json").read_bytes())
+            self.assertEqual(doc["workers"]["python"], limit)
+            requests.append(doc["quickSelection"]["request"])
+            with patch.object(guard_evidence, "revision", return_value=("c"*40, "c"*40)):
+                handoff = tests.test_handoff(run, rev="c"*40)
+            self.assertEqual(handoff.data["runs"][0]["invocation"]["pythonJobs"], limit)
+            self.assertIn(f"Python worker limit {limit}", cli.render(handoff))
+        self.assertEqual(requests[0], requests[1])
+        self.assertEqual(self.workers, [[self.a], [self.a]])
 
     def test_edits_are_per_method_and_discovery_does_not_assert_membership(self):
         names = ("Twin.test_first", "Twin.test_second")

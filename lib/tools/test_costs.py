@@ -1769,7 +1769,7 @@ def run_tier(
                                                named=bool(files))
             if stop and dry_run:
                 quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
-                                         once if changed else {}, changed_scope)
+                                         once if changed else {}, changed_scope, python_jobs)
         if selection:
             selection["draw"] = again
             selection["omissions"] = quick_tests.omission_groups(filtered, doc["python"][:registered], doc["python"][registered:])
@@ -1798,7 +1798,7 @@ def run_tier(
 
     if dry_run and selection is not None and only != "rust":
         quick_tests.show_preview(Path(root), reached, runs, doc["python"][:registered], selection, known,
-                                 once if changed else {}, changed_scope)
+                                 once if changed else {}, changed_scope, python_jobs)
     if part:
         if not runs and not replay_only:
             if dry_run:
@@ -2150,7 +2150,8 @@ def main(argv=None):
                         "machine's, at most 4, and one per 1.5 GB of $VERIFY_MEMORY_LIMIT_MB); 1 is plain cargo "
                         "test, one binary after another")
     r.add_argument("--python-jobs", type=int, default=PYTHON_JOBS, metavar="N",
-                   help=f"Python test files at a time (default {PYTHON_JOBS}); 1 is one after another")
+                   help=f"Python worker limit (default {PYTHON_JOBS}). Use the same limit at preview and launch. "
+                        "This does not limit the separate replay or Rust processes")
     r.add_argument("--no-retry", action="store_true", help="what fails is not run a second time")
     r.add_argument("--quick-only", action="store_true",
                    help="with files or --changed/--from, refuse the entire request before launch for a retained slow "

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T02:59:28.448Z",
-  "duration_seconds": 11971,
+  "ended": "2026-12-28T03:04:27.780Z",
+  "duration_seconds": 12270,
   "stats": {
     "turns": 8,
-    "api_calls": 1130,
-    "tool_calls": 2060,
-    "tool_errors": 58,
+    "api_calls": 1159,
+    "tool_calls": 2117,
+    "tool_errors": 60,
     "compactions": 7,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 2054847,
-      "output_tokens": 389148,
-      "cache_read_input_tokens": 224759032,
+      "input_tokens": 2115040,
+      "output_tokens": 399724,
+      "cache_read_input_tokens": 230518779,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1116,
-    "Bash": 839,
-    "apply_patch": 105
+    "exec": 1145,
+    "Bash": 861,
+    "apply_patch": 111
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -76,6 +76,7 @@
     "lib/tools/test_quick_history.py",
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
+    "llm-dlc/operating-notes.md",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
     "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
     "llm-dlc/regressions/strategies/named-tests.json",
@@ -199,24 +200,24 @@
     {
       "index": 7,
       "started": "2026-12-28T02:52:29.997Z",
-      "ended": "2026-12-28T02:59:28.448Z",
+      "ended": "2026-12-28T03:04:27.780Z",
       "turns": 1,
-      "api_calls": 43,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 149698,
-        "output_tokens": 14172,
-        "cache_read_input_tokens": 4706816,
+        "input_tokens": 209891,
+        "output_tokens": 24748,
+        "cache_read_input_tokens": 10466563,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 158755
+      "peak_context_tokens": 218716
     }
   ],
   "log": {
-    "sha256": "f886f747082dc8f81d7a29bddc4d27eb888958a4f19a2ca573b4fcfb0c0609d2",
-    "bytes": 17440858,
-    "lines": 8944,
+    "sha256": "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10",
+    "bytes": 17944159,
+    "lines": 9166,
     "gzip_bytes": null,
-    "cutId": "637cb299f5d2bff3b7f3755341ee82e8985d306d2288c164f331f5007c0119a0",
+    "cutId": "5ef38badf8f569d5e6d71bb02bd435252c0614c214a4a9fb5baa358a91c7eea4",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -453,6 +454,14 @@
       "summary": "Check the Pairs desk and writer at the fixed migration stop",
       "body": "The operator can pin a private desk export alongside the independent recipient and hold list. Verify the repository, writer and work journal at both ends of the comparison. Reconstruct review ranges and inclusion from the agreed history at the original observation time. Keep older comparisons explicit about missing desk evidence.\n\nThe Codex rehearsal retained an uncovered revision and distinguished a closed partner from a current review. Run 105ce1b21793402e9406f778c9a02563 passed 43 focused checks. Python series cfcd5669b4a245799305a2a514722750 passed 318 suites and 240 replays with eight slower guards filtered. Both standalone Rust tier tests passed. No live switch.",
       "log_sha256": "f886f747082dc8f81d7a29bddc4d27eb888958a4f19a2ca573b4fcfb0c0609d2"
+    },
+    {
+      "change_id": "mnknsntqynmylmxotrpzvomsuvrsznqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry Python test limits from preview through Factory and handoff",
+      "body": "Broad quick-only checks needed the shared runner to keep Python workers within the inline memory budget. Both Factory commands now accept --python-jobs and support explicitly Python-only changes. Mark Rust checks as separate, including on refusal. Show the receipt's worker limit in each named lookup and handoff without changing the scope digest.\n\nFactory run 6506acdeed5e435e9dbe1d6fa3d93fdc passed 77 focused checks. Factory change check 14c8aa0c000d483ea915cefc463059ab matched the preview at five workers, passed 318 suites and 240 replays, and left eight slower guards filtered. Both standalone Rust tier tests passed. The full Cargo build and slower tests remain unrun.",
+      "log_sha256": "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10"
     }
   ],
   "logs": {
@@ -714,6 +723,15 @@
       "lines": 8944,
       "gzip_bytes": null,
       "cutId": "637cb299f5d2bff3b7f3755341ee82e8985d306d2288c164f331f5007c0119a0",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10": {
+      "url": null,
+      "bytes": 17944159,
+      "lines": 9166,
+      "gzip_bytes": null,
+      "cutId": "5ef38badf8f569d5e6d71bb02bd435252c0614c214a4a9fb5baa358a91c7eea4",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

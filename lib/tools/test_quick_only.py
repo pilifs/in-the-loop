@@ -375,6 +375,50 @@ class Refusal(test_quick_history.QuickFixture):
                 self.assertIn(fixed+"::"+self.slow, shown[0])
                 self.assertEqual(cli.run([*words, strict[-1]], err=lambda _: None), 2)
 
+    def test_factory_forwards_the_previewed_worker_limit_and_marks_python_only_coverage(self):
+        flags = ["--quick-only", "--no-slow-exceptions", "--python-jobs", "4", "--only", "python"]
+        preview = self.invoke("--changed", *flags, "--dry-run")
+        self.assertEqual(preview.code, 1)
+        self.assertIn("Python worker limit · 4", preview.text)
+        commands = []
+        ok = tests.Said(0, "ITL test evidence {\"suites\":[]}\ndefault tier: 2 of 2 passed", self.root/"log")
+
+        def tool(path, *args, **options):
+            if path == tests.RUNNER and args[0] == "run":
+                commands.append(args)
+                return self.invoke(*args[1:]) if refuse else ok
+            self.assertTrue({"--only", "--python-jobs"}.isdisjoint(args))
+            return tests.Said(0, "", self.root/"other")
+
+        with (patch.object(tests, "tool", tool), patch.object(changes, "tool", tool),
+              patch.object(tests, "handoff", return_value=([], {}))):
+            for refuse in (True, False):
+                for words in (["test", "run"], ["change", "check"]):
+                    answer = cli._answer(cli.TABLE[" ".join(words)], flags)
+                    self.assertEqual(answer.code, int(refuse))
+                    self.assertEqual(commands[-1], ("run", "--changed", *flags))
+                    self.assertIn("Python only · check Rust separately", cli.render(answer))
+                    self.assertNotIn("change commit", cli.render(answer))
+                    data = answer.data if words[0] == "test" else answer.data["tests"]
+                    self.assertEqual((data["requestedPythonJobs"], data["requestedOnly"]), (4, "python"))
+                    if refuse:
+                        self.assertIn(self.file+"::"+self.slow, data["quickStop"][0])
+                        self.assertNotIn("run", data)
+            named = tests.run_tests(self.file, python_jobs="1", quick_only=True)
+            self.assertEqual(commands[-1], ("run", self.file, "--quick-only", "--python-jobs", "1"))
+            self.assertNotIn("requestedOnly", named.data)
+            self.assertEqual(len(commands), 5)
+
+    def test_invalid_worker_or_language_choices_cannot_launch_another_scope(self):
+        with (patch.object(tests, "tool", side_effect=AssertionError("launched")),
+              patch.object(changes, "tool", side_effect=AssertionError("launched"))):
+            for words in (["test", "run"], ["change", "check"]):
+                for args in (["--only", "rust"], ["--only", ""], ["--python-jobs", "0"],
+                             ["--python-jobs", "-1"], ["--python-jobs", "two"]):
+                    with self.subTest(words=words, args=args):
+                        self.assertEqual(cli.run([*words, "--quick-only", *args], err=lambda _: None), 2)
+            self.assertEqual(cli.run(["test", "run", self.file, "--only", "python"], err=lambda _: None), 2)
+
     def test_reject_incompatible_requests_before_any_run(self):
         for args in ([], ["--whole"], ["--changed","--slow"], ["--changed","--tier","unit"],
                      ["--changed","--only","rust"], ["--test","one"]):

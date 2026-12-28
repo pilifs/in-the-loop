@@ -668,7 +668,7 @@ def _preview_rows(root, runs, rows, choices, known, scope):
             yield file + "::" + name, gap, count, least, why, tier
 
 
-def show_preview(root, reached, runs, rows, selection, known, once, scope):
+def show_preview(root, reached, runs, rows, selection, known, once, scope, python_jobs):
     """A bounded summary and the full numbered details from this same draw, on stdout only."""
     choices, possible = {}, 0
     for file, key, names in roster(rows, {r[0] for r in reached}):
@@ -708,6 +708,7 @@ def show_preview(root, reached, runs, rows, selection, known, once, scope):
     coverage = f"incomplete ({counts['incomplete']} gaps)" if counts["incomplete"] else "no gaps found"
     print(f"Quick Python preview · {scope} · {counts['high']} above {LIMIT} s in all {TRIES} samples")
     print("  Quick request · " + json.dumps(selection["request"], sort_keys=True))
+    print(f"  Python worker limit · {max(1, python_jobs)}")
     print(f"  High · {counts['automatic']} automatic in the three whole suites · {counts['other']} other quick inclusions"
           f" · {counts['other tier']} other-tier skips · {counts['uncertain']} uncertain")
     print(f"  Timing · {counts['boundary']} at boundary · {counts['short']} short · {counts['missing']} missing"
