@@ -26,6 +26,9 @@ available. JSON also gives the coverage decision and attempt references.
    Use [the reader's coverage check](../../../lib/tools/guard_evidence.py).
    Some changes to generated records still qualify. If `invocation` is
    missing, check `problem`. The reader lacks a usable receipt for this request.
+   For a quick-only claim compare [`invocation.quickRequest`](../../../factory/README.md)
+   with the preview. Check the policy, comparison bases, language limits and timing
+   inputs. A missing request leaves the guard unknown.
 2. **What ran?** Match `tests[].selector`. Credit a first pass only with
    `invocation.covered` true and `evidence` of `first pass`. Check `tier`
    and each attempt's number, profile and status in `attempts`. Keep
@@ -49,8 +52,9 @@ available. JSON also gives the coverage decision and attempt references.
   methods drawn across the run. Zero means none. A missing count leaves
   a gap. `invocation.selectionGap` explains why a readable receipt lacks
   a usable selection. The receipt's `quickSelection` groups choices by
-  file in method-name order. For the full draw in order or a draw claim
-  on an older receipt, check that run's saved [compact answer](../../../factory/README.md).
+  file in method-name order. Use `python3 factory test handoff "$run" --rev "$revision" --full`
+  for the ordered draw, exclusions and guard gaps. If an older receipt lacks
+  the order, check that run's saved [compact answer](../../../factory/README.md).
   Use `selectedForRemeasurement` for `factory test run` and
   `tests.selectedForRemeasurement` for `factory change check`. An empty
   list records no draw. A missing list adds no evidence. Keep valid

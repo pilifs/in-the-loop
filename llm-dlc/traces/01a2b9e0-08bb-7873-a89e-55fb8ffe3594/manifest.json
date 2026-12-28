@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T00:40:47.999Z",
-  "duration_seconds": 3650,
+  "ended": "2026-12-28T00:49:08.612Z",
+  "duration_seconds": 4151,
   "stats": {
-    "turns": 2,
-    "api_calls": 346,
-    "tool_calls": 629,
-    "tool_errors": 17,
-    "compactions": 1,
+    "turns": 3,
+    "api_calls": 391,
+    "tool_calls": 709,
+    "tool_errors": 18,
+    "compactions": 2,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 626015,
-      "output_tokens": 123568,
-      "cache_read_input_tokens": 77607237,
+      "input_tokens": 786585,
+      "output_tokens": 140209,
+      "cache_read_input_tokens": 83878305,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 344,
-    "Bash": 256,
-    "apply_patch": 29
+    "exec": 387,
+    "Bash": 288,
+    "apply_patch": 34
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -59,6 +59,7 @@
     "factory/test_pair_inbox.py",
     "factory/test_pairs_provider.py",
     "factory/test_queue_scope.py",
+    "lib/README.md",
     "lib/tools/handoff_evidence.py",
     "lib/tools/named_tests.py",
     "lib/tools/quick_tests.py",
@@ -69,9 +70,11 @@
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
+    "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
     "verification/experiments/pairs-adoption/qualify.py",
-    "verification/experiments/pairs-adoption/transition.py"
+    "verification/experiments/pairs-adoption/transition.py",
+    "verification/experiments/tokens-review-test-claims/README.md"
   ],
   "context_windows": [
     {
@@ -91,24 +94,38 @@
     {
       "index": 1,
       "started": "2026-12-28T00:18:44.055Z",
-      "ended": "2026-12-28T00:40:47.999Z",
+      "ended": "2026-12-28T00:43:22.868Z",
       "turns": 1,
-      "api_calls": 137,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 271903,
-        "output_tokens": 41463,
-        "cache_read_input_tokens": 28349997,
+        "input_tokens": 274898,
+        "output_tokens": 46950,
+        "cache_read_input_tokens": 30038106,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 279996
+      "peak_context_tokens": 282881
+    },
+    {
+      "index": 2,
+      "started": "2026-12-28T00:43:22.872Z",
+      "ended": "2026-12-28T00:49:08.612Z",
+      "turns": 1,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 157575,
+        "output_tokens": 11154,
+        "cache_read_input_tokens": 4582959,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 166654
     }
   ],
   "log": {
-    "sha256": "dd10fbdd5890446ff0808eac3e839ce8ccd9c7c729a0b3d558e187dae6cf1719",
-    "bytes": 5458232,
-    "lines": 2745,
+    "sha256": "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b",
+    "bytes": 6811165,
+    "lines": 3091,
     "gzip_bytes": null,
-    "cutId": "22a3ab338fe2ec7197279d32858ee0cf3eef047c79de3d54867986c716939ffd",
+    "cutId": "eb3584a6106f29d81685725f5d37d4b407ab023a37b7983d012cda2c950b8e62",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -169,6 +186,14 @@
       "summary": "Record the qualified Pairs revision and recovery boundary",
       "body": "Pin the second comparison to 446ac8b1df4703cab1ed756f5f6ab37faa5fe9fc. The handoff reproduces a first pass and an excluded method from run e204a791128a4bbbbdb7ae54df62b30e. Both stay unknown at the base. Record the writer drift, disjoint source checks and outstanding operator steps. Quick-only change check fc62163ee4bd4fc5ab334f66cb68e7eb passed the three automatic suites, 240 saved replays, guide links and retired names. Live activation remains held.",
       "log_sha256": "dd10fbdd5890446ff0808eac3e839ce8ccd9c7c729a0b3d558e187dae6cf1719"
+    },
+    {
+      "change_id": "stvyqqplwzsmtnuulxqlkzmsqppmwpqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record quick test policy and timing inputs for reviewers",
+      "body": "Distinguish ordinary, guarded and stricter selections in the private receipt and both review commands. The preview and launch hash the same bytes they each read, and retain exact comparison IDs and language restrictions when known. Keep valid observations usable if older receipts omit this metadata.\n\nGuarded Python run 043ac2d955df4b9da35e3d9ee0489662 passed 311 suites and 240 replays with the previewed inputs. Five linked guards were filtered. Both standalone Rust tier checks, register, guide and retirement checks passed. No full Cargo build or slower run.",
+      "log_sha256": "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b"
     }
   ],
   "logs": {
@@ -232,6 +257,15 @@
       "lines": 2745,
       "gzip_bytes": null,
       "cutId": "22a3ab338fe2ec7197279d32858ee0cf3eef047c79de3d54867986c716939ffd",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "c765f11bbfe2a758648f409167ace9253bd39851730ed1d7a153a62c6f22fa6b": {
+      "url": null,
+      "bytes": 6811165,
+      "lines": 3091,
+      "gzip_bytes": null,
+      "cutId": "eb3584a6106f29d81685725f5d37d4b407ab023a37b7983d012cda2c950b8e62",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

@@ -239,6 +239,12 @@ verification and coverage. Keep `uncreditedAttempts` separate from `attempts`. F
 uncovered tree still shows what happened there. A missing attempt keeps its `slot` if the receipt has a valid reference.
 The run ID and slot identify the private attempt record without printing its path.
 
+For a quick-only assignment check `invocation.quickRequest` against the saved preview and the
+assignment. `policy` distinguishes `ordinary`, `quick-only` and `no-slow-exceptions`. The last
+includes the check on all three automatic suites. Check `bases`, `only`, `rustTestFilter` and
+[timing inputs](../lib/README.md#how-changed-tests-are-selected) separately. Missing, incompatible
+or legacy metadata leaves the policy unknown even when the method passed.
+
 For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), read each method's `selection`.
 `filtered` means the quick filter excluded it, even when the whole file disappeared. `drawn` means remeasurement.
 `included` gives another reason, such as an edit or an unconditional file. `other tier` identifies a method

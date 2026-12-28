@@ -22,6 +22,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 
 import run_evidence
@@ -46,6 +47,8 @@ def timing_path():
 class TimingProblems:
     reason: str = ""
     invalid: dict[str, dict | None] = field(default_factory=dict)  # None for an entire file's bucket
+    timing_digest: str | None = None
+    draw_source: str = "unused"
 
 
 def _unique(pairs):
@@ -68,6 +71,7 @@ def times(path=None, *, problems=None):
     except OSError:
         problems.reason = "unreadable"
         return {}
+    problems.timing_digest = hashlib.sha256(raw).hexdigest()
     try:
         known = json.loads(raw, object_pairs_hook=_unique) if raw.strip() else {}
     except (ValueError, RecursionError):
@@ -93,11 +97,19 @@ def times(path=None, *, problems=None):
     return usable
 
 
-def quick_once(path=None):
+def quick_once(path=None, *, problems=None):
     """{test file: its tests that once took at most LIMIT}, as `save` remembers them beside the times"""
     try:
-        known = json.loads((path or timing_path()).with_name("python-cases-once-quick.json").read_bytes())
-    except (OSError, ValueError, RecursionError):
+        raw = (path or timing_path()).with_name("python-cases-once-quick.json").read_bytes()
+    except OSError as error:
+        if problems is not None:
+            problems.draw_source = "absent" if isinstance(error, FileNotFoundError) else "unavailable"
+        return {}
+    if problems is not None:
+        problems.draw_source = hashlib.sha256(raw).hexdigest()
+    try:
+        known = json.loads(raw)
+    except (ValueError, RecursionError):
         return {}
     return {file: {test for test in tests if isinstance(test, str)} for file, tests in known.items() if isinstance(tests, list)} if isinstance(known, dict) else {}
 
@@ -317,7 +329,17 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
     return (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
             f"estimated {sum(affected.values())} known methods without usable timings · unresolved discovery in {len(unresolved)} file(s)\n"
             f"Supply an already permitted timing-only baseline at {TIMES} under the selected cache and preview again with --dry-run. "
-            "Otherwise report the block and ask for direction. Preview a new file alone with python3 lib/tools/test_costs.py run FILE --dry-run.")
+            "Otherwise report the block. Keep the assignment's restrictions on any separately permitted --dry-run.")
+
+
+def request(problems, parents, files, only, tests, quick_only, no_slow_exceptions):
+    """Compare preview with launch without copying private arguments or rereading either cache."""
+    policy = "no-slow-exceptions" if no_slow_exceptions else "quick-only" if quick_only else "ordinary"
+    bases = [] if files else list(parents)
+    if not files and (not bases or not all(re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?", p) for p in bases)):
+        bases = None  # Never resolve a moving revset a second time or store it as a commit.
+    return dict(policy=policy, bases=bases, only=only, rustTestFilter=bool(tests),
+                timingSha256=problems.timing_digest, drawSource=problems.draw_source)
 
 
 def roster(rows, files):
@@ -633,6 +655,7 @@ def show_preview(root, reached, runs, rows, selection, known, once, scope):
             f"A later run can redraw. With the same inputs, {possible} filtered registration{'s' if possible != 1 else ''} could be drawn.")
     coverage = f"incomplete ({counts['incomplete']} gaps)" if counts["incomplete"] else "no gaps found"
     print(f"Quick Python preview · {scope} · {counts['high']} above {LIMIT} s in all {TRIES} samples")
+    print("  Quick request · " + json.dumps(selection["request"], sort_keys=True))
     print(f"  High · {counts['automatic']} automatic in the three whole suites · {counts['other']} other quick inclusions"
           f" · {counts['other tier']} other-tier skips · {counts['uncertain']} uncertain")
     print(f"  Timing · {counts['boundary']} at boundary · {counts['short']} short · {counts['missing']} missing"

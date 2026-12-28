@@ -2160,6 +2160,15 @@ both retain the ordered draw. If the filter removed names, `quickSelection.filte
 Use [test handoff](../factory/README.md) for the names. Older receipts, missing files and damaged groups
 leave gaps. Never reconstruct an old filter from current registrations or infer a draw from a count.
 
+Compare the preview's `Quick request` with `invocation.quickRequest` in the named or handoff JSON.
+The private `quickSelection.request` records the policy, any language or Rust test restriction,
+and comparison commits. Use a full Git ID for `--from`. A named file has an empty `bases` list.
+An unresolved spelling or missing comparison leaves `bases` unknown. The selector hashes the bytes
+it reads before any worker updates the cache. `timingSha256` identifies the timing file when read.
+`drawSource` identifies the optional remeasurement list by SHA-256 or says `absent`, `unavailable`
+or `unused`. A digest identifies bytes even if some entries were invalid. Matching inputs leave
+the two draws independent. Preserve both observations if they differ.
+
 For each reached Python file the selection stores the sample count, minimum in seconds and decision in
 registered method order sorted by name. The minimum and count suffice for the original strict comparison.
 A file key binds its path, names, tiers and pending markers. The named answer identifies that key as

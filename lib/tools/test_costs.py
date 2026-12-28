@@ -1755,9 +1755,10 @@ def run_tier(
         if not stop:
             try:
                 selection = {}
-                once = quick_tests.quick_once() if here else {}
+                once = quick_tests.quick_once(problems=problems) if here and changed else {}
                 runs, _, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
                                                   once, record=(registered, selection), filtered=filtered)
+                selection["request"] = quick_tests.request(problems, parents, files, only, tests, quick_only, no_slow_exceptions)
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")

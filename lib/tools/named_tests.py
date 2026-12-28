@@ -18,6 +18,29 @@ def _tree(value):
     return value if isinstance(value, str) and re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?", value) else None
 
 
+def _request(saved, scope, draws):
+    """Optional quick-run inputs. Missing or inconsistent metadata cannot establish the requested policy."""
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+
+    if not isinstance(saved, dict) or set(saved) != {"policy", "bases", "only", "rustTestFilter", "timingSha256", "drawSource"}:
+        return None
+    policy, bases, only = saved["policy"], saved["bases"], saved["only"]
+    if (policy not in ("ordinary", "quick-only", "no-slow-exceptions") or only not in (None, "python", "rust")
+            or only == "rust" and policy != "ordinary" or type(saved["rustTestFilter"]) is not bool
+            or saved["timingSha256"] is not None and not digest(saved["timingSha256"])
+            or saved["drawSource"] not in ("absent", "unavailable", "unused") and not digest(saved["drawSource"])):
+        return None
+    if draws and (not digest(saved["drawSource"]) or saved["timingSha256"] is None):
+        return None
+    if scope == "files-quick":
+        if bases != [] or only or saved["rustTestFilter"] or saved["drawSource"] != "unused":
+            return None
+    elif bases is not None and (not isinstance(bases, list) or not bases or not all(map(_tree, bases))):
+        return None
+    return saved
+
+
 def _invocation(doc, covered):
     """Only disclose known fields of a receipt, never paths, command arguments or unrelated selectors."""
     scope = doc.get("scope")
@@ -28,6 +51,8 @@ def _invocation(doc, covered):
                 endTree=_tree(doc.get("endTree")), covered=covered,
                 treeVerified=doc.get("treeVerified") if type(doc.get("treeVerified")) is bool else None,
                 result=result if result in ("clean-pass", "verified-retry", "failed/incomplete", "incomplete") else None)
+    if scope in quick:
+        info["quickRequest"] = None
     if "quickSelection" not in doc:
         info["selectionGap"] = "not a quick selection" if scope in other else "selection not recorded"
         return info, {}
@@ -41,7 +66,8 @@ def _invocation(doc, covered):
             or type(q.get("drawCount")) is not int or q["drawCount"] < 0 or not isinstance(q.get("files"), dict)):
         info["selectionGap"] = "invalid or mismatched selection"
         return info, {}
-    info.update(drawCount=q["drawCount"], limitSeconds=q["limit"], tries=q["tries"])
+    info.update(drawCount=q["drawCount"], limitSeconds=q["limit"], tries=q["tries"],
+                quickRequest=_request(q.get("request"), scope, q["drawCount"]))
     return info, q["files"]
 
 

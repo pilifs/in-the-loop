@@ -1,5 +1,6 @@
 """One controlled draw, simulated workers, the compact evidence writer and both Factory answers."""
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -69,7 +70,8 @@ class QuickDraw(unittest.TestCase):
             suites.append(row)
         return failed, flaky, suites
 
-    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None, quick_only=False):
+    def invoke(self, rolls, *, preview=False, changed=("helper.py",), files=(), rows=None, quick_only=False,
+               no_slow_exceptions=False, parents=("base",)):
         self.random.reset_mock()
         self.shuffle.reset_mock()
         self.random.side_effect = rolls
@@ -81,10 +83,10 @@ class QuickDraw(unittest.TestCase):
         own.mkdir(exist_ok=True)
         os.environ["ITL_TEST_GUARD_ROOT"] = str(own)
         # A Rust filter keeps the replay worker out of the changed run.
-        request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=["base"])
+        request = dict(files=files) if files else dict(only="python", tests=["fixture"], changed=changed, parents=parents)
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
             code = test_costs.run_tier("default", self.inventory, self.root, dry_run=preview, workload="fixture",
-                                       quick_only=quick_only, **request)
+                                       quick_only=quick_only, no_slow_exceptions=no_slow_exceptions, **request)
         self.assertEqual(self.random.call_count, len(rolls))
         self.shuffle.assert_called_once()
         return tests.Said(code, out.getvalue(), self.root / "log")
@@ -243,6 +245,41 @@ class QuickDraw(unittest.TestCase):
         self.assertEqual((self.workers, doc["selected"], doc["attempts"]), ([], [], []))
         self.assertEqual(doc["quickSelection"]["drawCount"], 0)
         self.assertEqual(list(doc["quickSelection"]["files"].values()), [[["filtered",3,0.4]]]*2)
+
+    def test_preview_and_handoff_identify_the_inputs_of_each_quick_request(self):
+        bases = ["a"*40, "b"*40]
+        path = quick_tests.timing_path()
+        optional = path.with_name("python-cases-once-quick.json")
+        def preview(rolls, **kwargs):
+            result = self.invoke(rolls, preview=True, **kwargs)
+            line, = [s for s in result.text.splitlines() if s.startswith("  Quick request · ")]
+            return json.loads(line.split(" · ")[1])
+
+        def recorded(rolls, **kwargs):
+            answer = self.invoke(rolls, **kwargs)
+            run = tests.account(answer.text)["run"]
+            with (patch.object(guard_evidence, "revision", return_value=(bases[0], bases[0])),
+                  patch.object(quick_tests, "times", side_effect=AssertionError("reread"))):
+                row, = tests.test_handoff(run, rev=bases[0]).data["runs"]
+            return row["invocation"]["quickRequest"]
+
+        request = dict(quick_only=True, parents=bases)
+        first = preview([1, 1], **request)
+        self.assertEqual(first, dict(policy="quick-only", bases=bases, only="python", rustTestFilter=True,
+                                     timingSha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                                     drawSource=hashlib.sha256(optional.read_bytes()).hexdigest()))
+        self.assertEqual(first, recorded([1, 1], **request))
+        self.times[self.a][self.name][0] = 0.45  # No change in minimum, omissions or worker count.
+        later = recorded([1, 1], **request)
+        self.assertNotEqual(first["timingSha256"], later["timingSha256"])
+        optional.unlink()
+        strict = recorded([], no_slow_exceptions=True, **request)
+        self.assertEqual(strict, dict(later, policy="no-slow-exceptions", drawSource="absent"))
+        ordinary = recorded([], parents=["private/path"])
+        self.assertEqual(ordinary, dict(later, policy="ordinary", bases=None, drawSource="absent"))
+        self.assertEqual(recorded([], files=[self.a], quick_only=True),
+                         dict(later, only=None, rustTestFilter=False, bases=[], drawSource="unused"))
+        self.assertEqual(self.workers, [])
 
     def test_edits_are_per_method_and_discovery_does_not_assert_membership(self):
         names = ("Twin.test_first", "Twin.test_second")

@@ -230,6 +230,23 @@ def compare(record: "ID", *others: "ID", run: "RUN_ID", rev: "REV"):
     return Answer(lines, data, code=0 if matched else NO)
 
 
+def _quick_request(info):
+    if "quickRequest" not in info:
+        return ""
+    request = info["quickRequest"]
+    if request is None:
+        return " · quick policy unknown"
+    policy = {"ordinary": "ordinary quick run", "quick-only": "--quick-only",
+              "no-slow-exceptions": "--quick-only --no-slow-exceptions"}[request["policy"]]
+    language = " --only " + request["only"] if request["only"] else ""
+    filtered = " · Rust test filter supplied" if request["rustTestFilter"] else ""
+    bases = request["bases"]
+    comparison = " · comparison unknown" if bases is None else ""
+    if bases:
+        comparison = " · against " + ", ".join(bases)
+    return f" · {policy}{language}{filtered}{comparison}"
+
+
 @command("test named")
 def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     """See what one saved run shows about Python tests that you name.
@@ -237,7 +254,8 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
     pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
     what is missing. Recorded quick choices and timings describe selection only. --json includes the tested tree,
-    coverage and attempt references. Uncovered observations give no credit. Exit 0 needs a first pass of every test.
+    coverage, quick policy and inputs when recorded, and attempt references. Uncovered observations give no credit.
+    Exit 0 needs a first pass of every test.
     No log or other run is read, and nothing runs."""
     if not tests:
         raise Refused("name at least one test as FILE.py::Class.test", WRONG)
@@ -253,7 +271,7 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     info = data.get("invocation", {})
     if info:
         draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
-        lines.append(f"  {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · {draw}")
+        lines.append(f"  {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · {draw}" + _quick_request(info))
     for row in rows:
         lines.append(" · ".join(filter(None, (f"  {row['evidence']}", row.get("tier"), row["selector"], _attempts(row["attempts"]), row.get("problem")))))
         if parts := row.get("uncreditedAttempts"):
@@ -294,7 +312,7 @@ def _handoff_answer(data):
         draw = info.get("selectionGap") or f"{info['drawCount']} drawn"
         coverage = "tree covered" if info["covered"] else "no credit"
         lines.append(f"{label} {run} · {info['scope'] or 'unknown scope'} · tested {info['testedTree'] or '?'} · "
-                     f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}")
+                     f"{coverage} · recorded {info['result'] or 'result unknown'} · {draw}" + _quick_request(info))
         omitted = row["quickOmissions"]
         if omitted is None:
             lines[-1] += " · filter names unavailable"
@@ -387,7 +405,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
-    Use --full for filtered names, draw, exceptions and slots or --json for structured evidence.
+    Use --full for filtered names, draw, exceptions and slots or --json for quick inputs and structured evidence.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
         data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)

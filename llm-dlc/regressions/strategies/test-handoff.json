@@ -11,6 +11,15 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Named and handoff readers distinguish a guarded request from an ordinary one without inventing a policy on older or damaged evidence.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_both_readers_distinguish_quick_policies_without_inferring_a_guard_from_a_pass"
+      ],
+      "reason": "Keep a valid attempt beside three policies and independently damaged metadata. Both readers must keep the pass and withhold an unsupported policy. The fixture cannot establish permission.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_preview_and_handoff_identify_the_inputs_of_each_quick_request"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "An unavailable register cannot hide other evidence or supply a named verdict.",
       "tests": [
         "lib/tools/test_handoff_evidence.py::Handoff.test_a_missing_register_keeps_the_other_evidence_and_withholds_credit"

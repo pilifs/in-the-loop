@@ -88,6 +88,36 @@ class Handoff(unittest.TestCase):
         path.unlink()
         self.assertIsNone(self.read().data["runs"][0]["quickOmissions"])
 
+    def test_both_readers_distinguish_quick_policies_without_inferring_a_guard_from_a_pass(self):
+        g = self.g
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run,
+                                          files={}, limit=0.2, tries=3, drawCount=0)
+        request = dict(policy="quick-only", bases=[], only=None, rustTestFilter=False,
+                       timingSha256="a"*64, drawSource="unused")
+        def check(expected, label):
+            report = self.read(selectors=[g.selector])
+            direct = tests.named(g.selector, run=g.run, rev=g.rev)
+            row, = report.data["runs"]
+            self.assertEqual(direct.data["invocation"], row["invocation"])
+            self.assertEqual(row["invocation"]["quickRequest"], expected)
+            for reply in (direct, report):
+                self.assertIn(label, cli.render(reply))
+                self.assertIn("first pass", cli.render(reply))
+                self.assertNotIn("/private", cli.render(reply, as_json=True))
+        check(None, "quick policy unknown")
+        for mode, label in (("ordinary", "ordinary quick run"), ("quick-only", "--quick-only"),
+                            ("no-slow-exceptions", "--quick-only --no-slow-exceptions")):
+            q["request"] = dict(request, policy=mode)
+            check(q["request"], label)
+        for bad in (dict(policy="/private"), dict(bases=["a"*40]), dict(only="rust"), dict(rustTestFilter=1),
+                    dict(timingSha256="/private"), dict(drawSource="absent"), dict(extra="/private")):
+            q["request"] = dict(request, **bad)
+            check(None, "quick policy unknown")
+        q.update(request=request, drawCount=1)
+        check(None, "quick policy unknown")
+        q.update(drawCount=0, run=self.other)
+        check(None, "quick policy unknown")
+
     def test_an_earlier_retry_and_skip_survive_a_later_clean_run(self):
         g = self.g
         self.second()
