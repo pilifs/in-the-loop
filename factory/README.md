@@ -247,9 +247,10 @@ The run ID and slot identify the private attempt record without printing its pat
 
 For a quick-only assignment check `invocation.quickRequest` against the saved preview and the
 assignment. `policy` distinguishes `ordinary`, `quick-only` and `no-slow-exceptions`. The last
-includes the check on all three automatic suites. Check `bases`, `only`, `rustTestFilter` and
-[timing inputs](../lib/README.md#how-changed-tests-are-selected) separately. Missing, incompatible
-or legacy metadata leaves the policy unknown even when the method passed.
+includes the check on all three automatic suites. Compare `scopeSha256` to catch a change of files
+or targets even if the counts agree. Earlier requests can identify the policy without this digest.
+Check `bases`, `only`, `rustTestFilter` and [timing inputs](../lib/README.md#how-changed-tests-are-selected)
+separately. A missing or invalid request leaves the policy unknown even when the method passed.
 
 For [recorded quick choices](../lib/README.md#how-changed-tests-are-selected), read each method's `selection`.
 `filtered` means the quick filter excluded it, even when the whole file disappeared. `drawn` means remeasurement.

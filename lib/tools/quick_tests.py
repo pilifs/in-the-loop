@@ -349,13 +349,29 @@ def timing_gaps(affected, unresolved, problems):
             yield f"  Timing gap · {shown} · discovery incomplete"
 
 
-def request(problems, parents, files, only, tests, quick_only, no_slow_exceptions):
+def scope_digest(files, changed, tests, reached, rosters):
+    """Identify the request before filtering, including targets the timing filter removed entirely."""
+    targets = []
+    for label, argv, *_ in reached:
+        # Cargo can reach a subset of binaries under one label. Leave out paths to tools,
+        # worker settings and the environment, which need not agree between checkouts.
+        binaries = []
+        if argv[:2] == ["cargo", "test"]:
+            binaries = sorted({arg for flag, arg in zip(argv, argv[1:]) if flag == "--test"})
+        targets.append((label, binaries))
+    scope = dict(files=sorted(set(files)) if files else None, changed=sorted(set(changed or ())),
+                 tests=sorted(set(tests)), targets=sorted(targets), rosters=sorted(rosters))
+    return hashlib.sha256(json.dumps(scope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def request(problems, parents, files, only, tests, quick_only, no_slow_exceptions, *, changed, reached, rosters):
     """Compare preview with launch without copying private arguments or rereading either cache."""
     policy = "no-slow-exceptions" if no_slow_exceptions else "quick-only" if quick_only else "ordinary"
     bases = [] if files else list(parents)
     if not files and (not bases or not all(re.fullmatch("[0-9a-f]{40}(?:[0-9a-f]{24})?", p) for p in bases)):
         bases = None  # Never resolve a moving revset a second time or store it as a commit.
     return dict(policy=policy, bases=bases, only=only, rustTestFilter=bool(tests),
+                scopeSha256=scope_digest(files, changed, tests, reached, rosters),
                 timingSha256=problems.timing_digest, drawSource=problems.draw_source)
 
 

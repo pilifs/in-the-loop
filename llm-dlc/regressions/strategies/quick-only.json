@@ -11,6 +11,16 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Preview and launch can distinguish equal-sized requests before filtering without exposing the paths or tying the scope to a random draw.",
+      "tests": [
+        "lib/tools/test_quick_draw.py::QuickDraw.test_scope_compares_pre_filter_targets_rosters_and_rust_binaries_without_a_second_draw",
+        "lib/tools/test_handoff_evidence.py::Handoff.test_both_readers_distinguish_quick_policies_without_inferring_a_guard_from_a_pass"
+      ],
+      "reason": "Swap targets, registration keys and Rust test names separately. Reverse file order and vary the worker count or actual draw without changing scope. Keep earlier requests readable and reject a malformed digest. Matching scope cannot establish matching source bytes or test results.",
+      "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_preview_and_handoff_identify_the_inputs_of_each_quick_request"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Preview and launch record their own quick policy, comparison and timing inputs, including for an empty selection.",
       "tests": [
         "lib/tools/test_quick_draw.py::QuickDraw.test_preview_and_handoff_identify_the_inputs_of_each_quick_request"

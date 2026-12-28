@@ -109,7 +109,10 @@ class Handoff(unittest.TestCase):
                             ("no-slow-exceptions", "--quick-only --no-slow-exceptions")):
             q["request"] = dict(request, policy=mode)
             check(q["request"], label)
+            q["request"] = dict(request, policy=mode, scopeSha256="b"*64)
+            check(q["request"], label)
         for bad in (dict(policy="/private"), dict(bases=["a"*40]), dict(only="rust"), dict(rustTestFilter=1),
+                    dict(scopeSha256="/private"), dict(scopeSha256=None), dict(scopeSha256="b"*63),
                     dict(timingSha256="/private"), dict(drawSource="absent"), dict(extra="/private")):
             q["request"] = dict(request, **bad)
             check(None, "quick policy unknown")

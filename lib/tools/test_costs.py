@@ -1758,7 +1758,9 @@ def run_tier(
                 once = quick_tests.quick_once(problems=problems) if here and changed else {}
                 runs, _, again = quick_tests.only(runs, doc, changed or (), parents, Path(root), known,
                                                   once, record=(registered, selection), filtered=filtered)
-                selection["request"] = quick_tests.request(problems, parents, files, only, tests, quick_only, no_slow_exceptions)
+                selection["request"] = quick_tests.request(problems, parents, files, only, tests, quick_only,
+                                                           no_slow_exceptions, changed=changed, reached=reached,
+                                                           rosters=selection["files"])
             except quick_tests.ComparisonError as error:
                 stop = (f"Quick tests stopped before launch · {error}\n"
                         "Check the source and comparison revision, then preview the same change again with --dry-run.")
@@ -2140,7 +2142,8 @@ def main(argv=None):
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
     r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons, show selected Python exceptions and print commands without running them. "
-                   "A timing stop lists affected methods and discovery gaps. An execution repeats these checks and makes its own draw for remeasurement")
+                   "Compare the Quick request scope digest with the saved run. A timing stop lists affected methods and discovery gaps. "
+                   "An execution repeats these checks and makes its own draw for remeasurement")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",
                    help=f"Rust test binaries at a time (default {RUST_JOBS}: half of $VERIFY_CPUS or of the "

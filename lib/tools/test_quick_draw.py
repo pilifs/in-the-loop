@@ -265,21 +265,58 @@ class QuickDraw(unittest.TestCase):
 
         request = dict(quick_only=True, parents=bases)
         first = preview([1, 1], **request)
+        self.assertRegex(first["scopeSha256"], "^[a-f0-9]{64}$")
         self.assertEqual(first, dict(policy="quick-only", bases=bases, only="python", rustTestFilter=True,
+                                     scopeSha256=first["scopeSha256"],
                                      timingSha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                      drawSource=hashlib.sha256(optional.read_bytes()).hexdigest()))
         self.assertEqual(first, recorded([1, 1], **request))
+        self.assertNotEqual(first["scopeSha256"], recorded([1, 1], changed=["other.py"], **request)["scopeSha256"])
         self.times[self.a][self.name][0] = 0.45  # No change in minimum, omissions or worker count.
         later = recorded([1, 1], **request)
         self.assertNotEqual(first["timingSha256"], later["timingSha256"])
+        self.assertEqual(first["scopeSha256"], later["scopeSha256"])
         optional.unlink()
         strict = recorded([], no_slow_exceptions=True, **request)
         self.assertEqual(strict, dict(later, policy="no-slow-exceptions", drawSource="absent"))
         ordinary = recorded([], parents=["private/path"])
         self.assertEqual(ordinary, dict(later, policy="ordinary", bases=None, drawSource="absent"))
-        self.assertEqual(recorded([], files=[self.a], quick_only=True),
-                         dict(later, only=None, rustTestFilter=False, bases=[], drawSource="unused"))
+        named = preview([], files=[self.a], quick_only=True)
+        self.assertEqual(named, dict(later, only=None, rustTestFilter=False, bases=[], drawSource="unused",
+                                     scopeSha256=named["scopeSha256"]))
+        self.assertEqual(named, recorded([], files=[self.a], quick_only=True))
+        other = recorded([], files=[self.b], quick_only=True)
+        self.assertNotEqual(named["scopeSha256"], other["scopeSha256"])
+        self.assertEqual(named, dict(other, scopeSha256=named["scopeSha256"]))
         self.assertEqual(self.workers, [])
+
+    def test_scope_compares_pre_filter_targets_rosters_and_rust_binaries_without_a_second_draw(self):
+        def digest(**updates):
+            reached = [(self.a, [], {}, self.root), (self.b, [], {}, self.root)]
+            fields = dict(files=[self.b, self.a], changed=None, tests=[], reached=reached, rosters=["a", "b"])
+            return quick_tests.scope_digest(**{**fields, **updates})
+
+        self.assertEqual(digest(), digest(files=[self.a, self.b, self.a], rosters=["b", "a"]))
+        self.assertNotEqual(digest(), digest(rosters=["a", "c"]))
+        self.assertNotEqual(digest(), digest(reached=[(self.a, [], {}, self.root), (self.other, [], {}, self.root)]))
+        self.assertNotEqual(digest(tests=["oak"]), digest(tests=["pine"]))
+
+        def rust(binary, jobs):
+            argv = ["cargo", "test", "--test", binary, "--", "--test-threads", str(jobs)]
+            return digest(files=[], changed=["guide.md"], reached=[("cargo test", argv, {}, self.root)])
+
+        self.assertEqual(rust("oak", 1), rust("oak", 2))
+        self.assertNotEqual(rust("oak", 1), rust("pine", 1))
+        preview = self.invoke([1, 0], preview=True)
+        line, = [s for s in preview.text.splitlines() if s.startswith("  Quick request · ")]
+        self.assertNotIn(self.a, line)
+        self.assertNotIn(self.b, line)
+        result = self.invoke([0, 1])
+        run = tests.account(result.text)["run"]
+        doc = json.loads((run_evidence.home()/run/"run.json").read_bytes())
+        self.assertEqual(json.loads(line.split(" · ")[1]), doc["quickSelection"]["request"])
+        self.assertEqual(doc["selected"], [self.a])
+        self.assertEqual(self.workers, [[self.a]])
 
     def test_edits_are_per_method_and_discovery_does_not_assert_membership(self):
         names = ("Twin.test_first", "Twin.test_second")

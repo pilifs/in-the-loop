@@ -23,7 +23,10 @@ def _request(saved, scope, draws):
     def digest(value):
         return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
 
-    if not isinstance(saved, dict) or set(saved) != {"policy", "bases", "only", "rustTestFilter", "timingSha256", "drawSource"}:
+    fields = {"policy", "bases", "only", "rustTestFilter", "timingSha256", "drawSource"}
+    if not isinstance(saved, dict) or set(saved) - {"scopeSha256"} != fields:
+        return None
+    if "scopeSha256" in saved and not digest(saved["scopeSha256"]):
         return None
     policy, bases, only = saved["policy"], saved["bases"], saved["only"]
     if (policy not in ("ordinary", "quick-only", "no-slow-exceptions") or only not in (None, "python", "rust")

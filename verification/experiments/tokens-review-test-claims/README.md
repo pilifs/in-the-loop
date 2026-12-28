@@ -27,8 +27,10 @@ available. JSON also gives the coverage decision and attempt references.
    Some changes to generated records still qualify. If `invocation` is
    missing, check `problem`. The reader lacks a usable receipt for this request.
    For a quick-only claim compare [`invocation.quickRequest`](../../../factory/README.md)
-   with the preview. Check the policy, comparison bases, language limits and timing
-   inputs. A missing request leaves the guard unknown.
+   with the preview. Check the policy, comparison bases, language limits,
+   timing inputs and `scopeSha256`. A different digest means the files or targets
+   changed. If the digest is missing, compare the original lists. A missing
+   request leaves the guard unknown.
 2. **What ran?** Match `tests[].selector`. Credit a first pass only with
    `invocation.covered` true and `evidence` of `first pass`. Check `tier`
    and each attempt's number, profile and status in `attempts`. Keep

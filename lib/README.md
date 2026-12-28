@@ -2175,8 +2175,14 @@ Use [test handoff](../factory/README.md) for the names. Older receipts, missing 
 leave gaps. Never reconstruct an old filter from current registrations or infer a draw from a count.
 
 Compare the preview's `Quick request` with `invocation.quickRequest` in the named or handoff JSON.
-The private `quickSelection.request` records the policy, any language or Rust test restriction,
-and comparison commits. Use a full Git ID for `--from`. A named file has an empty `bases` list.
+Check `scopeSha256` even for an empty run. It covers the set of requested files or changed paths,
+requested Rust filters, reached targets and Cargo binaries, and the reached Python registration keys
+before timing exclusions. File order and worker counts do not matter. A different digest means
+the scopes differ. Without it, keep the original file and target lists for comparison.
+A match says nothing about file contents, draw or execution. Check the revision and attempts separately.
+
+The private `quickSelection.request` also records the policy, language choice, presence of a Rust
+test filter and comparison commits. Use a full Git ID for `--from`. A named file has an empty `bases` list.
 An unresolved spelling or missing comparison leaves `bases` unknown. The selector hashes the bytes
 it reads before any worker updates the cache. `timingSha256` identifies the timing file when read.
 `drawSource` identifies the optional remeasurement list by SHA-256 or says `absent`, `unavailable`

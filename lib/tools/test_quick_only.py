@@ -103,6 +103,8 @@ class QuickOnly(unittest.TestCase):
             selection = data["refusedSelection"]
             self.assertEqual(selection["draw"], names)
             self.assertEqual(selection["request"]["policy"], "quick-only")
+            line, = [s for s in preview.text.splitlines() if s.startswith("  Quick request · ")]
+            self.assertEqual(selection["request"], json.loads(line.split(" · ")[1]))
             self.assertEqual(selection["omissionCounts"], {"default tier":1, "other tier":0, "duplicate":0,
                                                             "ambiguous":0, "discovered only":0, "unmatched":1})
             short = cli.render(answer)

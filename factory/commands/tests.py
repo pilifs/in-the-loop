@@ -254,7 +254,7 @@ def named(*tests: "FILE.py::Class.test", run: "RUN_ID", rev: "REV"):
     They need no regression record. Give a Git commit whose test files are the ones here. The answer tells a first
     pass, a pass on retry, a failure, a skip and an absent case or file apart. Everything else is unknown and says
     what is missing. Recorded quick choices and timings describe selection only. --json includes the tested tree,
-    coverage, quick policy and inputs when recorded, and attempt references. Uncovered observations give no credit.
+    coverage, quick policy, scope digest and inputs when recorded, and attempt references. Uncovered observations give no credit.
     Exit 0 needs a first pass of every test.
     No log or other run is read, and nothing runs."""
     if not tests:
@@ -410,7 +410,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Give the exact revision and optionally up to 32 Python selectors or esc- IDs in total.
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
-    Use --full for filtered names, draw, exceptions and slots or --json for quick inputs and structured evidence.
+    Use --full for filtered names, draw, exceptions and slots or --json for quick inputs, scope digest and structured evidence.
     A missing or inconsistent filter list leaves only the receipt's recorded counts and a gap.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
