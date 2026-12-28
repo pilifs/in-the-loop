@@ -59,6 +59,11 @@ available. JSON also gives the coverage decision and attempt references.
   `tests.selectedForRemeasurement` for `factory change check`. An empty
   list records no draw. A missing list adds no evidence. Keep valid
   attempts either way.
+- **Filter names unavailable.** In the handoff JSON check `filterGap`.
+  A run can still give `recordedOmissionCounts` by category. To recover
+  the names, seek that run's original `quick-filter.json` alongside
+  `run.json`. The reader checks its digest and group sizes. A new run
+  cannot settle which names the earlier one excluded.
 - **Missing or conflicting evidence.** To check the underlying
   [receipt](../../../lib/tools/run_evidence.py), use `<run ID>/run.json`
   under `$ITL_TEST_RUNS` or its default

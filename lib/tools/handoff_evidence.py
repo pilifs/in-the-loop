@@ -200,39 +200,48 @@ def refusal(selection):
 
 
 def _filter(folder, doc, info):
-    """Use only this run's validated selection. Never join old totals to today's register."""
+    """Keep receipt counts distinct from verified names. Never rebuild a filter from today's register."""
     if "selectionGap" in info:
-        return None, None
+        return dict(quickOmissions=None, recordedOmissionCounts=None, filterGap=info["selectionGap"],
+                    selectedForRemeasurement=None)
     selection = doc["quickSelection"]
     draw, counts = quick_tests.recorded_draw(selection), _counts(selection)
+
+    def report(names=None, *, gap=None):
+        return dict(quickOmissions=names, recordedOmissionCounts=counts, filterGap=gap, selectedForRemeasurement=draw)
+
     if counts is None:
-        return None, draw
+        return report(gap="invalid omission counts" if "omissionCounts" in selection else "omission counts not recorded")
     if not any(counts.values()) and "filterDigest" not in selection:
-        return {kind: [] for kind in quick_tests.OMISSION_GROUPS}, draw
+        return report({kind: [] for kind in quick_tests.OMISSION_GROUPS})
+    if not _identity(selection.get("filterDigest"), r"[0-9a-f]{64}"):
+        return report(gap="invalid quick-filter.json reference")
     try:
         groups = guard_evidence._read(folder, "quick-filter.json")
-        if (not isinstance(groups, dict) or set(groups) != set(counts)
-                or run_evidence.filter_digest(groups) != selection.get("filterDigest")):
-            return None, draw
+        if run_evidence.filter_digest(groups) != selection["filterDigest"]:
+            return report(gap="quick-filter.json digest mismatch")
     except _DAMAGED:
-        return None, draw
+        return report(gap="quick-filter.json missing or unreadable")
+    if not isinstance(groups, dict) or set(groups) != set(counts):
+        return report(gap="invalid filter groups")
     result, seen = {}, set()
     for kind in quick_tests.OMISSION_GROUPS:
         pairs = groups[kind]
         if not isinstance(pairs, list) or len(pairs) != counts[kind]:
-            return None, draw
+            return report(gap="filter groups disagree with recorded counts")
         result[kind] = []
         for pair in pairs:
             if not isinstance(pair, list) or len(pair) != 2 or not all(isinstance(v, str) for v in pair):
-                return None, draw
+                return report(gap="invalid filter identity")
             selector = _identity("::".join(pair), _PYTHON)
             if not selector or selector in seen:
-                return None, draw
+                return report(gap="invalid or repeated filter identity")
             seen.add(selector)
             result[kind].append(selector)
     if seen.intersection(draw or ()):
-        return None, None
-    return result, draw
+        draw = None
+        return report(gap="filter conflicts with draw")
+    return report(result)
 
 
 def _run(root, run, rev, tree, tests, ids, anchors):
@@ -244,13 +253,13 @@ def _run(root, run, rev, tree, tests, ids, anchors):
         return dict(run=run, problem="receipt missing, unreadable or mismatched", invocation=None)
     status, problem = guard_evidence._coverage(folder, doc, tree, root)
     info, _ = named_tests._invocation(doc, status is None)
-    omissions, draw = _filter(folder, doc, info)
+    filtered = _filter(folder, doc, info)
     try:
         python = _exceptions(run, receipt)
     except _DAMAGED:
         python = None
     return dict(run=run, problem=problem, invocation=info, python=python, replays=_replays(doc),
-                quickOmissions=omissions, selectedForRemeasurement=draw,
+                **filtered,
                 recordedGuards=_recorded(doc), records=_guards(root, run, rev, ids, receipt, anchors),
                 tests=_named(root, run, rev, tests, receipt))
 

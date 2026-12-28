@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T02:13:26.341Z",
-  "duration_seconds": 9209,
+  "ended": "2026-12-28T02:18:16.982Z",
+  "duration_seconds": 9499,
   "stats": {
     "turns": 6,
-    "api_calls": 864,
-    "tool_calls": 1578,
+    "api_calls": 901,
+    "tool_calls": 1644,
     "tool_errors": 43,
     "compactions": 5,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1574391,
-      "output_tokens": 299784,
-      "cache_read_input_tokens": 177474491,
+      "input_tokens": 1610075,
+      "output_tokens": 307833,
+      "cache_read_input_tokens": 184344088,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 854,
-    "Bash": 643,
-    "apply_patch": 81
+    "exec": 891,
+    "Bash": 670,
+    "apply_patch": 83
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -167,24 +167,24 @@
     {
       "index": 5,
       "started": "2026-12-28T02:02:23.513Z",
-      "ended": "2026-12-28T02:13:26.341Z",
+      "ended": "2026-12-28T02:18:16.982Z",
       "turns": 1,
-      "api_calls": 68,
+      "api_calls": 105,
       "usage": {
-        "input_tokens": 161517,
-        "output_tokens": 20888,
-        "cache_read_input_tokens": 8427713,
+        "input_tokens": 197201,
+        "output_tokens": 28937,
+        "cache_read_input_tokens": 15297310,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 170322
+      "peak_context_tokens": 205615
     }
   ],
   "log": {
-    "sha256": "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b",
-    "bytes": 13470735,
-    "lines": 6870,
+    "sha256": "cde34128c998bc3568412d9192ff9c2ea84e8d0701e799da08b31819f11459c3",
+    "bytes": 13772408,
+    "lines": 7151,
     "gzip_bytes": null,
-    "cutId": "3ee3616ebb21d56d544d38a020e1cd5f81912642d7f50de595bc7da7431cb1c1",
+    "cutId": "1ced3f96777ad73d940a43ec8868457affe7e52f8955be73c33bef4111e04b02",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -357,6 +357,14 @@
       "summary": "Check saved Pairs rehearsals and local client sources at one pin",
       "body": "Use qualify.py review to compare five private results with the reviewed revision and reader inventory, then match each client’s own instruction sources and check the local Codex prompt markers. Withhold the comparison on missing evidence, a different outcome or drift. This neither repeats a rehearsal nor establishes live adoption.\n\nLinked the Antigravity correction at 986f8b25669d4fac05ef76fc9315a8c13860cb64. The three comparison controls passed in 61def29ac7cd440eb323a70b287b902a. Results from an earlier inventory stopped the comparison. Series run ac5e9d7a9441429aae6c9bf52d4d0166 passed 318 Python suites and 240 replays. Eight slower guards were filtered. Both standalone Rust tier checks passed.",
       "log_sha256": "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b"
+    },
+    {
+      "change_id": "qrpouoysqyrumwtqnrnmrnpmyqproynv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recorded omission counts when a test handoff loses names",
+      "body": "Report a missing, unreadable or inconsistent filter separately from the run’s recorded category counts. Show the original names only after checking the attachment against the run. A gap does not erase independent attempt evidence.\n\nCovered a missing attachment, a replacement at equal totals, conflicting and malformed counts, a legacy neighbor and a restored list. Run 3b847f4322764656aed8b6cf7014dc8d passed 52 focused checks. Series 72cecb2b4ec54f76a69e8c4f4f5f8249 passed 318 Python suites and 240 replays with eight linked guards filtered. Both standalone Rust tier checks passed.",
+      "log_sha256": "cde34128c998bc3568412d9192ff9c2ea84e8d0701e799da08b31819f11459c3"
     }
   ],
   "logs": {
@@ -546,6 +554,15 @@
       "lines": 6870,
       "gzip_bytes": null,
       "cutId": "3ee3616ebb21d56d544d38a020e1cd5f81912642d7f50de595bc7da7431cb1c1",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "cde34128c998bc3568412d9192ff9c2ea84e8d0701e799da08b31819f11459c3": {
+      "url": null,
+      "bytes": 13772408,
+      "lines": 7151,
+      "gzip_bytes": null,
+      "cutId": "1ced3f96777ad73d940a43ec8868457affe7e52f8955be73c33bef4111e04b02",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

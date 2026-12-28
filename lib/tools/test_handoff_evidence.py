@@ -118,6 +118,48 @@ class Handoff(unittest.TestCase):
         q.update(drawCount=0, run=self.other)
         check(None, "quick policy unknown")
 
+    def test_receipt_counts_survive_a_lost_filter_without_naming_unverified_methods(self):
+        g = self.g
+        self.second()
+        pairs = {kind: [] for kind in quick_tests.OMISSION_GROUPS}
+        pairs["default tier"] = [[g.path, "Other.test_slow"]]
+        pairs["unmatched"] = [[g.path, "Other.test_old"]]
+        counts = {key: len(rows) for key, rows in pairs.items()}
+        q = g.doc["quickSelection"] = dict(version=1, scope=g.doc["scope"], tree=g.tree, run=g.run, files={},
+                                          limit=0.2, tries=3, drawCount=0, draw=[], omissionCounts=counts,
+                                          filterDigest=run_evidence.filter_digest(pairs))
+        path = g.folder/"quick-filter.json"
+
+        def gap(expected, recorded):
+            answer = self.read(self.other, selectors=[g.selector])
+            row, legacy = answer.data["runs"]
+            self.assertEqual(row["recordedOmissionCounts"], recorded)
+            self.assertEqual(row["filterGap"], expected)
+            self.assertIsNone(row["quickOmissions"])
+            self.assertIsNone(legacy["recordedOmissionCounts"])
+            self.assertEqual(row["tests"][0]["evidence"], "first pass")
+            self.assertEqual(row["selectedForRemeasurement"], [])
+            self.assertIn(expected, cli.render(answer))
+            self.assertEqual("recorded counts only" in cli.render(answer), recorded is not None)
+            for text in (cli.render(answer, full=True), cli.render(answer, as_json=True)):
+                self.assertNotIn("Other.test", text)
+                self.assertNotIn("Private", text)
+
+        gap("quick-filter.json missing or unreadable", counts)
+        g.write(path, {**pairs, "unmatched": [[g.path, "Other.test_different"]]})
+        gap("quick-filter.json digest mismatch", counts)
+        g.write(path, pairs)
+        q["omissionCounts"] = {**counts, "default tier": 0, "unmatched": 2}
+        gap("filter groups disagree with recorded counts", q["omissionCounts"])
+        for bad in [True, -1, "Private"]:
+            q["omissionCounts"] = {**counts, "unmatched": bad}
+            gap("invalid omission counts", None)
+        q["omissionCounts"] = counts
+        restored, = self.read().data["runs"]
+        self.assertIsNone(restored["filterGap"])
+        self.assertEqual(restored["recordedOmissionCounts"], counts)
+        self.assertEqual(restored["quickOmissions"]["unmatched"], [g.path+"::Other.test_old"])
+
     def test_an_earlier_retry_and_skip_survive_a_later_clean_run(self):
         g = self.g
         self.second()

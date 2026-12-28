@@ -278,8 +278,10 @@ still show the scope, trees and saved replays.
 For a new quick run, `quickOmissions` in the test answer (`tests.quickOmissions` in a change check)
 counts registrations and uncertain timing names after the draw. The handoff expands those groups into
 selectors and gives the recorded draw in order. Duplicate registrations remain separate from other
-ambiguous names. A missing or unreadable group leaves the filter unknown. A legacy total counts timing
-names alone. Check guard links separately from distinct filtered guards. Use the
+ambiguous names. If the attachment is missing or inconsistent, the handoff returns
+`quickOmissions: null`. Read `filterGap` for the reason. `recordedOmissionCounts` preserves
+the receipt's category counts when present and valid. Counts alone identify no method.
+A legacy total counts timing names alone. Check guard links separately from distinct filtered guards. Use the
 [named-test recipe](../verification/experiments/tokens-review-test-claims/README.md#check-one-claim)
 for credit on one exact method.
 

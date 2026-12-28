@@ -316,6 +316,11 @@ def _handoff_answer(data):
         omitted = row["quickOmissions"]
         if omitted is None:
             lines[-1] += " · filter names unavailable"
+            if row["filterGap"] != info.get("selectionGap"):
+                lines[-1] += f" · {row['filterGap']}"
+            if row["recordedOmissionCounts"] is not None:
+                counts = ", ".join(f"{n} {kind}" for kind, n in row["recordedOmissionCounts"].items())
+                lines[-1] += f" · recorded counts only ({counts})"
         else:
             counts = ", ".join(f"{len(names)} {kind}" for kind, names in omitted.items())
             lines[-1] += f" · filtered timing names ({counts}) · runtime membership unverified"
@@ -406,6 +411,7 @@ def test_handoff(run: "RUN_ID", *more: "RUN_ID", rev: "REV", test: "FILE.py::Cla
     Example: test handoff RUN_ID --rev COMMIT --test lib/tools/test_named_tests.py::Named.test_equal_counts_never_tell_which_method_ran
     Each run stands alone. Repeated IDs count once. First failures precede requested tests and guards.
     Use --full for filtered names, draw, exceptions and slots or --json for quick inputs and structured evidence.
+    A missing or inconsistent filter list leaves only the receipt's recorded counts and a gap.
     Exit 0 means the report was produced. It does not imply a pass, a series check or permission."""
     try:
         data = load("handoff_evidence").read(ROOT, (run, *more), rev, test, escape, load("doc_links").anchors)

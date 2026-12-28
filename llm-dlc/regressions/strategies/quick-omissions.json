@@ -39,6 +39,15 @@
       ],
       "reason": "Count eight names with a draw, nine without it and four links to three guards. Change the attachment and receipt separately.",
       "alternative": "lib/tools/test_quick_draw.py::QuickDraw.test_even_a_completely_filtered_run_has_its_own_empty_draw"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Missing or inconsistent filter names leave the receipt's valid category counts and independent attempt evidence visible.",
+      "tests": [
+        "lib/tools/test_handoff_evidence.py::Handoff.test_receipt_counts_survive_a_lost_filter_without_naming_unverified_methods"
+      ],
+      "reason": "Remove the private attachment and replace a name at equal totals. Swap two counts, damage one value and restore the original. A saved display alone cannot test that join.",
+      "alternative": "lib/tools/test_handoff_evidence.py::Handoff.test_omissions_stay_with_one_selection_and_never_establish_a_pass"
     }
   ]
 }
