@@ -5,6 +5,28 @@ keeps the decision, owners and remaining checks. To rehearse with invented recip
 [the pinned history comparison](../../../llm-dlc/loops/pairs-adoption-results.md#reader-qualification-and-handback).
 It calls the same comparison twice per disposable history.
 
+## Review the saved rehearsals together
+
+Use the [qualification inputs](../../../llm-dlc/loops/pairs-adoption-results.md#reader-qualification-and-handback)
+and the inventory digest the verifier retained independently. Save the five successful comparisons
+as `codex.json`, `claude.json`, `agy.json`, `history.json` and `burst.json` in one private
+folder. Use `umask 077` and a fresh folder for each revision. Keep any failure separately.
+With that folder in `results`, check the complete set from the same checkout.
+
+```bash
+python3 "$check" review "${inputs[@]}" --expect "$expected" --results "$results"
+```
+
+The [comparison](review_evidence.py) first verifies the input pins, then reads each owner-only
+result once and checks the revision, readers, recipients, roles, recovery and expected outcomes.
+It checks local instruction sources for all three clients and uses the local `codex debug prompt-input`
+renderer on the operator's PATH with a fresh home. It rechecks the pins before returning the five
+file digests and the kind of client evidence. It starts no rehearsal or conversation.
+
+On a mismatch keep the first evidence and compare the named result with its original inputs.
+The check assumes trusted records. It cannot authenticate a copied result, attest an installation
+or tell what a running client loaded. Keep the independent review and reload checks.
+
 ## Before a real comparison
 
 Keep starts and sends quiet under the existing procedure. The [hold scan](../../../factory/pairs.md#use-the-separately-installed-dispatcher)

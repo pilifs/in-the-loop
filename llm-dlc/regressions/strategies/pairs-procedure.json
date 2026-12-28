@@ -17,10 +17,22 @@
     "verification/experiments/pairs-adoption/reader_pins.py",
     "verification/experiments/pairs-adoption/round_trip.py",
     "verification/experiments/pairs-adoption/check_cut.py",
-    "verification/experiments/pairs-adoption/transition.py"
+    "verification/experiments/pairs-adoption/transition.py",
+    "verification/experiments/pairs-adoption/review_evidence.py"
   ],
   "blocker": "A recorded packet cannot show what a new generator would have produced, which bytes were rederived at collection or whether an instruction reader ran. The existing pair-inbox replay covers availability composition. Disposable native clients exercise collection separately in verification/experiments/pairs-adoption/qualify.py. A single saved answer cannot demonstrate agreement between installed processes at an unchanged journal head or a successful protected scan.",
   "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Compare five saved rehearsals and all three local instruction sources at one pin without starting another rehearsal.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_review_checks_each_file_and_uses_only_the_local_prompt_renderer",
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_exchanging_actors_counts_or_pins_stops_before_any_client_check",
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_a_missing_listing_stale_role_or_another_clients_sources_cannot_confirm_pairs"
+      ],
+      "reason": "Vary a single identity or result and count prompt and trial calls. A saved reply cannot establish that current sources still match, and no local check proves a live conversation reloaded.",
+      "alternative": "llm-dlc/tools/test_agent_client.py::InstructionSources.test_agy_needs_the_shared_instructions_and_their_notes"
+    },
     {
       "strategy": "deterministic test",
       "claim": "Both ITLs must agree at the fixed head. The expected recipients, ordered outcomes and holds must each match, including earlier open deliveries and late acknowledgments.",

@@ -17,6 +17,7 @@ SOURCES = {
     ALIAS, *(f"{SKILL}/{page}.md" for page in ("SKILL", "pair", "desk")),
     "CLAUDE.md", "GEMINI.md", ".codex/config.toml", ".codex/hooks.json", ".claude/settings.json",
     ".agents/hooks.json", ".agents/skills.json", ".itl/events/pairs.toml", ".itl/events/pair-dispatch.toml",
+    "llm-dlc/tools/agy_guard.py", ".codex/rules/llm-dlc.rules",
     "factory/clients/agent_client.py", "factory/clients/agy_client.py", "llm-dlc/tools/agent_client.py",
     "llm-dlc/operating-notes.md", "llm-dlc/loops/brief-template.md", "llm-dlc/loops/review-agent-template.md",
     "factory/README.md", "factory/pairs.md", "factory/mailbox.md", "factory/dispatch-mailbox.md",
@@ -38,7 +39,7 @@ SOURCES = {
     "factory/test_pair_inbox.py", "factory/test_pair_mailbox.py", "factory/test_pair_receive.py",
     "factory/test_dispatch_landings.py", "factory/test_pair_updates.py", "llm-dlc/tools/git_objects.py",
     *(f"verification/experiments/pairs-adoption/{name}.py" for name in
-      ("qualify", "transition", "reader_pins", "round_trip", "check_cut")),
+      ("qualify", "transition", "reader_pins", "round_trip", "check_cut", "review_evidence")),
 }
 
 

@@ -213,8 +213,11 @@ def exercise(t, client, binaries, copies):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", choices=(*CLIENTS, "history", "burst", "pins"),
-                        help="one client, fixed approval history, twelve simultaneous collections, or just the input inventory")
+    parser.add_argument("client", choices=(*CLIENTS, "history", "burst", "pins", "review"),
+                        help="one client, fixed approval history, twelve simultaneous collections, input inventory, "
+                             "or review all five saved results and check local instruction sources")
+    parser.add_argument("--results", type=Path, help="review only, folder with one private NAME.json per rehearsal. "
+                        "Runs the local Codex prompt renderer. Starts no session or rehearsal")
     for name in ("previous", "user-itl", "protected-itl"):
         parser.add_argument("--"+name, required=True, type=Path)
     parser.add_argument("--rev", help="full reviewed commit ID for pins or --expect")
@@ -223,6 +226,11 @@ def main():
     args = parser.parse_args()
     if not os.getenv("TMPDIR") or not __debug__:
         parser.error("use a private TMPDIR and ordinary Python checks")
+    if args.client == "review":
+        if args.results is None or not args.expect:
+            parser.error("review requires --results and --expect")
+    elif args.results is not None:
+        parser.error("--results is for review only")
     if args.client == "pins" or args.expect is not None:
         if not args.rev or not args.recovery:
             parser.error("pins and --expect require --rev and --recovery")
@@ -235,6 +243,8 @@ def main():
         env = dict(PATH=str(binaries[0].parent)+":/usr/bin:/bin", HOME=scratch, TMPDIR=scratch,
                    XDG_STATE_HOME=str(folder/"state"), XDG_CACHE_HOME=str(folder/"cache"),
                    ITL_HOOKS="off", ITL_LANDING_RELAY="off", GIT_CONFIG_NOSYSTEM="1")
+        if args.client == "review":
+            env["PATH"] = os.environ["PATH"]  # Find the local prompt renderer in a fresh home.
         with patch.dict(os.environ, env, clear=True), patch.object(tempfile, "tempdir", scratch):
             hashes = reader_pins.artifacts(copies, inputs)
             if args.rev:
@@ -244,7 +254,10 @@ def main():
                 if args.client == "pins":
                     print(json.dumps(pins, sort_keys=True))
                     return
-            if args.client in ("history", "burst"):
+            if args.client == "review":
+                import review_evidence
+                result = review_evidence.review(ROOT, args.results, pins, args.expect, EXPECTED)
+            elif args.client in ("history", "burst"):
                 result = history(folder, args.client)
                 result.update(recovery=hashes["recovery"])
             else:

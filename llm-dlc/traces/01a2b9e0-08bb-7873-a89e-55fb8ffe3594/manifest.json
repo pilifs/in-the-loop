@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T02:08:25.804Z",
-  "duration_seconds": 8908,
+  "ended": "2026-12-28T02:13:26.341Z",
+  "duration_seconds": 9209,
   "stats": {
     "turns": 6,
-    "api_calls": 838,
-    "tool_calls": 1527,
-    "tool_errors": 42,
+    "api_calls": 864,
+    "tool_calls": 1578,
+    "tool_errors": 43,
     "compactions": 5,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1544493,
-      "output_tokens": 289393,
-      "cache_read_input_tokens": 173426473,
+      "input_tokens": 1574391,
+      "output_tokens": 299784,
+      "cache_read_input_tokens": 177474491,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 828,
-    "Bash": 620,
-    "apply_patch": 79
+    "exec": 854,
+    "Bash": 643,
+    "apply_patch": 81
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -82,6 +82,7 @@
     "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
     "llm-dlc/tools/test_agent_client.py",
+    "verification/experiments/pairs-adoption/README.md",
     "verification/experiments/pairs-adoption/check_cut.py",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
@@ -166,24 +167,24 @@
     {
       "index": 5,
       "started": "2026-12-28T02:02:23.513Z",
-      "ended": "2026-12-28T02:08:25.804Z",
+      "ended": "2026-12-28T02:13:26.341Z",
       "turns": 1,
-      "api_calls": 42,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 131619,
-        "output_tokens": 10497,
-        "cache_read_input_tokens": 4379695,
+        "input_tokens": 161517,
+        "output_tokens": 20888,
+        "cache_read_input_tokens": 8427713,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 140668
+      "peak_context_tokens": 170322
     }
   ],
   "log": {
-    "sha256": "8814cb8ee147406e63601384dbf0be456b3d8ab87248813e09e1af605417862d",
-    "bytes": 13218709,
-    "lines": 6657,
+    "sha256": "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b",
+    "bytes": 13470735,
+    "lines": 6870,
     "gzip_bytes": null,
-    "cutId": "a3abc943644024bae274960e4e5b40c3804e8c4149121f494ef1f8fee09cc5f5",
+    "cutId": "3ee3616ebb21d56d544d38a020e1cd5f81912642d7f50de595bc7da7431cb1c1",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -348,6 +349,14 @@
       "summary": "Verify shared instructions in the Antigravity preflight",
       "body": "Antigravity accepted a checkout missing the procedure its entry page required. Check the actual shared file and referenced notes with the same reader for all three clients. Report their digests once and label Antigravity evidence as local sources only.\n\nReproduced the incorrect exit on a disposable checkout and in guard run 21efc6f7079c4f479317caf55bda3da1. The corrected controls passed 48 checks. Changed Python run 9ed1b21cc048487b941fdcb1ad5d525c passed 314 suites and 240 replays using eight workers. Both standalone Rust tier checks passed. The slower suite and the full Cargo build remain unrun.",
       "log_sha256": "8814cb8ee147406e63601384dbf0be456b3d8ab87248813e09e1af605417862d"
+    },
+    {
+      "change_id": "tmlnpolvpqtpwtoqtoqrkrwqtlvwyxlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check saved Pairs rehearsals and local client sources at one pin",
+      "body": "Use qualify.py review to compare five private results with the reviewed revision and reader inventory, then match each client’s own instruction sources and check the local Codex prompt markers. Withhold the comparison on missing evidence, a different outcome or drift. This neither repeats a rehearsal nor establishes live adoption.\n\nLinked the Antigravity correction at 986f8b25669d4fac05ef76fc9315a8c13860cb64. The three comparison controls passed in 61def29ac7cd440eb323a70b287b902a. Results from an earlier inventory stopped the comparison. Series run ac5e9d7a9441429aae6c9bf52d4d0166 passed 318 Python suites and 240 replays. Eight slower guards were filtered. Both standalone Rust tier checks passed.",
+      "log_sha256": "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b"
     }
   ],
   "logs": {
@@ -528,6 +537,15 @@
       "lines": 6657,
       "gzip_bytes": null,
       "cutId": "a3abc943644024bae274960e4e5b40c3804e8c4149121f494ef1f8fee09cc5f5",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "8b9a5d6c10c4252117b7d27d4ddbe80b8b1e5bc310be50fb9a5eefa3abedb09b": {
+      "url": null,
+      "bytes": 13470735,
+      "lines": 6870,
+      "gzip_bytes": null,
+      "cutId": "3ee3616ebb21d56d544d38a020e1cd5f81912642d7f50de595bc7da7431cb1c1",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }
