@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T01:50:27.665Z",
-  "duration_seconds": 7830,
+  "ended": "2026-12-28T01:55:05.754Z",
+  "duration_seconds": 8108,
   "stats": {
     "turns": 5,
-    "api_calls": 731,
-    "tool_calls": 1331,
-    "tool_errors": 36,
+    "api_calls": 761,
+    "tool_calls": 1391,
+    "tool_errors": 38,
     "compactions": 4,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1341090,
-      "output_tokens": 256472,
-      "cache_read_input_tokens": 156156080,
+      "input_tokens": 1387992,
+      "output_tokens": 264770,
+      "cache_read_input_tokens": 161690956,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 723,
-    "Bash": 536,
-    "apply_patch": 72
+    "exec": 753,
+    "Bash": 562,
+    "apply_patch": 76
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -71,11 +71,13 @@
     "lib/tools/test_costs.py",
     "lib/tools/test_handoff_evidence.py",
     "lib/tools/test_quick_draw.py",
+    "lib/tools/test_quick_history.py",
     "lib/tools/test_quick_only.py",
     "llm-dlc/loops/pairs-adoption-results.md",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
     "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
     "llm-dlc/regressions/strategies/pairs-procedure.json",
+    "llm-dlc/regressions/strategies/quick-history.json",
     "llm-dlc/regressions/strategies/quick-only.json",
     "llm-dlc/regressions/strategies/test-handoff.json",
     "llm-dlc/tools/test_agent_client.py",
@@ -149,24 +151,24 @@
     {
       "index": 4,
       "started": "2026-12-28T01:39:49.862Z",
-      "ended": "2026-12-28T01:50:27.665Z",
+      "ended": "2026-12-28T01:55:05.754Z",
       "turns": 1,
-      "api_calls": 53,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 144495,
-        "output_tokens": 20811,
-        "cache_read_input_tokens": 6138968,
+        "input_tokens": 191397,
+        "output_tokens": 29109,
+        "cache_read_input_tokens": 11673844,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 153453
+      "peak_context_tokens": 200120
     }
   ],
   "log": {
-    "sha256": "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706",
-    "bytes": 11495776,
-    "lines": 5817,
+    "sha256": "07a389f544ac8b3e34440547c357673c99e73992ed796fd6ce71415751207dc2",
+    "bytes": 11908639,
+    "lines": 6047,
     "gzip_bytes": null,
-    "cutId": "1c758a72298eb1545e9ef883e183a642f20e769a7193f0914c0134beb54395e3",
+    "cutId": "d4bb8fdd650c99a031affe59496a26d9d52218adb4a97423f19891dfe36350b3",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -307,6 +309,14 @@
       "summary": "Compare Pairs obligations against a fixed list at one journal head",
       "body": "Give the Migration operator a read-only comparison for both ITL copies and the protected hold scan. Check every command still due, ordered receipts, the last receipt, the executable pins and the full hold list. A mismatch and an incomplete observation both stop the check. Only counts and digests leave a successful comparison.\n\nDisposable histories on both dispatcher editions matched six deliveries, eight receipts and two holds before recovery, then fifteen receipts and one hold. The current-change preview stopped on three methods without timings. No launch followed that request. The independently required series preview and run kept the same timing-only input. Run 7c826039793340ab8b37f9821817274b passed all 316 selected Python suites and 240 replays from f9692301d153. Both standalone Rust tier checks passed. The slower suite, full Cargo build and operator cut remain outstanding.",
       "log_sha256": "2310d31850e681235751b52cf908bd7c3e6bf4f3d78c855ad8eb91960cf91706"
+    },
+    {
+      "change_id": "kyyxkzxrwynkvykpklzoloturtqrumoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Identify missing timing evidence before a quick test draw",
+      "body": "A B2 preview stopped with three untimed methods and no way to tell which of the reached files needed history. Keep each affected name and discovery gap from the original selection. Both Factory commands show the first two rows and point to the same private log. Full answers and JSON preserve the rest. The filter, draw and launch rules stay unchanged.\n\nA preview of test_reader_pins.py named all three methods and stopped without a timing update or receipt. Run ef07687a4640441386dad0d6e99df8e5 passed 53 focused checks. Changed Python run 6a63f567b35e4c778f174b254e6a875f passed 314 suites and 240 replays. The register, guides, retired names and standalone Rust tier checks passed. The slower suite and full Cargo build remain unrun.",
+      "log_sha256": "07a389f544ac8b3e34440547c357673c99e73992ed796fd6ce71415751207dc2"
     }
   ],
   "logs": {
@@ -460,6 +470,15 @@
       "lines": 5817,
       "gzip_bytes": null,
       "cutId": "1c758a72298eb1545e9ef883e183a642f20e769a7193f0914c0134beb54395e3",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "07a389f544ac8b3e34440547c357673c99e73992ed796fd6ce71415751207dc2": {
+      "url": null,
+      "bytes": 11908639,
+      "lines": 6047,
+      "gzip_bytes": null,
+      "cutId": "d4bb8fdd650c99a031affe59496a26d9d52218adb4a97423f19891dfe36350b3",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

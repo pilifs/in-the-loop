@@ -516,7 +516,7 @@ def handoff(files, since, output):
         return [*lines, "Related lessons unavailable. Check llm-dlc/regressions/."], dict(data, guardHealth="not checked")
 
 
-STOP_LINES = 4  # first identity, guidance, two more identities
+STOP_LINES = 4  # summary, guidance and two more rows
 
 
 def _refusal(run: Said):
@@ -527,7 +527,9 @@ def _refusal(run: Said):
     for i, line in enumerate(lines):
         if line.startswith("Quick tests stopped before launch"):
             stop = lines[i:i + 2]
-            if line.startswith("Quick tests stopped before launch · --quick-only · "):
+            if " timing history · " in line:
+                stop.extend(s for s in lines[i+2:] if s.startswith("  Timing gap · "))
+            elif line.startswith("Quick tests stopped before launch · --quick-only · "):
                 stop.extend(s for s in lines[i+2:] if s.startswith("  Quick-only detail · "))
                 prefix = load("quick_tests").REFUSED
                 if len(lines) == i + len(stop) + 1 and lines[-1].startswith(prefix):
@@ -546,7 +548,10 @@ def quick_stop(run: Said) -> list[str]:
         total = sum(selection["omissionCounts"].values())
         summary.append(f"  Refused before launch · {selection['drawCount']} drawn · {total} filtered timing names")
     if len(stop) > STOP_LINES:
-        summary.append(f"  {len(stop)-STOP_LINES} more quick-only details in {run.log} · do not redraw")
+        if stop[STOP_LINES].startswith("  Timing gap · "):
+            summary.append(f"  {len(stop)-STOP_LINES} more timing gaps in {run.log} · stopped before the draw")
+        else:
+            summary.append(f"  {len(stop)-STOP_LINES} more quick-only details in {run.log} · do not redraw")
     elif selection:
         summary.append(f"  Refused selection in {run.log} · do not redraw")
     return summary
@@ -637,6 +642,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
     longer and the whole recorded history. Only the user decides when those run. A named whole suite bypasses filtering.
     Quick runs stop before launch if lost timings or an uncertain edit could expand the selection.
+    Use --full or --json on the original call for all affected timing names and discovery gaps.
     Quick-only assignments require preview and --quick-only to stop the whole request on a retained slow Python method
     or an uncertain conflict. Add --no-slow-exceptions to check even the three automatic suites. Rust timings are outside this check.
     After a refusal, the original log has the draw and filter counts if selection finished. Never redraw to recover them.
@@ -651,7 +657,7 @@ def run_tests(*files: "FILE", from_: "REV" = None, slow=False, quick_only=False,
     done = tool(RUNNER, "run", *which, *quick_flags(quick_only, no_slow_exceptions), slow=True)
     lines = said(done, time.monotonic() - began, failures_first=True)
     report = account(done.text)
-    details = keep_refusal(done, report) if quick_only else ()
+    details = keep_refusal(done, report)
     if not done.code and (run := saved_run(done.text, report)):
         lines[0] += f" · run {run}"
     return Answer(lines, {"exit": done.code, "log": str(done.log), **report}, code=NO if done.code else 0, details=details)

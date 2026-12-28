@@ -2140,7 +2140,7 @@ def main(argv=None):
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
     r.add_argument("--test-threads", type=int, help="Rust tests at once")
     r.add_argument("--dry-run", action="store_true", help="check quick timings and parent comparisons, show selected Python exceptions and print commands without running them. "
-                   "An execution repeats these checks and makes its own draw for remeasurement")
+                   "A timing stop lists affected methods and discovery gaps. An execution repeats these checks and makes its own draw for remeasurement")
     r.add_argument("--serial", action="store_true", help="cargo test after the Python files, not beside them")
     r.add_argument("--rust-jobs", type=int, default=RUST_JOBS, metavar="N",
                    help=f"Rust test binaries at a time (default {RUST_JOBS}: half of $VERIFY_CPUS or of the "

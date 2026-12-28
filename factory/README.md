@@ -174,7 +174,10 @@ readable receipt, check the writer's history before retrying.
 
 `python3 factory test run` and `python3 factory change check` stop the quick tests before launch if lost or damaged
 timings could expand the selection. The answer estimates how many known methods lack usable timings in the affected
-Python files. Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
+Python files. The first two `Timing gap` lines show affected methods or incomplete discovery.
+Use the original log, `--full` or the `quickStop` lines in `--json` (`tests.quickStop` for
+`change check`) for the rest. No draw or filter count exists at that point.
+Follow the [isolated recovery and preview steps](../lib/README.md#how-changed-tests-are-selected)
 with an already permitted timing file. If none is available, report the block and ask for direction.
 
 An unresolved comparison of a slow method also stops the quick run. Check the file and parent or `--from`

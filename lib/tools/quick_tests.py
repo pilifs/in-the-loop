@@ -310,7 +310,7 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
         elif known.get(file) == {} and file not in problems.invalid and _all_skipped(root / file, names, reached[file]):
             # A completed suite with every test skipped records {}. It supplies no times for other suites.
             continue
-        affected[file] = len(names - timed)
+        affected[file] = names - timed
     if not affected:
         return None
     direct = candidates.keys() & set(direct)
@@ -326,10 +326,27 @@ def timing_stop(runs, registered, discovered, known, problems, root, direct, par
     if not affected:
         return None
     reason = problems.reason or ("invalid" if damaged & affected.keys() else "no usable")
-    return (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
-            f"estimated {sum(affected.values())} known methods without usable timings · unresolved discovery in {len(unresolved)} file(s)\n"
-            f"Supply an already permitted timing-only baseline at {TIMES} under the selected cache and preview again with --dry-run. "
-            "Otherwise report the block. Keep the assignment's restrictions on any separately permitted --dry-run.")
+    summary = (f"Quick tests stopped before launch · {reason} timing history · {len(affected)} affected Python file(s) · "
+               f"estimated {sum(map(len, affected.values()))} known methods without usable timings · "
+               f"unresolved discovery in {len(unresolved)} file(s)")
+    guidance = (f"Supply an already permitted timing-only baseline at {TIMES} under the selected cache and preview again with --dry-run. "
+                "Otherwise report the block. Keep the assignment's restrictions on any separately permitted --dry-run.")
+    return "\n".join([summary, guidance, *timing_gaps(affected, unresolved, problems)])
+
+
+def timing_gaps(affected, unresolved, problems):
+    """Only the affected candidates of this request. Never enumerate arbitrary keys or values from the cache."""
+    for file in sorted(affected):
+        bad = problems.invalid.get(file, {})
+        for name in sorted(affected[file]):
+            selector = f"{file}::{name}"
+            if len(selector) > 512 or not PYTHON_SELECTOR.fullmatch(selector):
+                selector = "identity unavailable"
+            reason = problems.reason or ("invalid" if bad is None or name in bad else "no usable sample")
+            yield f"  Timing gap · {selector} · {reason}"
+        if file in unresolved:
+            shown = file if len(file) <= 512 and PYTHON_FILE.fullmatch(file) else "identity unavailable"
+            yield f"  Timing gap · {shown} · discovery incomplete"
 
 
 def request(problems, parents, files, only, tests, quick_only, no_slow_exceptions):
@@ -422,8 +439,8 @@ def only(runs, inventory, changed, parents, root, known, once, *, record=None, f
 
 OMISSION_GROUPS = ("default tier", "other tier", "duplicate", "ambiguous", "discovered only", "unmatched")
 REFUSED = "  Refused selection · "
-PYTHON_SELECTOR = re.compile(r"(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*"
-                             r"\.py::[A-Za-z_]\w*\.[A-Za-z_]\w*", re.ASCII)
+PYTHON_FILE = re.compile(r"(?:[A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.py", re.ASCII)
+PYTHON_SELECTOR = re.compile(PYTHON_FILE.pattern + r"::[A-Za-z_]\w*\.[A-Za-z_]\w*", re.ASCII)
 
 
 def recorded_draw(selection):

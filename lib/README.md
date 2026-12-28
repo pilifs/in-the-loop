@@ -1993,6 +1993,7 @@ python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slo
 ### How changed tests are selected
 
 Preview the actual selection with `python3 lib/tools/test_costs.py run --changed --dry-run`.
+Include `--quick-only` for a quick-only assignment, as in the example below.
 The [selector](tools/test_costs.py) explains which paths chose each Python suite.
 
 For changed or named files, the five lines starting at `Quick Python preview`
@@ -2002,9 +2003,15 @@ directory in `TMPDIR`, for example, use
 
 ```sh
 preview=$(mktemp "$TMPDIR/quick-preview.XXXXXXXX")
-python3 lib/tools/test_costs.py run --changed --dry-run >"$preview" &&
+if python3 lib/tools/test_costs.py run --changed --quick-only --dry-run >"$preview" 2>&1
+then
     sed -n '/^Quick Python preview/,+4p' "$preview"
-grep '^  Preview ' "$preview"
+    sed -n '/^  Preview /p' "$preview"
+else
+    sed -n '/^Quick tests stopped before launch/,$p' "$preview"
+    printf 'Preview failed. Keep the original log in %s\n' "$preview" >&2
+    false
+fi
 ```
 
 Check the row count before relying on a clipped display. The rows identify
@@ -2127,6 +2134,9 @@ one reached, established default-tier method subject to filtering. One to three 
 A malformed entry for a candidate or a file with only stale times stops the entire request before any tests, builds or replays start.
 The command exits unsuccessfully without a pass receipt or timing update. The count estimates known methods
 without usable times in the affected files. Discovery gaps appear separately. An unknown time says nothing about speed.
+On a timing stop, each `Timing gap` line names one affected method or a file with incomplete discovery.
+An unusable identity stays unnamed. No timing value or stale cache key supplies a method name.
+Read the saved output including standard error. This stop precedes the draw and omission count.
 Beside a timed established suite, a missing method or a whole missing file stays eligible. A clean deletion looks
 the same as a method or newly committed file that has never run in this cache. Naming an untimed committed file alone
 still stops. A completed suite that skips every method can have an empty timing entry. The selector recognizes

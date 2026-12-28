@@ -69,6 +69,16 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "A timing refusal names only affected candidates and incomplete discovery from that invocation, without drawing or launching.",
+      "tests": [
+        "lib/tools/test_quick_history.py::TimingHistory.test_a_stop_before_the_draw_names_only_affected_methods_and_unresolved_discovery",
+        "lib/tools/test_quick_history.py::TimingHistory.test_a_timing_gap_never_quotes_an_unusable_identity_or_a_sample"
+      ],
+      "reason": "Supply one valid neighbor, a damaged sibling, stale timings, another tier and a discovery marker. Check the same refused output through both wrappers and replace invalid identifiers. A saved pass has no such diagnostics.",
+      "alternative": "lib/tools/test_quick_history.py::TimingHistory.test_both_short_factory_answers_lead_with_the_stop_and_keep_the_failure"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "The three automatic suites remain distinct from a named request or a newly unconditional file.",
       "tests": [
         "lib/tools/test_quick_history.py::Preview.test_automatic_named_and_additional_whole_files_are_distinct"

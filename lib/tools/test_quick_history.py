@@ -262,6 +262,57 @@ class TimingHistory(QuickFixture):
                 self.assertIn("in-the-loop/python-case-seconds.json", shown[0])
                 self.assertNotIn("change commit", shown[0])
 
+    def test_a_stop_before_the_draw_names_only_affected_methods_and_unresolved_discovery(self):
+        other = "test_other.py"
+        (self.root / other).write_text(self.source)
+        self.rows.extend([dict(file=self.file, name=self.slow, tier="unit"),
+                          dict(file=other, name=self.fast, tier="tool"),
+                          dict(file=other, name=self.slow, tier="proof", retier="pending"),
+                          dict(file=other, name="T.test_timed", tier="timing"),
+                          dict(file=other, name="", tier="unit")])
+        self.path.write_text(json.dumps({self.file: {self.fast: [0.1], self.slow: [False]},
+                                         other: {"T.test_stale": [0.3], "T.test_timed": [0.01]}}))
+        with patch.object(quick, "quick_once", side_effect=AssertionError("no draw")):
+            preview, refused = (self.invoke("--changed", "--quick-only", *args) for args in (["--dry-run"], []))
+        names = [self.file+"::"+self.slow, other+"::"+self.fast, other+"::"+self.slow]
+        for result in (preview, refused):
+            self.assertEqual(result.code, 1)
+            self.assertIn("3 known methods", result.text)
+            self.assertIn("1 file(s)", result.text)
+            self.assertIn(names[0]+" · invalid", result.text)
+            self.assertIn(other+" · discovery incomplete", result.text)
+            for unseen in ("test_stale", "test_timed", self.file+"::"+self.fast, "Refused selection"):
+                self.assertNotIn(unseen, result.text)
+        good = tests.Said(0, "", self.root / "other")
+        with (patch.object(tests, "tool", return_value=refused),
+              patch.object(changes, "tool", side_effect=lambda p, *a: refused if p == changes.RUNNER else good),
+              patch.object(tests, "handoff", return_value=([], {}))):
+            for guarded in (False, True):
+                direct, combined = tests.run_tests(quick_only=guarded), changes.check(quick_only=guarded)
+                for answer in (direct, combined):
+                    data = answer.data if answer is direct else answer.data["tests"]
+                    self.assertEqual(answer.code, 1)
+                    self.assertTrue({"run", "refusedSelection", "selectedForRemeasurement", "quickOmissions"}.isdisjoint(data))
+                    short = cli.render(answer)
+                    self.assertIn(str(refused.log), short)
+                    self.assertIn("2 more timing gaps", short)
+                    self.assertNotIn(names[-1], short)
+                    for shown in (cli.render(answer, full=True), "\n".join(data["quickStop"])):
+                        for name in names:
+                            self.assertEqual(shown.count(name), 1)
+                        self.assertIn(other+" · discovery incomplete", shown)
+
+    def test_a_timing_gap_never_quotes_an_unusable_identity_or_a_sample(self):
+        local = dict(file=self.file, name="T.test_unsafe\nextra line")
+        outside = dict(file="../other.py", name=self.fast)
+        rows = [local, outside]
+        stop = quick.timing_stop([(r["file"], [], {}, "") for r in rows], rows, [],
+                                 {}, quick.TimingProblems(reason="missing"), self.root, [], ())
+        self.assertIn("2 known methods", stop)
+        self.assertEqual(stop.count("identity unavailable"), 2)
+        self.assertNotIn("extra line", stop)
+        self.assertNotIn("other.py", stop)
+
 
 class Preview(QuickFixture):
     def setUp(self):
