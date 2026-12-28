@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T03:04:27.780Z",
-  "duration_seconds": 12270,
+  "ended": "2026-12-28T03:10:22.612Z",
+  "duration_seconds": 12625,
   "stats": {
     "turns": 8,
-    "api_calls": 1159,
-    "tool_calls": 2117,
-    "tool_errors": 60,
+    "api_calls": 1198,
+    "tool_calls": 2185,
+    "tool_errors": 61,
     "compactions": 7,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 2115040,
-      "output_tokens": 399724,
-      "cache_read_input_tokens": 230518779,
+      "input_tokens": 2159828,
+      "output_tokens": 412097,
+      "cache_read_input_tokens": 239741589,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1145,
-    "Bash": 861,
+    "exec": 1184,
+    "Bash": 890,
     "apply_patch": 111
   },
   "files_touched": [
@@ -200,24 +200,24 @@
     {
       "index": 7,
       "started": "2026-12-28T02:52:29.997Z",
-      "ended": "2026-12-28T03:04:27.780Z",
+      "ended": "2026-12-28T03:10:22.612Z",
       "turns": 1,
-      "api_calls": 72,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 209891,
-        "output_tokens": 24748,
-        "cache_read_input_tokens": 10466563,
+        "input_tokens": 254679,
+        "output_tokens": 37121,
+        "cache_read_input_tokens": 19689373,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218716
+      "peak_context_tokens": 262978
     }
   ],
   "log": {
-    "sha256": "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10",
-    "bytes": 17944159,
-    "lines": 9166,
+    "sha256": "e7c97b725120be4c8be12875f991355117f55eeea3c156a70d00a2ea8788281a",
+    "bytes": 18311635,
+    "lines": 9487,
     "gzip_bytes": null,
-    "cutId": "5ef38badf8f569d5e6d71bb02bd435252c0614c214a4a9fb5baa358a91c7eea4",
+    "cutId": "b5b4a3debd9594a654ccef9453ce445ac35b8555e74170d960f99722e5fb0b00",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -462,6 +462,14 @@
       "summary": "Carry Python test limits from preview through Factory and handoff",
       "body": "Broad quick-only checks needed the shared runner to keep Python workers within the inline memory budget. Both Factory commands now accept --python-jobs and support explicitly Python-only changes. Mark Rust checks as separate, including on refusal. Show the receipt's worker limit in each named lookup and handoff without changing the scope digest.\n\nFactory run 6506acdeed5e435e9dbe1d6fa3d93fdc passed 77 focused checks. Factory change check 14c8aa0c000d483ea915cefc463059ab matched the preview at five workers, passed 318 suites and 240 replays, and left eight slower guards filtered. Both standalone Rust tier tests passed. The full Cargo build and slower tests remain unrun.",
       "log_sha256": "49a2d97e9a81bc64be4381b497ec87f75963f8931292805e1a355ef630f9af10"
+    },
+    {
+      "change_id": "kztnwvzkrrunlnzwnxsywxptxllrovvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the combined desk checks and bounded Python series",
+      "body": "Put the remaining installation decision, owner checks and return conditions first in the B2 record. Capture the three desk comparisons per simulated client, fixed approvals, burst recovery and the five-worker series at 018275ebf1564328ab4017fbc5b858c2a950f991. Preserve the earlier inventory and first failures by revision.\n\nAll five pinned rehearsals and the combined reader check passed. Named and handoff readers found 31 first passes and one filtered method on the covered tree, and withheld all 32 claims on the base. Run 2e31200f4601438eb7550b43b4688a1f passed 29 checks and 240 replays on the record update. Independent review, manual integration, one authorized switch and live observations remain open.",
+      "log_sha256": "e7c97b725120be4c8be12875f991355117f55eeea3c156a70d00a2ea8788281a"
     }
   ],
   "logs": {
@@ -732,6 +740,15 @@
       "lines": 9166,
       "gzip_bytes": null,
       "cutId": "5ef38badf8f569d5e6d71bb02bd435252c0614c214a4a9fb5baa358a91c7eea4",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "e7c97b725120be4c8be12875f991355117f55eeea3c156a70d00a2ea8788281a": {
+      "url": null,
+      "bytes": 18311635,
+      "lines": 9487,
+      "gzip_bytes": null,
+      "cutId": "b5b4a3debd9594a654ccef9453ce445ac35b8555e74170d960f99722e5fb0b00",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }
