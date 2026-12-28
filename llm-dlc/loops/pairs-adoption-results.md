@@ -433,6 +433,21 @@ Updating `lib/README.md` to seven lines (`+6p`) passed all 21 quick tests in
 `lib/README.md` is in the B2 qualification source inventory, re-qualify the inventory pin
 on the final integrated revision.
 
+### Provider scratch
+
+At review head `1c424af97831de1b5805bfa6103f21a090116ed9` the normal runner
+and isolated home shared the 77-byte managed scratch prefix. The fallback to the
+home cache could not shorten the 127-byte socket path. In `c76790ca26a84e83a5241c5d1d932b77`
+six provider tests errored twice, including the restart guard. The direct bind
+reported an overlong Unix socket address. The 21 selected preview-history tests passed.
+
+The [fixture](../../factory/test_pairs_provider.py) now reserves a short private
+directory inside the runner's own tree if the ordinary name exceeds 107 bytes.
+Run `4f5b549f06c74872a42dd46e83b60a0e` passed all eight provider and 21 selected
+history tests on the first attempt. With a 100-byte runner directory and two names
+already occupied, `21c4ddce6ace4dcf8ed49351c7f3e87a` passed all eight and preserved
+both previous entries. Production listener checks are unchanged.
+
 ## Client attribution
 
 At 01:23 UTC on 28 December, on parent `e2c33b9407de8ec8dc38caeda38f163bcb5fb651`

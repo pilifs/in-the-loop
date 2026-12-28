@@ -12,24 +12,24 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-28T04:03:06Z",
-  "ended": "2026-12-28T04:27:30Z",
-  "duration_seconds": 1464,
+  "ended": "2026-12-28T04:29:07Z",
+  "duration_seconds": 1561,
   "stats": {
-    "turns": 1,
-    "api_calls": 127,
-    "tool_calls": 215,
+    "turns": 2,
+    "api_calls": 136,
+    "tool_calls": 222,
     "tool_errors": 8,
     "compactions": 1,
     "peak_context_tokens": 511789,
     "usage": {
-      "input_tokens": 970886,
-      "output_tokens": 102899,
-      "cache_read_input_tokens": 25641075,
+      "input_tokens": 1003592,
+      "output_tokens": 113211,
+      "cache_read_input_tokens": 26795396,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 108,
+    "Bash": 115,
     "Read": 88,
     "Edit": 10,
     "manage_task": 8,
@@ -61,24 +61,24 @@
     {
       "index": 1,
       "started": "2026-12-28T04:17:20Z",
-      "ended": "2026-12-28T04:27:30Z",
-      "turns": 0,
-      "api_calls": 63,
+      "ended": "2026-12-28T04:29:07Z",
+      "turns": 1,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 201531,
-        "output_tokens": 27735,
-        "cache_read_input_tokens": 4001159,
+        "input_tokens": 234237,
+        "output_tokens": 38047,
+        "cache_read_input_tokens": 5155480,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 120202
+      "peak_context_tokens": 142655
     }
   ],
   "log": {
-    "sha256": "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8",
-    "bytes": 1785750,
-    "lines": 351,
+    "sha256": "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3",
+    "bytes": 1845337,
+    "lines": 371,
     "gzip_bytes": null,
-    "cutId": "25bcc1c6ef839c0d605437215de55c82c1a8b21c2fe35a39e2faa6959894279f",
+    "cutId": "177185e52bc0629a7d82caa096032f2348e7f8d7149231d6ae6aa15f74734d0d",
     "generation": 1,
     "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59"
   },
@@ -115,6 +115,14 @@
       "summary": "Record pre-landing review notes for pairs-adoption",
       "body": "Add the pairs-adoption-review delivery-ledger annotation to durable brief briefs/accepted/pairs-adoption.md via brief_records.py review-notes without changing definitionSha256, summarizing the lib/README.md Quick Python preview fix (esc-9fd4bd2b259641ea88789f4001b61556, commits 42ecb6669aa6 and cf797bc93002), the factory/test_pairs_provider.py long-TMPDIR socket path fix (a9f80e55bf20), whole-series quick verification (run cce40db6af204b3680d4e6217bfdbc7a; slower suite not run), replay review (240/240), and follow-up notes.",
       "log_sha256": "f670ab633cd679e68266ed2aa3ae84f7d15466e5ea13aa93da4172ede4cdd0e8"
+    },
+    {
+      "change_id": "kvqxzlxxsnvokyloykwvzuqsoksxowkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Pairs socket fixtures inside managed test scratch",
+      "body": "With an isolated home and a 77-byte managed scratch prefix, six provider checks failed twice on 1c424af97831. The review fallback could still exceed the Linux address limit. Reserve a short private directory under the same runner only when necessary and keep the production listener unchanged.\n\nRecorded esc-a6ef8031f18e422e9b370bf9aab58e9f before repair. Run 4f5b549f06c74872a42dd46e83b60a0e passed all eight provider and 21 selected history checks. The occupied-directory control preserved both earlier entries. Guarded change check 5692fd7795604da292418f85dee5c0e8 matched the restart guard and all 240 replays. The slower suite remains unrun.",
+      "log_sha256": "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3"
     }
   ],
   "logs": {
@@ -151,6 +159,15 @@
       "lines": 351,
       "gzip_bytes": null,
       "cutId": "25bcc1c6ef839c0d605437215de55c82c1a8b21c2fe35a39e2faa6959894279f",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    },
+    "d385e4df77a79fc1ba68c33a6e374fb5040634e25781f3cd2bec5ef38c5aaee3": {
+      "url": null,
+      "bytes": 1845337,
+      "lines": 371,
+      "gzip_bytes": null,
+      "cutId": "177185e52bc0629a7d82caa096032f2348e7f8d7149231d6ae6aa15f74734d0d",
       "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
       "generation": 1
     }

@@ -1,0 +1,41 @@
+{
+  "id": "esc-a6ef8031f18e422e9b370bf9aab58e9f",
+  "date": "2026-12-28",
+  "stage": "final pass",
+  "classification": "escape",
+  "component": "Pairs provider socket fixture",
+  "head": "1c424af97831de1b5805bfa6103f21a090116ed9",
+  "submitted": "1c424af97831de1b5805bfa6103f21a090116ed9",
+  "firstFailure": "1c424af97831de1b5805bfa6103f21a090116ed9",
+  "originalRun": "pairs-adoption-review",
+  "detectingRun": "pairs-adoption",
+  "paths": ["factory/test_pairs_provider.py"],
+  "symptom": "With both a managed temporary directory and a private home, the provider fixture still exceeded the Linux socket address limit. In c76790ca26a84e83a5241c5d1d932b77 six of eight cases errored on the first attempt and all six errored again on the automatic retry.",
+  "evidence": "llm-dlc/loops/pairs-adoption-results.md#provider-scratch",
+  "next": "Exercise the real listener under managed scratch with an isolated home.",
+  "expected": "The provider can publish, recover and remove a real private socket within the test runner's scratch tree.",
+  "invariant": "A long home must not prevent a socket fixture from running or move it into a shared cache.",
+  "cause": "The review fix relied on the home cache having a shorter path than the worker's temporary directory. The isolated home also lived under managed scratch.",
+  "miss": "missing scenario",
+  "whyMissed": "The socket check varied the temporary path with a short home. Earlier isolated checks used a short guard directory.",
+  "lesson": "Check the combined lengths of the runner's own directory and the fixture name with both the private home and scratch paths in place.",
+  "strategy": "pairs-provider-scratch",
+  "guards": [
+    {
+      "selector": "factory/test_pairs_provider.py::Provider.test_restart_recognizes_own_crash_and_never_unlinks_a_replacement",
+      "strategy": "tool",
+      "claim": "The provider restarts and serves a private socket under the managed runner with a long home.",
+      "control": "The same test rejects a competing provider and preserves an unrelated replacement file.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-adoption-results.md#provider-scratch"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "llm-dlc/loops/pairs-adoption-results.md#provider-scratch",
+    "failure": "The restart guard reported pairs-socket-unavailable on the reviewed head in c76790ca26a84e83a5241c5d1d932b77.",
+    "fixed": "All eight methods passed in 4f5b549f06c74872a42dd46e83b60a0e and with the first two directory names already occupied in 21c4ddce6ace4dcf8ed49351c7f3e87a."
+  }
+}

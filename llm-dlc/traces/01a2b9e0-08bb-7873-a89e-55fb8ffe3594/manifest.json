@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T03:56:46.356Z",
-  "duration_seconds": 15409,
+  "ended": "2026-12-28T04:37:52.237Z",
+  "duration_seconds": 17875,
   "stats": {
-    "turns": 10,
-    "api_calls": 1454,
-    "tool_calls": 2643,
-    "tool_errors": 74,
-    "compactions": 9,
+    "turns": 12,
+    "api_calls": 1511,
+    "tool_calls": 2742,
+    "tool_errors": 76,
+    "compactions": 10,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 2699061,
-      "output_tokens": 504014,
-      "cache_read_input_tokens": 289218064,
+      "input_tokens": 2845017,
+      "output_tokens": 531564,
+      "cache_read_input_tokens": 295392064,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1436,
-    "Bash": 1057,
-    "apply_patch": 150
+    "exec": 1490,
+    "Bash": 1098,
+    "apply_patch": 154
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
@@ -83,9 +83,11 @@
     "llm-dlc/operating-notes.md",
     "llm-dlc/regressions/esc-88d71a394af94359826edaf4a5730518.json",
     "llm-dlc/regressions/esc-9eba725e36714482a2ac8c53eddd9db3.json",
+    "llm-dlc/regressions/esc-a6ef8031f18e422e9b370bf9aab58e9f.json",
     "llm-dlc/regressions/esc-ffc78cbb67e24af39b40cfd9692a168b.json",
     "llm-dlc/regressions/strategies/named-tests.json",
     "llm-dlc/regressions/strategies/pairs-procedure.json",
+    "llm-dlc/regressions/strategies/pairs-provider-scratch.json",
     "llm-dlc/regressions/strategies/quick-history.json",
     "llm-dlc/regressions/strategies/quick-omissions.json",
     "llm-dlc/regressions/strategies/quick-only.json",
@@ -234,24 +236,38 @@
     {
       "index": 9,
       "started": "2026-12-28T03:38:34.973Z",
-      "ended": "2026-12-28T03:56:46.356Z",
+      "ended": "2026-12-28T03:59:19.664Z",
       "turns": 1,
-      "api_calls": 124,
+      "api_calls": 127,
       "usage": {
-        "input_tokens": 270651,
-        "output_tokens": 34167,
-        "cache_read_input_tokens": 24808430,
+        "input_tokens": 272810,
+        "output_tokens": 40364,
+        "cache_read_input_tokens": 25647459,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 278849
+      "peak_context_tokens": 280986
+    },
+    {
+      "index": 10,
+      "started": "2026-12-28T03:59:19.671Z",
+      "ended": "2026-12-28T04:37:52.237Z",
+      "turns": 2,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 143797,
+        "output_tokens": 21353,
+        "cache_read_input_tokens": 5334971,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 152706
     }
   ],
   "log": {
-    "sha256": "cbe5a07b425c8a4be7970dc3da056ae81019c80b490ba343ab182dce102cb933",
-    "bytes": 22785214,
-    "lines": 11503,
+    "sha256": "973cc286d4e1ebe98b98e68a89e535927848103d1a4f34e290f8901b86bc945e",
+    "bytes": 23851299,
+    "lines": 11970,
     "gzip_bytes": null,
-    "cutId": "c0f91cdb8e48b90b1f352dfaf044ec9a1ef9210086f9afb9f7da1b28a45fe201",
+    "cutId": "c0bf2d8e2105cf2b8580b7983358906cb7873db9a5dfbc72a279a27b944462d9",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -568,6 +584,14 @@
       "summary": "Hand off the Pairs checks for the coordinated migration",
       "body": "Record the five disposable comparisons at f6069ee76b0b8cfa5ccedbaffa0b67eef8af09bc and the fixed-list positions for two stranded deliveries. The local renderer confirmed the complete Codex guide. The other two client checks establish source availability. Preserve the current installation and approval boundaries through independent review and the authorized switch.\n\nSeries 1da8517903054caea8cd39df6a08ca3a passed 3,318 Python executions and 240 replays. Thirty-one first passes and one omission remained unknown on the uncovered base. Eight slower guards remain filtered. Both standalone Rust tier checks passed. The report check a0e5bcc67bdb4040a761fe25716fd48b passed 29 checks and 240 replays. Full Cargo, the slower suite and live client reloads remain unverified.",
       "log_sha256": "cbe5a07b425c8a4be7970dc3da056ae81019c80b490ba343ab182dce102cb933"
+    },
+    {
+      "change_id": "kvqxzlxxsnvokyloykwvzuqsoksxowkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Pairs socket fixtures inside managed test scratch",
+      "body": "With an isolated home and a 77-byte managed scratch prefix, six provider checks failed twice on 1c424af97831. The review fallback could still exceed the Linux address limit. Reserve a short private directory under the same runner only when necessary and keep the production listener unchanged.\n\nRecorded esc-a6ef8031f18e422e9b370bf9aab58e9f before repair. Run 4f5b549f06c74872a42dd46e83b60a0e passed all eight provider and 21 selected history checks. The occupied-directory control preserved both earlier entries. Guarded change check 5692fd7795604da292418f85dee5c0e8 matched the restart guard and all 240 replays. The slower suite remains unrun.",
+      "log_sha256": "973cc286d4e1ebe98b98e68a89e535927848103d1a4f34e290f8901b86bc945e"
     }
   ],
   "logs": {
@@ -919,6 +943,15 @@
       "lines": 11503,
       "gzip_bytes": null,
       "cutId": "c0f91cdb8e48b90b1f352dfaf044ec9a1ef9210086f9afb9f7da1b28a45fe201",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "973cc286d4e1ebe98b98e68a89e535927848103d1a4f34e290f8901b86bc945e": {
+      "url": null,
+      "bytes": 23851299,
+      "lines": 11970,
+      "gzip_bytes": null,
+      "cutId": "c0bf2d8e2105cf2b8580b7983358906cb7873db9a5dfbc72a279a27b944462d9",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }
