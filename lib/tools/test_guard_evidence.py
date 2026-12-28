@@ -224,6 +224,96 @@ class Guards(unittest.TestCase):
                     self.assertEqual([g["execution"] for g in row["guards"]], ["matched", status])
                 self.assertIn("left out", cli.render(shown))
 
+    def test_guard_views_share_attempts_only_within_one_assessment(self):
+        keys = self.shared_guards()
+        self.passed("read", "first", "second")
+        other, name = self.another_target()
+        self.attempt(file=other, planned=[name], cases=[dict(name=name, status="passed")])
+        self.write(self.folder / "run.json", self.doc)
+        run = SimpleNamespace(folder=self.folder, doc=self.doc)
+        links = self.query().data["guards"]
+        plan = [(g, "planned") for g in links]
+        self.assertEqual(len(plan), 5)  # one shared by two records, one in another file
+        read, opened = Path.read_bytes, []
+
+        def watch(path):
+            if path.name == "attempt.json":
+                opened.append(path.parent.name)
+            return read(path)
+
+        with patch.object(Path, "read_bytes", watch):
+            for call in (lambda: tests.guards(run=self.run, rev=self.rev),
+                         lambda: tests.compare(*keys, run=self.run, rev=self.rev)):
+                opened.clear()
+                self.assertEqual(call().code, 0)
+                self.assertCountEqual(opened, ["1"*32, "3"*32])
+            for repeat in (1, 2):
+                opened.clear()
+                rows = evidence.selection(self.root, plan * repeat, run)
+                self.assertEqual([r["selector"] for r in rows], [g["selector"] for g in links] * repeat)
+                self.assertEqual([r["status"] for r in rows], ["matched"] * len(rows))
+                self.assertCountEqual(opened, ["1"*32, "3"*32])
+
+            self.attempt(exit=1, failed=1, cases=[dict(name=self.exact, status="failed")])
+            self.attempt(2)
+            opened.clear()
+            rows = evidence.selection(self.root, plan, run)
+            self.assertEqual([r["status"] for r in rows if r["selector"] == self.selector], ["retry-only"] * 2)
+            self.assertCountEqual(opened, ["1"*32, "2"*32, "3"*32])
+
+    def test_shared_attempt_bytes_do_not_merge_references_or_hide_a_change(self):
+        self.shared_guards()
+        self.passed("read", "first", "second")
+        other, name = self.another_target()
+        self.attempt(file=other, planned=[name], cases=[dict(name=name, status="passed")])
+        first, second = self.doc["attempts"]
+        links = self.query().data["guards"]
+        plan = [(g, "planned") for g in links]
+        path = self.folder / ("1"*32) / "attempt.json"
+        original = path.read_bytes()
+        read = Path.read_bytes
+
+        def check(expected, *refs, replace=False):
+            opened = []
+
+            def watch(file):
+                content = read(file)
+                if file == path:
+                    opened.append(file)
+                    if replace:
+                        file.write_bytes(b"{}")
+                return content
+
+            run = SimpleNamespace(folder=self.folder, doc=dict(self.doc, attempts=[first, second, *refs]))
+            with patch.object(Path, "read_bytes", watch):
+                rows = evidence.selection(self.root, plan, run)
+            self.assertEqual([r["status"] for r in rows],
+                             ["matched" if g["target"] == other else expected for g in links])
+            self.assertEqual(len(opened), 1)
+
+        check("ambiguous", first)
+        check("unavailable", dict(first, number=2))
+        # The same path can be claimed by the wrong target first or last. Check both orders.
+        for requested in (plan, list(reversed(plan))):
+            seen = []
+
+            def count(file):
+                if file.name == "attempt.json":
+                    seen.append(file)
+                return read(file)
+
+            run = SimpleNamespace(folder=self.folder, doc=dict(self.doc, attempts=[dict(first, target=other), first, second]))
+            with patch.object(Path, "read_bytes", count):
+                rows = evidence.selection(self.root, requested, run)
+            self.assertEqual(seen, [path])
+            self.assertEqual([r["status"] for r in rows],
+                             ["unavailable" if g["target"] == other else "matched" for g, _ in requested])
+        check("unavailable", replace=True)
+        path.write_bytes(b"{")
+        check("unavailable")
+        path.write_bytes(original)
+        check("matched")
+
     def test_old_summaries_incomplete_duplicate_or_wrong_replays_do_not_pass(self):
         self.doc["replays"] = "replays: all agree"
         for change in (dict(digest="wrong"), dict(component="other"), dict(id="two"), dict(file="other.json"),
