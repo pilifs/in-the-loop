@@ -31,9 +31,12 @@ SOURCES = {
                                                 "pair_evidence", "pair_moves", "pairs", "planning_dispatch_lab")),
     *(f"lib/tools/{name}.py" for name in ("test_costs", "quick_tests", "named_tests", "handoff_evidence",
                                          "run_evidence", "failed_again", "guard_evidence", "guard_links")),
+    "factory/services/pair_updates.py", "factory/contracts/pairs_mailbox_v1/examples.json",
+    *(f"factory/landing/{name}.py" for name in ("commit_writer", "landing_record", "landing_relay", "writer_ledger",
+                                              "landing", "held_line", "campaign_line")),
     "factory/test_pair_inbox.py", "factory/test_pair_mailbox.py", "factory/test_pair_receive.py",
     "factory/test_dispatch_landings.py", "factory/test_pair_updates.py", "llm-dlc/tools/git_objects.py",
-    *(f"verification/experiments/pairs-adoption/{name}.py" for name in ("qualify", "transition", "reader_pins")),
+    *(f"verification/experiments/pairs-adoption/{name}.py" for name in ("qualify", "transition", "reader_pins", "round_trip")),
 }
 
 

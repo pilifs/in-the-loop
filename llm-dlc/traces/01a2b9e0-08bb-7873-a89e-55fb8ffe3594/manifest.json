@@ -12,29 +12,30 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-27T23:39:57.511Z",
-  "ended": "2026-12-28T01:15:31.631Z",
-  "duration_seconds": 5734,
+  "ended": "2026-12-28T01:25:20.700Z",
+  "duration_seconds": 6323,
   "stats": {
     "turns": 4,
-    "api_calls": 540,
-    "tool_calls": 982,
-    "tool_errors": 25,
+    "api_calls": 593,
+    "tool_calls": 1081,
+    "tool_errors": 28,
     "compactions": 3,
     "peak_context_tokens": 361619,
     "usage": {
-      "input_tokens": 1054275,
-      "output_tokens": 189132,
-      "cache_read_input_tokens": 112121683,
+      "input_tokens": 1143178,
+      "output_tokens": 208653,
+      "cache_read_input_tokens": 124589927,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 534,
-    "Bash": 395,
-    "apply_patch": 53
+    "exec": 587,
+    "Bash": 433,
+    "apply_patch": 61
   },
   "files_touched": [
     ".claude/skills/pairs/SKILL.md",
+    ".claude/skills/pairs/pair.md",
     "CLAUDE.md",
     "factory/README.md",
     "factory/commands/changes.py",
@@ -76,7 +77,9 @@
     "llm-dlc/regressions/strategies/test-handoff.json",
     "verification/experiments/pairs-adoption/qualify.py",
     "verification/experiments/pairs-adoption/reader_pins.py",
+    "verification/experiments/pairs-adoption/round_trip.py",
     "verification/experiments/pairs-adoption/test_reader_pins.py",
+    "verification/experiments/pairs-adoption/test_round_trip.py",
     "verification/experiments/pairs-adoption/transition.py",
     "verification/experiments/tokens-review-test-claims/README.md"
   ],
@@ -126,24 +129,24 @@
     {
       "index": 3,
       "started": "2026-12-28T01:07:55.342Z",
-      "ended": "2026-12-28T01:15:31.631Z",
+      "ended": "2026-12-28T01:25:20.700Z",
       "turns": 1,
-      "api_calls": 53,
+      "api_calls": 106,
       "usage": {
-        "input_tokens": 175000,
-        "output_tokens": 13354,
-        "cache_read_input_tokens": 7033600,
+        "input_tokens": 263903,
+        "output_tokens": 32875,
+        "cache_read_input_tokens": 19501844,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 183907
+      "peak_context_tokens": 272277
     }
   ],
   "log": {
-    "sha256": "9a107d4a0ce90dbb5d344f2bc385d7a9e41746486aee6471b94e0df3de6fdb4a",
-    "bytes": 9106642,
-    "lines": 4274,
+    "sha256": "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba",
+    "bytes": 9852646,
+    "lines": 4694,
     "gzip_bytes": null,
-    "cutId": "0fd8b72b6f1ece9b78741955c681e7f87df31883e53a44c9a0eaf645a7d64cab",
+    "cutId": "fae22872629b0fde1ee62d025aec3af48d0fbd0d8e2624a2fafe153629c1278d",
     "generation": 1,
     "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594"
   },
@@ -244,6 +247,14 @@
       "summary": "Preserve the ordered draw when a quick-only request stops",
       "body": "Keep the actual draw, policy, timing inputs and filter counts alongside the conflicting methods in the original log and both Factory answers. A tier skip and a conflict can be drawn together. A stop before selection has no such record. No test receipt, redraw or launch follows a refusal.\n\nA disposable two-name draw first exposed the gap in b5604508c8594699a3bf20519f54b36a. The corrected reader passed 88 focused checks and the guarded Python change run 2bdc5717be9c4316883551a4174a0940 passed 312 suites and 240 saved cases. Five linked guards were filtered. Register, links, retired names and both standalone Rust tier checks passed. Slower tests and the full Cargo build remain outside this check.",
       "log_sha256": "9a107d4a0ce90dbb5d344f2bc385d7a9e41746486aee6471b94e0df3de6fdb4a"
+    },
+    {
+      "change_id": "pnpzusovruvzmuuwzywwrpwywyrtrzty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify Pairs closure through a disposable writer and ledger",
+      "body": "Exercise two reviews on distinct trees, then admit a merge in the disposable Git fixture. Confirm that an incoming ID with no follow-up still has three effects on its merge. Require completion, a clean work area and the exact reports before sync and closure. Recover lost workspace and closure replies using the other ITL, compare both journal reads and check each actor, decision, review and move.\n\nThe three client comparisons passed with simulated clients, jj snapshots, integrity evaluation and effect handlers. The isolated run c1f6e52fc9074665a13f40463f09c5bc passed 17 checks. Guarded change run 04dfac03a882461da099a0910bcea7ea passed 81 checks and all 240 replays. The cost register, both standalone Rust checks, links and retired names passed. The client inventory still needs separate Claude attribution. No live operator action or slower suite ran.",
+      "log_sha256": "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba"
     }
   ],
   "logs": {
@@ -352,6 +363,15 @@
       "lines": 4274,
       "gzip_bytes": null,
       "cutId": "0fd8b72b6f1ece9b78741955c681e7f87df31883e53a44c9a0eaf645a7d64cab",
+      "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
+      "generation": 1
+    },
+    "0d5dc8e3b61e6c5a7f9f9bfe4447e968638650cc6f94db8f0eef8060bb7648ba": {
+      "url": null,
+      "bytes": 9852646,
+      "lines": 4694,
+      "gzip_bytes": null,
+      "cutId": "fae22872629b0fde1ee62d025aec3af48d0fbd0d8e2624a2fafe153629c1278d",
       "stream": "01a2b9e0-08bb-7873-a89e-55fb8ffe3594",
       "generation": 1
     }

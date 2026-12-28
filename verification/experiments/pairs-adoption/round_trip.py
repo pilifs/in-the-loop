@@ -1,0 +1,219 @@
+"""Check two reviews, a disposable writer admission and interrupted returns to its line."""
+from collections import Counter
+import os
+from pathlib import Path
+from unittest.mock import patch
+
+from engine.python import itl_work as itl
+from factory.base.refs import LINE
+from factory.commands import changes, pairs as commands
+from factory.landing.commit_writer import Authority
+from factory.services import dispatch_lab, pair_moves, pairs
+from factory.services.pair_moves import ready
+
+
+def initialize(t):
+    """Replace the fresh landing fixture's single synthetic ref with the disposable writer's first line."""
+    lab = t.lab
+    writer = Authority(t.root)
+    assert lab.d.verifier.rehearsal and t.root.parent.parent == Path(os.environ["TMPDIR"])
+    assert t.root == lab.lab.packet.parent / "git" and writer.directory.parent == t.root / ".git"
+    assert os.environ["ITL_LANDING_RELAY"] == "off" and not writer.directory.exists()
+    # The signer creates these two declarations in an unborn checkout. Track them so the
+    # normal clean-workspace check still detects any edit left by a participant.
+    lab.git("add", "--", ".itl/events/pairs.toml", ".itl/events/pair-dispatch.toml")
+    lab.tree = lab.git("write-tree")
+    lab.git("update-ref", "HEAD", lab.commit("Disposable declarations"))
+    lab.git("update-ref", "-d", LINE, lab.start)
+    writer.initialize(lab.a, repository="pairs-rehearsal")
+    return writer
+
+
+def reader(top, binary):
+    """Start future ITL calls in the same disposable journal with the other executable."""
+    with patch.dict(os.environ, PATH=str(binary.parent)+":/usr/bin:/bin"):
+        return dispatch_lab.trial_work(top)
+
+
+def reviewed(t, writer, worker, reviewer, observe, report):
+    """Check a changed file on two successive commits outside the disposable writer's line."""
+    lab = t.lab
+    first, final = None, lab.start
+    for label in ("oak", "pine"):
+        blob = writer.call("hash-object", "-w", "--stdin", data=(label+"\n").encode()).decode().strip()
+        lab.tree = writer.call("mktree", data=f"100644 blob {blob}\tlabel\n".encode()).decode().strip()
+        final = lab.commit("Identify "+label, final)
+        if first:
+            t.assertFalse(observe("worker", "handoff", id_="updated")["offers"])
+        else:
+            first = final
+        report.write_text(f"Worker checked {label} at {final}.")
+        worker.status("handoff", "labels", final, lab.start, report)
+        waiting = observe("reviewer")["round"]
+        t.assertEqual(waiting["review"]["state"], "unmatched")
+        t.assertEqual(waiting["handoff"]["revision"], final)
+        t.assertEqual(writer.call("show", final+":label").decode().strip(), label)
+        report.write_text(f"Reviewer read {label} at {final}.")
+        reviewer.status("reviewed", "labels", final, lab.start, report)
+        seen = observe("worker")["round"]
+        t.assertEqual(seen["review"]["state"], "observed-match")
+        t.assertEqual(seen["handoff"]["revision"], final)
+        t.assertEqual(seen["integration"]["state"], "outside")
+    return first, final
+
+
+def merge(t, writer, final):
+    """The admission and its ledger are real. The integrity evaluation and follow-up consumers are stand-ins."""
+    lab = t.lab
+    merged = lab.commit("Merge the reviewed labels", lab.a, final)
+    request = writer.request("land-candidate/"+final, lab.a, merged)
+
+    def evaluate(attempt, satisfied):
+        t.assertFalse(satisfied)
+        t.assertEqual(attempt["parents"], [lab.a, final])
+        t.assertEqual(writer.call("show", merged+":label"), b"pine\n")
+        return dict(checkedBase=lab.a, candidate=merged, integrity=dict(status="passed", errors=0))
+
+    receipt = writer.admit(request["attempt"], evaluate)
+    t.assertEqual(receipt["state"], "accepted")
+    t.assertEqual(writer.ref(LINE), merged)
+    t.assertTrue(writer.ancestor(final, merged))
+    with writer.ledger() as ledger:
+        t.assertEqual(writer.reconcile(ledger)["cursor"], receipt["descriptor"])
+        t.assertFalse(ledger.lookup(commit=final, deliveries=True))
+        pending = ledger.lookup(commit=merged, deliveries=True)
+        t.assertEqual(sorted((p["consumer"], p["state"]) for p in pending),
+                      [("notify", "pending"), ("private-transfer", "pending"), ("projections", "pending")])
+    with patch.object(changes, "ROOT", t.root):
+        incoming, admitted = (changes.show(rev).data for rev in (final, merged))
+    t.assertTrue(incoming["on"]["the line"] and admitted["on"]["the line"])
+    t.assertEqual(incoming["followUp"], [])
+    t.assertEqual(admitted["followUp"], pending)
+    return merged, pending
+
+
+def return_to_line(t, writer, people, assignments, observe, report, binary):
+    """Exercise ordinary finish with simulated jj snapshots. Lose one move reply and one close reply."""
+    worker, reviewer = people["worker"], people["reviewer"]
+    lab = t.lab
+    snapshots, moves = {}, []
+
+    def jj(root, action, expression, **options):
+        t.assertEqual(action, "new")
+        t.assertEqual(expression, f"{merged} & descendants(roots(::(@ & {snapshots[root].revision})))")
+        t.assertNotIn(root, moves)
+        moves.append(root)
+        snapshots[root] = pair_moves.Snapshot(lab.commit("Idle", merged), "idle", merged, False)
+        if root == worker.root:
+            raise OSError("lost workspace reply")
+
+    def scope(root, base, rev):
+        t.assertIn(root, (worker.root, reviewer.root))
+        t.assertTrue(writer.ancestor(base, rev))
+
+    def finish(role, *, apply=False, rev=None, room=None):
+        answer = commands.finish.__wrapped__(room or people[role], assignments[role], rev or final, apply=apply)
+        t.assertEqual(answer.code, 3 if answer.data["state"] == "stopped" else 0)
+        return answer.data
+
+    t.enterContext(patch.object(pair_moves, "verify_scope", side_effect=scope))
+    first, final = reviewed(t, writer, worker, reviewer, observe, report)
+    for role in ("worker", "reviewer"):
+        t.assertFalse(observe(role, "stop", id_="end")["offers"])
+    before = t.head()
+    t.assertIn("inclusion", finish("worker")["message"])
+    merged, pending = merge(t, writer, final)
+    t.assertEqual(finish("worker")["pending"], len(pending))
+    t.assertEqual(finish("reviewer", rev=first)["state"], "stopped")
+    t.assertEqual(t.head(), before)
+    with writer.ledger() as ledger:
+        for item in pending:
+            lease = ledger.claim(item["consumer"], event=item["event"])
+            t.assertTrue(ledger.settle(lease, "done", {"fixture": True}))
+        t.assertEqual(writer.reconcile(ledger)["indexed"], 0)
+
+    for room, parent in ((worker, final), (reviewer, lab.a)):
+        snapshots[room.root] = pair_moves.Snapshot(lab.commit("Before sync", parent), "before", parent, False)
+    t.enterContext(patch.object(pair_moves, "available", side_effect=lambda root, name: t.assertEqual(root.name, name)))
+    t.enterContext(patch.object(pair_moves, "line", side_effect=lambda root: writer.ref(LINE)))
+    t.enterContext(patch.object(pair_moves.landing, "is_ancestor", side_effect=lambda root, a, b: writer.ancestor(a, b)))
+    t.enterContext(patch.object(pair_moves, "inspect", side_effect=lambda root, **kw: snapshots[root]))
+    t.enterContext(patch.object(pair_moves, "ready", ready))
+    t.enterContext(patch.object(pair_moves, "jj", side_effect=jj))
+    draft = worker.root / "uncommitted"
+    draft.write_text("Keep this change.")
+    t.assertIn("uncommitted edits", finish("worker")["message"])
+    t.assertEqual(draft.read_text(), "Keep this change.")
+    draft.unlink()
+    for role in ("worker", "reviewer"):
+        view = finish(role)
+        t.assertEqual((view["state"], view["inclusion"], view["pending"]), ("ready", "accepted", 0), view["message"])
+        t.assertEqual(view["followUpCommits"], [final, merged])
+    t.assertEqual(t.head(), before)
+    lost = finish("worker", apply=True)
+    t.assertEqual((lost["state"], lost["workspace"]), ("stopped", "unconfirmed"))
+    cold = pairs.Pairs(worker.root, work=reader(t.root.parent, binary), actor=worker.actor)
+    close = cold.close
+
+    def interrupted(**options):
+        close(**options)
+        raise itl.Unrecorded("lost close reply")
+
+    with patch.object(cold, "close", side_effect=interrupted):
+        resumed = finish("worker", room=cold, apply=True)
+    t.assertTrue(resumed["reconciled"])
+    t.assertEqual(resumed["state"], "already-closed")
+    t.assertEqual(observe("reviewer")["round"]["partners"][0]["state"], "closed")
+    t.assertEqual(finish("reviewer", apply=True)["state"], "closed")
+    before = t.head()
+    for role in ("worker", "reviewer"):
+        t.assertEqual(finish(role, apply=True)["state"], "already-closed")
+        t.assertEqual(finish(role, rev=first)["state"], "stopped")
+    t.assertEqual(t.head(), before)
+    t.assertEqual(moves, [worker.root, reviewer.root])
+    return (first, final), merged
+
+
+def verify_returns(rows, people, assignments, base, revisions, merged):
+    """The counts alone cannot detect exchanged owners, earlier revisions or checks of another move."""
+    records = [r["event"] for r in rows]
+    for kind in ("PairHandoff", "PairMove", "PairMoveChecked"):
+        expected = 3 if kind == "PairHandoff" else 1
+        assert Counter(e["data"]["member"] for e in records if e["kind"] == kind) == {
+            assignments[role]: expected for role in ("worker", "reviewer")}
+    handoffs = [e["data"]["state"] for e in records if e["kind"] == "PairHandoff"]
+    assert handoffs == ["handoff", "reviewed"] * 2 + ["closed", "closed"]
+    for role, state in (("worker", "handoff"), ("reviewer", "reviewed")):
+        member = assignments[role]
+        events = [e for e in records if e["kind"] in ("PairHandoff", "PairMove", "PairMoveChecked")
+                  and e["data"]["member"] == member]
+        assert all(e["actor"] == people[role].actor for e in events)
+        first, final, move, checked, close = events
+        for report, revision in zip((first, final), revisions, strict=True):
+            data = report["data"]
+            assert (data["state"], data["base"], data["revision"]) == (state, base, revision)
+        assert move["data"]["target"] == merged and move["inputs"] == [member]
+        assert checked["inputs"] == [move["id"]] and checked["data"]["result"] == "moved"
+        assert close["data"]["state"] == "closed" and close["inputs"] == [member]
+
+
+def verify_obligations(rows, people, assignments, deliveries, decisions):
+    """Check each signed receipt and each advice disposition against the expected owner."""
+    signed, peer = [], []
+    for row in rows:
+        event = row["event"]
+        data = event["data"]
+        if event["kind"] == "DispatchReceipt":
+            assert event["inputs"] == [data["delivery"]]
+            signed.append((data["delivery"], event["actor"], data["result"]))
+        if event["kind"] == "PairOffer":
+            peer.append((data["advice"], event["actor"], data["member"], "offered"))
+        if event["kind"] == "PairDecision":
+            assert event["inputs"] == ["offer-"+data["advice"]]
+            peer.append((data["advice"], event["actor"], data["recipient"], data["decision"]))
+    assert signed == [(identity, people[role].actor, outcome) for role, identity in deliveries.items()
+                      for outcome in ("read", "acknowledged")]
+    assert len(peer) == 2*len(decisions)
+    for note, (role, decision) in decisions.items():
+        assert [item for item in peer if item[0] == note] == [
+            (note, people[role].actor, assignments[role], outcome) for outcome in ("offered", decision)]

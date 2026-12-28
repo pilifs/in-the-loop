@@ -16,13 +16,14 @@ For the Migration register owner, this is the B2 input to the common freeze reco
 
 Pin each path at the writer cut and qualified revision. The following SHA-256 prefixes distinguish
 the outgoing integration checkout at `ab05914ab0ac166172ec4497330b3c751755071e` and incoming files.
-The client instruction checks reported no problems on all three clients. They inspect sources.
-They cannot show what a running conversation loaded.
+The Codex prompt check and Antigravity source check reported no problems. The first
+Claude check actually rendered Codex. See [client attribution](#client-attribution).
+None establishes what a running conversation loaded.
 
 | Surface | Outgoing → incoming | Owner and disposition |
 | --- | --- | --- |
 | `CLAUDE.md`, `GEMINI.md` | `7c5139830d7d → 38a66b003d79`, `11edc5fde61f → 3f2be3c47fb5` | Factory. Claude and Codex share the first. Antigravity reads both. Reload together. |
-| `.claude/skills/pairs/`, in order `SKILL.md`, `pair.md`, `desk.md` | `2f99777837d5 → f9e90d21d792`, `1be9b3ee9f4f → a935a9c28803`, `8d097f8166d9 → 8ace0188eaf6` | Same directory through `.agents/skills/pairs`. Verified locally. Session owners must inventory pinned, copied or cached instructions elsewhere. |
+| `.claude/skills/pairs/`, in order `SKILL.md`, `pair.md`, `desk.md` | `2f99777837d5 → f9e90d21d792`, `1be9b3ee9f4f → feca7ad0fcdd`, `8d097f8166d9 → 8ace0188eaf6` | Same directory through `.agents/skills/pairs`. Verified locally. Session owners must inventory pinned, copied or cached instructions elsewhere. |
 | `.codex/config.toml`, `.agents/hooks.json`, `.agents/skills.json`, `.claude/settings.json`, `.codex/hooks.json` | Unchanged `303217d5dbf4`, `2309d65b63b7`, `c67b47ed2168`, `ca4ac22ca76a`, `f5e4a6833070` | Client owners retain trust settings, existing hooks, notice limits and watcher separation. No root override. |
 | [Operating notes](../operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays), [Pairs](../../factory/pairs.md), [mailbox](../../factory/mailbox.md) | `ed30b5db4290 → 0af305148c76`, `925f679987e0 → fe14054fa9d9`, `6867443bb404 → ea15f56f5fe3` | Factory. One table, one participant procedure. [Peer](../../factory/pair-receive.md) and [dispatcher](../../factory/dispatch-mailbox.md) guides retain recovery. [Q227](../../factory/proposals/pairs-review.md) is historical. |
 | [Factory](../../factory/README.md), [test guide](../../lib/README.md#tests), brief and review templates | `092d42c20f28 → 5eff4e1f13de`, `681781228e9b → 291d8f6d97a0`, `e9631d66e235 → 6d0f392c349c`, `793d241364b9 → 8f3c06c9046a` | Factory. Only future instructions change. Preserve admitted briefs, approvals, frozen copies, stronger constraints, model choices and reviewer identity. |
@@ -68,6 +69,15 @@ selector and named reader combined cleanly in scratch. The register had 27 chang
 on the line and eleven here, with no overlap. Using the newer guard readers and combined
 selector and named reader gave byte-identical named and handoff answers for the latest run
 at the qualified revision and at the uncovered base. No writer merge or integrated run occurred.
+
+## Client attribution
+
+At 01:23 UTC on 28 December, on parent `e2c33b9407de8ec8dc38caeda38f163bcb5fb651`
+and working snapshot `6022371a8fe73d1622a4b91d6aa7edb01405b675`,
+`python3 llm-dlc/tools/agent_client.py instructions --client claude` exited 0 and reported
+`client=codex`, including two delivered markers and a listed Pairs skill. The Codex request
+gave the same result. The original check counted three successes without comparing the client.
+Withdraw the Claude inference. The two clients share a file. Each still needs its own evidence.
 
 ## What the checks establish
 
@@ -236,6 +246,26 @@ unreadable and paginated advice, interrupted cutoff, late arrival, changed revis
 and one-sided closure. The [reader controls](../../factory/test_dispatch_mailbox.py) also cover
 changed owner, expiry and delayed notice. Simulated membership and writer observations cannot
 establish live authentication, holds, transport delivery or integration.
+
+## Closure after inclusion
+
+The [extended client comparison](../../verification/experiments/pairs-adoption/round_trip.py)
+uses two successive edits to the same label. The second needs a new matching review. It then
+uses a disposable Git writer and SQLite ledger. The writer admits a merge with the final edit.
+`change show` finds the incoming revision on the line with no deliveries. The admitted merge has
+three pending. The [finish check](../../factory/pairs.md#finish-your-own-landed-assignment)
+stops before inclusion, with those effects pending, on a stale revision or with an uncommitted edit.
+After the trial settles the three effects, lose one workspace reply and one close reply.
+Recover the original assignment with the other ITL. Both copies must agree on the journal head
+and every event, with exactly two moves, two checks and two closures. Repeating a finish must
+append nothing. [Equal-total controls](../../verification/experiments/pairs-adoption/test_round_trip.py)
+exchange actors, outcomes, order and IDs. The clients, jj, integrity verdict and effect handlers
+are simulated. No external service or real workspace takes part.
+
+At `7108207684d7` the first disposable comparison stopped after acceptance. The clean check
+found two untracked event declarations in the new repository. Tracking just those declarations
+restored the clean control. A separate loose edit still prevented closure. Run
+`c1f6e52fc9074665a13f40463f09c5bc` passed 17 focused checks with 15 methods filtered.
 
 ## Fixed approvals and the return point
 
