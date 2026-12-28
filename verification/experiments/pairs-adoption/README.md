@@ -3,8 +3,9 @@
 For the authorized operator and a second reader. The [B2 record](../../../llm-dlc/loops/pairs-adoption-results.md#one-switch-still-held)
 keeps the decision, owners and remaining checks. To rehearse with invented recipients, use
 [the pinned history comparison](../../../llm-dlc/loops/pairs-adoption-results.md#reader-qualification-and-handback).
-It calls the dispatch comparison twice per disposable history. Each client rehearsal also
-checks the peer and dispatch lists together before collection and after one partner closes.
+It calls the dispatch comparison twice per disposable history. Each client rehearsal checks
+the saved desk, peer and dispatch lists before collection, during review of a newer revision
+and after one partner closes.
 
 ## Review the saved rehearsals together
 
@@ -32,7 +33,7 @@ or tell what a running client loaded. Keep the independent review and reload che
 
 Keep starts and sends quiet under the existing procedure. The [hold scan](../../../factory/pairs.md#use-the-separately-installed-dispatcher)
 must still be able to read the journal. A paused ITL journal cannot supply that evidence.
-Keep the activation, writer line, operator and live version checks separate.
+Keep activation, writer follow-up, operator and live version checks separate.
 
 Fix the expected recipients, individual outcomes and holds from the issuing owners' records.
 Include uncertain transports, conditional work and prior approvals. Do this independently
@@ -46,7 +47,8 @@ Never alter a list to make a discrepancy disappear.
 
 | Field | Expected value |
 | --- | --- |
-| `head`, `seq` | Exact ITL work head and last event number at the stop. Check the same values in the private Pairs desk cut. |
+| `head`, `seq` | Exact ITL work head and last event number at the stop. The private Pairs desk must have the same values. |
+| `deskSha256` | SHA-256 of the operator's complete, private `pairs desk --json` output. Supply the same file with `--desk`. |
 | `after` | Last sequence through which earlier acknowledgments were already reconciled. Use zero for all history. |
 | `lastReceipt` | Last DispatchReceipt event ID across the journal, even if earlier than this range. Use JSON null only if there has never been a receipt. |
 | `artifacts` | Object with full SHA-256 values for `user` (the operator's ITL), `protected` (the dispatcher's ITL) and `dispatch` (the installed dispatcher). |
@@ -82,27 +84,47 @@ For each unresolved item give `advice` (PairAdvice ID), `assignment` (recipient'
 the break that actually offered it). A later break cannot replace that ID. After a deferral use
 the outstanding successor. A signed acknowledgment cannot clear an item in this list.
 
+## Bind the saved desk
+
+At the quiet boundary, retain one [desk](../../../factory/pairs.md#read-the-advisors-overview)
+from the integration repository with a fresh private path in `desk`. Record its digest in
+the fixed list. Keep the owners' expectations independent of this observation.
+
+```sh
+umask 077
+python3 factory pairs desk --json > "$desk" && sha256sum "$desk"
+```
+
+The checker validates the saved desk before the scan. It compares the repository, writer
+line, journal and control revision before and after. From the agreed ITL history and local
+writer receipts it reconstructs the complete desk, including the reported ranges, review
+coverage, inclusion and outstanding actions. It uses the original observation time for
+move checks and preserves the desk's display of an external landing hold. An older review
+cannot cover a newer handoff. After one partner closes the current review state can be
+unknown even when the writer confirms inclusion. Check verdicts and open work with the owners.
+
 ## Read the comparison
 
 With the independent file and digest in `list` and `pin`, use the reviewed checkout.
 
 ```sh
-python3 verification/experiments/pairs-adoption/check_cut.py "$list" --expect "$pin" --require-peers
+python3 verification/experiments/pairs-adoption/check_cut.py "$list" --expect "$pin" --require-peers --desk "$desk"
 ```
 
-The [checker](check_cut.py) runs only `work ask` with both installed ITLs in the operator's
-integration repository and `/usr/local/lib/itl-pairs/dispatch holds --json` once.
+The [checker](check_cut.py) runs `work ask` with both installed ITLs in the operator's
+integration repository, reads local Git evidence and runs `/usr/local/lib/itl-pairs/dispatch holds --json` once.
 It checks each page against the fixed head and sequence, the two delivery and receipt
 histories against each other, and the executable bytes before and after. It uses the
 [desk reader](../../../factory/services/pair_evidence.py) to check the peer history and both
 queues against the current bindings. It opens no note or report. Keep the returned counts and
-digests with the private evidence. For an older dispatch-only list omit `--require-peers`.
-In that case `peers: null` leaves the entire peer comparison outstanding.
+digests with the private evidence. For older lists without a desk digest omit `--desk`.
+Then `deskMatches: null` leaves the desk and writer comparison open. For a dispatch-only
+list also omit `--require-peers`. In that case `peers: null` leaves the peer comparison open.
 
 - Exit 0 means the supplied lists match. An unresolved outcome or a landing hold still stands.
 - Exit 1 shows missing and extra commands, outcomes by position within each delivery, and
   holds, assignments and advice. A replacement counts as one missing and one extra. Check the
-  last receipt separately.
+  last receipt and `deskMatches` separately. Both must be true for a complete match.
 - Exit 3 means incomplete evidence, including drift, a failed hold scan or disagreement
   between readers. A nonzero exit never clears a hold. Preserve the first result and remain
   paused. Reconcile the affected records at source before any further action.

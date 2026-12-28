@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from engine.python import itl_work as itl
+from factory import run
 from factory.base import pairing
 from factory.base.refs import LINE, key
 from factory.commands import changes, pairs as commands
@@ -39,7 +40,8 @@ def reader(top, binary):
         return dispatch_lab.trial_work(top)
 
 
-def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later, review=None):
+def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later, stage, *,
+              handoff=None, review=None, revision=None):
     """Fix the complete trial roster from its enrollment inputs, including the original lab seats."""
     top = t.root.parent
     files = dict(user=binaries[0], protected=binaries[1], dispatch=top / "dispatch")
@@ -59,43 +61,65 @@ def fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early,
 
     worker = assignments["worker"]
     edit = key(["boundary", worker, "edit"])
+    initial = stage == "open"
     for role, member in assignments.items():
-        if review and role == "worker":  # Closed. The reviewer must still be present.
+        if stage == "one-closed" and role == "worker":
             continue
-        boundary = key(["boundary", member, "end"]) if review else edit if role == "worker" else None
-        seat(member, role, people[role].actor, progress=review if role == "reviewer" else None, boundary=boundary)
-    notes = [] if review else [dict(advice=ref, assignment=worker, earliest="checkpoint", boundary=boundary)
-                               for ref, boundary in ((early, edit), (later, None))]
-    commands = []
+        if initial:
+            boundary = edit if role == "worker" else None
+        elif stage == "uncovered" and role in ("worker", "reviewer"):
+            boundary = key(["boundary", member, "updated"]) if role == "worker" else None
+        else:
+            boundary = key(["boundary", member, "end"])
+        progress = {"worker": handoff, "reviewer": review}.get(role)
+        seat(member, role, people[role].actor, progress=progress, boundary=boundary)
+    notes = [dict(advice=ref, assignment=worker, earliest="checkpoint", boundary=boundary)
+             for ref, boundary in ((early, edit), (later, None))] if initial else []
+    signed = []
     for role, ref in zip(("worker", "reviewer"), deliveries, strict=True):
         actor = people[role].actor
-        commands.append(dict(delivery=ref, batch=batch, owner=pairing.session(actor).split("/")[-1],
-                             route=ROUTES[actor["client"]], state="completed" if review else "pending",
-                             receipts=["read", "acknowledged"] if review else []))
-    last = key(["receipt", deliveries[-1], "acknowledged"]) if review else None
+        signed.append(dict(delivery=ref, batch=batch, owner=pairing.session(actor).split("/")[-1],
+                           route=ROUTES[actor["client"]], state="pending" if initial else "completed",
+                           receipts=[] if initial else ["read", "acknowledged"]))
+    last = None if initial else key(["receipt", deliveries[-1], "acknowledged"])
     stop = t.work.ask({"status": {}})
+    env = dict(PATH=str(binaries[0].parent)+":/usr/bin:/bin", HOME=str(top), TMPDIR=str(top),
+               XDG_STATE_HOME=str(top / "state"), ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
+    with patch.dict(os.environ, env), patch.object(commands, "ROOT", t.root):
+        desk = commands.desk()
+    t.assertEqual(desk.code, 0)
+    current, = [row for row in desk.data["rounds"] if row["team"] == "Check"]
+    coverage = current["review"]["state"]
+    inclusion = current["integration"]["state"]
+    t.assertEqual((coverage, inclusion), {"open": ("no-current-handoff", "unreported"),
+                                          "uncovered": ("unmatched", "outside"),
+                                          "one-closed": ("unknown", "accepted")}[stage])
+    t.assertEqual(current["integration"]["incoming"], revision or "")
+    desk_path = top / (stage + "-desk.json")
+    desk_raw = (run.render(desk, as_json=True) + "\n").encode()
+    desk_path.write_bytes(desk_raw)
+    desk_path.chmod(0o600)
     raw = canonical(dict(head=stop["head"], seq=stop["seq"], after=start, lastReceipt=last,
                          artifacts={name: digest(path.read_bytes()) for name, path in files.items()},
-                         deliveries=commands, holds=[], peers=dict(assignments=roster, advice=notes)))
-    path = top / ("one-closed.json" if review else "both-open.json")
+                         deliveries=signed, holds=[], peers=dict(assignments=roster, advice=notes),
+                         deskSha256=digest(desk_raw)))
+    path = top / (stage + ".json")
     path.write_bytes(raw)
     path.chmod(0o600)
-    plan = check_cut.expected(path, digest(raw))
-    env = dict(PATH=str(binaries[1].parent)+":/usr/bin:/bin", HOME=str(top), TMPDIR=str(top),
-               XDG_STATE_HOME=str(top / "state"), ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
+    plan = check_cut.expected(path, digest(raw), desk_path)
+    env["PATH"] = str(binaries[1].parent)+":/usr/bin:/bin"
     with patch.dict(os.environ, env):
         result = check_cut.observe(plan, t.root, files, env)
-    t.assertTrue(result["matched"], result)
+    t.assertTrue(result["matched"] and result["deskMatches"], result)
     t.assertEqual(stop, t.work.ask({"status": {}}))
-    return {k: group["observed"] for k, group in (("assignments", result["peers"]["assignments"]),
-                                                   ("advice", result["peers"]["advice"]),
-                                                   ("receipts", result["receipts"]))}
+    return dict(assignments=result["peers"]["assignments"]["observed"], advice=result["peers"]["advice"]["observed"],
+                receipts=result["receipts"]["observed"], review=coverage, inclusion=inclusion)
 
 
-def reviewed(t, writer, worker, reviewer, observe, report):
+def reviewed(t, writer, worker, reviewer, observe, report, check_cutover):
     """Check a changed file on two successive commits outside the disposable writer's line."""
     lab = t.lab
-    first, final = None, lab.start
+    first, final, review = None, lab.start, None
     for label in ("oak", "pine"):
         blob = writer.call("hash-object", "-w", "--stdin", data=(label+"\n").encode()).decode().strip()
         lab.tree = writer.call("mktree", data=f"100644 blob {blob}\tlabel\n".encode()).decode().strip()
@@ -105,10 +129,12 @@ def reviewed(t, writer, worker, reviewer, observe, report):
         else:
             first = final
         report.write_text(f"Worker checked {label} at {final}.")
-        worker.status("handoff", "labels", final, lab.start, report)
+        handoff = worker.status("handoff", "labels", final, lab.start, report)
         waiting = observe("reviewer")["round"]
         t.assertEqual(waiting["review"]["state"], "unmatched")
         t.assertEqual(waiting["handoff"]["revision"], final)
+        if final != first:
+            check_cutover("uncovered", handoff=handoff, review=review, revision=final)
         t.assertEqual(writer.call("show", final+":label").decode().strip(), label)
         report.write_text(f"Reviewer read {label} at {final}.")
         review = reviewer.status("reviewed", "labels", final, lab.start, report)
@@ -174,7 +200,7 @@ def return_to_line(t, writer, people, assignments, observe, report, binary, chec
         return answer.data
 
     t.enterContext(patch.object(pair_moves, "verify_scope", side_effect=scope))
-    first, final, review = reviewed(t, writer, worker, reviewer, observe, report)
+    first, final, review = reviewed(t, writer, worker, reviewer, observe, report, check_cutover)
     for role in ("worker", "reviewer"):
         t.assertFalse(observe(role, "stop", id_="end")["offers"])
     before = t.head()
@@ -221,7 +247,7 @@ def return_to_line(t, writer, people, assignments, observe, report, binary, chec
     t.assertTrue(resumed["reconciled"])
     t.assertEqual(resumed["state"], "already-closed")
     t.assertEqual(observe("reviewer")["round"]["partners"][0]["state"], "closed")
-    check_cutover(review)
+    check_cutover("one-closed", review=review, revision=final)
     t.assertEqual(finish("reviewer", apply=True)["state"], "closed")
     before = t.head()
     for role in ("worker", "reviewer"):

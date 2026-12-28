@@ -1,10 +1,11 @@
 """Compare a private, independently pinned list with both installed ITLs and the installed hold scan.
 
-For the authorized operator at a quiet boundary. Reads dispatch and optional peer metadata. No delivery,
+For the authorized operator at a quiet boundary. Reads dispatch and optional peer and writer metadata. No delivery,
 acknowledgment, pause, restart or approval. A match cannot establish readiness to switch.
 """
 import argparse
 from collections import Counter, defaultdict
+from dataclasses import replace
 import json
 from pathlib import Path
 import re
@@ -51,11 +52,25 @@ def expected_peers(peers):
             identity(row["boundary"])
 
 
-def expected(path, pin):
+def saved_desk(path, plan):
+    """Retain the position and comparison inputs, never the desk's private rows."""
+    from factory.rules.desk_snapshot import snapshot
+
+    raw = read_file(path, 16 * 1024 * 1024, private=True)
+    require(digest(raw) == identity(plan["deskSha256"]), "the saved desk changed")
+    data = decode(raw)
+    view = snapshot(data)
+    cut = view["cut"]
+    require(not view["gaps"] and view["roster"] != "unknown", "incomplete desk evidence")
+    require((cut["head"], cut["seq"]) == (plan["head"], plan["seq"]), "desk from another stop")
+    return dict(cut=cut, at=data["observedAt"], landingHold=view["wait"] == "landing-hold", comparison=key(data))
+
+
+def expected(path, pin, desk_path=None):
     raw = read_file(path, 16 * 1024 * 1024, private=True)
     require(digest(raw) == identity(pin), "the fixed list changed")
     plan = decode(raw)
-    require(set(plan) - {"peers"} == {"head", "seq", "after", "lastReceipt", "artifacts", "deliveries", "holds"})
+    require(set(plan) - {"peers", "deskSha256"} == {"head", "seq", "after", "lastReceipt", "artifacts", "deliveries", "holds"})
     if "peers" in plan:
         expected_peers(plan["peers"])
     identity(plan["head"])
@@ -81,6 +96,10 @@ def expected(path, pin):
         handle = identity(row["batch"]), row["team"], row["round"]
         require(handle not in holds)
         holds.add(handle)
+    if desk_path is not None or "deskSha256" in plan:
+        require(desk_path is not None and "deskSha256" in plan and "peers" in plan,
+                "use --desk with the pinned desk digest and fixed peer list")
+        plan["desk"] = saved_desk(desk_path, plan)
     return plan
 
 
@@ -101,13 +120,13 @@ class FixedReader:
         return self.ask(question)["answers"][0]
 
 
-def peer_observation(work):
+def peer_observation(work, repository):
     """Reuse desk reconciliation, without reading reports, advice bodies or writer data."""
     # The dispatch-only history trial runs from a sealed archive without the desk.
     from factory.services import pair_evidence as desk
     from factory.rules import pairs
 
-    journal, counts = desk.history(work, "", None)
+    journal, counts = desk.history(work, repository, None)
     require(not journal.paused, "journal paused")
     bindings = list(desk.bindings(work, journal, counts))
     events, notes, offers = defaultdict(list), {}, {}
@@ -138,7 +157,31 @@ def peer_observation(work):
             advice.append(dict(advice=note, assignment=binding.member, earliest=notes[note].point,
                                boundary=offers.get(note)))
     history = key([[vars(e) for e in journal.events], [vars(b) for b in bindings]])
-    return dict(assignments=assignments, advice=advice, historySha256=history)
+    return dict(assignments=assignments, advice=advice, historySha256=history,
+                journal=replace(journal, bindings=tuple(bindings)))
+
+
+def check_desk(root, saved, journal=None):
+    """Bracket the scan with the saved repository and writer pins. Evaluate the agreed peer history once."""
+    from factory.rules import pairs
+    from factory.services import pair_evidence as desk
+
+    cut = saved["cut"]
+    revisions = pairs.candidates(journal.events) if journal else ()
+    bases = pairs.open_bases(journal) if journal else ()
+    try:
+        repository = (pairing.common_dir(root) / "itl/repository").read_text().strip()
+        writer = desk.writer(desk.LocalAuthority(root), revisions, bases)
+    except desk.UNREADABLE:
+        raise Problem("repository or writer unavailable") from None
+    require(repository == cut["repository"] and not writer.problem and
+            (writer.line, writer.journal, writer.control) == (cut["line"], cut["writerJournal"], cut["writerControl"]),
+            "repository or writer differs from the saved desk")
+    if journal:
+        # Preserve time-dependent move checks and the operator's display choice. Neither sets a hold.
+        current = pairs.evaluate(journal, writer, saved["at"], landing_hold=saved["landingHold"])
+        require(not current["coverage"]["gaps"], "incomplete current desk evidence")
+        return key(current) == saved["comparison"]
 
 
 def pages(work, plan, kind):
@@ -200,8 +243,9 @@ def observation(work, plan):
                 continue
         observed.append(dict(delivery=ref, batch=data["batch"], owner=data["owner"], route=data["route"],
                              state=state, receipts=[r["event"]["data"]["result"] for r in trail]))
+    repository = plan["desk"]["cut"]["repository"] if "desk" in plan else ""
     return dict(history=key(history), deliveries=observed, lastReceipt=last,
-                peers=peer_observation(work) if "peers" in plan else None)
+                peers=peer_observation(work, repository) if "peers" in plan else None)
 
 
 def differences(wanted, found):
@@ -217,16 +261,21 @@ def outcomes(rows):
     return [(r["delivery"], i, result) for r in rows for i, result in enumerate(r["receipts"])]
 
 
-def compare(plan, readers, scan):
+def compare(plan, readers, scan, *, root=None):
     """Bracket the protected scan with observations of the same work head. No automatic retries."""
     user, protected = (FixedReader(reader, plan) for reader in readers)
+    desk_matches = None
+    if "desk" in plan:
+        check_desk(root, plan["desk"])
     left = observation(user, plan)
     holds = scan()
     require(type(holds) is list, "missing hold scan")
     right = observation(protected, plan)
+    require(left == right, "ITL readers disagree")
+    if "desk" in plan:
+        desk_matches = check_desk(root, plan["desk"], left["peers"]["journal"])
     for reader in (user, protected):
         require(reader.one({"status": {}})["paused"] is False)
-    require(left == right, "ITL readers disagree")
     rows = left["deliveries"]
     deliveries = differences(commands(plan["deliveries"]), commands(rows))
     receipts = differences(outcomes(plan["deliveries"]), outcomes(rows))
@@ -238,23 +287,23 @@ def compare(plan, readers, scan):
         peers = {k: differences(plan["peers"][k], left["peers"][k]) for k in ("assignments", "advice")}
         checks.extend(peers.values())
         peers["historySha256"] = left["peers"]["historySha256"]
-    matched = last and not any(d["missing"] or d["extra"] for d in checks)
+    matched = last and desk_matches is not False and not any(d["missing"] or d["extra"] for d in checks)
     return dict(matched=matched, lastReceiptMatches=last, deliveries=deliveries, holds=landing, peers=peers,
-                receipts=receipts, historySha256=left["history"])
+                receipts=receipts, historySha256=left["history"], deskMatches=desk_matches)
 
 
-def verify(plan, files, readers, scan):
+def verify(plan, files, readers, scan, *, root=None):
     def check():
         require({name: digest(file.read_bytes()) for name, file in files.items()} == plan["artifacts"],
                 "installed files differ from the fixed list")
     check()
-    result = compare(plan, readers, scan)
+    result = compare(plan, readers, scan, root=root)
     check()
     return result
 
 
 def observe(plan, root, files, env):
-    """Run only work ask and holds. Use the caller's unchanged identity for the protected scan."""
+    """Run work ask, holds and optional local writer reads. Use the caller's identity for the protected scan."""
     def run(args, text, directory, timeout):
         require(args[1:] == ["work", "ask"])
         result = subprocess.run(args, cwd=directory, env=env, input=text, capture_output=True, timeout=timeout)
@@ -266,7 +315,7 @@ def observe(plan, root, files, env):
         return decode(result.stdout)
 
     readers = [itl.Work(root, program=files[name], run=run) for name in ("user", "protected")]
-    return verify(plan, files, readers, scan)
+    return verify(plan, files, readers, scan, root=root)
 
 
 def installed(plan):
@@ -283,13 +332,15 @@ def main():
     parser.add_argument("--expect", required=True, help="independently retained SHA-256 of the list")
     parser.add_argument("--require-peers", action="store_true",
                         help="stop unless the fixed list includes active assignments and unresolved advice")
+    parser.add_argument("--desk", type=Path,
+                        help="compare a private pairs desk --json at this stop, with peers and deskSha256 in the list")
     args = parser.parse_args()
     try:
-        plan = expected(args.list, args.expect)
+        plan = expected(args.list, args.expect, args.desk)
         require(not args.require_peers or "peers" in plan, "missing fixed peer list")
         result = installed(plan)
     except (Problem, OSError, itl.WorkError, subprocess.SubprocessError, ValueError, KeyError, TypeError,
-            AttributeError, RecursionError, IndexError) as error:
+            AttributeError, RecursionError, IndexError, StopIteration, OverflowError) as error:
         # Only our own fixed diagnostics. Child output can contain private details.
         reason = str(error) if isinstance(error, Problem) else "check the list, pins, journal and hold scan"
         print(f"Comparison incomplete · {reason}. Keep the first evidence and remain paused.", file=sys.stderr)

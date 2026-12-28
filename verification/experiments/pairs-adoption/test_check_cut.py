@@ -11,7 +11,9 @@ from unittest.mock import Mock, patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[3]), str(Path(__file__).resolve().parent)]
 import check_cut as cut
-from factory.base.refs import key
+from factory.base.refs import JOURNAL, LINE, key
+from factory.rules import pairs
+from factory.services import pair_evidence
 
 
 class Reader:
@@ -248,6 +250,7 @@ class Peers(unittest.TestCase):
     def test_open_peers_ignore_the_dispatch_cutoff_and_preserve_the_original_release(self):
         result = cut.compare(self.plan, self.readers, self.scan)
         self.assertTrue(result["matched"])
+        self.assertIsNone(result["deskMatches"])
         for kind in ("assignments", "advice"):
             self.assertEqual(result["peers"][kind], dict(expected=2, observed=2, missing=0, extra=0))
         self.scan.assert_called_once_with()
@@ -314,4 +317,95 @@ class Peers(unittest.TestCase):
                       patch.object(sys, "argv", ["check_cut", str(path), "--expect", cut.digest(raw), "--require-peers"])):
                     self.assertEqual(cut.main(), 3)
                     self.assertNotIn(str(path), err.getvalue())
+            installed.assert_not_called()
+
+    def save_desk(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        repository = "e" * 32
+        (root / "itl").mkdir()
+        (root / "itl/repository").write_text(repository)
+        self.enterContext(patch.object(cut.pairing, "common_dir", return_value=root))
+        self.authority = self.enterContext(patch.object(pair_evidence, "LocalAuthority")).return_value
+        line = "c"*40
+        self.refs = {LINE: (line, None), JOURNAL: ("d"*40, dict(after=line))}
+        self.authority.look.return_value = self.refs
+        self.authority.mode.return_value = dict(ref=None)
+        self.authority.receipt.return_value = None
+        self.authority.ancestor.return_value = False
+        journal = pair_evidence.journal(self.readers[0], repository)
+        writer = pairs.Writer(line, "d"*40, (pairs.Inclusion("b"*40, "outside"),))
+        self.desk = pairs.evaluate(journal, writer, 10, landing_hold=True)
+        self.assertEqual(self.desk["rounds"][0]["review"]["state"], "unmatched")
+        self.desk_path, self.fixed = root / "desk", root / "expected"
+        data = json.dumps(self.desk).encode()
+        self.desk_path.write_bytes(data)
+        self.fixed.write_text(json.dumps(dict(self.plan, deskSha256=cut.digest(data))))
+        for path in (self.desk_path, self.fixed):
+            path.chmod(0o600)
+        self.pin = cut.digest(self.fixed.read_bytes())
+        return cut.expected(self.fixed, self.pin, self.desk_path)
+
+    def test_the_desk_checks_the_reviewed_range_and_inclusion_even_at_identical_counts(self):
+        plan = self.save_desk()
+        result = cut.compare(plan, self.readers, self.scan, root=self.fixed.parent)
+        self.assertTrue(result["matched"] and result["deskMatches"])
+        self.authority.receipt.assert_called_once_with("land-candidate/" + "b"*40)
+        for private in ("Oak", "labels", "b"*40, "e"*32, key("work")):
+            self.assertNotIn(private, json.dumps(result))
+        for change in ("phase", "revision", "base", "inclusion"):
+            with self.subTest(change=change):
+                readers = deepcopy(self.readers)
+                if change == "inclusion":
+                    self.authority.ancestor.return_value = True
+                else:
+                    for reader in readers:
+                        reader.rows["PairHandoff"][0]["event"]["data"][change] = "f"*40
+                moved = cut.compare(plan, readers, self.scan, root=self.fixed.parent)
+                self.assertIs(moved["deskMatches"], False)
+                self.assertFalse(moved["matched"])
+                self.assertEqual(moved["peers"]["assignments"], result["peers"]["assignments"])
+
+    def test_a_different_writer_line_journal_control_or_repository_stops_the_scan(self):
+        plan = self.save_desk()
+        for changed in ("line", "journal", "control", "repository"):
+            def drift():
+                line = "a"*40 if changed == "line" else "c"*40
+                journal = "a"*40 if changed == "journal" else "d"*40
+                self.authority.look.return_value = {LINE: (line, None), JOURNAL: (journal, dict(after=line))}
+                if changed == "control":
+                    self.authority.mode.return_value = dict(ref="a"*40)
+                if changed == "repository":
+                    (self.fixed.parent / "itl/repository").write_text("a"*32)
+                return []
+            self.authority.look.return_value = self.refs
+            self.authority.mode.return_value = dict(ref=None)
+            with self.subTest(changed=changed), self.assertRaisesRegex(cut.Problem, "saved desk"):
+                cut.compare(plan, self.readers, drift, root=self.fixed.parent)
+        with self.assertRaisesRegex(cut.Problem, "saved desk"):
+            cut.compare(plan, self.readers, self.scan, root=self.fixed.parent)
+        self.scan.assert_not_called()
+
+    def test_incomplete_unpinned_or_stale_desks_stop_before_reading_installed_sources(self):
+        self.save_desk()
+        with patch.object(cut, "installed") as installed:
+            for change in ("omitted", "unpinned", "private", "digest", "head", "incomplete"):
+                data = deepcopy(self.desk)
+                if change == "head":
+                    data["cut"]["head"] = key("another stop")
+                if change == "incomplete":
+                    data["coverage"]["gaps"] = ["journal-paused"]
+                raw = json.dumps(data).encode()
+                self.desk_path.write_bytes(raw)
+                self.desk_path.chmod(0o644 if change == "private" else 0o600)
+                plan = dict(self.plan, deskSha256=key("changed") if change == "digest" else cut.digest(raw))
+                if change == "unpinned":
+                    del plan["deskSha256"]
+                self.fixed.write_text(json.dumps(plan))
+                args = ["check_cut", str(self.fixed), "--expect", cut.digest(self.fixed.read_bytes())]
+                if change != "omitted":
+                    args.extend(("--desk", str(self.desk_path)))
+                with (self.subTest(change=change), patch.object(sys, "argv", args),
+                      redirect_stderr(io.StringIO()) as errors):
+                    self.assertEqual(cut.main(), 3)
+                    self.assertNotIn(str(self.desk_path), errors.getvalue())
             installed.assert_not_called()

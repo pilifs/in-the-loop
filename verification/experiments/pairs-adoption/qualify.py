@@ -157,10 +157,11 @@ def exercise(t, client, binaries, copies):
     t.assertEqual(observe("reviewer")["dispatch"]["available"], 1)
     cuts = []
 
-    def check_cutover(review=None):
-        cuts.append(round_trip.fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later, review))
+    def check_cutover(stage, **progress):
+        cuts.append(round_trip.fixed_cut(t, people, assignments, deliveries, batch, binaries, start, early, later,
+                                         stage, **progress))
 
-    check_cutover()
+    check_cutover("open")
     for i, role in enumerate(EDITORS):
         ref = deliveries[i]
         before = t.head()

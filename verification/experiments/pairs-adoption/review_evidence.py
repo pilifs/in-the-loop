@@ -14,8 +14,10 @@ def outcomes(events):
     for client in CLIENTS:
         yield client, dict(client=client, roles=["worker", "reviewer", "advisor", "actions", "log", "watcher"],
                            recipients=["Check-worker", "Check-reviewer"], counts=events,
-                           peerCuts=[dict(assignments=17, advice=2, receipts=0),
-                                     dict(assignments=16, advice=0, receipts=4)],
+                           peerCuts=[dict(assignments=17, advice=2, receipts=0, review="no-current-handoff",
+                                          inclusion="unreported"),
+                                     dict(assignments=17, advice=0, receipts=4, review="unmatched", inclusion="outside"),
+                                     dict(assignments=16, advice=0, receipts=4, review="unknown", inclusion="accepted")],
                            reviews=2, inclusion="accepted", followUps=3, interruptedMoves=1, lostCloseReplies=1)
     history = dict(deliveries=6, holds=2, receipts=15, settled=4, surviving=1, blockedPairs=1, endedUnoffered=2,
                    fixedCuts=[dict(deliveries=6, receipts=8, holds=2), dict(deliveries=6, receipts=15, holds=1)])
