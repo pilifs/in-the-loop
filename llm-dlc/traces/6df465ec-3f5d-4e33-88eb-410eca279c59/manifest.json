@@ -1,0 +1,109 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/pairs-adoption.md`. You are reviewing the unlanded commits `f9692301d153..6343288588d6` produced by `pairs-adoption` in this workspace",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-28T04:03:06Z",
+  "ended": "2026-12-28T04:19:24Z",
+  "duration_seconds": 978,
+  "stats": {
+    "turns": 1,
+    "api_calls": 75,
+    "tool_calls": 159,
+    "tool_errors": 6,
+    "compactions": 1,
+    "peak_context_tokens": 511789,
+    "usage": {
+      "input_tokens": 815301,
+      "output_tokens": 78403,
+      "cache_read_input_tokens": 21876108,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 73,
+    "Read": 69,
+    "Edit": 8,
+    "manage_task": 8,
+    "Write": 1
+  },
+  "files_touched": [
+    "lib/README.md",
+    "lib/tools/test_quick_history.py",
+    "llm-dlc/loops/pairs-adoption-results.md",
+    "llm-dlc/regressions/esc-9fd4bd2b259641ea88789f4001b61556.json",
+    "llm-dlc/regressions/strategies/quick-history.json"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-28T04:03:06Z",
+      "ended": "2026-12-28T04:17:20Z",
+      "turns": 1,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 769355,
+        "output_tokens": 75164,
+        "cache_read_input_tokens": 21639916,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 511789
+    },
+    {
+      "index": 1,
+      "started": "2026-12-28T04:17:20Z",
+      "ended": "2026-12-28T04:19:24Z",
+      "turns": 0,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 45946,
+        "output_tokens": 3239,
+        "cache_read_input_tokens": 236192,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 29978
+    }
+  ],
+  "log": {
+    "sha256": "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d",
+    "bytes": 1539122,
+    "lines": 241,
+    "gzip_bytes": null,
+    "cutId": "5b2bb3d3006776720f935e212851b2d26247c0ead126f63e267619d258bf477d",
+    "generation": 1,
+    "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "prmpkoosrvrxpvvnrzlwwzuwprnpvpvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep all seven Quick Python preview lines in lib/README.md",
+      "body": "After Quick request (e993ebfcafb4) and Python worker limit (018275ebf156) were added to quick_tests.show_preview, lib/README.md still described five Quick Python preview lines and sliced them with sed -n '/^Quick Python preview/,+4p', dropping Static discovery and the redraw/non-permission line. Update lib/README.md to seven lines (+6p), record esc-9fd4bd2b259641ea88789f4001b61556 with its strategy entry and lib/tests/costs.json inventory update, and add Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows in lib/tools/test_quick_history.py.\n\nVerified: reproduced failure on 6343288588d6 in run 8adea9b1e94c49a9ab8f61164c465366; fixed lib/README.md passed all 21 quick tests in lib/tools/test_quick_history.py in run 171b97216c1f4594a939b27e02a20aed (5 default-tier tests >0.2s filtered; slower suite not run). Also verified test_costs.py lint, doc_links.py --changed, and factory test strategy lib/tools/test_quick_history.py.",
+      "log_sha256": "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d"
+    }
+  ],
+  "logs": {
+    "6e4cac0a93f46fb465334a1e830979c082ac8c97701591e4825014fc954c4a1d": {
+      "url": null,
+      "bytes": 1539122,
+      "lines": 241,
+      "gzip_bytes": null,
+      "cutId": "5b2bb3d3006776720f935e212851b2d26247c0ead126f63e267619d258bf477d",
+      "stream": "6df465ec-3f5d-4e33-88eb-410eca279c59",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-pairs-adoption"
+}

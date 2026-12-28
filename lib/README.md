@@ -1996,7 +1996,7 @@ Preview the actual selection with `python3 lib/tools/test_costs.py run --changed
 Include `--quick-only` for a quick-only assignment, as in the example below.
 The [selector](tools/test_costs.py) explains which paths chose each Python suite.
 
-For changed or named files, the five lines starting at `Quick Python preview`
+For changed or named files, the seven lines starting at `Quick Python preview`
 summarize the retained Python methods. To keep the full numbered details from
 one draw, save its output once. From the repository root with a private scratch
 directory in `TMPDIR`, for example, use
@@ -2005,7 +2005,7 @@ directory in `TMPDIR`, for example, use
 preview=$(mktemp "$TMPDIR/quick-preview.XXXXXXXX")
 if python3 lib/tools/test_costs.py run --changed --quick-only --dry-run >"$preview" 2>&1
 then
-    sed -n '/^Quick Python preview/,+4p' "$preview"
+    sed -n '/^Quick Python preview/,+6p' "$preview"
     sed -n '/^  Preview /p' "$preview"
 else
     sed -n '/^Quick tests stopped before launch/,$p' "$preview"

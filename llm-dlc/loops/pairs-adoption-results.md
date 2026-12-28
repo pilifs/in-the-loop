@@ -419,6 +419,20 @@ while keeping prior approvals with their original owners. For
 The next Codex or Antigravity setup watcher needs a naturally occurring wait with another
 brief running. This check changed no wait handling and started no setup.
 
+### Preview header snippet
+
+During pre-landing review on `6343288588d6ced4eda5d7128210c0593eb191a4`,
+`lib/README.md` still described five `Quick Python preview` summary lines and sliced them
+with `sed -n '/^Quick Python preview/,+4p' "$preview"`. After `e993ebfcafb4` added
+`Quick request` and `018275ebf156` added `Python worker limit`, that command silently
+dropped both `Static discovery` (the numbered row count) and the redraw/non-permission
+line. Guard run `8adea9b1e94c49a9ab8f61164c465366` reproduced the failure on both
+`--changed` and named-file previews for `esc-9fd4bd2b259641ea88789f4001b61556`.
+Updating `lib/README.md` to seven lines (`+6p`) passed all 21 quick tests in
+`lib/tools/test_quick_history.py` in run `171b97216c1f4594a939b27e02a20aed`. Because
+`lib/README.md` is in the B2 qualification source inventory, re-qualify the inventory pin
+on the final integrated revision.
+
 ## Client attribution
 
 At 01:23 UTC on 28 December, on parent `e2c33b9407de8ec8dc38caeda38f163bcb5fb651`

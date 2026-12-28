@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -451,6 +452,25 @@ class Preview(QuickFixture):
                          {self.file+"::"+self.slow} | {whole+"::"+name for name in methods})
         for index, line in enumerate(details, 1):
             self.assertTrue(line.startswith(f"  Preview {index}/41 "))
+
+    # guards: esc-9fd4bd2b259641ea88789f4001b61556
+    def test_the_documented_preview_command_keeps_every_summary_line_before_the_rows(self):
+        guide = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        match = re.search(r"sed -n '/\^Quick Python preview/,\+(\d+)p'", guide)
+        self.assertIsNotNone(match)
+        offset = int(match[1])
+        self.file_with(self.file, {self.fast: [0.1], self.slow: [0.4] * 3})
+        for args in (("--changed",), (self.file,)):
+            with self.subTest(args=args):
+                lines = self.preview(*args).splitlines()
+                start = next(i for i, line in enumerate(lines) if line.startswith("Quick Python preview · "))
+                kept = lines[start:start + offset + 1]
+                self.assertTrue(any(line.startswith("  Quick request · ") for line in kept))
+                self.assertTrue(any(line.startswith("  Python worker limit · ") for line in kept))
+                self.assertTrue(any(line.startswith("  Static discovery · ") for line in kept))
+                self.assertIn("No execution or permission is established.", kept[-1])
+                self.assertTrue(lines[start + offset + 1].startswith("  Preview 1/"))
+                self.assertNotIn("No execution or permission is established.", "\n".join(lines[start:start + offset]))
 
 
 class ParentComparison(QuickFixture):

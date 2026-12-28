@@ -106,6 +106,15 @@
     },
     {
       "strategy": "deterministic test",
+      "claim": "The preview extraction command documented in lib/README.md keeps every Quick Python preview header line through the redraw/non-permission line without swallowing Preview 1/.",
+      "tests": [
+        "lib/tools/test_quick_history.py::Preview.test_the_documented_preview_command_keeps_every_summary_line_before_the_rows"
+      ],
+      "reason": "Extract the documented sed offset from lib/README.md and slice both --changed and named-file previews from show_preview, with offset - 1 as a negative control. A saved full-output assertion alone does not test the guide's fixed line slice.",
+      "alternative": "lib/tools/test_quick_history.py::Preview.test_the_same_draw_exposes_other_tier_skips_and_every_long_list_member"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A filtered sibling cannot be listed as selected or as a redraw candidate without earlier quick evidence.",
       "tests": [
         "lib/tools/test_quick_history.py::Preview.test_a_retained_file_does_not_retain_its_filtered_sibling"
