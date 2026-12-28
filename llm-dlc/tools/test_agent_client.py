@@ -1215,12 +1215,14 @@ class InstructionSources(unittest.TestCase):
 
         codex = check("codex")
         self.assertEqual(codex["delivered"], {"first": True, "last": True})
+        self.assertIs(codex["projectTextMatches"], True)
         render.assert_called_once()
         render.reset_mock()
         claude = check("claude")
         self.assertEqual(claude["sources"], codex["sources"])
         self.assertEqual(claude["verification"], "sources-only")
         self.assertNotIn("delivered", claude)
+        self.assertNotIn("projectTextMatches", claude)
         skill = root / ".claude/skills/pairs/SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.write_text("---\ndisable-model-invocation: true\n---\nPrivate wording")

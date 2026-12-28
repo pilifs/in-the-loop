@@ -25,6 +25,15 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "The Pairs check requires a complete copy of the reviewed project instructions in one local Codex prompt value.",
+      "tests": [
+        "verification/experiments/pairs-adoption/test_review_evidence.py::Review.test_the_previous_edition_cannot_pass_with_the_same_markers_and_listing"
+      ],
+      "reason": "At 7a65e66ced2e substituting the previous CLAUDE.md passed with the same first and last lines and skill listing. Change the middle and the line boundaries separately, then split the intact text over several values. Only a complete render can pass. This cannot verify a live reload.",
+      "alternative": "llm-dlc/tools/test_agent_client.py::TheInstructions.test_the_live_file_is_found_in_what_the_client_would_be_given"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "A fixed list can match while an old delivery has lost its owner. Compare both directions of each outstanding session binding and count changes of owner separately from list differences.",
       "tests": [
         "verification/experiments/pairs-adoption/test_check_cut.py::Peers.test_matching_lists_still_show_a_pending_delivery_for_a_replaced_owner",

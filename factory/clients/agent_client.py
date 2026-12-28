@@ -49,8 +49,8 @@ removed from the child's environment here; who started the loop is kept in the b
 command line as well as in `.codex/config.toml`, because a fresh sibling workspace is not a project Codex
 trusts and its config file would be skipped. `instructions` renders what the model would be given
 (`codex debug prompt-input`, no model is called) and checks it privately: that CLAUDE.md's first and last lines
-are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits the byte budget. It prints the
-sources' paths and digests and pass or fail, never the text.
+are in it, that no AGENTS.md or AGENTS.override.md shadows it, and that it fits the byte budget. It also reports
+whether the complete project text occurs in one rendered value. It prints paths, digests and results, never the text.
 
 Standard library only. With itl run --events the Codex and agy adapters record the selected context digest,
 dispatch, binding, tool outcomes and result in the worktree journal (client_events.py). A missing observer
@@ -1328,11 +1328,19 @@ def instructions(cwd: Path) -> dict:
     except (OSError, subprocess.TimeoutExpired) as e:
         out["problems"].append(f"the client's prompt could not be rendered ({e})")
         return out
-    rendered = r.stdout
     try:  # the text as the model would see it, whatever the JSON escaping
-        rendered = "\n".join(_strings(json.loads(r.stdout)))
+        parts = _strings(json.loads(r.stdout))
     except ValueError:
-        pass
+        parts = [r.stdout]
+    # The two markers can survive a change of edition. Never join different
+    # messages to supply evidence of one complete copy of the project rules.
+    try:
+        project = text.decode().replace("\r\n", "\n").strip("\n")
+    except UnicodeDecodeError:
+        project = ""
+    out["projectTextMatches"] = r.returncode == 0 and bool(project.strip()) and any(
+        "\n" + project + "\n" in "\n" + part.replace("\r\n", "\n") + "\n" for part in parts)
+    rendered = "\n".join(parts)
     out["skills"] = skills(root, rendered, out["problems"], out["sources"])
     lines = [line.strip() for line in text.decode(errors="replace").splitlines() if len(line.strip()) >= 40]
     markers = {"first": lines[0], "last": lines[-1]} if lines else {}
@@ -1511,7 +1519,8 @@ def main(argv: list[str] | None = None) -> int:
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
     ins = sub.add_parser("instructions", help="check checkout instructions for the named client",
-                         description="Check instruction sources. Codex renders a local prompt. Claude Code and "
+                         description="Check instruction sources. Codex reports projectTextMatches for the complete "
+                                     "CLAUDE.md in a local prompt, separately from its marker checks. Claude Code and "
                                      "Antigravity inspect files only. No check establishes a running session's context.")
     common(ins, session=False)
     v = sub.add_parser("resolve")

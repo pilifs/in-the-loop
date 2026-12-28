@@ -22,7 +22,10 @@ python3 "$check" review "${inputs[@]}" --expect "$expected" --results "$results"
 The [comparison](review_evidence.py) first verifies the input pins, then reads each owner-only
 result once and checks the revision, readers, recipients, roles, recovery and expected outcomes.
 It checks local instruction sources for all three clients and uses the local `codex debug prompt-input`
-renderer on the operator's PATH with a fresh home. It rechecks the pins before returning the five
+renderer on the operator's PATH with a fresh home. Require the Pairs listing and the
+[complete shared instructions](../../../factory/clients/README.md#check-the-instruction-sources)
+in the local render. Earlier editions can have the same first and last lines.
+It rechecks the pins before returning the five
 file digests and the kind of client evidence. It starts no rehearsal or conversation.
 
 On a mismatch keep the first evidence and compare the named result with its original inputs.

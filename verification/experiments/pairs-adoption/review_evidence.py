@@ -73,8 +73,11 @@ def sources(root, client, pins, answer):
         if (skill.get("listed") is not True or skill.get("codexUserOnly") or
                 any(answer["delivered"][part] is not True for part in ("first", "last"))):
             raise ValueError("Codex prompt markers or Pairs listing unconfirmed")
-        return "local prompt markers and Pairs listing"
-    if answer["verification"] != "sources-only" or "delivered" in answer or "listed" in skill:
+        if answer.get("projectTextMatches") is not True:
+            raise ValueError("complete CLAUDE.md unconfirmed in the local Codex prompt")
+        return "complete local CLAUDE.md and Pairs listing"
+    if (answer["verification"] != "sources-only" or "delivered" in answer
+            or "projectTextMatches" in answer or "listed" in skill):
         raise ValueError(f"unexpected {client} prompt evidence")
     if client == "agy":
         data = (root / ".agents/skills.json").read_bytes()

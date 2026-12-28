@@ -25,7 +25,9 @@ class Review(unittest.TestCase):
         ac = review.agent_client
         self.enterContext(patch.object(ac, "root_of", return_value=t.root))
         self.enterContext(patch.object(ac.agy_client, "guard_problem", return_value=None))
-        self.text = "Shared procedure and llm-dlc/operating-notes.md for all clients."
+        self.text = ("Shared procedure and llm-dlc/operating-notes.md for all clients.\n"
+                     "Private wording on mailbox recovery.\n"
+                     "Keep all frozen assignments and existing restrictions.")
         for name, body in {
             "CLAUDE.md": self.text, "GEMINI.md": "Read CLAUDE.md and llm-dlc/operating-notes.md",
             "llm-dlc/operating-notes.md": "Private note", ".claude/skills/pairs/SKILL.md": "Pairs",
@@ -66,11 +68,24 @@ class Review(unittest.TestCase):
         data = json.loads(report)
         self.assertEqual(data["inventorySha256"], self.pin)
         self.assertEqual(data["clients"], dict(agy="sources only", claude="sources only",
-                                               codex="local prompt markers and Pairs listing"))
+                                               codex="complete local CLAUDE.md and Pairs listing"))
         self.assertEqual(data["rehearsals"], {name: hashlib.sha256((self.t.root / (name+".json")).read_bytes()).hexdigest()
                                              for name in ("codex", "claude", "agy", "history", "burst")})
         self.render.assert_called_once()
         self.assertEqual(self.render.call_args.args[0][:3], ["codex", "debug", "prompt-input"])
+        self.t.run_history.assert_not_called()
+
+    def test_the_previous_edition_cannot_pass_with_the_same_markers_and_listing(self):
+        listing = "- pairs (file: r1/pairs/SKILL.md)"
+        earlier = self.text.replace("Private wording on mailbox recovery.", "Prior procedure.")
+        for parts in ([earlier], self.text.splitlines(), ["extra " + self.text], [self.text + " extra"]):
+            self.prompt.stdout = json.dumps(dict(messages=parts, skills=listing))
+            with self.subTest(parts=parts), self.assertRaisesRegex(ValueError, "complete CLAUDE.md"):
+                self.check()
+        self.prompt.stdout = json.dumps(dict(messages=["wrapper\n" + self.text + "\nend"], skills=listing))
+        answer = self.check()
+        self.assertNotIn("Private wording", answer)
+        self.assertEqual(json.loads(answer)["clients"]["codex"], "complete local CLAUDE.md and Pairs listing")
         self.t.run_history.assert_not_called()
 
     def test_exchanging_actors_counts_or_pins_stops_before_any_client_check(self):
@@ -113,7 +128,7 @@ class Review(unittest.TestCase):
         self.render.reset_mock()
         ac = review.agent_client
         answer = ac.instructions_agy(self.t.root)
-        for key, value in (("root", "other"), ("client", "claude"), ("delivered", {}), ("skills", {}),
+        for key, value in (("root", "other"), ("client", "claude"), ("delivered", {}), ("projectTextMatches", True), ("skills", {}),
                            ("sources", answer["sources"][1:]), ("sources", answer["sources"]*2)):
             with patch.object(ac, "instructions_agy", return_value=dict(answer, **{key: value})), self.assertRaises(ValueError):
                 self.check()
