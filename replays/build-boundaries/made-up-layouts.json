@@ -1,0 +1,53 @@
+{
+ "id": "made-up/layouts",
+ "why": "A nested package inherits the closest declared area. A new host subtree needs an owner. A bare package retains its name after moving.",
+ "input": {
+  "folders": {
+   "factory": "commands",
+   "factory/base": "base",
+   "build/libs": "base",
+   "lib/tools": "tests",
+   "build/checks": "tests",
+   "build/checks/special": "base"
+  },
+  "paths": [
+   "factory/base/nested",
+   "build/libs/nested",
+   "lib/tools/nested",
+   "build/checks/nested",
+   "build/checks/special/inner",
+   "factory/new/deeper",
+   "build/new/deeper"
+  ]
+ },
+ "answer": [
+  [
+   "factory.base.nested.reader",
+   "base"
+  ],
+  [
+   "build.libs.nested.reader",
+   "base"
+  ],
+  [
+   "nested.reader",
+   "tests"
+  ],
+  [
+   "nested.reader",
+   "tests"
+  ],
+  [
+   "special.inner.reader",
+   "base"
+  ],
+  [
+   "factory.new.deeper.reader",
+   null
+  ],
+  [
+   "build.new.deeper.reader",
+   null
+  ]
+ ]
+}

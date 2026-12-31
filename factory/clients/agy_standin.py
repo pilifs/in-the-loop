@@ -9,7 +9,7 @@ Environment variables:
   AGY_STANDIN_STATE     directory for conversation state and call counter
   AGY_STANDIN_LOG       JSONL file recording each invocation (argv, cwd, env identity/run vars)
   AGY_STANDIN_MODES     comma-separated per-turn modes:
-                          ok | commit | idle | fail | truncated | mismatch | hang | auto-denied | recovered-deny
+                          ok | commit | idle | fail | truncated | mismatch | hang | silent | auto-denied | recovered-deny
   AGY_HOME              if set, writes realistic Antigravity transcript_full.jsonl files under AGY_HOME/brain/<id>/
 """
 from __future__ import annotations
@@ -199,6 +199,9 @@ def run_print(argv: list[str]) -> int:
     log_call(argv)
     options, _flags, _rest = parse(argv)
     mode = next_mode()
+    if mode == "silent":  # the text has arrived, and no conversation is named yet
+        time.sleep(300)
+        return 1
     asked_conv = (options.get("--conversation") or options.get("-r") or options.get("--resume") or [None])[0]
     model = (options.get("--model") or ["gemini-4-neon"])[0]
     effort = (options.get("--effort") or ["high"])[0]

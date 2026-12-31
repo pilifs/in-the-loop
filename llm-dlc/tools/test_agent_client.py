@@ -1058,7 +1058,8 @@ class TheBinding(unittest.TestCase):
     def setUp(self):
         self.cwd = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(mock.patch.dict(os.environ, {"AGENT_CLIENT_STATE": str(self.cwd / "state")}))
-        os.environ.pop("FEATURE_LOOP_REQUIRE_RESUME", None)
+        for name in ("FEATURE_LOOP_REQUIRE_RESUME", "AGENT_CLIENT_CODEX", "AGENT_CLIENT_AGY"):
+            os.environ.pop(name, None)
         self.popen = self.enterContext(mock.patch.object(agent_client.subprocess, "Popen", side_effect=AssertionError("a client was started")))
         self.session = str(uuid.uuid4())
         self.path = self.cwd / "state" / f"{self.session}.json"
@@ -1161,6 +1162,89 @@ class TheBinding(unittest.TestCase):
                 self.assertEqual((self.marks[-1]["pending"], self.marks[-1]["attempts"]), (dict(host=self.me, client=None), 3))
                 self.assertEqual(self.ask("exists", client)[0], 0)
                 self.assertNotIn("pending", json.loads(self.path.read_text()))
+
+    def lost(self, client="codex", said="", **fields):
+        """A first turn whose host was killed before its thread was bound. SAID is what the client had sent."""
+        self.path.unlink(missing_ok=True)
+        first = agent_client.first_turn(self.session, self.cwd)
+        first.parent.mkdir(parents=True, exist_ok=True)
+        attempt = first.with_name("001.jsonl")
+        attempt.write_text(said)
+        first.write_text(json.dumps({"client": client, "model": "m", "effort": "high", "attempts": 1, "attempt": str(attempt), "started": "then",
+                                     "pending": dict(host=self.ended, client=self.ended), **fields}))
+        return first
+
+    # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
+    def test_a_lost_first_turn_holds_its_session_until_it_is_reconciled(self):
+        for client in ("codex", "agy"):
+            for pending, why in ((dict(host=self.ended, client=self.me), "its client, process"), (dict(host=self.me, client=None), "its host, process"),
+                                 (dict(host=self.ended, client=self.ended), "reconcile --client"), (dict(host=self.ended, client=None), "reconcile --client")):
+                first = self.lost(client, pending=pending)
+                kept = first.read_bytes()
+                for command in ("run", "exists"):
+                    with self.subTest(client=client, why=why, command=command):
+                        code, out, err = self.ask(command, client)
+                        self.assertEqual((code, out, first.read_bytes()), (2, "", kept))
+                        self.assertIn(why, err)
+                if "process" in why:
+                    code, _, err = self.ask("reconcile", client)
+                    self.assertEqual((code, first.read_bytes()), (2, kept))
+                    self.assertIn(why, err)
+            self.assertEqual(self.ask("reconcile", "agy" if client == "codex" else "codex")[0], 2, "another client's turn")
+            first.write_text("{cut")
+            for command in ("run", "exists", "reconcile"):
+                self.assertIn("is damaged", self.ask(command, client)[2])
+        self.popen.assert_not_called()
+
+    # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
+    def test_reconcile_finds_the_conversation_of_a_lost_first_turn_or_frees_the_session(self):
+        named = dict(codex=dict(type="thread.started", thread_id="t"), agy=dict(event="init", init=dict(conversation_id="t")))
+        late = dict(codex=named["codex"], agy=dict(event="result", result=dict(conversation_id="t")))
+        other = dict(codex=dict(type="turn.started"), agy=dict(event="step_update", step_update=dict(conversation_id="child")))
+        for client in ("codex", "agy"):
+            for events, thread in (([other], None), ([], None), ([named], "t"), ([other, late], "t")):
+                with self.subTest(client, thread=thread, events=len(events)):
+                    first = self.lost(client, "{cut\n[1]\n" + "".join(json.dumps(e[client]) + "\n" for e in events))
+                    code, out, err = self.ask("reconcile", client)
+                    self.assertEqual((code, json.loads(out)), (0, dict(client=client, session=self.session, thread=thread, recovered=True,
+                                                                       status="ready" if thread else "absent")))
+                    self.assertIn("the end of the first turn", err)
+                    self.assertFalse(first.exists())
+                    if thread:
+                        bound = json.loads(self.path.read_text())
+                        self.assertEqual({k: bound.get(k) for k in ("client", "thread", "model", "attempts", "started", "pending")},
+                                         dict(client=client, thread="t", model="m", attempts=1, started="then", pending=None))
+                        self.assertEqual(bound["last"]["missed"], str(first.with_name("001.jsonl")))
+                    else:
+                        self.assertTrue(first.with_name("001.missed.json").exists(), "kept as evidence")
+                        self.assertEqual(self.ask("exists", client)[0], 1)
+                        with self.assertRaisesRegex(AssertionError, "a client was started"):  # and only now may a turn start
+                            self.ask("run", client)
+
+    # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
+    def test_the_first_turn_is_on_record_before_its_client_starts_and_only_one_can_win(self):
+        seen, starts = [], []
+
+        def start(argv, **__):
+            if Path(argv[0]).name != client:  # a helper that is asked on the way to a launch
+                raise FileNotFoundError(2, "No such file")
+            starts.append(client)
+            self.assertEqual(len(starts), len(set(starts)), "a second client was started")
+            first = agent_client.first_turn(self.session, self.cwd)
+            seen.append(json.loads(first.read_text()))
+            with mock.patch.object(agent_client, "unnamed", return_value=None):  # the other one looked just before this record was made
+                seen.append(self.ask("run", client))
+            self.assertEqual(json.loads(first.read_text()), seen[-2])
+            raise FileNotFoundError(2, "No such file")
+        self.popen.side_effect = start
+        for client in ("codex", "agy"):
+            with self.subTest(client):
+                self.assertIn("could not start", self.ask("run", client)[2])
+                self.assertEqual((seen[-2]["client"], seen[-2]["pending"], seen[-2]["attempts"]), (client, dict(host=self.me, client=None), 1))
+                self.assertEqual(seen[-1][0], 2)
+                self.assertIn("another first turn", seen[-1][2])
+                self.assertEqual(self.ask("exists", client)[0], 1, "a client that could not start leaves nothing behind")
+        self.assertEqual(starts, ["codex", "agy"])
 
     def test_only_an_ended_process_is_gone(self):
         for who, gone in ((self.me, False), (self.ended, True), ({**self.me, "boot": "earlier"}, True),

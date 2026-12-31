@@ -1,0 +1,45 @@
+{
+  "id": "esc-ed9df57d0d5d4211b68f0a4eaa974766",
+  "paths": [
+    "lib/tools/source_lint.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "head": "1a377a531f71adb388ad3bcfacfabb87fa1ed5ed",
+  "firstFailure": "1a377a531f71adb388ad3bcfacfabb87fa1ed5ed",
+  "date": "2026-12-31",
+  "component": "Factory Clippy diagnostics",
+  "originalRun": "20261231-200755-collect-clippy-diagnostics-for-both-rust",
+  "symptom": "Two cloned_ref_to_slice_refs findings in separate workspaces were attributed to the same Rust core macro at line 45, column 24.",
+  "expected": "Keep workspace primaries, otherwise report the outermost repository invocation with its own coordinates when available.",
+  "evidence": "factory/lint.md#rust-macro-locations",
+  "next": "Keep the expansion-chain control with Cargo output normalization.",
+  "strategy": "source-lint",
+  "invariant": "Distinct repository calls to one macro must remain distinct diagnostics.",
+  "cause": "The normalizer read the primary span without inspecting its expansion chain.",
+  "miss": "missing scenario",
+  "whyMissed": "The original replay contained only a direct workspace span.",
+  "lesson": "Exercise nested call sites, deduplication and the no-local-caller case in the same Cargo stream.",
+  "guards": [
+    {
+      "selector": "replays/source-lint/made-up-macros.json",
+      "caseId": "made-up/macros",
+      "digest": "2cbcaec30fe92aa7d422f6c1bba375feb728e8b8231c84048bb93bd4e32da7f0",
+      "strategy": "replay",
+      "claim": "Use the outermost repository caller for an external primary before removing duplicates.",
+      "control": "Preserve local primaries and external-only chains. Collapse only identical findings.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/lint.md#rust-macro-locations",
+        "digest": "2cbcaec30fe92aa7d422f6c1bba375feb728e8b8231c84048bb93bd4e32da7f0"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/lint.md#rust-macro-locations",
+    "failure": "Both invocations of the same macro in the engine stream collapsed to Rust core.",
+    "fixed": "The repeated first call collapses and the nested invocation has its own repository location."
+  },
+  "fix": "4bbecbf8d905194eb40eda008041c45f356b6063"
+}

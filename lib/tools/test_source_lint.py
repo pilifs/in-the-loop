@@ -414,9 +414,7 @@ readiness = "{key}"
         for source in (preview["catalog"], preview["toolchains"], provider["manifest"], provider["contract"]):
             self.assertEqual(source["sha256"], hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest())
         with self.assertRaisesRegex(ValueError, "no operation"):
-            plugin_tools.check(ROOT, "harness.codex", interface="harness-plan/v1", operation="execute")
-        with self.assertRaisesRegex(ValueError, "choose one with an interface"):
-            plugin_tools.check(ROOT, "harness.codex")
+            plugin_tools.check(ROOT, "harness.codex", operation="execute")
         with self.assertRaisesRegex(ValueError, "not listed"):
             plugin_tools.check(ROOT, "harness.unknown")
         probe.assert_not_called()
@@ -424,16 +422,12 @@ readiness = "{key}"
         probe.return_value = dict(version=preview["tools"]["python"]["pin"]["exact"], state="ok", path="/fixture/python")
         report = self.cli("tools", "plugin")
         self.assertEqual({r["id"] for r in report["providers"]}, set(itl_plugins.load(ROOT).providers))
-        self.assertEqual(sorted(call.args[0] for call in probe.call_args_list), ["bwrap", "python"])  # each tool once
-        probe.assert_any_call("python", preview["tools"]["python"]["pin"])
+        probe.assert_called_once_with("python", preview["tools"]["python"]["pin"])
         self.assertEqual(report["tools"]["python"]["observation"]["path"], "/fixture/python")
         rows = self.cli(*java, "--operation", "catalog")["providers"][0]["external"]
-        self.assertEqual([(r["name"], r["state"]) for r in rows],
-                         [("python", "ok"), ("factory-queue-reader", "unpinned")])
-        self.assertEqual(rows[1]["on_missing"], "reduced")
-        self.assertIsNone(rows[1]["localMatches"])
+        self.assertEqual([(r["name"], r["state"]) for r in rows], [("python", "ok")])
         probe.return_value = dict(version="3.12.1", state="drift")
-        drift = self.cli("tools", "plugin", "harness.codex", "--interface", "harness-plan/v1", code=3)["providers"][0]["external"][0]
+        drift = self.cli("tools", "plugin", "harness.codex", code=3)["providers"][0]["external"][0]
         self.assertEqual((drift["state"], drift["localMatches"]), ("drift", True))
         probe.return_value = dict(state="missing")
         self.assertFalse(self.cli(*java, code=3)["ok"])
@@ -486,6 +480,82 @@ on_missing = "unavailable"
             path.write_text(path.read_text().replace('for = ["compare"]', 'for = ["unknown"]'))
             with self.assertRaisesRegex(ValueError, "unknown operation"):
                 plugin_tools.check(self.root, "demo.reader", pins_only=True)
+
+    def test_provider_inventory_scopes_interfaces_and_probes(self):
+        from engine.python import itl_plugins
+        import plugin_tools
+
+        self.put(".itl/plugins.toml", '''schema = "itl-plugins/v1"
+[interfaces."preview/v1"]
+contract = "preview.toml"
+[interfaces."render/v1"]
+contract = "render.toml"
+[providers."demo.reader"]
+manifest = "component.toml"
+''')
+        for name in ("preview", "render"):
+            self.put(name + ".toml", f'''schema = "itl-interface/v1"
+id = "{name}/v1"
+summary = "Test interface"
+operations = ["inspect", "{name}"]
+''')
+        manifest = self.put("component.toml", '''schema = "itl-component/v1"
+id = "demo.reader"
+owner = "example"
+version = "1.0.0"
+provides = ["preview/v1", "render/v1"]
+public = ["not_imported.reader"]
+[[external]]
+name = "python"
+version = ">=3.11"
+for = ["preview", "inspect", "render"]
+optional = false
+on_missing = "unavailable"
+[[external]]
+name = "git"
+version = ">=2.0"
+for = ["render"]
+optional = true
+on_missing = "reduced"
+''')
+        text = (ROOT / "toolchains.toml").read_text().split("[dependencies]")[0]
+        self.put("toolchains.toml", text + "[dependencies]\nlint = []\n")
+        self.enterContext(patch.object(itl_plugins.Catalog, "attach", side_effect=AssertionError))
+        cmd = ("tools", "plugin", "demo.reader")
+        with patch.object(toolchains, "probe", side_effect=AssertionError):
+            both = self.cli(*cmd, "--pins-only")
+            self.assertEqual([r["interface"] for r in both["providers"]], ["preview/v1", "render/v1"])
+            self.assertEqual([r["operations"] for r in both["providers"]], [["inspect", "preview"], ["inspect", "render"]])
+            single = self.cli(*cmd, "--interface", "preview/v1", "--pins-only")
+            self.assertEqual(single["providers"], both["providers"][:1])
+            self.assertEqual(list(single["tools"]), ["python"])
+            with self.assertRaisesRegex(ValueError, "no operation"):
+                plugin_tools.check(self.root, "demo.reader", operation="absent", all_interfaces=True)
+            with self.assertRaisesRegex(ValueError, "choose one with an interface"):
+                itl_plugins.load(self.root).resolve("demo.reader")
+
+        def observe(name, spec):
+            return dict(state="ok", version=spec["exact"]) if name == "python" else git
+
+        with patch.object(toolchains, "probe", side_effect=observe) as probe:
+            shared = self.cli(*cmd, "--operation", "inspect")
+            self.assertEqual([r["operations"] for r in shared["providers"]], [["inspect"], ["inspect"]])
+            self.assertEqual(probe.call_count, 1)
+            self.assertEqual(probe.call_args.args[0], "python")
+            git = dict(state="missing")
+            reduced = self.cli(*cmd, "--operation", "render")
+            self.assertEqual(len(reduced["providers"]), 1)
+            self.assertFalse(reduced["providers"][0]["external"][1]["blocking"])
+            for git, expected in ((dict(state="unavailable"), "unavailable"),
+                                  (dict(state="drift", version="1.9.9"), "incompatible"),
+                                  (dict(state="drift", version="2.10.0"), "drift")):
+                item = self.cli(*cmd, code=3)["providers"][1]["external"][1]
+                self.assertEqual((item["state"], item["blocking"]), (expected, True))
+            manifest.write_text(manifest.read_text().replace(">=2.0", "<1.0"))
+            probe.reset_mock()
+            conflict = self.cli(*cmd, "--pins-only", code=3)
+            self.assertEqual(conflict["providers"][1]["external"][1]["state"], "pin-conflict")
+            probe.assert_not_called()
 
     def test_manifest_rejects_bad_fields_and_matches_readiness(self):
         doc = toolchains.read(ROOT)

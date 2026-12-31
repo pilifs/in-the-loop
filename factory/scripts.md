@@ -12,7 +12,7 @@ python3 factory scripts run quick
 The default base for `quick` is the local `origin/develop`. Factory resolves it to a full Git
 commit before previewing and running `python3 lib/tools/test_costs.py run --changed --from COMMIT`.
 Use `--from BASE` on this target to name another Git commit. The output includes the run ID
-and private log path. The selection preview is beside it in `preview.log`. This is the ordinary
+and private log path. Logs use `TMPDIR` when set and `~/.cache/in-the-loop/` otherwise. The selection preview is beside it in `preview.log`. This is the ordinary
 [quick selection](../lib/README.md#how-changed-tests-are-selected), including its normal
 remeasurement draw. The slower suite and the promotion run remain separate.
 
@@ -39,6 +39,17 @@ For preflight, the test tree must match the selected commit. In a shared checkou
 edits, give `--workspace PATH` pointing to a trusted, already prepared jj workspace at that commit.
 Factory never moves a workspace. Run the command from the integration checkout. Refresh stale
 tracking refs before retrying a stopped rehearsal. A revision already on develop has no push to rehearse.
+
+### Rehearsal receipt
+
+The checkpoint command prints one standalone `itl-checkpoint/v1` object. Factory ignores progress
+messages and other JSON values. It checks the destination and both commit IDs. A missing, duplicate
+or mismatched receipt stops the check even on exit zero.
+
+At `aa08fbd57519`, a note containing braces or an unrelated JSON object before a valid receipt
+stopped the check. Two receipts could also pass as one. The
+[mixed output test](test_scripts.py) reproduced both errors in run `818d30fac4ec43e7bec89520586e245a`
+using stand-ins. It covers compact and multiline output, nested objects and wrong ranges.
 
 ## Checkpoint develop
 

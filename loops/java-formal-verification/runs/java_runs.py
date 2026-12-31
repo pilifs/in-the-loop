@@ -106,19 +106,15 @@ def _candidates(root, stem, flat):
         yield item[0]
 
 
-def catalog(root: Path) -> Catalog:
+def catalog(root: Path, *, queue=None) -> Catalog:
+    """QUEUE is the application's reader of the queue, such as `queue_reader.history`. Reports need none."""
     flat = set(files(root, BASE))
     counts = _inventory(root, sorted(flat))  # a set has another order in each process
     notes = []
-    # The factory reader brings its own tool and policy files. A portable copy
-    # can omit them and retain report navigation and roster comparisons.
-    try:
-        from phase_history import history
-    except (ModuleNotFoundError, FileNotFoundError):
+    entries = queue(root, counts, notes) if queue else None
+    if entries is None:
         notes.append("Factory reader unavailable. Showing documents without queue attribution.")
         entries = {}
-    else:
-        entries = history(root, counts, notes)
     by_pin = {e.admission.sha256: e.card for e in entries.values()}
     source, links = _links(root)
     reports = []
@@ -184,12 +180,12 @@ def catalog(root: Path) -> Catalog:
     return Catalog(cards, notes, counts)
 
 
-def compare(root: Path, left: str, right: str) -> Comparison:
+def compare(root: Path, left: str, right: str, *, queue=None) -> Comparison:
     if left == right:
         raise ValueError("choose two different review IDs")
     if {left, right} == {sweeps.EARLIER, sweeps.FOLLOWUP}:
         return sweeps.compare(root, left, right)
-    index = {c.id: c for c in catalog(root).cards}
+    index = {c.id: c for c in catalog(root, queue=queue).cards}
     if left not in index or right not in index:
         raise ValueError("unknown ID in this view")
     pair = index[left], index[right]

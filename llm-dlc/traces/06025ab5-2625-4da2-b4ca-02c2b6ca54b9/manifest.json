@@ -1,0 +1,94 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "06025ab5-2625-4da2-b4ca-02c2b6ca54b9",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Review restructure.md, the latest code on mainline from today related to restructure and what coding agents in main:4, main:48, main:49 and main:42 are doing to execute against this. I'd like you to b",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-31T21:33:19Z",
+  "ended": "2026-12-31T21:49:45Z",
+  "duration_seconds": 986,
+  "stats": {
+    "turns": 1,
+    "api_calls": 52,
+    "tool_calls": 165,
+    "tool_errors": 8,
+    "compactions": 0,
+    "peak_context_tokens": 467553,
+    "usage": {
+      "input_tokens": 726041,
+      "output_tokens": 84269,
+      "cache_read_input_tokens": 16548490,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 77,
+    "Read": 66,
+    "manage_task": 12,
+    "update_steps": 6,
+    "Edit": 4
+  },
+  "files_touched": [
+    "engine/python/itl_plugins.py",
+    "engine/python/test_plugins.py",
+    "loops/plugin_review.py",
+    "loops/test_plugin_review.py"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-31T21:33:19Z",
+      "ended": "2026-12-31T21:49:45Z",
+      "turns": 1,
+      "api_calls": 52,
+      "usage": {
+        "input_tokens": 726041,
+        "output_tokens": 84269,
+        "cache_read_input_tokens": 16548490,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 467553
+    }
+  ],
+  "log": {
+    "sha256": "4cb2996eef1f87fc2c7b9de5da58dd83b3a6fcd6a00b5d8319ff523007aeaf0d",
+    "bytes": 1408009,
+    "lines": 227,
+    "gzip_bytes": null,
+    "cutId": "db2af2f24d83cb9a5ea205b6be70f0e6961d6e480e53772f7659b9552a39ebea",
+    "generation": 1,
+    "stream": "06025ab5-2625-4da2-b4ca-02c2b6ca54b9"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qlswkzwnwoomnwutvuxwrptmzwyvwlpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tighten plugin catalog validation and replay input checks",
+      "body": "Fix four validation gaps in engine/python/itl_plugins.py and one replay gap in loops/plugin_review.py:\n- Catalog.check() tracked bound provider names rather than (provider, interface) pairs, so binding a multi-interface provider to one interface skipped validating its remaining provided interfaces.\n- Contract.read() validated integer minimum and maximum bounds separately without rejecting minimum > maximum when default is omitted.\n- _pins() now rejects a bare string for files, reports the full relative path on OSError, and reports symlinks consistently with document().\n- replay() now validates that saved code metadata is None or a list before unpacking, turning malformed non-iterable code values into PluginError instead of TypeError.\n- loops/plugin_review.py now validates saved page_size on --replay (integer in 1..1000) so tampered replay files exit cleanly with status 2 instead of raising KeyError or TypeError.\n\nVerified on base f495215ebf46 in workspace restructure-review-fixes: run a7d0ab1a0c5a4e148ff7ed256ebc87f2 passed 13/13 changed targets (36 sub-targets, 591 cases, 0 skips, 255/255 replays matched, 6 slow methods omitted for --slow, 1 remeasurement draw in test_quick_history.py). First run 372a98444f854cefa6b4c5caf8618746 hit the pre-existing uncaptured stdout interleaving in engine/cli/tests/adoption.rs (59 passed, 58 parsed). Also passed test_costs.py lint, doc_links.py --changed, retired.py check, and Ruff under both mainline and expanded rules. The slower suite has not run.\n\n- Escapes none",
+      "log_sha256": "4cb2996eef1f87fc2c7b9de5da58dd83b3a6fcd6a00b5d8319ff523007aeaf0d"
+    }
+  ],
+  "logs": {
+    "4cb2996eef1f87fc2c7b9de5da58dd83b3a6fcd6a00b5d8319ff523007aeaf0d": {
+      "url": null,
+      "bytes": 1408009,
+      "lines": 227,
+      "gzip_bytes": null,
+      "cutId": "db2af2f24d83cb9a5ea205b6be70f0e6961d6e480e53772f7659b9552a39ebea",
+      "stream": "06025ab5-2625-4da2-b4ca-02c2b6ca54b9",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-restructure-review-fixes"
+}

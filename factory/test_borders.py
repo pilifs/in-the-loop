@@ -1,4 +1,5 @@
 """No area uses one that comes after it (borders.py)."""
+import json
 import os
 import subprocess
 import sys
@@ -7,7 +8,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory import borders  # noqa: E402
+from factory import borders, rust_borders  # noqa: E402
+from factory.base import deprecation, layout  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 
@@ -18,6 +20,14 @@ class Borders(unittest.TestCase):
         self.assertEqual([name for name, (area, _) in known.items() if area is None], [], "give a new module its area in factory/base/area_map.py")
         self.assertEqual([name for name in listed if name not in known], [])
         self.assertEqual(len(listed), len(set(listed)))
+        self.assertEqual(known["factory.campaign_evidence.records"][0], "commands")
+        # Check every discovered owner through the pinned reader too, using only paths and the real map.
+        files = {path.relative_to(borders.ROOT).as_posix(): area for area, path in known.values()}
+        maps = [path for path in deprecation.MAPS if path in files]
+        self.assertEqual(len(maps), 1)
+        table, = maps
+        tree = deprecation.snapshot("inventory", {**dict.fromkeys(files, ""), table: (borders.ROOT / table).read_text()})
+        self.assertEqual(files, tree.areas)
 
     def test_no_new_link_breaks_the_order_and_a_cut_one_leaves_the_list(self):
         wrong, order = borders.wrong(), " < ".join(borders.AREAS)
@@ -70,6 +80,95 @@ class Borders(unittest.TestCase):
             self.assertEqual(borders.moved(root), {"factory.base.refs": "build.libs.refs"})
             self.assertEqual(borders.links(root), {("build.landing.land", "build.libs.refs"), ("build.libs.refs", "build.orchestration.queue.order")})
             self.assertEqual(borders.wrong(root), {("build.libs.refs", "build.orchestration.queue.order")})
+
+    def test_nested_modules_keep_owners_and_edges_across_a_move(self):
+        for old, new in (("factory/base", "build/libs"), ("factory/clients", "build/orchestration/clients"),
+                         ("jobs", "build/jobs"), ("lib/tools", "build/checks")):
+            for folder in (old, new):
+                with self.subTest(folder=folder), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    caller = folder + "/accounting/deep/reader.py"
+                    entry = "build/commands/detail/entry.py"
+                    alias = "factory/commands/detail/entry.py"
+                    sources = {
+                        caller: "from . import helper\nfrom factory.commands.detail import entry\n",
+                        folder + "/accounting/deep/helper.py": "",
+                        folder + "/accounting/deep/__init__.py": "from build.commands.detail import entry\n",
+                        entry: "", alias: '"""Moved to build/commands/detail/entry.py."""\n',
+                        "factory/commands/query.py": f"import {folder.replace('/', '.')}.accounting.deep.reader\n",
+                    }
+                    for path, text in sources.items():
+                        (root / path).parent.mkdir(parents=True, exist_ok=True)
+                        (root / path).write_text(text)
+                    files = borders.modules(root)
+                    package = borders.module(folder + "/accounting/deep", "__init__")
+                    reader = package + ".reader"
+                    self.assertEqual(files[reader], (borders.FOLDERS[old], root / caller))
+                    self.assertEqual(files[package][0], borders.FOLDERS[old])
+                    edges = borders.links(root)
+                    self.assertIn((reader, package + ".helper"), edges)
+                    self.assertIn(("factory.commands.query", reader), edges)
+                    self.assertEqual(borders.wrong(root), {(package, "build.commands.detail.entry"),
+                                                           (reader, "build.commands.detail.entry")})
+                    sources[deprecation.MAP] = f"FOLDERS = {borders.FOLDERS!r}\nAREAS = {borders.AREAS!r}"
+                    tree = deprecation.snapshot("fixture", sources)
+                    self.assertEqual(tree.area(caller), borders.FOLDERS[old])
+                    users = deprecation.inventory(tree, entry)["callers"]
+                    self.assertIn((caller, alias, entry), {(r["caller"], r.get("alias"), r.get("target")) for r in users})
+
+    def test_a_new_package_needs_an_owner_and_generated_files_stay_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("factory/unknown/deeper", "build/orchestration/unknown", "build/checks/nested",
+                           "factory/base/target", "build/jobs/build", "build/jobs/.state"):
+                (root / folder).mkdir(parents=True)
+                (root / folder / "reader.py").touch()
+                (root / folder / "test_fixture.py").touch()
+            found = {name: area for name, (area, _) in borders.modules(root).items()}
+            self.assertEqual(found, {"factory.unknown.deeper.reader": None, "build.orchestration.unknown.reader": None,
+                                     "nested.reader": "tests"})
+
+    @cost("tool")
+    def test_rust_boundaries_in_both_layouts(self):
+        self.assertEqual(rust_borders.check(borders.ROOT), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for workspace in rust_borders.WORKSPACES:
+                here, planned = layout.places(workspace)
+                if not (borders.ROOT / here / "Cargo.toml").is_file():
+                    here, planned = planned, here
+                current = borders.ROOT / here
+                # Cargo reads the manifests and empty target stubs. Nothing builds or resolves dependencies.
+                for path in [current / "Cargo.toml", *current.glob("*/Cargo.toml")]:
+                    copy = root / planned / path.relative_to(current)
+                    (copy.parent / "src").mkdir(parents=True)
+                    copy.write_bytes(path.read_bytes())
+                    (copy.parent / "src/lib.rs").touch()
+                if workspace == "engine":
+                    engine, original = root / planned, root / here
+            self.assertEqual(rust_borders.check(root), [])
+            with (engine / "Cargo.toml").open("a") as out:
+                out.write("\n[target.'cfg(windows)'.build-dependencies]\n"
+                          'alias = { package = "itl-local", path = "local", optional = true }\n')
+            raw = subprocess.check_output(["cargo", "metadata", "--offline", "--locked", "--format-version", "1",
+                                           "--no-deps"], cwd=engine, timeout=5, env={**os.environ, "RUSTUP_AUTO_INSTALL": "0"})
+            data = json.loads(raw)
+            errors = list(rust_borders.violations("engine", data))
+            self.assertTrue(any("itl-engine -> itl-local (build, cfg(windows))" in e for e in errors), errors)
+            crates = {p["name"]: p for p in data["packages"]}
+            dep, = crates["itl-swarm"]["dependencies"]
+            dep.update(features=["factory"], uses_default_features=True)
+            crates["itl-engine"]["features"]["journal"].append("factory")
+            crates["itl-work"]["name"] = "unassigned"
+            errors = "\n".join(rust_borders.violations("engine", data))
+            for reason in ("disable default features", "unexpected features", "itl-engine/journal", "unclassified crate", "missing crate"):
+                self.assertIn(reason, errors)
+            original.mkdir(parents=True)
+            (original / "Cargo.toml").touch()
+            self.assertIn("expected one Cargo workspace, found 2", str(rust_borders.check(root)))
+            (engine / "Cargo.toml").unlink()
+            (original / "Cargo.toml").unlink()
+            self.assertIn("expected one Cargo workspace, found 0", str(rust_borders.check(root)))
 
     def test_every_form_of_an_import_is_seen(self):
         text = ("import a, b.c as d\nfrom e import (f,\n    g as h)\n    import later  # inside a function\nfrom . import near\nfrom .near import x\n"

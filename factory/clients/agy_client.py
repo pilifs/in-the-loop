@@ -450,7 +450,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
              "resumed": (before or {}).get("thread"), "started": ac.now(), **ac.after_missed(before)}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
     argv, observe = ac.observed_launch(env, turn, n, given, sandbox, command)
-    child = ac.launch(turn, n, before, argv, env, observe)
+    child = ac.launch(turn, n, before, argv, env, observe, {"model": model, "effort": effort, **({"parent": parent} if parent else {})})
     cancelled: list[int] = []
 
     def stop(signum, _frame):
@@ -476,10 +476,7 @@ def cmd_run_agy(ac, session: str, model: str, effort: str, cwd: Path, sandbox: s
         if denial := next((" ".join(ln.split())[:300] for ln in stderr_lines if _DENIAL_PAT.search(ln)), ""):
             _emit_client_report(ac, session, denial)
             turn.error = f"tool permission denied: {denial}"[:2000]
-    if before or turn.thread:
-        ac.bind(session, cwd, attempts=n, attempt=str(attempt), pending=None,
-                last={"ended": ac.now(), "exit": code, "result": turn.ended and not turn.error},
-                **({"tokens": turn.totals} if turn.totals else {}))
+    ac.close(turn, n, before, code)
     if turn.thread and not mismatch and not cancelled:
         after_turn_agy(ac, cwd, turn.thread, model, turn.commits, attempt.with_suffix(".hooks.log"))
     return ac.finish(turn, model, code, final_response or (turn.last_text or "").strip(), mismatch=mismatch, cancelled=cancelled,

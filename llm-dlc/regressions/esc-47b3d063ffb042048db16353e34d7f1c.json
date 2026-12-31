@@ -1,0 +1,43 @@
+{
+  "id": "esc-47b3d063ffb042048db16353e34d7f1c",
+  "paths": [
+    "factory/services/checkpoint_scripts.py",
+    "factory/test_scripts.py"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-31",
+  "head": "aa08fbd57519a25b773a494e4f7fdebc60d341e9",
+  "firstFailure": "aa08fbd57519a25b773a494e4f7fdebc60d341e9",
+  "component": "Checkpoint rehearsal receipt",
+  "symptom": "A valid dry run after a note containing braces failed with JSONDecodeError. A preceding progress object also prevented clearance.",
+  "evidence": "factory/scripts.md#rehearsal-receipt",
+  "next": "Recognize one complete checkpoint receipt independently of surrounding messages.",
+  "expected": "Check the receipt schema, destination and exact range even when output includes progress.",
+  "invariant": "A rehearsal needs one unambiguous receipt for the intended checkpoint.",
+  "cause": "The first opening brace was assumed to begin the receipt.",
+  "miss": "missing scenario",
+  "whyMissed": "The stand-in printed only the receipt.",
+  "lesson": "Exercise mixed output, including an unrelated JSON object and ambiguous duplicate receipts.",
+  "strategy": "checkpoint-scripts",
+  "guards": [
+    {
+      "selector": "factory/test_scripts.py::Scripts.test_rehearsal_selects_one_standalone_receipt",
+      "strategy": "unit",
+      "claim": "A mixed progress stream must contain exactly one matching receipt.",
+      "control": "Reject absent, truncated, nested, duplicate and mismatched receipts.",
+      "reason": "The saved gate results start after the command output has been interpreted.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/scripts.md#rehearsal-receipt"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/scripts.md#rehearsal-receipt",
+    "failure": "The earlier parser failed on preceding progress and accepted duplicate receipts.",
+    "fixed": "Ignore unrelated progress and require exactly one standalone receipt."
+  },
+  "fix": "e06e0a8c3891c1968028d8dff1cb9d63c533f25a"
+}

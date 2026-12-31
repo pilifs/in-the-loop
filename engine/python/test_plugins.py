@@ -178,6 +178,8 @@ class Settings(Repository):
         report = plugins.load(self.root).explain(interface=REVIEW, project="java")
         self.assertEqual((report["missing_settings"], report["settings"]), (["page_size"], {}))
         self.assertIn("needs a value for page_size", report["problems"][0])
+        self.put("contracts/review.toml", REVIEW_CONTRACT.replace("default = 12\n", "").replace("minimum = 1", "minimum = 200"))
+        self.assertIn("minimum 200 is above maximum 100", "\n".join(plugins.load(self.root).check()["problems"]))
 
 
 class Declarations(Repository):
@@ -233,6 +235,9 @@ class Declarations(Repository):
         self.assertIn("supplied by the host", self.problems(catalog))
         self.assertIn("supplied by the host", catalog.explain(interface=TYPES)["problems"][0])
         self.assertEqual(catalog.resolve("java.run-review")["requires"], [dict(interface=TYPES, supplied_by="host")])
+        # Binding one interface of a multi-interface provider must not skip checking its other provided interfaces.
+        self.put("java/component.toml", component("java.run-review", REVIEW, TYPES, requires=[TYPES]))
+        self.assertIn("supplied by the host", self.problems(plugins.load(self.root)))
 
     def test_a_contract_answers_only_to_its_own_name_and_a_provided_one_must_be_declared(self):
         self.put("contracts/plan.toml", contract("other-plan/v1", "plan"))
@@ -298,7 +303,7 @@ class Calls(Repository):
         chosen = plugins.load(self.root).attach(both, interface=REVIEW, project="pelican")
         self.assertEqual((self.loaded, list(chosen.operations)), (["pelican.run-review"], ["catalog", "compare"]))
         self.assertEqual(chosen.operations["compare"]("a", "b"), ("pelican.run-review", "a", "b"))
-        self.assertEqual((chosen.settings, chosen.gaps), (dict(page_size=8), ()))
+        self.assertEqual(chosen.settings, dict(page_size=8))
         self.assertEqual([row["path"] for row in chosen.report["code"]], ["java/review.py"])
 
     def test_nothing_is_loaded_after_a_refusal(self):
@@ -313,38 +318,221 @@ class Calls(Repository):
         with self.assertRaisesRegex(plugins.PluginError, "lacks compare"):
             catalog.attach(self.implementations("java.run-review", compare=None), interface=REVIEW, project="java")
         (self.root / "java/review.py").unlink()
-        with self.assertRaisesRegex(plugins.PluginError, "cannot identify the implementation"):
+        with self.assertRaisesRegex(plugins.PluginError, r"cannot identify the implementation · java/review\.py"):
             catalog.attach(java, interface=REVIEW, project="java")
+        (self.root / "java/review.py").symlink_to(self.root / "contracts/review.toml")
+        with self.assertRaisesRegex(plugins.PluginError, "symlinks are not followed"):
+            catalog.attach(java, interface=REVIEW, project="java")
+        bad_files = {"java.run-review": plugins.Implementation(lambda: {}, "java/review.py")}
+        with self.assertRaisesRegex(plugins.PluginError, "sequence of file paths"):
+            catalog.attach(bad_files, interface=REVIEW, project="java")
 
-    def test_a_replay_keeps_its_provider_and_settings_when_the_catalog_changes(self):
-        both = self.implementations("java.run-review", "pelican.run-review")
-        saved = json.loads(json.dumps(plugins.load(self.root).attach(both, interface=REVIEW, project="pelican").report))
-        self.put(".itl/plugins.toml", CATALOG.replace("page_size = 8", "page_size = 3").replace(
-            f'"{REVIEW}" = "pelican.run-review"', f'"{REVIEW}" = "java.run-review"'))
-        now = plugins.load(self.root).attach(both, interface=REVIEW, project="pelican")
-        self.assertEqual((now.report["id"], now.settings), ("java.run-review", dict(page_size=3)))
-        (self.root / ".itl/plugins.toml").write_text("broken")
-        again = plugins.replay(self.root, saved, both)
-        self.assertEqual((again.report, again.settings, again.gaps), (saved, dict(page_size=8), ()))
-        self.assertEqual(again.operations["catalog"](), "pelican.run-review")
 
-    def test_a_replay_names_what_it_cannot_recover_and_refuses_what_was_never_used(self):
-        both = self.implementations("java.run-review", "pelican.run-review")
-        saved = plugins.load(self.root).attach(both, interface=REVIEW, project="java").report
-        self.put("java/review.py", "changed")
-        (self.root / "contracts/review.toml").unlink()
-        gaps = plugins.replay(self.root, saved, both).gaps
-        self.assertEqual(gaps, ("contracts/review.toml can no longer be read",
-                                "java/review.py has changed since this selection was recorded"))
-        self.assertIn("does not identify the implementation", plugins.replay(self.root, dict(saved, code=[]), both).gaps[-1])
+class SavedCalls(Repository):
+    """Go back to a call. `loaded` counts every provider load, and a refused request must leave it empty."""
+
+    def setUp(self):
+        super().setUp()
+        self.put("java/review.py", "review")
+        self.put("java/helper.py", "helper")
+        self.put("java/late.py", "imported by the call")
+        self.put("notes.md", "two words")
+        self.loaded = []
+        self.saved = self.save(self.mine())
         self.loaded.clear()
-        refused = plugins.load(self.root).explain(interface=REVIEW)
-        for bad, reason in ((refused, "never used"), (dict(saved, schema="other"), "expected a saved"), ([], "expected a saved"),
-                            (dict(saved, settings=None), "incomplete"), (dict(saved, code=[{"path": 1}]), "incomplete"),
-                            (dict(saved, id="docs.other"), "no implementation of docs.other")):
-            with self.subTest(reason), self.assertRaisesRegex(plugins.PluginError, reason):
-                plugins.replay(self.root, bad, both)
+
+    def mine(self, name="java.run-review", files=("java/review.py", "java/helper.py"), answer="java", **external):
+        def load():
+            self.loaded.append(name)
+            return dict(catalog=lambda: [answer, (self.root / "notes.md").read_text()], compare=print)
+        return {name: plugins.Implementation(load, files, external)}
+
+    def save(self, mine, **request):
+        chosen = plugins.load(self.root).attach(mine, interface=REVIEW, **request or dict(project="java"))
+        inputs = plugins.digests(self.root, ["notes.md", "absent.md"])
+        return json.loads(json.dumps(plugins.record(self.root, chosen, ["catalog"], inputs=inputs, code=["java/late.py", "java/review.py"],
+                                                    result=chosen.operations["catalog"]())))
+
+    def refused(self, *kinds, saved=None, mine=None, interface=REVIEW, **request):
+        """The reasons, after checking that both requests agree on them and that nothing was loaded."""
+        saved, mine = saved or self.saved, mine or self.mine()
+        found = plugins.inspect(self.root, saved, mine, interface=interface, **request)
+        self.assertEqual((found["exact"], [row["kind"] for row in found["gaps"]]), (False, list(kinds)))
+        with self.assertRaises(plugins.Gaps) as caught:
+            plugins.replay(self.root, saved, mine, interface=interface, **request)
+        self.assertEqual((list(caught.exception.gaps), self.loaded), (found["gaps"], []))
+        json.dumps(found, allow_nan=False)
+        return str(caught.exception)
+
+    def change(self, value, *path):
+        """A copy of the saved call with one value replaced."""
+        saved = row = json.loads(json.dumps(self.saved))
+        for key in path[:-1]:
+            row = row[key]
+        row[path[-1]] = value
+        return saved
+
+    def test_a_replay_is_the_same_call_whatever_the_catalog_says_now(self):
+        (self.root / ".itl/plugins.toml").write_text("broken")
+        found = plugins.inspect(self.root, self.saved, self.mine(), interface=REVIEW)
+        self.assertEqual((found["exact"], found["gaps"], found["unchecked"], self.loaded), (True, [], [], []))
+        again = plugins.replay(self.root, self.saved, self.mine(), interface=REVIEW)
+        self.assertEqual((again.report, again.settings, self.loaded),
+                         (self.saved["selection"], dict(page_size=12), ["java.run-review"]))
+        self.assertEqual(plugins.fingerprint(again.operations["catalog"]()), self.saved["result"])
+        self.assertEqual([row["path"] for row in self.saved["code"]], ["java/late.py"])
+
+    def test_changed_code_is_never_loaded(self):
+        for name in ("java/review.py", "java/helper.py", "java/late.py"):
+            before = (self.root / name).read_text()
+            with self.subTest(name):
+                self.put(name, "changed")
+                self.assertIn(f"{name} has changed", self.refused("code"))
+                (self.root / name).unlink()
+                self.assertIn(f"{name} can no longer be read", self.refused("code"))
+            self.put(name, before)
+        self.assertEqual(plugins.inspect(self.root, self.saved, self.mine(), interface=REVIEW)["gaps"], [])
+
+    def test_other_code_behind_the_same_id_is_never_loaded(self):
+        self.put("java/other.py", "review")  # the same bytes at a place that nobody vouched for
+        why = self.refused("code", "code", mine=self.mine(files=("java/other.py", "java/helper.py")))
+        self.assertIn("no longer uses java/review.py", why)
+        self.assertIn("uses java/other.py, which was not recorded", why)
+        self.refused("code", mine=self.mine(files=("java/review.py", "java/helper.py", "java/other.py")))
+        self.assertIn("no implementation of java.run-review", self.refused("provider", mine=self.mine("docs.other")))
+        self.assertIn("does not identify the implementation", self.refused("code", saved=self.change([], "selection", "code")))
+        # An application that says the wrong files is found out by its answer.
+        wrong = plugins.replay(self.root, self.saved, self.mine(answer="other"), interface=REVIEW)
+        self.assertNotEqual(plugins.fingerprint(wrong.operations["catalog"]()), self.saved["result"])
+
+    def test_changed_or_missing_inputs_and_a_lone_choice_are_refused(self):
+        self.put("absent.md", "")
+        self.put("notes.md", "changed")
+        self.assertEqual(self.refused("input", "input"), "absent.md is new since this call was recorded\n"
+                         "notes.md has changed since this call was recorded")
+        (self.root / "absent.md").unlink()
+        (self.root / "notes.md").unlink()
+        self.assertIn("notes.md can no longer be read", self.refused("input"))
+        self.put("notes.md", "two words")
+        self.assertIn("without the request and its inputs", self.refused("input", saved=self.saved["selection"]))
+        self.assertIn("notes.md has changed", self.refused("input", identify=lambda name: "0" if name == "notes.md" else None))
+
+    def test_another_interface_version_or_contract_is_refused(self):
+        self.assertIn(f"is for {REVIEW}, not for {PLAN}", self.refused("interface", interface=PLAN))
+        java = (self.root / "java/component.toml").read_text()
+        self.put("java/component.toml", java.replace("1.0.0", "1.1.0"))
+        self.assertIn("java/component.toml has changed", self.refused("manifest"))
+        self.put("java/component.toml", java)
+        self.assertIn("does not agree with the manifest", self.refused("manifest", saved=self.change("9.0.0", "selection", "version")))
+        self.assertIn("does not agree with the contract",
+                      self.refused("contract", saved=self.change(["catalog"], "selection", "operations")))
+        planned = plugins.load(self.root).resolve("harness.pi")
+        saved = self.change(dict(self.saved["selection"], **{key: planned[key] for key in (
+            "interface", "contract", "operations", "settings")}), "selection")
+        self.assertIn("does not agree with the manifest", self.refused("manifest", saved=saved, interface=PLAN))
+        self.put("contracts/review.toml", REVIEW_CONTRACT.replace("100", "50"))
+        self.assertIn("contracts/review.toml has changed", self.refused("contract"))
+
+    def test_an_edited_setting_is_refused(self):
+        for value, reason in ((0, "below the minimum"), (True, "not of type integer"), ("2", "not of type integer")):
+            with self.subTest(value):
+                self.assertIn(reason, self.refused("setting", saved=self.change(value, "selection", "settings", "page_size", "value")))
+        self.assertIn("has no recorded value", self.refused("setting", saved=self.change({}, "selection", "settings")))
+        extra = dict(self.saved["selection"]["settings"], colour=dict(value=1))
+        self.assertIn("is not a setting", self.refused("setting", saved=self.change(extra, "selection", "settings")))
+
+    def test_what_a_provider_needs_is_checked_too(self):
+        self.put("contracts/types.toml", contract(TYPES, "added"))
+        self.assertIn("contracts/types.toml has changed", self.refused("dependency"))
+        self.put("contracts/types.toml", contract(TYPES))
+        self.assertIn("does not identify what it requires", self.refused("dependency", saved=self.change([], "selection", "dependencies")))
+        self.put("java/component.toml", component("java.run-review", REVIEW, requires=[PLAN]) + "".join(
+            f"[[external]]\nname = '{name}'\nfor = ['compare']\noptional = {optional}\non_missing = 'unavailable'\n"
+            for name, optional in (("python", "false"), ("jdk", "false"), ("queue", "true"))))
+        self.catalog(f'[bindings]\n"{PLAN}" = "harness.pi"\n')
+        self.put("pi/plan.py", "plan")
+        both = self.mine(jdk="25") | self.mine("harness.pi", ("pi/plan.py",))
+        saved = self.save(both)
+        self.assertEqual(self.loaded, ["java.run-review"])
+        self.loaded.clear()
+        self.assertEqual(plugins.inspect(self.root, saved, both, interface=REVIEW),
+                         dict(schema="itl-plugin-inspection/v1", id="java.run-review", interface=REVIEW, exact=True, gaps=[],
+                              unchecked=["queue"]))
+        self.assertIn("jdk was 25 and is now 26", self.refused("dependency", saved=saved, mine=both | self.mine(jdk="26")))
+        self.assertIn("is not stated by this application", self.refused("dependency", saved=saved, mine=both | self.mine()))
+        self.assertIn("no implementation of harness.pi", self.refused("provider", saved=saved, mine=self.mine(jdk="25")))
+        self.put("pi/plan.py", "changed")
+        self.assertIn("pi/plan.py has changed", self.refused("code", saved=saved, mine=both))
+        self.put("pi/plan.py", "plan")
+        self.put("pi/component.toml", component("harness.pi", PLAN, limits=["new"]))
+        self.assertIn("pi/component.toml has changed", self.refused("dependency", saved=saved, mine=both))
+        saved["selection"]["runtime"]["python"] = "3.1"
+        self.assertIn("python was 3.1", self.refused("dependency", "dependency", saved=saved, mine=both))
+
+    def test_a_provider_that_does_more_than_read_is_never_loaded_again(self):
+        self.put("java/component.toml", component("java.run-review", REVIEW, requires=[TYPES], effects=["read-notes", "run-client"]))
+        saved = self.save(self.mine())
+        self.loaded.clear()
+        self.assertIn("declares run-client", self.refused("effect", saved=saved))
+        with self.assertRaisesRegex(plugins.Gaps, "declares run-client"):
+            plugins.compare(plugins.load(self.root), self.saved, self.mine(), project="java")
         self.assertEqual(self.loaded, [])
+        # Leaving the effect out of the saved answer doesn't help.
+        saved["selection"]["effects"] = ["read-notes"]
+        self.assertIn("does not agree with the manifest", self.refused("manifest", saved=saved))
+
+    def test_the_same_bytes_at_a_new_place_are_still_the_same(self):
+        moved = {name: f"moved/{name}" for name in ("java/review.py", "java/helper.py", "java/late.py", "java/component.toml",
+                                                    "contracts/review.toml", "contracts/types.toml", "notes.md")}
+        for old, new in moved.items():
+            self.put(new, (self.root / old).read_text())
+            (self.root / old).unlink()
+        there = self.mine(files=("moved/java/review.py", "moved/java/helper.py"))
+        self.assertEqual(plugins.inspect(self.root, self.saved, there, interface=REVIEW, moved=moved)["gaps"], [])
+        self.put("notes.md", "two words")  # this stand-in reads its old place
+        again = plugins.replay(self.root, self.saved, there, interface=REVIEW, moved=moved)
+        self.assertEqual(plugins.fingerprint(again.operations["catalog"]()), self.saved["result"])
+        self.loaded.clear()
+        self.put("moved/java/helper.py", "changed")
+        self.assertIn("java/helper.py has changed", self.refused("code", mine=there, moved=moved))
+
+    def test_a_comparison_names_every_changed_identity_and_needs_the_same_inputs(self):
+        self.put("pelican/review.py", "other")
+        both = self.mine() | self.mine("pelican.run-review", ("pelican/review.py",), "pelican")
+        chosen, changed = plugins.compare(plugins.load(self.root), self.saved, both, project="pelican")
+        self.assertEqual((chosen.report["id"], self.loaded), ("pelican.run-review", ["pelican.run-review"]))
+        self.assertEqual([(row["kind"], row["name"]) for row in changed],
+                         [("provider", "id"), ("manifest", "java/component.toml"), ("setting", "page_size"), ("code", "java/review.py"),
+                          ("code", "java/helper.py"), ("manifest", "pelican/component.toml"), ("code", "pelican/review.py")])
+        self.assertEqual((changed[2]["recorded"], changed[2]["current"]), (12, 8))
+        self.assertNotEqual(plugins.fingerprint(chosen.operations["catalog"]()), self.saved["result"])
+        self.assertEqual(plugins.compare(plugins.load(self.root), self.saved, both, project="java")[1], [])
+        self.loaded.clear()
+        self.put("notes.md", "changed")
+        for saved, reason in ((self.saved, "notes.md has changed"), (self.saved["selection"], "only the choice was saved")):
+            with self.assertRaisesRegex(plugins.Gaps, reason):
+                plugins.compare(plugins.load(self.root), saved, both, project="pelican")
+        self.assertEqual(self.loaded, [])
+
+    def test_a_damaged_or_unused_answer_is_an_error_and_not_a_gap(self):
+        unused = plugins.load(self.root).explain(interface=REVIEW)
+        chosen = self.saved["selection"]
+        for bad, reason in ((unused, "never used"), (dict(chosen, schema="other"), "expected a saved"), ([], "expected a saved"),
+                            (dict(chosen, settings=None), "incomplete"), (dict(chosen, code=123), "incomplete"),
+                            (dict(chosen, code=[{"path": 1}]), "incomplete"), (dict(chosen, dependencies=[1]), "incomplete"),
+                            (dict(chosen, external=[{}]), "incomplete"), (dict(chosen, runtime=[1]), "incomplete"),
+                            (dict(chosen, interface=None), "incomplete"), (dict(self.saved, inputs=[]), "call is incomplete"),
+                            (dict(self.saved, inputs={"a": 1}), "call is incomplete"), (dict(self.saved, result=None), "call is incomplete"),
+                            (dict(self.saved, code=[{}]), "call is incomplete"), (dict(self.saved, selection=None), "expected a saved")):
+            with self.subTest(reason, bad=str(bad)[:60]), self.assertRaisesRegex(plugins.PluginError, reason) as caught:
+                plugins.replay(self.root, bad, self.mine(), interface=REVIEW)
+            self.assertNotIsInstance(caught.exception, plugins.Gaps)
+        self.assertEqual(self.loaded, [])
+
+    def test_the_imported_files_of_the_repository_are_found(self):
+        here = Path(plugins.__file__).resolve().parent
+        self.assertIn("itl_plugins.py", plugins.loaded(here))
+        self.assertEqual(plugins.loaded(self.root), [])
 
 
 class CommandLine(Repository):

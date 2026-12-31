@@ -143,19 +143,21 @@ def rollback(tool, key):
 def plugin(provider=None, *, interface: "ID" = None, project: "NAME" = None, operation: "NAME" = None, pins_only=False):
     """Check plugin external requirements against pinned tools and local evidence.
 
-    Omit the provider for an inventory or use --interface ID with a project binding.
-    --operation limits the selected interface. --pins-only skips local probes.
+    A provider ID checks all its interfaces. Omit it for a catalog inventory or use
+    --interface ID with a project binding. --operation selects matching operations.
+    --pins-only skips local probes. Optional version conflicts also exit 3.
     --json gives source digests, bounds and observations. No providers are loaded.
     """
     try:
         data = load("plugin_tools").check(ROOT, provider, interface=interface, project=project,
-                                          operation=operation, pins_only=pins_only)
+                                          operation=operation, pins_only=pins_only, all_interfaces=True)
     except ValueError as error:
         raise Refused(str(error), WRONG) from None
     except OSError as error:
         raise Refused(str(error), LATER) from None
     scope = "pins only" if pins_only else "pins and local evidence"
-    lines = [f"Plugin tools · {scope} · {len(data['providers'])} selections"]
+    blocked = sum(item["blocking"] for row in data["providers"] for item in row["external"])
+    lines = [f"Plugin tools · {scope} · {len(data['providers'])} selections · {blocked} blocking requirements"]
     for name, evidence in data["tools"].items():
         pin = evidence["pin"]
         expected = pin.get("exact") or "sha256 " + pin["sha256"]
@@ -175,5 +177,5 @@ def plugin(provider=None, *, interface: "ID" = None, project: "NAME" = None, ope
             detail = f"{', '.join(item['for'])}  {item['name']} {item.get('version', 'any')}  {item['state']}  {need}"
             if item["optional"]:
                 detail += f", {item['on_missing']} if absent"
-            lines.append(f"{heading}  {detail}")
+            lines.append(f"{heading}  {detail}" + ("  blocking" if item["blocking"] else ""))
     return Answer(lines, data, code=0 if data["ok"] else LATER)

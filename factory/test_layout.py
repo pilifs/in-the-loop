@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from factory import borders  # noqa: E402
-from factory.base import area_map, dependencies, layout, own_code  # noqa: E402
+from factory.base import area_map, deprecation, layout, own_code  # noqa: E402
 from cost_tier import cost  # noqa: E402
 
 
@@ -101,8 +101,8 @@ class Places(unittest.TestCase):
         words = {word: new for old, new, left in moved for word in {dotted(new), called(new), *([called(old)] if left else [])}}
         user = "factory/older/user.py"
         files[user] = "".join(f"import {word}\n" for word in words)
-        files[dependencies.MAP] = (ROOT / dependencies.MAP).read_text()
-        tree = dependencies.snapshot("made up", files)
+        files[deprecation.MAP] = (ROOT / deprecation.MAP).read_text()
+        tree = deprecation.snapshot("made up", files)
         (_, refs, problem), = tree.references([user])
         self.assertEqual((problem, len(refs)), ("", len(words)))
         self.assertEqual([(ref.spelling, *tree.resolve(ref)) for ref in refs if tree.resolve(ref)[1:] != (words[ref.spelling], "")], [])

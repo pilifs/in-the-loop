@@ -5,6 +5,7 @@ FLAT = "llm-dlc/tools"
 FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landing": "landing", "factory/briefs": "briefs",
            "factory/rules": "proof", "factory/operational": "commands", "factory/contracts/pairs_board_v1": "tests",
            "factory/contracts/pairs_board_v2": "tests", "factory/contracts/pairs_briefing_v1": "tests", "factory/campaign_rehearsal": "tests",
+           "factory/campaign_evidence": "commands", "llm-dlc/tools/factory": "base",
            "factory": "commands", "factory/commands": "commands", "factory/older": "commands", "factory/older/sync_commands": "commands",
            "factory/services": "commands", "jobs": "jobs", "jobs/workloads": "jobs", "verification": "jobs", "lib/tools": "tests",
            "llm-dlc/tools/publication_guard": "publish", "llm-dlc/tools/viewer_export": "viewer", "llm-dlc/tools/viewer_snapshot": "viewer",
@@ -53,12 +54,31 @@ AREAS = {
 
 MOVED = re.compile(r'"""Moved to ((?:build|factory|planning)/[\w/]+)\.py\.')
 FORWARDS = ("llm-dlc/tools/", "factory/", "jobs/", "lib/tools/")    # a file that moved can leave its old name behind here
-BARE = (FLAT, "jobs", "build/jobs")    # their packages go by the name below the folder
-PACKAGES = ("factory", "build/", "planning/")    # these go by the whole path, but for the two folders of bare modules
+BARE = (FLAT, "jobs", "build/jobs", "lib/tools", "build/checks")
+PACKAGES = ("factory", "build", "planning")
+# Walk source roots only. In particular, verification/ also holds project records and job outputs.
+RECURSIVE = ("factory", "build", "planning/briefs", "planning/intake", FLAT, "jobs", "lib/tools")
+PREFIXES = tuple(root + "/" for root in RECURSIVE)
+
+
+def owner(folder, folders):
+    """A nested package inherits its nearest declared area. Top-level host scripts own no subtrees."""
+    if folder in folders:
+        return folders[folder]
+    if not folder.startswith(PREFIXES):
+        return None
+    while folder:
+        folder = folder.rpartition("/")[0]
+        if folder in folders and folder not in PACKAGES:
+            return folders[folder]
+    return None
 
 
 def module(folder, stem):
-    """The package name used by the border check, including the flat tools."""
+    """The package name used by both readers, including nested packages below bare import roots."""
+    if stem == "__init__" and folder in ("jobs/factory", "llm-dlc/tools/factory", "build/jobs/factory"):
+        # These __path__ shims must not hide the actual factory package in the inventory.
+        return folder.replace("/", ".")
     package = next((folder[len(top):].strip("/") for top in BARE if folder == top or folder.startswith(top + "/")),
-                   folder if folder.startswith(PACKAGES) and folder != "build/checks" else "")
+                   folder if folder.partition("/")[0] in PACKAGES else "")
     return ".".join(part for part in (*package.split("/"), "" if stem == "__init__" else stem) if part)

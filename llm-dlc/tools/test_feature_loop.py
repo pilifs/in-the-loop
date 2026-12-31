@@ -428,7 +428,8 @@ class TheLoop(unittest.TestCase):
                 ran = self.loop(FEATURE_LOOP_CLIENT=client, FEATURE_LOOP_SESSION=session, AGENT_CLIENT_STATE=str(bound.parent),
                                 AGENT_CLIENT_CODEX="/no/client", AGENT_CLIENT_AGY="/no/client")
                 self.assertEqual(ran.returncode, 1, ran.stdout + ran.stderr)
-                self.assertIn(f"its {client} binding is damaged", ran.stderr)
+                self.assertIn("is damaged", ran.stderr)
+                self.assertIn(f"cannot go on with {client}", ran.stderr)
                 self.assertNotIn("the first turn starts one", ran.stdout)
         self.assertEqual([p.name for p in bound.parent.iterdir()], [bound.name])
 

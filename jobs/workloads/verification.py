@@ -32,9 +32,6 @@ import zipfile
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
-if str(TOOLS) not in sys.path:
-    sys.path.append(str(TOOLS))
-import checker_source  # noqa: E402
 
 NAME = "verification"
 core = None
@@ -136,14 +133,21 @@ def missing(requires) -> list:
 
 
 def checker(source):
-    """The folder of the checker's source at the job's commit, and that folder's tree."""
-    return checker_source.find(lambda *args: core.git(*args, check=False), source)
+    """The folder of the checker's source at the job's commit, and that folder's tree. Only a job that needs the checker asks,
+    so submitting or reading any other job works without the rule's file."""
+    if str(TOOLS) not in sys.path:
+        sys.path.append(str(TOOLS))
+    import checker_source
+    try:
+        return checker_source.find(lambda *args: core.git(*args, check=False), source)
+    except checker_source.Unclear as e:
+        raise RuntimeError(f"{e}, and the job requires one") from e
 
 
 def jvmcontract_cached(runner, source):
     try:
         found = checker(source)
-    except checker_source.Unclear:    # the job itself is refused when it is prepared, and the queue goes on
+    except RuntimeError:    # the job itself is refused when it is prepared, and the queue goes on
         return False
     return bool(found) and (runner.state / "tools" / "jvmcontract" / found[1] / "jvmcontract").exists()
 
@@ -204,10 +208,7 @@ def _pipeline_build_dir(default: Path) -> Path:
 
 
 def build_jvmcontract(runner, source, work, result, entry):
-    try:
-        found = checker(source)
-    except checker_source.Unclear as e:
-        raise RuntimeError(f"{e}, and the job requires one") from e
+    found = checker(source)
     if not found:
         raise RuntimeError(f"no source of jvmcontract at {source[:12]}, and the job requires it")
     place, tree = found

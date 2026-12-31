@@ -9,6 +9,7 @@ from __future__ import annotations
 import tomllib
 
 NAME = "jvmcontract"
+FILE = ("100644", "100755")    # Git's modes of a file. A link is a blob too.
 PLACES = ("lib", "projects/java-proof-workflow/jvmcontract")
 
 
@@ -19,17 +20,16 @@ class Unclear(ValueError):
 def find(git, commit: str) -> tuple[str, str] | None:
     """The checker's folder at COMMIT and that folder's Git tree, or None where the commit has none or isn't known.
 
-    GIT runs a Git command and answers its finished process, with text output. A folder counts by its Cargo.toml: what stays
-    behind at an old place after a move (a note, a link, a manifest that only points on) is no checker.
+    GIT runs a Git command and answers its finished process, with text output. A folder counts by its Cargo.toml, a real file
+    that names the crate. What stays behind at an old place after a move (a note, a link, another manifest) is no checker.
     """
     listed = git("ls-tree", "-t", "-z", "--full-tree", commit, "--", *(path for place in PLACES for path in (place, f"{place}/Cargo.toml")))
     if listed.returncode:
         return None
-    found = {path: (kind, oid) for row in listed.stdout.split("\0") if row
-             for (_, kind, oid), path in [(row.partition("\t")[0].split(), row.partition("\t")[2])]}
-    held = [place for place in PLACES if found.get(f"{place}/Cargo.toml", ("",))[0] == "blob"]
-    if len(held) > 1:
-        held = [place for place in held if _is_checker(git("cat-file", "blob", found[f"{place}/Cargo.toml"][1]))]
+    found = {path: (mode, oid) for row in listed.stdout.split("\0") if row
+             for (mode, _, oid), path in [(row.partition("\t")[0].split(), row.partition("\t")[2])]}
+    held = [place for place in PLACES for mode, oid in [found.get(f"{place}/Cargo.toml", ("", ""))]
+            if mode in FILE and _is_checker(git("cat-file", "blob", oid))]
     if len(held) > 1:
         raise Unclear(f"{' and '.join(held)} both hold the source of {NAME} at {commit[:12]}")
     return (held[0], found[held[0]][1]) if held else None

@@ -17,12 +17,21 @@ from factory.base import layout  # noqa: E402
 
 OLD, NEW = checker_source.PLACES
 CRATE = '[package]\nname = "jvmcontract"\n'
-ONLY_POINTS_ON = f'[workspace]\nmembers = ["../{NEW}"]\n'
+ANOTHER = '[workspace]\nmembers = []\n'
 
 
 class Places(unittest.TestCase):
     def test_the_places_are_those_of_the_plan(self):
         self.assertEqual(checker_source.PLACES, layout.places("lib"))
+
+    def test_a_job_that_builds_no_checker_works_without_the_rule(self):
+        """The job tools also run from a copy without llm-dlc/. Loading the workload is what every submission does."""
+        import pipeline
+        with mock.patch.dict(sys.modules, {"checker_source": None}):    # an import of it raises
+            adapter = pipeline.records.load("workload_without_the_rule", ROOT / "jobs/workloads/verification.py")
+            runner = types.SimpleNamespace(runner={"build_memory": 9})
+            self.assertEqual(adapter.reservation(runner, {"requires": ["java"]}, {"memoryLimit": 1}, "HEAD"), 1)
+            adapter.prepare(runner, {"requires": ["java"]}, "HEAD", None, {}, {})
 
 
 @cost("tool")
@@ -42,13 +51,20 @@ class Commits(unittest.TestCase):
         cls.commits = {name: cls.commit(files) for name, files in {
             "before": at(OLD, crate), "after": at(NEW, crate), "changed": at(NEW, changed),
             "notes left": at(NEW, crate) | {f"{OLD}/README.md": "Moved.\n", f"{OLD}/tools/old.py": "\n"},
-            "manifest left": at(NEW, crate) | {f"{OLD}/Cargo.toml": ONLY_POINTS_ON},
+            "manifest left": at(NEW, crate) | {f"{OLD}/Cargo.toml": ANOTHER},
             "two": at(OLD, crate) | at(NEW, changed), "unreadable": at(NEW, crate) | {f"{OLD}/Cargo.toml": "[package\n"},
-            "none": {"README.md": "\n", f"{OLD}/README.md": "\n"}}.items()}
+            "another alone": {f"{OLD}/Cargo.toml": ANOTHER}, "none": {"README.md": "\n", f"{OLD}/README.md": "\n"}}.items()}
         (cls.root / OLD).symlink_to(NEW)
         (cls.root / NEW).mkdir(parents=True)
         (cls.root / NEW / "Cargo.toml").write_text(CRATE)
         cls.commits["link left"] = cls.saved()
+        for name, places in (("manifest is a link", (OLD,)), ("a linked manifest left", (OLD, NEW))):
+            for place in places:
+                (cls.root / place).mkdir(parents=True)
+                (cls.root / place / "Cargo.toml").write_text(CRATE)
+            (cls.root / OLD / "Cargo.toml").unlink()
+            (cls.root / OLD / "Cargo.toml").symlink_to("name = jvmcontract")
+            cls.commits[name] = cls.saved()
 
     @classmethod
     def git(cls, *args, check=False):
@@ -80,7 +96,7 @@ class Commits(unittest.TestCase):
     @cost("tool")
     def test_an_old_job_and_a_new_one_each_find_their_own(self):
         self.assertEqual(self.find("before"), (OLD, self.tree("before", OLD)))
-        for name in ("after", "changed", "notes left", "manifest left", "link left"):
+        for name in ("after", "changed", "notes left", "manifest left", "link left", "a linked manifest left"):
             with self.subTest(name):
                 self.assertEqual(self.find(name), (NEW, self.tree(name, NEW)))
         self.assertEqual(self.find("before")[1], self.find("after")[1], "the same bytes are the same checker, so a kept build still serves")
@@ -91,7 +107,9 @@ class Commits(unittest.TestCase):
         for name in ("two", "unreadable"):
             with self.subTest(name), self.assertRaisesRegex(checker_source.Unclear, f"{OLD} and {NEW}"):
                 self.find(name)
-        self.assertIsNone(self.find("none"))
+        for name in ("none", "another alone", "manifest is a link"):
+            with self.subTest(name):
+                self.assertIsNone(self.find(name))
         self.assertIsNone(checker_source.find(self.git, "0" * 40))
 
     @cost("tool")

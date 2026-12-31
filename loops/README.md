@@ -53,10 +53,34 @@ Declare the adapter in a `component.toml` beside it and bind it to its project i
 ```sh
 python3 loops/plugin_review.py --project pelican compare cover-only cover-and-title
 python3 loops/plugin_review.py --project java --set page_size=4 list
-python3 loops/plugin_review.py --project java --selection > saved.json   # then --replay saved.json list
+python3 loops/plugin_review.py --project java --selection                 # which adapter, with which settings and why
 ```
 
+Save a review to repeat it later. The file holds the request, the choice, digests of the code and of every file the
+adapter looked at, and a digest of the answer.
+
+```sh
+python3 loops/plugin_review.py --project java --record compare proof-backlog-sweep-2 proof-backlog-sweep-3 > saved.json
+python3 loops/plugin_review.py --inspect saved.json    # what differs by now, without loading the adapter
+python3 loops/plugin_review.py --replay saved.json     # the same answer, or exit code 2 with the reasons
+python3 loops/plugin_review.py --compare saved.json    # today's adapter and settings on the same inputs
+```
+
+A Java `list` also runs the queue's own readers, about fifty files. A change to any of them ends the exact replay of a
+saved list. `compare` reads three files and uses none of the queue's code.
+
 Add the code of a new adapter to its `ADAPTERS`. The launchers stay, and don't read the catalog.
+
+Run the [shared cases](review_cases.py) on a small folder of made-up records. They need only `run_review.py` beside them, so a
+reader in another project can use them too. [The contract test](test_review_contract.py) has a complete one outside this checkout.
+
+```python
+from review_cases import Reader, problems
+assert not problems(Reader("notes", root, catalog, compare, pair=("a", "b"), partial=("a", "gone")))
+```
+
+An input that only this repository has comes from the application as an argument. The Java adapter takes the
+[queue's history](queue-history.toml) this way, as `catalog(root, queue=…)`, and shows its documents without it.
 
 Use the [shared reader](run_review.py) and [optional HTML renderer](run_html.py) from a loop's own `runs/review.py`.
 Supply an explicit catalog and comparison function. They own eligibility, public source selection and domain interpretation.

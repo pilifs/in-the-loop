@@ -103,12 +103,13 @@ class Tree:
         folder, _, file = path.rpartition("/")
         if not file.endswith(".py") or (file.startswith("test_") and file != "test_costs.py"):
             return None
-        if folder not in self.folders and folder != area_map.FLAT:
+        area = area_map.owner(folder, self.folders)
+        if area is None and folder != area_map.FLAT:
             return None
         if path == "verification/pipeline.py" or path in self.moves:
             return None
         name = area_map.module(folder, file[:-3])
-        return self.flat.get(name, self.folders.get(folder)) if name else None
+        return self.flat.get(name, area) if name else None
 
     def named(self, spelling):
         """The files an import can mean. A name left behind beside its own destination is one module, and the old name

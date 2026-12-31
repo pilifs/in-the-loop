@@ -14,7 +14,7 @@ python3 factory scripts              # named checks and parallel groups
 python3 factory scripts run quick    # tests and replays since local origin/develop
 python3 factory tools lint           # check lint tools for drift
 python3 factory tools plugin         # compare plugin requirements, pins and local tools
-python3 factory tools plugin harness.codex --interface harness-plan/v1 --pins-only
+python3 factory tools plugin harness.codex --operation plan --pins-only
 python3 factory tools sync lint testing --dry-run  # preview both groups together
 python3 factory tools upgrade --help  # preview a release and its readiness request
 python3 factory tools rollback --help # preview a previous pin
@@ -447,6 +447,32 @@ Each area answers for one part of the work. **It may use the areas above it in t
 - **A copy of a few tools needs this folder too.** Tests that build a small checkout call `copies.bring`.
 - **A new action gets a row in [actions.md](actions.md),** the list of everything that changes something here and of what `itl` records about it.
   `python3 factory parity show` counts it.
+
+### Python and Rust boundaries
+
+[Border tests](test_borders.py) run as a whole in the quick selection. For a focused check,
+preview with `python3 lib/tools/test_costs.py run factory/test_borders.py --dry-run`, then run
+the same command without `--dry-run`.
+
+- The [Python reader](borders.py) walks production modules under the source roots in
+  [the area map](base/area_map.py), including nested namespace packages and package initializers.
+  A private package inherits the nearest named area. A new top-level area under `factory/` or
+  `build/` needs an explicit owner. The check names unassigned modules and compares owners with
+  the [pinned reader](base/deprecation.py). Bare imports under `lib/tools` and `jobs` keep the same
+  names under `build/checks` and `build/jobs`. The check follows declared forwarders and static
+  imports. It skips generated directories, tests other than the test runner and archived verification
+  data. Dynamic dispatch is outside this check.
+- The [Rust reader](rust_borders.py) expects one location for each workspace in the
+  [layout table](base/layout.py). It uses `cargo metadata --format-version 1 --no-deps --locked --offline`
+  without compiling or running build scripts. It checks member identities, local dependency directions,
+  direct feature requests, default features and declared feature definitions. It includes renamed,
+  optional, build, development and platform-specific dependencies. Keep the
+  [minimal engine](../engine/guide.md) free of mandatory external packages.
+  Review the boundary definitions when adding a member, a local dependency or a feature.
+  This inspects declarations. A downstream build still needs to check the resolved graph.
+
+Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
+without starting Cargo.
 
 ## The dark run
 
