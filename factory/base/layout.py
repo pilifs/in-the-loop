@@ -1,11 +1,15 @@
 """Where the folders go in the restructure (restructure.md#folder-map). A reader accepts both places until a move is over.
 
-Only a folder that moves whole is here. One that the map splits (factory/briefs, factory/services, llm-dlc/tools) gets its rows
-with the change that splits it. This moves nothing and says nothing of whether a move has happened.
+A long-running program compares the code it loaded with the code on disk, and the code that takes over has to come to the
+same answer. So its list names the new places before the first file moves (own_code.py, services/writer_service.py). A file
+that goes to a place not named here needs its row in an earlier landing. This moves nothing and says nothing of whether a
+move has happened.
 """
 from __future__ import annotations
 
 JAVA = "projects/java-proof-workflow"
+# What moves whole. The job records stay in verification/, and so does verification/schema: records of the first format name it
+# by a relative path, and its two files have the names of the second format's in jobs/schema.
 PLANNED = {
     "briefs": "planning",
     "engine": "core/engine",
@@ -20,15 +24,32 @@ PLANNED = {
     "lib/tools": "build/checks",
     "loops/java-formal-verification": f"{JAVA}/workflow",
     "loops/pelican-swarm-benchmark": "projects/pelican-swarm-benchmark",
+    "verification/capture.py": "build/jobs/capture.py",
+    "verification/layout.py": "build/jobs/layout.py",
     "verification/projects": f"{JAVA}/verification/projects",
+}
+SPLIT = {    # folders whose files go to several places
+    "factory/briefs": ("build/orchestration/queue", "build/orchestration/runs", "planning/briefs", "planning/intake"),
+    "factory/older": ("build/publication", "build/scripts"),
+    "factory/rules": ("build/orchestration/campaigns", "build/orchestration/pairs", f"{JAVA}/workflow"),
+    "factory/services": ("build/landing", "build/observability", "build/orchestration/campaigns", "build/orchestration/pairs"),
+    "llm-dlc/tools": ("build/libs", "build/observability", "build/publication", "build/scripts", f"{JAVA}/verification"),
 }
 ROOTS = frozenset(place.partition("/")[0] for place in PLANNED.values())
 
 
-def planned(path: str) -> str | None:
-    """The path that a file of today's layout gets, or None where no whole folder above it moves."""
+def places(path: str) -> tuple[str, ...]:
+    """Where a file or folder of today's layout can be: here first, then each place the nearest row gives it."""
     folder = path
-    while folder := folder.rpartition("/")[0]:
-        if folder in PLANNED:
-            return PLANNED[folder] + path[len(folder):]
-    return None
+    while folder and folder not in PLANNED and folder not in SPLIT:
+        folder = folder.rpartition("/")[0]
+    if not folder:
+        return (path,)
+    rest = path[len(folder):]
+    return (path, *(place + rest for place in ((PLANNED[folder],) if folder in PLANNED else SPLIT[folder])))
+
+
+def planned(path: str) -> str | None:
+    """The one path that a file of today's layout gets, or None where it stays or its folder is split."""
+    found = places(path)
+    return found[1] if len(found) == 2 else None

@@ -33,7 +33,7 @@ The existing clients and review commands remain authoritative during the pilots.
 | T5 | Waiting | T4, P1 | Connect component external requirements to toolchain pins. Report the selected version and evidence without loading providers. | Unassigned |
 | M1 | Active | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. Closes with its four parts. | Workspace `dual-layout` |
 | M1.1 | Prepared | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | Workspace `dual-layout` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before · next verify admission, then close |
-| M1.2 | Ready | M1.1 | Service restart lists and the job runner's list of its own code cover both places. A changed file at either place asks for a handover. | Workspace `dual-layout` |
+| M1.2 | Prepared | M1.1 | [Restart lists](factory/base/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | Workspace `dual-layout` · [checks](factory/test_layout.py) · today's lists and digests unchanged · next verify admission, then close |
 | M1.3 | Ready | M1.1 | Admission finds the deprecation checker, area map and rules at either place, also in the commit that moves them and the one after. | Workspace `dual-layout` |
 | M1.4 | Waiting | M1.2, M1.3 | Rehearse one whole-folder move in a disposable checkout with a real writer. Check discovery, borders, the next admission and the handover. | Workspace `dual-layout` |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
@@ -143,7 +143,8 @@ work across a move. Preserve frozen handoffs, historical reports, session record
 
 Of 116,449 tracked paths at the baseline, 74,223 were under `verification/`, including 40,970 under
 `results/` and 5,068 under `jobs/`. These are file counts. Moving a pending specification can change
-the revision it tests. [The layout reader](verification/layout.py) explains this rule. Preserve job IDs,
+the revision it tests. [The layout reader](verification/layout.py) explains this rule. Keep `verification/schema/` too.
+Records of the first job format name it by a relative path, and `jobs/schema/` has files of the same names. Preserve job IDs,
 the selected source commit and the link between a job and its receipts across any new layout.
 
 ## Plugin contracts
@@ -437,7 +438,8 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   just a manifest as well as after changing code.
 - **Switch in stages.** Add the supported interface and its compatibility tests. Compare old and new answers
   before switching defaults. Use [visibility and deprecation](factory/deprecation.md) to keep internals private,
-  observe old routes, block new uses and close old folders to additions. Avoid adding a second writer,
+  observe old routes, block new uses and close old folders to additions. A long-running program hands over only to code
+  that lists the same files, so land a new place in the [table](factory/base/layout.py) before the move that needs it. Avoid adding a second writer,
   watcher or live dispatcher. On disagreement keep the old route authoritative and retain the evidence.
 - **Verify and close.** Follow the repository's [test procedure](llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays)
   and [application controls](loops/README.md#check-a-change). Compare identities and execution counts.

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:22:42.739Z",
-  "ended": "2026-12-31T21:34:28.638Z",
-  "duration_seconds": 706,
+  "ended": "2026-12-31T21:38:30.089Z",
+  "duration_seconds": 947,
   "stats": {
     "turns": 6,
-    "api_calls": 20,
-    "tool_calls": 47,
+    "api_calls": 30,
+    "tool_calls": 59,
     "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 224433,
+    "peak_context_tokens": 251260,
     "usage": {
-      "input_tokens": 44,
-      "output_tokens": 33591,
-      "cache_read_input_tokens": 2669019,
-      "cache_creation_input_tokens": 202882
+      "input_tokens": 64,
+      "output_tokens": 47072,
+      "cache_read_input_tokens": 5041671,
+      "cache_creation_input_tokens": 229709
     }
   },
   "tools": {
-    "Bash": 46,
+    "Bash": 58,
     "ToolSearch": 1
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:22:42.739Z",
-      "ended": "2026-12-31T21:34:28.638Z",
+      "ended": "2026-12-31T21:38:30.089Z",
       "turns": 6,
-      "api_calls": 20,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 33591,
-        "cache_read_input_tokens": 2669019,
-        "cache_creation_input_tokens": 202882
+        "input_tokens": 64,
+        "output_tokens": 47072,
+        "cache_read_input_tokens": 5041671,
+        "cache_creation_input_tokens": 229709
       },
-      "peak_context_tokens": 224433
+      "peak_context_tokens": 251260
     }
   ],
   "log": {
-    "sha256": "708a58a94314904c29beaeb3ccde7e4db1fdda2a2f31b4a197b139c166b1a23a",
-    "bytes": 513710,
-    "lines": 353,
+    "sha256": "8e7c18e084b6c084c99fddb1f75243926adea7587fbef1f2232e58cc2cb6ce99",
+    "bytes": 609855,
+    "lines": 443,
     "gzip_bytes": null,
-    "cutId": "196f4fabbc4852219ab14ddfa362ef3679da0c8bfd5e0d4b96cabd18adafe5b3",
+    "cutId": "5713abb218a38ea44e6488b2fbe49510c2714bf1e9826afd1b8c5c9ee6bf8a7f",
     "generation": 1,
     "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b"
   },
@@ -67,6 +67,14 @@
       "summary": "Ignore the same files in today's and the planned layout",
       "body": "restructure.md plans a source folder named build/ and moves private drafts to planning/inbox/. With the ignore rules as they were, 542 tracked files would have vanished from version control without a word at their new place, among them the embedded JDK model classes, and a private draft would have been tracked. The rules now name the planned folders one by one. Anything else under build/ at the root stays ignored, and so does every build folder further down.\n\nThe rule reads /build/?* and not /build/*. With the shorter one Git calls the folder itself ignored, and prune_workspaces.py would have taken all the source in it for build output that needs no check.\n\nfactory/base/layout.py holds the one table of folders that move whole. The check for stray folders at the root reads it, and the readers of the next slices will. Nothing moves. The plan lists this as M1.1 of four parts.\n\nVerified with a comparison of all 40,759 tracked files that have a planned place, controls for private notes and outputs, and the same rules in a throwaway jj repository. 366 quick-test targets passed and 254 replays agreed (run 41d006c2ef244020bf358df5adef092e). The slower suite hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "708a58a94314904c29beaeb3ccde7e4db1fdda2a2f31b4a197b139c166b1a23a"
+    },
+    {
+      "change_id": "unuuxwmpvlxwpuqnoyquozlxkkwsymwr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "List a service's own code at today's and the planned places",
+      "body": "The brief queue, the job runner and the writer service compare the code they loaded with the code on disk and hand over after a landing. The code that takes over has to report the same digest. If a file moved in the same commit that taught the list its new place, the old and the new code would list different files and the handover would be refused. The lists therefore name the planned places before anything moves.\n\nfactory/base/layout.py now also has the folders that the plan splits, and own_code.py looks at every place a part can have. That covers the queue and the runner without a change to either. The writer service watches the planned build and planning folders, and accepts a required file at any of its places. It leaves the project folders out, since they hold evidence by the ten thousand files. The paths that the watcher's pilot may not touch are closed at their planned places too.\n\nverification/schema stays where it is. It holds the first job format under the same file names as jobs/schema, and older records name it by a relative path. The plan says so now.\n\nVerified: today's lists are the same files as before (607 for the queue, 145 for the runner). 363 quick-test targets passed and 254 replays agreed (run 9dac0445a77342b18c2fc1334b9e428b). One slower test ran by name, because it checks this very handover in a fresh process: Preflight.test_clean_admitted_handlers_load_in_a_fresh_process_and_dirty_code_stops in llm-dlc/tools/test_writer_maintenance.py, passed. The slower suite hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8e7c18e084b6c084c99fddb1f75243926adea7587fbef1f2232e58cc2cb6ce99"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 353,
       "gzip_bytes": null,
       "cutId": "196f4fabbc4852219ab14ddfa362ef3679da0c8bfd5e0d4b96cabd18adafe5b3",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "8e7c18e084b6c084c99fddb1f75243926adea7587fbef1f2232e58cc2cb6ce99": {
+      "url": null,
+      "bytes": 609855,
+      "lines": 443,
+      "gzip_bytes": null,
+      "cutId": "5713abb218a38ea44e6488b2fbe49510c2714bf1e9826afd1b8c5c9ee6bf8a7f",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     }
