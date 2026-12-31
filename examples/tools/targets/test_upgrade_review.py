@@ -16,7 +16,6 @@ from targets import public_comparison, runtime_jar, runtime_jdk, upgrade_claims,
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 # For the compiler, javap and every JVM of one evaluation together. One takes two or three seconds alone. The limit is

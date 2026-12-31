@@ -25,7 +25,6 @@ FIXTURES = REPO / "examples/tools/targets/fixtures"
 sys.path.append(str(REPO / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 COMMIT = "c" * 40
 VERDICT = {"established": "verified", "refuted": "violation"}
@@ -253,7 +252,7 @@ class WrongConclusion(Checkout):
         spec = json.loads((self.root / a["job"]).read_text())
         spec["links"]["claims"].append(first_key)
         both = json.loads((self.root / a["result"]).read_text())
-        first_run = f"python3 examples/900-made-up-change/proofs/prove.py regex-probe --timeout 60 --work verification/.work-900"
+        first_run = "python3 examples/900-made-up-change/proofs/prove.py regex-probe --timeout 60 --work verification/.work-900"
         spec["steps"].insert(0, {"name": "the probe", "run": first_run})
         (self.root / a["job"]).write_text(json.dumps(spec))
         both["job"]["sha256"] = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()

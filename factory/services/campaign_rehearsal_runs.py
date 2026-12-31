@@ -478,7 +478,7 @@ def run(name, folder):
         raise SystemExit("a path of this machine is in the records, so nothing is kept")
     versions = dict({part: found[0] for part, found in evidence.versions().items()}, tree=evidence.tree())
     told = reader.read(rows)
-    result = scenarios.report(name, told, at=datetime.date.today().isoformat(), versions=versions, stand_ins=evidence.simulated(rows), sources=rows,
+    result = scenarios.report(name, told, at=datetime.date.today().isoformat(), versions=versions, stand_ins=evidence.simulated(rows), sources=rows,  # noqa: DTZ011  The machine's day.
                               run=dict(stopped=stopped, seconds=round(time.monotonic() - begun, 1), played=PLAYED, changed=evidence.changed_here()))
     kept = json.loads(json.dumps(result))
     (Path(folder) / f"{name}.json").write_text(json.dumps(kept, separators=(",", ":"), sort_keys=True) + "\n")

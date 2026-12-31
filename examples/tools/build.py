@@ -56,7 +56,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the pipeline imports build.py by its path
-from checker_output import (VERDICT_LABEL, advice_record, camel, conclude_outcome, equivalence_counterexamples,
+from checker_output import (VERDICT_LABEL, advice_record, camel, conclude_outcome, equivalence_counterexamples,  # noqa: F401  Others read it through this module.
                             execution_status, file_digest, is_outcome, json_outcome, json_outcomes, last_line,
                             no_verdict_label, property_assertion, property_counterexample, property_headline,
                             property_record, search_record, stated_record, typed_call, violation, witness_record,
@@ -2328,7 +2328,7 @@ def gap_note(example, scans, today=None):
     its verdict under strict mode."""
     gaps, refused = gap_summary(scans)
     jdk = next((s["jdk"] for s in scans.values() if s.get("jdk")), None)
-    day = (today or datetime.date.today()).strftime("%-d %B %Y")
+    day = (today or datetime.date.today()).strftime("%-d %B %Y")  # noqa: DTZ011  The machine's day.
     head = (f"{GAP_NOTE}step 1a of `llm-dlc/loops/sound-verdicts.md`, {day}{f', JDK {jdk}' if jdk else ''}, from the "
             f"bytecode, nothing proved): ")
     methods = max(s["methods"] for s in scans.values())

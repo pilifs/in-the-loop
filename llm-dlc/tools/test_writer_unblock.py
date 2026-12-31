@@ -32,7 +32,6 @@ from factory.landing import writer_outputs
 from factory.briefs import writer_runs
 from factory.landing import writer_workspace
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 def _visible_heads(root: Path) -> set[str]:

@@ -1,6 +1,5 @@
 """Inspect one negotiation from two small public files. Standard library only."""
 from argparse import ArgumentParser
-from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 import csv

@@ -13,7 +13,6 @@ def compact(h,data):
     events = data["events"]
     sealed = set()
     for c,case in zip(index["cases"],data["cases"],strict=True):
-        i = int(c["id"][-4:])-1
         t = case["rivals"]
         require(c["id"]==case["id"] and c["prior"]==t["prior"],"different start")
         log = [t["prior"][k] for k in view.PREVIOUS]

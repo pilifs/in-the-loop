@@ -14,7 +14,7 @@ import metrics
 from git_objects import git_blob_id
 from measure import perf
 from redactor import CheckCache, LocalCache, Redactor, sha256
-from session_table import INDEX_BEGIN, INDEX_END, bounds as table_bounds
+from session_table import INDEX_BEGIN, INDEX_END, bounds as table_bounds  # noqa: F401  Others read it through this module.
 from sync_interfaces import Services
 from trace_publication import merged_manifests
 from trace_store import TraceInputError

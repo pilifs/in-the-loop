@@ -1,5 +1,4 @@
 """Compare four independent answers to a crossing of two journal snapshots."""
-import os
 from pathlib import Path
 import subprocess
 import sys

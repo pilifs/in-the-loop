@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 from datetime import date, timedelta
 import json
-from pathlib import Path
 import resource
 import time
 from unittest.mock import patch

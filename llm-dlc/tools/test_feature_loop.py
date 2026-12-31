@@ -29,7 +29,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 FIRST = "Do the made-up work, and say when it is done."
 CONTINUE = "Go on with the made-up work."
@@ -416,6 +415,23 @@ class TheLoop(unittest.TestCase):
         thread.start()
         return thread
 
+    # guards: esc-950f3a695cb74196a88dea4d1cf83875
+    @cost("tool")
+    def test_a_damaged_binding_stops_the_loop_before_a_turn(self):
+        session = "5c0d9f3e-1111-4222-8333-944445555666"
+        bound = self.root / "llm-dlc/loop-summaries/agent-sessions" / f"{session}.json"
+        bound.parent.mkdir(parents=True)
+        bound.write_text("{cut")
+        shutil.copy(TOOLS / "agent_client.py", self.root / "llm-dlc/tools/agent_client.py")
+        for client in ("codex", "agy"):
+            with self.subTest(client):
+                ran = self.loop(FEATURE_LOOP_CLIENT=client, FEATURE_LOOP_SESSION=session, AGENT_CLIENT_STATE=str(bound.parent),
+                                AGENT_CLIENT_CODEX="/no/client", AGENT_CLIENT_AGY="/no/client")
+                self.assertEqual(ran.returncode, 1, ran.stdout + ran.stderr)
+                self.assertIn(f"its {client} binding is damaged", ran.stderr)
+                self.assertNotIn("the first turn starts one", ran.stdout)
+        self.assertEqual([p.name for p in bound.parent.iterdir()], [bound.name])
+
     @cost("tool")
     def test_a_lost_acknowledgement_never_replays_a_relative_count(self):
         # The process taking commands exits normally. Only the separate
@@ -615,7 +631,7 @@ args = sys.argv[1:]
         single_run.py starts it: a test run begun with `&` in a script ignores them, and so would the loop."""
         p = subprocess.Popen([str(self.root / "llm-dlc/tools/feature-loop.sh"), "single-agent", "1"], cwd=self.root,
                              env={**self.env, "STANDIN_MODE": "commit", **env}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True, start_new_session=True, preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+                             text=True, start_new_session=True, preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))  # noqa: PLW1509  It only resets a signal.
         until = time.time() + 60
         while time.time() < until and not self.calls():
             time.sleep(0.05)

@@ -218,7 +218,8 @@ def main():
     settings = {}
     for item in args.property:
         key, separator, value = item.partition("=")
-        if not separator or not key or key in settings: ap.error("--property requires a unique KEY=VALUE")
+        if not separator or not key or key in settings:
+            ap.error("--property requires a unique KEY=VALUE")
         settings[key] = value
     result = recover(command, args.work, args.locale, resume=args.resume, receipts=args.receipts, properties=settings, revision=args.revision)
     print(summary(result))

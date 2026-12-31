@@ -2,7 +2,7 @@
 import sys
 
 code: str
-sys.path.insert(0, str(code))
+sys.path.insert(0, str(code))  # noqa: F821  The replay runner sets it.
 try:
     from factory.rules import campaign_receipts as receipts
 finally:

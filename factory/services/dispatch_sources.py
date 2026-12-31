@@ -1,5 +1,4 @@
 """Resolve blanket evidence from the writer line and the enrolled seats' own records."""
-from pathlib import Path
 import re
 
 from engine.python import itl_work as itl

@@ -13,7 +13,6 @@ from unittest.mock import Mock, patch
 import uuid
 
 from factory.base.problem import Problem
-from factory.base.refs import WriterError
 from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, offline_usage, pi_client
 from factory.clients import harness_standin as scripted
 from factory.clients.trial_transport import Pi, OpenCode

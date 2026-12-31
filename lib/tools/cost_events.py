@@ -8,7 +8,7 @@ import sys
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "engine/python"))
-from itl_events import Events, event, identity
+from itl_events import Events, event, identity  # noqa: F401  Others read it through this module.
 from factory_launch import destination, observe
 
 SOURCE = "test-costs"

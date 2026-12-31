@@ -62,8 +62,10 @@ def monitor(config, argv):
             watches[wd]=name
         result=subprocess.run([binary,*argv],stdout=subprocess.PIPE)
         while True:
-            try: buffer=os.read(fd,65536)
-            except BlockingIOError: break
+            try:
+                buffer=os.read(fd,65536)
+            except BlockingIOError:
+                break
             pos=0
             while pos<len(buffer):
                 wd,mask,_,length=struct.unpack_from("=iIII",buffer,pos)
@@ -94,7 +96,8 @@ def public_files(files, feature, owner):
     for i,file in enumerate(files):
         if file.is_dir():
             path=file/logical
-            if path.is_file():return i,logical,path.read_bytes()
+            if path.is_file():
+                return i,logical,path.read_bytes()
         else:
             with zipfile.ZipFile(file) as jar:
                 if len(jar.namelist()) != len(set(jar.namelist())):
@@ -107,13 +110,19 @@ def public_files(files, feature, owner):
 
 def closure(files, jdk, target, work):
     feature=int(runtime_jdk.feature(runtime_jdk.release(jdk)["JAVA_VERSION"]))
-    lookup=work/"lookup";lookup.mkdir()
+    lookup=work/"lookup"
+    lookup.mkdir()
     subprocess.run([jdk/"bin/javac","-proc:none","-d",lookup,upgrade_replay.LOOKUP],check=True,capture_output=True)
-    pending=[target]; seen={}; classes={}; edges=[]
+    pending=[target]
+    seen={}
+    classes={}
+    edges=[]
     while pending:
         request=pending.pop()
-        if request in seen:continue
-        if len(seen)>=32 or not MEMBER.fullmatch(request):raise ValueError("closed integral stock scope needs bounded static primitive members")
+        if request in seen:
+            continue
+        if len(seen)>=32 or not MEMBER.fullmatch(request):
+            raise ValueError("closed integral stock scope needs bounded static primitive members")
         owner,method,desc=runtime_jar.parse_target(request)
         if owner in {"PropertyHarness","UpgradeClassLookup"} or owner.startswith(("java.","javax.","jdk.","sun.","com.sun.","jvmcontract.")):
             raise ValueError("this stock scope requires an original application member")
@@ -135,7 +144,8 @@ def closure(files, jdk, target, work):
             if op==0xb8:
                 ref=runtime_jar._member_ref(pool,pool[int.from_bytes(code[pc+1:pc+3],"big")][1])
                 callee=ref[0].replace("/",".")+"#"+ref[1]+ref[2]
-                pending.append(callee);edges.append({"caller":request,"bci":pc,"callee":callee})
+                pending.append(callee)
+                edges.append({"caller":request,"bci":pc,"callee":callee})
                 checked[pc:pc+3]=b"\0\0\0"
         if not change_helpers.local_integral_body(bytes(checked),pool):
             raise ValueError("stock input needs an operation outside the checked method closure")
@@ -168,21 +178,30 @@ def deciding_calls(calls, verdict, names):
 
 def check(files,jdk,target,value,checker,stock,work,*,expected=None):
     files=[Path(p).resolve(strict=True) for p in files]
-    jdk=Path(jdk).resolve();checker=Path(checker).resolve();stock=Path(stock).resolve()
+    jdk=Path(jdk).resolve()
+    checker=Path(checker).resolve()
+    stock=Path(stock).resolve()
     if not MEMBER.fullmatch(target) or not target.endswith("()I") or not -(2**31)<=value<2**31:
         raise ValueError("this stock qualification accepts a closed public ()I method and a signed integer expectation")
     version=subprocess.check_output([stock,"--version"],text=True).strip()
-    if version.split()[0] != "6.11.0":raise ValueError("this stock version has not been qualified")
+    if version.split()[0] != "6.11.0":
+        raise ValueError("this stock version has not been qualified")
     original={str(p):change_inventory.file_digest(p) for p in files}
-    scope=work/"private";scope.mkdir(mode=0o700)
+    scope=work/"private"
+    scope.mkdir(mode=0o700)
     members,classes,edges=closure(files,jdk,target,scope)
     hashes={n:hashlib.sha256(data).hexdigest() for n,data in classes.items()}
-    if expected is not None and hashes!=expected:raise ValueError("original class binding differs from the registered stock projection")
-    projected=scope/"classes";projected.mkdir()
+    if expected is not None and hashes!=expected:
+        raise ValueError("original class binding differs from the registered stock projection")
+    projected=scope/"classes"
+    projected.mkdir()
     for name,data in classes.items():
-        out=projected/(runtime_jar.internal(name)+".class");out.parent.mkdir(parents=True,exist_ok=True)
-        out.write_bytes(data);out.chmod(0o444)
-    records=scope/"invocations";records.mkdir()
+        out=projected/(runtime_jar.internal(name)+".class")
+        out.parent.mkdir(parents=True,exist_ok=True)
+        out.write_bytes(data)
+        out.chmod(0o444)
+    records=scope/"invocations"
+    records.mkdir()
     config=scope/"binding.json"
     change_evidence.write_json(config,{"root":str(projected),"records":str(records),"stock":str(stock),"stockSha256":upgrade_replay.sha(stock),"classes":hashes})
     wrapper=scope/"checked-stock"
@@ -193,7 +212,8 @@ def check(files,jdk,target,value,checker,stock,work,*,expected=None):
     cmd=[checker,"prove",target,"--engine","jbmc","--gaps","strict","--classes",projected,
          "--assert","result == "+str(value),"--jbmc",wrapper,"--work",scope/"check","--json"]
     proc=subprocess.run(cmd,env=env,capture_output=True,text=True,timeout=120)
-    if not proc.stdout.strip():raise ValueError("stock supplied no property outcome: "+proc.stderr[-350:])
+    if not proc.stdout.strip():
+        raise ValueError("stock supplied no property outcome: "+proc.stderr[-350:])
     row,=json.loads(proc.stdout)
     calls=[json.loads(p.read_bytes()) for p in sorted(records.glob("*.json"))]
     deciding = deciding_calls(calls,row["verdict"],classes)
@@ -208,9 +228,12 @@ def check(files,jdk,target,value,checker,stock,work,*,expected=None):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--classpath",action="append",type=Path,required=True)
-    parser.add_argument("--jdk",type=Path,required=True);parser.add_argument("--target",required=True)
-    parser.add_argument("--expect",type=int,required=True);parser.add_argument("--output",type=Path,required=True)
-    parser.add_argument("--checker",type=Path,required=True);parser.add_argument("--stock",type=Path,default=shutil.which("jbmc"))
+    parser.add_argument("--jdk",type=Path,required=True)
+    parser.add_argument("--target",required=True)
+    parser.add_argument("--expect",type=int,required=True)
+    parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--checker",type=Path,required=True)
+    parser.add_argument("--stock",type=Path,default=shutil.which("jbmc"))
     args=parser.parse_args(argv)
     try:
         if not args.stock:

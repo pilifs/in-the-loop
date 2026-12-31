@@ -5,7 +5,6 @@ from dataclasses import dataclass
 import re
 
 from factory.base.refs import OID, key
-from . import pairs
 
 KIND = "PairReviewVerdict"
 DECISIONS = ("clear", "changes", "conditional", "withdrawn")

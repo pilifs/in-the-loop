@@ -29,7 +29,6 @@ from targets import class_binding, runtime, runtime_jar, runtime_jdk  # noqa: E4
 sys.path.append(str(REPO / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 HEAD = b"Manifest-Version: 1.0\r\n"
 ONE_LINE = HEAD + b"Multi-Release: true\r\n\r\n"

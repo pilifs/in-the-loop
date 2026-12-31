@@ -75,6 +75,22 @@ class Lint(unittest.TestCase):
         with patch.object(source_lint, "changes", return_value=set()):
             self.assertEqual(self.cli("lint", "--changed")["state"], "empty")
 
+    def test_broad_scopes_leave_out_what_ruff_excludes_and_a_named_file_is_read(self):
+        self.put("ruff.toml", 'extend-exclude = ["saved/study"]')
+        for name in ("a.py", "saved/study/b.py", "saved/study/c.toml", "saved/studying.py"):
+            self.put(name)
+        with patch.object(source_lint, "tracked", return_value={"a.py", "saved/study/b.py", "saved/study/c.toml", "saved/studying.py"}):
+            for scope, python in (((), ["a.py", "saved/studying.py"]), (("saved",), ["saved/studying.py"])):
+                checks = self.cli("lint", *scope, "--dry-run")["checks"]
+                self.assertEqual([c["targets"] for c in checks], [python, ["saved/study/c.toml"]])
+        self.assertEqual(self.cli("lint", "saved/study/b.py", "--dry-run")["checks"][0]["targets"], ["saved/study/b.py"])
+        with patch.object(source_lint, "changes", return_value={"a.py", "saved/study/b.py"}):
+            self.assertEqual(self.cli("lint", "--changed", "--dry-run")["checks"][0]["targets"], ["a.py"])
+        for wrong in ('extend-exclude = ["saved/*"]', "extend-exclude = 1", "bad ="):
+            self.put("ruff.toml", wrong)
+            with self.subTest(wrong):
+                self.assertEqual(run.run(["lint", "a.py"], err=lambda _: None), 3)
+
     def test_reports_keep_partial_findings_when_another_tool_fails(self):
         self.put("ruff.toml")
         self.put("file.py")
@@ -354,7 +370,9 @@ readiness = "{key}"
         for source in (preview["catalog"], preview["toolchains"], provider["manifest"], provider["contract"]):
             self.assertEqual(source["sha256"], hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest())
         with self.assertRaisesRegex(ValueError, "no operation"):
-            plugin_tools.check(ROOT, "harness.codex", operation="execute")
+            plugin_tools.check(ROOT, "harness.codex", interface="harness-plan/v1", operation="execute")
+        with self.assertRaisesRegex(ValueError, "choose one with an interface"):
+            plugin_tools.check(ROOT, "harness.codex")
         with self.assertRaisesRegex(ValueError, "not listed"):
             plugin_tools.check(ROOT, "harness.unknown")
         probe.assert_not_called()
@@ -362,7 +380,8 @@ readiness = "{key}"
         probe.return_value = dict(version=preview["tools"]["python"]["pin"]["exact"], state="ok", path="/fixture/python")
         report = self.cli("tools", "plugin")
         self.assertEqual({r["id"] for r in report["providers"]}, set(itl_plugins.load(ROOT).providers))
-        probe.assert_called_once_with("python", preview["tools"]["python"]["pin"])
+        self.assertEqual(sorted(call.args[0] for call in probe.call_args_list), ["bwrap", "python"])  # each tool once
+        probe.assert_any_call("python", preview["tools"]["python"]["pin"])
         self.assertEqual(report["tools"]["python"]["observation"]["path"], "/fixture/python")
         rows = self.cli(*java, "--operation", "catalog")["providers"][0]["external"]
         self.assertEqual([(r["name"], r["state"]) for r in rows],
@@ -370,7 +389,7 @@ readiness = "{key}"
         self.assertEqual(rows[1]["on_missing"], "reduced")
         self.assertIsNone(rows[1]["localMatches"])
         probe.return_value = dict(version="3.12.1", state="drift")
-        drift = self.cli("tools", "plugin", "harness.codex", code=3)["providers"][0]["external"][0]
+        drift = self.cli("tools", "plugin", "harness.codex", "--interface", "harness-plan/v1", code=3)["providers"][0]["external"][0]
         self.assertEqual((drift["state"], drift["localMatches"]), ("drift", True))
         probe.return_value = dict(state="missing")
         self.assertFalse(self.cli(*java, code=3)["ok"])

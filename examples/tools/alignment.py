@@ -415,7 +415,7 @@ def record(step, rows, flags=None):
     import build
     tool = hashlib.sha256(Path(build.jvmcontract()).read_bytes()).hexdigest()
     SCORES.mkdir(exist_ok=True)
-    out = {"step": step, "date": datetime.date.today().isoformat(), "tool": f"sha256:{tool}",
+    out = {"step": step, "date": datetime.date.today().isoformat(), "tool": f"sha256:{tool}",  # noqa: DTZ011  The machine's day.
            "wrongAndAccepted": [r["example"] for r in rows if r.get("accepted")], "counts": tally(rows), "rows": rows}
     if flags is not None:
         out["flags"] = flags

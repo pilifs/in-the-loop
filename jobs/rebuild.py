@@ -30,7 +30,6 @@ Standard library only; the step's helpers (checkout, the JDK) are the task templ
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import re

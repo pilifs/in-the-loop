@@ -12,7 +12,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "lib/tools")]
 from cost_tier import cost
 from engine.python import itl_work as itl
 from factory import test_pair_mailbox, test_pairs
-from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key, LINE
 from factory.rules import pair_inbox as rules, pairs

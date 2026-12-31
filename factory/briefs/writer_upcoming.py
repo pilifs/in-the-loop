@@ -471,7 +471,6 @@ def busy():
 
 def refresh(writer, *, wait=False):
     """One bounded background refresh, coalesced across ticks and service copies."""
-    global _last
     if not _REFRESH.acquire(blocking=wait):
         return
 

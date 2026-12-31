@@ -20,7 +20,6 @@ from cost_tier import cost  # noqa: E402
 import schedule_cover  # noqa: E402
 from targets import runtime_jdk, schedule_explorer  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 FIXTURES = HERE / "java/schedules/fixtures"
 READ, WRITE, LOCK, UNLOCK = 0xb4, 0xb5, 0xc2, 0xc3

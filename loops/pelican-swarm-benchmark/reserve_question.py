@@ -1,5 +1,5 @@
 """Ask which manuscripts reached the jury and which workers selected them."""
-from debate_question import Debate, CAP, KEEP, POLL
+from debate_question import Debate, CAP, KEEP, POLL  # noqa: F401  Others read it through this module.
 import reserve
 from reserve_review import DESIGN, PREVIOUS
 import rivals

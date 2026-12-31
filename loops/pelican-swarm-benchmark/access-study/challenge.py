@@ -88,5 +88,6 @@ for line, c in enumerate(selected, 2):
         panel[key]+=1
         examples.setdefault(key, (line,c['id'],model,marks,verdicts,c.get('panel_model','-')))
 print('panel',dict(panel))
-for k,v in examples.items(): print(k,v)
+for k,v in examples.items():
+    print(k,v)
 print(h.watch_pairs(kind='access',by=['case','model'],arm='arm', left='bundled', right='separate', measure='verdict').directions())

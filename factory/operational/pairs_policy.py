@@ -71,7 +71,7 @@ def replace_file(path, raw, *, staging=None):
 def _offset(path, identity, needle):
     """Remember only where to look in this immutable Git file. Never retain a ref or a permit."""
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
-    with os.fdopen(fd, "rb") as file:
+    with os.fdopen(fd, "rb"):
         info = os.fstat(fd)
         require(identity == (info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns))
         with mmap.mmap(fd, 0, access=mmap.ACCESS_READ) as rows:

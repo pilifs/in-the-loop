@@ -82,7 +82,8 @@ class PreservationScope(unittest.TestCase):
         self.assertEqual([r["status"] for r in scoped["claims"]],["vacuous","refuted"])
         with self.assertRaisesRegex(ValueError,"out-of-domain"):
             preservation_scope.reassess(rec,specs,[{**dec,"inputEquals":3}],prior=prior)
-        stale=copy.deepcopy(rec);stale["measurements"]["new"]["rows"][0][1]=9
+        stale=copy.deepcopy(rec)
+        stale["measurements"]["new"]["rows"][0][1]=9
         with self.assertRaisesRegex(ValueError,"stale"):
             preservation_scope.reassess(stale,specs,[dec],prior=prior)
 

@@ -125,6 +125,14 @@
       "log_sha256": "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1"
     },
     {
+      "change_id": "xuszzvwswnkvtyzltplkuuwxmlxsrynq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring Python lint to zero findings and exclude saved evidence",
+      "body": "Ruff reported 4,653 findings, mostly conventions of this repository or files kept as evidence. ruff.toml now selects rules that catch bugs and leftovers. It drops late imports, named lambdas, naming rules and loop closures (B023), whose 465 findings in maintained code were only sampled. Folders of saved evidence are excluded. Factory reads the same list, so a broad scope never counts a file that Ruff did not read. A file named on the command line is still checked.\n\nThe remaining findings are fixed or carry a reason on their line. Imports that other modules read through a module stay. Files whose SHA-256 a record names, and redactor.py, whose bytes are part of the key of cached scans, are unchanged and have exceptions in ruff.toml.\n\nOne finding was a real defect. The archive's custody report read UTC seal times as local time, so the age of what still waits was wrong on a machine outside UTC. A new test fails on the old line in one such zone and passes in three zones now.\n\nVerified with factory lint (2,112 Python files, 0 findings) and the changed-test run 82bf7512d7a94de08f3b2fd08717a5e2, 406 of 406 targets, with 255 agreeing replays. The slower suite has not run. Lint is not part of change check yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da"
+    },
+    {
       "change_id": "kvrplossxpmqqnyptvulosxmnztvnops",
       "commit_id": null,
       "immutable": false,
@@ -135,48 +143,57 @@
   ],
   "logs": {
     "3264a42a096d4baa5a9a9ca178d2d842caa42f0f2c811455b96a468742b53eb4": {
-      "url": null,
       "bytes": 248797,
       "lines": 231,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "fdac50462622b9d6094024df0a2a082cdeee622942ab307cedc5ca25f36e6933",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     },
-    "fd68c5cf94a793e36ca83a935db423df4e70514ac22e22d243ef1baec9fc2a9b": {
-      "url": null,
-      "bytes": 99874,
-      "lines": 30,
+    "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da": {
+      "bytes": 654902,
+      "lines": 557,
       "gzip_bytes": null,
-      "cutId": "da7e1f99a4af7096cd6e5bd7a474ea86d6b0ef5510ad92eed11bcfd904912127",
-      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389/agent-a4e4e4c05ce12d39e",
-      "generation": 1
-    },
-    "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc": {
       "url": null,
-      "bytes": 354188,
-      "lines": 317,
-      "gzip_bytes": null,
-      "cutId": "bfea687cfbf09f56b70b6f2636075728b69a9ed917ed6d9ff26d98affe275d9c",
+      "cutId": "7f9c7429ba852b1a98f88462d54e615096d8494522b9447788e57c5f63fb1710",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     },
     "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1": {
-      "url": null,
       "bytes": 614169,
       "lines": 495,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "62a7631a03ce6e1af2e5c696214c05b2f25abb3e0747b0e4f2795a9513315a69",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     },
-    "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449": {
+    "cbbe21de59f17c7025f00d908621d76d642a2b5532676aa168787fcd5748bbfc": {
+      "bytes": 354188,
+      "lines": 317,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "bfea687cfbf09f56b70b6f2636075728b69a9ed917ed6d9ff26d98affe275d9c",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "d73f00c8838c5bfffb72d9f352f4c3e13b47f060c84e2d3e190060a909dde449": {
       "bytes": 785251,
       "lines": 681,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "c53c29792d6c980770b167232af945c62218068477d941b114744c810f77284d",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "fd68c5cf94a793e36ca83a935db423df4e70514ac22e22d243ef1baec9fc2a9b": {
+      "bytes": 99874,
+      "lines": 30,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "da7e1f99a4af7096cd6e5bd7a474ea86d6b0ef5510ad92eed11bcfd904912127",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389/agent-a4e4e4c05ce12d39e",
       "generation": 1
     }
   },

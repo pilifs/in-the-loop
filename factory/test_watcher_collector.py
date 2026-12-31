@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import ROOT, run
 from factory.base import pairing
 from factory.base.refs import key
-from factory.commands import collector as _  # noqa: F401  It declares the command.
+from factory.commands import collector as _collector  # noqa: F401  It declares the command.
 from factory.landing.landing_record import CHAIN
 from factory.landing.commit_writer import WriterError
 from factory.rules import pair_updates, watcher_collector as rules
@@ -312,7 +312,7 @@ class Groups(unittest.TestCase):
 
     def test_a_due_group_keeps_its_name_while_its_members_land(self):
         s = Story()
-        ash, birch = s.pair("Ash").ready("ash"), s.pair("Birch").ready("birch")
+        _, birch = s.pair("Ash").ready("ash"), s.pair("Birch").ready("birch")
         view = s.wait(2 * MINUTE).look()
         name = view["proposals"][0]["id"]
         s.pair("Cedar").ready("cedar")

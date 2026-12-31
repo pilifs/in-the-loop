@@ -1,7 +1,7 @@
 """Change the binding vote or continuation rule while holding earlier advice fixed."""
 from itertools import product
 
-from charter_policy import CAP, KEEP, RULES, compare_paths, decide
+from charter_policy import CAP, KEEP, RULES, compare_paths
 import quorum
 
 

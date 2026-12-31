@@ -14,7 +14,6 @@ import finding_confirmation as fc
 import finding_decisions as decisions
 import finding_reports as reports
 import review_candidates as candidates
-import review_findings
 
 
 def commands(sub):

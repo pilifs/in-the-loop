@@ -4,7 +4,7 @@ from pathlib import Path
 
 # The Pairs identity helpers import engine.python from this same checkout.
 code: Path
-sys.path.insert(0, str(code))
+sys.path.insert(0, str(code))  # noqa: F821  The replay runner sets it.
 try:
     from factory.base.problem import Problem
     from factory.rules import campaigns

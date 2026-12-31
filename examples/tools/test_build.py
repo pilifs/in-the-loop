@@ -47,8 +47,8 @@ def equivalence_json(root, verdict="violation", **fields):
     if verdict == "violation":
         outcome.update({
             "counterexample": {"input": "m(x=1)", "before": "1", "after": "2", "values": ["1"], "found": "m(x=17)", "shrink_runs": 4},
-            "proof": f"found by JBMC 6.11.0 in 1.0 s searching inputs in [0:20] as m(x=17), shrunk to the input above in 4 "
-                     f"interpreter runs, replayed in the interpreter; domain x: int",
+            "proof": "found by JBMC 6.11.0 in 1.0 s searching inputs in [0:20] as m(x=17), shrunk to the input above in 4 "
+                     "interpreter runs, replayed in the interpreter; domain x: int",
             "replay": {"by": "interpreter", "reproduced": True}})
     elif verdict == "verified":
         outcome["proof"] = "JBMC 6.11.0: 3 properties proved over x: int in 1.0 s; loops unwound 16 times with unwinding assertions"
@@ -2748,7 +2748,6 @@ class ContractsTest(unittest.TestCase):
         (folder / "gaps.contracts").write_text("kind: gap-contracts\n")
         build.stage_contracts(folder, self.example(), module)
         self.assertEqual((module / build.GAP_CONTRACTS_DIR / "gaps.contracts").read_text(), "kind: gap-contracts\n")
-        import jsonschema
         schema = json.loads((build.EXAMPLES / "schema/example.schema.json").read_text())
         self.assertIn("contracts", schema["properties"]["approach"]["properties"])
         self.assertIn("maxTrust", schema["properties"]["approach"]["properties"])

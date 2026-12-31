@@ -88,7 +88,7 @@ class Rules(unittest.TestCase):
         rows = [[GOOD, OLD, NEW], [NEW, OLD]]
         self.assertEqual(rules.coverage(rows, [(A, {NEW})], {GOOD}), {GOOD: "automatic merge", NEW: [A]})
         self.assertEqual(rules.coverage([[NEW, OLD]], [(B, {NEW}), (A, {NEW})], set()), {NEW: sorted([A, B])})
-        for rows, own, automatic in ((rows, {NEW}, set()), (rows, set(), {GOOD}), ([[NEW, OLD]], set(), {NEW}), ([], {NEW}, set())):
+        for rows, own, automatic in ((rows, {NEW}, set()), (rows, set(), {GOOD}), ([[NEW, OLD]], set(), {NEW}), ([], {NEW}, set())):  # noqa: B020  The rows are built before the loop starts.
             with self.assertRaises(Problem):
                 rules.coverage(rows, [(A, own)], automatic)
 
@@ -388,7 +388,7 @@ class Return(Workshop):
     @cost("tool")
     def test_a_pause_waits_for_the_decision_and_then_finds_the_one_receipt(self):
         self.begin(spec(A))
-        frozen, landed, tried = self.frozen(), self.writer.record.landed, []
+        frozen, tried = self.frozen(), []
 
         def lost(attempt):
             """The line has moved. The locks are still held, and nobody has heard of it."""

@@ -227,7 +227,7 @@ import trace_publisher
 import session_table
 import trace_uploader
 import decisions_store
-from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,
+from decisions_store import (ALLOWLIST, ALLOWLIST_SCHEMA, NOT_HELD, NOT_SHOWN, REVIEWED, REVIEWED_SCHEMA,  # noqa: F401  Others read it through this module.
                              in_agent_session, masked_excerpt, person_at_terminal)
 import trace_store
 from trace_store import TraceInputError, published_as, sealed_again
@@ -237,15 +237,15 @@ import git_objects
 import repo_context
 from factory.base import repository_lock
 from repo_context import (CHANGES, CHANGES_README, DECISIONS, INDEX, JJ, LEGACY_TRACES, LOOP_SUMMARIES, METRICS_ROLLUP,
-                         OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,
-                         TRACES_README, TRACES_README_TEMPLATE, UNDER_TEST, TestWroteTraces, atomic_write, kept_from_tests)
+                         OWN_REPO, OWN_TRACES, PRICING, REPO, SESSION_NOTES, STANDING, STATE, SUMMARY_TEMPLATE, TRACES,  # noqa: F401  Others read it through this module.
+                         TRACES_README, TRACES_README_TEMPLATE, UNDER_TEST, TestWroteTraces, atomic_write, kept_from_tests)  # noqa: F401  Others read it through this module.
 import artifacts
 import metrics  # llm-dlc/tools/metrics.py
 import redaction_rules  # llm-dlc/tools/redaction_rules.py
 import redactor  # llm-dlc/tools/redactor.py: what decides a cached result
-import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below
+import transfers  # llm-dlc/tools/transfers.py: the host's one transfer budget, which admits every request below  # noqa: F401  Others read it through this module.
 from measure import perf  # llm-dlc/tools/measure.py
-from redactor import LocalCache, _mask, decompress, gz_digest, prefix_digests, sha256
+from redactor import LocalCache, _mask, decompress, gz_digest, prefix_digests, sha256  # noqa: F401  Others read it through this module.
 from redaction_rules import NEVER_REVIEWED, REDACTION_POLICY, REVIEW_PATTERNS, older_than_stamp, unkeyed_id
 
 INDEX_SCHEMA = trace_publisher.INDEX_SCHEMA
@@ -1864,7 +1864,7 @@ class Operation:
         self.steps: dict[str, dict] = {}
         self.decisions: list[tuple[str, str, str]] = []  # written under this lock, committed once it is free (locked)
         self.lock, self.jj_op, self.serial, self.nested = None, None, 0, False
-        self.started = datetime.now().isoformat(timespec="seconds")
+        self.started = datetime.now().isoformat(timespec="seconds")  # noqa: DTZ005  Local time, for a person.
 
     def holder(self) -> str:
         try:
@@ -2506,7 +2506,7 @@ def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | N
 
     def damaged():
         if inventory is None:
-            raise
+            raise  # noqa: PLE0704  Called only while an error is handled.
         inventory.skip("damaged")
 
     for p in session_transcripts():
@@ -4926,7 +4926,7 @@ def cmd_init() -> None:
 def log(msg: str) -> None:
     STATE.mkdir(parents=True, exist_ok=True)
     with open(STATE / "hook.log", "a") as f:
-        f.write(f"{datetime.now().isoformat(timespec='seconds')} {msg}\n")
+        f.write(f"{datetime.now().isoformat(timespec='seconds')} {msg}\n")  # noqa: DTZ005  Local time, for a person.
 
 
 # --------------------------------------------------------------------------- changes contributed from a released copy

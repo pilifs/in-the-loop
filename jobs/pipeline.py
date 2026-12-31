@@ -798,7 +798,7 @@ def source_problem(url):
     from urllib.parse import urlsplit
     try:
         parts = urlsplit(url)
-        parts.port
+        parts.port  # noqa: B018  Reading it raises for a bad port.
     except ValueError as e:
         return f"it is not a URL ({e})"
     if parts.scheme not in ("https", "http", "file"):
@@ -5277,7 +5277,6 @@ def wait_rows_known(view, ids):
 
 
 def wait_for_collection(args):
-    import math
     if not math.isfinite(args.timeout) or args.timeout < 0:
         raise SystemExit("collection wait needs a finite non-negative timeout")
     args.ids = list(dict.fromkeys(args.collected))
@@ -5452,7 +5451,7 @@ def cmd_batch(args):
         return 0 if seen["idle"] is not None else 4
     totals = seen["totals"]
     print(f"batch {seen['batch']}: {totals['of']} row(s); " + ", ".join(f"{n} {s}" for s, n in totals["byState"].items()) +
-          (f"; results: " + ", ".join(f"{n} {s}" for s, n in totals["byStatus"].items()) if totals["byStatus"] else "") +
+          ("; results: " + ", ".join(f"{n} {s}" for s, n in totals["byStatus"].items()) if totals["byStatus"] else "") +
           ("" if seen["settled"] else f"; {len(seen['unsettled'])} row(s) not settled" + (f", {len(seen['held'])} of them held" if seen["held"] else "")))
     for row in seen["rows"]:
         before = f"  (after {', '.join(h['job'] + ' ' + (h['status'] or h['state']) for h in row['history'][:-1])})" if len(row["history"]) > 1 else ""

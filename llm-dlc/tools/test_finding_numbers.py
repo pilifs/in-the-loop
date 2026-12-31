@@ -25,7 +25,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 # Built from pieces: a provisional id written out here would be one this checkout cites.
 RUN, WATCHER, LATER = (numbers.PREFIX + slug for slug in ("made-up-run-slots", "made-up-watcher-lock", "made-up-run-slots-freed"))

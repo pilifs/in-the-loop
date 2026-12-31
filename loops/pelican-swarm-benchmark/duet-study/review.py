@@ -9,7 +9,7 @@ sys.path.insert(0,str(HERE.parent))
 import duet
 import duet_question as questions
 import duet_review as view
-from itl_inference import decode, encode, pin, require
+from itl_inference import decode, encode, pin, require  # noqa: F401  Others read it through this module.
 from quick import INDEX, SOURCE, quick, read, selection
 
 PINS = ['24730a11518425d6bdf218ed1bb21b8e14cc96e6a335fb446237eb0819146372', '32ec5960e0501617b9119501e6de83154bd5adb5eabdc4883cd109789007bb21']

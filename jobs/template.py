@@ -1132,7 +1132,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
                           "agentPreload": "Byte Buddy's agent is loaded at the start of a test JVM whose class path holds it",
                           **({"gradleHome": "the step's own, kept between a resolution's rounds"} if heavy else {}),
                           **({"prepared": [{k: p[k] for k in ("id", "opens", "from", "sides") if k in p} | {"how": " and ".join(
-                              ([f"answered on loopback at the address the build opens"] if p.get("serve") else []) + ([f"laid at {', '.join(p['at'])}"] if p.get("at") else []))}
+                              (["answered on loopback at the address the build opens"] if p.get("serve") else []) + ([f"laid at {', '.join(p['at'])}"] if p.get("at") else []))}
                               for p in prepared]} if prepared else {}),
                           **({"withoutPrepared": without} if without else {}),
                           **({"runtime": "the runtime closure of " + ("each changed module" if options["runtime"] is True else ", ".join(options["runtime"]))

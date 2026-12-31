@@ -1,6 +1,5 @@
 """Challenge a pinned answer outside Git, then adopt its question in a new project."""
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess

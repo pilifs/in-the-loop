@@ -268,8 +268,8 @@ def exercise(large):
             result = case.compare()
             timings.append(round(time.monotonic() - start, 3))
             if i:
-                assert result == first
-            first = result
+                assert result == first  # noqa: F821  Set by an earlier pass of the loop.
+            first = result  # noqa: F841  The next pass reads it.
         print(json.dumps(dict(result=result, seconds=timings, fixtureKiB=before, inventoryBytes=case.files["inventory"]["bytes"],
                               peakKiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss), sort_keys=True))
         assert result["eligible"] == (not large)

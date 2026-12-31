@@ -7,7 +7,7 @@ import json
 from statistics import median
 
 from factory.base.refs import key
-from factory.rules import pairs, watcher_collector as collector
+from factory.rules import watcher_collector as collector
 from factory.rules.pairs import Binding, Fact, Inclusion, Journal, Writer
 
 SECOND, MINUTE = 1000, 60_000
@@ -143,7 +143,7 @@ class Pair:
 def play(arrivals, terms, *, landing=MINUTE, urgent=(), lost=()):
     """Let revisions become ready at these times. Somebody else lands what is proposed, one after the other, LANDING apart.
     Each pair hands over two minutes before its review. A LOST notification is made good by the next regular look."""
-    story, view, last_look = Story(), None, 0
+    story, view = Story(), None
     steps = []
     for n, (at, base) in enumerate(arrivals):
         pair, name, base = story.pair(f"T{n}"), f"rev-{n}", "line" if base is None else f"rev-{base}"

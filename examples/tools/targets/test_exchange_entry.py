@@ -13,7 +13,6 @@ from targets import exchange_entry, frame_transfer as frame, runtime_jdk
 sys.path.append(str(HERE.parents[2] / "lib/tools"))
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[3] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class PublicExchange(unittest.TestCase):

@@ -22,7 +22,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 # The keeper's readback test substitutes a failed post-commit check in this stand-in.
 FAKE_SYNC = textwrap.dedent('''\
     import subprocess, sys

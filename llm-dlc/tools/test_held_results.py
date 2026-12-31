@@ -520,7 +520,8 @@ class Experiments(Store):
         self.assertEqual(self.asked({**files, "runs/one/result.json": {"verdict": "verified"}}, ran(*files, "runs/one/result.json")), [])
         self.assertEqual(self.asked({}, ran("runs/one/raw.tar.gz")), [], "everyone can read its files already")
         self.assertEqual(self.push({f"{EXPERIMENT}/a.json": "{}", JOB.replace("result.json", "outputs/tool/result.json"): "[]"}), [], "not a job's own record")
-        mixed = json.loads(ran("runs/one/raw.tar.gz")); mixed["outputs"].insert(0, {"path": f"{CASE}/runs/a.json"})
+        mixed = json.loads(ran("runs/one/raw.tar.gz"))
+        mixed["outputs"].insert(0, {"path": f"{CASE}/runs/a.json"})
         self.assertIn("answered for a-job.", self.push({f"{EXPERIMENT}/runs/one/raw.tar.gz": "", f"{CASE}/runs/a.json": "{}", JOB: json.dumps(mixed)})[0])
         self.assertIn(f"cannot read the job's record {JOB}", self.push({f"{EXPERIMENT}/a.json": "{}", JOB: "{"})[0])
 

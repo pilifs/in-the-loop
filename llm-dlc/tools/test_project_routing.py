@@ -413,7 +413,6 @@ class Routes(unittest.TestCase):
         rename["status"] = "R100"
         self.assertEqual(routing.classify(packet(rename))["decision"], "open")
         import base64
-        import hashlib
         from project_remote_source import inventory
         tables = {}
         for key, rev in (("parent", PAIR["before"]), ("fix", PAIR["after"])):
@@ -437,7 +436,6 @@ class Routes(unittest.TestCase):
 
     def test_attached_test_classes_and_resources_take_the_artifact_route(self):
         import base64
-        import hashlib
         from project_remote_source import inventory
         tables = {}
         def entry(path, data):

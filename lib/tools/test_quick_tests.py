@@ -16,7 +16,6 @@ import default_run
 import quick_tests
 import run_evidence
 import test_costs
-from cost_tier import cost
 
 PARENT = """
 class T:

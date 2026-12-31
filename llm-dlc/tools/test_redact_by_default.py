@@ -184,8 +184,8 @@ class Markers(unittest.TestCase):
 
     def test_a_marked_log_is_one_the_rules_leave_as_it_is(self):
         text = "".join(line(text=t) for t in (
-            f"http://{IP}:8080/path", f"ssh://{IP}:22@host", f"?sig={NET}7&next=1", f"-u {IP}:x", f"tok" + f"en={NET}9",
-            f"pass" + f"word: {HOME}", f"{TOKEN} {MAC} {V6}", f"{COOKIE}; path=/", f"key {SECRET} at {IP}"))
+            f"http://{IP}:8080/path", f"ssh://{IP}:22@host", f"?sig={NET}7&next=1", f"-u {IP}:x", "tok" + f"en={NET}9",
+            "pass" + f"word: {HOME}", f"{TOKEN} {MAC} {V6}", f"{COOKIE}; path=/", f"key {SECRET} at {IP}"))
         r = rules()
         out = r(text)
         self.assertEqual(r(out.decode()), out)

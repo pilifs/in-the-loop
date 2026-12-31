@@ -17,7 +17,9 @@ stderr, never into that stream.
         compact the session's thread now (the loops do this between cycles). A `/compact` sent as a turn's text
         is only text to Codex, so this asks its app server (`thread/compact/start`) and waits for the end.
     agent_client.py exists --client codex --session ID [--cwd DIR]     exit 0 when the session has a thread
+                                                                      1 when it has none, 2 when its file is damaged
     agent_client.py binding --session ID [--cwd DIR]                   the session's binding, as JSON
+    agent_client.py reconcile --client CLIENT --session ID [--cwd DIR] settle a turn whose end was missed, start nothing
     agent_client.py resolve --client CLIENT MODEL                      the model that client runs for MODEL
     agent_client.py plan --client CLIENT --model MODEL --effort LEVEL  client, model and effort as resolved, JSON
     agent_client.py instructions --client codex [--cwd DIR]            whether the client is given this
@@ -39,6 +41,12 @@ the session that started the loop when there was one. A resumed turn names that 
 reports another thread is ended as an error and changes nothing. Each attempt keeps Codex's own events as they
 came, its stderr and its last message under `agent-sessions/attempts/SESSION/`, named by number, time and
 process, so two workers starting in the same second do not share a file and a turn that died leaves what it said.
+
+A binding file that is there and cannot be used is an error, never "no session": the next turn would start a new thread
+that knows nothing of the old one. A turn is marked in the binding as `pending` before its client starts, with the two
+processes that carry it, until its end is recorded. If the mark is still there later, this process was killed. The next
+turn is refused while either process may still run, since two clients must not work in one thread. After that the end is
+recorded as missed and the thread goes on. The next turn's `init` event names the attempt (`after_missed_end`).
 
 
 **Identity at the boundary.** A Codex started from a Claude Code session would inherit that session's variables
@@ -72,6 +80,7 @@ import time
 import tomllib
 from pathlib import Path
 
+from factory.base import processes
 from factory.base.problem import Problem
 
 try:
@@ -189,15 +198,22 @@ def state_dir(cwd: Path) -> Path:
 
 
 def binding(session: str, cwd: Path) -> dict | None:
+    """What the session is bound to, or None if it never was. A file that is there and cannot be used raises Problem."""
     folder = state_dir(cwd)
+    path = folder / f"{session}.json"
     try:
-        data = json.loads((folder / f"{session}.json").read_text())
+        data, there = json.loads(path.read_text()), True
+    except FileNotFoundError:
+        data, there = None, path.is_symlink()
     except (OSError, ValueError):
-        data = None
+        data, there = None, True
     if isinstance(data, dict) and data.get("thread"):
         return data
     if SESSION.fullmatch(session) and (folder / "offline" / session).is_dir():
         raise Problem("missing or invalid offline binding")
+    if there:
+        raise Problem(f"the binding of session {session} is damaged ({path}). A turn would start a new conversation. "
+                      "Restore the file, or go on in a new session")
     return None
 
 
@@ -214,11 +230,38 @@ def bind(session: str, cwd: Path, **fields) -> dict:
     """Write the binding whole, at once: a reader sees the old one or the new one."""
     path = state_dir(cwd) / f"{session}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = {**(binding(session, cwd) or {}), **fields, "session": session, "updated": now()}
+    try:
+        kept = binding(session, cwd) or {}
+    except Problem:  # damaged during the turn. Without a thread among FIELDS it stays unusable
+        kept = {}
+    data = {**kept, **fields, "session": session, "updated": now()}
+    if not data.get("pending"):
+        data.pop("pending", None)
     tmp = path.with_suffix(f".{os.getpid()}.tmp")
     tmp.write_text(json.dumps(data, indent=1) + "\n")
     os.replace(tmp, path)
     return data
+
+
+def settled(session: str, cwd: Path, bound: dict | None) -> dict | None:
+    """BOUND as the next operation may use it. Starts nothing. A turn that is still marked as pending lost its host, so
+    nobody saw its end, and that is recorded here. Refused as long as its host or its client may still be running."""
+    if not bound or not (pending := bound.get("pending")):
+        return bound
+    for role in ("host", "client"):
+        who = pending.get(role)
+        if who and not processes.gone(who):
+            raise Problem(f"turn {bound.get('attempts')} of session {session} may still be running: its {role}, process "
+                          f"{who.get('pid')}, has not ended or cannot be seen from here. Nothing was started")
+    print(f"agent_client.py: the end of turn {bound.get('attempts')} of session {session} was missed, because its host was "
+          f"killed. What it left is in {bound.get('attempt')}", file=sys.stderr)
+    return bind(session, cwd, pending=None, last={"ended": None, "exit": None, "result": None, "missed": bound.get("attempt")})
+
+
+def after_missed(before: dict | None) -> dict:
+    """What a turn says of the one before it if nobody saw that one end."""
+    missed = ((before or {}).get("last") or {}).get("missed")
+    return {"after_missed_end": missed} if missed else {}
 
 
 def now() -> str:
@@ -337,6 +380,7 @@ class Turn:
         self.ended = False  # a terminal event came
         self.got_over = False  # the turn completed after an `error` event: an error it went on from
         self.commits: list[str] = []  # the commands that made a commit without sync.py
+        self.pending: dict | None = None  # the processes that carry it, from its launch on
         self.started = time.monotonic()
         self.log = TurnLog(client, resumed, compact=compact)
 
@@ -920,6 +964,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
         raise Problem(f"the parent session {session} has no bound thread to resume")
     if before and before.get("client") != "codex":
         raise Problem(f"session {session} is bound to {before.get('client')}: a session keeps its client")
+    before = settled(session, cwd, before)
     n = int((before or {}).get("attempts") or 0) + 1
     attempt = attempt_path(session, cwd, n)
     last = attempt.with_suffix(".last.md")
@@ -933,7 +978,7 @@ def cmd_run(session: str, model: str, effort: str, cwd: Path, sandbox: str, prom
     # own for a Claude Code turn), and the text itself stays in the client's own log.
     given = {"prompt": {"sha256": hashlib.sha256(prompt.encode()).hexdigest(), "chars": len(prompt)}, "model": model,
              "effort": effort, **({"compactAt": compact_at} if compact_at else {}), "resumed": (before or {}).get("thread"),
-             "started": now()}
+             "started": now(), **after_missed(before)}
     attempt.with_suffix(".given.json").write_text(json.dumps(given, indent=1) + "\n")
     env, parent = child_env(session)
     argv, observe = observed_launch(env, turn, n, given, sandbox, command)
@@ -1054,16 +1099,32 @@ def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | Non
     return 1 if mismatch else code or 1
 
 
+def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, observe) -> subprocess.Popen:
+    """Start the client of a turn. A bound session is marked first, so that a host killed at any later point leaves the
+    mark. A new session gets it with its binding."""
+    def mark(**fields):
+        if before:
+            bind(turn.session, turn.cwd, **fields)
+
+    turn.pending = {"host": processes.identity(), "client": None}
+    mark(attempts=n, attempt=str(turn.attempt), pending=turn.pending)
+    try:
+        child = subprocess.Popen(argv, cwd=turn.cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                 stderr=open(turn.stderr, "w"), text=True)
+    except OSError as e:
+        mark(pending=None)
+        observe("failed")
+        raise Problem(f"could not start {argv[0]}: {e.strerror}")
+    turn.pending["client"] = processes.identity(child.pid)
+    mark(pending=turn.pending)
+    return child
+
+
 def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
     session, cwd, attempt = turn.session, turn.cwd, turn.attempt
     last = attempt.with_suffix(".last.md")
     compactions = Compactions((before or {}).get("thread"))
-    try:
-        child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                 stderr=open(turn.stderr, "w"), text=True)
-    except OSError as e:
-        observe("failed")
-        raise Problem(f"could not start {argv[0]}: {e.strerror}")
+    child = launch(turn, n, before, argv, env, observe)
     cancelled = []
 
     def stop(signum, _frame):
@@ -1096,12 +1157,12 @@ def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
                     child.terminate()
                     break
                 bind(session, cwd, client="codex", thread=turn.thread, folder=str(cwd), workspace=str(root_of(cwd)),
-                     model=model, effort=effort, attempts=n, attempt=str(attempt),
+                     model=model, effort=effort, attempts=n, attempt=str(attempt), pending=turn.pending,
                      **({"started": now()} if not before else {}), **({"parent": parent} if parent else {}))
                 if turn.thread:
                     observe("binding", turn.thread)
                 emit({"type": "system", "subtype": "init", "session_id": session, "client": "codex",
-                      "thread_id": turn.thread, "model": model, "cwd": str(cwd)})
+                      "thread_id": turn.thread, "model": model, "cwd": str(cwd), **after_missed(before)})
                 continue
             if kind in ("item.started", "item.completed"):
                 observe("item", kind, event.get("item") or {})
@@ -1113,7 +1174,7 @@ def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
     for out in compactions.new(session):
         emit(out)
     if before or turn.thread:
-        bind(session, cwd, attempts=n, attempt=str(attempt), last={"ended": now(), "exit": code, "result": turn.ended and not turn.error},
+        bind(session, cwd, attempts=n, attempt=str(attempt), pending=None, last={"ended": now(), "exit": code, "result": turn.ended and not turn.error},
              **({"tokens": turn.totals} if turn.totals else {}))
     if turn.thread and not mismatch and not cancelled:
         after_turn(cwd, turn.thread, model, turn.commits, attempt.with_suffix(".hooks.log"))
@@ -1216,6 +1277,7 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     bound = resume_binding(session, cwd)
     if not bound or bound.get("client") != "codex":
         raise Problem(f"session {session} has no Codex thread here to compact")
+    bound = settled(session, cwd, bound)
     thread = bound["thread"]
     turn = Turn(session, cwd, attempt_path(session, cwd, int(bound.get("attempts") or 0)).with_suffix(".compact.jsonl"),
                 resumed=thread, compact=True)
@@ -1239,6 +1301,17 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
     bind(session, cwd, compacted=now())
     emit({"type": "system", "subtype": "compact_boundary", "session_id": session, "compact_metadata": {"trigger": "manual"}})
     emit(turn.result("success", "compacted"))
+    return 0
+
+
+def cmd_reconcile(client: str, session: str, cwd: Path) -> int:
+    """Settle a turn of Codex or agy whose end was missed, without starting the client. What it did stays unknown."""
+    bound = binding(session, cwd)
+    if not bound or bound.get("client") != client:
+        raise Problem(f"session {session} has no {client} conversation here to settle")
+    missed = bool(bound.get("pending"))
+    bound = settled(session, cwd, bound)
+    print(json.dumps({"client": client, "session": session, "thread": bound["thread"], "status": "ready", "recovered": missed}))
     return 0
 
 
@@ -1506,9 +1579,10 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--archive", type=Path, help="pinned Linux x64 OpenCode or Pi archive for offline use only "
                              "(defaults to the scripted worker, repeat the selection on resume)")
     c.add_argument("--timeout", type=float, default=900)
-    recover = sub.add_parser("reconcile", help="recover a verified offline completion without starting a client")
+    recover = sub.add_parser("reconcile", help="settle a turn whose end was missed, without starting a client: from an offline "
+                              "worker's verified completion, or for Codex and agy as missed once its processes have ended")
     common(recover, client=False)
-    recover.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
+    recover.add_argument("--client", choices=("codex", "agy", *OFFLINE_CLIENTS), required=True)
     transcript = sub.add_parser("transcript", help="verify a private offline transcript and show turn and session usage, costs and digests")
     common(transcript, client=False)
     transcript.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
@@ -1619,6 +1693,8 @@ def main(argv: list[str] | None = None) -> int:
         if a.command == "exists":
             bound = binding(a.session, cwd)
             return 0 if bound and bound.get("client") == a.client else 1
+        if a.command == "reconcile":
+            return cmd_reconcile(a.client, a.session, cwd)
         if a.command == "compact":
             if a.client == "agy":
                 raise Problem("agy compacts a conversation by itself during a turn and has no command for it")

@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from targets import blind_prediction, entry_discovery, runtime_jdk
+from targets import entry_discovery, runtime_jdk
 
 
 def assemble(destination, pair, jdk, mirror, ordered):
