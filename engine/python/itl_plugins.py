@@ -163,6 +163,9 @@ class Contract:
             for bound in ("minimum", "maximum"):
                 require(bound not in rule or rule["type"] == "integer" and type(rule[bound]) is int,
                         f"{where} · {bound} is an integer for an integer setting")
+            if "minimum" in rule and "maximum" in rule:
+                require(rule["minimum"] <= rule["maximum"],
+                        f"{where} · minimum {rule['minimum']} is above maximum {rule['maximum']}")
             if "choices" in rule:
                 require(rule["type"] == "string", f"{where} · choices belong to a string setting")
                 require(texts(rule["choices"], f"{where}.choices"), f"{where} · choices is empty")
@@ -286,10 +289,15 @@ def _load(report, implementations):
 
 
 def _pins(root, files):
-    try:
-        return [dict(path=name, sha256=sha256(read(root, name)).hexdigest()) for name in files]
-    except OSError as exc:
-        raise PluginError(f"cannot identify the implementation · {exc.filename or ''} {exc.strerror}") from None
+    require(not isinstance(files, str), "cannot identify the implementation · expected a sequence of file paths")
+    rows = []
+    for name in files:
+        try:
+            rows.append(dict(path=name, sha256=sha256(read(root, name)).hexdigest()))
+        except OSError as exc:
+            reason = "symlinks are not followed" if exc.errno == errno.ELOOP else exc.strerror
+            raise PluginError(f"cannot identify the implementation · {name} · {reason}") from None
+    return rows
 
 
 def replay(root, report, implementations):
@@ -298,7 +306,9 @@ def replay(root, report, implementations):
     `gaps` names each recorded file whose bytes are different or gone. The caller decides if that still counts."""
     require(isinstance(report, dict) and report.get("schema") == EXPLANATION, f"expected a saved {EXPLANATION} answer")
     require(report.get("problems") == [], "a selection with problems was never used and cannot be replayed")
-    sources = [report.get("manifest"), report.get("contract"), *(report.get("code") or [])]
+    code = report.get("code")
+    require(code is None or isinstance(code, list), "the saved answer is incomplete")
+    sources = [report.get("manifest"), report.get("contract"), *(code or ())]
     settings = report.get("settings")
     require(isinstance(report.get("id"), str) and isinstance(report.get("operations"), list)
             and all(isinstance(name, str) for name in report["operations"])
@@ -505,9 +515,9 @@ class Catalog:
         requests = [(None, key, None) for key in sorted(self.bindings)]
         requests += [(None, key, name) for name, config in sorted(self.projects.items())
                      for key in sorted(config.get("bindings", {}))]
-        bound = {self._bound(key, project)[0] for _, key, project in requests}
-        requests += [(name, key, None) for name, item in sorted(self.providers.items()) if item and name not in bound
-                     for key in item.provides]
+        bound = {(self._bound(key, project)[0], key) for _, key, project in requests}
+        requests += [(name, key, None) for name, item in sorted(self.providers.items()) if item
+                     for key in item.provides if (name, key) not in bound]
         for provider, interface, project in requests:
             checked += 1
             report = self.explain(provider, interface=interface, project=project)

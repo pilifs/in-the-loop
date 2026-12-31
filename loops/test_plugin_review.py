@@ -66,6 +66,11 @@ class PluginReview(unittest.TestCase):
             self.assertIn("2 of 3 entries", self.through("--replay", str(path), "list")[0])
             self.assertEqual(self.through("--replay", str(path), "--selection")[0], saved)
             self.assertIn("no other choice", self.through("--replay", str(path), "--project", "java", "list")[1])
+            for bad in ({}, {"page_size": {"value": "2"}}, {"page_size": {"value": True}}, {"page_size": {"value": 0}}):
+                path.write_text(json.dumps(dict(report, settings=bad)))
+                _, message, code = self.through("--replay", str(path), "list")
+                self.assertEqual(code, 2)
+                self.assertIn("invalid page_size", message)
 
     def test_an_unbound_project_is_refused_before_a_reader_is_loaded(self):
         text, message, code = self.through("--project", "absent", "list")
