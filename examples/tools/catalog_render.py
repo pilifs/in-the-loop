@@ -7,7 +7,7 @@ import sys
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 
 
 def scaffold(data):

@@ -182,7 +182,7 @@ class PlanningTest(Fixture):
         self.assertIn("python3", replay["required"], "the oracle is a Python file")
 
     def test_the_canonical_digest_is_build_pys(self):
-        import build
+        import example_build as build
         for value in ({"b": [1, "é"], "a": None}, [], "x"):
             self.assertEqual(workflow.canonical_digest(value), build.canonical_digest(value))
 
@@ -1174,7 +1174,7 @@ class HandoffTest(Fixture):
     def test_the_command_line_prints_the_packet(self):
         import contextlib as context
         import io
-        import build
+        import example_build as build
         from targets import workflow_handoff
         root = Path(self.dir.name)
         shutil.copytree(build.EXAMPLES / "schema", root / "schema")
@@ -1225,7 +1225,7 @@ class DiscoveryTest(Fixture):
         """The index rendered by build.py over these folders, and a function running find.py on it."""
         import contextlib as context
         import io
-        import build
+        import example_build as build
         import find
         from targets import workflow_discovery
         root = Path(self.dir.name)

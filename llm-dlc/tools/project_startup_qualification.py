@@ -30,7 +30,7 @@ def retain(directory, root, source, job):
 
 
 def qualify(root, directory, spec, data, source, review):
-    import build
+    import example_build as build
     import result_format
     from targets import workflow
     side, = spec["sides"]

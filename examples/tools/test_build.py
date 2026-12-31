@@ -23,7 +23,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -3347,6 +3347,40 @@ class RenderIndexOrderTest(unittest.TestCase):
             self.assertLess(tag_block.index("[002](002-second/README.md)"), tag_block.index("[001](001-first/README.md)"))
             index = json.loads((root / "index.json").read_text())["examples"]
             self.assertEqual([e["id"] for e in index], ["001", "002"])
+
+
+
+class CommandNameTest(unittest.TestCase):
+    @cost("tool")
+    def test_the_command_shares_its_name_with_the_folder_build_at_the_root(self):
+        """Older code imports `build` and patches it, a job runner loads the file by its path, and new code is below build/."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tools = root / "examples/tools"
+            for name, text in (("build/libs/refs.py", "PLACE = 'below the root'\n"),
+                               ("examples/tools/example_build.py", "EXAMPLES = 'real'\ndef main(argv): return print(EXAMPLES, *argv)\n")):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            shutil.copy(Path(build.__file__).with_name("build.py"), tools)
+            probe = ("import importlib.util, sys\nfrom unittest import mock\n"
+                     "spec = importlib.util.spec_from_file_location('examples_build', 'examples/tools/build.py')\n"
+                     "by_path = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(by_path)\n"
+                     "import build\nimport build.libs.refs\nimport example_build\n"
+                     "assert build is example_build and by_path.EXAMPLES == 'real' and build.libs.refs.PLACE == 'below the root'\n"
+                     "with mock.patch.object(build, 'EXAMPLES', 'patched'):\n    build.main(['1'])\n"
+                     "assert not hasattr(build, 'unknown')\n")
+            for first in ([str(tools), str(root)], [str(root), str(tools)]):
+                ran = subprocess.run([sys.executable, "-I", "-c", f"import sys\nsys.path[:0] = {first!r}\n" + probe], cwd=root,
+                                     capture_output=True, text=True)
+                self.assertEqual((ran.stdout, ran.stderr), ("patched 1\n", ""))
+            ran = subprocess.run([sys.executable, str(tools / "build.py"), "--plan", "7"], cwd=root, capture_output=True, text=True)
+            self.assertEqual((ran.stdout, ran.stderr), ("real --plan 7\n", ""))
+
+    def test_no_name_of_the_module_hides_a_planned_folder(self):
+        from factory.base import layout
+        planned = {place.split("/")[1] for places in (layout.PLANNED.values(), *layout.SPLIT.values()) for place in places if place.startswith("build/")}
+        self.assertGreater(len(planned), 5)
+        self.assertEqual({name for name in planned if hasattr(build, name)}, set())
 
 
 if __name__ == "__main__":

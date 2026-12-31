@@ -18,7 +18,7 @@ def files():
              "upgrade_claims", "upgrade_linkage", "upgrade_jdbc", "upgrade_receiver", "runtime_jar",
              "class_binding", "runtime_jdk")
     base=Path("examples/tools/targets")
-    return [Path("examples/tools/build.py"),*(base/(name+".py") for name in names),
+    return [Path("examples/tools/build.py"),Path("examples/tools/example_build.py"),*(base/(name+".py") for name in names),
             *(base/"java"/(name+".java") for name in ("UpgradeTrace","UpgradeObservation","UpgradeClassLookup")),
             *(Path("lib/benchmark/organic-composition")/(name+".py") for name in
               ("plan_run","matrix","native_open","prepare","freeze"))]

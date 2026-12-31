@@ -1171,7 +1171,7 @@ class PipelineTest(unittest.TestCase):
         """A constructed example in the stub repo, with build.py beside it to plan its run."""
         tools = self.repo.dir / "examples/tools"
         tools.mkdir(parents=True, exist_ok=True)
-        for module in ("build.py", "checker_output.py", "result_format.py"):  # build.py and the modules it imports
+        for module in ("build.py", "example_build.py", "checker_output.py", "result_format.py"):  # the command, its code and what that imports
             shutil.copy(HERE.parent / "examples/tools" / module, tools / module)
         reader = self.repo.dir / "lib/python/jvmcontract_io.py"  # the proof output reader checker_output.py reads through
         reader.parent.mkdir(parents=True, exist_ok=True)

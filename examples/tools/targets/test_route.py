@@ -19,7 +19,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 sys.path.insert(0, str(TOOLS))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 import find  # noqa: E402
 from targets import interfaces, route, runtime, workflow  # noqa: E402
 

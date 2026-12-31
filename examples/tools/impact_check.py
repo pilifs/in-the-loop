@@ -44,7 +44,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import build  # noqa: E402  (plan(), TOOL_APPS, IGNORE)
+import example_build as build  # noqa: E402  (plan(), TOOL_APPS, IGNORE)
 from targets import jvm_inspect
 from targets.runtime_jar import modified_utf8
 

@@ -897,8 +897,10 @@
     "verification/test_pipeline.py"
    ],
    "code": [
+    "factory/base/layout.py",
     "factory/briefs/brief_queue.py",
     "factory/services/pairs_unit.py",
+    "factory/services/rehearse_move.py",
     "factory/services/writer_service.py",
     "jobs/job_copies_until_itl.py",
     "jobs/pipeline.py",
@@ -916,10 +918,10 @@
     "jobs/schema/result.schema.json",
     "llm-dlc/README.md",
     "llm-dlc/specification.md",
-    "verification/README.md",
-    "verification/schema/result.schema.json"
+    "restructure.md",
+    "verification/README.md"
    ],
-   "pagesCount": 6,
+   "pagesCount": 7,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -8414,6 +8416,7 @@
    },
    "tests": [
     "factory/test_base.py",
+    "factory/test_layout.py",
     "factory/test_watcher_gates.py",
     "jobs/test_script_inventory.py",
     "lib/benchmark/organic-java/test_run.py",
@@ -8423,6 +8426,8 @@
    ],
    "code": [
     "examples/tools/accept.py",
+    "factory/base/area_map.py",
+    "factory/base/layout.py",
     "factory/briefs/brief_queue.py",
     "factory/briefs/queue_keeping.py",
     "factory/clients/managed_worker.py",
@@ -8430,6 +8435,7 @@
     "factory/older/sync_commands/check.py",
     "factory/operational/revision.py",
     "factory/services/pairs_unit.py",
+    "factory/services/rehearse_move.py",
     "factory/services/writer_service.py",
     "jobs/pipeline.py",
     "jobs/records.py",
@@ -8463,7 +8469,7 @@
     "lib/benchmark/organic-java/README.md",
     "llm-dlc/index.json"
    ],
-   "pagesCount": 9,
+   "pagesCount": 10,
    "records": [
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief-results.md",
     "llm-dlc/loops/in-the-loop-generic-jobs-pipeline-brief.md",
@@ -9493,6 +9499,7 @@
     "factory/operational/test_store.py",
     "factory/test_dark_jobs.py",
     "factory/test_dark_queue.py",
+    "factory/test_layout.py",
     "factory/test_watcher_gates.py",
     "jobs/test_batch.py",
     "jobs/test_delayed_setup.py",
@@ -9541,8 +9548,9 @@
    "code": [
     "engine/timeout_oracle.py",
     "examples/tools/accept.py",
-    "examples/tools/build.py",
+    "examples/tools/example_build.py",
     "examples/tools/targets/workflow_handoff.py",
+    "factory/base/dependencies.py",
     "factory/briefs/brief_queue.py",
     "factory/briefs/machine_budget.py",
     "factory/briefs/queue_keeping.py",
@@ -9561,6 +9569,7 @@
     "factory/services/dark_queue.py",
     "factory/services/python_limit_start.py",
     "factory/services/rehearse_keeper.py",
+    "factory/services/rehearse_move.py",
     "factory/services/watcher_gate_paths.py",
     "factory/services/writer_service.py",
     "jobs/attempts.py",
@@ -9581,6 +9590,7 @@
     "lib/benchmark/external-upgrades/operator/isolation.py",
     "lib/benchmark/external-upgrades/pin.py",
     "lib/benchmark/run.py",
+    "lib/tools/toolchains.py",
     "llm-dlc/tools/feature-loop.sh",
     "llm-dlc/tools/managed_recording.py",
     "llm-dlc/tools/run_common.py",
@@ -9615,7 +9625,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 60,
+   "pagesCount": 61,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -10343,20 +10353,22 @@
     "by": "lib/tools/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py"
+    "lib/tools/test_changed_selection.py",
+    "loops/test_plugin_review.py"
    ],
    "code": [
-    "factory/rules/review_inputs.py"
+    "factory/rules/review_inputs.py",
+    "loops/plugin_review.py"
    ],
    "pages": [
+    "loops/loop-review.toml",
+    "restructure.md",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json",
     "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/receipt.json",
-    "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/spec.json",
-    "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/evidence-notes.md",
-    "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/job.manifest.json"
+    "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/spec.json"
    ],
-   "pagesCount": 9,
+   "pagesCount": 11,
    "records": [],
    "recordsCount": 0
   },
@@ -10402,20 +10414,22 @@
     "by": "lib/tools/test_changed_selection.py"
    },
    "tests": [
-    "lib/tools/test_changed_selection.py"
+    "lib/tools/test_changed_selection.py",
+    "loops/test_plugin_review.py"
    ],
    "code": [
-    "factory/rules/review_inputs.py"
+    "factory/rules/review_inputs.py",
+    "loops/plugin_review.py"
    ],
    "pages": [
+    "loops/loop-review.toml",
+    "restructure.md",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/receipt.json",
     "verification/assembly/attempts/20261203-224012-pr-commons-collect-7-review-389b922a/20261203-224012-pr-commons-collect-7-review-389b922a.001.ab87f0/spec.json",
     "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/receipt.json",
-    "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/spec.json",
-    "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/evidence-notes.md",
-    "verification/projects/apache/commons-collections/731/b76ec29cbf3b5659de244fe643b4875726a8fa49-b0ce37f0d62f0a6efa306d90d446f6d0f9549bdb/job.manifest.json"
+    "verification/assembly/attempts/20261203-224444-pr-commons-imaging-5-review-35063f26/20261203-224444-pr-commons-imaging-5-review-35063f26.001.33961c/spec.json"
    ],
-   "pagesCount": 9,
+   "pagesCount": 11,
    "records": [],
    "recordsCount": 0
   },
@@ -13927,6 +13941,7 @@
    },
    "tests": [
     "factory/test_dark_jobs.py",
+    "factory/test_layout.py",
     "jobs/test_formats.py",
     "jobs/test_release_rehearsal.py",
     "jobs/test_view.py",

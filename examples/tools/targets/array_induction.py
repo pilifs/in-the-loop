@@ -298,7 +298,7 @@ def main(argv):
                         help="prove into a scratch folder and compare with the stored record: exit 0 when the result is "
                              "repeated, whatever its status, and write nothing to the example")
     args = parser.parse_args(argv)
-    import build
+    import example_build as build
 
     (folder,) = build.EXAMPLES.glob(args.example + "-*")
     example = build.load_example(folder)

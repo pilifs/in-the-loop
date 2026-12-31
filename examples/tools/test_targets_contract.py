@@ -35,7 +35,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / "targets/fixtures"))
-import build  # noqa: E402
+import example_build as build  # noqa: E402
 import build_fixtures  # noqa: E402
 import result_format  # noqa: E402
 from targets import interfaces, route, runtime, sidecar, workflow  # noqa: E402

@@ -59,7 +59,7 @@ def matches(state, fields):
 
 
 def exploration(spec, output, dump, code):
-    import build
+    import example_build as build
     violated = re.search(r"^Error: Invariant (\w+) is violated", output, re.M)
     trace = re.findall(r"^State \d+: <[^\n]+>", output, re.M)
     execution, verdict = build.tlc_conclusion(code, output, None, "Model checking completed. No error has been found." in output, violated, trace)

@@ -14,7 +14,7 @@ from project_pr import Problem, atomic_text, folder, public_reason
 
 sys.path.insert(0, str(ROOT / "examples/tools"))
 from targets import public_comparison, workflow
-import build
+import example_build as build
 import result_format
 import project_routing
 import review_findings

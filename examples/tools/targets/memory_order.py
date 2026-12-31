@@ -144,7 +144,7 @@ def run(folder, example, target):
 
 
 def main(argv):
-    import build
+    import example_build as build
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("example")
     parser.add_argument("--check", type=Path, help="rebuild the original classes, rerun the JVM controls and compare the complete receipt")

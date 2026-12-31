@@ -55,7 +55,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import build  # noqa: E402  (TOOL_APPS, proof_options, stage_contracts, app_of, IGNORE)
+import example_build as build  # noqa: E402  (TOOL_APPS, proof_options, stage_contracts, app_of, IGNORE)
 
 REPO = build.REPO
 CHANGES = HERE / "economics"

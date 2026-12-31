@@ -285,7 +285,7 @@ def jdks_of(bound, records):
 
 def claim_record(plan, target_path, bound, records, oracle):
     """The executed claim: the source-level claim bound to the prepared artifacts (the module's docstring)."""
-    import build
+    import example_build as build
     dependencies = [{"revision": revision, "position": i, "role": a.role, "sha256": a.sha256,
                      **({"coordinates": a.coordinates} if a.coordinates else {})}
                     for revision, (_, p, _) in bound.items()
@@ -430,7 +430,7 @@ def expected_sides(target, task, revisions):
 def replay_outcome(plan, target, bound, records, oracle):
     """The flat fields of a replay attempt: execution, expectation, the label, counterexamples and the replay status,
     and each record's entry for records/execution.json."""
-    import build
+    import example_build as build
     task = task_of(target, plan)
     problems, entries = [], []
     usable = []
@@ -806,7 +806,7 @@ def raw_streams(records):
 
 
 def write_bundle(directory, files):
-    import build
+    import example_build as build
     (directory / "records").mkdir()
     artifacts = []
     for name, text in files.items():
@@ -822,7 +822,7 @@ def write_bundle(directory, files):
 def publish(plan, prepared, records, out):
     """workflow.ingest(): the receipt of one attempt at `plan`, or Unsupported when the records can't be bound or the
     receipt doesn't pass check_result(), in which case nothing is published."""
-    import build
+    import example_build as build
     try:
         if not isinstance(plan, interfaces.TaskPlan):
             raise Refused("the plan is not a TaskPlan")

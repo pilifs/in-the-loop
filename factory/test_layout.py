@@ -1,6 +1,7 @@
 """Both layouts of the restructure, before anything moves (base/layout.py)."""
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -183,17 +184,25 @@ class LongRunning(unittest.TestCase):
 
 
 class Rehearsal(unittest.TestCase):
-    def test_a_whole_folder_of_this_checkout_can_move_and_the_answer_names_what_stops_it(self):
+    def test_a_whole_folder_of_this_checkout_can_move(self):
         from factory.services import rehearse_move
         said = rehearse_move.rehearse("factory/operational", "HEAD")
         stops = {name: answer for name, answer in said["checks"].items() if answer is not True}
-        # examples/tools/build.py is imported as `build`, which hides the folder of that name from the whole process.
-        self.assertIn("examples/tools/test_build.py", stops.pop("no other module is called build"))
+        stops.pop("no other module is called build", None)    # that is about the last commit, and the next test asks the files here
         self.assertEqual(stops, {})
         self.assertGreater(said["names"], 20)
         self.assertTrue(any(line.startswith("factory/operational/revision.py") for line in said["byHand"]))
         with self.assertRaisesRegex(ValueError, "no whole-folder move"):
             rehearse_move.rehearse("factory/briefs", "HEAD")
+
+    def test_no_live_tool_imports_a_module_by_the_name_of_a_planned_root_folder(self):
+        """Once such a module is loaded, Python finds nothing below the folder of that name in the same process."""
+        taken = re.compile(rf"^\s*(import ({'|'.join(layout.ROOTS)})(\s*,|\s*$|\s*#|\s+as\b)|from ({'|'.join(layout.ROOTS)}) import)", re.M)
+        for text, hit in (("    import build  # noqa", True), ("from build import x", True), ("import example_build as build", False), ("import build.libs.x", False)):
+            self.assertEqual(bool(taken.search(text)), hit, text)
+        live = [path for top in ("examples/tools", "factory", "jobs", "lib/tools", "llm-dlc/tools", "loops", "engine/python") for path in (ROOT / top).rglob("*.py")]
+        self.assertGreater(len(live), 900)
+        self.assertEqual([path.relative_to(ROOT).as_posix() for path in live if taken.search(path.read_text())], [])
 
 
 if __name__ == "__main__":
