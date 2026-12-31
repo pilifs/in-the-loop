@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T22:48:18.948Z",
-  "duration_seconds": 277975,
+  "ended": "2026-12-31T23:37:50.259Z",
+  "duration_seconds": 280947,
   "stats": {
-    "turns": 21,
-    "api_calls": 678,
-    "tool_calls": 1175,
-    "tool_errors": 17,
-    "compactions": 1,
-    "peak_context_tokens": 545068,
+    "turns": 24,
+    "api_calls": 808,
+    "tool_calls": 1413,
+    "tool_errors": 19,
+    "compactions": 2,
+    "peak_context_tokens": 549515,
     "usage": {
-      "input_tokens": 1234556,
-      "output_tokens": 269979,
-      "cache_read_input_tokens": 182460432,
+      "input_tokens": 1375966,
+      "output_tokens": 306524,
+      "cache_read_input_tokens": 220106551,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 622,
-    "Bash": 534,
+    "exec": 748,
+    "Bash": 646,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,38 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T22:48:18.948Z",
-      "turns": 9,
-      "api_calls": 366,
+      "ended": "2026-12-31T23:25:09.255Z",
+      "turns": 12,
+      "api_calls": 432,
       "usage": {
-        "input_tokens": 475420,
-        "output_tokens": 129627,
-        "cache_read_input_tokens": 87927416,
+        "input_tokens": 547605,
+        "output_tokens": 154825,
+        "cache_read_input_tokens": 122024533,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 477980
+      "peak_context_tokens": 549515
+    },
+    {
+      "index": 2,
+      "started": "2026-12-31T23:25:09.300Z",
+      "ended": "2026-12-31T23:37:50.259Z",
+      "turns": 0,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 69225,
+        "output_tokens": 11347,
+        "cache_read_input_tokens": 3549002,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 74104
     }
   ],
   "log": {
-    "sha256": "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc",
-    "bytes": 8750814,
-    "lines": 5287,
+    "sha256": "dee70997e5e000cbb8d7d75ad6b8680b242c179926641ee9f93e01c480ee2b5b",
+    "bytes": 9932517,
+    "lines": 6288,
     "gzip_bytes": null,
-    "cutId": "f0e3fc388bad166940a4184bded95f536a8e603b0cf998a7354369aa2ecc6340",
+    "cutId": "1699d3481bcde8cc404c7698f654247c8ee49e8dd72af1379bb3bc18575b4c0b",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -238,6 +252,46 @@
       "summary": "Check nested Python ownership and Rust boundaries in both layouts",
       "body": "Extend the shared area map and pinned reader to classify nested production packages and expose uncovered modules. Preserve bare imports, qualified names and forwarding paths across moves. Read Cargo metadata offline to check workspace membership, dependency direction and feature declarations without compiling crates. Leave caller restrictions for M1.6.\n\nM1.5 builds on the dual-layout changes admitted before ee8017ed4ff2. Run fae4b72cb32747c1bc4cef3d02a0973f passed 327 targets with 3480 executed and 13 skipped. All 263 replays agreed. Each of the three new tests passed on its first attempt. Lint, links and inventory checks passed. The slower suite has not run.\n\n- Escapes esc-780586c199b34e0ea63c9da1b6146da6 and esc-eecbcd1f7be54bd3acce972f8d720955. All three flat-module and forwarding guard links matched.",
       "log_sha256": "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc"
+    },
+    {
+      "change_id": "sksrusnktollrpukvxrzpkvtnsuwvmvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve nested package borders through multiple forwarding files",
+      "body": "A simulated move of factory/landing dropped the imports from project_lean and project_review. Resolve each explicit chain to its final module before checking its area. Reject conflicting destinations and cycles while retaining unchanged bare names.\n\nRun 4e0c30802eb14ef786e1756055d115af exposed the dropped edge. The corrected simulation preserved all landing links. Changed run 0b7908167f3444099f540ae88d0c9147 passed 44 targets with one skip and 264 matching replays. The slower suite was not run.\n\n- Escapes esc-3f1b6e35c37047e28860bed4013871c2 and esc-780586c199b34e0ea63c9da1b6146da6. Both forwarding guards matched.",
+      "log_sha256": "4473d12d4d018d34c6a1080b6b63b3980304274bb5964eb81de01a7acf819566"
+    },
+    {
+      "change_id": "xnlkloxrstunszowusmyxxzwuwtoxqpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind the nested forwarding regression to its fix",
+      "body": "Run 0ecdf445635346daa946562edafe7add checked the change and record together against 7022dc7c6e96. All 44 targets passed, with one skip and 264 matching replays.\n\n- Escapes esc-3f1b6e35c37047e28860bed4013871c2 and esc-780586c199b34e0ea63c9da1b6146da6. Both guard links matched.",
+      "log_sha256": "5f99bc4078f7be7e22ef3892205c82cd4c61747e7069305e2aff43ca10c4acc3"
+    },
+    {
+      "change_id": "knxkyxlltnwuwukzuyktkpoktknnqqyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep Rust boundary checks independent and recognize checker shims",
+      "body": "Give offline Cargo metadata 30 seconds and report failed, missing or malformed responses per workspace. Distinguish the old checker link and A3 forwarding workspace from two real candidates. Mark the original M1.5 work done and track pending follow-ups separately.\n\nThe new controls failed on e9aa5b65 in 33c8f2fda8864934b1f96e043e021cf7. Run c6907ad6be3443759d7592800c20f2c3 passed 590 tests and 264 replays. Seven layout cases agreed with the checker reader at 4c627249e2 using a stand-in Git reader. No slower suite ran.\n\n- Escapes esc-3c2579c4651f487ba1d3c613820b9cb2, esc-ec2f77db92fb48b7afd10b205180f7e2 and esc-3f1b6e35c37047e28860bed4013871c2. All three guard links matched.",
+      "log_sha256": "bc7681dc231668a933a7955560d24124ed01fe52eb69f1abff0c211c5366c905"
+    },
+    {
+      "change_id": "wqlonosvyxsnmtwzolzlwmntzswxlwym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link both Rust boundary regressions to the verified fix",
+      "body": "Run 59764113dd9e407ea27c0d2680c6a529 checked the change since e9aa5b65a11e. Both new controls passed on attempt one. All 593 tests and 264 replays passed.\n\n- Escapes esc-3c2579c4651f487ba1d3c613820b9cb2, esc-ec2f77db92fb48b7afd10b205180f7e2 and esc-3f1b6e35c37047e28860bed4013871c2. All three guard links matched.",
+      "log_sha256": "3b99efa060eeec07b3b61bf59c45b6cde8bf7463b3e061a37a642cbb6afa60ed"
+    },
+    {
+      "change_id": "qmrrrzrvnprurtqvvzympsmtnwvtvkqw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the writer line and require a single checker manifest",
+      "body": "Resolve the M1 tracker against the admitted checker plan. Cargo metadata exits 101 from a lib workspace whose only member is the relocated checker outside that root. It succeeds at the moved package. Remove the forwarding exception, keep directory links distinct, and check duplicate manifests before starting Cargo.\n\nThe replacement guard failed with the exception in 23d357cdb90342ef876fa97beb0cb134 and passed in db9636c381534926a528f15e8f3767c5. Merge run d3a5fe3aeb614467a1d4adf9e9300d86 passed all 383 targets and 264 replays against 2aa3bf122296 and 296cbd5b5b40. Ruff, tier inventory, guide links and the retired register passed. The slower suite was not run.\n\n- Escapes esc-3c2579c4651f487ba1d3c613820b9cb2, esc-3f1b6e35c37047e28860bed4013871c2, esc-ec2f77db92fb48b7afd10b205180f7e2 and esc-780586c199b34e0ea63c9da1b6146da6 passed on the first attempt for process errors, forwarding, manifest selection and layout. Across both parents 39 guards matched, 29 were time-filtered and one file was outside the selected tests.",
+      "log_sha256": "dee70997e5e000cbb8d7d75ad6b8680b242c179926641ee9f93e01c480ee2b5b"
     }
   ],
   "logs": {
@@ -418,6 +472,51 @@
       "lines": 5287,
       "gzip_bytes": null,
       "cutId": "f0e3fc388bad166940a4184bded95f536a8e603b0cf998a7354369aa2ecc6340",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "4473d12d4d018d34c6a1080b6b63b3980304274bb5964eb81de01a7acf819566": {
+      "url": null,
+      "bytes": 9049536,
+      "lines": 5488,
+      "gzip_bytes": null,
+      "cutId": "f685e4148d9d86b31a03845cd4d83ac7554e05bab26bc9bab4e3a93911dd7065",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "5f99bc4078f7be7e22ef3892205c82cd4c61747e7069305e2aff43ca10c4acc3": {
+      "url": null,
+      "bytes": 9075594,
+      "lines": 5520,
+      "gzip_bytes": null,
+      "cutId": "e7d380666abc2914f803ac39e0f3ab43f207f76de0af8c95a503585ddc8b08d8",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "bc7681dc231668a933a7955560d24124ed01fe52eb69f1abff0c211c5366c905": {
+      "url": null,
+      "bytes": 9329257,
+      "lines": 5724,
+      "gzip_bytes": null,
+      "cutId": "a158e739903ecabd10a1df935dc74377c43c226c514767c5801dfc93d8e89bc8",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "3b99efa060eeec07b3b61bf59c45b6cde8bf7463b3e061a37a642cbb6afa60ed": {
+      "url": null,
+      "bytes": 9357831,
+      "lines": 5750,
+      "gzip_bytes": null,
+      "cutId": "4e25cddfca2393f3bed57fec3a77caa60dc7930b15b730f33676e9430380383f",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "dee70997e5e000cbb8d7d75ad6b8680b242c179926641ee9f93e01c480ee2b5b": {
+      "url": null,
+      "bytes": 9932517,
+      "lines": 6288,
+      "gzip_bytes": null,
+      "cutId": "1699d3481bcde8cc404c7698f654247c8ee49e8dd72af1379bb3bc18575b4c0b",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

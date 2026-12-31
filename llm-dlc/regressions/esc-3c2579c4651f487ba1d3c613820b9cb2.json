@@ -1,0 +1,43 @@
+{
+  "id": "esc-3c2579c4651f487ba1d3c613820b9cb2",
+  "date": "2026-12-31",
+  "stage": "review",
+  "classification": "escape",
+  "head": "e9aa5b65a11e386ac9edb01027e41f584f63f173",
+  "firstFailure": "e9aa5b65a11e386ac9edb01027e41f584f63f173",
+  "component": "Rust workspace borders",
+  "paths": [
+    "factory/rust_borders.py",
+    "factory/test_borders.py"
+  ],
+  "symptom": "Both FileNotFoundError and TimeoutExpired escaped check after the first workspace.",
+  "expected": "Report a bounded diagnostic for each affected workspace and continue checking the rest.",
+  "evidence": "factory/README.md#rechecking-cargo-workspace-selection",
+  "next": "Check process launch failures and timeouts as well as nonzero exits for every workspace.",
+  "invariant": "Report a bounded diagnostic for each affected workspace and continue checking the rest.",
+  "cause": "Only an unsuccessful process exit was handled.",
+  "miss": "missing scenario",
+  "whyMissed": "The first control used a running Cargo process.",
+  "lesson": "Check process launch failures and timeouts as well as nonzero exits for every workspace.",
+  "strategy": "build-boundaries",
+  "guards": [
+    {
+      "selector": "factory/test_borders.py::Borders.test_metadata_process_failure_does_not_hide_the_other_workspace",
+      "strategy": "unit",
+      "claim": "Report a bounded diagnostic for each affected workspace and continue checking the rest.",
+      "control": "The second workspace still reports its independent failure.",
+      "reason": "The dependency replay starts after workspace selection and successful execution of Cargo.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rechecking-cargo-workspace-selection"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rechecking-cargo-workspace-selection",
+    "failure": "Both FileNotFoundError and TimeoutExpired escaped check after the first workspace.",
+    "fixed": "Report a bounded diagnostic for each affected workspace and continue checking the rest."
+  },
+  "fix": "07a0a9b4ff15f22a008cc10132a078b798abff8f"
+}
