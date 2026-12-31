@@ -459,9 +459,9 @@ the same command without `--dry-run`.
   A private package inherits the nearest named area. A new top-level area under `factory/` or
   `build/` needs an explicit owner. The check names unassigned modules and compares owners with
   the [pinned reader](base/deprecation.py). Bare imports under `lib/tools` and `jobs` keep the same
-  names under `build/checks` and `build/jobs`. The check follows declared forwarders and static
-  imports. It skips generated directories, tests other than the test runner and archived verification
-  data. Dynamic dispatch is outside this check.
+  names under `build/checks` and `build/jobs`. The check follows chains of declared forwarders
+  to the final owner and rejects cycles and conflicting destinations. It skips generated directories,
+  tests other than the test runner and archived verification data. Dynamic dispatch is outside this check.
 - The [Rust reader](rust_borders.py) expects one location for each workspace in the
   [layout table](base/layout.py). It uses `cargo metadata --format-version 1 --no-deps --locked --offline`
   without compiling or running build scripts. It checks member identities, local dependency directions,
@@ -473,6 +473,15 @@ the same command without `--dry-run`.
 
 Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
 without starting Cargo.
+
+#### Rechecking a nested move
+
+When a package already has old launchers, compare all resolved import edges before and after a
+simulated move. At `fa2586e74028`, moving `factory/landing` in a disposable copy dropped two
+links from the graph. The flat names `commit_writer` and `writer_workspace` still pointed to
+the previous package. The new [nested forwarding test](test_borders.py) reproduced the lost
+edge in `4e0c30802eb14ef786e1756055d115af`. It passed in `8f60fb68d1434494b5e0247f81570e3b`
+and the simulation preserved both links. This comparison checks static ownership only.
 
 ## The dark run
 

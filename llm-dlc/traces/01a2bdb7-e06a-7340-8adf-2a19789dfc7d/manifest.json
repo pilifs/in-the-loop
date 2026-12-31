@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T22:48:18.948Z",
-  "duration_seconds": 277975,
+  "ended": "2026-12-31T22:57:03.601Z",
+  "duration_seconds": 278500,
   "stats": {
-    "turns": 21,
-    "api_calls": 678,
-    "tool_calls": 1175,
+    "turns": 22,
+    "api_calls": 703,
+    "tool_calls": 1222,
     "tool_errors": 17,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 1234556,
-      "output_tokens": 269979,
-      "cache_read_input_tokens": 182460432,
+      "input_tokens": 1266393,
+      "output_tokens": 277922,
+      "cache_read_input_tokens": 194852461,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 622,
-    "Bash": 534,
+    "exec": 646,
+    "Bash": 557,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T22:48:18.948Z",
-      "turns": 9,
-      "api_calls": 366,
+      "ended": "2026-12-31T22:57:03.601Z",
+      "turns": 10,
+      "api_calls": 391,
       "usage": {
-        "input_tokens": 475420,
-        "output_tokens": 129627,
-        "cache_read_input_tokens": 87927416,
+        "input_tokens": 507257,
+        "output_tokens": 137570,
+        "cache_read_input_tokens": 100319445,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 477980
+      "peak_context_tokens": 509591
     }
   ],
   "log": {
-    "sha256": "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc",
-    "bytes": 8750814,
-    "lines": 5287,
+    "sha256": "4473d12d4d018d34c6a1080b6b63b3980304274bb5964eb81de01a7acf819566",
+    "bytes": 9049536,
+    "lines": 5488,
     "gzip_bytes": null,
-    "cutId": "f0e3fc388bad166940a4184bded95f536a8e603b0cf998a7354369aa2ecc6340",
+    "cutId": "f685e4148d9d86b31a03845cd4d83ac7554e05bab26bc9bab4e3a93911dd7065",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -238,6 +238,14 @@
       "summary": "Check nested Python ownership and Rust boundaries in both layouts",
       "body": "Extend the shared area map and pinned reader to classify nested production packages and expose uncovered modules. Preserve bare imports, qualified names and forwarding paths across moves. Read Cargo metadata offline to check workspace membership, dependency direction and feature declarations without compiling crates. Leave caller restrictions for M1.6.\n\nM1.5 builds on the dual-layout changes admitted before ee8017ed4ff2. Run fae4b72cb32747c1bc4cef3d02a0973f passed 327 targets with 3480 executed and 13 skipped. All 263 replays agreed. Each of the three new tests passed on its first attempt. Lint, links and inventory checks passed. The slower suite has not run.\n\n- Escapes esc-780586c199b34e0ea63c9da1b6146da6 and esc-eecbcd1f7be54bd3acce972f8d720955. All three flat-module and forwarding guard links matched.",
       "log_sha256": "92166cbc698b3dca15343146dc4752e2bbc750db8013b72ea9e5adc179e8d3cc"
+    },
+    {
+      "change_id": "sksrusnktollrpukvxrzpkvtnsuwvmvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve nested package borders through multiple forwarding files",
+      "body": "A simulated move of factory/landing dropped the imports from project_lean and project_review. Resolve each explicit chain to its final module before checking its area. Reject conflicting destinations and cycles while retaining unchanged bare names.\n\nRun 4e0c30802eb14ef786e1756055d115af exposed the dropped edge. The corrected simulation preserved all landing links. Changed run 0b7908167f3444099f540ae88d0c9147 passed 44 targets with one skip and 264 matching replays. The slower suite was not run.\n\n- Escapes esc-3f1b6e35c37047e28860bed4013871c2 and esc-780586c199b34e0ea63c9da1b6146da6. Both forwarding guards matched.",
+      "log_sha256": "4473d12d4d018d34c6a1080b6b63b3980304274bb5964eb81de01a7acf819566"
     }
   ],
   "logs": {
@@ -418,6 +426,15 @@
       "lines": 5287,
       "gzip_bytes": null,
       "cutId": "f0e3fc388bad166940a4184bded95f536a8e603b0cf998a7354369aa2ecc6340",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "4473d12d4d018d34c6a1080b6b63b3980304274bb5964eb81de01a7acf819566": {
+      "url": null,
+      "bytes": 9049536,
+      "lines": 5488,
+      "gzip_bytes": null,
+      "cutId": "f685e4148d9d86b31a03845cd4d83ac7554e05bab26bc9bab4e3a93911dd7065",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

@@ -61,9 +61,34 @@ def _name(root, path):
     return module(path.parent.relative_to(root).as_posix(), path.stem)
 
 
+def destinations(aliases):
+    """Resolve each forwarding chain once. Moving a bare module can preserve its import name."""
+    resolved = {}
+    for name in aliases:
+        route = set()
+        target = name
+        while target in aliases and target not in resolved and aliases[target] != target:
+            if target in route:
+                raise ValueError(f"circular module forwarding at {target}")
+            route.add(target)
+            target = aliases[target]
+        resolved[name] = resolved.get(target, target)
+        resolved.update(dict.fromkeys(route, resolved[name]))
+    return resolved
+
+
+def _aliases(root, forwards):
+    aliases = {}
+    for path, target in forwards.items():
+        name = _name(root, path)
+        if aliases.setdefault(name, target) != target:
+            raise ValueError(f"conflicting forwarders for {name}")
+    return destinations(aliases)
+
+
 def moved(root: Path = ROOT) -> dict[str, str]:
     """The old names that still work, with the module that each one stands for."""
-    return {_name(root, path): target for path, target in _forwards(root).items()}
+    return _aliases(root, _forwards(root))
 
 
 def _names(root: Path, sources, old):
@@ -103,7 +128,7 @@ def _graph(root):
     sources = list(_sources(root))
     forwards = _forwards(root, sources)
     files = list(_names(root, sources, forwards))
-    old = {_name(root, path): target for path, target in forwards.items()}
+    old = _aliases(root, forwards)
     known, found = {}, set()
     for name, area, path in files:
         if name in known and known[name] != area:

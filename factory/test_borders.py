@@ -51,7 +51,7 @@ class Borders(unittest.TestCase):
         self.assertEqual(moved["sync_commands.writer"], "factory.older.sync_commands.writer")
         for name, new in left.items():
             text = name.read_text()
-            self.assertIn(new, there, name)
+            self.assertIn(moved.get(new, new), there, name)
             self.assertIn(new, set(map(borders._named, borders.used(text))), name)
             self.assertLess(text.count("\n"), 14, f"{name}: the code belongs into {new}")
 
@@ -115,6 +115,31 @@ class Borders(unittest.TestCase):
                     self.assertEqual(tree.area(caller), borders.FOLDERS[old])
                     users = deprecation.inventory(tree, entry)["callers"]
                     self.assertIn((caller, alias, entry), {(r["caller"], r.get("alias"), r.get("target")) for r in users})
+
+    # guards: esc-3f1b6e35c37047e28860bed4013871c2
+    def test_preexisting_forward_preserves_the_edge_after_another_move(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            files = {
+                "factory/base/private/reader.py": "from legacy import read",
+                "llm-dlc/tools/legacy.py": '"""Moved to factory/landing/nested/reader.py."""',
+                "factory/landing/nested/reader.py": "",
+            }
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            caller = "factory.base.private.reader"
+            self.assertEqual(borders.wrong(root), {(caller, "factory.landing.nested.reader")})
+            new = root / "build/landing/nested/reader.py"
+            new.parent.mkdir(parents=True)
+            new.touch()
+            (root / "factory/landing/nested/reader.py").write_text('"""Moved to build/landing/nested/reader.py."""')
+            self.assertEqual(borders.wrong(root), {(caller, "build.landing.nested.reader")})
+            self.assertEqual(borders.moved(root)["legacy"], "build.landing.nested.reader")
+            (root / "factory/landing/nested/reader.py").write_text('"""Moved to factory/landing/other.py."""')
+            (root / "factory/landing/other.py").write_text('"""Moved to factory/landing/nested/reader.py."""')
+            with self.assertRaisesRegex(ValueError, "circular module forwarding"):
+                borders.links(root)
 
     def test_a_new_package_needs_an_owner_and_generated_files_stay_out(self):
         with tempfile.TemporaryDirectory() as tmp:

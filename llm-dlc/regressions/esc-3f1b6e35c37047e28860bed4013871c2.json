@@ -1,0 +1,42 @@
+{
+  "id": "esc-3f1b6e35c37047e28860bed4013871c2",
+  "stage": "review",
+  "classification": "escape",
+  "date": "2026-12-31",
+  "head": "fa2586e740286e664c8e570983112d507238ae8c",
+  "firstFailure": "fa2586e740286e664c8e570983112d507238ae8c",
+  "component": "Nested Python import borders",
+  "paths": [
+    "factory/borders.py",
+    "factory/test_borders.py"
+  ],
+  "symptom": "A simulated landing package move lost two imports through existing flat launchers.",
+  "evidence": "factory/README.md#rechecking-a-nested-move",
+  "expected": "The border graph keeps every edge to a known module through multiple explicit forwards.",
+  "invariant": "A second location change cannot remove a resolved import from the area check.",
+  "cause": "The graph followed only the first forwarding header, then filtered the intermediate name out as an alias.",
+  "miss": "missing scenario",
+  "whyMissed": "The fixture moved a module with no previous forwarding file.",
+  "lesson": "Compare all resolved edges across a move including callers of earlier names.",
+  "next": "Compare every edge, including imports through existing launchers, when rehearsing a nested move.",
+  "strategy": "build-boundaries",
+  "guards": [
+    {
+      "selector": "factory/test_borders.py::Borders.test_preexisting_forward_preserves_the_edge_after_another_move",
+      "strategy": "unit",
+      "claim": "Retain the same prohibited import from a nested package after a second move.",
+      "control": "A direct forward works and a cycle is refused.",
+      "reason": "The replay assumes the reader found the old launcher and intermediate package.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rechecking-a-nested-move"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rechecking-a-nested-move",
+    "failure": "The link disappeared after the second move.",
+    "fixed": "The same caller still reaches the final owner."
+  }
+}

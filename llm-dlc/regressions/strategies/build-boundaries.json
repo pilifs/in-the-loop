@@ -5,6 +5,21 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "Resolve a second move through the previous name without losing incoming links.",
+      "tests": ["replay:build-boundaries:made-up/forwarding"],
+      "rule": "factory/borders.py::destinations",
+      "origin": "synthetic",
+      "expected": "Every alias of the old landing package names the final module. An unchanged bare name still resolves to itself."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "The nested package border check still sees the same caller after a second move.",
+      "tests": ["factory/test_borders.py::Borders.test_preexisting_forward_preserves_the_edge_after_another_move"],
+      "reason": "The alias replay does not discover files or exercise the import graph and area order.",
+      "alternative": "replay:build-boundaries:made-up/forwarding"
+    },
+    {
+      "strategy": "replay",
       "claim": "Inherit area ownership and preserve bare Python module names across moves.",
       "rule": "factory/base/area_map.py::owner",
       "origin": "synthetic",
