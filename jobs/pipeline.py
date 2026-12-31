@@ -114,7 +114,7 @@ worker_slots = records.load("jobs_worker_slots", Path(__file__).resolve().parent
 runner_capacity = records.load("jobs_runner_capacity", Path(__file__).resolve().parent / "runner_capacity.py")
 # A manifest's rows as ordinary jobs, and the map from rows to jobs.
 batch = records.load("jobs_batch", Path(__file__).resolve().parent / "batch.py")
-from factory.base import own_code
+from factory.base import decided, own_code
 from factory.base.person import at_terminal as person_at_terminal
 import storage
 import storage_cli
@@ -128,6 +128,7 @@ import step_tools
 import admission_history
 import admission_look
 import brief_source
+import workload_services
 import held_back
 
 assembly_capacity = records.load("assembly_capacity", Path(__file__).resolve().parent / "assembly_capacity.py")
@@ -616,9 +617,36 @@ def workload(name):
         adapter = None
         if re.fullmatch(r"[a-z][a-z0-9_]*", name or "") and path.is_file():
             adapter = records.load(f"jobs_workload_{name}", path)
-            adapter.core = sys.modules[__name__]
+            adapter.services = SERVICES
         _WORKLOADS[name] = adapter
     return _WORKLOADS[name]
+
+
+def load_workloads():
+    """Load every job type before a runner starts its first job. A landing changes the files under a runner that is at work, and
+    its own code must never meet a newer adapter. One that can't be loaded stops its own jobs and no others."""
+    for name in workload_names():
+        try:
+            workload(name)
+        except Exception as e:  # noqa: BLE001
+            _WORKLOADS[name] = None
+            print(f"jobs/workloads/{name}.py can't be loaded, and its jobs wait: {type(e).__name__}: {e}", flush=True)
+
+
+def workload_names():
+    return sorted(path.stem for path in (Path(__file__).resolve().parent / "workloads").glob("*.py"))
+
+
+# What every adapter gets of this module, and for one job `Runner.services_for`. Each name is looked up when it is used.
+SERVICES = workload_services.Services(
+    scan_log=lambda log, patterns: scan_log(log, patterns),
+    signal_verdicts=lambda steps: signal_verdicts(steps),
+    first_line=lambda command: first_line(command),
+    find_command=lambda name: shutil.which(name, path=sandbox.runner_path()),
+    read_git=lambda *args: git(*args, check=False),
+    root=lambda: ROOT,
+    generic=lambda: workload("generic"),
+    readiness_receipt=lambda store, key: readiness.Store(store or DEFAULTS["runner"]["readiness_dir"]).receipt(key))
 
 
 def workload_name(job) -> str:
@@ -635,7 +663,11 @@ def workload_of(job):
 
 def example_job_parts(example_id, task=None):
     """The parts of a job that runs a numbered example (`submit --example`): the verification workload's."""
-    return workload("verification").example_job_parts(example_id, task)
+    adapter = workload(FIRST_FORMAT_WORKLOAD)
+    if adapter is None:
+        sys.exit(f"example {example_id}: this checkout lacks jobs/workloads/{FIRST_FORMAT_WORKLOAD}.py, which knows what a numbered "
+                 "example runs")
+    return adapter.example_job_parts(example_id, task)
 
 
 # Small helpers
@@ -1623,10 +1655,47 @@ def rehearsal_hold(job):
     if workload_name(job) == "release_rehearsal":
         return f"operator selection required: python3 jobs/pipeline.py run --release-rehearsal {job['id']}"
     # The earlier jobs asked an isolated export to open the host checkout.
-    if (job.get("case") == "event-driven-commits" and workload_name(job) == "generic"
-            and any(isinstance(s, dict) and workload("release_rehearsal").COMMAND.fullmatch(str(s.get("run")))
-                    for s in job.get("steps") or [])):
-        return "legacy rehearsal requires a replacement with the release_rehearsal workload"
+    if job.get("case") == "event-driven-commits" and workload_name(job) == "generic":
+        if (adapter := workload("release_rehearsal")) is None:
+            return "without jobs/workloads/release_rehearsal.py nothing says whether this is a legacy rehearsal"
+        if any(isinstance(s, dict) and adapter.COMMAND.fullmatch(str(s.get("run"))) for s in job.get("steps") or []):
+            return "legacy rehearsal requires a replacement with the release_rehearsal workload"
+
+
+def admit_rehearsal(args, isolation):
+    """Pin the single rehearsal that the operator selected, in the integration checkout, before it is claimed."""
+    if not person_at_terminal():
+        raise SystemExit("run --release-rehearsal needs the operator's terminal")
+    if args.ids or args.watch or args.rev or args.min_priority is not None or args.state_dir:
+        raise SystemExit("--release-rehearsal takes one job on the integration line with no other selections")
+    if isolation != "systemd":
+        raise SystemExit("release rehearsal requires systemd resource limits")
+    ident = args.release_rehearsal
+    if not re.fullmatch(r"\d{8}-\d{6}-[a-z0-9][a-z0-9-]{0,60}", ident):
+        raise SystemExit("expected one rehearsal job ID")
+    if (adapter := workload("release_rehearsal")) is None:
+        raise SystemExit("this checkout has no jobs/workloads/release_rehearsal.py")
+    tip = default_rev()
+    root = run_quiet(["jj", "--ignore-working-copy", "workspace", "root", "--name", "default"], cwd=CODE)
+    if (root.returncode or not root.stdout.strip() or Path(root.stdout.strip()).resolve() != CODE
+            or ROOT.resolve() != CODE or resolve("refs/itl/writer/v1/line") != tip):
+        raise SystemExit("start the rehearsal from the refreshed integration checkout")
+    files = [data for kind in ("flat", "shards") if (data := show(tip, layout.job_rel(ident, kind)))]
+    if len(files) != 1:
+        raise SystemExit("the selected rehearsal needs one committed specification on the integration line")
+    job = json.loads(files[0])
+    if job.get("id") != ident or validate(job, "job.schema.json"):
+        raise SystemExit("invalid rehearsal job")
+    try:
+        base, head = adapter.selection(job)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    if base == head or any(git("merge-base", "--is-ancestor", a, b, check=False).returncode
+                           for a, b in ((base, head), (head, tip))):
+        raise SystemExit("the rehearsal needs an ordered range on the integration line")
+    print(f"Rehearsing {base} through {head} on disposable destinations", flush=True)
+    args.rev, args.ids = tip, [ident]
+    return job
 
 
 def storage_service_step(job, step):
@@ -2254,7 +2323,101 @@ class Runner:
         return out
 
     def reservation(self, job, job_plan, source):
-        return workload_of(job).reservation(self, job, job_plan, source)
+        return workload_of(job).reservation(self.services_for(job), job, job_plan, source)
+
+    def services_for(self, job, work=None, result=None, entry=None):
+        """What the job's workload may ask of this runner (workload_services.py): with ENTRY for a job that has started."""
+        started = {} if entry is None else {
+            "run_first": lambda name, command, env, timeout: self.run_first(job, work, result, entry, name, command, env, timeout),
+            "allow_reading": lambda path: entry.get("alone") and entry.setdefault("readonly", []).append(path)}
+        if workload_name(job) == "resolution" and work is not None:
+            started["fetch_access"] = lambda: self.fetch_access(job, work)
+        return workload_services.JobServices(self.state, self.runner["build_memory"], **started)
+
+    def run_first(self, job, work, result, entry, name, command, env, timeout):
+        """A command that a job's workload needs before the steps, such as the build of a tool: in a scope of its own, under the
+        runner's limits, stopped with the job, and recorded as step 0."""
+        log = entry["attempt"].run_dir / "logs" / f"0-{slug(name, 30)}.log"
+        step = Step(f"vjob-{scope_id(result['id'])}-build", self.isolation, max(entry["cpus"], 1),
+                    max(entry["memory"], self.runner["build_memory"]), self.runner["stall_window"],
+                    self.runner["max_timeout"], self.runner["job_oom_score_adj"])
+        entry["steps"].append(step)
+        outcome = step.run(command, work, env, log, log.with_suffix(".stats"), self.wrapper, timeout)
+        record = self.step_record({"name": name, "run": command, "cwd": "."}, 0, outcome, log, workload_of(job))
+        record["status"] = "passed" if outcome["exitCode"] == 0 else ("out-of-memory" if outcome["oomKills"] else "failed")
+        result["steps"].append(record)
+        return record
+
+    def fetch_access(self, job, work) -> dict:
+        """The runner's authorisation to fetch, as a resolution job's steps read it: the store's place, the sources that the
+        settings allow, and how they are asked. `services_for` gives it to no other kind of job."""
+        settings, env = self.runner, {}
+        env["ITL_READINESS_STORE"] = str(settings["readiness_dir"])
+        if settings.get("data_root"):
+            env["ITL_RESOLUTION_WORK"] = str(work.parent / "resolution")
+            env["ITL_STORAGE_ACCESS"] = storage.ORDINARY
+        claim_path = self.state / "claims" / job["id"]
+        if claim_path.is_file():
+            claim = json.loads(claim_path.read_bytes())
+            if claim.get("generation") and "resources" in claim:
+                env.update(ITL_DOWNLOAD_STATE=str(self.state), ITL_DOWNLOAD_CLAIM=claim["generation"])
+        early = (getattr(self, "running", {}).get(job["id"]) or {}).get("earlySetup", False)
+        env["ITL_FETCH_ALLOW"] = json.dumps(settings["fetch_allow"])
+        # How it asks: per-host concurrency, per-host gaps, miss-cache TTL, and warning thresholds (readiness.FETCH_RULE).
+        default_rule = readiness.FETCH_RULE
+        env["ITL_FETCH_RULE"] = json.dumps({
+            "gap": settings["fetch_gap"],
+            "perHost": settings.get("fetch_per_host", default_rule["perHost"]),
+            "cdnPerHost": settings.get("fetch_cdn_per_host", default_rule["cdnPerHost"]),
+            "cdnGap": settings.get("fetch_cdn_gap", default_rule["cdnGap"]),
+            "cdnHosts": settings.get("fetch_cdn_hosts", default_rule["cdnHosts"]),
+            "hostLimits": settings.get("fetch_host_limits", default_rule["hostLimits"]),
+            "hostGaps": settings.get("fetch_host_gaps", default_rule["hostGaps"]),
+            "absentTtl": settings.get("fetch_absent_ttl", default_rule["absentTtl"]),
+            "warnFiles": settings["fetch_warn_files"],
+            "warnBytes": settings["fetch_warn_bytes"],
+            "local": settings["fetch_local"],
+            "slots": settings["fetch_slots"] - int(early),
+            "unlisted": settings["fetch_unlisted"],
+        })
+        # The stand-ins a person approved for repositories that are gone (`pipeline.py sources replace`), by the address
+        # an operation names: the resolver and the door ask them in the repository's place (readiness.replacements).
+        if settings.get("fetch_replace"):
+            env["ITL_FETCH_REPLACE"] = json.dumps(settings["fetch_replace"])
+        folder = decision_folder(self.state)
+        with decided.recording(folder, "sources/lists", job["id"]):
+            lists, digest = readiness.lists_in_force(settings["fetch_allow"], json.loads(env["ITL_FETCH_RULE"]),
+                                                     settings.get("fetch_replace") or {})
+            decided.save(folder, "sources/lists", digest, lists, {"job": job["id"]})
+        if os.environ.get("ITL_FETCH_QUEUE"):      # another queue than the machine's own (a test's)
+            env["ITL_FETCH_QUEUE"] = os.environ["ITL_FETCH_QUEUE"]
+        return env
+
+    def launch_rehearsal(self, job, source, work, attempt):
+        """The command and the environment of the operator's rehearsal. They hold the installed tool and the two selected commits,
+        and nothing that the job brings."""
+        adapter = workload_of(job)
+        if job != self.release_job or self.isolation != "systemd":
+            raise ValueError("release rehearsal differs from the operator's selection")
+        base, head = adapter.selection(job)
+        if not re.fullmatch("[0-9a-f]{40}", source):
+            raise ValueError("the rehearsal needs an exact source commit")
+        script = CODE / adapter.SCRIPT
+        if script.resolve() != script or script.read_bytes() != show(source, adapter.SCRIPT):
+            raise ValueError("installed rehearsal tool differs from the job source")
+        target = work / adapter.OUTPUT
+        if target.resolve() != target or target.exists() or target.is_symlink():
+            raise ValueError("rehearsal needs a fresh output file in the empty attempt")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("VERIFY_", "PYTHON"))
+               and k not in ("BASH_ENV", "ENV", "CDPATH")}
+        if "storage" in attempt.record:
+            scratch = attempt.bulk / "tmp" / "rehearsal"
+            scratch.mkdir(mode=0o700, parents=True)
+            env.update(TMPDIR=str(scratch), XDG_CACHE_HOME=str(scratch))
+        env.update(VERIFY_RUNNER_ROOT=str(CODE), VERIFY_SOURCE_COMMIT=source,
+                   VERIFY_CPUS=str(plan(job, self.config)["cpus"]))
+        return shlex.join(adapter.command(sys.executable, script, base, head, target)), env
 
     def known(self, *, staged_away=None):
         """What is known of every job right now, for the prerequisites of the ones that wait."""
@@ -2541,9 +2704,6 @@ class Runner:
         thread.start()
         return True
 
-    def jvmcontract_cached(self, source):
-        return workload("verification").jvmcontract_cached(self, source)
-
     def execute(self, job, path, source, job_plan, entry):
         """Run a job, and never leave it claimed and counted as running: whatever the run of it raises outside the
         steps' own guard (a full disk while its result is written, a field of its file nobody foresaw), the job is
@@ -2787,7 +2947,7 @@ class Runner:
             return
         if workload_name(job) == "release_rehearsal":
             # Start with an empty output tree. No submitted code or links enter the host step.
-            entry["rehearsal"] = workload_of(job).launch(self, job, source, work, entry["attempt"])
+            entry["rehearsal"] = self.launch_rehearsal(job, source, work, entry["attempt"])
             return
         unpack(source, work)
         if job.get("resultInputs"):
@@ -2812,7 +2972,7 @@ class Runner:
         if not self.lay_readiness(job, result, entry):
             return
         entry["stage"] = "prepare workload"
-        adapter.prepare(self, job, source, work, result, entry)
+        adapter.prepare(self.services_for(job, work, result, entry), job, source, work, result)
 
     def lay_readiness(self, job, result, entry) -> bool:
         """For each readiness prerequisite: the bundle is read in full against its receipt (one that changed since
@@ -2915,7 +3075,7 @@ class Runner:
         limit_mb = result["limits"]["memoryLimitBytes"] // (1024 * 1024)
         env = dict(os.environ)
         env["PATH"] = sandbox.runner_path()
-        workload_of(job).step_env(self, job, result, work, env)   # what the job's kind of work needs in every step
+        workload_of(job).step_env(self.services_for(job, work), job, result, work, env)   # what the job's kind of work needs in every step
         env.update({"VERIFY_JOB_ID": job["id"], "VERIFY_CPUS": f"{result['limits']['cpus']:g}",
                     "VERIFY_MEMORY_LIMIT_MB": str(limit_mb), "VERIFY_WORKDIR": str(work),
                     "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
@@ -2983,7 +3143,7 @@ class Runner:
                             "ITL_STORAGE_ACCESS": storage.ORDINARY,
                             "VERIFY_JOB_ID": job["id"], "VERIFY_SOURCE_COMMIT": result["sourceCommit"],
                             "VERIFY_ATTEMPT_ID": entry["attempt"].id, "TMPDIR": str(entry["attempt"].bulk / "tmp")}
-                workload_of(job).step_env(self, job, result, work, step_env)
+                workload_of(job).step_env(self.services_for(job, work), job, result, work, step_env)
 
             if entry.get("alone") and not service and (network == "none" or entry.get("storageLease")):
                 # A job on prepared inputs (it needs a readiness): an empty home and /tmp of this step's own, its work
@@ -3089,8 +3249,8 @@ class Runner:
                 roles["interpretation"]["state"] = "completed"
             failed = failed or record["status"] != "passed"
 
-    def step_record(self, spec, index, outcome, log, adapter=None):
-        signals, counts, lines = (adapter or workload(FIRST_FORMAT_WORKLOAD)).scan(log)
+    def step_record(self, spec, index, outcome, log, adapter):
+        signals, counts, lines = adapter.scan(log)
         return {"index": index, "name": spec.get("name") or f"step {index}", "run": spec["run"],
                 "cwd": spec.get("cwd", "."), "status": None, **outcome,
                 "log": {"path": f"logs/{log.name}", "lines": lines}, "signalCounts": counts, "signals": signals,
@@ -4184,9 +4344,10 @@ def handed_over(runner, landed):
 def cmd_run(args):
     config = load_config(args)
     isolation = isolation_of(config["runner"])
+    load_workloads()
     selected = None
     if getattr(args, "release_rehearsal", None) is not None:
-        selected = workload("release_rehearsal").admit(args, isolation)
+        selected = admit_rehearsal(args, isolation)
         # A one-shot operator run must report its own result even if the checkout
         # advanced while it ran. Never replace it with a second runner.
         config["runner"]["handover"] = "off"
@@ -5549,12 +5710,6 @@ def cmd_prioritize(args):
     return 0
 
 
-def collectors_own():
-    """What a commit of collected results holds besides the outputs applied: the records' folder, and what the
-    workloads' hooks after a collect regenerate (the verification workload's examples table)."""
-    return (HERE, *workload("verification").COLLECTORS_OWN)
-
-
 def collects_own():
     """The places in this folder that the job tools write and no person or agent writes by hand: the results and
     their indexes, the jobs (a resubmitted one is the collector's own), the priorities, the batches' maps, the
@@ -5564,7 +5719,7 @@ def collects_own():
 
 def cmd_commit_paths(args):
     """What a commit of collected results holds, one path a line, for `sync.py commit --only`: the places in this
-    folder that the job tools write (collects_own), the examples table that collecting regenerates, and the outputs
+    folder that the job tools write (collects_own), what the hooks regenerated after those results were collected (collect_hooks), and the outputs
     applied for each result that is not committed yet, wherever they are. Anything else changed in the working
     copy is another session's, and a commit of these paths alone leaves it where it is.
 
@@ -5574,7 +5729,7 @@ def cmd_commit_paths(args):
     work on, a run's own scripts) was still named. Now nothing hand-written is. The findings page is named with
     --findings, by the session that wrote in it."""
     own = collects_own()
-    paths = [*own, *collectors_own()[1:]]
+    paths, pending = [*own], []
     proc = run_quiet(["jj", "diff", "--name-only", HERE], cwd=ROOT) if (ROOT / ".jj").exists() and shutil.which("jj") \
         else run_quiet(["git", "status", "--porcelain", "--untracked-files=all", HERE], cwd=ROOT)
     names = [line.split()[-1] for line in proc.stdout.splitlines() if line.strip()]
@@ -5589,9 +5744,13 @@ def cmd_commit_paths(args):
             applied = (json.loads((ROOT / folder / "result.json").read_text()).get("collected") or {}).get("applied") or []
         except (OSError, ValueError):
             continue
+        pending += applied
         paths += [a for a in applied if a not in paths and not any(a == p or a.startswith(p + "/") for p in own)]
-        if any(a.startswith("verification/test-costs/observations/") for a in applied) and "lib/tests/costs.json" not in paths:
-            paths.append("lib/tests/costs.json")
+    if pending:     # a collect that applied nothing ran no hook
+        hooks = collect_hooks(load_config(args), pending)
+        paths += [p for p in hook_outputs(hooks) if p not in paths]
+        for command in unclaimed(hooks):
+            print(f"no job type of this checkout says what {command!r} writes after a collect, so nothing of it is named here", file=sys.stderr)
     print("\n".join(paths))
     return 0
 
@@ -6107,19 +6266,35 @@ def ignored_untracked(names):
     return set(filter(None, r.stdout.decode().split("\0")))
 
 
+COSTS_HOOK = "python3 lib/tools/test_costs.py estimate"    # the runner's own, after a collect of test timings
+
+
+def collect_hook(command):
+    """What the job type that knows this command of `after_collect` says of it (its COLLECT_HOOKS), or None where none here does."""
+    for name in workload_names():
+        if (adapter := workload(name)) and command in adapter.COLLECT_HOOKS:
+            return adapter.COLLECT_HOOKS[command]
+    return None
+
+
+def unclaimed(commands):
+    """The commands whose files nobody here can name: a hook of a job type that this checkout lacks, or one of the machine's own."""
+    return [command for command in commands if command != COSTS_HOOK and collect_hook(command) is None]
+
+
 def hook_outputs(commands):
-    if "python3 examples/tools/build.py --index-only" in commands:
-        yield from collectors_own()[1:]
-    if "python3 lib/tools/test_costs.py estimate" in commands:
-        yield "lib/tests/costs.json"
+    for command in commands:
+        yield from ("lib/tests/costs.json",) if command == COSTS_HOOK else (collect_hook(command) or {}).get("writes", ())
 
 
 def collect_hooks(config, applied):
-    hooks = list(config["runner"]["after_collect"])
-    if applied and all(path.startswith("verification/projects/") for path in applied):
-        hooks = [h for h in hooks if h != "python3 examples/tools/build.py --index-only"]
+    hooks = []
+    for command in config["runner"]["after_collect"]:
+        elsewhere = (collect_hook(command) or {}).get("notFor", ())
+        if not applied or not all(path.startswith(elsewhere) for path in applied):
+            hooks.append(command)
     if any(path.startswith("verification/test-costs/observations/") for path in applied):
-        hooks.append("python3 lib/tools/test_costs.py estimate")
+        hooks.append(COSTS_HOOK)
     return hooks
 
 
@@ -6133,6 +6308,10 @@ def regenerate(config, applied, say=lambda text: None):
         say(f"after collect: {command}: exit {proc.returncode}")
         if proc.returncode:
             say((proc.stdout + proc.stderr)[-2000:])
+        elif unclaimed([command]):
+            # The keeper commits what it can name. What this one wrote stays in the checkout, so say it, also beside --json.
+            rows[-1]["outputs"] = "unknown"
+            print(f"no job type of this checkout says what {command!r} writes: no commit of these results names it", file=sys.stderr)
     return rows
 
 

@@ -35,7 +35,8 @@ class RustTools(unittest.TestCase):
 
     def prepare(self):
         runner = self.runner = pipeline.Runner.__new__(pipeline.Runner)
-        runner.runner = {"link": [], "stall_window": 5, "max_timeout": 30, "job_oom_score_adj": None}
+        runner.state = self.home / "state"
+        runner.runner = {"link": [], "build_memory": 1, "stall_window": 5, "max_timeout": 30, "job_oom_score_adj": None}
         self.entry["attempt"] = mock.Mock()
         result = {"status": None, "attention": []}
         with mock.patch.object(pipeline, "conflicted", return_value=False), mock.patch.object(pipeline, "unpack"), \

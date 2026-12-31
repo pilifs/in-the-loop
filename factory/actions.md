@@ -108,7 +108,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Hand the work folder to a review | `jobs/storage_review.py` `handoff` | storage journal | missing |
 | Give the claim back | `jobs/pipeline.py` `release` | nowhere | missing |
 | Recognise and seal an interrupted attempt | `jobs/pipeline.py` `recover` | attempt file | missing |
-| Run a release rehearsal | `jobs/workloads/release_rehearsal.py` `admit` | result | in part |
+| Run a release rehearsal | `jobs/pipeline.py` `admit_rehearsal` | result | in part |
 | Collect a result: apply, keep or refuse its outputs | `jobs/pipeline.py` `collect_locked` | result | in part |
 | Run a hook after a collect | `jobs/pipeline.py` `cmd_collect` | nowhere | missing |
 | Delete the staged copy | `jobs/pipeline.py` `release_admitted` | storage journal | missing |

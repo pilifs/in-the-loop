@@ -16,8 +16,8 @@ is particular to proving:
   verdicts, conclusion what those lines say of the claim: a job that ran as expected may have refuted it
   example_job_parts    the step, outputs and requirements of a job that runs a numbered example (`submit --example`)
 
-`core` is the pipeline module, set when it loads this adapter. The other workloads define the same names
-(`generic.py` says what each is for).
+What it gets from the pipeline is `services` and the `host` of a call (jobs/workload_services.py). The other workloads
+define the same names (`generic.py` says what each is for).
 """
 import fcntl
 import importlib.util
@@ -34,7 +34,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
 
 NAME = "verification"
-core = None
+services = None
 
 # Lines worth lifting out of a log, so a reader need not open it: (tool, kind, pattern).
 SIGNALS = [
@@ -67,9 +67,9 @@ SIGNALS = [(tool, kind, re.compile(p)) for tool, kind, p in SIGNALS]
 SUSPICIOUS = [("jbmc:no-verdict", "JBMC gave no verdict"), ("memory:out-of-memory", "the log mentions running out of memory"),
               ("jvmcontract:unverifiable", "jvmcontract reports something unverifiable"),
               ("example:unexpected", "an example's verdict differs from its expectation")]
-# What a commit of collected results holds besides the results and the outputs applied: the examples table that
-# the hook after a collect regenerates.
-COLLECTORS_OWN = ("examples/README.md", "examples/index.json", "examples/gap-inventory.md")
+# The hook that makes the examples table again after a collect. A project's results are not in that table.
+COLLECT_HOOKS = {"python3 examples/tools/build.py --index-only": {
+    "writes": ("examples/README.md", "examples/index.json", "examples/gap-inventory.md"), "notFor": ("verification/projects/",)}}
 
 
 # The machine: which checkers are here
@@ -94,7 +94,7 @@ def tools() -> dict:
     """The versions of the checkers and the toolchains they run on, for a result's record of its machine."""
     jar = tla2tools()
     cargo = shutil.which("cargo") or str(Path.home() / ".cargo/bin/cargo")
-    first_line = core.first_line
+    first_line = services.first_line
     return {
         "java": first_line(["java", "-version"]) or first_line(["bash", "-c", "java -version 2>&1"]),
         "javac": first_line(["javac", "-version"]),
@@ -126,7 +126,7 @@ def missing(requires) -> list:
         "jvmcontract": lambda: shutil.which("cargo") or (Path.home() / ".cargo/bin/cargo").exists(),
         "gradle": lambda: shutil.which("java") or os.environ.get("JAVA_HOME"),
     }
-    return [r for r in requires if not (checks.get(r) or (lambda r=r: shutil.which(r, path=core.sandbox.runner_path())))()]
+    return [r for r in requires if not (checks.get(r) or (lambda r=r: services.find_command(r)))()]
 
 
 # jvmcontract, built once per tree of its source at the job's commit
@@ -139,31 +139,31 @@ def checker(source):
         sys.path.append(str(TOOLS))
     import checker_source
     try:
-        return checker_source.find(lambda *args: core.git(*args, check=False), source)
+        return checker_source.find(services.read_git, source)
     except checker_source.Unclear as e:
         raise RuntimeError(f"{e}, and the job requires one") from e
 
 
-def jvmcontract_cached(runner, source):
+def jvmcontract_cached(host, source):
     try:
         found = checker(source)
     except RuntimeError:    # the job itself is refused when it is prepared, and the queue goes on
         return False
-    return bool(found) and (runner.state / "tools" / "jvmcontract" / found[1] / "jvmcontract").exists()
+    return bool(found) and (host.state / "tools" / "jvmcontract" / found[1] / "jvmcontract").exists()
 
 
-def reservation(runner, job, job_plan, source) -> int:
+def reservation(host, job, job_plan, source) -> int:
     memory = job_plan["memoryLimit"]
-    if "jvmcontract" in job.get("requires", []) and not runner.jvmcontract_cached(source):
-        memory = max(memory, runner.runner["build_memory"])
+    if "jvmcontract" in job.get("requires", []) and not jvmcontract_cached(host, source):
+        memory = max(memory, host.build_memory)
     return memory
 
 
-def prepare(runner, job, source, work, result, entry) -> None:
+def prepare(host, job, source, work, result) -> None:
     if "jvmcontract" in job.get("requires", []):
-        build_jvmcontract(runner, source, work, result, entry)
-        if result.get("jvmcontract") and entry.get("alone"):
-            entry.setdefault("readonly", []).append(result["jvmcontract"]["path"])
+        build_jvmcontract(host, source, work, result)
+        if result.get("jvmcontract"):
+            host.allow_reading(result["jvmcontract"]["path"])
 
 
 def _pipeline_build_dir(default: Path) -> Path:
@@ -207,13 +207,13 @@ def _pipeline_build_dir(default: Path) -> Path:
     return resolved / "pipeline"
 
 
-def build_jvmcontract(runner, source, work, result, entry):
+def build_jvmcontract(host, source, work, result):
     found = checker(source)
     if not found:
         raise RuntimeError(f"no source of jvmcontract at {source[:12]}, and the job requires it")
     place, tree = found
-    exe = runner.state / "tools" / "jvmcontract" / tree / "jvmcontract"
-    with open(runner.state / "tools" / "jvmcontract.lock", "w") as lock:
+    exe = host.state / "tools" / "jvmcontract" / tree / "jvmcontract"
+    with open(host.state / "tools" / "jvmcontract.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if exe.exists():
             result["jvmcontract"] = {"libTree": tree, "path": str(exe), "built": False}
@@ -227,20 +227,12 @@ def build_jvmcontract(runner, source, work, result, entry):
             os.utime(path, (started, started), follow_symlinks=False)
         cargo = shutil.which("cargo") or str(Path.home() / ".cargo/bin/cargo")
         run = f"{cargo} build --release --manifest-path {place}/Cargo.toml"
-        cargo_target = runner.state / "cargo-target"
+        cargo_target = host.state / "cargo-target"
         env = dict(os.environ, CARGO_TARGET_DIR=str(cargo_target),
                    CARGO_BUILD_BUILD_DIR=str(_pipeline_build_dir(cargo_target)))
-        log = entry["attempt"].run_dir / "logs" / "0-build-jvmcontract.log"
-        step = core.Step(f"vjob-{core.scope_id(result['id'])}-build", runner.isolation, max(entry["cpus"], 1),
-                    max(entry["memory"], runner.runner["build_memory"]), runner.runner["stall_window"],
-                    runner.runner["max_timeout"], runner.runner["job_oom_score_adj"])
-        entry["steps"].append(step)
-        outcome = step.run(run, work, env, log, log.with_suffix(".stats"), runner.wrapper, 3600)
-        record = runner.step_record({"name": "build jvmcontract", "run": run, "cwd": "."}, 0, outcome, log)
-        record["status"] = "passed" if outcome["exitCode"] == 0 else ("out-of-memory" if outcome["oomKills"] else "failed")
-        result["steps"].append(record)
-        built = runner.state / "cargo-target" / "release" / "jvmcontract"
-        if outcome["exitCode"] != 0 or not built.exists():
+        record = host.run_first("build jvmcontract", run, env, 3600)
+        built = cargo_target / "release" / "jvmcontract"
+        if record["exitCode"] != 0 or not built.exists():
             result["status"] = "error"
             result["attention"].append("jvmcontract did not build at this commit; see the build step's log")
             return
@@ -254,7 +246,7 @@ def build_jvmcontract(runner, source, work, result, entry):
         result["jvmcontract"] = {"libTree": tree, "path": str(exe), "built": True}
 
 
-def step_env(runner, job, result, work, env) -> None:
+def step_env(host, job, result, work, env) -> None:
     limit_mb = result["limits"]["memoryLimitBytes"] // (1024 * 1024)
     # Inside the cap, JBMC should stop by itself with "out of memory" rather than be killed, and TLC's heap
     # should fit: Java's default heap is a quarter of the machine, not of the cap.
@@ -269,14 +261,14 @@ def step_env(runner, job, result, work, env) -> None:
         env["PATH"] = f"{exe.parent}:{env.get('PATH', '')}"
     # build.py keeps each TLC configuration's result under the fingerprint of its inputs, so a job run again after
     # a timeout or a failure picks up the configurations already done; a result is reused only on identical inputs.
-    env.setdefault("BUILD_CHECKPOINTS", str(runner.state / "checkpoints"))
+    env.setdefault("BUILD_CHECKPOINTS", str(host.state / "checkpoints"))
 
 
 # Reading a log
 
 
 def scan(log_path):
-    return core.scan_log(log_path, SIGNALS)
+    return services.scan_log(log_path, SIGNALS)
 
 
 def verdicts(steps) -> list:
@@ -359,9 +351,9 @@ def example_plan(example):
 
 def build_module(example_id):
     """The code of examples/tools/build.py, imported without running anything."""
-    path = core.ROOT / "examples/tools/example_build.py"
+    path = services.root() / "examples/tools/example_build.py"
     if not path.exists():
-        sys.exit(f"example {example_id}: {path.relative_to(core.ROOT)} is missing, and the plan of a run comes from it")
+        sys.exit(f"example {example_id}: {path.relative_to(services.root())} is missing, and the plan of a run comes from it")
     spec = importlib.util.spec_from_file_location("examples_build", path)
     build = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(build)
@@ -383,7 +375,7 @@ def example_task_job_parts(example_id, folder, task):
         sys.exit(str(e))
     if not plan["executable"]:
         sys.exit(f"example {example_id} task {task}: not executable ({plan['notExecuted']})")
-    rel = folder.relative_to(core.ROOT).as_posix()
+    rel = folder.relative_to(services.root()).as_posix()
     requires = list(dict.fromkeys(plan["tools"]["required"] + plan["tools"]["optional"]))
     expected = plan.get("expected")
     if expected:
@@ -404,7 +396,7 @@ def example_job_parts(example_id, task=None):
     """The step, outputs, requirements and capability of a job that runs one demo example through build.py. The
     requirements are the tools build.py's plan says the run calls, its optional ones included: a job that may need a
     tool runs where the tool is."""
-    folders = sorted((core.ROOT / "examples").glob(f"{example_id}-*"))
+    folders = sorted((services.root() / "examples").glob(f"{example_id}-*"))
     if len(folders) != 1:
         sys.exit(f"example {example_id}: expected one folder examples/{example_id}-*, found {len(folders)}")
     folder = folders[0]
@@ -422,7 +414,7 @@ def example_job_parts(example_id, task=None):
         sys.exit(f"example {example_id}: build.py does not run it ({plan['notExecuted']})")
     approach = plan["approach"]
     requires = list(dict.fromkeys(plan["tools"]["required"] + plan["tools"]["optional"]))
-    rel = folder.relative_to(core.ROOT).as_posix()
+    rel = folder.relative_to(services.root()).as_posix()
     return {"step": {"name": f"example {example_id} ({approach})", "run": f"python3 examples/tools/build.py {example_id}",
                      "cwd": "."},
             "output": rel, "requires": requires, "capability": approach,

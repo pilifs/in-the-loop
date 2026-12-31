@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-27T16:30:45.234Z",
-  "duration_seconds": 376439,
+  "ended": "2026-12-31T23:51:02.325Z",
+  "duration_seconds": 748456,
   "stats": {
-    "turns": 119,
-    "api_calls": 2433,
-    "tool_calls": 3172,
+    "turns": 125,
+    "api_calls": 2485,
+    "tool_calls": 3252,
     "tool_errors": 48,
-    "compactions": 26,
+    "compactions": 27,
     "peak_context_tokens": 567102,
     "usage": {
-      "input_tokens": 5132,
-      "output_tokens": 4052615,
-      "cache_read_input_tokens": 778139863,
-      "cache_creation_input_tokens": 14207981
+      "input_tokens": 5246,
+      "output_tokens": 4144091,
+      "cache_read_input_tokens": 794916207,
+      "cache_creation_input_tokens": 14580130
     }
   },
   "tools": {
-    "Bash": 3113,
+    "Bash": 3192,
     "TaskStop": 23,
-    "ToolSearch": 15,
+    "ToolSearch": 16,
     "Write": 7,
     "Read": 4,
     "Skill": 4,
@@ -416,24 +416,38 @@
     {
       "index": 26,
       "started": "2026-12-27T15:39:11.442Z",
-      "ended": "2026-12-27T16:30:45.234Z",
-      "turns": 3,
-      "api_calls": 85,
+      "ended": "2026-12-27T16:34:51.395Z",
+      "turns": 6,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 153456,
-        "cache_read_input_tokens": 26224858,
-        "cache_creation_input_tokens": 451373
+        "input_tokens": 214,
+        "output_tokens": 160778,
+        "cache_read_input_tokens": 33928440,
+        "cache_creation_input_tokens": 467701
       },
-      "peak_context_tokens": 472924
+      "peak_context_tokens": 489252
+    },
+    {
+      "index": 27,
+      "started": "2026-12-31T23:25:37.762Z",
+      "ended": "2026-12-31T23:51:02.325Z",
+      "turns": 3,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 84154,
+        "cache_read_input_tokens": 9072762,
+        "cache_creation_input_tokens": 355821
+      },
+      "peak_context_tokens": 377372
     }
   ],
   "log": {
-    "sha256": "a55ae9c8610d28a1f62c1ba017dbc8bdace46a19e517b15e999c56abffb607c4",
-    "bytes": 29914065,
-    "lines": 25344,
+    "sha256": "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e",
+    "bytes": 30847567,
+    "lines": 25968,
     "gzip_bytes": null,
-    "cutId": "012811b18c53c538bc1f56d58de172d049ca5090ffd455ef0da91b0e56cca679",
+    "cutId": "e298a344e8458eae9bce30acdba8e5e12b2d028faffe03eb0ead863ed9f1b583",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -2262,6 +2276,14 @@
       "summary": "Say what the campaign comparison counts",
       "body": "The results page gave nine actions of the dispatcher and named the connection of the queue among them. la-r counted ten records in the same run. The nine is a count of the judge's facts, which takes the admission twice and leaves out the start of the integration and the connection. Both rows now count records and say so, for the manager too. The page also names two limits of the reader: it checks no signature, and it doesn't compare the landing record of ordinary work.\n\nOnly the results page changed. Checked with the quick series 56f011c5a0ac4dfcaccc3ec5b3a6c3ff, 54 targets and 580 tests, clean. No slow test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a55ae9c8610d28a1f62c1ba017dbc8bdace46a19e517b15e999c56abffb607c4"
+    },
+    {
+      "change_id": "zntqsqptmtylvmkvnxzzzklwovyompnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give job types a small set of runner functions",
+      "body": "Every job type (jobs/workloads/) got the whole pipeline module and the whole runner. Without the verification adapter, commit-paths failed for every job, also for one that has nothing to do with proofs. This is A2.1 of restructure.md.\n\nAn adapter now sees two contracts in jobs/workload_services.py: eight readers that are set when it is loaded, and a few functions for the job at hand. The permission to fetch, the limits of a build before the steps and the host checks of a release rehearsal are the runner's own. A test compares the contracts with what the adapters use, and all four work with stand-ins where there is no pipeline.\n\nA generic job reaches commit-paths with the adapter absent. A job of the first format and submit --example say what is missing. An adapter states what its hook after a collect writes, and commit-paths selects the hooks as the collect did. So it no longer names the examples table when no result waits for its commit. A hook that no adapter knows is reported.\n\nA runner loads all adapters when it starts, because a landing could put a newer one beside its older code. A broken adapter stops its own jobs only.\n\nVerified: the new tests failed on the code before. Old and new code gave the same 2,086 answers for made-up environments, reservations, builds, logs, conclusions and hooks. Four edited tests that took over 0.2 seconds were rewritten in process with their assertions. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e"
     }
   ],
   "logs": {
@@ -3990,6 +4012,15 @@
       "lines": 25344,
       "gzip_bytes": null,
       "cutId": "012811b18c53c538bc1f56d58de172d049ca5090ffd455ef0da91b0e56cca679",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d09a04cc71e43400d1cf637b70822bbca7d7b664f4516d4c586c31c7e766103e": {
+      "url": null,
+      "bytes": 30847567,
+      "lines": 25968,
+      "gzip_bytes": null,
+      "cutId": "e298a344e8458eae9bce30acdba8e5e12b2d028faffe03eb0ead863ed9f1b583",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

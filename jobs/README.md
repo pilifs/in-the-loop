@@ -13,7 +13,7 @@ For a missing dependency, start with [readiness](#setup-a-running-case-asks-for)
 | File | What it is |
 |---|---|
 | [`pipeline.py`](pipeline.py) | the one implementation of admission, claiming, execution, collection and reporting, and every command. It was `verification/pipeline.py` until 2026-11-27, and that path is still an entry point that runs this file, so every command a job, a hook or a note names keeps working |
-| [`workloads/`](workloads) | what a kind of work means: [`generic.py`](workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples) |
+| [`workloads/`](workloads) | what a kind of work means: [`generic.py`](workloads/generic.py) (nothing: commands, exit codes, outputs) and [`verification.py`](workloads/verification.py) (the checkers, the build of `jvmcontract`, the verdict lines, numbered examples). [`workload_services.py`](workload_services.py) names the few functions of the runner that one gets |
 | [`schema/job.schema.json`](schema/job.schema.json), [`schema/result.schema.json`](schema/result.schema.json) | the second job format, `itl-job/v2` (a purpose, a workload, labels, prerequisites, a permitted environment, required outputs, what a step promises), and its result, `itl-job-result/v2` |
 | [`schema/job-format.json`](schema/job-format.json) | the levels of the job format (`itl-job-format/v1`): the level this checkout's code reads, and the level each word added since the first came with ([below](#the-job-format-has-levels-and-the-runner-records-its-code)); [`test_view.py`](test_view.py) holds every word of both job schemas to it |
 | [`lifecycle.py`](lifecycle.py) | what became of a job, each question apart: what its processes did (`execution`), what it delivered (`fulfillment`), what it cost by scope (`timing`). One function each, for the runner that writes a result and for a reader of a result written before the blocks were kept; [`test_lifecycle.py`](test_lifecycle.py) |
@@ -132,6 +132,17 @@ or job specification still stops the read.
 | Claiming a job once, scheduling it when it is ready, saying why when it is blocked, deferred or cannot run here, enforcing its budget, capturing its outputs, retrying and superseding | Looking for the tools the work needs and building the ones it builds (`missing`, `prepare`), what a step's environment needs (`step_env`), and what the work may write beside its declared outputs (`also_wrote`: kept as an output when it is there, never missing when it is not; a resolution's long lists of entries) |
 | The lifecycle, the measured use, the outputs' digests and the links to the evidence | Reading what a log says (`scan`), and what that means for the question asked (`verdicts`, `conclusion`): "the named tests executed", "the claim is refuted" |
 
+**An adapter reaches the runner through [two small contracts](workload_services.py) and nothing else.** `services` is set
+when it is loaded: scanning a log, finding a command, reading Git. `host` comes with a call for one job: where to keep a
+built tool, and running a command before the steps under the runner's limits. A resolution job's `host` also carries the
+permission to fetch. What an adapter needs beyond that is a new field there, with its reason. The checks that decide over
+the machine stay in the runner, among them who may start a release rehearsal.
+
+A checkout can lack an adapter. Its jobs then wait, and `status` says why. Everything else goes on, up to the commit of
+the results. `commit-paths` names what the commands of `after_collect` wrote for the results that wait for a commit, as the
+adapters state it (`COLLECT_HOOKS`). Where no adapter knows a command, it and `collect` say so on stderr. A runner loads all adapters when it starts, so a landing never puts
+a newer one beside its older code.
+
 A job of the first format (`verification-job/v1`) is the verification workload's, as every job was until
 2026-11-27, and runs exactly as it did. A job of the second format names its workload, `generic` when it names
 none. A job's **purpose** (`resolve`, `build`, `test`, `verify`, `maintenance`) is kept apart from its labels
@@ -237,8 +248,8 @@ which rebuilds a narrower rule could identify in advance and why the full tree s
 ### Rehearsing a release
 
 Use `python3 jobs/pipeline.py run --release-rehearsal JOB` in the operator's terminal in the refreshed
-integration checkout. The [release rehearsal workload](workloads/release_rehearsal.py) selects one
-committed `release_rehearsal` job with an exact base and target. It requires systemd resource limits.
+integration checkout. The runner selects one
+committed [release rehearsal](workloads/release_rehearsal.py), a `release_rehearsal` job with an exact base and target. It requires systemd resource limits.
 An unattended runner leaves these jobs held. The original generic attempts that referenced the hidden
 host checkout also stay held while unstarted. Select the replacement by ID.
 

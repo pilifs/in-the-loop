@@ -17,7 +17,6 @@ import contextlib
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -390,26 +389,37 @@ class TheQueuesCommands(SharedCheckout):
 
 
 class WhatACommitOfResultsNames(unittest.TestCase):
-    def test_the_findings_page_is_named_only_when_asked_for_and_nothing_else_written_by_hand_is_named(self):
+    def named(self, *asked):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(self.pipeline.main(["commit-paths", *asked]), 0)
+        return out.getvalue().split(), err.getvalue()
+
+    @cost("tool")
+    def test_the_findings_page_and_other_files_written_by_hand_are_left_out_unless_asked_for(self):
         # 2026-12-04: an advisor's note in verification/findings.md went into the queue keeper's "Record verification
         # results" commit, because `commit-paths` named the whole folder and the page is in it. So is every other
         # file a session writes there by hand: the folder is not named, the places the job tools write are.
-        sys.path.append(str(TOOLS.parents[1] / "verification"))
-        import test_pipeline  # its made-up repository with the pipeline in it
-        repo = test_pipeline.Repo()
-        self.addCleanup(shutil.rmtree, repo.dir, True)
-        result = repo.dir / "verification/results/20261204-000000-made-up/result.json"
-        result.parent.mkdir(parents=True)
-        result.write_text("{}\n")
-        (repo.dir / FINDINGS).write_text("# Findings\n")
-        repo.commit("base")
-        result.write_text('{"status": "passed", "collected": {"applied": ["verification/projects/o/r/1/a-b/review.md", "lib/applied.txt"]}}\n')
+        sys.path.append(str(TOOLS.parents[1] / "jobs"))
+        import pipeline
+        self.pipeline, root = pipeline, Path(self.enterContext(tempfile.TemporaryDirectory()))
+        git = lambda *args: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=root, check=True, capture_output=True)
+        write = lambda path, text: ((root / path).parent.mkdir(parents=True, exist_ok=True), (root / path).write_text(text))
+        self.enterContext(mock.patch.object(pipeline, "ROOT", root))
+        self.enterContext(mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": "", "VERIFY_CONFIG": ""}))
+        result = "verification/results/20261204-000000-made-up/result.json"
+        write(result, "{}\n")
+        write(FINDINGS, "# Findings\n")
+        write("verification/pipeline.toml", '[runner]\nafter_collect = ["python3 examples/tools/build.py --index-only"]\n')    # as here
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-qm", "base")
+        write(result, '{"status": "passed", "collected": {"applied": ["verification/projects/o/r/1/a-b/review.md", "lib/applied.txt"]}}\n')
         # Another session at work in the folder: its README, a case it is writing, a script of its own.
         others = ("verification/README.md", "verification/projects/o/r/2/c-d/plan.json", "verification/made-up/probe.sh")
         for path in others:
-            (repo.dir / path).parent.mkdir(parents=True, exist_ok=True)
-            (repo.dir / path).write_text("another session's, uncommitted\n")
-        named = repo.pipeline("commit-paths").stdout.split()
+            write(path, "another session's, uncommitted\n")
+        named, _ = self.named()
         under = lambda path: any(path == n or path.startswith(n + "/") for n in named)
         self.assertNotIn("verification", named, "the folder would take everything in it")
         self.assertEqual([p for p in others if under(p)], [], "nothing a session wrote by hand is named")
@@ -417,12 +427,17 @@ class WhatACommitOfResultsNames(unittest.TestCase):
                     "verification/batches/b.json", "verification/readiness/k.json",
                     "verification/projects/o/r/1/a-b/review.md", "lib/applied.txt", "examples/README.md"):
             self.assertTrue(under(own), own)  # what the job tools write, and each output a collect applied, wherever it is
-        (repo.dir / FINDINGS).write_text("# Findings\n\nAn advisor's note.\n")
-        said = repo.pipeline("commit-paths")
-        self.assertNotIn(FINDINGS, said.stdout.split())
-        self.assertIn("is left out", said.stderr)
-        asked = repo.pipeline("commit-paths", "--findings").stdout.split()
+        write(FINDINGS, "# Findings\n\nAn advisor's note.\n")
+        named, said = self.named()
+        self.assertNotIn(FINDINGS, named)
+        self.assertIn("is left out", said)
+        asked, _ = self.named("--findings")
         self.assertEqual((FINDINGS in asked, "verification" in asked), (True, False), "the session that wrote the note asks for the page, and gets the page")
+        write(result, '{"status": "passed", "collected": {"applied": ["verification/projects/o/r/1/a-b/review.md"]}}\n')
+        self.assertNotIn("examples/README.md", self.named()[0], "that collect left the table alone, so an edit of it is another session's")
+        write(result, '{"status": "passed", "collected": {"applied": ["lib/applied.txt"]}}\n')
+        write("verification/pipeline.toml", "[runner]\nafter_collect = []\n")
+        self.assertNotIn("examples/README.md", self.named()[0], "no hook in use writes the table")
 
 
 if __name__ == "__main__":

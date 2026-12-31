@@ -1,0 +1,42 @@
+{
+  "id": "job-type-services",
+  "behavior": "What of the runner reaches a job type, and what still works where the verification adapter is absent?",
+  "paths": [
+    "jobs/workload_services.py",
+    "jobs/pipeline.py",
+    "jobs/workloads/generic.py",
+    "jobs/workloads/resolution.py",
+    "jobs/workloads/release_rehearsal.py",
+    "jobs/workloads/verification.py"
+  ],
+  "blocker": "A saved record of a job holds what the runner answered and not which functions an adapter reached, so no replay shows this. A generic job in a throwaway repository without the adapter does.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "An adapter uses only what the two contracts name, works with stand-ins where there is no pipeline, and gets the permission to fetch or the runner's limits from the runner alone.",
+      "tests": [
+        "jobs/test_workloads.py::WhatAWorkloadGets.test_an_adapter_uses_what_the_contracts_name_and_they_name_nothing_that_none_uses",
+        "jobs/test_workloads.py::WhatAWorkloadGets.test_every_adapter_works_with_stand_ins_where_there_is_no_pipeline",
+        "jobs/test_workloads.py::WhatAWorkloadGets.test_only_a_resolution_job_gets_the_permission_to_fetch_and_only_a_started_one_runs_a_command",
+        "jobs/test_workloads.py::WhatAWorkloadGets.test_a_command_before_the_steps_runs_under_the_runners_limits_and_can_be_stopped_with_the_job",
+        "jobs/test_release_rehearsal.py::Operator.test_the_runner_admits_one_committed_rehearsal_of_an_ordered_range_on_the_line",
+        "jobs/test_release_rehearsal.py::Operator.test_the_command_is_the_installed_tool_on_the_two_commits_and_nothing_of_the_job_reaches_it"
+      ],
+      "reason": "The contracts are names in the source and calls with known inputs. The real build of the checker, a real resolution and a real rehearsal stay with their slower tests.",
+      "alternative": "jobs/test_release_rehearsal.py::Operator.test_operator_runs_one_installed_program_with_an_empty_output_tree_and_the_job_limits"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Without the verification adapter a generic job goes from its submission to commit-paths, a job of the first format waits with the reason, and old receipts can be read. What a commit of results names follows the hooks in use.",
+      "tests": [
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_a_generic_job_reaches_commit_paths_and_a_job_of_the_first_format_waits_for_its_adapter",
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_an_adapter_that_cannot_be_loaded_stops_its_own_jobs_and_no_others",
+        "jobs/test_formats.py::WithoutTheVerificationAdapter.test_what_a_hook_writes_is_named_only_where_the_hook_is_in_use_and_its_job_type_is_here",
+        "jobs/test_workloads.py::WhichWorkload.test_a_job_type_says_what_its_hook_writes_and_when_it_is_not_needed",
+        "jobs/test_workloads.py::WhichWorkload.test_a_runner_loads_every_job_type_at_its_start_and_a_broken_one_stops_no_other"
+      ],
+      "reason": "The whole route has to be walked by the real commands, once. It takes about eight seconds, so the quick run leaves those three out once it knows their time. The two in process stay in it.",
+      "alternative": "llm-dlc/tools/test_shared_working_copy.py::WhatACommitOfResultsNames.test_the_findings_page_and_other_files_written_by_hand_are_left_out_unless_asked_for"
+    }
+  ]
+}
