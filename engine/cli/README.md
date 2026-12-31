@@ -2836,12 +2836,12 @@ any subdirectory. They import, start and download nothing. In this checkout try
 ```sh
 itl plugins list
 itl plugins check
-itl plugins explain harness.pi
+itl plugins explain harness.pi --interface harness-plan/v1
 itl plugins explain --interface loop-review/v1 --project java --set page_size=4
 ```
 
 Name a provider by its exact ID, or leave the ID out to use what the project or the repository bound to an
-interface. A project's own binding is never passed over for the repository's, even if it is wrong.
+interface. A provider with several interfaces needs `--interface` too. A project's own binding is never passed over for the repository's, even if it is wrong.
 `explain` shows the settings with the level each came from, what the provider requires and four separate answers.
 
 | Answer | What `yes` means |

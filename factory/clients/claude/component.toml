@@ -1,16 +1,20 @@
 schema = "itl-component/v1"
 id = "harness.claude"
-version = "1.0.0"
+version = "1.1.0"
 owner = "factory-clients"
-provides = ["harness-plan/v1"]
-public = ["factory.clients.harness_plan.propose"]
+provides = [
+  "harness-plan/v1",
+  "harness-instructions/v1",
+]
+public = ["factory.clients.harness_plan.propose", "factory.clients.harness_execution.attach"]
 limits = [
   "The host decides whether a queue role may use this client.",
+  "The shell loop starts its turns. No adapter here can.",
 ]
 
 [[external]]
 name = "python"
 version = ">=3.11"
-for = ["plan"]
+for = ["plan", "verify"]
 optional = false
 on_missing = "unavailable"

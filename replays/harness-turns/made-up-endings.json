@@ -1,0 +1,151 @@
+{
+ "id": "made-up/endings",
+ "why": "Only one closing result at the very end settles a turn. A cut stream, a second result or an event after the result leaves it open. Codex passes on no tool results, so how many finished is unknown.",
+ "input": [
+  [
+   "{\"type\":\"system\",\"subtype\":\"init\",\"client\":\"agy\",\"thread_id\":\"t\"}",
+   "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"a\",\"name\":\"Bash\",\"input\":{}}]}}",
+   "{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"a\",\"content\":\"\"}]}}",
+   "{\"type\":\"system\",\"subtype\":\"compact_boundary\"}",
+   "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"thread_id\":\"t\",\"result\":\"Done.\",\"usage\":{\"output_tokens\":4},\"turn_cost_usd\":0.5}"
+  ],
+  [
+   "{\"type\":\"system\",\"subtype\":\"init\",\"client\":\"codex\",\"thread_id\":\"t\"}",
+   "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"a\",\"name\":\"Bash\",\"input\":{}}]}}",
+   "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"thread_id\":\"t\",\"result\":\"Done.\",\"usage\":{\"output_tokens\":4}}"
+  ],
+  [
+   "{\"type\":\"system\",\"subtype\":\"init\",\"client\":\"agy\",\"thread_id\":\"t\"}",
+   "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"a\",\"name\":\"Bash\",\"input\":{}}]}}",
+   "{\"type\":\"result\",\"subtype\":\"error_cancelled\",\"is_error\":true,\"thread_id\":\"t\",\"result\":\"stopped\"}"
+  ],
+  [
+   "{\"type\":\"system\",\"subtype\":\"init\",\"client\":\"agy\",\"thread_id\":\"t\"}",
+   "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"thr"
+  ],
+  [
+   "{\"type\":\"system\",\"subtype\":\"init\",\"client\":\"agy\",\"thread_id\":\"t\"}",
+   "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"thread_id\":\"t\",\"result\":\"Done.\"}",
+   "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"thread_id\":\"t\",\"result\":\"Done.\"}"
+  ],
+  [
+   "{\"type\":\"system\",\"subtype\":\"init\",\"client\":\"agy\",\"thread_id\":\"t\"}",
+   "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"thread_id\":\"t\",\"result\":\"Done.\"}",
+   "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"a\",\"name\":\"Bash\",\"input\":{}}]}}"
+  ],
+  [
+   "{\"type\":\"result\",\"subtype\":\"error_mismatched_thread\",\"is_error\":true,\"thread_id\":\"t\",\"result\":\"another\"}"
+  ]
+ ],
+ "answer": [
+  {
+   "outcome": "answered",
+   "thread": "t",
+   "reply": "Done.",
+   "usage": {
+    "output_tokens": 4
+   },
+   "cost": 0.5,
+   "unreadable": 0,
+   "results": 1,
+   "tools": {
+    "started": 1,
+    "finished": 1
+   },
+   "compactions": 1,
+   "bound": true
+  },
+  {
+   "outcome": "answered",
+   "thread": "t",
+   "reply": "Done.",
+   "usage": {
+    "output_tokens": 4
+   },
+   "cost": null,
+   "unreadable": 0,
+   "results": 1,
+   "tools": {
+    "started": 1,
+    "finished": null
+   },
+   "compactions": 0,
+   "bound": true
+  },
+  {
+   "outcome": "cancelled",
+   "thread": "t",
+   "reply": "stopped",
+   "usage": null,
+   "cost": null,
+   "unreadable": 0,
+   "results": 1,
+   "tools": {
+    "started": 1,
+    "finished": 0
+   },
+   "compactions": 0,
+   "bound": true
+  },
+  {
+   "outcome": "incomplete",
+   "thread": null,
+   "reply": null,
+   "usage": null,
+   "cost": null,
+   "unreadable": 1,
+   "results": 0,
+   "tools": {
+    "started": 0,
+    "finished": 0
+   },
+   "compactions": 0,
+   "bound": true
+  },
+  {
+   "outcome": "ambiguous",
+   "thread": null,
+   "reply": null,
+   "usage": null,
+   "cost": null,
+   "unreadable": 0,
+   "results": 2,
+   "tools": {
+    "started": 0,
+    "finished": 0
+   },
+   "compactions": 0,
+   "bound": true
+  },
+  {
+   "outcome": "ambiguous",
+   "thread": null,
+   "reply": null,
+   "usage": null,
+   "cost": null,
+   "unreadable": 0,
+   "results": 1,
+   "tools": {
+    "started": 1,
+    "finished": 0
+   },
+   "compactions": 0,
+   "bound": true
+  },
+  {
+   "outcome": "mismatched",
+   "thread": "t",
+   "reply": "another",
+   "usage": null,
+   "cost": null,
+   "unreadable": 0,
+   "results": 1,
+   "tools": {
+    "started": 0,
+    "finished": 0
+   },
+   "compactions": 0,
+   "bound": false
+  }
+ ]
+}

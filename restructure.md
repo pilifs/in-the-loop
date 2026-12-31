@@ -15,9 +15,10 @@ python3 factory guide restructure.md#plugin-contracts
 
 ## Migration status
 
-**P1, P2 and P3 are prepared.** Try `itl plugins list`, `check` and `explain` from [this checkout's catalog](.itl/plugins.toml),
+**P1 to P4 are prepared.** Try `itl plugins list`, `check` and `explain` from [this checkout's catalog](.itl/plugins.toml),
 and see [how to declare a plugin](engine/cli/README.md#see-which-plugins-a-repository-exposes). Once they are admitted,
-the next step is [P4](#p4-rehearse-execution-separately), which rehearses execution with stand-ins.
+[C2](#migration-status) and A1 depend only on M1 and its successors. A live switch of any client is a decision of its own and
+first needs [two gaps](factory/clients/README.md#rehearse-a-turn-through-the-catalog) closed.
 The existing clients and review commands remain authoritative during the pilots.
 
 | ID | State | Depends on | Deliverable and evidence needed to close | Owner and latest evidence |
@@ -25,7 +26,7 @@ The existing clients and review commands remain authoritative during the pilots.
 | P1 | Prepared | — | Validate one catalog with [two harnesses and two review readers](#first-adoption). Explain named and project selections without loading providers. | Workspace `plugin-catalog` · [resolver](engine/python/itl_plugins.py) and [its tests](engine/python/test_plugins.py) · [clean consumer](engine/cli/tests/adoption.rs) `plugins_are_explained_from_the_root_without_loading_a_provider` · [catalog check](factory/test_harness_plugins.py) · both launchers unchanged · next verify admission, then close |
 | P2 | Prepared | P1 | Resolve the [two review adapters](#p2-call-the-two-review-adapters) through the same API an outside consumer uses. Match both old readers, prove override provenance and replay with no dispatch. | Workspace `plugin-catalog` · [`attach` and `replay`](engine/python/itl_plugins.py) · [host](loops/plugin_review.py) and [comparison](loops/test_plugin_review.py) · third provider in the [clean consumer](engine/cli/tests/adoption.rs) · both launchers kept · next verify admission, then close |
 | P3 | Prepared | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | Workspace `plugin-catalog` · [plan](factory/clients/harness_plan.py) · [comparison](factory/test_harness_plan.py) over every client, model and effort, no difference · [replays](replays/harness-plans/) · no caller switched · next verify admission, then close |
-| P4 | Waiting | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Unassigned |
+| P4 | Prepared | P2, P3 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Check continuity, interruption and recovery. Live dispatch stays unchanged. | Workspace `plugin-catalog` · [adapter](factory/clients/harness_execution.py) · [tests](factory/test_harness_execution.py) · [replay](replays/harness-turns/) · [abilities and two gaps](factory/clients/README.md#rehearse-a-turn-through-the-catalog) · live launchers untouched · next verify admission, then close |
 | T1 | Done | — | [Exact development pins, installer declarations and drift detection](factory/lint.md#how-the-development-baseline-works) for the [root manifest](toolchains.toml). | Factory tools · `471cab4ac02c` · [pin controls](replays/source-lint/made-up-pins.json) · run `72f1f022b9164f59a77c6da070849a20` · 30 matched |
 | T2 | Done | T1 | [Install isolated versions](factory/lint.md#install-a-pinned-tool) of Ruff and Nextest. Preserve the original Ruff directory and Cargo fallback. | Factory tools · `fbd3e3d939bc` · [selection replay](replays/source-lint/made-up-install.json) · run `4f15dd23aa0144b6923270d5e634c385` · real Ruff wheel and synthetic Nextest archives |
 | T3 | Prepared | T2 | [Plan and synchronize tool groups](factory/lint.md#synchronize-tool-groups) with pinned readiness inputs and explicit manual steps. | Factory tools · [decision replay](replays/source-lint/made-up-sync.json) · pending [Nextest verification](verification/jobs/2026/12/31/20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315.json) |
@@ -388,6 +389,10 @@ session bindings, permissions, sandboxing, budgets and dispatch. Keep OpenCode a
 The Rust [foreground harness](engine/adapters/src/harness.rs) runs processes and the
 [hook clients](engine/cli/src/events/hooks.rs) describe recording. Neither determines queue eligibility.
 Live cutover requires a separate decision and evidence for the selected client and role.
+
+The rehearsal split session handling into three interfaces, because the clients differ. Antigravity has no command for
+compaction and only the offline workers can recover a turn without starting a client. Claude Code lists no execution at all,
+since the shell loop starts its turns.
 
 ### Other extension points
 

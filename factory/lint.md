@@ -69,7 +69,7 @@ environment. Some older installers follow moving releases. Check their results a
 
 ```sh
 python3 factory tools plugin
-python3 factory tools plugin harness.codex --operation plan --pins-only
+python3 factory tools plugin harness.codex --interface harness-plan/v1 --pins-only
 python3 factory tools plugin --interface loop-review/v1 --project java --operation catalog --json
 ```
 
@@ -79,7 +79,8 @@ Factory checks the direct `[[external]]` declarations of providers in the
 Keep compatibility bounds and the operations that need the dependency in the component manifest.
 Keep exact pins in the root manifest. A name without a pin stays `unpinned` and never becomes a command.
 
-Omit the ID for a catalog inventory, or use a provider ID or project binding as in
+Omit the ID for a catalog inventory, or use a provider ID or project binding. A provider with several
+interfaces also needs `--interface`, as in
 [`itl plugins explain`](../engine/cli/README.md#see-which-plugins-a-repository-exposes).
 An operation filter checks only requirements that apply to that operation. For example, the
 [Java review adapter](../loops/java-formal-verification/runs/component.toml) uses Python for both

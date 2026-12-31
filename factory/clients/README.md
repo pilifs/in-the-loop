@@ -8,8 +8,8 @@ describes a separate decision. No terminal recorder is installed by these worker
 
 ## See what a client declares
 
-All five clients are in the [catalog](../../.itl/plugins.toml) and declare only [planning](harness-plan.toml).
-`itl plugins explain harness.codex` shows what one declares. To see what it would run for a request, ask for a plan.
+All five clients are in the [catalog](../../.itl/plugins.toml). Each lists the [abilities](#rehearse-a-turn-through-the-catalog) it has.
+`itl plugins explain harness.codex --interface harness-plan/v1` shows one of them. To see what it would run for a request, ask for a plan.
 
 ```sh
 python3 -m factory.clients.harness_plan --client codex --model claude-opus-5-6 --effort high --requires queued-role
@@ -22,6 +22,42 @@ and `authorized` are separate answers, and the last two stay `unknown`: no tool 
 `agent_client.py` still decides every turn. The [plan](harness_plan.py) states the same rules a second time, and
 [its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
 the reviewer and a run's start. If you change a rule in one, change the other.
+
+## Rehearse a turn through the catalog
+
+[`harness_execution.py`](harness_execution.py) starts, resumes, stops and recovers turns **with the stand-ins of this
+checkout only**. It runs `agent_client.py` as the loops do, in an environment built from nothing, and has no setting
+for a live client. No loop uses it.
+
+| Interface | Operations | Claude Code | Codex | Antigravity | OpenCode, Pi |
+|---|---|---|---|---|---|
+| `harness-plan/v1` | `plan` | yes | yes | yes | yes |
+| `harness-instructions/v1` | `verify` | sources | rendered | sources | sources |
+| `harness-execution/v1` | `start` `resume` `cancel` | no | yes | yes | yes |
+| `harness-session/v1` | `inspect` | no | yes | yes | yes |
+| `harness-events/v1` | `summarize` | no | yes | yes | yes |
+| `harness-compaction/v1` | `compact` | no | yes | no | yes |
+| `harness-recovery/v1` | `recover` | no | no | no | yes |
+
+```python
+from factory.clients.harness_execution import Rehearsal, attach
+
+home = Rehearsal("codex", folder)  # an empty folder outside the checkout
+turn = attach(home, "harness-execution/v1").operations
+first = turn["start"](session, "Do it.", "claude-opus-5-6", "high").finish()
+second = turn["resume"](session, first["thread"], "Go on.", "claude-opus-5-6", "high").finish()
+```
+
+- **An ability that is not listed is refused** before any code of the client is loaded. Nothing stands in for it.
+- **`resume` needs the thread that the host recorded.** With a missing, damaged or other binding it starts nothing.
+- **A turn is settled by one result at the end of its stream.** A cut stream is `incomplete`, a second result `ambiguous`.
+- **`recover` starts no client.** It settles a turn that ended without its host. One that was cut off stays blocked.
+
+Two gaps have to be closed before a live client goes this way. Both are in today's command.
+
+1. If the binding file of a Codex or Antigravity session is damaged, `agent_client.py run` without `--require-thread`
+   reads it as no session and starts another conversation. `inspect` calls it `damaged` and refuses.
+2. If the host of a Codex or Antigravity turn is killed, its session looks ready, and no record says that the end was missed.
 
 ## Check the instruction sources
 
