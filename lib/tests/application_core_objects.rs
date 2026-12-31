@@ -201,7 +201,7 @@ fn o1_a_receiver_outside_the_construction_is_refused_by_name() {
     options.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("application-core-objects-work/before-arguments"));
     let o = equivalence::run(&options).unwrap();
     assert!(o.problem.as_deref().unwrap_or_default().contains("--before-arguments with a receiver made by its constructor"), "{}", o.output);
-    let mut options = property::Options::new(&[plain.clone()], "counters.Counter#count");
+    let mut options = property::Options::new(std::slice::from_ref(&plain), "counters.Counter#count");
     options.engine = jvmcontract::Engine::Native;
     options.jbmc = NO_JBMC.into();
     options.assert = Some("result >= 0".into());
@@ -512,7 +512,7 @@ fn o3_a_property_over_the_states_a_setup_call_reaches() {
     jvmcontract::tool_tier!();
     let classes = counter("setup-property", |s| s.to_string());
     let with = |plan: &str, name: &str, assume: Option<&str>, assert: &str| {
-        let mut options = property::Options::new(&[classes.clone()], "counters.Counter#count");
+        let mut options = property::Options::new(std::slice::from_ref(&classes), "counters.Counter#count");
         options.engine = jvmcontract::Engine::Native;
         options.jbmc = NO_JBMC.into();
         options.assume = assume.map(str::to_string);
@@ -788,7 +788,7 @@ fn o2_a_property_over_a_plans_shared_node() {
     jvmcontract::tool_tier!();
     let classes = cells("cells-property", |s| s.to_string());
     let with = |plan: &str, name: &str| {
-        let mut options = property::Options::new(&[classes.clone()], "cells.Ops#twice");
+        let mut options = property::Options::new(std::slice::from_ref(&classes), "cells.Ops#twice");
         options.engine = jvmcontract::Engine::Native;
         options.jbmc = NO_JBMC.into();
         options.assume = Some("b.v == 3".into());
@@ -962,7 +962,7 @@ fn o2_a_shrunk_witness_reproduces_the_same_failure() {
     // assertion found at a larger step shrinks to step 3,000, never into the exception at step 952.
     let classes = counter("same-failure-property", |s| s.replace("count += n * step;", "if (step == 952) {\n            throw new IllegalStateException(\"rejected\");\n        }\n        count += step >= 3000 ? n * step + n : n * step;"));
     let property = |name: &str, shrink: bool| {
-        let mut options = property::Options::new(&[classes.clone()], "counters.Counter#add");
+        let mut options = property::Options::new(std::slice::from_ref(&classes), "counters.Counter#add");
         options.engine = jvmcontract::Engine::Native;
         options.jbmc = NO_JBMC.into();
         options.assume = Some("n >= 0 && n <= 4".into());

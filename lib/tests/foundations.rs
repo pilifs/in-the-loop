@@ -7,9 +7,7 @@
 //! observation). The test prints which parts are still unsupported, so the integration report shows progress as well
 //! as breakage. The joint example is done when nothing is unsupported.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::OnceLock;
+use std::path::PathBuf;
 
 use jvmcontract::spec::observe::{Change, EntryPointSpec};
 use jvmcontract::spec::{

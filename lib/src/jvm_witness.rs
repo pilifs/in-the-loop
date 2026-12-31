@@ -1550,7 +1550,7 @@ mod tests {
         for call in &replay.calls {
             assert_eq!(call.loaded_class_origin.as_deref(), Some(canon_classes.as_str()));
             if has_load_log {
-                assert_eq!(call.loaded_origins["dep.Helper"], [canon_jar.clone()]);
+                assert_eq!(call.loaded_origins["dep.Helper"], std::slice::from_ref(&canon_jar));
             }
         }
 
@@ -1633,7 +1633,7 @@ mod tests {
         std::fs::write(classes.join("Harness.class"), harness.to_bytes()).unwrap();
 
         let direct = [DirectCall { owner: "Program".into(), name: "of".into(), descriptor: "(I)I".into(), ret: Type::Int }];
-        let ran = |calls: &[DirectCall]| run(&dir.path().join("run"), "Harness", &[Type::Int], &[0], &[Argument::Scalar(Value::Int(3))], calls, &[classes.clone()]);
+        let ran = |calls: &[DirectCall]| run(&dir.path().join("run"), "Harness", &[Type::Int], &[0], &[Argument::Scalar(Value::Int(3))], calls, std::slice::from_ref(&classes));
         for calls in [&direct[..], &[]] {
             let said = ran(calls).expect_err("the class path has no pkg.Part");
             assert!(said.contains("needs the class pkg.Part"), "{said}");

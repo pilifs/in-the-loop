@@ -797,7 +797,7 @@ mod tests {
         let z = b.fresh(32);
         let wide = [b.constant(0, 32), b.constant(INPUTS as i64, 32)];
         let many = [b.sle(&wide[0], &z), b.sle(&z, &wide[1])];
-        assert_eq!(b.list(&many, &[z.clone()]), None, "one too many");
+        assert_eq!(b.list(&many, std::slice::from_ref(&z)), None, "one too many");
         assert_eq!(b.list(&guard, &[x.clone(), y, z]), None, "nothing bounds z");
         let both = [guard, vec![x[31], -x[31]]].concat();
         assert_eq!(b.tried(&both), Some(false), "the other two are listed all the same");
@@ -843,12 +843,12 @@ mod tests {
             let shape = Shape { units: vec![Unit { size: 60, constant: 5, words: Vec::new() }], size: 1461, offset: -300 };
             let (word, said) = b.cycled(64, &shape, (-900_000_000, 1_200_000_000));
             let x = if width == 32 { b.narrowed(&word) } else { word };
-            b.draw(&said, &[x.clone()]);
+            b.draw(&said, std::slice::from_ref(&x));
             let (thirteen, twelve, zero) = (b.constant(13, width), b.constant(12, width), b.constant(0, width));
             let (_, left) = b.sdivrem_lazy(&x, &thirteen);
             let call = [said.clone(), vec![b.eq(&left, &twelve)]].concat();
             assert_eq!(b.tried(&call), Some(true), "{width}");
-            let found = if width == 32 { i64::from(b.eval(&x) as i32) } else { b.eval(&x) as i64 };
+            let found = if width == 32 { i64::from(b.eval(&x) as i32) } else { b.eval(&x) };
             assert_eq!((found % 13, (-900_000_000..=1_200_000_000).contains(&found)), (12, true), "{width}: {found}");
             let below = b.slt(&x, &zero);
             assert_eq!(b.tried(&[call, vec![below]].concat()), None, "a remainder has the side of its dividend");

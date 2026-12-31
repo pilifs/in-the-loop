@@ -1036,7 +1036,7 @@ mod tests {
   ||line 11, col 3 to line 15, col 148 of module VoteRuleContract: 610\n\
   |||line 11, col 8 to line 11, col 94 of module VoteRuleContract: 610\n\
 End of statistics.\nFinished in 00s at (2026-11-02 01:09:36)\n";
-        let coverage = parse_coverage(output, &[operator.clone()]);
+        let coverage = parse_coverage(output, std::slice::from_ref(&operator));
         assert_eq!(coverage.len(), 1);
         assert!(coverage[0].listed);
         let taken: Vec<u64> = coverage[0].rows.iter().map(|r| r.taken).collect();
@@ -1054,7 +1054,7 @@ End of statistics.\nFinished in 00s at (2026-11-02 01:09:36)\n";
         for output in ["Model checking completed. No error has been found.\nFinished in 00s\n",
                        "The coverage statistics at 2026-11-02 01:09:36\n<KernelNeverThrows line 204, col 1 to line 204, col 17 of module RaftElection>\n\
   ||line 11, col 3 to line 15, col 148 of module VoteRuleContract: 610\nEnd of statistics.\n"] {
-            let coverage = parse_coverage(output, &[operator.clone()]);
+            let coverage = parse_coverage(output, std::slice::from_ref(&operator));
             assert!(!coverage[0].listed, "{output}");
             assert_eq!(coverage[0].reached(), 0);
             assert_eq!(coverage[0].report(), "Rows of a.VoteRule#decide a step of the model takes: unknown, TLC's coverage statistics do not list it under any action.\n");

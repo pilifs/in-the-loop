@@ -117,7 +117,7 @@ fn a_string_inside_an_object_is_a_leaf_and_a_string_field_is_compared_by_content
 fn a_string_inside_an_object_outside_the_regression_check_is_refused_by_name() {
     jvmcontract::tool_tier!(pending);
     let before = desk("boundary-before", BEFORE);
-    let mut p = property::Options::new(&[before.clone()], "strs.Desk#score");
+    let mut p = property::Options::new(std::slice::from_ref(&before), "strs.Desk#score");
     p.engine = jvmcontract::Engine::Native;
     p.jbmc = NO_JBMC.into();
     p.max_array_length = 3;
