@@ -459,12 +459,17 @@ the same command without `--dry-run`.
   A private package inherits the nearest named area. A new top-level area under `factory/` or
   `build/` needs an explicit owner. The check names unassigned modules and compares owners with
   the [pinned reader](base/deprecation.py). Bare imports under `lib/tools` and `jobs` keep the same
-  names under `build/checks` and `build/jobs`. The check follows declared forwarders and static
-  imports. It skips generated directories, tests other than the test runner and archived verification
-  data. Dynamic dispatch is outside this check.
+  names under `build/checks` and `build/jobs`. The check follows chains of declared forwarders
+  to the final owner and rejects cycles and conflicting destinations. It skips generated directories,
+  tests other than the test runner and archived verification data. Dynamic dispatch is outside this check.
 - The [Rust reader](rust_borders.py) expects one location for each workspace in the
-  [layout table](base/layout.py). It uses `cargo metadata --format-version 1 --no-deps --locked --offline`
-  without compiling or running build scripts. It checks member identities, local dependency directions,
+  [layout table](base/layout.py). When moving the checker, remove `lib/Cargo.toml`.
+  A second manifest stops the check even if it only lists the moved crate as a workspace member.
+  A directory link at the old location adds no manifest of its own.
+  It uses `cargo metadata --format-version 1 --no-deps --locked --offline` without compiling
+  or running build scripts. Each call has 30 seconds. A launch failure, timeout or malformed
+  response records a problem for that workspace and leaves the other check running.
+  The reader checks member identities, local dependency directions,
   direct feature requests, default features and declared feature definitions. It includes renamed,
   optional, build, development and platform-specific dependencies. Keep the
   [minimal engine](../engine/guide.md) free of mandatory external packages.
@@ -473,6 +478,29 @@ the same command without `--dry-run`.
 
 Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
 without starting Cargo.
+
+#### Rechecking Cargo workspace selection
+
+On `e9aa5b65a11e`, a simulated Cargo timeout or missing executable interrupted the suite.
+The [regression tests](test_borders.py) failed in run `33c8f2fda8864934b1f96e043e021cf7`
+and passed in `dcfe81ede4f440ab8c2ae9a7b9614a97`. Those tests also allowed a forwarding
+workspace because they only ran Cargo from the new location.
+
+To check that assumption, put the moved package in `projects/java-proof-workflow/jvmcontract`
+and list it as the sole member of a workspace in `lib/Cargo.toml`. Run the offline metadata
+command above from each directory. Cargo succeeds in the package and exits 101 in `lib/`
+because the member lies outside the workspace root. The [move plan](../restructure.md#paths-with-continuing-obligations)
+therefore leaves no manifest behind. The revised guard failed with the forwarding exception in
+run `23d357cdb90342ef876fa97beb0cb134` and passed without it in `db9636c381534926a528f15e8f3767c5`.
+
+#### Rechecking a nested move
+
+When a package already has old launchers, compare all resolved import edges before and after a
+simulated move. At `fa2586e74028`, moving `factory/landing` in a disposable copy dropped two
+links from the graph. The flat names `commit_writer` and `writer_workspace` still pointed to
+the previous package. The new [nested forwarding test](test_borders.py) reproduced the lost
+edge in `4e0c30802eb14ef786e1756055d115af`. It passed in `8f60fb68d1434494b5e0247f81570e3b`
+and the simulation preserved both links. This comparison checks static ownership only.
 
 ## The dark run
 
