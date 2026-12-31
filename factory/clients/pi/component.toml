@@ -1,33 +1,17 @@
 schema = "itl-component/v1"
 id = "harness.pi"
-version = "1.2.0"
+version = "2.0.0"
 owner = "factory-clients"
-provides = [
-  "harness-plan/v1",
-  "harness-instructions/v1",
-  "harness-execution/v1",
-  "harness-session/v1",
-  "harness-events/v1",
-  "harness-compaction/v1",
-  "harness-recovery/v1",
-]
-public = ["factory.clients.harness_plan.propose", "factory.clients.harness_execution.attach"]
-effects = ["run-sandboxed-stand-in", "write-session-state"]
+provides = ["harness-plan/v1"]
+public = ["factory.clients.harness_plan.propose"]
 limits = [
   "Offline only. It plans fixture/local at low effort and refuses every live model.",
   "Not eligible for any queue role.",
-  "Everything but planning and checking instructions is rehearsed with a stand-in. No live turn goes through this entry.",
 ]
 
 [[external]]
 name = "python"
 version = ">=3.11"
-for = ["plan", "verify", "start", "resume", "cancel", "inspect", "summarize", "compact", "recover"]
-optional = false
-on_missing = "unavailable"
-
-[[external]]
-name = "bwrap"
-for = ["start", "resume", "compact"]
+for = ["plan"]
 optional = false
 on_missing = "unavailable"

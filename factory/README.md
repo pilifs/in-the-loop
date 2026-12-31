@@ -14,7 +14,7 @@ python3 factory scripts              # named checks and parallel groups
 python3 factory scripts run quick    # tests and replays since local origin/develop
 python3 factory tools lint           # check lint tools for drift
 python3 factory tools plugin         # compare plugin requirements, pins and local tools
-python3 factory tools plugin harness.codex --interface harness-plan/v1 --pins-only
+python3 factory tools plugin harness.codex --operation plan --pins-only
 python3 factory tools sync lint testing --dry-run  # preview both groups together
 python3 factory tools upgrade --help  # preview a release and its readiness request
 python3 factory tools rollback --help # preview a previous pin

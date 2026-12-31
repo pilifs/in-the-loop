@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T22:37:45.445Z",
-  "duration_seconds": 6217,
+  "ended": "2026-12-31T22:39:06.506Z",
+  "duration_seconds": 6298,
   "stats": {
     "turns": 11,
-    "api_calls": 127,
-    "tool_calls": 176,
+    "api_calls": 129,
+    "tool_calls": 179,
     "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 270,
-      "output_tokens": 271057,
-      "cache_read_input_tokens": 36241453,
-      "cache_creation_input_tokens": 847010
+      "input_tokens": 274,
+      "output_tokens": 273977,
+      "cache_read_input_tokens": 37092691,
+      "cache_creation_input_tokens": 856375
     }
   },
   "tools": {
-    "Bash": 175,
+    "Bash": 178,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-31T21:37:25.599Z",
-      "ended": "2026-12-31T22:37:45.445Z",
+      "ended": "2026-12-31T22:39:06.506Z",
       "turns": 3,
-      "api_calls": 57,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 117915,
-        "cache_read_input_tokens": 15320843,
-        "cache_creation_input_tokens": 400528
+        "input_tokens": 128,
+        "output_tokens": 120835,
+        "cache_read_input_tokens": 16172081,
+        "cache_creation_input_tokens": 409893
       },
-      "peak_context_tokens": 422079
+      "peak_context_tokens": 431444
     }
   ],
   "log": {
-    "sha256": "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8",
-    "bytes": 2196131,
-    "lines": 1410,
+    "sha256": "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9",
+    "bytes": 2213628,
+    "lines": 1431,
     "gzip_bytes": null,
-    "cutId": "c895055d2a4d0ccb604acb9cdb3f422a50bf9e8676caab91880f05d7db7aa529",
+    "cutId": "52d3c4e06f547cb1aad60505a299feb86f43081e7d2fee8d2e2762aa6f68d5da",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -163,6 +163,14 @@
       "summary": "Hold a session whose first turn lost its host",
       "body": "A turn was marked as open in the binding of its session, and a session has no binding until its client names the conversation. If the host was killed before that, nothing was on record and the next start launched a second client beside the first. That happened with both stand-ins. It is step P4.0 of restructure.md and a gap that the fix for later turns had left.\n\nThe first turn now gets a record of its own before its client starts. It is made exclusively, so of two simultaneous starts only one goes on. It is gone once the binding exists or the host has seen the end. If it is left over, nothing starts in the session, even after the client has ended, because nobody knows whether the client worked on the text. reconcile then binds the conversation if the client had named one, or frees the session and keeps the record. A feature loop killed in that moment stops at its next start and says so.\n\nVerified by the changed-test run 9d25fb4c12b545f9adebfd801f641810 with 327 of 327 targets and 257 agreeing replays. Of 14 rules broken one at a time 13 were noticed by the test aimed at them. The last one has a second protection in the exclusive record, and a unit test notices it too. The slower suite has not run.\n\n- Escapes esc-f8b1e6b78ea04a8384a470a42ee2d3e3, its four guards ran in the same run. Open: the first held session of a real run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8"
+    },
+    {
+      "change_id": "xloupkwtsvyvoyqwuqtszzokososqsmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the operations of an agent turn outside the plugin catalog",
+      "body": "Starting, resuming, inspecting, compacting and recovering a turn were offered as six plugin interfaces. Nobody chooses between implementations of them, so they are ordinary functions of the rehearsal adapter now. A table there says what each client can do, and an operation that a client lacks is refused before anything runs. The five agent clients offer harness-plan/v1 alone, and their manifests go to version 2.0.0 because interfaces are gone.\n\nWith one interface each, a client can be asked for by its ID alone again. The guides and the test of the plugin tool checks are back to the shorter form.\n\nVerified by the changed-test run 10a2c0345e094677afd8542cd1ae2175 with 18 of 18 targets and 257 agreeing replays. The catalog check resolves 7 selections without a problem. The slower suite has not run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9"
     }
   ],
   "logs": {
@@ -262,6 +270,15 @@
       "lines": 1410,
       "gzip_bytes": null,
       "cutId": "c895055d2a4d0ccb604acb9cdb3f422a50bf9e8676caab91880f05d7db7aa529",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "7a25871287070b4ede0fd74e47c697174e5b4925247be38c4b5fd61fd26f80c9": {
+      "url": null,
+      "bytes": 2213628,
+      "lines": 1431,
+      "gzip_bytes": null,
+      "cutId": "52d3c4e06f547cb1aad60505a299feb86f43081e7d2fee8d2e2762aa6f68d5da",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

@@ -1,26 +1,25 @@
-"""Start, resume, stop and recover a turn through the plugin catalog, **with stand-ins only**. It has no way to a live client.
+"""Start, resume, stop and recover a turn **with stand-ins only**. It has no way to a live client.
 
 Every operation goes through the command that the loops use, `agent_client.py`, in an environment built here from nothing:
 the stand-in of this checkout, a home and state folder of its own and the system's PATH. No setting turns that off. A live
 client is a separate decision, and until then the loops start their turns as before.
 
-What a client can do differs, so each ability is an interface of its own that its component.toml lists or leaves out.
+These are ordinary functions. Nobody chooses between implementations of them, so they are in no plugin catalog. The
+clients differ in what they can do, and ABILITIES says how. An operation that a client lacks is refused.
 
-    harness-instructions/v1  verify               which instructions were checked, and by what kind of evidence
-    harness-execution/v1     start resume cancel  a new conversation, the next turn of exactly the bound one, a stop
-    harness-session/v1       inspect              absent, ready, unsettled or damaged, and the bound conversation
-    harness-compaction/v1    compact              not agy, which compacts by itself and has no command for it
-    harness-recovery/v1      recover              settle a turn whose end was missed and start nothing. The offline
-                                                  workers know how it ended. Codex and agy only record the miss
-    harness-events/v1        summarize            one closing result, the tools and the usage of a turn's stream
-
-A caller that asks for an ability the client lacks is refused by the catalog, before any code of the client is loaded.
+    verify               which instructions were checked, and by what kind of evidence
+    start resume cancel  a new conversation, the next turn of exactly the bound one, a stop
+    inspect              absent, ready, unsettled or damaged, and the bound conversation
+    compact              not agy, which compacts by itself and has no command for it
+    recover              settle a turn whose end was missed and start nothing. The offline workers know how it ended.
+                         Codex and agy only record the miss
+    summarize            one closing result, the tools and the usage of a turn's stream
 """
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from functools import partial
+from functools import wraps
 import json
 import os
 from pathlib import Path
@@ -36,7 +35,9 @@ from factory.clients import agent_client, harness_plan, harness_plugins, managed
 ROOT = harness_plugins.ROOT
 COMMAND = ROOT / "llm-dlc/tools/agent_client.py"
 STANDINS = {"codex": "codex_standin.py", "agy": "agy_standin.py"}  # the offline workers bring their own, in a sandbox
-SCRIPTED = (*STANDINS, *agent_client.OFFLINE_CLIENTS)
+_TURNS = frozenset(("verify", "start", "resume", "inspect", "compact", "recover"))
+ABILITIES = {"claude": frozenset(("verify",)),  # the shell loop starts its turns
+             "codex": _TURNS, "agy": _TURNS - {"compact"}, **dict.fromkeys(agent_client.OFFLINE_CLIENTS, _TURNS)}
 EVIDENCE = {"codex": "rendered", "claude": "sources", "agy": "sources", "opencode": "sources", "pi": "sources"}
 OUTCOMES = {"error_cancelled": "cancelled", "error_timeout": "cancelled", "error_mismatched_thread": "mismatched",
             agent_client.SIGN_IN_SUBTYPE: "signed-out"}
@@ -45,6 +46,16 @@ GRACE = 30  # seconds for a stopped turn to end its client and write its result
 
 class HarnessError(RuntimeError):
     """The operation was refused here, and no client was started for it."""
+
+
+def ability(operation):
+    """An operation that only the clients with this ability take. Any other is refused before anything runs for it."""
+    @wraps(operation)
+    def checked(self, *args, **kwargs):
+        if operation.__name__ not in ABILITIES[self.client]:
+            raise HarnessError(f"{self.client} has no {operation.__name__}")
+        return operation(self, *args, **kwargs)
+    return checked
 
 
 def _event(line: str) -> dict | None:
@@ -160,6 +171,7 @@ class Rehearsal:
     base: Path
     script: str = "ok"
     extra: dict = field(default_factory=dict)  # further settings of the stand-in itself
+    catalog: itl_plugins.Catalog | None = None  # the one that turns are planned with, by default this checkout's
 
     def __post_init__(self):
         self.base = Path(self.base).resolve()
@@ -198,8 +210,7 @@ class Rehearsal:
             return sum(bool(argv) and argv[0] != "debug" for argv in calls)  # `debug` only renders the instructions
         return len(list(self.state.rglob("*.given.json")))
 
-    # harness-instructions/v1
-
+    @ability
     def verify(self, folder: Path | None = None) -> dict:
         """Check the instructions of FOLDER. `rendered` is what the client says it would give a model, `sources` only files."""
         ran = subprocess.run([sys.executable, str(COMMAND), "instructions", "--client", self.client, "--cwd", str(folder or self.work)],
@@ -211,8 +222,7 @@ class Rehearsal:
         return dict(evidence=EVIDENCE[self.client], complete=ran.returncode == 0 and not found["problems"],
                     problems=found["problems"], sources=[dict(path=row["path"], sha256=row["sha256"]) for row in found["sources"]])
 
-    # harness-session/v1
-
+    @ability
     def inspect(self, session: str) -> dict:
         """What the session is bound to. A file that is there and cannot be used is `damaged`, never `absent`. A turn
         without a recorded end makes it `unsettled`."""
@@ -232,10 +242,8 @@ class Rehearsal:
         status = "ready" if usable else "unsettled" if mine and (bound.get("pending") or bound.get("status") == "pending") else "damaged"
         return dict(status=status, client=bound.get("client"), thread=bound["thread"], attempts=bound.get("attempts"))
 
-    # harness-execution/v1
-
-    def _turn(self, session, prompt, model, effort, thread=None, catalog=None) -> Attempt:
-        plan = harness_plan.propose(self.client, model, effort, catalog=catalog)
+    def _turn(self, session, prompt, model, effort, thread=None) -> Attempt:
+        plan = harness_plan.propose(self.client, model, effort, catalog=self.catalog)
         if plan["outcome"] != "proposed":
             raise HarnessError("; ".join(plan["reasons"]))
         args = ["run", "--client", self.client, "--session", session, "--model", model, "--effort", effort, "--cwd", str(self.work)]
@@ -247,26 +255,27 @@ class Rehearsal:
             env |= {"FEATURE_LOOP_REQUIRE_RESUME": thread}  # the command checks it again when it reads the binding
         return Attempt([sys.executable, str(COMMAND), *args, "--", prompt], self.work, env)
 
-    def start(self, session: str, prompt: str, model: str, effort: str, *, catalog=None) -> Attempt:
+    @ability
+    def start(self, session: str, prompt: str, model: str, effort: str) -> Attempt:
         """The first turn of a new conversation. A session that has or had one is refused."""
         found = self.inspect(session)
         if found["status"] != "absent":
             raise HarnessError(f"session {session} is {found['status']}: a new conversation would know nothing of the one it had")
-        return self._turn(session, prompt, model, effort, catalog=catalog)
+        return self._turn(session, prompt, model, effort)
 
-    def resume(self, session: str, thread: str, prompt: str, model: str, effort: str, *, catalog=None) -> Attempt:
+    @ability
+    def resume(self, session: str, thread: str, prompt: str, model: str, effort: str) -> Attempt:
         """The next turn of exactly THREAD, the conversation that the host recorded. Anything else is refused."""
         found = self.inspect(session)
         if not thread or found["status"] != "ready" or found["thread"] != thread or found["client"] != self.client:
             raise HarnessError(f"session {session} is {found['status']} with {found['client']} {found['thread']}, "
                                f"and not ready with {self.client} {thread}")
-        return self._turn(session, prompt, model, effort, thread, catalog)
+        return self._turn(session, prompt, model, effort, thread)
 
     def cancel(self, attempt: Attempt) -> dict:
         return attempt.cancel()
 
-    # harness-compaction/v1 and harness-recovery/v1
-
+    @ability
     def compact(self, session: str, thread: str) -> dict:
         found = self.inspect(session)
         if found["status"] != "ready" or found["thread"] != thread:
@@ -274,6 +283,7 @@ class Rehearsal:
         ran = self._ask("compact", "--client", self.client, "--session", session, FEATURE_LOOP_REQUIRE_RESUME=thread)
         return dict(summarize(ran.stdout.splitlines()), exit=ran.returncode, said=ran.stderr.strip())
 
+    @ability
     def recover(self, session: str) -> dict:
         """Settle a turn whose end the host did not see. Starts no client. An offline worker's own records say how it
         ended. For Codex and agy the end is recorded as missed, once the turn's processes have ended."""
@@ -282,25 +292,3 @@ class Rehearsal:
             raise HarnessError(ran.stderr.strip())
         found = json.loads(ran.stdout)
         return dict(status=found["status"], recovered=found["recovered"], thread=found.get("thread"))
-
-
-def implementations(rehearsal: Rehearsal, catalog: itl_plugins.Catalog | None = None) -> dict:
-    """The code behind each listed harness, bound to REHEARSAL and to the CATALOG it was chosen from, so that a turn is
-    planned with the same entries. Loading it starts nothing."""
-    def load():
-        found = dict(plan=partial(harness_plan.propose, rehearsal.client, catalog=catalog), verify=rehearsal.verify)
-        if rehearsal.client in SCRIPTED:
-            found |= dict(start=partial(rehearsal.start, catalog=catalog), resume=partial(rehearsal.resume, catalog=catalog), cancel=rehearsal.cancel, inspect=rehearsal.inspect,
-                          summarize=summarize, recover=rehearsal.recover)
-        if rehearsal.client in SCRIPTED and rehearsal.client != "agy":
-            found["compact"] = rehearsal.compact
-        return found
-    files = tuple(f"factory/clients/{name}.py" for name in ("harness_execution", "harness_plan", "agent_client"))
-    return {harness_plugins.provider(rehearsal.client): itl_plugins.Implementation(load, files)}
-
-
-def attach(rehearsal: Rehearsal, interface: str, catalog: itl_plugins.Catalog | None = None) -> itl_plugins.Selection:
-    """The operations of INTERFACE for the rehearsed client, or PluginError if its manifest does not list them."""
-    catalog = catalog or itl_plugins.load(ROOT)
-    return catalog.attach(implementations(rehearsal, catalog), harness_plugins.provider(rehearsal.client),
-                                                      interface=interface)
