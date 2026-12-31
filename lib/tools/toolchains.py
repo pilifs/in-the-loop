@@ -43,7 +43,7 @@ MANAGED = {"ruff": ("python-wheel", "ruff"), "nextest": ("archive", "cargo-nexte
 def validate_pin(name, spec):
     installer, _ = MANAGED[name]
     pin = spec.get(PLATFORM)
-    keys = {"url", "sha256", "readiness"} if installer == "python-wheel" else {"url", "sha256"}
+    keys = {"url", "sha256", "readiness"}
     require(spec["installer"] == installer and isinstance(pin, dict) and set(pin) == keys
             and isinstance(pin["url"], str)
             and all(isinstance(pin[k], str) and re.fullmatch("[0-9a-f]{64}", pin[k]) for k in keys - {"url"}),
@@ -280,14 +280,45 @@ def check(root, group=None, *, tool=None):
                 groups=doc["groups"], ok=all(row["state"] == "ok" for row in rows))
 
 
-def wheel_path(pin):
-    if view := os.environ.get("RUFF_VIEW"):
-        return Path(view) / "ruff.whl"
+VIEWS = {"ruff": ("RUFF_VIEW", "ruff.whl"), "nextest": ("NEXTEST_VIEW", "nextest.tar.gz")}
+
+
+def readiness_store():
     import pipeline
 
     runner = pipeline.load_config()["runner"]
-    store = pipeline.readiness.Store(runner["readiness_dir"], pipeline.storage.Router.from_runner(runner))
-    return store.bundle(pin["readiness"]) / "ruff.whl"
+    local = pipeline.readiness.Store(runner["readiness_dir"], pipeline.storage.Router.from_runner(runner))
+    local.readonly_checks = True
+    return local
+
+
+def prepared(root, info):
+    """Accept a job view or a locally satisfied request. Never start a resolver."""
+    import readiness
+
+    name, key = info["tool"], info["readiness"]
+    variable, filename = VIEWS[name]
+    path = root / "verification/readiness" / (key + ".json")
+    operation = json.loads(path.read_text())
+    expected = dict(path=filename, url=info["url"], sha256=info["sha256"])
+    if (not isinstance(operation, dict) or operation.get("schema") != "itl-readiness-operation/v1"
+            or operation.get("view") != {"env": variable} or operation.get("pinned") != [expected]
+            or not isinstance(operation.get("describes"), dict)
+            or operation["describes"].get("version") != info["version"]
+            or operation["describes"].get("platform") != info["platform"]
+            or readiness.key(operation) != key):
+        raise ValueError(f"{name} readiness operation does not match its pin")
+    if view := os.environ.get(variable):
+        source = Path(view) / filename
+    else:
+        local = readiness_store()
+        status = local.check(key)
+        if status["state"] != "satisfied":
+            return status, None
+        source = local.bundle(key) / filename
+    if not source.is_file():
+        raise ValueError(f"missing {filename} in prepared {variable}")
+    return {"state": "satisfied"}, source
 
 
 def ruff(root):
@@ -302,6 +333,10 @@ def plan(root, name):
     spec = read(root)["tools"].get(name)
     if spec is None:
         raise ValueError("unknown tool " + name)
+    return installation(name, spec)
+
+
+def installation(name, spec):
     if name not in MANAGED:
         raise ValueError(f"{name} uses {spec['installer']} outside Factory. See tools show {name}")
     if not supported():
@@ -344,10 +379,15 @@ def install(root, wheel=None, *, name="ruff", archive=None, dry_run=False):
     info = plan(root, name)
     if (wheel and name != "ruff") or (archive and name != "nextest"):
         raise ValueError("use --wheel for Ruff or --archive for Nextest")
-    destination = Path(info["path"])
     source = wheel or archive
     if dry_run:
         return dict(info, state="preview", source=str(source) if source else None)
+    return publish(root, info, source)
+
+
+def publish(root, info, source):
+    name = info["tool"]
+    destination = Path(info["path"])
     exists = destination.parent.exists() or destination.parent.is_symlink()
     if exists:
         verify(destination)
@@ -355,11 +395,10 @@ def install(root, wheel=None, *, name="ruff", archive=None, dry_run=False):
         if not source:
             return dict(info, state="verified")
     if not source:
-        if "readiness" not in info:
-            raise OSError(f"pass --archive FILE for {name}")
-        source = wheel_path(info)
-        if not source.is_file():
-            raise OSError(f"Waiting for readiness {info['readiness']} or pass --wheel FILE")
+        status, source = prepared(root, info)
+        if source is None:
+            flag = "--wheel" if name == "ruff" else "--archive"
+            raise OSError(f"{status['why']}. Supply prepared bytes with {flag} FILE")
     data = Path(source).read_bytes()
     if hashlib.sha256(data).hexdigest() != info["sha256"]:
         raise ValueError(f"{name} archive does not match the SHA-256 in toolchains.toml")
@@ -390,3 +429,54 @@ def install(root, wheel=None, *, name="ruff", archive=None, dry_run=False):
                 raise ValueError(f"conflicting installation at {destination}") from None
             return dict(info, state="verified")
     return dict(info, state="installed")
+
+
+def sync_action(name, state, readiness=None):
+    if state == "ok":
+        return "keep"
+    if name not in MANAGED:
+        return "manual"
+    return {None: "inspect", "satisfied": "install", "waiting": "wait"}.get(readiness, "blocked")
+
+
+def sync_tool(root, name, spec, dry_run):
+    row = probe(name, spec)
+    row["action"] = sync_action(name, row["state"])
+    if row["action"] != "inspect":
+        return row
+    try:
+        info = installation(name, spec)
+        row.update(destination=info["path"], readiness=info["readiness"])
+        if os.path.lexists(Path(info["path"]).parent):
+            raise ValueError(row.get("reason", "managed executable no longer matches its pin"))
+        status, source = prepared(root, info)
+        row["action"] = sync_action(name, row["state"], status["state"])
+        if source is None:
+            row["reason"] = status["why"]
+            return row
+        row["source"] = str(source)
+        if dry_run:
+            with source.open("rb") as handle:
+                if hashlib.file_digest(handle, "sha256").hexdigest() != info["sha256"]:
+                    raise ValueError(f"{name} archive does not match the pinned SHA-256")
+            return row
+        result = publish(root, info, source)
+        after = probe(name, spec)
+        if after["state"] != "ok" or after.get("path") != result["path"]:
+            raise ValueError(f"could not verify selected {name} after installation")
+        return dict(after, action=result["state"], previous=row["state"], readiness=info["readiness"])
+    except (OSError, ValueError) as error:
+        return dict(row, action="blocked", reason=str(error))
+
+
+def sync(root, groups, *, dry_run=False):
+    """Resolve each tool once against one manifest snapshot. Keep unrelated groups untouched."""
+    doc = read(root)
+    groups = list(dict.fromkeys(groups))
+    if not groups or not set(groups) <= doc["groups"].keys():
+        raise ValueError("choose groups from " + ", ".join(doc["groups"]))
+    names = dict.fromkeys(name for group in groups for name in doc["groups"][group])
+    rows = [sync_tool(root, name, doc["tools"][name], dry_run) for name in names]
+    return dict(schema="factory-tools-sync/v1", groups=groups, dryRun=dry_run, tools=rows,
+                ok=all(r["state"] == "ok" for r in rows),
+                blocked=any(r["action"] in ("manual", "wait", "blocked") for r in rows))

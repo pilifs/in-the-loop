@@ -13,6 +13,8 @@ def history():
 
 
 def answer(given):
+    if isinstance(given, dict) and "sync" in given:
+        return [toolchains.sync_action(**item) for item in given["sync"]]
     if isinstance(given, dict) and "install" in given:
         return [str(toolchains.relative_path(**item)) for item in given["install"]]
     if isinstance(given, dict) and "pins" in given:

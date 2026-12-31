@@ -13,24 +13,24 @@
     "claude-sonnet-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-28T06:08:21.954Z",
-  "duration_seconds": 304794,
+  "ended": "2026-12-31T21:08:25.762Z",
+  "duration_seconds": 617997,
   "stats": {
     "turns": 42,
-    "api_calls": 1438,
-    "tool_calls": 1331,
+    "api_calls": 1797,
+    "tool_calls": 1574,
     "tool_errors": 6,
     "compactions": 6,
     "peak_context_tokens": 566878,
     "usage": {
-      "input_tokens": 3570,
-      "output_tokens": 931138,
-      "cache_read_input_tokens": 455535437,
-      "cache_creation_input_tokens": 3586792
+      "input_tokens": 4514,
+      "output_tokens": 1060656,
+      "cache_read_input_tokens": 598419541,
+      "cache_creation_input_tokens": 3837748
     }
   },
   "tools": {
-    "Bash": 1270,
+    "Bash": 1513,
     "CronCreate": 21,
     "CronDelete": 17,
     "ToolSearch": 9,
@@ -132,24 +132,24 @@
     {
       "index": 6,
       "started": "2026-12-27T08:20:15.548Z",
-      "ended": "2026-12-28T06:08:21.954Z",
+      "ended": "2026-12-31T21:08:25.762Z",
       "turns": 6,
-      "api_calls": 131,
+      "api_calls": 490,
       "usage": {
-        "input_tokens": 320,
-        "output_tokens": 85306,
-        "cache_read_input_tokens": 25867685,
-        "cache_creation_input_tokens": 250912
+        "input_tokens": 1264,
+        "output_tokens": 214824,
+        "cache_read_input_tokens": 168751789,
+        "cache_creation_input_tokens": 501868
       },
-      "peak_context_tokens": 270199
+      "peak_context_tokens": 521390
     }
   ],
   "log": {
-    "sha256": "0dcfc7a6efb26a411f88cec17ba367e86c07c4e60360de88ebe7817915911c7a",
-    "bytes": 9264196,
-    "lines": 11819,
+    "sha256": "f3661fed43412b3a5572f8840a3cdf08a4664fbaefc25c624dc27dd38ac88b2e",
+    "bytes": 10389325,
+    "lines": 14148,
     "gzip_bytes": null,
-    "cutId": "80858322523f2fb80fd12cce98bbe3299933fa13ed9d52141e08d31a7ddd8e4a",
+    "cutId": "ab7eb57654f6daa2261081dfbf31135e6314434cbcd0944dab29c1617da84120",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -1394,6 +1394,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "0dcfc7a6efb26a411f88cec17ba367e86c07c4e60360de88ebe7817915911c7a"
+    },
+    {
+      "change_id": "qyorzwprryosvmtkwmmxsllxlxqnpups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Sync pinned tool groups from readiness inputs (verification pending)",
+      "body": "Preview and apply each tool once across selected groups. Reuse exact matches, leave external installers manual and validate the selected operation and local bytes before publishing. The watcher handles missing inputs.\n\nJob 20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315 checks the real Nextest release in scratch. The GitHub release source is unlisted under the runner warning policy. Source permissions are unchanged.\n\nRun ab65b5ab6bc344a0862c47d30c9fb38e passed 322 targets with 13 skips and 251 matching replays. Verified preview, install and reuse with a real Ruff wheel. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Both command inventory and action parity guards matched.",
+      "log_sha256": "f3661fed43412b3a5572f8840a3cdf08a4664fbaefc25c624dc27dd38ac88b2e"
     }
   ],
   "logs": {
@@ -2159,6 +2167,15 @@
       "lines": 11819,
       "gzip_bytes": null,
       "cutId": "80858322523f2fb80fd12cce98bbe3299933fa13ed9d52141e08d31a7ddd8e4a",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "f3661fed43412b3a5572f8840a3cdf08a4664fbaefc25c624dc27dd38ac88b2e": {
+      "url": null,
+      "bytes": 10389325,
+      "lines": 14148,
+      "gzip_bytes": null,
+      "cutId": "ab7eb57654f6daa2261081dfbf31135e6314434cbcd0944dab29c1617da84120",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

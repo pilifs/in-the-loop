@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-28T13:17:54.684Z",
-  "duration_seconds": 3700228,
+  "ended": "2026-12-31T21:10:31.389Z",
+  "duration_seconds": 3987785,
   "stats": {
-    "turns": 5547,
-    "api_calls": 26696,
-    "tool_calls": 26064,
-    "tool_errors": 266,
-    "compactions": 105,
+    "turns": 5561,
+    "api_calls": 26760,
+    "tool_calls": 26153,
+    "tool_errors": 267,
+    "compactions": 107,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 65278,
-      "output_tokens": 13460693,
-      "cache_read_input_tokens": 8302101280,
-      "cache_creation_input_tokens": 58713341
+      "input_tokens": 65426,
+      "output_tokens": 13505719,
+      "cache_read_input_tokens": 8314171459,
+      "cache_creation_input_tokens": 59385942
     }
   },
   "tools": {
-    "Bash": 25048,
+    "Bash": 25137,
     "SendMessage": 436,
     "Edit": 120,
     "ToolSearch": 107,
@@ -1614,24 +1614,52 @@
     {
       "index": 105,
       "started": "2026-12-28T07:15:31.010Z",
-      "ended": "2026-12-28T13:17:54.684Z",
-      "turns": 4,
-      "api_calls": 23,
+      "ended": "2026-12-28T14:11:46.960Z",
+      "turns": 9,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 14928,
-        "cache_read_input_tokens": 3388138,
-        "cache_creation_input_tokens": 169094
+        "input_tokens": 112,
+        "output_tokens": 32556,
+        "cache_read_input_tokens": 9142460,
+        "cache_creation_input_tokens": 244303
       },
-      "peak_context_tokens": 183326
+      "peak_context_tokens": 260659
+    },
+    {
+      "index": 106,
+      "started": "2026-12-28T15:07:54.749Z",
+      "ended": "2026-12-31T19:10:13.501Z",
+      "turns": 5,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 50,
+        "output_tokens": 16774,
+        "cache_read_input_tokens": 3609644,
+        "cache_creation_input_tokens": 396252
+      },
+      "peak_context_tokens": 239785
+    },
+    {
+      "index": 107,
+      "started": "2026-12-31T20:06:29.962Z",
+      "ended": "2026-12-31T21:10:31.389Z",
+      "turns": 4,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 10624,
+        "cache_read_input_tokens": 2706213,
+        "cache_creation_input_tokens": 201140
+      },
+      "peak_context_tokens": 212662
     }
   ],
   "log": {
-    "sha256": "acd4453d12edc84d6dfcb12b050671e732516cc84de1ed65199b6ce666433856",
-    "bytes": 133726279,
-    "lines": 165203,
+    "sha256": "b41d17ade70e585adf6b5f45f8939c95f4776d596303ae0a390c2a67a52161fe",
+    "bytes": 134692248,
+    "lines": 166019,
     "gzip_bytes": null,
-    "cutId": "6095b2a3750f1cc17515257366e4f3e79b7f65d584362834a226004f023a3582",
+    "cutId": "ef13e630b4a982f16cddd63e728d64ebde6bf36f178f1c2ca55b1b21d5187867",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -61439,6 +61467,14 @@
       "summary": "Route queue selections and watcher requests through Pairs mailboxes",
       "body": "Show pending selections to the enrolled desk, let pairs collect assignments directly and explain incomplete reads and reviews after one seat has closed. Matching reports reach the watcher in review mode by default. An operator can enable explicitly cleared ordinary fast-forwards for one watcher session. Recheck the reports, line, paths and landing holds before writer admission.\n\nThe changed selection passed 318 targets and 240 saved replays. Disposable tests covered six assignments, twelve reads, the real writer path with a stand-in hold check, late refusal and divergence. No installation, enrollment or live mode change was performed.",
       "log_sha256": "acd4453d12edc84d6dfcb12b050671e732516cc84de1ed65199b6ce666433856"
+    },
+    {
+      "change_id": "qyorzwprryosvmtkwmmxsllxlxqnpups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Sync pinned tool groups from readiness inputs (verification pending)",
+      "body": "Preview and apply each tool once across selected groups. Reuse exact matches, leave external installers manual and validate the selected operation and local bytes before publishing. The watcher handles missing inputs.\n\nJob 20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315 checks the real Nextest release in scratch. The GitHub release source is unlisted under the runner warning policy. Source permissions are unchanged.\n\nRun ab65b5ab6bc344a0862c47d30c9fb38e passed 322 targets with 13 skips and 251 matching replays. Verified preview, install and reuse with a real Ruff wheel. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888. Both command inventory and action parity guards matched.",
+      "log_sha256": "b41d17ade70e585adf6b5f45f8939c95f4776d596303ae0a390c2a67a52161fe"
     }
   ],
   "logs": {
@@ -87614,6 +87650,15 @@
       "lines": 165203,
       "gzip_bytes": null,
       "cutId": "6095b2a3750f1cc17515257366e4f3e79b7f65d584362834a226004f023a3582",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "b41d17ade70e585adf6b5f45f8939c95f4776d596303ae0a390c2a67a52161fe": {
+      "url": null,
+      "bytes": 134692248,
+      "lines": 166019,
+      "gzip_bytes": null,
+      "cutId": "ef13e630b4a982f16cddd63e728d64ebde6bf36f178f1c2ca55b1b21d5187867",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

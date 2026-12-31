@@ -70,7 +70,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
 | Check development sources with configured linters | `lib/tools/source_lint.py` `run` | local diagnostics | missing |
-| Install a pinned development tool | `lib/tools/toolchains.py` `install` | user tool directory | missing |
+| Install a pinned development tool individually or during group sync | `lib/tools/toolchains.py` `publish` | user tool directory | missing |
 | Submit a job | `jobs/pipeline.py` `cmd_submit` | job file | in part |
 | Submit a batch, move or withdraw a row | `jobs/pipeline.py` `cmd_submit_manifest` | job file | itself |
 | Resubmit or supersede a job | `jobs/pipeline.py` `cmd_resubmit` | job file | itself |

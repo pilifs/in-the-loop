@@ -65,11 +65,47 @@ environment. Some older installers follow moving releases. Check their results a
   Keep executable commands out of the manifest. Use `python3 factory lint toolchains.toml` to validate it
   without running the tools.
 
+## Synchronize tool groups
+
+```sh
+python3 factory tools sync lint testing --dry-run
+python3 factory tools sync lint testing
+python3 factory tools sync clients --json
+```
+
+Name one or more groups. Factory validates all group names first and checks shared tools once.
+Preview runs the normal local probes and checks prepared archive hashes. It never installs or runs
+an archive's contents. Apply works independently per tool. A successful installation stays in place
+if another tool needs attention. Repeat the same command after resolving a blocker.
+
+| Action | Meaning |
+| --- | --- |
+| `keep` | The selected installation already matches, including a matching system copy. |
+| `install` | Preview found a prepared input matching the archive pin. |
+| `installed` or `verified` | Factory published or reused a matching copy and checked the selected executable. |
+| `manual` | Use the named external installer and package. Factory leaves system packages, toolchain managers and agent clients alone. |
+| `wait` | A local readiness receipt is pending. Inspect the consumer with `python3 jobs/pipeline.py status JOB`. |
+| `blocked` | Inspect the reason before retrying. A withheld input, failed digest or damaged installation stops that tool. |
+
+Exit 3 means at least one tool is manual, waiting or blocked. In `factory-tools-sync/v1` JSON,
+`blocked` indicates outstanding work and `ok` means every tool already matches at the end of the
+command. A preview may have `ok=false` and `blocked=false` when installation can proceed.
+
+The [Ruff consumer](../verification/jobs/2026/12/31/20261231-200755-check-factory-lint-with-the-pinned-ruff.json)
+and [Nextest consumer](../verification/jobs/2026/12/31/20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315.json)
+request the operations named in the manifest. The watcher handles resolution. Sync neither submits
+duplicate jobs nor fetches from upstream. It checks the operation key, version, platform, view and
+pinned bytes. Inside a job it uses the supplied `RUFF_VIEW` or `NEXTEST_VIEW`. Otherwise it checks
+the runner's local receipt and bundle. For a new release submit a matching consumer with
+[`--needs-readiness`](../jobs/README.md#setup-a-running-case-asks-for) and update the manifest
+key with the pin. Preserve earlier requests for existing checkouts.
+
 ## Install a pinned tool
 
 ```sh
 python3 factory tools install nextest --dry-run
-python3 factory tools install nextest --archive FILE
+python3 factory tools install nextest
+python3 factory tools install nextest --archive FILE  # explicit local alternative
 python3 factory tools show nextest
 python3 factory tools testing
 ```

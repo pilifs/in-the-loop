@@ -1,0 +1,43 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Prepare cargo-nextest for Linux x86-64",
+  "consumer": "factory tools sync testing",
+  "describes": {
+    "project": "nextest-rs/nextest",
+    "version": "0.9.151",
+    "platform": "linux-x86_64",
+    "task": "read the pinned nextest archive inventory"
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "A small system folder with no Python packages or development tools."
+  },
+  "view": {
+    "env": "NEXTEST_VIEW"
+  },
+  "repositories": [],
+  "pinned": [
+    {
+      "path": "nextest.tar.gz",
+      "url": "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.151/cargo-nextest-0.9.151-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "1d4ce302b820c41f4b89c5fb9bce45f0f0c94882c1cf08fc360caf08be6e7df4"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "archive inventory",
+        "run": "python3 -I -m tarfile -l \"$NEXTEST_VIEW/nextest.tar.gz\" > \"$ITL_READINESS_OUT/inventory.txt\""
+      }
+    ]
+  },
+  "outputs": [
+    "inventory.txt"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "2m"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315",
+  "title": "Check Factory Nextest readiness and isolated installation",
+  "description": "Verify the pinned Linux x86-64 cargo-nextest release via its prepared queue view. Publish into fresh scratch and confirm Factory selects that executable and exact version without touching Cargo home.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "testing:nextest"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-31T21:11:22+00:00",
+    "session": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
+  },
+  "needs": [
+    {
+      "readiness": "9bcd05af26dfa2f60d9dd762bc33f2d2b610323cb9ed7af7dedac7e195d3e49f"
+    }
+  ],
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Verify prepared Nextest",
+      "run": "set -eu\nexport XDG_DATA_HOME=\"$TMPDIR/nextest-data\"\nmkdir -p out\npython3 factory tools install nextest --json > \"$TMPDIR/installed.json\"\npython3 factory tools show nextest --json > out/nextest.json\npython3 -I - \"$TMPDIR/installed.json\" <<'PY'\nimport json, sys\ninstalled = json.load(open(sys.argv[1]))\nrow = json.load(open(\"out/nextest.json\"))[\"tools\"][0]\nassert row[\"state\"] == \"ok\" and row[\"path\"] == installed[\"path\"] and row[\"version\"] == installed[\"version\"]\nPY",
+      "cwd": "."
+    }
+  ],
+  "outputs": [
+    "out/nextest.json"
+  ]
+}

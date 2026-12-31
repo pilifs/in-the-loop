@@ -27,7 +27,7 @@ NEW += ("store pairs", "store pairs-access", "store serve-pairs")
 NEW += ("test", "test failures", "test escapes", "test strategy", "test guards", "test compare", "test named", "test added")
 NEW += ("test handoff",)
 NEW += ("change explain", "change callers")
-NEW += ("memory-limit", "lint", "tools", "tools show", "tools install")
+NEW += ("memory-limit", "lint", "tools", "tools show", "tools install", "tools sync")
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs changes", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close", "pairs finish", "pairs briefing", "pairs collect", "pairs receive", "pairs mailbox",

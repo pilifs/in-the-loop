@@ -29,7 +29,8 @@ def report(group=None, tool=None):
                     lines.append(f"  {key}  {spec[key]}")
             for platform, pin in spec.items():
                 if isinstance(pin, dict):
-                    lines.extend([f"  {platform}  {pin['url']}", f"  Archive SHA-256  {pin['sha256']}"])
+                    lines.extend([f"  {platform}  {pin['url']}", f"  Archive SHA-256  {pin['sha256']}",
+                                  f"  Readiness  {pin['readiness']}"])
     return Answer(lines, data, code=0 if data["ok"] else LATER)
 
 
@@ -56,7 +57,7 @@ def show(tool):
 def install(tool, *, wheel: "FILE" = None, archive: "FILE" = None, dry_run=False):
     """Install a pinned tool for this checkout from local bytes.
 
-    Use ruff after readiness or with --wheel FILE, or nextest with --archive FILE.
+    Use prepared readiness inputs or pass --wheel FILE for ruff or --archive FILE for nextest.
     --dry-run shows the destination without reading the archive or running a tool.
     No downloads, system installation or shell changes.
     """
@@ -70,3 +71,29 @@ def install(tool, *, wheel: "FILE" = None, archive: "FILE" = None, dry_run=False
     if dry_run:
         lines.extend([data["url"], "SHA-256  " + data["sha256"]])
     return Answer(lines, data, next=f"tools show {tool}")
+
+
+@command("tools sync", CHANGE)
+def sync(group, *more: "GROUP", dry_run=False):
+    """Bring one or more groups to their pinned versions using local readiness inputs.
+
+    Try tools sync lint testing --dry-run to probe and preview without installing.
+    Matching tools stay in place. Missing external tools need manual installation.
+    Exit 3 reports outstanding work. No downloads or changes to system defaults.
+    """
+    try:
+        data = load("toolchains").sync(ROOT, [group, *more], dry_run=dry_run)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    except OSError as error:
+        raise Refused(str(error), LATER) from None
+    label = "Preview" if dry_run else "Sync"
+    lines = [f"{label} · {', '.join(data['groups'])} · {len(data['tools'])} tools"]
+    for row in sorted(data["tools"], key=lambda item: item["state"] == "ok"):
+        spec = row["requirement"]
+        pin = spec.get("exact") or "sha256 " + spec["sha256"][:12]
+        detail = row.get("reason") or row.get("destination", "")
+        if row["action"] == "manual":
+            detail = f"{spec['installer']}  {spec.get('package', row['tool'])}  {row['state']}  {detail}"
+        lines.append(f"{row['action']}  {row['tool']}  {pin}  {detail}".rstrip())
+    return Answer(lines, data, code=LATER if data["blocked"] else 0)

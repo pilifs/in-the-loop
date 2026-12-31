@@ -1,0 +1,46 @@
+{
+ "id": "made-up/sync",
+ "why": "A missing or refused input must never authorize an install. External tools stay manual.",
+ "input": {
+  "sync": [
+   {
+    "name": "ruff",
+    "state": "ok",
+    "readiness": null
+   },
+   {
+    "name": "git",
+    "state": "drift",
+    "readiness": "satisfied"
+   },
+   {
+    "name": "nextest",
+    "state": "missing",
+    "readiness": "waiting"
+   },
+   {
+    "name": "ruff",
+    "state": "missing",
+    "readiness": "failed"
+   },
+   {
+    "name": "nextest",
+    "state": "drift",
+    "readiness": "satisfied"
+   },
+   {
+    "name": "ruff",
+    "state": "unavailable",
+    "readiness": "unknown"
+   }
+  ]
+ },
+ "answer": [
+  "keep",
+  "manual",
+  "wait",
+  "blocked",
+  "install",
+  "blocked"
+ ]
+}

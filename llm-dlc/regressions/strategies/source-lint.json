@@ -10,6 +10,14 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "Keep matching tools and require prepared inputs for managed changes.",
+      "tests": ["replay:source-lint:made-up/sync"],
+      "rule": "lib/tools/toolchains.py::sync_action",
+      "origin": "synthetic",
+      "expected": "External changes remain manual. Only satisfied readiness permits installation. Failed or unknown readiness blocks the change."
+    },
+    {
+      "strategy": "replay",
       "claim": "Resolve an installation by tool, exact version, platform and archive digest.",
       "tests": ["replay:source-lint:made-up/install"],
       "rule": "lib/tools/toolchains.py::relative_path",
@@ -56,6 +64,7 @@
       "strategy": "real boundary",
       "claim": "The command uses the verified executable and selects tracked paths accurately.",
       "tests": [
+        "lib/tools/test_source_lint.py::Lint.test_sync_uses_only_prepared_inputs_and_keeps_external_tools_manual",
         "lib/tools/test_source_lint.py::Lint.test_isolated_nextest_installations",
         "lib/tools/test_source_lint.py::Lint.test_install_is_pinned_and_scoped_then_the_real_cli_reads_a_standin",
         "lib/tools/test_source_lint.py::Lint.test_git_checkout_and_nul_delimited_paths"

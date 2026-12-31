@@ -200,8 +200,82 @@ readiness = "{'1'*64}"
         with self.assertRaisesRegex(ValueError, "outside Factory"):
             toolchains.install(first, name="python")
 
+    @cost("tool")
+    def test_sync_uses_only_prepared_inputs_and_keeps_external_tools_manual(self):
+        import readiness
+        from unittest.mock import Mock
+
+        state = self.root / "state"
+        self.enterContext(patch.dict(os.environ, XDG_DATA_HOME=str(state), RUFF_VIEW=""))
+        self.enterContext(patch.object(toolchains, "supported", return_value=True))
+        self.enterContext(patch.object(toolchains.shutil, "which", return_value=None))
+        local = Mock()
+        local.bundle.return_value = self.root / "bundle"
+        self.enterContext(patch.object(toolchains, "readiness_store", return_value=local))
+        wheel = self.put("bundle/ruff.whl")
+        with zipfile.ZipFile(wheel, "w") as archive:
+            archive.writestr("ruff-1.2.3.data/scripts/ruff", "#!/bin/sh\necho ruff 1.2.3\n")
+        digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+        pin = toolchains.read(ROOT)["tools"]["ruff"][toolchains.PLATFORM]
+        operation = json.loads((ROOT / "verification/readiness" / (pin["readiness"] + ".json")).read_text())
+        operation["describes"]["version"] = "1.2.3"
+        operation["pinned"][0].update(sha256=digest, url="https://files.pythonhosted.org/test.whl")
+        key = readiness.key(operation)
+        request = self.put(f"verification/readiness/{key}.json", json.dumps(operation))
+        self.put("toolchains.toml", f'''schema = "itl-toolchains/v2"
+[groups]
+lint = ["ruff"]
+other = ["ruff", "git"]
+[dependencies]
+lint = []
+[tools.git]
+installer = "system"
+exact = "1.2.3"
+[tools.ruff]
+installer = "python-wheel"
+exact = "1.2.3"
+[tools.ruff.linux-x86_64]
+url = "https://files.pythonhosted.org/test.whl"
+sha256 = "{digest}"
+readiness = "{key}"
+''')
+        with self.assertRaises(ValueError):
+            toolchains.sync(self.root, ["lint", "unknown"])
+        local.check.assert_not_called()
+        for status, action in (("waiting", "wait"), ("failed", "blocked")):
+            local.check.return_value = dict(state=status, why="fixture")
+            row = self.cli("tools", "sync", "lint", code=3)["tools"][0]
+            self.assertEqual((row["action"], row["readiness"]), (action, key))
+        local.bundle.assert_not_called()
+        local.check.return_value = dict(state="satisfied")
+        with patch.object(toolchains.subprocess, "run", side_effect=AssertionError):
+            preview = self.cli("tools", "sync", "lint", "lint", "--dry-run")
+            self.assertEqual([r["action"] for r in preview["tools"]], ["install"])
+            self.assertFalse(preview["ok"])
+            request.write_text(json.dumps(dict(operation, level="other")))
+            self.assertIn("does not match", self.cli("tools", "sync", "lint", code=3)["tools"][0]["reason"])
+            request.write_text(json.dumps(operation))
+            good = wheel.read_bytes()
+            wheel.write_bytes(b"damaged")
+            self.assertIn("SHA-256", self.cli("tools", "sync", "lint", code=3)["tools"][0]["reason"])
+            wheel.write_bytes(good)
+        self.assertFalse(state.exists())
+        with patch.dict(os.environ, RUFF_VIEW=str(wheel.parent)), patch.object(toolchains, "readiness_store", side_effect=AssertionError):
+            report = self.cli("tools", "sync", "lint", "other", code=3)
+        self.assertEqual([r["action"] for r in report["tools"]], ["installed", "manual"])
+        path = report["tools"][0]["path"]
+        self.assertEqual(subprocess.check_output([path, "--version"], text=True).strip(), "ruff 1.2.3")
+        wheel.unlink()
+        self.assertEqual(self.cli("tools", "sync", "lint")["tools"][0]["action"], "keep")
+
     def test_manifest_rejects_bad_fields_and_matches_readiness(self):
         doc = toolchains.read(ROOT)
+        for name in toolchains.MANAGED:
+            info = toolchains.plan(ROOT, name) if toolchains.supported() else None
+            if info:
+                with patch.dict(os.environ, {toolchains.VIEWS[name][0]: str(self.root)}):
+                    self.put(toolchains.VIEWS[name][1])
+                    self.assertEqual(toolchains.prepared(ROOT, info)[0]["state"], "satisfied")
         pin = doc["tools"]["ruff"][toolchains.PLATFORM]
         operation = json.loads((ROOT / "verification/readiness" / (pin["readiness"] + ".json")).read_text())
         self.assertEqual(operation["pinned"], [dict(path="ruff.whl", url=pin["url"], sha256=pin["sha256"])])
