@@ -617,7 +617,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 1 | 1 | open |
+| 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 8 | 4 | open |
 | 2026-12-28 04:03 UTC | [6df465ec-3f5d-4e33-88eb-410eca279c59](traces/6df465ec-3f5d-4e33-88eb-410eca279c59/summary.md) | 2 | 6 | open |
 | 2026-12-27 23:39 UTC | [01a2b9e0-08bb-7873-a89e-55fb8ffe3594](traces/01a2b9e0-08bb-7873-a89e-55fb8ffe3594/summary.md) | 12 | 42 | open |
 | 2026-12-27 08:14 UTC | [01a2b648-5ac7-7083-ae93-6b89f6da0ed2](traces/01a2b648-5ac7-7083-ae93-6b89f6da0ed2/summary.md) | 5 | 1 | open |
@@ -651,7 +651,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-25 19:42 UTC | [01a2aeb8-a925-76b2-9921-6ad7305b0e8e](traces/01a2aeb8-a925-76b2-9921-6ad7305b0e8e/summary.md) | 11 | 5 | open |
 | 2026-12-25 19:31 UTC | [d547660e-dec3-49e3-add2-cbe68bafb877](traces/d547660e-dec3-49e3-add2-cbe68bafb877/summary.md) | 14 | 66 | open |
 | 2026-12-25 19:15 UTC | [Older proofs recheck prf-1 round](traces/9765b748-a115-42f4-94b0-a9f97ba13441/summary.md) | 62 | 82 | open |
-| 2026-12-25 17:34 UTC | [Agent work time estimation](traces/69c4da30-e4a5-4d75-a497-da7584f8e426/summary.md) | 6 | 50 | open |
+| 2026-12-25 17:34 UTC | [Agent work time estimation](traces/69c4da30-e4a5-4d75-a497-da7584f8e426/summary.md) | 6 | 51 | open |
 | 2026-12-25 16:08 UTC | [01a2adf6-55c3-7362-b931-6886f6752877](traces/01a2adf6-55c3-7362-b931-6886f6752877/summary.md) | 8 | 53 | open |
 | 2026-12-25 15:18 UTC | [01a2adc8-9153-79b1-a69a-7f902061948f](traces/01a2adc8-9153-79b1-a69a-7f902061948f/summary.md) | 1 | 5 | open |
 | 2026-12-25 15:16 UTC | [1f5f4c7f-8301-4c49-b448-3e1617d5556b](traces/1f5f4c7f-8301-4c49-b448-3e1617d5556b/summary.md) | 2 | 1 | open |
