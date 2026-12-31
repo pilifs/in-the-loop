@@ -54,7 +54,8 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Resume an interrupted admission across the move with the same approved bytes, artifact paths and digest. Prove one receipt per approved revision under amendment and duplicate delivery. | Unassigned |
 | A1 | Waiting | M1, P2.1, P2.2 | Move Pelican and shared review support first. Keep project IDs and reproduce a saved comparison across the move using the public reader contract. | Unassigned |
 | A2 | Waiting | A1, N1 | [Separate the runner](#projects) from Java. `jobs/` doesn't move whole, so name the files of each side in the [table](factory/base/layout.py) first. Run a generic job through collection, commit-path selection and reporting with the Java project, adapter and JDK absent. Check both job formats and historical lookup by ID. | Unassigned |
-| A3 | Waiting | A2 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
+| A3 | Waiting | A2, A3.1 | Move the checker, examples and active Java workflow in separate slices. [Resolve the checker at the job revision](#paths-with-continuing-obligations). Preserve model bytes, case IDs, qualification and evidence links. | Unassigned |
+| A3.1 | Prepared | M1.1 | [Resolve the checker at the job revision](#paths-with-continuing-obligations). The builder, its cache lookup and the evidence validator ask [one rule](llm-dlc/tools/checker_source.py), at the job's own commit. | Workspace `build-name` · [every state a move can leave](llm-dlc/tools/test_checker_source.py) · today's trees and kept builds unchanged · next verify admission, then close |
 | H1 | Waiting | M1, N1 | Relocate checks, libraries and command adapters by capability. Compare `python3 factory` and `python3 build` help, selected tests, results and exit codes before switching defaults. | Unassigned |
 | H1.1 | Waiting | M1 | [Adopt two existing Python checks](#build) as named script targets. Compare their plans and results with the current commands. Keep the five required preflight checks unchanged. | Unassigned |
 | H2 | Waiting | H1, B1, C2, A2, P4 | Finish moving agent execution, integration, publication and observations. Exercise restart, replay and recovery with one writer. | Unassigned |
@@ -198,6 +199,12 @@ the selected source commit and the link between a job and its receipts across an
 job's source commit. Each verifies the tree at that revision. Use it for cache lookup, build inputs
 and the existing `libTree` receipt. Test a pre-move job on the new runner, a new job, an old shim,
 two conflicting checker roots and a warm cache with a changed tree. Refuse ambiguity.
+
+A3.1 is this rule. It covers what reads the checker at a job's commit. The tools that build or test it in the working copy
+still name `lib/`, among them [the example runner](examples/tools/example_build.py), [its task runtime](examples/tools/targets/runtime.py),
+[test selection](lib/tools/cost_inventory.py) and [the Rust test run](lib/tools/rust_test_run.py). The slice that moves the checker
+has to teach them. The validator's own version changes with the rule, and [older plans](llm-dlc/tools/pinned_first_evidence.py)
+still open with theirs.
 
 **R1 · Keep saved references meaningful.** For persisted references that need translation, preserve
 the original value and resolve it on read to a stable ID. Keep its current location separate. Test

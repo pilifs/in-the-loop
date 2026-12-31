@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:22:42.739Z",
-  "ended": "2026-12-31T22:56:38.000Z",
-  "duration_seconds": 5635,
+  "ended": "2026-12-31T23:02:25.119Z",
+  "duration_seconds": 5982,
   "stats": {
     "turns": 14,
-    "api_calls": 103,
-    "tool_calls": 177,
+    "api_calls": 110,
+    "tool_calls": 187,
     "tool_errors": 5,
     "compactions": 1,
     "peak_context_tokens": 396295,
     "usage": {
-      "input_tokens": 222,
-      "output_tokens": 197399,
-      "cache_read_input_tokens": 23632111,
-      "cache_creation_input_tokens": 665270
+      "input_tokens": 236,
+      "output_tokens": 203952,
+      "cache_read_input_tokens": 25870332,
+      "cache_creation_input_tokens": 680068
     }
   },
   "tools": {
-    "Bash": 176,
-    "ToolSearch": 1
+    "Bash": 185,
+    "ToolSearch": 2
   },
   "files_touched": [],
   "context_windows": [
@@ -51,24 +51,24 @@
     {
       "index": 1,
       "started": "2026-12-31T22:27:13.490Z",
-      "ended": "2026-12-31T22:56:38.000Z",
+      "ended": "2026-12-31T23:02:25.119Z",
       "turns": 7,
-      "api_calls": 39,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 68015,
-        "cache_read_input_tokens": 7600396,
-        "cache_creation_input_tokens": 291614
+        "input_tokens": 102,
+        "output_tokens": 74568,
+        "cache_read_input_tokens": 9838617,
+        "cache_creation_input_tokens": 306412
       },
-      "peak_context_tokens": 313167
+      "peak_context_tokens": 327963
     }
   ],
   "log": {
-    "sha256": "4d48b2f0db83bc2a9f4fce12f3f11db05964e27d83a75e9255fa87511d57d3f3",
-    "bytes": 1813483,
-    "lines": 1391,
+    "sha256": "97862a73447481d584e451951c7a1de677e310514b7e5bd795f44a97d8477e8a",
+    "bytes": 1873121,
+    "lines": 1471,
     "gzip_bytes": null,
-    "cutId": "a29fd0ee01f79825f2607f619860b80339548874806479d7ca0cb676bb149c68",
+    "cutId": "3a49ba25fea1c07215242cdf62637f2113f2cd3994fe0e5bae28c699855f4772",
     "generation": 1,
     "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b"
   },
@@ -161,6 +161,14 @@
       "summary": "Free the import name build for the planned folder",
       "body": "The restructure puts the repository's own tools into a root folder build/. The example runner was imported as build by about 40 files, and once it was loaded Python found nothing below a folder of that name. Renaming the module alone would not have helped, since a process with examples/tools on its path still finds build.py first.\n\nThe code is in example_build.py now, and the live tools import it by that name. The command examples/tools/build.py keeps its path, because jobs, records and the job runner name it. Imported as build it is the same module, so a saved experiment that patches it still patches the real one, and a review pinned to older code still opens. It also leads to what is below build/. Two benchmark fingerprints name the new file, so that they still cover the code.\n\nVerified: the quick tests of the change and the replays passed (run a63b6bff92b64d27b4b7b378e0575894). The four submit tests that plan an example passed by name. The help text and 45 sampled example plans are the same as before. The slower suite hasn't run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4d48b2f0db83bc2a9f4fce12f3f11db05964e27d83a75e9255fa87511d57d3f3"
+    },
+    {
+      "change_id": "quxxmxyroynqrywtmsyssnyzkuxonqsw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the checker's source at each job's own commit",
+      "body": "The job runner and the review that grades its evidence each asked Git for lib/ at a job's commit. Once the checker moves to its project folder, a new job would find none there, while an old job still has to find its own. Both ask one rule now, checker_source.py. A folder counts by its Cargo.toml, so a note, a link or a manifest that only points on is no checker. Two real ones are refused, and the scheduler goes on with the other jobs. The same bytes at the new place have the same tree, so a kept build still serves.\n\nThe validator's recorded version changes with its code. No plan pins the version before this one, and the older pinned versions still open. The tools that build or test the checker in the working copy still name lib/. The plan lists them for the slice that moves it. Nothing has moved.\n\nVerified: the quick tests of the change and the replays passed (run 94b05994f3474629819abccf13cf2e17). Over the 519 commits named by 2,166 job receipts the rule answers as before, and it matches the receipt for all 517 that this machine has. Whether Cargo builds at the new place is open until the checker is there. The slower suite hasn't run.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "97862a73447481d584e451951c7a1de677e310514b7e5bd795f44a97d8477e8a"
     }
   ],
   "logs": {
@@ -260,6 +268,15 @@
       "lines": 1391,
       "gzip_bytes": null,
       "cutId": "a29fd0ee01f79825f2607f619860b80339548874806479d7ca0cb676bb149c68",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "97862a73447481d584e451951c7a1de677e310514b7e5bd795f44a97d8477e8a": {
+      "url": null,
+      "bytes": 1873121,
+      "lines": 1471,
+      "gzip_bytes": null,
+      "cutId": "3a49ba25fea1c07215242cdf62637f2113f2cd3994fe0e5bae28c699855f4772",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     }

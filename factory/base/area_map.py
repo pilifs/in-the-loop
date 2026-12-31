@@ -16,7 +16,7 @@ FOLDERS = {"factory/base": "base", "factory/clients": "clients", "factory/landin
            "build/commands": "commands"}
 AREAS = {
     "base": """
-        cache_files decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
+        cache_files checker_source decisions doctor git_objects immutable jdk local_tree managed_recording measure operation_events
         queue_lock replay_inputs repo_context run_common unstale verified_bytes""",
     "publish": """
         agy_transcript artifacts capture_index capture_store checkpoint codex_rollout decisions_store delegation detections

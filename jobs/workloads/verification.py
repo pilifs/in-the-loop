@@ -31,6 +31,11 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+TOOLS = Path(__file__).resolve().parents[2] / "llm-dlc/tools"
+if str(TOOLS) not in sys.path:
+    sys.path.append(str(TOOLS))
+import checker_source  # noqa: E402
+
 NAME = "verification"
 core = None
 
@@ -127,17 +132,20 @@ def missing(requires) -> list:
     return [r for r in requires if not (checks.get(r) or (lambda r=r: shutil.which(r, path=core.sandbox.runner_path())))()]
 
 
-# jvmcontract, built once per tree of lib/
+# jvmcontract, built once per tree of its source at the job's commit
 
 
-def lib_tree(source):
-    proc = core.git("rev-parse", f"{source}:lib", check=False)
-    return proc.stdout.strip() if proc.returncode == 0 else None
+def checker(source):
+    """The folder of the checker's source at the job's commit, and that folder's tree."""
+    return checker_source.find(lambda *args: core.git(*args, check=False), source)
 
 
 def jvmcontract_cached(runner, source):
-    tree = lib_tree(source)
-    return bool(tree) and (runner.state / "tools" / "jvmcontract" / tree / "jvmcontract").exists()
+    try:
+        found = checker(source)
+    except checker_source.Unclear:    # the job itself is refused when it is prepared, and the queue goes on
+        return False
+    return bool(found) and (runner.state / "tools" / "jvmcontract" / found[1] / "jvmcontract").exists()
 
 
 def reservation(runner, job, job_plan, source) -> int:
@@ -196,9 +204,13 @@ def _pipeline_build_dir(default: Path) -> Path:
 
 
 def build_jvmcontract(runner, source, work, result, entry):
-    tree = lib_tree(source)
-    if not tree:
-        raise RuntimeError(f"no lib/ at {source[:12]}, and the job requires jvmcontract")
+    try:
+        found = checker(source)
+    except checker_source.Unclear as e:
+        raise RuntimeError(f"{e}, and the job requires one") from e
+    if not found:
+        raise RuntimeError(f"no source of jvmcontract at {source[:12]}, and the job requires it")
+    place, tree = found
     exe = runner.state / "tools" / "jvmcontract" / tree / "jvmcontract"
     with open(runner.state / "tools" / "jvmcontract.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -208,12 +220,12 @@ def build_jvmcontract(runner, source, work, result, entry):
         # The target directory is shared between jobs, and cargo rebuilds a crate only when a source is newer than
         # its last build. `git archive` dates every file at its commit, which is older than a binary built since
         # from any other commit, so without this every job ran whichever jvmcontract was built last (Nov 4 2026:
-        # 13 lib/ trees, one binary). Dating lib/ now makes cargo rebuild it; the dependencies are not affected.
+        # 13 lib/ trees, one binary). Dating the source now makes cargo rebuild it; the dependencies are not affected.
         started = time.time()
-        for path in (work / "lib").rglob("*"):
+        for path in (work / place).rglob("*"):
             os.utime(path, (started, started), follow_symlinks=False)
         cargo = shutil.which("cargo") or str(Path.home() / ".cargo/bin/cargo")
-        run = f"{cargo} build --release --manifest-path lib/Cargo.toml"
+        run = f"{cargo} build --release --manifest-path {place}/Cargo.toml"
         cargo_target = runner.state / "cargo-target"
         env = dict(os.environ, CARGO_TARGET_DIR=str(cargo_target),
                    CARGO_BUILD_BUILD_DIR=str(_pipeline_build_dir(cargo_target)))
@@ -233,7 +245,7 @@ def build_jvmcontract(runner, source, work, result, entry):
             return
         if built.stat().st_mtime < started:
             result["status"] = "error"
-            result["attention"].append("cargo reused a jvmcontract built before this job instead of building lib/ "
+            result["attention"].append(f"cargo reused a jvmcontract built before this job instead of building {place}/ "
                                        "at this commit; nothing ran on it")
             return
         exe.parent.mkdir(parents=True, exist_ok=True)
@@ -251,7 +263,7 @@ def step_env(runner, job, result, work, env) -> None:
     if result.get("jvmcontract"):
         exe = Path(result["jvmcontract"]["path"])
         env["JVMCONTRACT"] = str(exe)
-        # The git tree id of the lib/ it was built from (VERIFY_SOURCE_COMMIT's lib/), for a record to name.
+        # The git tree id of the source it was built from (at VERIFY_SOURCE_COMMIT), for a record to name.
         env["JVMCONTRACT_LIB_TREE"] = result["jvmcontract"]["libTree"]
         env["PATH"] = f"{exe.parent}:{env.get('PATH', '')}"
     # build.py keeps each TLC configuration's result under the fingerprint of its inputs, so a job run again after
@@ -345,8 +357,8 @@ def example_plan(example):
 
 
 def build_module(example_id):
-    """examples/tools/build.py, imported without running anything."""
-    path = core.ROOT / "examples/tools/build.py"
+    """The code of examples/tools/build.py, imported without running anything."""
+    path = core.ROOT / "examples/tools/example_build.py"
     if not path.exists():
         sys.exit(f"example {example_id}: {path.relative_to(core.ROOT)} is missing, and the plan of a run comes from it")
     spec = importlib.util.spec_from_file_location("examples_build", path)
