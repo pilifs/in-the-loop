@@ -206,7 +206,11 @@ def checked(view, kind):
         if not condition:
             raise ValueError(f"this reader returned {what}")
 
+    def texts(items, what):
+        need(isinstance(items, list) and all(isinstance(item, str) for item in items), what)
+
     def sources(items, owner):
+        need(isinstance(items, list), f"no list of sources for {owner}")
         for source in items:
             need(isinstance(source, Source) and isinstance(source.path, str) and isinstance(source.sha256, str)
                  and re.fullmatch("[0-9a-f]{64}", source.sha256), f"a source without a path and a SHA-256 for {owner}")
@@ -214,16 +218,26 @@ def checked(view, kind):
     need(isinstance(view, kind), f"no {kind.__name__}")
     if kind is Comparison:
         need(type(view.complete) is bool, "a comparison that doesn't say if it is complete")
+        texts([view.title], "a comparison without a title")
+        texts(view.details, "details of the comparison that are no list of texts")
         sources(view.sources, "the comparison")
         return view
     seen = set()
+    need(isinstance(view.cards, list), "no list of entries")
+    texts(view.notes, "notes that are no list of texts")
+    need(isinstance(view.inventory, dict), "an inventory that is no table")
     for card in view.cards:
-        need(isinstance(card, Card) and isinstance(card.id, str), "an entry that is no Card")
+        need(isinstance(card, Card), "an entry that is no Card")
+        texts([card.id, card.title, card.kind, card.summary], "an entry whose ID, title, kind or summary is no text")
+        need(card.id.strip(), "an entry without an ID")
+        texts(card.details, f"details of {card.id} that are no list of texts")
+        need(isinstance(card.phases, list), f"no list of phases for {card.id}")
         need(card.id not in seen, f"the ID {card.id} twice")
         seen.add(card.id)
         sources(card.sources, card.id)
         for phase in card.phases:
             need(isinstance(phase, Phase), f"a phase of {card.id} that is no Phase")
+            texts([phase.entry, phase.phase, phase.run], f"a phase of {card.id} whose names are no texts")
             sources(phase.sources, f"{card.id} · {phase.phase}")
     return view
 

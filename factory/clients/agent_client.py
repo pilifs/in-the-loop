@@ -212,12 +212,13 @@ def binding(session: str, cwd: Path) -> dict | None:
         data, there = None, path.is_symlink()
     except (OSError, ValueError):
         data, there = None, True
-    if isinstance(data, dict) and data.get("thread"):
-        return data
+    if isinstance(data, dict) and data.get("thread") and (data.get("pending") is None or marked(data["pending"])):
+        return data  # a mark that names no process hides whether a client is at work
     if SESSION.fullmatch(session) and (folder / "offline" / session).is_dir():
         raise Problem("missing or invalid offline binding")
     if there:
-        raise Problem(f"the binding of session {session} is damaged ({path}). A turn would start a new conversation. "
+        raise Problem(f"the binding of session {session} is damaged ({path}). A turn could start a new conversation "
+                      "or a second client. "
                       "Restore the file, or go on in a new session")
     return None
 
@@ -259,16 +260,29 @@ def first_turn(session: str, cwd: Path) -> Path:
     return state_dir(cwd) / "attempts" / session / "first-turn.json"
 
 
+def marked(pending) -> bool:
+    """Whether PENDING says who carries an open turn. The host is there from the start, its client a moment later."""
+    def process(who):
+        return isinstance(who, dict) and type(who.get("pid")) is int
+    return isinstance(pending, dict) and process(pending.get("host")) and (pending.get("client") is None or process(pending["client"]))
+
+
 def unnamed(session: str, cwd: Path) -> dict | None:
     """The first turn of a session whose client has not named its thread yet, or None."""
-    path = first_turn(session, cwd)
+    return read_first(first_turn(session, cwd), session)
+
+
+def read_first(path: Path, session: str) -> dict | None:
     try:
         data = json.loads(path.read_text())
     except FileNotFoundError:
-        return None
+        if not path.is_symlink():
+            return None
+        data = None  # a dead link was put there by somebody
     except (OSError, ValueError):
         data = None
-    if isinstance(data, dict) and isinstance(data.get("pending"), dict) and data.get("client"):
+    if (isinstance(data, dict) and marked(data.get("pending")) and isinstance(data.get("client"), str) and data["client"]
+            and isinstance(data.get("attempt"), str | None)):
         return data
     raise Problem(f"the record of the first turn of session {session} is damaged ({path}). A client may be at work in it. "
                   "Go on in a new session")
@@ -317,7 +331,7 @@ def settled(session: str, cwd: Path, bound: dict | None) -> dict | None:
                           f"have worked on the text. Look at {first.get('attempt')}, then run `agent_client.py reconcile "
                           f"--client {first['client']} --session {session}`. Nothing was started")
         return None
-    if not bound.get("pending"):
+    if bound.get("pending") is None:
         return bound
     ended(session, bound)
     print(f"agent_client.py: the end of turn {bound.get('attempts')} of session {session} was missed, because its host was "

@@ -1,5 +1,6 @@
 """Run review stays within the caller's visible project and takes no action by default."""
 from contextlib import redirect_stdout, redirect_stderr
+from dataclasses import replace
 from io import StringIO
 import json
 import os
@@ -55,6 +56,36 @@ class Review(unittest.TestCase):
         with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
             self.invoke("one", "show", "../same")
         self.assertEqual(list(self.root.iterdir()), [])
+
+    # guards: esc-60866bd827ea4463ba2d7f1c920daa1c
+    def test_what_a_reader_returns_in_another_shape_is_refused_in_words(self):
+        """A reader can come from another project. A traceback would say nothing about whose fault it is."""
+        source, phase = review.Source("report", "a.md", "a" * 64), review.Phase("same", "domain", "same", 1, 0, [])
+
+        def index(**fields):
+            found = review.Catalog([self.card], ["note"], {"files": 1})
+            for name, value in fields.items():
+                setattr(found, name, value)
+            return found
+
+        def card(**fields):
+            return index(cards=[replace(self.card, **fields)])
+        good = card(sources=[source], phases=[replace(phase, sources=[source])], details=["one"])
+        self.assertIs(review.checked(good, review.Catalog), good)
+        for wrong in ([], None, index(cards=None), index(cards=["same"]), index(notes=None), index(notes=[1]), index(inventory=[]),
+                      card(id=""), card(id=" "), card(id=3), card(title=None), card(kind=None), card(summary=1), card(details="text"), card(details=[1]),
+                      card(sources=None), card(sources=[{}]), card(phases=None), card(phases=[1]), card(phases=[replace(phase, sources=None)]),
+                      card(phases=[replace(phase, run=None)])):
+            with self.subTest(str(wrong)[:90]), self.assertRaisesRegex(ValueError, "this reader returned"):
+                review.checked(wrong, review.Catalog)
+        view = review.Comparison("Two", ["one"], [source])
+        self.assertIs(review.checked(view, review.Comparison), view)
+        for fields in (dict(sources=None), dict(details=None), dict(details=[1]), dict(title=None), dict(complete="yes")):
+            with self.subTest(fields), self.assertRaisesRegex(ValueError, "this reader returned"):
+                review.checked(replace(view, **fields), review.Comparison)
+        with redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
+            review.main(self.root, "one", lambda root: index(cards=None), None, ("a", "b"), ["list"])
+        self.assertIn("this reader returned no list of entries", err.getvalue())
 
     def test_source_search_uses_exact_card_and_phase_sources_without_opening_them(self):
         report = review.Source("report", "archive/report.md", "a" * 64)

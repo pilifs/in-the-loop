@@ -60,6 +60,7 @@ loops as well as for the rehearsal.
 
 - **A damaged file is an error.** `run`, `compact`, `exists`, `thread`, `binding` and `reconcile` exit 2 and leave the file as
   it is. The feature loop stops before its first turn. Until 2026-12-31 the next turn started a new conversation.
+  A dead link counts as damaged, and so does a mark of an open turn that names no process.
 - **A turn is marked as open before its client starts.** The mark names both processes by number, start time and boot.
   It goes when the end is recorded, whether the turn answered, failed or was stopped.
 - **While one of them may still run, nothing else uses the conversation.** Until 2026-12-31 a second client could work in it

@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T23:00:41.911Z",
-  "duration_seconds": 7593,
+  "ended": "2026-12-31T23:17:41.633Z",
+  "duration_seconds": 8613,
   "stats": {
-    "turns": 16,
-    "api_calls": 160,
-    "tool_calls": 234,
+    "turns": 17,
+    "api_calls": 181,
+    "tool_calls": 265,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 340,
-      "output_tokens": 354381,
-      "cache_read_input_tokens": 42353870,
-      "cache_creation_input_tokens": 1106912
+      "input_tokens": 388,
+      "output_tokens": 394520,
+      "cache_read_input_tokens": 49250185,
+      "cache_creation_input_tokens": 1217603
     }
   },
   "tools": {
-    "Bash": 230,
+    "Bash": 260,
+    "SendMessage": 2,
     "ListAgents": 1,
-    "SendMessage": 1,
     "ToolSearch": 1,
     "Write": 1
   },
@@ -70,24 +70,24 @@
     {
       "index": 2,
       "started": "2026-12-31T22:40:56.494Z",
-      "ended": "2026-12-31T23:00:41.911Z",
-      "turns": 5,
-      "api_calls": 30,
+      "ended": "2026-12-31T23:17:41.633Z",
+      "turns": 6,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 79596,
-        "cache_read_input_tokens": 4829737,
-        "cache_creation_input_tokens": 248729
+        "input_tokens": 112,
+        "output_tokens": 119735,
+        "cache_read_input_tokens": 11726052,
+        "cache_creation_input_tokens": 359420
       },
-      "peak_context_tokens": 270280
+      "peak_context_tokens": 380971
     }
   ],
   "log": {
-    "sha256": "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3",
-    "bytes": 2831700,
-    "lines": 1863,
+    "sha256": "7ba01074bb04008fb2924201b888821ab37bc99ffcee8b8dc20b99eb86185085",
+    "bytes": 3177051,
+    "lines": 2120,
     "gzip_bytes": null,
-    "cutId": "beed4353b079c03e5f5d8916b85fe96ed82438ea723b4b196dc15e6ab2cc7b0d",
+    "cutId": "6f06e77406999122a3901ca554d032f1d8779f724e27c266cdf122eb269a6453",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -204,6 +204,14 @@
       "summary": "Test three run readers with one set of cases",
       "body": "The loop-review/v1 contract had two readers, both written here, and no cases that another project could run. review_cases.py now holds them. It needs only the shared reader, and names each broken rule in words. The Java and Pelican adapters pass, and so does a third reader in a project outside this checkout that sees only the exported files. That project also records a call and repeats it, and gets a gap once its reader is gone.\n\nThe shared reader now refuses a repeated ID, a malformed source digest and an answer of another type from any adapter, also inside a phase. Before, a bad digest went into the review.\n\nThe Java adapter imported the factory's queue reader by itself and declared it as an external tool that nothing pinned. The application now hands it over as an optional argument, declared as the host interface queue-history/v1. Without it the reports and both sweeps stay readable. The answers on the real records are the same as before, with 891 entries. The tool check of main:4 no longer lists the queue reader.\n\nVerified with run 4a6a4b3be3a14560bba55171034e87ba, 177 tests and 261 replays. Each of 12 broken rules was noticed by a test. check_history.py fails here and on the mainline before this change, because three result pages no longer have the bytes that links.json names. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1bdb25d8b0fc1dd96c447defdd3a5200f65e7f2c2316c6f31c2018615c5de9e3"
+    },
+    {
+      "change_id": "qylkrszrnkxrvsrwvtorosqrwtyrnwln",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read what a saved call needs from its manifest",
+      "body": "A review of P2.1, P2.2 and P4.0 found gaps, and each was reproduced first. A saved call whose list of requirements had been emptied counted as exact, and its provider was loaded with a changed dependency. The check now takes the requirements and external tools from the pinned manifests and compares the saved answer with them, for the suppliers' own requirements as well. A pin of the wrong file gives a gap instead of an error. This compares identities and is no signature, and the guide says so.\n\nA comparison also names changed files that only the call had loaded, such as those of the queue reader. The Java selection lists its queue input. All requests of plugin_review.py return an exit code.\n\nA dead link in place of the first-turn record read as no first turn, and a malformed mark of an open turn ended in a traceback. Both now hold the session with a reason, for run, exists and reconcile. The rehearsal tells a damaged record and another client's turn from an unsettled one.\n\nThe shared reader refuses an answer without its lists, texts or IDs in words.\n\nVerified with run 2c9ec78e4409401980f21de79d27af81, 3956 tests and 263 replays, and with the 21 session tests, which kill real processes. Each of 23 broken rules was noticed by a test. The Java and Pelican lists are unchanged. The slower suite has not run.\n\n- Escapes esc-c6bfffbd75dd4e81988c559cc4d7ef89 esc-493826d1720e4ec6a4b029efccdade39 esc-60866bd827ea4463ba2d7f1c920daa1c. Their guards ran. No gaps.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7ba01074bb04008fb2924201b888821ab37bc99ffcee8b8dc20b99eb86185085"
     }
   ],
   "logs": {
@@ -330,6 +338,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d73708c480015cd3585b16abc6a225b7faab17f6dbcf4f25a606e8c7c556f7b7",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "7ba01074bb04008fb2924201b888821ab37bc99ffcee8b8dc20b99eb86185085": {
+      "url": null,
+      "bytes": 3177051,
+      "lines": 2120,
+      "gzip_bytes": null,
+      "cutId": "6f06e77406999122a3901ca554d032f1d8779f724e27c266cdf122eb269a6453",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

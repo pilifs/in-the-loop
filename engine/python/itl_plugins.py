@@ -272,6 +272,22 @@ class Component:
                    texts(data.get("limits", []), f"{path} · limits"), tuple(external), source)
 
 
+def _declared(component):
+    """What an answer repeats from the manifest of a provider."""
+    return dict(version=component.version, owner=component.owner, provides=list(component.provides),
+                public=list(component.public), effects=list(component.effects), limits=list(component.limits),
+                external=[dict(name=item["name"], version=item.get("version"), optional=item["optional"],
+                               on_missing=item["on_missing"], found="unknown", **{"for": item["for"]})
+                          for item in component.external])
+
+
+def _suppliers(rows):
+    """The interfaces and suppliers in the tree under `requires`, in the order of `dependencies`."""
+    for row in rows:
+        yield row.get("interface"), row.get("supplied_by")
+        yield from _suppliers(row.get("requires", []))
+
+
 @dataclass(frozen=True)
 class Implementation:
     """How an application reaches one provider. LOAD returns its operations by name and runs only once it is selected.
@@ -371,6 +387,10 @@ def _pinned(value):
     return isinstance(value, dict) and isinstance(value.get("path"), str) and isinstance(value.get("sha256"), str)
 
 
+def _tree(rows):
+    return _rows(rows) and all(_tree(row.get("requires", [])) for row in rows)
+
+
 def _names(value):
     return isinstance(value, list) and all(isinstance(name, str) for name in value)
 
@@ -387,7 +407,7 @@ def _saved(saved):
             and all(_names(report.get(key)) for key in ("operations", "provides", "effects"))
             and isinstance(settings, dict) and all(isinstance(row, dict) and "value" in row for row in settings.values())
             and _rows(code) and all(map(_pinned, [report.get("manifest"), report.get("contract"), *code]))
-            and _rows(report.get("requires")) and isinstance(report.get("runtime") or {}, dict)
+            and _tree(report.get("requires")) and isinstance(report.get("runtime") or {}, dict)
             and _rows(report.get("external")) and all(isinstance(row.get("name"), str) for row in report["external"])
             and _rows(needs) and all(isinstance(row.get("interface"), str) and _rows(row.get("code") or [])
                                      and isinstance(row.get("supplied_by"), str | None) and all(map(_pinned, filter(None, [
@@ -442,6 +462,15 @@ class _Check:
             self.gap(kind, row["path"], f"{row['path']} {how}", row["sha256"], now)
         return now == row["sha256"]
 
+    def read(self, kind, name, pin, reader, *rest):
+        """The document at a pin, or None after a gap. The right digest alone doesn't make a file the right one."""
+        if not self.bytes(kind, pin):
+            return None
+        try:
+            return reader(self.root, name, self.at(pin["path"]), *rest)
+        except PluginError as exc:
+            return self.gap(kind, pin["path"], f"{pin['path']} doesn't describe {name} · {exc}", pin["sha256"], pin["sha256"])
+
     def code(self, name, rows, implementations):
         if name not in implementations:
             return self.gap("provider", name, _absent(name, implementations))
@@ -461,13 +490,13 @@ class _Check:
     def declarations(self, report):
         """The manifest and the contract must have the same bytes and must say what the saved answer says."""
         name, interface = report["id"], report["interface"]
-        if self.bytes("manifest", report["manifest"]):
-            said = Component.read(self.root, name, self.at(report["manifest"]["path"]))
-            if (said.version, list(said.provides), list(said.effects)) != tuple(
-                    report[key] for key in ("version", "provides", "effects")) or interface not in said.provides:
+        component = self.read("manifest", name, report["manifest"], Component.read)
+        if component:
+            said = _declared(component)
+            if said != {key: report.get(key) for key in said} or interface not in component.provides:
                 self.gap("manifest", name, f"the saved answer does not agree with the manifest of {name}")
-        if self.bytes("contract", report["contract"]):
-            contract = Contract.read(self.root, interface, self.at(report["contract"]["path"]), False)
+        contract = self.read("contract", interface, report["contract"], Contract.read, False)
+        if contract:
             if list(contract.operations) != report["operations"]:
                 self.gap("contract", interface, f"the saved answer does not agree with the contract of {interface}")
             values = {key: row["value"] for key, row in report["settings"].items()}
@@ -476,17 +505,49 @@ class _Check:
                           if key not in contract.settings else contract.misfit(contract.settings[key], values[key]))
                 if reason:
                     self.gap("setting", key, f"the saved setting {key} {reason}", values.get(key))
+        return component
 
-    def dependencies(self, report, implementations):
+    def covered(self, component, rows, known):
+        """Whether ROWS name a supplier for all that COMPONENT requires, and for what those suppliers require in turn.
+        The manifests say what that is, not the saved answer. KNOWN has them, or None for one with a gap already."""
+        for interface, optional in [*((name, False) for name in component.requires),
+                                    *((item["interface"], True) for item in component.optional)]:
+            row = next(rows, None)
+            if row is None or row["interface"] != interface:
+                return False
+            chosen = row["supplied_by"] if "supplied_by" in row else ""
+            if chosen is None and optional:
+                continue
+            if not chosen or not row.get("contract"):
+                return False
+            if chosen == "host":
+                continue
+            if not row.get("manifest"):
+                return False
+            other = known[chosen]
+            if other is None:
+                raise LookupError(chosen)  # nobody can say what it requires, and its gap is there
+            if interface not in other.provides or not self.covered(other, rows, known):
+                return False
+        return True
+
+    def dependencies(self, report, component, implementations):
         """Returns the external dependencies that nobody has checked, on either side."""
-        if report["requires"] and not report.get("dependencies"):
-            self.gap("dependency", report["id"], "the recorded selection does not identify what it requires")
-        for row in report.get("dependencies") or []:
+        rows, known = report.get("dependencies") or [], {}
+        for row in rows:
             if row.get("contract"):
                 self.bytes("dependency", row["contract"])
             if row.get("manifest"):
-                self.bytes("dependency", row["manifest"])
-                self.code(row["supplied_by"], row.get("code"), implementations)
+                name = str(row.get("supplied_by"))
+                known[name] = self.read("dependency", name, row["manifest"], Component.read)
+                self.code(name, row.get("code"), implementations)
+        try:
+            left = iter(rows)
+            complete = component is None or self.covered(component, left, known) and next(left, None) is None
+        except LookupError:
+            complete = True
+        if not complete or list(_suppliers(report["requires"])) != [(row["interface"], row.get("supplied_by")) for row in rows]:
+            self.gap("dependency", report["id"], "the recorded selection does not identify what it requires")
         before, unchecked = report.get("runtime") or {}, []
         now = _runtime(implementations.get(report["id"]))
         for item in report["external"]:
@@ -506,6 +567,7 @@ class _Check:
 def inspect(root, saved, implementations, *, interface, identify=None, moved=None):
     """Say what would keep SAVED from being repeated exactly. Loads no provider and doesn't read the catalog.
 
+    This compares identities and is no signature. Who can edit SAVED can also save another call.
     INTERFACE is the one this application calls. IDENTIFY gives today's digest of a recorded input, by default that of
     the file at this path. MOVED maps a recorded path to where the application keeps the same bytes now. A new place
     counts only if the digest agrees. Each row in `gaps` has a kind, a name, both identities and a reason."""
@@ -515,9 +577,9 @@ def inspect(root, saved, implementations, *, interface, identify=None, moved=Non
         check.gap("interface", report["interface"], f"the saved selection is for {report['interface']}, not for {interface}",
                   report["interface"], interface)
     check.gaps += _dispatches(report)
-    check.declarations(report)
+    component = check.declarations(report)
     check.code(report["id"], report.get("code"), implementations)
-    unchecked = check.dependencies(report, implementations)
+    unchecked = check.dependencies(report, component, implementations)
     for row in call["code"] if call else ():
         check.bytes("code", row)
     check.gaps += _inputs(call, identify or (lambda name: _digest(root, check.at(name))))
@@ -560,7 +622,8 @@ def changes(before, after):
 
 
 def compare(catalog, saved, implementations, provider=None, *, identify=None, moved=None, **request):
-    """Load another choice for the recorded inputs, because the caller asks for it. Returns it with its `changes`.
+    """Load another choice for the recorded inputs, because the caller asks for it. Returns it with its `changes`, also
+    those of the files that the call had loaded beyond the implementation's own.
 
     PROVIDER and REQUEST select as in `Catalog.attach`, for the recorded interface. Changed inputs raise Gaps."""
     report, call = _saved(saved)
@@ -571,7 +634,11 @@ def compare(catalog, saved, implementations, provider=None, *, identify=None, mo
     if gaps:
         raise Gaps(gaps)
     chosen = catalog.attach(implementations, provider, interface=report["interface"], **request)
-    return chosen, changes(report, chosen.report)
+    listed = {row["path"] for row in chosen.report["code"]}
+    beyond = [dict(path=row["path"], sha256=_digest(catalog.root, places.get(row["path"], row["path"])))
+              for row in call["code"] if row["path"] not in listed]
+    return chosen, changes(dict(report, code=[*(report.get("code") or []), *call["code"]]),
+                           dict(chosen.report, code=[*chosen.report["code"], *beyond]))
 
 
 @dataclass
@@ -707,8 +774,8 @@ class Catalog:
         report["selected_by"] = how
         answers["registered"] = "yes" if provider in self.manifests else "no"
         component = self._component(provider, "" if how == "exact ID" else f"{how} · ")
-        report.update(version=component.version, owner=component.owner, manifest=component.source,
-                      provides=list(component.provides))
+        said = _declared(component)
+        report.update({key: said.pop(key) for key in ("version", "owner", "provides")}, manifest=component.source)
         if interface is None:
             require(len(component.provides) == 1, f"{provider} provides {', '.join(component.provides) or 'nothing'}"
                     " · choose one with an interface")
@@ -718,11 +785,7 @@ class Catalog:
         require(not contract.host, f"{interface} is supplied by the host · no provider can be selected for it")
         require(interface in component.provides, f"{provider} does not provide {interface}"
                 f" · it provides {', '.join(component.provides) or 'nothing'}")
-        report.update(contract=contract.source, operations=list(contract.operations), public=list(component.public),
-                      effects=list(component.effects), limits=list(component.limits),
-                      external=[dict(name=item["name"], version=item.get("version"), optional=item["optional"],
-                                     on_missing=item["on_missing"], found="unknown", **{"for": item["for"]})
-                                for item in component.external])
+        report.update(contract=contract.source, operations=list(contract.operations), **said)
         rows, rejected, missing = self._settings(contract, project, workflow, invocation)
         report.update(settings=rows, rejected=rejected, missing_settings=missing)
         report["problems"] += [f"{row['where']} · {row['reason']}" for row in rejected]
