@@ -35,7 +35,7 @@ The existing clients and review commands remain authoritative during the pilots.
 | M1.1 | Prepared | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | Workspace `dual-layout` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before · next verify admission, then close |
 | M1.2 | Prepared | M1.1 | [Restart lists](factory/base/own_code.py) of the queue, the job runner and the [writer service](factory/services/writer_service.py) cover both places. The code before a move and the code after it list the same files, as a handover requires. | Workspace `dual-layout` · [checks](factory/test_layout.py) · today's lists and digests unchanged · next verify admission, then close |
 | M1.3 | Prepared | M1.1 | [Admission](factory/landing/writer_checks.py), the [resolver](factory/base/dependencies.py) and [borders](factory/borders.py) find the checker, its rules and the area map at either place, and refuse two of them. A folder can move together with its own rule. | Workspace `dual-layout` · [a real writer over a move](factory/test_deprecation_writer.py) · [replay](replays/deprecations/made-up-folder-move.json) · answers on today's tree unchanged · next verify admission, then close |
-| M1.4 | Active | M1.2, M1.3 | Rehearse one whole-folder move in a disposable checkout with a real writer. Check discovery, borders, the next admission and the handover. | Workspace `dual-layout` |
+| M1.4 | Prepared | M1.2, M1.3 | [Rehearse a whole-folder move](factory/services/rehearse_move.py) in a disposable copy. It checks tracking, old names, borders, handover lists, admission of the move and the next admission, and lists what to edit by hand. | Workspace `dual-layout` · `factory/base`, `landing`, `clients` and `operational` pass · the tools before M1 fail the same rehearsal · `factory/commands` is not ready, see [before a move](#before-a-move) · next verify admission, then close |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Prove one admission per approved revision, including interruption, amendment and duplicate delivery. | Unassigned |
@@ -437,6 +437,11 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   `factory/base/` in isolation and reads `factory/deprecations/`. Exercise a permitted repair, a new prohibited
   use, a partial commit, a stale merge and the next admission after the move. Check restart after changing
   just a manifest as well as after changing code.
+- **Rehearse.** Run `python3 factory/services/rehearse_move.py FOLDER` for a Python folder that moves whole. Leave no old name for a
+  module that a visibility rule keeps inside its folder. Two results so far need a decision from the row that moves them.
+  `factory/commands` takes `ROOT` and its loader from the package above it, so H1 has to give those a home first.
+  `factory/clients` goes one level deeper, and its modules find the checkout by counting folders.
+  The rehearsal says nothing about shell scripts, services outside the checkout, Rust, Java or pinned jobs.
 - **Switch in stages.** Add the supported interface and its compatibility tests. Compare old and new answers
   before switching defaults. Use [visibility and deprecation](factory/deprecation.md) to keep internals private,
   observe old routes, block new uses and close old folders to additions. A long-running program hands over only to code

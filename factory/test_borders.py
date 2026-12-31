@@ -67,6 +67,8 @@ class Borders(unittest.TestCase):
             (root / "build/orchestration/queue/order.py").touch()
             self.assertEqual({name: area for name, (area, _) in borders.modules(root).items()},
                              {"build.libs.refs": "base", "build.landing.land": "landing", "build.orchestration.queue.order": "briefs"})
+            # The old package is still there. Whoever takes a module from it uses that module alone.
+            (root / "factory/base/__init__.py").touch()
             self.assertEqual(borders.moved(root), {"factory.base.refs": "build.libs.refs"})
             self.assertEqual(borders.links(root), {("build.landing.land", "build.libs.refs"), ("build.libs.refs", "build.orchestration.queue.order")})
             self.assertEqual(borders.wrong(root), {("build.libs.refs", "build.orchestration.queue.order")})

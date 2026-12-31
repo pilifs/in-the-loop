@@ -134,5 +134,16 @@ class LongRunning(unittest.TestCase):
                 commit()
 
 
+class Rehearsal(unittest.TestCase):
+    def test_a_whole_folder_of_this_checkout_can_move_and_the_answer_names_what_stops_it(self):
+        from factory.services import rehearse_move
+        said = rehearse_move.rehearse("factory/operational", "HEAD")
+        self.assertTrue(said["ok"], said["checks"])
+        self.assertGreater(said["names"], 20)
+        self.assertTrue(any(line.startswith("factory/operational/revision.py") for line in said["byHand"]))
+        with self.assertRaisesRegex(ValueError, "no whole-folder move"):
+            rehearse_move.rehearse("factory/briefs", "HEAD")
+
+
 if __name__ == "__main__":
     unittest.main()

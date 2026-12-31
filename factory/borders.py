@@ -77,9 +77,10 @@ def links(root: Path = ROOT) -> set[tuple[str, str]]:
     known, old, found = {name for name, _, _ in files}, moved(root), set()
     for name, _, path in files:
         home = name if path.stem == "__init__" else name.rpartition(".")[0]
-        targets = {old.get(word, word) for word in used(path.read_text(), home)} & known
-        # A named submodule already identifies its area. Keep the package itself for direct imports.
-        parents = {other.rpartition(".")[0] for other in targets if other.startswith(DOTTED)}
+        words = used(path.read_text(), home)
+        targets = {old.get(word, word) for word in words} & known
+        # A named submodule already identifies its area, by its old name too. Keep the package itself for direct imports.
+        parents = {other.rpartition(".")[0] for other in targets | words & old.keys() if other.startswith(DOTTED)}
         found |= {(name, other) for other in targets - parents - {name}}
     return found
 
