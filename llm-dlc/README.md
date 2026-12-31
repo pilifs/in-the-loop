@@ -610,17 +610,18 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5568 | 7473 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5584 | 7476 | open |
 | the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1244 | 5938 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 7 | 9 | open |
+| 2026-12-31 21:33 UTC | [06025ab5-2625-4da2-b4ca-02c2b6ca54b9](traces/06025ab5-2625-4da2-b4ca-02c2b6ca54b9/summary.md) | 3 | 2 | open |
+| 2026-12-31 21:22 UTC | [Restructure.md agent coordination](traces/3335e3fb-8654-4866-b066-7e7e41336d6b/summary.md) | 12 | 10 | open |
 | 2026-12-31 21:10 UTC | [CI tooling configuration audit](traces/a8572378-56b1-468a-88fd-f4ec2b4a1389/summary.md) | 17 | 9 | open |
-| 2026-12-31 20:54 UTC | [Plugin architecture implementation plan](traces/923dbb83-c782-4206-8156-79cf939b3d23/summary.md) | 11 | 10 | open |
-| 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 16 | 15 | open |
+| 2026-12-31 20:54 UTC | [Plugin architecture implementation plan](traces/923dbb83-c782-4206-8156-79cf939b3d23/summary.md) | 16 | 14 | open |
+| 2026-12-28 17:35 UTC | [01a2bdb7-e06a-7340-8adf-2a19789dfc7d](traces/01a2bdb7-e06a-7340-8adf-2a19789dfc7d/summary.md) | 21 | 20 | open |
 | 2026-12-28 04:03 UTC | [6df465ec-3f5d-4e33-88eb-410eca279c59](traces/6df465ec-3f5d-4e33-88eb-410eca279c59/summary.md) | 2 | 6 | open |
 | 2026-12-27 23:39 UTC | [01a2b9e0-08bb-7873-a89e-55fb8ffe3594](traces/01a2b9e0-08bb-7873-a89e-55fb8ffe3594/summary.md) | 12 | 42 | open |
 | 2026-12-27 08:14 UTC | [01a2b648-5ac7-7083-ae93-6b89f6da0ed2](traces/01a2b648-5ac7-7083-ae93-6b89f6da0ed2/summary.md) | 5 | 1 | open |
