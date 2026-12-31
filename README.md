@@ -151,6 +151,8 @@ on 2026-11-27.
 ## For agents
 
 - [`CLAUDE.md`](CLAUDE.md) is the procedure: every session is traced. The [publication guard](llm-dlc/publication-guard.md) is in local rehearsal.
+- Before moving code or adding a shared interface, check the [folder map and plugin plan](restructure.md)
+  and the [migration status](restructure.md#migration-status).
 - To find examples close to a task: `python3 examples/tools/find.py`
   ([`examples/README.md`](examples/README.md#find-an-example)).
 - Proofs, model checks, builds and setup are queued as jobs ([`jobs/README.md`](jobs/README.md); for proof jobs,

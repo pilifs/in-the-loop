@@ -103,7 +103,7 @@ class TheRegister(Fixture):
 
     def test_retired_commands_are_checked_in_their_guides_and_replay_drivers(self):
         paths = ["engine/README.md", "engine/python/README.md", "engine/python/report.py",
-                 "loops/check.sh", "loops/java-formal-verification/README.md", "verification/replay/replay.py"]
+                 "loops/check.sh", "loops/java-formal-verification/README.md", "restructure.md", "verification/replay/replay.py"]
         for path in paths:
             self.put(path, "old_run.py\n")
         self.put("engine/target/generated.py", "old_run.py\n")
