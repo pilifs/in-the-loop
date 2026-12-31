@@ -219,6 +219,14 @@
       "summary": "End a step check at the first condition that has no row",
       "body": "A debug build compares each arithmetic step with Java's arithmetic at listed inputs. A path condition that depends on anything else leaves nothing to compare, but the check still read every other condition each time. Since proof-03 merged with proof-01, one test in lib/tests/loops.rs took 115 seconds this way, and every Rust check waited for it. It now takes 13, against 11.5 without step checks.\n\nThe answers are the same: one such condition already gave none. A stored row is also read without allocating. Release builds make these comparisons only where JVMCONTRACT_CHECK_STEPS is 1. The new test fails without the early exit. The record is esc-b8c23b919410495f9d13821d0869c99c. Filip approved this checker change by an Opus session.\n\nChange check run 10939c569deb4cf1b9ac68f6145d928b passed with all Rust tests of lib and 257 agreeing replays. Proof test box_office_examples_compare_as_their_boundary_diffs_say, which job 20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e could not start for lack of Gradle, passed on this tree in run bae26f7efbc340f484d1bb9217773f06. The slower suite has not run.\n\nThis is the change of 7cdc80e3a57c, put on the present line. The runs above tested it there.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942"
+    },
+    {
+      "change_id": "xqswtvrvzqnnzwvzzsqmzmxowqsklnrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix in the record of the slow step check",
+      "body": "Only the record changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942"
     }
   ],
   "logs": {
