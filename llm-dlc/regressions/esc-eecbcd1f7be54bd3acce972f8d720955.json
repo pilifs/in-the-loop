@@ -14,7 +14,7 @@
     "factory/base/deprecation_rules.py"
   ],
   "symptom": "With a file moved from lib/tools or jobs to its planned folder and its old name left behind, every bare import of it was called ambiguous. A new use of a closed module by that name passed.",
-  "next": "Record the fix once committed.",
+  "next": "Rehearse a flat folder before H1 or A2 moves one.",
   "expected": "A name left behind beside its own destination is one module, and a rule on either file sees the use.",
   "invariant": "An old name and the module it forwards to are one module for every reader.",
   "cause": "The planned flat folders were added to the import roots, so the old file and the new one both answered to the bare name.",
@@ -49,5 +49,6 @@
     "evidence": "restructure.md#what-the-review-of-m1-found",
     "failure": "On the first handoff the new use was not stopped, and the rows of flat folders came back ambiguous.",
     "fixed": "Both checks pass with the resolver of the fix."
-  }
+  },
+  "fix": "f94646bc8587ebe5235e48d5b0388ff3d412f35d"
 }

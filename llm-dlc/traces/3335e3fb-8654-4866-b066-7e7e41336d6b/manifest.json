@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:22:42.739Z",
-  "ended": "2026-12-31T22:01:41.747Z",
-  "duration_seconds": 2339,
+  "ended": "2026-12-31T22:02:29.913Z",
+  "duration_seconds": 2387,
   "stats": {
     "turns": 7,
-    "api_calls": 61,
-    "tool_calls": 95,
+    "api_calls": 62,
+    "tool_calls": 96,
     "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 390646,
+    "peak_context_tokens": 392882,
     "usage": {
-      "input_tokens": 128,
-      "output_tokens": 126613,
-      "cache_read_input_tokens": 14853303,
-      "cache_creation_input_tokens": 368007
+      "input_tokens": 130,
+      "output_tokens": 127631,
+      "cache_read_input_tokens": 15243947,
+      "cache_creation_input_tokens": 370243
     }
   },
   "tools": {
-    "Bash": 94,
+    "Bash": 95,
     "ToolSearch": 1
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:22:42.739Z",
-      "ended": "2026-12-31T22:01:41.747Z",
+      "ended": "2026-12-31T22:02:29.913Z",
       "turns": 7,
-      "api_calls": 61,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 126613,
-        "cache_read_input_tokens": 14853303,
-        "cache_creation_input_tokens": 368007
+        "input_tokens": 130,
+        "output_tokens": 127631,
+        "cache_read_input_tokens": 15243947,
+        "cache_creation_input_tokens": 370243
       },
-      "peak_context_tokens": 390646
+      "peak_context_tokens": 392882
     }
   ],
   "log": {
-    "sha256": "ad84500850d6b2a46a32da0400e9458d7b0f2b9c7ba60b787b89179c7e18c621",
-    "bytes": 998042,
-    "lines": 755,
+    "sha256": "e724c418d4bb976f64349560c7c8b9c7183326362b04ba6537eafa8d028d823a",
+    "bytes": 1004998,
+    "lines": 765,
     "gzip_bytes": null,
-    "cutId": "4ad6b111186b1a26b5c2aaa1f6a8395c55bec2780e7fb9c6367df24a348d9e7f",
+    "cutId": "b0c5a74c58ebbf7b9e28ee192d94f9b0d73d3c1c65518cc359a4432da4853347",
     "generation": 1,
     "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b"
   },
@@ -123,6 +123,14 @@
       "summary": "Know a flat folder's module by its bare name in both layouts",
       "body": "A review of the first handoff of M1 found two faults. jobs/ and lib/tools/ are flat, and their modules go by bare names. With a file moved and its old name left behind, the resolver called the bare name ambiguous, and a new use of a closed module passed. Borders dropped the link. A name beside its own destination is now one module, and borders name a module the same way however it is written. Two real files or two old names stay ambiguous. No folder has moved, so nothing on the line was affected.\n\njobs/ is listed as split, as the plan has it. The writer service watches the places of its Java part, and the watcher's pilot stays out of them. Before, neither held for jobs/workloads/verification.py at its new place.\n\nThe rehearsal takes lib/tools too, says why a moved tool doesn't start, and checks that no other module has the name of the new root folder. That stops every move into build/ for now: examples/tools/build.py is imported as build, and a process that loaded it finds nothing below a folder of that name. The plan has it as N1.\n\nAdmission kept 512 parsed files and read more than that for each rule. The move of factory/base in the whole repository took 28 of the 60 seconds the writer allows, on a quiet machine. It takes 17 now, with the same peak memory.\n\nThe review also said that factory/test_layout.py fails alone and that the guides have only their old place. The first isn't so, since importing factory adds the folders. For the second a test now names a closed path that moved without a row.\n\nVerified: both new checks fail with the resolver or the borders of the first handoff and pass now. 366 quick-test targets passed and 258 replays agreed (run e7f2802db5bd44b986fd806aadb51d70). One slower test ran by name, because it depends on the changed resolver: Writer.test_the_checker_and_its_rules_move_and_judge_the_next_submission in factory/test_deprecation_writer.py, passed. The slower suite hasn't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ad84500850d6b2a46a32da0400e9458d7b0f2b9c7ba60b787b89179c7e18c621"
+    },
+    {
+      "change_id": "nyrzpquoyoulwnrowxwxuyynzvulvkmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the fix of the two faults found in the review of M1",
+      "body": "Both records name the commit that fixed them, f94646bc8587. The next look is a rehearsal of a flat folder before H1 or A2 moves one.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e724c418d4bb976f64349560c7c8b9c7183326362b04ba6537eafa8d028d823a"
     }
   ],
   "logs": {
@@ -195,6 +203,15 @@
       "lines": 755,
       "gzip_bytes": null,
       "cutId": "4ad6b111186b1a26b5c2aaa1f6a8395c55bec2780e7fb9c6367df24a348d9e7f",
+      "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
+      "generation": 1
+    },
+    "e724c418d4bb976f64349560c7c8b9c7183326362b04ba6537eafa8d028d823a": {
+      "url": null,
+      "bytes": 1004998,
+      "lines": 765,
+      "gzip_bytes": null,
+      "cutId": "b0c5a74c58ebbf7b9e28ee192d94f9b0d73d3c1c65518cc359a4432da4853347",
       "stream": "3335e3fb-8654-4866-b066-7e7e41336d6b",
       "generation": 1
     }
