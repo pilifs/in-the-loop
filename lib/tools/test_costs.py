@@ -1933,7 +1933,6 @@ def run_tier(
         journal.doc["deprecations"] = report
 
     def rust():
-        # Build and test one workspace at a time within the same Rust worker budget.
         jobs = 1 if serial or tier in ("proof", "timing") else rust_jobs
         only_cases = None
         if tier in ("proof", "timing") and doc.get("rust"):
@@ -1942,9 +1941,12 @@ def run_tier(
                 if r["tier"] == tier and r.get("ignored") is not None:
                     only_cases.setdefault(_rust_target(r["file"], root), []).append(r["name"])
             only_cases = {k: sorted(v) for k, v in only_cases.items()}
-        return [(label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS,
-                                          only_cases=only_cases))
-                for label, argv, env, cwd in cargo]
+        def workspace(entry, slots):
+            label, argv, env, cwd = entry
+            return label, rust_test_run.run(argv, env, cwd, jobs, rust_seconds(doc), root, journal, retry, BINARY_SECONDS,
+                                            only_cases=only_cases, slots=slots)
+
+        return rust_test_run.workspaces(cargo, workspace, jobs, limited=bool(os.environ.get("VERIFY_MEMORY_LIMIT_MB")))
 
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
     future = background.submit(rust) if background else None

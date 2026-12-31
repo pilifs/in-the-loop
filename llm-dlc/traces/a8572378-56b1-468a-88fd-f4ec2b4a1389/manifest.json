@@ -12,27 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T22:07:18.074Z",
-  "duration_seconds": 3394,
+  "ended": "2026-12-31T23:26:36.750Z",
+  "duration_seconds": 8153,
   "stats": {
-    "turns": 17,
-    "api_calls": 83,
-    "tool_calls": 115,
-    "tool_errors": 4,
-    "compactions": 0,
-    "peak_context_tokens": 436931,
+    "turns": 23,
+    "api_calls": 148,
+    "tool_calls": 199,
+    "tool_errors": 5,
+    "compactions": 1,
+    "peak_context_tokens": 458716,
     "usage": {
-      "input_tokens": 192,
-      "output_tokens": 113187,
-      "cache_read_input_tokens": 22790926,
-      "cache_creation_input_tokens": 417151
+      "input_tokens": 346,
+      "output_tokens": 193792,
+      "cache_read_input_tokens": 39583470,
+      "cache_creation_input_tokens": 733331
     }
   },
   "tools": {
-    "Bash": 111,
+    "Bash": 190,
+    "SendMessage": 3,
+    "ToolSearch": 3,
     "Agent": 1,
     "Read": 1,
-    "ToolSearch": 1,
     "WebSearch": 1
   },
   "files_touched": [],
@@ -40,24 +41,38 @@
     {
       "index": 0,
       "started": "2026-12-31T21:10:43.743Z",
-      "ended": "2026-12-31T22:07:18.074Z",
-      "turns": 17,
-      "api_calls": 83,
+      "ended": "2026-12-31T22:25:27.110Z",
+      "turns": 18,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 192,
-        "output_tokens": 113187,
-        "cache_read_input_tokens": 22790926,
-        "cache_creation_input_tokens": 417151
+        "input_tokens": 210,
+        "output_tokens": 124816,
+        "cache_read_input_tokens": 26369288,
+        "cache_creation_input_tokens": 438936
       },
-      "peak_context_tokens": 436931
+      "peak_context_tokens": 458716
+    },
+    {
+      "index": 1,
+      "started": "2026-12-31T22:25:28.062Z",
+      "ended": "2026-12-31T23:26:36.750Z",
+      "turns": 5,
+      "api_calls": 57,
+      "usage": {
+        "input_tokens": 136,
+        "output_tokens": 68976,
+        "cache_read_input_tokens": 13214182,
+        "cache_creation_input_tokens": 294395
+      },
+      "peak_context_tokens": 316062
     }
   ],
   "log": {
-    "sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77",
-    "bytes": 1152791,
-    "lines": 968,
+    "sha256": "2be029a11dea589c92ba248b044b35b6e4cb92c0f2c7ffc9669b0717323837fe",
+    "bytes": 1841714,
+    "lines": 1694,
     "gzip_bytes": null,
-    "cutId": "14c2179ccc6c847f88a43fce53e519a4f138864028a9ae3029e5f2a428588cf6",
+    "cutId": "8282e60232bfc23b35e48e586ae52ed47d408a66a8fec1ca695179143601f9ee",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -164,6 +179,70 @@
       "summary": "Bring the engine workspace to zero Clippy findings",
       "body": "Small rewrites without a change in behavior. Two reads in the Git hook stay unbuffered: a buffer would take in message text after the subcommand, which the hook must never read. The reason now stands beside them.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f9b347d27b37ec8cc8b616ed8bc2ee77bfbeddf3ab50b2a99c2221a1c2e18d77"
+    },
+    {
+      "change_id": "vzpwlpsskmupppowuurnpyonumpzvqux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear Clippy findings in the verifier's tests",
+      "body": "Only test code changes. The message about a skipped image keeps writing to stderr directly, because the test harness would hide eprintln where the test passes.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nThis is the change of be6fd1f3356f, put on the present line without the two commits that repeated a fix the line already had.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835"
+    },
+    {
+      "change_id": "wrzvouqpwyvupwklplxwynvqkpwxulos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear Clippy findings in the verifier outside the engine core",
+      "body": "Each edit was read by hand and is meant to keep the behavior. Files whose SHA-256 a record names are unchanged.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nThis is the change of 65ca0ec584a5, put on the present line without the two commits that repeated a fix the line already had.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835"
+    },
+    {
+      "change_id": "lrxlrysqxnsnuowtkxpkosumpsolklkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clear Clippy findings in the proof engine",
+      "body": "Small rewrites in seven files, each read by hand. Two suggestions were wrong here and have a reason beside them: a single range that covers a whole text is no list of indices, and two gap rules with the same body stay separate rules. mod.rs, strings.rs and throwables.rs are unchanged, because records name their SHA-256.\n\nJob 20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e ran the proof-tier tests of every file except heap.rs on the first version. Nine of ten passed. The tenth, box_office_examples_compare_as_their_boundary_diffs_say, could not start there, because a job has no Gradle. It passed in run bae26f7efbc340f484d1bb9217773f06 in the workspace.\n\nChange check run 40ac786fceb240b9af11e16cfd4796d1 tested this together with the other commits of the Clippy series: 44 of 44 targets with all Rust tests, and 256 agreeing replays. The slower suite has not run.\n\nThis is the change of 1d065ff773ea, put on the present line without the two commits that repeated a fix the line already had.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835"
+    },
+    {
+      "change_id": "uqsspzvvwqzqzxyuxqvrsqzyponlyrkn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run Clippy on changed Rust workspaces in change check",
+      "body": "Both workspaces are at zero findings, and change check now keeps them there. It leaves Clippy out with --only python, like the Rust tests. A planted finding stopped it after 5 seconds, build included.\n\nWhich files count is the linter's own rule, so the check starts exactly where Clippy has something to read. A first version had a list of its own. It started for the benchmark's Rust files, which Clippy leaves out, and missed clippy.toml in a workspace. A reviewer found that.\n\nThe tests of the commands, the linter and the quick selection pass, 80 in all.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd"
+    },
+    {
+      "change_id": "kktxyyunowsloopnuulsvtprxzxkrlov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "End a step check at the first condition that has no row",
+      "body": "A debug build compares each arithmetic step with Java's arithmetic at listed inputs. A path condition that depends on anything else leaves nothing to compare, but the check still read every other condition each time. Since proof-03 merged with proof-01, one test in lib/tests/loops.rs took 115 seconds this way, and every Rust check waited for it. It now takes 13, against 11.5 without step checks.\n\nThe answers are the same: one such condition already gave none. A stored row is also read without allocating. Release builds make these comparisons only where JVMCONTRACT_CHECK_STEPS is 1. The new test fails without the early exit. The record is esc-b8c23b919410495f9d13821d0869c99c. Filip approved this checker change by an Opus session.\n\nChange check run 10939c569deb4cf1b9ac68f6145d928b passed with all Rust tests of lib and 257 agreeing replays. Proof test box_office_examples_compare_as_their_boundary_diffs_say, which job 20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e could not start for lack of Gradle, passed on this tree in run bae26f7efbc340f484d1bb9217773f06. The slower suite has not run.\n\nThis is the change of 7cdc80e3a57c, put on the present line. The runs above tested it there.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942"
+    },
+    {
+      "change_id": "xqswtvrvzqnnzwvzzsqmzmxowqsklnrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fix in the record of the slow step check",
+      "body": "Only the record changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942"
+    },
+    {
+      "change_id": "umpzpvslrsknpqxxskwlpxrzpvszooxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make a repeated proof once in the slowest heap test",
+      "body": "The test judges one claim under no approval and under three. The proof is the same each time and took 7 to 10 seconds, so it was made four times. It is now stored after the first, and the test also says that an approval asks for no other proof. All verdicts are asserted as before. The test takes 18 seconds where it took 36, with javac included.\n\nChange check run 66803b5017a34793ac3d859423d539fe tested the whole series on the line: 328 of 328 targets, 263 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2be029a11dea589c92ba248b044b35b6e4cb92c0f2c7ffc9669b0717323837fe"
+    },
+    {
+      "change_id": "ouzuwoxxxtwwmksoypqynrmormqpzvmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build and test the two Rust workspaces beside each other",
+      "body": "The engine's build and tests waited for all of lib's. The two share no build folder, so both are now built at once, and one's tests run while the other still builds. Together they still run at most four test binaries at a time. Results are reported in the same order.\n\nThey go in turn with --serial, with one Rust job, in proof and timing runs and under a job's memory limit, which has no room for two builds. With the same forced rebuild and a busy machine a run took 141 seconds beside each other and 152 in turn, where the engine needed 5 seconds to build. It saves more where the engine's build is longer.\n\nChange check run 66803b5017a34793ac3d859423d539fe tested the whole series on the line: 328 of 328 targets, 263 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2be029a11dea589c92ba248b044b35b6e4cb92c0f2c7ffc9669b0717323837fe"
     }
   ],
   "logs": {
@@ -237,6 +316,42 @@
       "url": null,
       "cutId": "da7e1f99a4af7096cd6e5bd7a474ea86d6b0ef5510ad92eed11bcfd904912127",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389/agent-a4e4e4c05ce12d39e",
+      "generation": 1
+    },
+    "70ac467c6b2f3c2bae10084af26bfe701b68ead38b4fe459e5ff690ed1a65835": {
+      "url": null,
+      "bytes": 1704739,
+      "lines": 1546,
+      "gzip_bytes": null,
+      "cutId": "cd6c105c99d230333a5c29d1c9fd99289e84abb11e64768b8b4cbca45761ef1a",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "4e63f8135719d5acdccaf9107002d7022eb6e6b2da0e2b26eebe8499a3f04dcd": {
+      "url": null,
+      "bytes": 1724759,
+      "lines": 1566,
+      "gzip_bytes": null,
+      "cutId": "13dd73889f3ac5428eaf14bb60932337d5cab9faf36ccf3bf706d2891b242c2d",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "756490b0dec0fc504e54a87768ab62d41b62f4c9efac558ffe98399f33ead942": {
+      "url": null,
+      "bytes": 1732089,
+      "lines": 1575,
+      "gzip_bytes": null,
+      "cutId": "a76666d0057214cfcd38d9257984de0596f1a7450aeb6a6898d2fa3132d65e5c",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "2be029a11dea589c92ba248b044b35b6e4cb92c0f2c7ffc9669b0717323837fe": {
+      "url": null,
+      "bytes": 1841714,
+      "lines": 1694,
+      "gzip_bytes": null,
+      "cutId": "8282e60232bfc23b35e48e586ae52ed47d408a66a8fec1ca695179143601f9ee",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }
   },

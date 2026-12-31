@@ -190,7 +190,7 @@ fn a_string_parameters_cached_evidence_moves_with_its_bound() {
     let narrower = run(5, "size-narrower");
     assert_eq!(narrower.verdict, Verdict::Verified);
     assert!(key(&narrower).is_none(), "another bound is another claim: {}", narrower.output);
-    assert_eq!(key(&run(5, "size-narrower-rerun")).is_some_and(|k| k != hit), true, "and has a key of its own");
+    assert!(key(&run(5, "size-narrower-rerun")).is_some_and(|k| k != hit), "and has a key of its own");
 }
 
 /// The basket fixture's `Basket` and `Line`, as `before`, `after` and three defects build them.

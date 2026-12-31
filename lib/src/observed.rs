@@ -563,10 +563,8 @@ fn observe_on(classes: &[String], classpath: &[PathBuf], work: &Path, runtime: R
                 )));
             }
         }
-        if binding.is_some() {
-            if binding != Some(receipt::bindings(&tool, &home, &entries[1..], classes, &runtime)?) {
-                return Err(Error::new("startup capture inputs changed during observation"));
-            }
+        if binding.is_some() && binding != Some(receipt::bindings(&tool, &home, &entries[1..], classes, &runtime)?) {
+            return Err(Error::new("startup capture inputs changed during observation"));
         }
         if let Some(receipt) = receipt {
             charset::publish(work, &runtime, &receipt, saved.is_some())?;

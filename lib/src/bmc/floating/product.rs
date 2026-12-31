@@ -119,12 +119,12 @@ mod tests {
         for width in [32, 64] {
             let (p, bias) = if width == 32 { (23,127) } else { (52,1023) };
             let tail = (1u64 << p) - 1;
-            let tiny = 1 - bias - p as i32;
+            let tiny = 1 - bias - p;
             for (a, c) in [(0,1), (0,0), (1-bias,0), (1-bias,-1), (tiny/2, tiny-tiny/2),
                            (-75,-75), (tiny/2,tiny-1-tiny/2), (tiny/2,tiny-2-tiny/2),
                            (tiny/2,tiny-3-tiny/2), (bias,0), (bias,1)] {
-                for (fx, fy) in [(0,0), (1,1), (tail,tail), (tail,0), ((tail+1)/2,0),
-                                 ((tail+1)/2,1), ((tail+1)/2,tail-1), (tail,1)] {
+                for (fx, fy) in [(0,0), (1,1), (tail,tail), (tail,0), (tail.div_ceil(2),0),
+                                 (tail.div_ceil(2),1), (tail.div_ceil(2),tail-1), (tail,1)] {
                     let x = (1u64 << (width-1)) | (((a+bias) as u64) << p) | fx;
                     let y = (((c+bias) as u64) << p) | fy;
                     let xb = b.constant(x as i64, width);

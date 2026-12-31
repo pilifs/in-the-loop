@@ -13,6 +13,9 @@ import javac_cache
 import run_evidence as evidence
 
 
+PRINTING = threading.Lock()  # a binary's lines stay together, also beside another workspace's
+
+
 def engine_packages(root):
     """The engine workspace root and its direct member crates, excluding build output."""
     engine = root / "engine"
@@ -158,8 +161,20 @@ def expected_targets(package):
     return expected
 
 
-def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, only_cases=None):
+def workspaces(entries, one, jobs, *, limited):
+    """ONE of each entry, in their order, with the slots that all of them share. Two workspaces have no build folder in
+    common, so both are built at once, and one's tests run while the other still builds. A run with a memory limit has no
+    room for two builds, and one with a single job is meant to go in turn."""
+    slots = threading.BoundedSemaphore(jobs)
+    with ThreadPoolExecutor(max_workers=max(1, len(entries)) if jobs > 1 and not limited else 1) as pool:
+        return list(pool.map(lambda entry: one(entry, slots), entries))
+
+
+def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, only_cases=None, slots=None):
+    """Build one workspace's tests and run them, JOBS binaries at a time. SLOTS is that number shared with a workspace that
+    is tested beside this one."""
     jobs = max(1, jobs)
+    slots = slots or threading.BoundedSemaphore(jobs)
     split = command.index("--") if "--" in command else len(command)
     front, args = command[:split], command[split + 1 :]
     engine = "engine/Cargo.toml" in front
@@ -204,13 +219,16 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, o
     units.sort(key=lambda u: -seconds.get(u[0], 0))
     if not wanted and "--ignored" not in args:
         units.append((prefix + "--doc", front + ["--doc", "--", *args], cwd, env))
-    journal.doc.setdefault("rustTargets", []).extend(u[0] for u in units)
-    evidence.save(journal.folder / "run.json", journal.doc)
-    lock = threading.Lock()
+    journal.rust_targets([u[0] for u in units])
+
+    def one(unit):
+        with slots:
+            return target(unit, journal, retry, PRINTING)
+
     start = time.monotonic()
     quick = not engine and journal.doc.get("scope") == "changed-quick"
     with (javac_cache.enabled(units) if quick else nullcontext(units)) as commands, ThreadPoolExecutor(max_workers=jobs) as pool:
-        results = list(pool.map(lambda unit: target(unit, journal, retry, lock), commands))
+        results = list(pool.map(one, commands))
     if not wanted and only_cases is None:
         durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if not r["target"].endswith("--doc")}
         try:

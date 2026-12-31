@@ -121,7 +121,8 @@ impl Trials {
 
     /// The gate's row, evaluated with those of the gates it depends on, or `None` where that is more than the inputs.
     pub(super) fn row(&mut self, b: &Blaster, l: Lit) -> Option<(usize, u64)> {
-        let mut stack = vec![l.unsigned_abs() as usize];
+        let v = l.unsigned_abs() as usize;
+        let mut stack = if self.at(v) == UNKNOWN { vec![v] } else { Vec::new() };
         while let Some(&v) = stack.last() {
             if self.at(v) != UNKNOWN {
                 stack.pop();
@@ -242,6 +243,10 @@ impl Trials {
     /// The words' values at the first input that makes every condition true and of which they are not what `holds` says. `None`
     /// where there is none, and where a condition or a word depends on anything but the inputs.
     fn refuted(&mut self, b: &Blaster, conditions: &[Lit], words: &[&Bits], holds: &dyn Fn(&[i64]) -> bool) -> Option<Vec<i64>> {
+        // One condition without a row is enough for no answer. The rows of the others need not be read.
+        if conditions.iter().any(|&l| self.at(l.unsigned_abs() as usize) == OTHER) {
+            return None;
+        }
         let (left, others) = self.left(b, conditions);
         if !others.is_empty() || words.iter().flat_map(|word| word.iter()).any(|&l| self.row(b, l).is_none()) {
             return None;
@@ -797,7 +802,7 @@ mod tests {
         let z = b.fresh(32);
         let wide = [b.constant(0, 32), b.constant(INPUTS as i64, 32)];
         let many = [b.sle(&wide[0], &z), b.sle(&z, &wide[1])];
-        assert_eq!(b.list(&many, &[z.clone()]), None, "one too many");
+        assert_eq!(b.list(&many, std::slice::from_ref(&z)), None, "one too many");
         assert_eq!(b.list(&guard, &[x.clone(), y, z]), None, "nothing bounds z");
         let both = [guard, vec![x[31], -x[31]]].concat();
         assert_eq!(b.tried(&both), Some(false), "the other two are listed all the same");
@@ -843,12 +848,12 @@ mod tests {
             let shape = Shape { units: vec![Unit { size: 60, constant: 5, words: Vec::new() }], size: 1461, offset: -300 };
             let (word, said) = b.cycled(64, &shape, (-900_000_000, 1_200_000_000));
             let x = if width == 32 { b.narrowed(&word) } else { word };
-            b.draw(&said, &[x.clone()]);
+            b.draw(&said, std::slice::from_ref(&x));
             let (thirteen, twelve, zero) = (b.constant(13, width), b.constant(12, width), b.constant(0, width));
             let (_, left) = b.sdivrem_lazy(&x, &thirteen);
             let call = [said.clone(), vec![b.eq(&left, &twelve)]].concat();
             assert_eq!(b.tried(&call), Some(true), "{width}");
-            let found = if width == 32 { i64::from(b.eval(&x) as i32) } else { b.eval(&x) as i64 };
+            let found = if width == 32 { i64::from(b.eval(&x) as i32) } else { b.eval(&x) };
             assert_eq!((found % 13, (-900_000_000..=1_200_000_000).contains(&found)), (12, true), "{width}: {found}");
             let below = b.slt(&x, &zero);
             assert_eq!(b.tried(&[call, vec![below]].concat()), None, "a remainder has the side of its dividend");
@@ -886,5 +891,21 @@ mod tests {
         assert_eq!((b.refuted(&[odd], &[&left], |v| v[0] != 2), b.refuted(&[], &[&other], |_| false)), (None, None));
         let [mut some, mut none] = [vec![5, 8], vec![5, 7]].map(|values| Tries::of(&[(other.clone(), values)]));
         assert!(some.make(&b, &[other[3]]) && !none.make(&b, &[other[3]]));
+    }
+
+    /// A condition known to depend on something else ends the comparison before the rows of the others are read. Without it
+    /// they are read, and the wrong value is found.
+    // guards: esc-b8c23b919410495f9d13821d0869c99c
+    #[test]
+    fn a_condition_without_a_row_spares_the_others() {
+        let mut b = Blaster::new();
+        let (x, other) = (b.fresh(32), b.fresh(32));
+        b.draw(&[], std::slice::from_ref(&x));
+        assert_eq!(b.refuted(&[other[0]], &[&x], |_| false), None);
+        let three = b.constant(3, 32);
+        let small = b.slt(&x, &three);
+        assert_eq!(b.refuted(&[small, other[0]], &[&x], |_| false), None);
+        assert_eq!(b.trials[0].at(small.unsigned_abs() as usize), UNKNOWN);
+        assert!(b.refuted(&[small], &[&x], |_| false).is_some_and(|values| values[0] < 3));
     }
 }

@@ -579,6 +579,8 @@ pub fn is_unicode_linebreak_pattern(units: &[u16]) -> bool {
 }
 
 /// Concrete UTF-16 split ranges for `\R` (`\u000D\u000A|[\u000A\u000B\u000C\u000D\u0085\u2028\u2029]`).
+// One part that covers the whole text, not a list of its indices.
+#[allow(clippy::single_range_in_vec_init)]
 pub fn concrete_linebreak_split(text: &[u16], trim_trailing_empty: bool) -> Vec<std::ops::Range<usize>> {
     let mut parts = Vec::new();
     let mut after = 0;
@@ -609,6 +611,8 @@ pub fn concrete_linebreak_split(text: &[u16], trim_trailing_empty: bool) -> Vec<
 }
 
 /// Ranges for positive-width matches at limit zero. Regex \s without a Unicode flag has six ASCII members.
+// One part that covers the whole text, not a list of its indices.
+#[allow(clippy::single_range_in_vec_init)]
 pub fn concrete_split(text: &[u16], pattern: &[u16]) -> Option<Vec<std::ops::Range<usize>>> {
     if is_unicode_linebreak_pattern(pattern) {
         return Some(concrete_linebreak_split(text, true));

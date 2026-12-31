@@ -163,6 +163,7 @@ class Run:
         self.uses = keeps_uses(scope, workload)
         self.peak = 0
         self.stopped = threading.Event()
+        self.lock = threading.Lock()
 
         def sample():
             while not self.stopped.is_set():
@@ -207,6 +208,12 @@ class Run:
         whole = Attempt(self, *args, **kinds)
         whole.execute()
         return whole.end()
+
+    def rust_targets(self, names):
+        """Two workspaces may add theirs at the same time, and the record is written while others add to it."""
+        with self.lock:
+            self.doc.setdefault("rustTargets", []).extend(names)
+            save(self.folder / "run.json", dict(self.doc))
 
     def saved_replays(self, path, code):
         """Only structured results from this run can describe a saved case. Keep console summaries for old readers."""

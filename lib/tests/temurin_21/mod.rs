@@ -77,6 +77,7 @@ impl Image {
             let reason = format!("{test} needs {build} with {}, as the default Java or in $HOME/{home}", tools.join(" and "));
             assert!(std::env::var(SKIP).is_ok_and(|v| v == "1"), "{reason}");
             // Not `eprintln!`, which the test harness keeps to itself where the test passes.
+            #[allow(clippy::explicit_write)]
             writeln!(std::io::stderr(), "skipped: what is asked under {name}, because {reason}").unwrap();
             return false;
         };

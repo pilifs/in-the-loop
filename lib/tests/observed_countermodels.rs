@@ -102,7 +102,7 @@ fn work(name: &str) -> PathBuf {
 
 fn proving(target: &str, assert: &str, name: &str) -> property::Options {
     let c = classes().unwrap();
-    let mut o = property::Options::new(&[c.app.clone()], target);
+    let mut o = property::Options::new(std::slice::from_ref(&c.app), target);
     o.classpath = vec![c.jar.clone(), c.shadow.clone()];
     o.engine = Engine::Native;
     o.jbmc = NO_JBMC.into();

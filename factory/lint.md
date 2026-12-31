@@ -1,6 +1,6 @@
 # Development tools and source lint
 
-From the repository root, start with the tools for your task. `python3 factory change check` runs Ruff on the changed Python files. A finding stops it, and so does a missing Ruff.
+From the repository root, start with the tools for your task. `python3 factory change check` runs Ruff on the changed Python files and Clippy on the workspace of a changed Rust source. A finding stops it, and so does a missing tool. With `--only python` it leaves Clippy out, like the Rust tests.
 Other lint is an explicit development check. Commit and admission checks continue independently.
 
 ```sh

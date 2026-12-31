@@ -115,7 +115,7 @@ pub fn approve(hints: Hints, kind_name: &str, subject: &str, rank: Option<u32>) 
     let mine = |h: &Hint| kind(&h.content) == kind_name && h.subject == subject;
     let proposals: Vec<&Hint> = hints.entries.iter().filter(|h| mine(h) && tool_proposal(h)).collect();
     if proposals.is_empty() {
-        return Err(Error::new(if hints.entries.iter().any(|h| mine(h)) {
+        return Err(Error::new(if hints.entries.iter().any(&mine) {
             format!("{subject}: its {kind_name} is already decided by a person, and has no proposal left to approve")
         } else {
             format!("{subject}: no {kind_name} proposal for it in the hints file")

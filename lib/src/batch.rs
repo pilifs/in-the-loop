@@ -73,9 +73,9 @@ impl Plan {
     pub fn range(text: &str, split: bool) -> Result<Self, Error> {
         let invalid = || Error::new("use LO:HI for selectors or LO:HI:SIZE to split a closed signed int interval");
         let numbers = text.split(':').map(str::parse::<i32>).collect::<Result<Vec<_>, _>>().map_err(|_| invalid())?;
-        match numbers.as_slice() {
-            &[lo, hi] if !split && lo <= hi => Ok(Self::Selectors { lo, hi, emit_only: false }),
-            &[lo, hi, size] if split && size > 0 && lo <= hi => {
+        match *numbers.as_slice() {
+            [lo, hi] if !split && lo <= hi => Ok(Self::Selectors { lo, hi, emit_only: false }),
+            [lo, hi, size] if split && size > 0 && lo <= hi => {
                 let count = (i64::from(hi) - i64::from(lo)) / i64::from(size) + 1;
                 if count > LIMIT as i64 { return Err(invalid()); }
                 let cells = (0..count).map(|i| {
@@ -371,7 +371,7 @@ mod tests {
         std::fs::write(classes.join("Law.class"), iface.to_bytes()).unwrap();
 
         // Wrong postcondition (`result == 1`) must be rejected for `(I)Z`.
-        let mut bad = property::Options::new(&[classes.clone()], "Law#holds(int)");
+        let mut bad = property::Options::new(std::slice::from_ref(&classes), "Law#holds(int)");
         bad.work = Some(dir.path().join("bad-work"));
         bad.engine = crate::Engine::Native;
         bad.gaps = crate::bmc::gaps::GapMode::Strict;

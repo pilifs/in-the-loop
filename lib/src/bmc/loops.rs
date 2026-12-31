@@ -715,7 +715,9 @@ impl Engine<'_> {
     pub(super) fn index_used(&mut self, path: &Path, o: usize, index: &Bits) {
         if self.indexed.is_some() && self.b.constant_value(index).is_none() {
             let (array, site) = (path.objects[o].made, Some(self.site(path)));
-            self.indexed.as_mut().expect("some").push(Indexed { array, index: index.clone(), site });
+            if let Some(indexed) = &mut self.indexed {
+                indexed.push(Indexed { array, index: index.clone(), site });
+            }
         }
     }
 

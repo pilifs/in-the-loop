@@ -241,6 +241,8 @@ fn load() -> Result<Api, Error> {
                 if s.is_null() {
                     return Err(Error::new(format!("{} has no {}", library.display(), $name)));
                 }
+                // The field of `Api` it fills gives the type.
+                #[allow(clippy::missing_transmute_annotations)]
                 std::mem::transmute::<*mut c_void, _>(s)
             }};
         }

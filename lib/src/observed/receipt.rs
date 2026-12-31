@@ -74,7 +74,7 @@ pub(super) fn first_use(work: &Path, name: &str, boundary: Option<&Value>, bindi
 }
 
 pub(super) fn write(dir: &Path, receipt: &Value) -> Result<PathBuf, Error> {
-    std::fs::create_dir_all(&dir)?;
+    std::fs::create_dir_all(dir)?;
     let path = dir.join(format!("{}.json", receipt["id"].as_str().unwrap()));
     let mut file = tempfile::NamedTempFile::new_in(dir)?;
     serde_json::to_writer_pretty(file.as_file_mut(), receipt).map_err(|e| Error::new(e.to_string()))?;

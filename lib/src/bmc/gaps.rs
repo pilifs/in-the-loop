@@ -1310,6 +1310,8 @@ impl<'a> Walker<'a> {
         self.walk_body(&cf, &m)
     }
 
+    // Each branch is a rule of its own, also where two do the same.
+    #[allow(clippy::if_same_then_else)]
     fn walk_body(&mut self, cf: &ClassFile, m: &crate::classfile::Method) -> Result<(), Error> {
         let (name, descriptor) = (m.name.as_str(), m.descriptor.as_str());
         let label = format!("{}.{name}{descriptor}", cf.name.replace('/', "."));

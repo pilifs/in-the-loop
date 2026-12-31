@@ -601,6 +601,13 @@ class Checks(unittest.TestCase):
         for file in ("notes.md", "engine/src/lib.rs", "toolchains.toml"):
             self.assertNotIn("lint", changes.checks([file], None))
 
+    def test_a_changed_rust_source_asks_for_clippy_unless_only_python_was_asked_for(self):
+        for file in ("engine/cli/src/main.rs", "lib/Cargo.toml", "engine/Cargo.lock", "clippy-lint.toml", "lib/clippy.toml", "engine/.clippy.toml"):
+            self.assertEqual(changes.checks([file], "abc")["clippy"], ("factory", "lint", "--from", "abc", "--only", "rust"))
+            self.assertNotIn("clippy", changes.checks([file], "abc", "python"))
+        for file in ("jobs/pipeline.py", "verification/experiments/a/src/main.rs", "lib/README.md", "lib/benchmark/a/src/main.rs", "clippy.toml"):
+            self.assertNotIn("clippy", changes.checks([file], None))
+
     def test_registering_tests_stops_at_the_first_failure_and_reports_the_tag_changes_on_success(self):
         paths = ("jobs/test_view.py", "lib/tests/case.rs", "engine/cli/src/module.rs")
         estimated = Said(0, "analysis counts", Path("/estimate"))

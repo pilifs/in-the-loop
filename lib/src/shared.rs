@@ -402,7 +402,7 @@ fn reach(cp: &ClassPath, root: &MemberRef) -> Reach {
                 Insn::New(i) => {
                     if let Ok(made) = class.pool.class_name(i) {
                         out.name(cp, made);
-                        out.initialized(cp, &made, &mut work);
+                        out.initialized(cp, made, &mut work);
                     }
                 }
                 Insn::InvokeStatic(i) | Insn::InvokeSpecial(i) => {

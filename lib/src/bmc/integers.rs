@@ -304,7 +304,7 @@ mod tests {
         for width in [32usize, 64] {
             let mut b = Blaster::new();
             let x = b.fresh(width);
-            let (n, throws) = TrailingZeros.circuit(&mut b, &[x.clone()], true);
+            let (n, throws) = TrailingZeros.circuit(&mut b, std::slice::from_ref(&x), true);
             assert_eq!(throws, FALSE);
             let wide = b.zext(&n, width);
             let one = b.constant(1, width);

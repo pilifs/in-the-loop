@@ -1341,7 +1341,7 @@ impl Engine<'_> {
         let chain: Vec<String> = std::iter::once(class.to_string()).chain(self.cp.superclasses(class)).take_while(|c| c != LOG_RECORD).collect();
         let mut fields = Vec::new();
         for c in &chain {
-            let Ok(Some(cf)) = self.cp.bytecode(c) else { return unsupported(&format!("no class {c}")) };
+            let Ok(Some(cf)) = self.cp.bytecode(c) else { return unsupported(format!("no class {c}")) };
             fields.extend(cf.fields.iter().filter(|f| !f.is_static()).map(|f| (c.clone(), f.name.clone(), f.descriptor.clone())));
         }
         for o in 0..path.objects.len() {
@@ -1410,9 +1410,9 @@ impl Engine<'_> {
                     Insn::GetStatic(i) => cf.pool.member(*i).is_ok_and(|f| {
                         self.cp.bytecode(&f.owner).ok().flatten().and_then(|owner| owner.field(&f.name).map(|d| d.is_static() && d.is_final())).unwrap_or(false)
                     }),
-                    Insn::PutField(i) => cf.pool.member(*i).is_ok_and(|f| chain.iter().any(|c| *c == f.owner) && matches!(f.descriptor.as_str(), "I" | "Z" | "B" | "C" | "S" | "J")),
+                    Insn::PutField(i) => cf.pool.member(*i).is_ok_and(|f| chain.contains(&f.owner) && matches!(f.descriptor.as_str(), "I" | "Z" | "B" | "C" | "S" | "J")),
                     Insn::InvokeVirtual(i) | Insn::InvokeSpecial(i) | Insn::InvokeStatic(i) | Insn::InvokeInterface(i) => cf.pool.member(*i).is_ok_and(|m| {
-                        if chain.iter().any(|c| *c == m.owner) {
+                        if chain.contains(&m.owner) {
                             callees.insert((m.name.clone(), m.descriptor.clone()));
                         }
                         allowed(&m.owner, &m.name)

@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261231-220702-proof-tier-tests-after-the-clippy-cleanu-b9bb5504b70e",
+  "title": "Proof-tier tests after the Clippy cleanup of the verifier",
+  "description": "Runs the proof-tier Rust tests of every file except heap.rs against the verifier after small Clippy edits in lib/src and lib/src/bmc. The edits are meant to change no behavior: a contains call, a collapsed condition, an if-let in place of an expect and similar. The conformance suites compare the engines with original JVM observations. heap.rs is left out for its length, about three hours of the tier.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "tests:proof"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/src/bmc"
+    ]
+  },
+  "expected": "exits 0: every selected proof-tier test passes",
+  "submitted": {
+    "at": "2026-12-31T22:07:02+00:00",
+    "session": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
+  },
+  "requires": [
+    "cargo",
+    "javac",
+    "java",
+    "jbmc",
+    "tlc"
+  ],
+  "resources": {
+    "cpus": 4.0,
+    "memory": "8G",
+    "duration": "45m",
+    "timeout": "2h",
+    "notes": "lib/tests/costs.json gives about 52 minutes of tests one after another, 32 of them in conformance, and a release build comes first. Four run at a time."
+  },
+  "steps": [
+    {
+      "name": "proof-tier tests without heap",
+      "run": "JVMCONTRACT_JBMC_MEMORY_MB=2048 python3 lib/tools/test_costs.py run --only rust --tier proof --test conformance --test integration --test application_core --test application_core_joint --test alignment --test compare --test object_strings --test observations --test preparation --test summaries --test value_parameters --test-threads 4",
+      "cwd": ".",
+      "phase": "proof",
+      "promises": {
+        "tests": {
+          "min": 1,
+          "reader": "repository-test-runner"
+        }
+      }
+    }
+  ],
+  "format": 5
+}

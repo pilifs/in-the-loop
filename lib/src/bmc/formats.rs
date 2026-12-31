@@ -88,7 +88,7 @@ pub fn asked_by(pattern: &str) -> Option<Vec<(usize, Takes)>> {
             _ => return None,
         };
         // A null is the text "null", cut to the precision.
-        some |= takes != Takes::Text && precision.is_none_or(|n| n.trim_start_matches('0') != "");
+        some |= takes != Takes::Text && precision.is_none_or(|n| !n.trim_start_matches('0').is_empty());
         asked.push((index.unwrap_or(next), takes));
         next += usize::from(index.is_none());
     }

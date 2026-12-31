@@ -1,0 +1,41 @@
+{
+  "id": "esc-b8c23b919410495f9d13821d0869c99c",
+  "date": "2026-12-31",
+  "classification": "escape",
+  "stage": "use",
+  "component": "native checker",
+  "paths": [
+    "lib/src/bmc/bits/trials.rs",
+    "lib/tests/loops.rs"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "40ac786fceb240b9af11e16cfd4796d1",
+  "head": "7d87ec3a2db23b2bd66b6812b7bfa2d25678f8cd",
+  "symptom": "One loop test took 115 seconds in a debug build, and changed Rust checks waited for it.",
+  "evidence": "itl/changes/2026/12/checker-step-check-02c02110f670721b.md",
+  "invariant": "A step check that cannot compare anything costs next to nothing.",
+  "cause": "The check read the rows of every path condition, also where one was already known to have none. Why the merge made this so much more frequent was not measured.",
+  "miss": "missing scenario",
+  "whyMissed": "The merge measured the claim in a release build, which leaves the step checks out.",
+  "lesson": "Measure a slowdown in the build that the tests use as well as in release.",
+  "guards": [
+    {
+      "selector": "lib/src/lib.rs::bmc::bits::trials::tests::a_condition_without_a_row_spares_the_others",
+      "strategy": "unit",
+      "claim": "A known condition without a row ends the comparison before the others are read.",
+      "control": "Without that condition the same comparison finds the wrong value.",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "itl/changes/2026/12/checker-step-check-02c02110f670721b.md"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With the early exit switched off, the test finds the row of the other condition.",
+    "fixed": "The other condition has no row and the answer is the same.",
+    "evidence": "itl/changes/2026/12/checker-step-check-02c02110f670721b.md"
+  },
+  "fix": "6efc9f4982a101d31de1deecb54bdce78404ca7a",
+  "next": "Compare the time of lib/tests/loops.rs in the next checks of Rust changes."
+}

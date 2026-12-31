@@ -461,10 +461,8 @@ pub(crate) fn properties(cp: &ClassPath, local: Option<&BTreeSet<String>>, class
         if d.params.is_empty() && d.ret != Type::Void {
             let implicit = if let Some(rest) = method.name.strip_prefix("get").filter(|r| !r.is_empty()) {
                 Some(decapitalize(rest))
-            } else if let Some(rest) = method.name.strip_prefix("is").filter(|r| !r.is_empty() && (d.ret == Type::Boolean || d.ret == Type::Object("java/lang/Boolean".into()))) {
-                Some(decapitalize(rest))
             } else {
-                None
+                method.name.strip_prefix("is").filter(|r| !r.is_empty() && (d.ret == Type::Boolean || d.ret == Type::Object("java/lang/Boolean".into()))).map(decapitalize)
             };
             let getter = implicit.is_some() && method.is_public();
             if !getter && !explicit {
