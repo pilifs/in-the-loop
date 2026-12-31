@@ -1,0 +1,80 @@
+{
+ "id": "made-up/macros",
+ "why": "The staged inventory no longer contains expansion chains. Reduced examples retain the locations reproduced with Clippy and add nested, duplicate, local and external controls.",
+ "input": [
+  {
+   "language": "rust",
+   "name": "engine/Cargo.toml",
+   "status": 0,
+   "output": "{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"/rustc/fixture/library/core/src/macros/mod.rs\",\"line_start\":45,\"column_start\":24,\"expansion\":{\"span\":{\"file_name\":\"cli/tests/agents.rs\",\"line_start\":801,\"column_start\":13}},\"is_primary\":true}]}}\n{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"/rustc/fixture/library/core/src/macros/mod.rs\",\"line_start\":45,\"column_start\":24,\"expansion\":{\"span\":{\"file_name\":\"cli/tests/agents.rs\",\"line_start\":801,\"column_start\":13}},\"is_primary\":true}]}}\n{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"/rustc/fixture/library/core/src/macros/mod.rs\",\"line_start\":45,\"column_start\":24,\"expansion\":{\"span\":{\"file_name\":\"cli/src/macros.rs\",\"line_start\":14,\"column_start\":7,\"expansion\":{\"span\":{\"file_name\":\"/dependency/macros.rs\",\"line_start\":8,\"column_start\":7,\"expansion\":{\"span\":{\"file_name\":\"/repo/engine/tests/nested.rs\",\"line_start\":92,\"column_start\":5,\"expansion\":{\"span\":{\"file_name\":\"/outside.rs\",\"line_start\":70,\"column_start\":1}}}}}}}},\"is_primary\":true}]}}\n{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"src/main.rs\",\"line_start\":17,\"column_start\":4,\"expansion\":{\"span\":{\"file_name\":\"src/other.rs\",\"line_start\":20,\"column_start\":10}},\"is_primary\":true}]}}\n{\"reason\":\"build-finished\",\"success\":true}",
+   "error": ""
+  },
+  {
+   "language": "rust",
+   "name": "lib/Cargo.toml",
+   "status": 0,
+   "output": "{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"/rustc/fixture/library/core/src/macros/mod.rs\",\"line_start\":45,\"column_start\":24,\"expansion\":{\"span\":{\"file_name\":\"src/jvm_witness.rs\",\"line_start\":1553,\"column_start\":17}},\"is_primary\":true}]}}\n{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"/other/core.rs\",\"line_start\":4,\"column_start\":3,\"expansion\":{\"span\":{\"file_name\":\"../../external/macros.rs\",\"line_start\":5,\"column_start\":1}},\"is_primary\":true}]}}\n{\"reason\":\"compiler-message\",\"message\":{\"level\":\"warning\",\"message\":\"redundant clone\",\"code\":{\"code\":\"clippy::cloned_ref_to_slice_refs\"},\"spans\":[{\"file_name\":\"/dependency/m.rs\",\"line_start\":7,\"column_start\":1,\"expansion\":{\"span\":{\"file_name\":\"src/local.rs\",\"line_start\":60,\"column_start\":2}},\"is_primary\":true}]}}\n{\"reason\":\"build-finished\",\"success\":true}",
+   "error": ""
+  }
+ ],
+ "answer": [
+  [
+   [
+    {
+     "path": "engine/cli/tests/agents.rs",
+     "line": 801,
+     "column": 13,
+     "rule": "clippy::cloned_ref_to_slice_refs",
+     "message": "redundant clone",
+     "level": "warning"
+    },
+    {
+     "path": "engine/tests/nested.rs",
+     "line": 92,
+     "column": 5,
+     "rule": "clippy::cloned_ref_to_slice_refs",
+     "message": "redundant clone",
+     "level": "warning"
+    },
+    {
+     "path": "engine/src/main.rs",
+     "line": 17,
+     "column": 4,
+     "rule": "clippy::cloned_ref_to_slice_refs",
+     "message": "redundant clone",
+     "level": "warning"
+    }
+   ],
+   null
+  ],
+  [
+   [
+    {
+     "path": "lib/src/jvm_witness.rs",
+     "line": 1553,
+     "column": 17,
+     "rule": "clippy::cloned_ref_to_slice_refs",
+     "message": "redundant clone",
+     "level": "warning"
+    },
+    {
+     "path": "/other/core.rs",
+     "line": 4,
+     "column": 3,
+     "rule": "clippy::cloned_ref_to_slice_refs",
+     "message": "redundant clone",
+     "level": "warning"
+    },
+    {
+     "path": "lib/src/local.rs",
+     "line": 60,
+     "column": 2,
+     "rule": "clippy::cloned_ref_to_slice_refs",
+     "message": "redundant clone",
+     "level": "warning"
+    }
+   ],
+   null
+  ]
+ ]
+}

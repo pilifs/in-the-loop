@@ -1,0 +1,82 @@
+{
+ "id": "made-up/plugin-policy",
+ "why": "Only an absent optional dependency permits reduced mode. A discovered tool may still be invoked.",
+ "input": {
+  "plugin_policy": [
+   {
+    "state": "ok",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "pin-only",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "missing",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "unpinned",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "pin-conflict",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "incompatible",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "drift",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "unknown-version",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "unavailable",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "unknown-pin-version",
+    "optional": true,
+    "on_missing": "reduced"
+   },
+   {
+    "state": "missing",
+    "optional": false,
+    "on_missing": "unavailable"
+   },
+   {
+    "state": "missing",
+    "optional": true,
+    "on_missing": "unavailable"
+   }
+  ]
+ },
+ "answer": [
+  false,
+  false,
+  false,
+  false,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ]
+}

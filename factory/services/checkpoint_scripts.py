@@ -133,6 +133,27 @@ def quick(span):
     return ok, f"run {ids[0]} · {verdict} · {path}"
 
 
+def rehearsal_receipt(text):
+    """Find one standalone receipt among progress lines, skipping entire unrelated JSON values."""
+    decoder = json.JSONDecoder()
+    receipt = None
+    end = 0
+    for line in re.finditer(r"(?m)^[ \t]*([\[{])", text):
+        if line.start() < end:
+            continue
+        try:
+            value, end = decoder.raw_decode(text, line.start(1))
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(value, dict) or value.get("schema") != checkpoint.RECEIPT_SCHEMA:
+            continue
+        require(receipt is None, "Ambiguous checkpoint receipts.")
+        require(not text[end:].partition("\n")[0].strip(), "Unexpected text after checkpoint receipt.")
+        receipt = value
+    require(receipt is not None, "No checkpoint receipt in rehearsal output.")
+    return receipt
+
+
 def check(span, action):
     if action == "changed-tests":
         return quick(span)
@@ -149,8 +170,8 @@ def check(span, action):
     if action == "checkpoint-dry-run":
         text = output(root, [sys.executable, SYNC, "checkpoint", "--dry-run", "--rev", rev])
         # A successful no-op or a receipt for a different remote base is not a rehearsal.
-        receipt, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
-        valid = (receipt.get("schema") == checkpoint.RECEIPT_SCHEMA and receipt.get("remote") == "origin"
+        receipt = rehearsal_receipt(text)
+        valid = (receipt.get("remote") == "origin"
                  and receipt.get("before") == base and receipt.get("after") == rev and receipt.get("bookmark") == "develop")
         return valid, "checkpoint rehearsal"
     raise Stopped("Unknown check.")

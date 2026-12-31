@@ -15,6 +15,8 @@ def history():
 
 
 def answer(given):
+    if isinstance(given, dict) and "plugin_policy" in given:
+        return [plugin_tools.blocks(**item) for item in given["plugin_policy"]]
     if isinstance(given, dict) and "plugin_tools" in given:
         return [plugin_tools.assess(**item) for item in given["plugin_tools"]]
     if isinstance(given, dict) and "releases" in given:

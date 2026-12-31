@@ -79,11 +79,21 @@ Factory checks the direct `[[external]]` declarations of providers in the
 Keep compatibility bounds and the operations that need the dependency in the component manifest.
 Keep exact pins in the root manifest. A name without a pin stays `unpinned` and never becomes a command.
 
+**Engine selection**
+
 Omit the ID for a catalog inventory, or use a provider ID or project binding. A provider with several
 interfaces also needs `--interface`, as in
 [`itl plugins explain`](../engine/cli/README.md#see-which-plugins-a-repository-exposes).
-An operation filter checks only requirements that apply to that operation. For example, the
-[Java review adapter](../loops/java-formal-verification/runs/component.toml) uses Python for both
+
+**Factory tool inventory**
+
+`python3 factory tools plugin harness.codex` checks every interface declared by that provider.
+Use `--interface harness-plan/v1` to inspect just the plan.
+`--operation` narrows the inventory to interfaces that supply the operation and checks only
+the requirements for that operation. An unknown operation fails before any local probe.
+The engine still requires an explicit interface to resolve a single choice when several are possible.
+
+For example, the [Java review adapter](../loops/java-formal-verification/runs/component.toml) uses Python for both
 operations. Its optional Factory queue reader applies only to `catalog`. It has no external tool pin.
 Factory leaves its presence unknown and reports the declared reduction if absent.
 
@@ -102,9 +112,10 @@ trailing zeros ignored. A version suffix has no defined ordering against numeric
   checks the declared pin alone. A compatible local upgrade still reports `drift`.
 - `pin-conflict` means the pin violates the bound. `incompatible` means a local version does.
   The tool observation retains the original result even if the pin also conflicts.
-- Exit 3 flags unresolved checks with `on_missing = "unavailable"`. An optional dependency with
-  `on_missing = "reduced"` remains visible without failing the check. Missing evidence alone
-  cannot establish whether a provider would work.
+- Exit 3 means at least one requirement has `blocking = true`. An optional dependency with
+  `on_missing = "reduced"` may be `missing` or `unpinned` without blocking. An installed tool
+  may still be invoked, so version conflicts, drift and inconclusive probes block even for
+  optional tools. A conflicting pin also blocks `--pins-only`.
 
 ## Preview an upgrade or rollback
 
@@ -286,3 +297,17 @@ A working check still reports its findings when another cannot run.
 Use [the replay cases](../replays/source-lint/) to check diagnostic interpretation without executing tools.
 The [development tests](../lib/tools/test_source_lint.py) also exercise a disposable installation and a
 Git checkout. A stand-in checks invocation and digest handling. Real tool results require their own runs.
+
+### Rust macro locations
+
+Clippy may report a warning at a macro definition outside the Cargo workspace. Factory follows
+the expansion chain to the outermost repository call site and uses its file, line and column
+before removing duplicates. A primary location inside the workspace stays in place. Without a
+repository caller, the original external location remains visible.
+
+The [initial inventory](../verification/jobs/2026/12/31/20261231-200755-collect-clippy-diagnostics-for-both-rust.json)
+at `1a377a531f71` attributed two `cloned_ref_to_slice_refs` warnings to Rust core at `45:24`.
+The inventory retained only the normalized locations. Compiling the two assertions separately
+with Clippy reproduced that primary span and the callers at `engine/cli/tests/agents.rs:801:13`
+and `lib/src/jvm_witness.rs:1553:17`. The [macro replay](../replays/source-lint/made-up-macros.json)
+failed with the original normalizer, which merged distinct invocations at one external span.

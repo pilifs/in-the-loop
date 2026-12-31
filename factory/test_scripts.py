@@ -1,5 +1,6 @@
 """Rehearse every side effect on stand-ins. Never contact a remote or the watcher."""
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -119,6 +120,40 @@ class Scripts(unittest.TestCase):
              patch.object(runner.checkpoint, "held_back", return_value=["private detail"]):
             self.assertEqual(runner.check(self.span, "held-results"), (False, "1 blocking issues"))
             places.assert_called_once_with(self.span.services, TIP, [BASE], strict=True)
+
+    # guards: esc-47b3d063ffb042048db16353e34d7f1c
+    def test_rehearsal_selects_one_standalone_receipt(self):
+        receipt = dict(schema="itl-checkpoint/v1", remote="origin", bookmark="develop", before=BASE, after=TIP)
+        good = json.dumps(receipt, indent=1)
+        other = json.dumps({"progress": 1})
+        item = dict(name="rehearse", action="checkpoint-dry-run")
+        with patch.object(runner, "output") as output:
+            for prefix in ("", "note: {pending}", other, "{bad json}", "   " + other):
+                with self.subTest(prefix=prefix):
+                    output.return_value = f"{prefix}\n{good}\ndry run complete\n{other}\n"
+                    self.assertTrue(runner.result(self.span, item)["ok"])
+            for text in ("", other, good[:-1], good + " trailing", good + "\n" + good,
+                         "note: " + good, json.dumps({"nested": receipt}, indent=1),
+                         json.dumps([receipt], indent=1),
+                         *(json.dumps(dict(receipt, **{field: "wrong"})) for field in receipt)):
+                with self.subTest(text=text):
+                    output.return_value = text
+                    self.assertFalse(runner.result(self.span, item)["ok"])
+
+    def test_quick_scratch_uses_supplied_directory_or_private_cache(self):
+        with patch.object(Path, "home", return_value=self.root), patch.dict(os.environ, clear=True), \
+                patch.object(runner.default_run, "tree_of", return_value=(TIP, TIP)), \
+                patch.object(runner, "git", return_value=TIP), patch.object(runner.subprocess, "run") as invoke:
+            invoke.return_value.returncode = 1
+            for supplied in (None, "", str(self.root / "assigned")):
+                if supplied is not None:
+                    os.environ["TMPDIR"] = supplied
+                with self.assertRaisesRegex(runner.Stopped, "preview failed"):
+                    runner.quick(self.span)
+                log = Path(invoke.call_args.kwargs["stdout"].name)
+                self.assertEqual(log.parent.parent, Path(supplied) if supplied else self.root / ".cache/in-the-loop")
+                self.assertTrue(log.is_file())
+                self.assertEqual(os.environ.get("TMPDIR"), supplied)
 
     def test_claim_inventory_and_line_review_fail_closed(self):
         path = "verification/experiments/proof-01-fixture/runs/a/b/"

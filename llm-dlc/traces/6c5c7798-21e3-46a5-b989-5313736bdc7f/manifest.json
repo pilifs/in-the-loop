@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-31T21:25:02.017Z",
-  "duration_seconds": 3988655,
+  "ended": "2026-12-31T22:38:38.719Z",
+  "duration_seconds": 3993072,
   "stats": {
-    "turns": 5568,
-    "api_calls": 26782,
-    "tool_calls": 26175,
+    "turns": 5577,
+    "api_calls": 26827,
+    "tool_calls": 26233,
     "tool_errors": 267,
-    "compactions": 107,
+    "compactions": 108,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 65484,
-      "output_tokens": 13519167,
-      "cache_read_input_tokens": 8319556185,
-      "cache_creation_input_tokens": 59458888
+      "input_tokens": 65594,
+      "output_tokens": 13553434,
+      "cache_read_input_tokens": 8331605670,
+      "cache_creation_input_tokens": 59785571
     }
   },
   "tools": {
-    "Bash": 25158,
+    "Bash": 25216,
     "SendMessage": 436,
     "Edit": 120,
     "ToolSearch": 107,
@@ -1642,24 +1642,38 @@
     {
       "index": 107,
       "started": "2026-12-31T20:06:29.962Z",
-      "ended": "2026-12-31T21:25:02.017Z",
-      "turns": 11,
-      "api_calls": 39,
+      "ended": "2026-12-31T22:04:30.721Z",
+      "turns": 16,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 24072,
-        "cache_read_input_tokens": 8090939,
-        "cache_creation_input_tokens": 274086
+        "input_tokens": 144,
+        "output_tokens": 36948,
+        "cache_read_input_tokens": 13766444,
+        "cache_creation_input_tokens": 333102
       },
-      "peak_context_tokens": 285765
+      "peak_context_tokens": 344781
+    },
+    {
+      "index": 108,
+      "started": "2026-12-31T22:04:32.029Z",
+      "ended": "2026-12-31T22:38:38.719Z",
+      "turns": 4,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 21391,
+        "cache_read_input_tokens": 6373980,
+        "cache_creation_input_tokens": 267667
+      },
+      "peak_context_tokens": 281832
     }
   ],
   "log": {
-    "sha256": "3931334f8f9b93139d2d9c7850107b31dcab6c1cddb77ee00c876565f0cc6068",
-    "bytes": 134930574,
-    "lines": 166231,
+    "sha256": "437a211e21a86c6a9068575ebb1c2af52219b9aa257f302f081be42f4b9e9dce",
+    "bytes": 135550462,
+    "lines": 166769,
     "gzip_bytes": null,
-    "cutId": "210724016c12652c2a3f6a3d720de1749843fab794fe9424a45626859466c72e",
+    "cutId": "a73d01f3cc1f8635e6f60268fab7e134602d72f3b2f366ca0a26bb2bea51822d",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -61507,6 +61521,14 @@
       "summary": "Record accepted plugin tool checks and their evidence",
       "body": "All T5 files in 83dcd524c8d6 match the tested workspace. The seven registered providers use one pinned interpreter. The optional Java queue reader has no toolchain pin. Tracker run 8a4ea23cd949409080bcb970e2ddcfd9 passed four targets and 255 replays.\n\n- Escapes none",
       "log_sha256": "3931334f8f9b93139d2d9c7850107b31dcab6c1cddb77ee00c876565f0cc6068"
+    },
+    {
+      "change_id": "xzzyntvpywxxoqsquzlxrswnqmoyuutw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the provider inventory and the Clippy macro locations",
+      "body": "Brings in 2e148665e8c8 with 0f73ef0f9e81: the plugin tool check covers every interface of a named provider and names what blocks, the checkpoint rehearsal reads exactly one receipt among progress lines, and Clippy findings at a macro outside the workspace point to the calling line in this repository.\n\nOne paragraph of factory/lint.md had changed on both sides. It keeps the new heading for the engine's selection and the sentence that a provider with several interfaces also needs --interface. Both hold for the merged code. The cost list was merged by its rule.\n\nVerified by run 06a9ae19244648bc9d0a6286c167dead on this merge: 411 of 411 quick-test targets, the Rust tests it reached and 259 agreeing replays. The slower suite hasn't run.\n\n- Escapes esc-47b3d063ffb042048db16353e34d7f1c esc-ed9df57d0d5d4211b68f0a4eaa974766. Their guards ran in the same run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "437a211e21a86c6a9068575ebb1c2af52219b9aa257f302f081be42f4b9e9dce"
     }
   ],
   "logs": {
@@ -87718,6 +87740,15 @@
       "lines": 166231,
       "gzip_bytes": null,
       "cutId": "210724016c12652c2a3f6a3d720de1749843fab794fe9424a45626859466c72e",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "437a211e21a86c6a9068575ebb1c2af52219b9aa257f302f081be42f4b9e9dce": {
+      "url": null,
+      "bytes": 135550462,
+      "lines": 166769,
+      "gzip_bytes": null,
+      "cutId": "a73d01f3cc1f8635e6f60268fab7e134602d72f3b2f366ca0a26bb2bea51822d",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

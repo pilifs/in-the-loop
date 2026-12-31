@@ -49,21 +49,40 @@ def assess(bound, pin, observation):
     return dict(state=state, pinMatches=target, localMatches=local)
 
 
-def selections(catalog, provider, interface, project, operation):
+def blocks(state, optional, on_missing):
+    """A missing-tool fallback cannot make an installed or declared version safe to use."""
+    if state in ("ok", "pin-only"):
+        return False
+    return not (optional and on_missing == "reduced" and state in ("missing", "unpinned"))
+
+
+def selections(catalog, provider, interface, project, operation, *, all_interfaces=False):
     if not catalog.source or not catalog.usable:
         raise ValueError("\n".join(catalog.problems) or "no .itl/plugins.toml catalog")
     if provider is not None or interface is not None:
-        choice = catalog.resolve(provider, interface=interface, project=project)
+        # Inventory can span interfaces. Resolve each through the same strict engine API.
+        component = catalog.providers.get(provider)
+        keys = component.provides if all_interfaces and component and interface is None else [interface]
+        rows = []
+        for key in keys:
+            contract = catalog.interfaces.get(key)
+            if operation is not None and contract and operation not in contract.operations and len(keys) > 1:
+                continue
+            choice = catalog.resolve(provider, interface=key, project=project)
+            if operation is not None and operation not in choice["operations"]:
+                raise ValueError(f"{choice['interface']} has no operation {operation}")
+            rows.append((choice["id"], choice["interface"], choice["selected_by"]))
+        if not rows:
+            raise ValueError(f"{provider} has no operation {operation}")
         # A declaration may cover another interface of this provider, but never an unknown operation.
-        known = {op for key in choice["provides"] if catalog.interfaces.get(key)
+        selected = catalog.providers[rows[0][0]]
+        known = {op for key in selected.provides if catalog.interfaces.get(key)
                  for op in catalog.interfaces[key].operations}
-        for item in choice["external"]:
+        for item in selected.external:
             for op in item["for"]:
                 if op not in known:
-                    raise ValueError(f"{choice['id']} declares {item['name']} for unknown operation {op}")
-        if operation is not None and operation not in choice["operations"]:
-            raise ValueError(f"{choice['interface']} has no operation {operation}")
-        return [(choice["id"], choice["interface"], choice["selected_by"])]
+                    raise ValueError(f"{selected.id} declares {item['name']} for unknown operation {op}")
+        return rows
     if project is not None or operation is not None:
         raise ValueError("name a provider or --interface to select a project or operation")
     problems = catalog.check()["problems"]
@@ -74,12 +93,12 @@ def selections(catalog, provider, interface, project, operation):
     return [(name, key, "inventory") for name, item in sorted(catalog.providers.items()) for key in item.provides]
 
 
-def check(root, provider=None, *, interface=None, project=None, operation=None, pins_only=False):
+def check(root, provider=None, *, interface=None, project=None, operation=None, pins_only=False, all_interfaces=False):
     """Use catalog declarations as data. Only known toolchain probes can inspect this machine."""
     from engine.python import itl_plugins
 
     catalog = itl_plugins.load(root)
-    selected = selections(catalog, provider, interface, project, operation)
+    selected = selections(catalog, provider, interface, project, operation, all_interfaces=all_interfaces)
     doc, source = toolchains.snapshot(root)
     tools, rows = {}, []
     ok = True
@@ -102,7 +121,8 @@ def check(root, provider=None, *, interface=None, project=None, operation=None, 
                 tools[tool] = dict(pin=pin, observation=observation)
             observed = tools[tool]["observation"] if pin else None
             result = assess(item.get("version"), pin, observed)
-            if result["state"] not in ("ok", "pin-only") and item["on_missing"] == "unavailable":
+            result["blocking"] = blocks(result["state"], item["optional"], item["on_missing"])
+            if result["blocking"]:
                 ok = False
             requirements.append({**item, "for": applies, **result})
         rows.append(dict(id=name, version=component.version, manifest=component.source, interface=key,
