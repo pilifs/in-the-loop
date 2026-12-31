@@ -30,7 +30,7 @@ The existing clients and review commands remain authoritative during the pilots.
 | T2 | Done | T1 | [Install isolated versions](factory/lint.md#install-a-pinned-tool) of Ruff and Nextest. Preserve the original Ruff directory and Cargo fallback. | Factory tools · `fbd3e3d939bc` · [selection replay](replays/source-lint/made-up-install.json) · run `4f15dd23aa0144b6923270d5e634c385` · real Ruff wheel and synthetic Nextest archives |
 | T3 | Prepared | T2 | [Plan and synchronize tool groups](factory/lint.md#synchronize-tool-groups) with pinned readiness inputs and explicit manual steps. | Factory tools · [decision replay](replays/source-lint/made-up-sync.json) · pending [Nextest verification](verification/jobs/2026/12/31/20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315.json) |
 | T4 | Done | T3 | [Preview upgrades and rollback](factory/lint.md#preview-an-upgrade-or-rollback) for managed pins without changing installations or requests. | Factory tools · `9b95286397cf` · [release comparison](replays/source-lint/made-up-upgrades.json) · run `fd15685535284ad3ab6e2687caff60ab` · both pin round trips are offline, independent of T3’s pending release job |
-| T5 | Waiting | T4, P1 | Connect component external requirements to toolchain pins. Report the selected version and evidence without loading providers. | Unassigned |
+| T5 | Prepared | T4, P1 | [Check plugin tools](factory/lint.md#check-a-plugins-tools) by ID, project binding or operation, with source digests and separate pin and machine evidence. | Factory tools · [compatibility replay](replays/source-lint/made-up-plugin-tools.json) · awaiting acceptance |
 | M1 | Ready | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. | Unassigned |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
@@ -161,7 +161,9 @@ stable ID independent of its directory. It can provide zero or more versioned in
 internal dependencies by interface and version, including optional ones. For each external package, executable,
 service or data store give the operation that needs it, required version or compatibility test, whether it is
 optional and what happens when unavailable. Reference the owning manifest or lock for exact versions.
-Keep machine-local paths out of contracts.
+Keep machine-local paths out of contracts. Factory matches a declared external name to the tool ID in
+[toolchains.toml](toolchains.toml). Run [the plugin tool check](factory/lint.md#check-a-plugins-tools)
+with `--pins-only` for a review without machine probes.
 Declare reads, writes, processes and network access separately from library dependencies.
 
 For example, this proposed `loops/java-formal-verification/runs/component.toml` describes one provider.

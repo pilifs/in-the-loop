@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T21:23:27.317Z",
-  "duration_seconds": 272884,
+  "ended": "2026-12-31T21:31:12.011Z",
+  "duration_seconds": 273348,
   "stats": {
-    "turns": 14,
-    "api_calls": 420,
-    "tool_calls": 700,
+    "turns": 15,
+    "api_calls": 457,
+    "tool_calls": 764,
     "tool_errors": 12,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 888606,
-      "output_tokens": 171351,
-      "cache_read_input_tokens": 103839586,
+      "input_tokens": 930001,
+      "output_tokens": 182893,
+      "cache_read_input_tokens": 109747651,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 372,
-    "Bash": 310,
+    "exec": 408,
+    "Bash": 338,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T21:23:27.317Z",
-      "turns": 2,
-      "api_calls": 108,
+      "ended": "2026-12-31T21:31:12.011Z",
+      "turns": 3,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 129470,
-        "output_tokens": 30999,
-        "cache_read_input_tokens": 9306570,
+        "input_tokens": 170865,
+        "output_tokens": 42541,
+        "cache_read_input_tokens": 15214635,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 134492
+      "peak_context_tokens": 175583
     }
   ],
   "log": {
-    "sha256": "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57",
-    "bytes": 5650576,
-    "lines": 3281,
+    "sha256": "328407cb6943c1732ea9a358b9eb9fb64b95aa9320bce0199eae4591270efd16",
+    "bytes": 6041106,
+    "lines": 3559,
     "gzip_bytes": null,
-    "cutId": "6c85685b1bdf2269cddc27723505f4e1c37d156f4da9e4c3a94dd32e0aca4db8",
+    "cutId": "ef38932edef4e9ec0bb78bb4c5ddc45d18c8434ca585355fb07a1c2cd2f65605",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -173,6 +173,14 @@
       "summary": "Record accepted tool release previews and their offline checks",
       "body": "The T4 files in 9b95286397cf match the tested tree from 8c02747af35b. The separate Nextest queue check remains with T3. After integrating the plugin tracker changes, run 31e00b28b7d94660a7d91dec305edeb9 passed four targets and 254 replays.\n\n- Escapes none",
       "log_sha256": "15fee5e6ab2ec85c477b342c64827c3431f752e98a70f8d85b5e7ec0c6263d57"
+    },
+    {
+      "change_id": "xvnyvuuvvsoknxmwxpskwvokkzunoult",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check plugin tool requirements against pins and local evidence",
+      "body": "Use the catalog resolver for an exact provider or project binding. Compare operation-specific bounds with the manifest and local observations independently. Record source digests, report optional unpinned requirements, and keep the engine passive. The new pins-only mode skips all machine probes.\n\nRun 326822115d6e41e6b72e8114b60b3c5f on e732bd96eb2e passed 323 targets with 13 skips and 255 matching replays. Both new tests passed on the first attempt. Lint, links and inventory passed. The slower suite remains outstanding.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b. The command inventory guard matched. Focused run 6664a932237a426f8193d006553db777 also passed.",
+      "log_sha256": "328407cb6943c1732ea9a358b9eb9fb64b95aa9320bce0199eae4591270efd16"
     }
   ],
   "logs": {
@@ -281,6 +289,15 @@
       "lines": 3281,
       "gzip_bytes": null,
       "cutId": "6c85685b1bdf2269cddc27723505f4e1c37d156f4da9e4c3a94dd32e0aca4db8",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "328407cb6943c1732ea9a358b9eb9fb64b95aa9320bce0199eae4591270efd16": {
+      "url": null,
+      "bytes": 6041106,
+      "lines": 3559,
+      "gzip_bytes": null,
+      "cutId": "ef38932edef4e9ec0bb78bb4c5ddc45d18c8434ca585355fb07a1c2cd2f65605",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

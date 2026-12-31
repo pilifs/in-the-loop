@@ -336,6 +336,94 @@ readiness = "{key}"
         with self.assertRaises(FileNotFoundError):
             tool_updates.preview(self.root, "ruff", rollback="b" * 64)
 
+    def test_plugin_tools_bind_declarations_without_attaching_providers(self):
+        from engine.python import itl_plugins
+        import plugin_tools
+
+        self.enterContext(patch.object(tools, "ROOT", ROOT))
+        self.enterContext(patch.object(itl_plugins.Catalog, "attach", side_effect=AssertionError))
+        self.enterContext(patch.object(toolchains.subprocess, "run", side_effect=AssertionError))
+        probe = self.enterContext(patch.object(toolchains, "probe", side_effect=AssertionError))
+        java = ["tools", "plugin", "--interface", "loop-review/v1", "--project", "java"]
+        preview = self.cli(*java, "--operation", "compare", "--pins-only")
+        provider = preview["providers"][0]
+        self.assertEqual((provider["id"], provider["selectedBy"]), ("java.run-review", "project binding"))
+        self.assertEqual([r["for"] for r in provider["external"]], [["compare"]])
+        self.assertEqual(provider["external"][0]["state"], "pin-only")
+        self.assertIsNone(preview["tools"]["python"]["observation"])
+        for source in (preview["catalog"], preview["toolchains"], provider["manifest"], provider["contract"]):
+            self.assertEqual(source["sha256"], hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest())
+        with self.assertRaisesRegex(ValueError, "no operation"):
+            plugin_tools.check(ROOT, "harness.codex", operation="execute")
+        with self.assertRaisesRegex(ValueError, "not listed"):
+            plugin_tools.check(ROOT, "harness.unknown")
+        probe.assert_not_called()
+        probe.side_effect = None
+        probe.return_value = dict(version=preview["tools"]["python"]["pin"]["exact"], state="ok", path="/fixture/python")
+        report = self.cli("tools", "plugin")
+        self.assertEqual({r["id"] for r in report["providers"]}, set(itl_plugins.load(ROOT).providers))
+        probe.assert_called_once_with("python", preview["tools"]["python"]["pin"])
+        self.assertEqual(report["tools"]["python"]["observation"]["path"], "/fixture/python")
+        rows = self.cli(*java, "--operation", "catalog")["providers"][0]["external"]
+        self.assertEqual([(r["name"], r["state"]) for r in rows],
+                         [("python", "ok"), ("factory-queue-reader", "unpinned")])
+        self.assertEqual(rows[1]["on_missing"], "reduced")
+        self.assertIsNone(rows[1]["localMatches"])
+        probe.return_value = dict(version="3.12.1", state="drift")
+        drift = self.cli("tools", "plugin", "harness.codex", code=3)["providers"][0]["external"][0]
+        self.assertEqual((drift["state"], drift["localMatches"]), ("drift", True))
+        probe.return_value = dict(state="missing")
+        self.assertFalse(self.cli(*java, code=3)["ok"])
+
+    def test_plugin_tools_reject_unmapped_and_conflicting_requirements_before_dispatch(self):
+        self.put(".itl/plugins.toml", '''schema = "itl-plugins/v1"
+[interfaces."reader/v1"]
+contract = "reader.toml"
+[providers."demo.reader"]
+manifest = "component.toml"
+''')
+        self.put("reader.toml", '''schema = "itl-interface/v1"
+id = "reader/v1"
+summary = "Review records."
+operations = ["list", "compare"]
+''')
+        self.put("component.toml", '''schema = "itl-component/v1"
+id = "demo.reader"
+owner = "example"
+version = "1.0.0"
+provides = ["reader/v1"]
+public = ["not_imported.review"]
+[[external]]
+name = "python"
+version = ">=3.9,<3.11"
+for = ["list"]
+optional = false
+on_missing = "unavailable"
+[[external]]
+name = "not-a-command"
+for = ["compare"]
+optional = false
+on_missing = "unavailable"
+''')
+        text = (ROOT / "toolchains.toml").read_text().split("[dependencies]")[0]
+        self.put("toolchains.toml", text + "[dependencies]\nlint = []\n")
+        with patch.object(toolchains, "probe", side_effect=AssertionError):
+            report = self.cli("tools", "plugin", "demo.reader", "--pins-only", code=3)
+            self.assertEqual([item["state"] for item in report["providers"][0]["external"]], ["pin-conflict", "unpinned"])
+            current = self.cli("tools", "plugin", "demo.reader", "--operation", "compare", code=3)
+            self.assertEqual(current["tools"], {})
+            with (self.root / ".itl/plugins.toml").open("a") as stream:
+                stream.write('[providers."demo.broken"]\nmanifest = "missing.toml"\n')
+            scoped = self.cli("tools", "plugin", "demo.reader", "--operation", "compare", code=3)
+            self.assertEqual(scoped["providers"], current["providers"])
+            import plugin_tools
+            with self.assertRaisesRegex(ValueError, "missing.toml"):
+                plugin_tools.check(self.root, pins_only=True)
+            path = self.root / "component.toml"
+            path.write_text(path.read_text().replace('for = ["compare"]', 'for = ["unknown"]'))
+            with self.assertRaisesRegex(ValueError, "unknown operation"):
+                plugin_tools.check(self.root, "demo.reader", pins_only=True)
+
     def test_manifest_rejects_bad_fields_and_matches_readiness(self):
         doc = toolchains.read(ROOT)
         for name in toolchains.MANAGED:

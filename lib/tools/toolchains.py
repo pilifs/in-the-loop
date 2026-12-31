@@ -61,10 +61,16 @@ def validate_pin(name, spec):
 
 
 def read(root):
+    return snapshot(root)[0]
+
+
+def snapshot(root):
+    """Bind evidence to the same bytes that passed manifest validation."""
     root = root.resolve()
     path = root / MANIFEST
     require(path.resolve() == path, "expected a regular manifest")
-    doc = tomllib.loads(path.read_text(encoding="utf-8"))
+    raw = path.read_bytes()
+    doc = tomllib.loads(raw.decode("utf-8"))
     require(set(doc) == {"schema", "tools", "groups", "dependencies"} and doc["schema"] == "itl-toolchains/v2",
             "expected schema itl-toolchains/v2, tools, groups and dependencies")
     tools, groups, deps = doc["tools"], doc["groups"], doc["dependencies"]
@@ -117,7 +123,7 @@ def read(root):
         for file in files:
             require(isinstance(file, str) and not Path(file).is_absolute() and ".." not in Path(file).parts
                     and (root / file).resolve() == root / file and (root / file).is_file(), f"missing dependency file {file}")
-    return doc
+    return doc, dict(path=MANIFEST, sha256=hashlib.sha256(raw).hexdigest())
 
 
 def store():

@@ -137,3 +137,43 @@ def rollback(tool, key):
     No downloads, submissions, edits or installations.
     """
     return change_preview(tool, rollback=key)
+
+
+@command("tools plugin")
+def plugin(provider=None, *, interface: "ID" = None, project: "NAME" = None, operation: "NAME" = None, pins_only=False):
+    """Check plugin external requirements against pinned tools and local evidence.
+
+    Omit the provider for an inventory or use --interface ID with a project binding.
+    --operation limits the selected interface. --pins-only skips local probes.
+    --json gives source digests, bounds and observations. No providers are loaded.
+    """
+    try:
+        data = load("plugin_tools").check(ROOT, provider, interface=interface, project=project,
+                                          operation=operation, pins_only=pins_only)
+    except ValueError as error:
+        raise Refused(str(error), WRONG) from None
+    except OSError as error:
+        raise Refused(str(error), LATER) from None
+    scope = "pins only" if pins_only else "pins and local evidence"
+    lines = [f"Plugin tools · {scope} · {len(data['providers'])} selections"]
+    for name, evidence in data["tools"].items():
+        pin = evidence["pin"]
+        expected = pin.get("exact") or "sha256 " + pin["sha256"]
+        lines.append(f"{name}  pinned {expected}  {pin['installer']}")
+        if observed := evidence["observation"]:
+            actual = observed.get("version") or observed.get("sha256") or "unknown"
+            detail = observed.get("path") or observed.get("reason") or pin.get("distribution", "")
+            lines.append(f"  Local  {actual}  {observed['state']}  {detail}".rstrip())
+    for row in data["providers"]:
+        heading = f"{row['id']} {row['version']}  {row['interface']}"
+        if row["selectedBy"] != "inventory":
+            heading += "  " + row["selectedBy"]
+        if not row["external"]:
+            lines.append(heading + "  no external requirements")
+        for item in row["external"]:
+            need = "optional" if item["optional"] else "required"
+            detail = f"{', '.join(item['for'])}  {item['name']} {item.get('version', 'any')}  {item['state']}  {need}"
+            if item["optional"]:
+                detail += f", {item['on_missing']} if absent"
+            lines.append(f"{heading}  {detail}")
+    return Answer(lines, data, code=0 if data["ok"] else LATER)
