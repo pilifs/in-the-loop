@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T22:00:11.060Z",
-  "duration_seconds": 275087,
+  "ended": "2026-12-31T22:10:07.753Z",
+  "duration_seconds": 275684,
   "stats": {
-    "turns": 17,
-    "api_calls": 557,
-    "tool_calls": 947,
+    "turns": 18,
+    "api_calls": 586,
+    "tool_calls": 1000,
     "tool_errors": 15,
     "compactions": 1,
     "peak_context_tokens": 545068,
     "usage": {
-      "input_tokens": 1063012,
-      "output_tokens": 221628,
-      "cache_read_input_tokens": 134832834,
+      "input_tokens": 1089667,
+      "output_tokens": 231289,
+      "cache_read_input_tokens": 144157500,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 505,
-    "Bash": 423,
+    "exec": 533,
+    "Bash": 448,
     "send_message": 12,
     "spawn_agent": 3,
     "followup_task": 2,
@@ -56,24 +56,24 @@
     {
       "index": 1,
       "started": "2026-12-31T20:48:54.801Z",
-      "ended": "2026-12-31T22:00:11.060Z",
-      "turns": 5,
-      "api_calls": 245,
+      "ended": "2026-12-31T22:10:07.753Z",
+      "turns": 6,
+      "api_calls": 274,
       "usage": {
-        "input_tokens": 303876,
-        "output_tokens": 81276,
-        "cache_read_input_tokens": 40299818,
+        "input_tokens": 330531,
+        "output_tokens": 90937,
+        "cache_read_input_tokens": 49624484,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 307621
+      "peak_context_tokens": 334001
     }
   ],
   "log": {
-    "sha256": "5220e225da1b3c72d39db82f2cd20ced51d6da720634cb2e49e841bd7419e8a1",
-    "bytes": 7237649,
-    "lines": 4348,
+    "sha256": "83f7d26835fa31b50959e52d93216f0381b7e53eecdad08666e51ea39192c9ce",
+    "bytes": 7475181,
+    "lines": 4579,
     "gzip_bytes": null,
-    "cutId": "3cbf79cae31dca3700ded2b22f635f91d42b0373ca7e9db8809b06a39231c0ab",
+    "cutId": "08ad8b779ee4c8d1971d455980ccaf5308aea9eabfee6d4e0465a87d01b19f11",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -214,6 +214,14 @@
       "summary": "Check every provider interface and flag optional tool conflicts",
       "body": "Inventory a named provider through strict interface selections. Filter operations before probing and share probes across interfaces. Limit reduced mode to absent or unpinned optional tools. Report each blocking requirement explicitly.\n\nRun d68db856d1b24ca08b1f6df26f0a58f4 against aa08fbd57519 passed 324 targets with 13 skips and 257 agreeing replays. All three new tests passed on their first attempts. A stand-in checkout with the proposed P4 declarations from 88ea9c1645d1 checked 29 interfaces across seven providers without probing or loading code. The slower suite has not run.\n\n- Escapes esc-47b3d063ffb042048db16353e34d7f1c. First-pass receipt guard matched. Recorded the fix at e06e0a8c3891.",
       "log_sha256": "5220e225da1b3c72d39db82f2cd20ced51d6da720634cb2e49e841bd7419e8a1"
+    },
+    {
+      "change_id": "ynxxkyxqyvystyvuqmyuswnpxuunqqss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace external Clippy spans to repository macro invocations",
+      "body": "When the primary is outside the Cargo workspace, walk the expansion chain and keep the outermost repository call site. Normalize the file and both coordinates before deduplication. Preserve local primaries and diagnostics without a local caller.\n\nReproduced both core macro warnings with isolated assertions from the inventory revision. They now point to engine/cli/tests/agents.rs:801:13 and lib/src/jvm_witness.rs:1553:17. Run 28638ba206b145efa7913fce7f509ee4 passed 83 tests and 258 replays with no skips. The slower suite and full Cargo builds were not run.\n\n- Escapes esc-ed9df57d0d5d4211b68f0a4eaa974766. The macro replay differed on the original parser and matched with the fix.",
+      "log_sha256": "83f7d26835fa31b50959e52d93216f0381b7e53eecdad08666e51ea39192c9ce"
     }
   ],
   "logs": {
@@ -367,6 +375,15 @@
       "lines": 4348,
       "gzip_bytes": null,
       "cutId": "3cbf79cae31dca3700ded2b22f635f91d42b0373ca7e9db8809b06a39231c0ab",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "83f7d26835fa31b50959e52d93216f0381b7e53eecdad08666e51ea39192c9ce": {
+      "url": null,
+      "bytes": 7475181,
+      "lines": 4579,
+      "gzip_bytes": null,
+      "cutId": "08ad8b779ee4c8d1971d455980ccaf5308aea9eabfee6d4e0465a87d01b19f11",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

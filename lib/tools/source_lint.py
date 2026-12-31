@@ -155,10 +155,34 @@ def without_labels(rows, read):
         yield row
 
 
+def cargo_location(root, workspace, primary, target):
+    """Keep a workspace primary, otherwise prefer the outermost repository macro invocation."""
+    def source(name):
+        # Cargo paths are relative to its workspace. Normalize .. without consulting the filesystem.
+        return Path(os.path.normpath(workspace / name))
+
+    chosen = primary
+    path = source(primary.get("file_name") or target["src_path"])
+    if not path.is_relative_to(workspace):
+        span = primary
+        while isinstance(expansion := span.get("expansion"), dict):
+            span = expansion.get("span")
+            if not isinstance(span, dict):
+                break
+            name = span.get("file_name")
+            if not isinstance(name, str) or not name or name.startswith("<"):
+                continue
+            caller = source(name)
+            if caller.is_relative_to(root) and span.get("line_start") and span.get("column_start"):
+                path, chosen = caller, span
+    return relative(root, str(path)), chosen.get("line_start"), chosen.get("column_start")
+
+
 def cargo_output(root, manifest, output):
     """Consume Cargo's JSON messages. A truncated stream cannot establish a clean build."""
     findings = []
     complete = False
+    workspace = root / Path(manifest).parent
     for line in output.splitlines():
         row = json.loads(line)
         if row["reason"] == "build-finished":
@@ -169,9 +193,8 @@ def cargo_output(root, manifest, output):
         if message["level"] not in ("error", "warning"):
             continue
         span = next((s for s in message["spans"] if s["is_primary"]), {})
-        source = span.get("file_name") or row["target"]["src_path"]
-        path = relative(root, str(root / Path(manifest).parent / source))
-        findings.append(diagnostic(path, span.get("line_start"), span.get("column_start"),
+        path, line_no, column = cargo_location(root, workspace, span, row.get("target", {}))
+        findings.append(diagnostic(path, line_no, column,
                                    (message.get("code") or {}).get("code") or "rustc",
                                    message["message"], message["level"]))
     # Building a library as both a test and an ordinary target can repeat the same warning.

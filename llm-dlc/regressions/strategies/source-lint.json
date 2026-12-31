@@ -12,6 +12,14 @@
   "claims": [
     {
       "strategy": "replay",
+      "claim": "Locate external Rust macro diagnostics at repository invocations before deduplication.",
+      "tests": ["replay:source-lint:made-up/macros"],
+      "rule": "lib/tools/source_lint.py::cargo_location",
+      "origin": "synthetic",
+      "expected": "Distinct calls survive. Repeated calls collapse. Local primaries and external spans without repository callers retain their own coordinates."
+    },
+    {
+      "strategy": "replay",
       "claim": "Apply a reduced fallback only to absent or unpinned optional tools.",
       "tests": ["replay:source-lint:made-up/plugin-policy"],
       "rule": "lib/tools/plugin_tools.py::blocks",

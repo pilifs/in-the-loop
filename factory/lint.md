@@ -280,3 +280,17 @@ A working check still reports its findings when another cannot run.
 Use [the replay cases](../replays/source-lint/) to check diagnostic interpretation without executing tools.
 The [development tests](../lib/tools/test_source_lint.py) also exercise a disposable installation and a
 Git checkout. A stand-in checks invocation and digest handling. Real tool results require their own runs.
+
+### Rust macro locations
+
+Clippy may report a warning at a macro definition outside the Cargo workspace. Factory follows
+the expansion chain to the outermost repository call site and uses its file, line and column
+before removing duplicates. A primary location inside the workspace stays in place. Without a
+repository caller, the original external location remains visible.
+
+The [initial inventory](../verification/jobs/2026/12/31/20261231-200755-collect-clippy-diagnostics-for-both-rust.json)
+at `1a377a531f71` attributed two `cloned_ref_to_slice_refs` warnings to Rust core at `45:24`.
+The inventory retained only the normalized locations. Compiling the two assertions separately
+with Clippy reproduced that primary span and the callers at `engine/cli/tests/agents.rs:801:13`
+and `lib/src/jvm_witness.rs:1553:17`. The [macro replay](../replays/source-lint/made-up-macros.json)
+failed with the original normalizer, which merged distinct invocations at one external span.
