@@ -8,8 +8,11 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import tomllib
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -749,6 +752,43 @@ class ListedRustTests(unittest.TestCase):
         self.assertEqual(self.run_with({here: ["slow_one"], "engine/cli/tests/z.rs": ["the other workspace's"]}), (True, 1))
         self.assertEqual(self.run_with({here: ["slow_one", "its_old_name"]}), (False, 0))
         self.assertEqual(self.run_with({here: ["slow_one"], "lib/tests/gone.rs": ["it"]}), (False, 0))
+
+    def test_two_workspaces_run_beside_each_other_within_one_number_of_binaries(self):
+        both, counting = threading.Barrier(2, timeout=10), threading.Lock()
+        now = most = 0
+
+        def one(name, slots):
+            nonlocal now, most
+            both.wait()  # breaks unless the other workspace has started too
+
+            def binary(_):
+                nonlocal now, most
+                with slots:
+                    with counting:
+                        now += 1
+                        most = max(most, now)
+                    time.sleep(0.005)
+                    with counting:
+                        now -= 1
+
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                list(pool.map(binary, range(9)))
+            return name
+
+        self.assertEqual(tc.rust_test_run.workspaces(["lib", "engine"], one, 3, limited=False), ["lib", "engine"])
+        self.assertEqual(most, 3)
+
+    def test_a_single_job_or_a_memory_limit_takes_the_workspaces_in_turn(self):
+        for jobs, limited in ((1, False), (4, True)):
+            seen = []
+
+            def one(name, _):
+                seen.append(name + " begins")
+                time.sleep(0.01)
+                seen.append(name + " ends")
+
+            tc.rust_test_run.workspaces(["lib", "engine"], one, jobs, limited=limited)
+            self.assertEqual(seen, ["lib begins", "lib ends", "engine begins", "engine ends"])
 
 
 class KillOrder(unittest.TestCase):

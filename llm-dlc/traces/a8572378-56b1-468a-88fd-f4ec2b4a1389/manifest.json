@@ -235,6 +235,14 @@
       "summary": "Make a repeated proof once in the slowest heap test",
       "body": "The test judges one claim under no approval and under three. The proof is the same each time and took 7 to 10 seconds, so it was made four times. It is now stored after the first, and the test also says that an approval asks for no other proof. All verdicts are asserted as before. The test takes 18 seconds where it took 36, with javac included.\n\nChange check run 66803b5017a34793ac3d859423d539fe tested the whole series on the line: 328 of 328 targets, 263 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2be029a11dea589c92ba248b044b35b6e4cb92c0f2c7ffc9669b0717323837fe"
+    },
+    {
+      "change_id": "ouzuwoxxxtwwmksoypqynrmormqpzvmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build and test the two Rust workspaces beside each other",
+      "body": "The engine's build and tests waited for all of lib's. The two share no build folder, so both are now built at once, and one's tests run while the other still builds. Together they still run at most four test binaries at a time. Results are reported in the same order.\n\nThey go in turn with --serial, with one Rust job, in proof and timing runs and under a job's memory limit, which has no room for two builds. With the same forced rebuild and a busy machine a run took 141 seconds beside each other and 152 in turn, where the engine needed 5 seconds to build. It saves more where the engine's build is longer.\n\nChange check run 66803b5017a34793ac3d859423d539fe tested the whole series on the line: 328 of 328 targets, 263 agreeing replays. The slower suite has not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2be029a11dea589c92ba248b044b35b6e4cb92c0f2c7ffc9669b0717323837fe"
     }
   ],
   "logs": {
