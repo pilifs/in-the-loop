@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tomllib
 
 from .base import layout
 
@@ -96,24 +97,61 @@ def violations(workspace, document):
                 yield f"{name}/{feature}: unreviewed feature definition {features.get(feature)}"
 
 
+METADATA_TIMEOUT = 30
+
+
+def checker_shim(old, new):
+    """Recognize A3's virtual workspace pointing only to the relocated checker."""
+    try:
+        with (old / "Cargo.toml").open("rb") as stream:
+            manifest = tomllib.load(stream)
+    except (OSError, ValueError):
+        # A damaged manifest must not silently resolve an ambiguous pair.
+        return False
+    workspace = manifest.get("workspace")
+    if set(manifest) != {"workspace"} or not isinstance(workspace, dict):
+        return False
+    members = workspace.get("members")
+    return (isinstance(members, list) and len(members) == 1 and isinstance(members[0], str)
+            and Path(os.path.normpath(old / members[0])) == new)
+
+
+def roots(root, workspace):
+    """Only a real workspace owns declarations. A legacy link or shim is not another owner."""
+    places = [root / name for name in layout.places(workspace)]
+    candidates = [path for path in places if (path / "Cargo.toml").is_file()]
+    if workspace == "lib" and places[0] in candidates:
+        old, new = places
+        if old.is_symlink() or checker_shim(old, new):
+            candidates.remove(old)
+    return candidates
+
+
 def check(root):
     """Read each workspace at exactly one location. No network, build scripts or target compilation."""
     problems = []
     for workspace in WORKSPACES:
-        paths = [root / place for place in layout.places(workspace) if (root / place / "Cargo.toml").is_file()]
+        paths = roots(root, workspace)
         if len(paths) != 1:
             problems.append(f"{workspace}: expected one Cargo workspace, found {len(paths)}")
             continue
         path = paths[0]
-        result = subprocess.run(["cargo", "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
-                                cwd=path, capture_output=True, text=True, timeout=5, stdin=subprocess.DEVNULL,
-                                env={**os.environ, "RUSTUP_AUTO_INSTALL": "0"})
+        try:
+            result = subprocess.run(["cargo", "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
+                                    cwd=path, capture_output=True, text=True, timeout=METADATA_TIMEOUT, stdin=subprocess.DEVNULL,
+                                    env={**os.environ, "RUSTUP_AUTO_INSTALL": "0"})
+        except (OSError, subprocess.SubprocessError, UnicodeError) as exc:
+            problems.append(f"{path}/Cargo.toml: cargo metadata failed ({type(exc).__name__}): {str(exc)[:300]}")
+            continue
         if result.returncode:
             problems.append(f"{path}/Cargo.toml: cargo metadata failed: {result.stderr[:300]}")
             continue
-        doc = json.loads(result.stdout)
-        if Path(doc["workspace_root"]) != path.resolve():
-            problems.append(f"{path}: unexpected Cargo workspace root")
-            continue
-        problems.extend(violations(workspace, doc))
+        try:
+            doc = json.loads(result.stdout)
+            if Path(doc["workspace_root"]) != path.resolve():
+                problems.append(f"{path}: unexpected Cargo workspace root")
+                continue
+            problems.extend(violations(workspace, doc))
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            problems.append(f"{path}/Cargo.toml: malformed cargo metadata ({type(exc).__name__})")
     return problems

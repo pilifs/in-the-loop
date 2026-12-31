@@ -1,0 +1,42 @@
+{
+  "id": "esc-ec2f77db92fb48b7afd10b205180f7e2",
+  "date": "2026-12-31",
+  "stage": "review",
+  "classification": "escape",
+  "head": "e9aa5b65a11e386ac9edb01027e41f584f63f173",
+  "firstFailure": "e9aa5b65a11e386ac9edb01027e41f584f63f173",
+  "component": "Rust workspace borders",
+  "paths": [
+    "factory/rust_borders.py",
+    "factory/test_borders.py"
+  ],
+  "symptom": "An old workspace manifest forwarding to the relocated jvmcontract package was reported as a second checker.",
+  "expected": "Inspect the relocated checker once and preserve ambiguity for two real or unreadable candidates.",
+  "evidence": "factory/README.md#rechecking-cargo-workspace-selection",
+  "next": "Distinguish a forwarding workspace from another copy of the checker during layout changes.",
+  "invariant": "Inspect the relocated checker once and preserve ambiguity for two real or unreadable candidates.",
+  "cause": "The boundary check counted manifest paths without checking whether one only forwarded.",
+  "miss": "missing scenario",
+  "whyMissed": "The movement fixture removed the old manifest altogether.",
+  "lesson": "Distinguish a forwarding workspace from another copy of the checker during layout changes.",
+  "strategy": "build-boundaries",
+  "guards": [
+    {
+      "selector": "factory/test_borders.py::Borders.test_checker_forwarding_manifest_is_not_a_second_crate",
+      "strategy": "unit",
+      "claim": "Inspect the relocated checker once and preserve ambiguity for two real or unreadable candidates.",
+      "control": "Two checker packages and a damaged old manifest still fail.",
+      "reason": "The dependency replay starts after workspace selection and successful execution of Cargo.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/README.md#rechecking-cargo-workspace-selection"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/README.md#rechecking-cargo-workspace-selection",
+    "failure": "An old workspace manifest forwarding to the relocated jvmcontract package was reported as a second checker.",
+    "fixed": "Inspect the relocated checker once and preserve ambiguity for two real or unreadable candidates."
+  }
+}

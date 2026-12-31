@@ -4,6 +4,16 @@
   "paths": ["factory/borders.py", "factory/base/area_map.py", "factory/base/dependencies.py", "factory/rust_borders.py"],
   "claims": [
     {
+      "strategy": "deterministic test",
+      "claim": "Exclude a checker forwarding workspace and preserve independent diagnostics on process failures.",
+      "tests": [
+        "factory/test_borders.py::Borders.test_metadata_process_failure_does_not_hide_the_other_workspace",
+        "factory/test_borders.py::Borders.test_checker_forwarding_manifest_is_not_a_second_crate"
+      ],
+      "reason": "Dependency replays assume workspace selection and successful Cargo execution. Temporary manifests and process stand-ins exercise both earlier steps.",
+      "alternative": "factory/test_borders.py::Borders.test_rust_boundaries_in_both_layouts"
+    },
+    {
       "strategy": "replay",
       "claim": "Resolve a second move through the previous name without losing incoming links.",
       "tests": ["replay:build-boundaries:made-up/forwarding"],

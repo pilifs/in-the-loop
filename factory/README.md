@@ -463,8 +463,13 @@ the same command without `--dry-run`.
   to the final owner and rejects cycles and conflicting destinations. It skips generated directories,
   tests other than the test runner and archived verification data. Dynamic dispatch is outside this check.
 - The [Rust reader](rust_borders.py) expects one location for each workspace in the
-  [layout table](base/layout.py). It uses `cargo metadata --format-version 1 --no-deps --locked --offline`
-  without compiling or running build scripts. It checks member identities, local dependency directions,
+  [layout table](base/layout.py). An old `lib/` link or a workspace-only manifest whose sole member
+  points to the relocated checker is not a second owner. Two checker packages, an unreadable
+  second manifest, or a forwarding manifest without its destination stop the check.
+  It uses `cargo metadata --format-version 1 --no-deps --locked --offline` without compiling
+  or running build scripts. Each call has 30 seconds. A launch failure, timeout or malformed
+  response records a problem for that workspace and leaves the other check running.
+  The reader checks member identities, local dependency directions,
   direct feature requests, default features and declared feature definitions. It includes renamed,
   optional, build, development and platform-specific dependencies. Keep the
   [minimal engine](../engine/guide.md) free of mandatory external packages.
@@ -473,6 +478,14 @@ the same command without `--dry-run`.
 
 Run `python3 lib/tools/replay.py run build-boundaries` for the [small decision cases](../replays/build-boundaries/)
 without starting Cargo.
+
+#### Rechecking Cargo workspace selection
+
+On `e9aa5b65a11e`, a simulated Cargo timeout or missing executable interrupted the suite, and
+the previous checker location with a forwarding workspace counted as a second crate. Both
+[regression tests](test_borders.py) failed in run `33c8f2fda8864934b1f96e043e021cf7` and passed
+in `dcfe81ede4f440ab8c2ae9a7b9614a97`. The relocation check uses real offline Cargo metadata
+on copied manifests. The process failure controls use stand-ins without waiting for a timeout.
 
 #### Rechecking a nested move
 

@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -153,16 +154,70 @@ class Borders(unittest.TestCase):
             self.assertEqual(found, {"factory.unknown.deeper.reader": None, "build.orchestration.unknown.reader": None,
                                      "nested.reader": "tests"})
 
+    # guards: esc-3c2579c4651f487ba1d3c613820b9cb2
+    def test_metadata_process_failure_does_not_hide_the_other_workspace(self):
+        failed = subprocess.CompletedProcess(["cargo"], 1, stderr="independent failure")
+        for error in (FileNotFoundError("missing cargo"), subprocess.TimeoutExpired(["cargo"], 30),
+                      subprocess.SubprocessError("could not start")):
+            with self.subTest(error=type(error).__name__), patch.object(
+                    rust_borders.subprocess, "run", side_effect=[error, failed]) as invoke:
+                problems = rust_borders.check(borders.ROOT)
+                self.assertEqual(len(problems), 2)
+                self.assertIn(type(error).__name__, problems[0])
+                self.assertIn("independent failure", problems[1])
+                for call, problem in zip(invoke.call_args_list, problems, strict=True):
+                    self.assertIn(str(call.kwargs["cwd"] / "Cargo.toml"), problem)
+                    self.assertEqual(call.kwargs["timeout"], 30)
+
+        with patch.object(rust_borders.subprocess, "run", return_value=subprocess.CompletedProcess(["cargo"], 0, stdout="{")):
+            problems = rust_borders.check(borders.ROOT)
+            self.assertEqual(len(problems), 2)
+            self.assertTrue(all("malformed cargo metadata" in reason for reason in problems))
+
+    # guards: esc-ec2f77db92fb48b7afd10b205180f7e2
+    def test_checker_forwarding_manifest_is_not_a_second_crate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old, new = layout.places("lib")
+            before, after = (root / place / "Cargo.toml" for place in (old, new))
+            before.parent.mkdir(parents=True)
+            after.parent.mkdir(parents=True)
+            crate = '[package]\nname = "jvmcontract"\n'
+            after.write_text(crate)
+            # Same old workspace stub used in A3's checker-source controls.
+            shim = f'[workspace]\nmembers = ["../{new}"]\n'
+            before.write_text(shim)
+            package = dict(name="jvmcontract", id="fixture", manifest_path=str(after), dependencies=[], features={})
+            data = dict(workspace_root=str(after.parent), workspace_members=["fixture"], packages=[package])
+            metadata = subprocess.CompletedProcess(["cargo"], 0, stdout=json.dumps(data))
+            with patch.dict(rust_borders.WORKSPACES, {"lib": {"jvmcontract": set()}}, clear=True), \
+                    patch.object(rust_borders.subprocess, "run", return_value=metadata) as invoke:
+                self.assertEqual(rust_borders.check(root), [])
+                self.assertEqual(invoke.call_args.kwargs["cwd"], after.parent)
+                before.unlink()
+                before.parent.rmdir()
+                before.parent.symlink_to(after.parent, target_is_directory=True)
+                self.assertEqual(rust_borders.check(root), [])
+                before.parent.unlink()
+                before.parent.mkdir()
+                invoke.reset_mock()
+                for text in (crate, "[package\n", '[workspace]\nmembers = ["../other"]\n'):
+                    before.write_text(text)
+                    self.assertTrue(rust_borders.check(root))
+                before.write_text(shim)
+                after.unlink()
+                self.assertTrue(rust_borders.check(root))
+                invoke.assert_not_called()
+
     @cost("tool")
     def test_rust_boundaries_in_both_layouts(self):
         self.assertEqual(rust_borders.check(borders.ROOT), [])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for workspace in rust_borders.WORKSPACES:
-                here, planned = layout.places(workspace)
-                if not (borders.ROOT / here / "Cargo.toml").is_file():
-                    here, planned = planned, here
-                current = borders.ROOT / here
+                current, = rust_borders.roots(borders.ROOT, workspace)
+                here = current.relative_to(borders.ROOT).as_posix()
+                planned, = (name for name in layout.places(workspace) if name != here)
                 # Cargo reads the manifests and empty target stubs. Nothing builds or resolves dependencies.
                 for path in [current / "Cargo.toml", *current.glob("*/Cargo.toml")]:
                     copy = root / planned / path.relative_to(current)
@@ -171,12 +226,16 @@ class Borders(unittest.TestCase):
                     (copy.parent / "src/lib.rs").touch()
                 if workspace == "engine":
                     engine, original = root / planned, root / here
+                elif here == "lib":
+                    (root / here).mkdir()
+                    (root / here / "Cargo.toml").write_text(f'[workspace]\nmembers = ["../{planned}"]\n')
             self.assertEqual(rust_borders.check(root), [])
             with (engine / "Cargo.toml").open("a") as out:
                 out.write("\n[target.'cfg(windows)'.build-dependencies]\n"
                           'alias = { package = "itl-local", path = "local", optional = true }\n')
             raw = subprocess.check_output(["cargo", "metadata", "--offline", "--locked", "--format-version", "1",
-                                           "--no-deps"], cwd=engine, timeout=5, env={**os.environ, "RUSTUP_AUTO_INSTALL": "0"})
+                                           "--no-deps"], cwd=engine, timeout=rust_borders.METADATA_TIMEOUT,
+                                           env={**os.environ, "RUSTUP_AUTO_INSTALL": "0"})
             data = json.loads(raw)
             errors = list(rust_borders.violations("engine", data))
             self.assertTrue(any("itl-engine -> itl-local (build, cfg(windows))" in e for e in errors), errors)
