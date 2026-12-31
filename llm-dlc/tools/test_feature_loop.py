@@ -29,7 +29,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 FIRST = "Do the made-up work, and say when it is done."
 CONTINUE = "Go on with the made-up work."
@@ -615,7 +614,7 @@ args = sys.argv[1:]
         single_run.py starts it: a test run begun with `&` in a script ignores them, and so would the loop."""
         p = subprocess.Popen([str(self.root / "llm-dlc/tools/feature-loop.sh"), "single-agent", "1"], cwd=self.root,
                              env={**self.env, "STANDIN_MODE": "commit", **env}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True, start_new_session=True, preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+                             text=True, start_new_session=True, preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))  # noqa: PLW1509  It only resets a signal.
         until = time.time() + 60
         while time.time() < until and not self.calls():
             time.sleep(0.05)

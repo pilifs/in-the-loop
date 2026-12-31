@@ -15,7 +15,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import default_run as dr  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class Records(unittest.TestCase):

@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 import session_table
-from factory.base.retirement import FIELDS, REGISTER, STATUSES, Problem, entries, problems
+from factory.base.retirement import REGISTER, Problem, entries, problems
 
 REPO = Path(__file__).resolve().parents[2]
 POINTER = "retired.md"  # what a paragraph that names something retired must also name

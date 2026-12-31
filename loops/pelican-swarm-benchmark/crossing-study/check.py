@@ -4,7 +4,7 @@ from collections import Counter
 from statistics import median
 from time import perf_counter
 
-from review import load, view, QUESTION, crossing_question
+from review import load, QUESTION, crossing_question
 from itl_inference import DEPENDENCIES, Ledger, encode, require
 from quick import ARMS, describe, load as quick_load, majority
 

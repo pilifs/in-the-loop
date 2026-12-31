@@ -75,6 +75,22 @@ class Lint(unittest.TestCase):
         with patch.object(source_lint, "changes", return_value=set()):
             self.assertEqual(self.cli("lint", "--changed")["state"], "empty")
 
+    def test_broad_scopes_leave_out_what_ruff_excludes_and_a_named_file_is_read(self):
+        self.put("ruff.toml", 'extend-exclude = ["saved/study"]')
+        for name in ("a.py", "saved/study/b.py", "saved/study/c.toml", "saved/studying.py"):
+            self.put(name)
+        with patch.object(source_lint, "tracked", return_value={"a.py", "saved/study/b.py", "saved/study/c.toml", "saved/studying.py"}):
+            for scope, python in (((), ["a.py", "saved/studying.py"]), (("saved",), ["saved/studying.py"])):
+                checks = self.cli("lint", *scope, "--dry-run")["checks"]
+                self.assertEqual([c["targets"] for c in checks], [python, ["saved/study/c.toml"]])
+        self.assertEqual(self.cli("lint", "saved/study/b.py", "--dry-run")["checks"][0]["targets"], ["saved/study/b.py"])
+        with patch.object(source_lint, "changes", return_value={"a.py", "saved/study/b.py"}):
+            self.assertEqual(self.cli("lint", "--changed", "--dry-run")["checks"][0]["targets"], ["a.py"])
+        for wrong in ('extend-exclude = ["saved/*"]', "extend-exclude = 1", "bad ="):
+            self.put("ruff.toml", wrong)
+            with self.subTest(wrong):
+                self.assertEqual(run.run(["lint", "a.py"], err=lambda _: None), 3)
+
     def test_reports_keep_partial_findings_when_another_tool_fails(self):
         self.put("ruff.toml")
         self.put("file.py")

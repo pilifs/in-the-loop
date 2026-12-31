@@ -169,13 +169,15 @@ class MergeDiscovery(unittest.TestCase):
     def test_a_snapshot_restores_once_and_detects_different_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            j=collector.Journal(root/"a.sqlite",True); self.addCleanup(j.close)
+            j=collector.Journal(root/"a.sqlite",True)
+            self.addCleanup(j.close)
             p=packet()
             collector.enroll(j,p,"acme/widget",START,"shadow",900,60)
             events=j.events(4)
             bundle=root/"export"
             m=collector.export(events,collector.view(events,START,END,AT),bundle,"a"*40,None,{})
-            other=collector.Journal(root/"b.sqlite",True); self.addCleanup(other.close)
+            other=collector.Journal(root/"b.sqlite",True)
+            self.addCleanup(other.close)
             # Replace the file after the verified read. This restore must use exactly the bytes it checked.
             raw = (bundle/"journal.json").read_bytes()
             changed = json.loads(raw)
@@ -230,7 +232,8 @@ class MergeDiscovery(unittest.TestCase):
 
     def test_an_older_capture_and_a_conflicting_enrollment_cannot_replace_current_state(self):
         with tempfile.TemporaryDirectory() as tmp:
-            j=collector.Journal(Path(tmp)/"journal",True); self.addCleanup(j.close)
+            j=collector.Journal(Path(tmp)/"journal",True)
+            self.addCleanup(j.close)
             p=packet()
             e=collector.enroll(j,p,"acme/widget",START,"execution",900,60)
             self.assertEqual(collector.enroll(j,p,"acme/widget",START,"execution",900,60),e)

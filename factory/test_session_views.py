@@ -5,10 +5,10 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.services.session_history import History, Incomplete, digest, encode, restore
+from factory.services.session_history import Incomplete, digest, encode, restore
 from factory.services.session_views import Views
 from factory.test_session_events import attempt, receipt, request, target
-from factory.test_session_history import Example, FIRST, MAIN, OLD, RATES, REVISION, SECOND, TAIL, exchange, ref, say
+from factory.test_session_history import Example, FIRST, MAIN, RATES, REVISION, SECOND, TAIL, exchange, ref, say
 
 
 def accepted(sid, kind, data):

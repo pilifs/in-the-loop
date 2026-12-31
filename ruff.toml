@@ -1,7 +1,21 @@
-# Development checks only. Keep the first pass about correctness and local hygiene.
+# Development checks only. Look for bugs and leftovers. Formatting and naming stay with the author.
 target-version = "py311"
 line-length = 120
 fix = false
+
+# Saved evidence keeps the bytes it was recorded with. `factory lint` leaves these folders out of every
+# scope except a file you name. The entries are folders, not patterns, because Factory reads them too.
+extend-exclude = [
+    "briefs/artifacts",
+    "briefs/inbox",
+    "lib/benchmark",
+    "llm-dlc/decisions",
+    "llm-dlc/traces",
+    "verification/experiments",
+    "verification/jobs",
+    "verification/projects",
+    "verification/results",
+]
 
 # These two tools already use the Python 3.12 f-string grammar.
 [per-file-target-version]
@@ -9,4 +23,47 @@ fix = false
 "jobs/pipeline.py" = "py312"
 
 [lint]
-select = ["E4", "E7", "E9", "F", "B006", "B023"]
+select = [
+    "E4", "E7", "E9", "F", "W6",  # imports, statements, syntax and names
+    "B", "PLE", "PLW",            # likely bugs
+    "ASYNC", "DTZ", "G", "INT", "LOG", "T10", "YTT",
+]
+ignore = [
+    "E402",     # scripts put their folders on sys.path before they import
+    "E731",     # short named lambdas are house style
+    "E741",     # naming only
+    "F402",     # naming only: a loop variable called like an import
+    "B007",     # an unused loop variable often names what is skipped
+    "B008",     # the defaults here are immutable values
+    "B904",     # Python chains the original error without `from`
+    "B023",     # nearly all closures run within their iteration. Review the findings before turning it on
+    "B905",     # zip over unequal lengths is often meant
+    "PLW0603",  # module state is explicit
+    "PLW1510",  # callers read the return code themselves
+    "PLW2901",  # a loop variable is often normalized in place
+]
+
+[lint.per-file-ignores]
+# Drivers, controls and studies that saved results refer to. Bug rules still apply. Style and leftovers stay.
+"examples/[0-9]*/**" = ["E401", "E701", "E702", "E721", "F401", "F541", "F841"]
+"verification/*/**" = ["E401", "E701", "E702", "E721", "F401", "F541", "F841"]
+
+# Records in the repository name the SHA-256 of these files. Fix a finding when the file changes anyway.
+"examples/tools/targets/observer_generation.py" = ["E721", "F401"]
+"examples/tools/targets/observer_io.py" = ["E721"]
+"examples/tools/targets/observer_public_data.py" = ["E721", "F401", "F841"]
+"examples/tools/targets/observer_review.py" = ["E701", "E721"]
+"examples/tools/targets/observer_state.py" = ["E721"]
+"examples/tools/targets/observer_structures.py" = ["E721"]
+"examples/tools/targets/property_reads.py" = ["E701", "E702"]
+"examples/tools/targets/upgrade_receiver.py" = ["F401"]
+"examples/tools/targets/upgrade_replay.py" = ["E701", "F401"]
+"llm-dlc/tools/project_callback_entry.py" = ["F401"]
+"llm-dlc/tools/project_exchange_entry.py" = ["F401"]
+"llm-dlc/tools/project_frame_transfer.py" = ["F401"]
+"loops/pelican-swarm-benchmark/quorum.py" = ["B020"]
+
+# Its own bytes are part of the key of every cached scan, so an edit makes each log be scanned again.
+"llm-dlc/tools/redactor.py" = ["F401"]
+# It keeps the presentation helpers importable from their old place.
+"engine/python/itl_catalog.py" = ["F401"]

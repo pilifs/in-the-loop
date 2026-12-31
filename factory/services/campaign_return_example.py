@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from engine.python import itl_work as itl
-from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import campaign_integration as integration
 from factory.rules.campaigns import DISPATCHER, owner, require

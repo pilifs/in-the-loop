@@ -11,7 +11,7 @@ import quorum_review
 import quorum_scenes as scenes
 import reserve
 import room_review
-from reserve import ARMS, ARM, BALLOT, OPENING, PEERS, branch
+from reserve import ARMS, ARM, BALLOT, OPENING, branch
 import rivals_review as prior
 import treaty
 from itl_inference import pin, require

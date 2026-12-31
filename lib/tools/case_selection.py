@@ -18,7 +18,6 @@ A case without a complete record always runs.
 """
 import argparse
 from collections import Counter, defaultdict
-import contextlib
 import fcntl
 import functools
 import hashlib

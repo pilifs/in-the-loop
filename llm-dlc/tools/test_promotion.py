@@ -785,7 +785,6 @@ class Writer(Promotion):
 
     @cost("tool")
     def test_a_withdrawn_log_is_listed_in_the_receipt_and_given_no_address(self):
-        base = self.remote_ref("main")
         head = self.ready()
         promotion.record_publication(sync.services(), SESSION, LOG, "public", url=sync.log_url(SESSION, LOG), verified_how="read back through the CDN and hashed")
         promotion.record_publication(sync.services(), SESSION, LOG, "withdrawn", reason="a redaction miss", occurrence="20261202T000000Z-made-up")

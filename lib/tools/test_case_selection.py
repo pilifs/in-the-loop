@@ -1,5 +1,4 @@
 """Which cases a change can affect, by what each used when it passed."""
-import json
 from pathlib import Path
 import shutil
 import subprocess

@@ -1,7 +1,6 @@
 """Check both snapshots at source, then exercise the installed binary in two clean Git projects."""
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess

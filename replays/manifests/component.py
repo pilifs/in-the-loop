@@ -60,9 +60,9 @@ def both_wrote(merges):
     diffs = git("diff-tree", "--stdin", "-r", "--name-only", "--format=%H %P", "--", MANIFESTS, data=query)
     for line in diffs.decode().splitlines():
         if line.startswith("llm-dlc/"):
-            paths.add(line)
+            paths.add(line)  # noqa: F821  Set by an earlier pass of the loop.
         elif line:
-            paths = changed[tuple(line.split())]
+            paths = changed[tuple(line.split())]  # noqa: F841  The next lines read it.
     for (merge, a, b), base in zip(merges, bases):
         for path in sorted(changed[a, base] & changed[b, base]):
             yield merge, a, b, path

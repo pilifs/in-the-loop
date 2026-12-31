@@ -30,7 +30,6 @@ sys.path.insert(0, str(HERE.parent / "jobs"))
 import attempts  # noqa: E402
 import audit  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class Captured(unittest.TestCase):

@@ -27,7 +27,6 @@ from viewer_export import (  # noqa: E402
     RecordsStore,
     load_seed_dir,
     new_epoch,
-    prepare_batch,
     wire,
 )
 

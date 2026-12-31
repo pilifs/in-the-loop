@@ -4,7 +4,6 @@ from __future__ import annotations
 from contextlib import contextmanager
 from copy import deepcopy
 import json
-from pathlib import Path
 from unittest.mock import patch
 
 from factory.base.refs import BASE, JOURNAL, LINE, PREFIX, WriterError, key

@@ -1445,7 +1445,7 @@ def _match_published(matches, made, workdir, plan, cache, log, build):
                                    f"(sha256 {found}, {len(published)} bytes): the slice doesn't reproduce the "
                                    f"published build of the same sources",
                           needs="a slice recipe (JDK and javac flags) that gives the published class's bytes",
-                          next=f"compare the two classes with javap -v -p; never change the recorded hashes to match")
+                          next="compare the two classes with javap -v -p; never change the recorded hashes to match")
         out.append({"class": m["class"], "sha256": found, "jar": {k: m["jar"][k] for k in ("coordinates", "url",
                                                                                           "sha256")},
                     "identical": True})

@@ -47,6 +47,20 @@ def changes(root, base):
                    "--end-of-options", base or "HEAD", "--")
 
 
+def left_out(root):
+    """The folders that ruff.toml excludes, so that a broad scope never counts a file Ruff did not read."""
+    try:
+        doc = tomllib.loads((root / "ruff.toml").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return ()
+    except ValueError as error:
+        raise OSError(f"ruff.toml cannot be read: {error}") from None
+    folders = doc.get("extend-exclude", [])
+    if not isinstance(folders, list) or not all(isinstance(f, str) and f and not set(f) & set("*?[]{}") for f in folders):
+        raise OSError("extend-exclude in ruff.toml expects folders without patterns")
+    return tuple(f.rstrip("/") + "/" for f in folders)
+
+
 def regular(root, name):
     path = root / name
     return path.is_file() and path.resolve() == path
@@ -54,6 +68,7 @@ def regular(root, name):
 
 def select(root, paths, changed, base, only):
     """Keep both sides of Rust moves. A deleted Python or TOML file has no current bytes."""
+    named = set()
     if changed or base is not None:
         names = changes(root, base)
         if "ruff.toml" in names and only in (None, "python"):
@@ -68,6 +83,7 @@ def select(root, paths, changed, base, only):
                 folders.append(path)
             elif (root / path).is_file():
                 names.add(path.as_posix())
+                named.add(path.as_posix())
             else:
                 raise ValueError(f"no such file or folder: {raw!r}")
         if folders:
@@ -77,10 +93,13 @@ def select(root, paths, changed, base, only):
 
     targets = {lang: set() for lang in LANGUAGES if only in (None, lang)}
     skipped = []
+    excluded = left_out(root) if "python" in targets else ()
     for name in sorted(names):
         if name.startswith(RECORDS):
             continue
         if name.endswith((".py", ".pyi")):
+            if name.startswith(excluded) and name not in named:
+                continue
             lang = "python"
         elif name.endswith(".toml"):
             lang = "toml"

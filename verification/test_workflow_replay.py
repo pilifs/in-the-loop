@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT / "verification/replay"))
 import replay_workflows as driver  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class WorkflowReplay(unittest.TestCase):

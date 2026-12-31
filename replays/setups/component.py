@@ -5,7 +5,7 @@ import setup
 
 # Python can reuse an earlier checkout's module if two runs share a process.
 code: Path  # selected by replay.components, including --code
-if Path(setup.__file__).resolve() != code / "jobs/setup.py" or setup.HERE != code / "jobs":
+if Path(setup.__file__).resolve() != code / "jobs/setup.py" or setup.HERE != code / "jobs":  # noqa: F821  The replay runner sets it.
     raise ImportError("setup reader or schema folder belongs to another checkout")
 
 try:

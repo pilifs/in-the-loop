@@ -766,7 +766,7 @@ class Reviews(unittest.TestCase):
 
         def refused(*words):
             for word in words:
-                self.assertRaises(Exception, part.line, word)
+                self.assertRaises(Exception, part.line, word)  # noqa: B017  Any refusal counts.
 
         say("pace 1")
         self.token = self.pair()

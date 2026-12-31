@@ -613,7 +613,7 @@ class UnreadRuns(QueueFile):
             return real(file, *args, **kwargs)
         with mock.patch.object(Path, "read_text", read_text):
             for command in (*self.COMMANDS, self.FILTER):
-                for self.fails in (1, 2, 3)[:2 + (command == self.FILTER)]:  # whether it is at work, what it may give back, and whom to flag
+                for self.fails in (1, 2, 3)[:2 + (command == self.FILTER)]:  # whether it is at work, what it may give back, and whom to flag  # noqa: B020  It sets an attribute.
                     reads.clear()
                     self.assertIn("(Permission denied)", self.refused(*command))
                     self.assertEqual(len(reads), self.fails)

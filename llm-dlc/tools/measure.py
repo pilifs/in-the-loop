@@ -53,7 +53,7 @@ class Perf:
 
     def record(self, command: str) -> dict:
         r3 = lambda x: round(x, 3)
-        return {"command": command, "at": datetime.now().isoformat(timespec="seconds"),
+        return {"command": command, "at": datetime.now().isoformat(timespec="seconds"),  # noqa: DTZ005  Local time, for a person.
                 "wall": r3(time.perf_counter() - self.wall), "cpu": r3(time.process_time() - self.cpu),
                 "child_cpu": r3(_child_cpu() - self.child),
                 "phases": {k: {"calls": int(c), "wall": r3(w), "cpu": r3(u), "child_cpu": r3(ch)}

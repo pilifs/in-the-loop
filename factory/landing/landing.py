@@ -21,11 +21,11 @@ from pathlib import Path
 
 from factory.base import repository_lock
 from factory.landing import landing_timing as timing
-from session_table import INDEX_BEGIN, INDEX_END, outside_table
+from session_table import INDEX_BEGIN, INDEX_END, outside_table  # noqa: F401  Others read it through this module.
 from run_common import Problem, Run, jj, loops_in, working_parents, workspaces
 from factory.landing import merge_resolution
 # The conflict rules are merge_resolution's, which a hand merge uses too; these names stay readable here.
-from factory.landing.merge_resolution import TABLE_README, generated, listed_conflicts
+from factory.landing.merge_resolution import TABLE_README, generated, listed_conflicts  # noqa: F401  Others read it through this module.
 
 
 def conflicted(where: Path, revision=None) -> list[str]:

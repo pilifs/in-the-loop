@@ -9,7 +9,7 @@ import time
 
 
 def run(services: Services, args: list[str], publishing: bool=False, redact=None, render: bool=True) -> None:
-    src, full = services.traces.claude_project_dir(), services.state.full_audit(args)
+    full = services.state.full_audit(args)
     named = [a for a in args if a not in ("--full", "--all")]
     every = full or publishing or "--all" in args
     paths = [services.traces.transcript_of(a) for a in named] if named else services.traces.session_transcripts()

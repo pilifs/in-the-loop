@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import sqlite3
-import stat
 from hashlib import sha256
 
 from factory.base.refs import key

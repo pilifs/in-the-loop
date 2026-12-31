@@ -80,7 +80,7 @@ def _setting(setting):
     mode, reminder, urgent = setting
     if mode not in ("open", "reopened", "seen", "snoozed") or bool(reminder) != (mode == "snoozed"):
         raise ValueError("invalid schedule")
-    return dict(attention=mode, reminder=datetime.strptime(reminder, "%Y-%m-%d").date().isoformat() if reminder else None,
+    return dict(attention=mode, reminder=datetime.strptime(reminder, "%Y-%m-%d").date().isoformat() if reminder else None,  # noqa: DTZ007  Only its day is read.
                 newEvidence=bool(urgent))
 
 

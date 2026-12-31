@@ -101,7 +101,7 @@ def check_prepared_spring_pair(number, deployment, recorded, setup, series="P"):
     table = setup.split("**Slice class digests (sha256).**", 1)[1].split("**What the slice route", 1)[0]
     for member, parent, fix in re.findall(rf"^\| {case} \| `([^`]+)` \| `([0-9a-f]{{64}})` \| (.*?) \|$", table, re.M):
         if member.startswith("…/"):
-            member = package + member[1:]
+            member = package + member[1:]  # noqa: F821  Set by an earlier pass of the loop.
         else:
             package = member.rsplit("/", 1)[0]
         expected["parent"][member] = parent

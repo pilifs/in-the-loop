@@ -1,7 +1,6 @@
 """Exercise a copied installation and a disposable Git project. No provider or remote."""
 from pathlib import Path
 import json
-import os
 import shutil
 import subprocess
 import sys

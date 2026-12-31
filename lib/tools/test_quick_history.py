@@ -553,7 +553,7 @@ class ParentComparison(QuickFixture):
 
     def test_absence_needs_a_successful_listing_and_new_methods_stay_visible(self):
         self.sources["previous"] = None
-        for self.listed in ((1, ""), (0, self.file + "\0"), (0, "private output")):
+        for self.listed in ((1, ""), (0, self.file + "\0"), (0, "private output")):  # noqa: B020  It sets an attribute.
             self.stopped("--changed", parent="previous", reason="cannot read")
         self.listed = (0, "")
         self.assertNotIn("ITL_TESTS_LEFT_OUT", self.preview("--changed"))

@@ -163,7 +163,8 @@ class LeanReview(unittest.TestCase):
                 project_lean.kernel.checked(path,"0"*64)
 
     def test_locked_paths_and_jdk_jar_resolution_survive_private_home(self):
-        import hashlib, os
+        import hashlib
+        import os
         import lean_application as app
         import lean_kernel as kernel
         with tempfile.TemporaryDirectory() as tmp:

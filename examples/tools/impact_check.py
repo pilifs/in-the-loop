@@ -227,7 +227,6 @@ def judge(example, plans, base, after, report):
 
 
 def run_example(example, app, plans, base_classes, base_build, tool, work):
-    plan = next(p for p in plans if p["example"] == example)
     folder = next(REPO.glob(f"examples/{example}-*"))
     meta = json.loads((folder / "example.json").read_text())
     root = work / f"after-{example}"

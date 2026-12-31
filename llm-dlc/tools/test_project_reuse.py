@@ -164,7 +164,7 @@ class AnEarlierAttemptsObservations(unittest.TestCase):
 
     def test_a_changed_class_path_order_alone_forces_new_measurements(self):
         self.w.jars = {side: rows + [{"name": "dep.jar", "sha256": sha(b"dep")}] for side, rows in self.w.jars.items()}
-        runtime, bound = self.w.runtime, self.w.bound
+        runtime = self.w.runtime
 
         def two(order):
             def made():

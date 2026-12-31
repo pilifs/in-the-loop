@@ -2,7 +2,7 @@
 from statistics import median
 from time import perf_counter
 
-from review import questions, view
+from review import questions
 from itl_inference import Ledger, encode, require
 from quick import ballot, load, reports, result
 

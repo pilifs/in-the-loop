@@ -95,7 +95,7 @@ def _state(section, name):
 def _item(p, path, raw, prior, seen, notes):
     pin = digest(raw)
     shard = state.JOURNAL_NAME.fullmatch(path[len(PREFIX):])
-    if pin[:12] != shard[4] or datetime.strptime(shard[2], "%Y%m%dT%H%M%S").date().isoformat() != shard[1]:
+    if pin[:12] != shard[4] or datetime.strptime(shard[2], "%Y%m%dT%H%M%S").date().isoformat() != shard[1]:  # noqa: DTZ007  Only its day is read.
         raise ValueError("journal bytes or day differ from filename")
     row = json.loads(raw, object_pairs_hook=_distinct)
     action = row["action"]

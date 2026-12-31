@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T21:10:43.743Z",
-  "ended": "2026-12-31T21:30:55.940Z",
-  "duration_seconds": 1212,
+  "ended": "2026-12-31T21:38:54.689Z",
+  "duration_seconds": 1691,
   "stats": {
-    "turns": 8,
-    "api_calls": 32,
-    "tool_calls": 62,
+    "turns": 11,
+    "api_calls": 40,
+    "tool_calls": 68,
     "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 264022,
+    "peak_context_tokens": 273720,
     "usage": {
-      "input_tokens": 70,
-      "output_tokens": 55129,
-      "cache_read_input_tokens": 5355889,
-      "cache_creation_input_tokens": 244885
+      "input_tokens": 92,
+      "output_tokens": 60167,
+      "cache_read_input_tokens": 7506508,
+      "cache_creation_input_tokens": 254583
     }
   },
   "tools": {
-    "Bash": 59,
+    "Bash": 65,
     "Agent": 1,
     "ToolSearch": 1,
     "WebSearch": 1
@@ -39,24 +39,24 @@
     {
       "index": 0,
       "started": "2026-12-31T21:10:43.743Z",
-      "ended": "2026-12-31T21:30:55.940Z",
-      "turns": 8,
-      "api_calls": 32,
+      "ended": "2026-12-31T21:38:54.689Z",
+      "turns": 11,
+      "api_calls": 40,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 55129,
-        "cache_read_input_tokens": 5355889,
-        "cache_creation_input_tokens": 244885
+        "input_tokens": 92,
+        "output_tokens": 60167,
+        "cache_read_input_tokens": 7506508,
+        "cache_creation_input_tokens": 254583
       },
-      "peak_context_tokens": 264022
+      "peak_context_tokens": 273720
     }
   ],
   "log": {
-    "sha256": "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1",
-    "bytes": 614169,
-    "lines": 495,
+    "sha256": "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da",
+    "bytes": 654902,
+    "lines": 557,
     "gzip_bytes": null,
-    "cutId": "62a7631a03ce6e1af2e5c696214c05b2f25abb3e0747b0e4f2795a9513315a69",
+    "cutId": "7f9c7429ba852b1a98f88462d54e615096d8494522b9447788e57c5f63fb1710",
     "generation": 1,
     "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389"
   },
@@ -123,6 +123,14 @@
       "summary": "Record accepted plugin tool checks and their evidence",
       "body": "All T5 files in 83dcd524c8d6 match the tested workspace. The seven registered providers use one pinned interpreter. The optional Java queue reader has no toolchain pin. Tracker run 8a4ea23cd949409080bcb970e2ddcfd9 passed four targets and 255 replays.\n\n- Escapes none",
       "log_sha256": "9776e80c1ad3bc3338814c25650c831f49691ca2800618c6eee7bfbd6ad1f9d1"
+    },
+    {
+      "change_id": "xuszzvwswnkvtyzltplkuuwxmlxsrynq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring Python lint to zero findings and exclude saved evidence",
+      "body": "Ruff reported 4,653 findings, mostly conventions of this repository or files kept as evidence. ruff.toml now selects rules that catch bugs and leftovers. It drops late imports, named lambdas, naming rules and loop closures (B023), whose 465 findings in maintained code were only sampled. Folders of saved evidence are excluded. Factory reads the same list, so a broad scope never counts a file that Ruff did not read. A file named on the command line is still checked.\n\nThe remaining findings are fixed or carry a reason on their line. Imports that other modules read through a module stay. Files whose SHA-256 a record names, and redactor.py, whose bytes are part of the key of cached scans, are unchanged and have exceptions in ruff.toml.\n\nOne finding was a real defect. The archive's custody report read UTC seal times as local time, so the age of what still waits was wrong on a machine outside UTC. A new test fails on the old line in one such zone and passes in three zones now.\n\nVerified with factory lint (2,112 Python files, 0 findings) and the changed-test run 82bf7512d7a94de08f3b2fd08717a5e2, 406 of 406 targets, with 255 agreeing replays. The slower suite has not run. Lint is not part of change check yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da"
     }
   ],
   "logs": {
@@ -159,6 +167,15 @@
       "lines": 495,
       "gzip_bytes": null,
       "cutId": "62a7631a03ce6e1af2e5c696214c05b2f25abb3e0747b0e4f2795a9513315a69",
+      "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
+      "generation": 1
+    },
+    "7bedc5933d4e551e9e3f2c00650bfd92b2f9fad0c4983881efd5e39e9737d5da": {
+      "url": null,
+      "bytes": 654902,
+      "lines": 557,
+      "gzip_bytes": null,
+      "cutId": "7f9c7429ba852b1a98f88462d54e615096d8494522b9447788e57c5f63fb1710",
       "stream": "a8572378-56b1-468a-88fd-f4ec2b4a1389",
       "generation": 1
     }

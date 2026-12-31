@@ -21,7 +21,7 @@ from factory.clients import offline_policy as policy
 from factory.clients.opencode_messages import CONTINUED
 from factory.clients.continuity import require
 from cache_files import atomic_write
-from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
+from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated
 
 
 STOP = threading.Event()  # the harness asked to cancel the turn at work

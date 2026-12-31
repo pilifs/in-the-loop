@@ -1432,7 +1432,6 @@ def gradle_inspection(configurations):
     """Generate one lazy resolver per declared closure, including detached dependencies."""
     scripts = []
     for index, config in enumerate(configurations):
-        name = config if isinstance(config, str) else config["name"]
         if isinstance(config, str):
             scope = f"project.configurations.getByName({json.dumps(config)})"
         else:

@@ -337,7 +337,7 @@ class StandIn:
                 finally:
                     os.close(folder)
 
-            def request(self, method, url, body=None, headers={}):
+            def request(self, method, url, body=None, headers={}):  # noqa: B006  Only read.
                 before(method, urlsplit(url).path.rpartition("/")[2].split("-")[0])
                 super().request(method, url, body=body, headers=headers)
 

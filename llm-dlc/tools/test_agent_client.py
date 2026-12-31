@@ -1249,7 +1249,6 @@ class TheInstructions(Fixture):
     """Whether Codex is given the checkout's own CLAUDE.md: rendered by the client, compared here, never printed."""
 
     def check(self, **env) -> tuple[int, dict]:
-        code, _, _ = 0, None, None
         r = subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "instructions", "--client", "codex", "--cwd", str(self.cwd)],
                            cwd=self.cwd, env={**self.env, **env}, capture_output=True, text=True, timeout=60)
         return r.returncode, json.loads(r.stdout)

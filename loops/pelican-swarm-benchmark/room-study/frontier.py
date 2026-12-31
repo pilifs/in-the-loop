@@ -9,7 +9,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 sys.path.insert(0,str(HERE.parents[1]/"java-formal-verification"))
 import pool_status
-import room_review
 from itl_inference import Ledger, encode, pin, require
 
 

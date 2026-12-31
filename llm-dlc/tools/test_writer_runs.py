@@ -108,7 +108,7 @@ class Runs(unittest.TestCase):
 
     @cost("tool")
     def test_pulsar_parent_is_qualified_on_its_own_line_and_opened_exactly(self):
-        env = Outage(self)
+        Outage(self)
         with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as context:
             root = Path(tmp)
             incident = precursor().pulsar(root)

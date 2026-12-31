@@ -68,7 +68,7 @@ def judge(case):
     something is missing."""
     judged = load("judged_results")
     try:
-        answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())
+        answer = judged.judge(ROOT, case, by=load("factory.base.person").session(), on=date.today().isoformat())  # noqa: DTZ011  The machine's day.
     except (ValueError, OSError) as error:
         raise Refused(str(error), NO) from None
     held = load("held_results")

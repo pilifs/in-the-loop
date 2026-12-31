@@ -3,7 +3,6 @@
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import fcntl
-import io
 import os
 import shutil
 import subprocess

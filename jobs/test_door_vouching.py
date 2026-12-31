@@ -28,7 +28,6 @@ import test_door  # noqa: E402
 import test_readiness as fixture  # noqa: E402
 
 sys.path.append(str(HERE.parent / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 # (Made up, in pieces: a signature packet's first octet and a body that is a signature of nothing.)
 PACKET = bytes([0xC2, 0x0C]) + b"-".join([b"made", b"up", b"body"])

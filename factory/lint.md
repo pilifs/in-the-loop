@@ -236,13 +236,20 @@ HEAD or the selected commit. Lint reads the current files on disk. The report do
 
 | Check | What it covers |
 | --- | --- |
-| Ruff | `.py` and `.pyi` files with the [repository settings](../ruff.toml). Check imports, names, local style, mutable defaults and closures over loop variables. A changed `ruff.toml` selects all tracked Python files. No rewrites or cache writes. |
+| Ruff | `.py` and `.pyi` files with the [repository settings](../ruff.toml). Check imports, names, statements and likely bugs. A changed `ruff.toml` selects all tracked Python files outside its excluded folders. No rewrites or cache writes. |
 | TOML | UTF-8, syntax and duplicate keys. Also validate the root toolchain manifest and referenced paths. Application-specific checks still own the other schemas. |
 | Clippy | A Rust source, Cargo manifest, lock or Clippy configuration in `engine/` or `lib/` selects that workspace. Check all targets with default features, locked and offline, omitting dependency lint. Cargo can write build outputs. A deleted Rust source still selects its workspace. |
 
 Tracked links, deleted files, standalone Rust experiments and `lib/benchmark/` Rust snapshots appear in
 `skipped` where relevant. Session traces, decision logs, archived jobs and results and the private brief
 inbox stay outside source discovery. These checks do not establish whole-program reachability.
+
+Python files under the `extend-exclude` folders of [ruff.toml](../ruff.toml) are saved evidence. A folder or changed
+scope passes over them without listing them as skipped. Name one to check it anyway. Entries there are folders, not patterns.
+Drivers, controls and studies beside results keep their style, and the bug rules still apply to them. Files whose
+SHA-256 a record names, or whose bytes are part of a cache key, have their exceptions in the same file.
+For a deliberate exception in other code write `# noqa: CODE  Reason.` on the line. An unused import can be one that
+others read through the module, so look for its readers before removing it.
 
 The standalone Clippy invocation passes `--cap-lints=warn` to collect findings across targets even
 when a lint normally stops compilation. Factory still exits 1 for findings. Ordinary Cargo builds and tests

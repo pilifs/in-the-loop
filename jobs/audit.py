@@ -450,7 +450,7 @@ def render(report: dict, limit: int) -> str:
     lines = [f"# Job records at {report['snapshot']['revision'] or 'the working copy'}", "",
              f"- {ids['specs']} specification(s), {ids['receipts']} receipt(s), {ids['indexed']} indexed id(s) in "
              f"{ids['indexRows']} index row(s); {ids['inEverySet']} of {ids['all']} id(s) are in all three",
-             f"- outcomes: " + (", ".join(f"{n} {s}" for s, n in census["outcomes"].items()) or "none"),
+             "- outcomes: " + (", ".join(f"{n} {s}" for s, n in census["outcomes"].items()) or "none"),
              f"- not collected: {len(census['pending'])} specification(s) with no receipt"]
     live = report.get("live")
     if live:

@@ -702,7 +702,7 @@ def collect(root, pair, view):
                     direct = load(direct_path)
                     readbacks = direct.get("jvmReadbacks", [])
                     if ([r["args"] for r in readbacks] != formal["replay"]["inputs"] or not readbacks
-                            or any(type(r["value"]) != bool for r in readbacks)
+                            or any(type(r["value"]) is not bool for r in readbacks)
                             or direct["classpath"] != raw["classpath"]["pins"][row["side"]]
                             or not direct.get("callerClassSha256") or formal["assert"] != "result"):
                         raise Problem("boolean JVM readbacks do not match the registered inputs and classpath")

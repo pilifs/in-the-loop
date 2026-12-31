@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 import re
 import shlex
-import sys
 
 from factory.base.person import at_terminal as person_at_terminal, in_agent_session  # noqa: F401
 from measure import perf
@@ -63,7 +62,7 @@ def session_word(where: str) -> str:
     return where[:13 if re.match(r"[0-9a-f]{8}-[0-9a-f]{4}-7", where) else 8]
 
 
-def shown_mask(row: dict, *, person_at_terminal) -> str:
+def shown_mask(row: dict, *, person_at_terminal) -> str:  # noqa: F811  The caller passes its own.
     """What a listing prints of a finding's value. A value that stands in the logs is masked, as ever. A value the
     logs hold a marker for is in no log, and an agent's session is a log: no part of it is printed (three characters
     and a length of an address would be most of what the marker's keyed id keeps back) except to a person at a

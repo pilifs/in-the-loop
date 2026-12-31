@@ -13,7 +13,6 @@ from unittest import mock
 from factory import run
 from factory.commands import redaction
 from factory.older import sync
-from factory.older.sync_commands import inventory
 import held_results
 import promotion
 import redaction_rules as rules

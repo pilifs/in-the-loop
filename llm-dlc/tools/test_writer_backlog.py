@@ -105,7 +105,7 @@ class Backlog(unittest.TestCase):
         self.assertEqual(subprocess.check_output(["git", "rev-parse", LINE], cwd=host.root,
                                                 text=True).strip(), writer.ref(LINE))
         domain = leg("domain", {case + "/comparison.json": json.dumps(pair), case + "/plan.json": json.dumps(plan)})
-        reviewer = leg("review", {"review.txt": "fix"})
+        leg("review", {"review.txt": "fix"})
         # Exercise the actual queue-to-writer handover and a controller killed before writing its exit.
         with writer_runs._finish_lock(writer):
             out = brief_queue._start_final_step(host.root, state, entry, True)
@@ -336,7 +336,7 @@ class Backlog(unittest.TestCase):
             def race():
                 with writer.ledger() as ledger:
                     ledger.retry(eligible[0], "review-intake")
-                    owned = ledger.claim("review-intake", event=eligible[0])
+                    ledger.claim("review-intake", event=eligible[0])
                 yield
                 self.fail("concurrent selection went unnoticed")
 

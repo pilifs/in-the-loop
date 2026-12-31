@@ -1878,7 +1878,7 @@ class ScopedSetupRecord(unittest.TestCase):
     def test_template_decisions_and_render_report_transplant_verdict_and_source_subset(self):
         import template
         item = {"case": "C01", "task": "landed-tests", "operation": {"describes": {"template": template.SCRIPT, "profile": {"repository": "spring-projects/spring-batch", "settings": []}}}}
-        out_base = f"batches/b/out/C01/landed-tests"
+        out_base = "batches/b/out/C01/landed-tests"
         wrote = {
             f"{out_base}/tests-fix.json": {"decisions": {
                 "buildOn": "jdk-21", "jdks": {"jdk-21": {"version": "21.0.5"}}, "profile": [],

@@ -8,7 +8,7 @@ from time import perf_counter
 import replay
 import room_check
 import rooms
-from itl_inference import Ledger, encode, pin, require
+from itl_inference import Ledger, pin, require
 from workshop import private
 
 MANUSCRIPTS = ("draft", "edit1", *rooms.ARMS, "edit3", "edit4", "edit5", "edit6")

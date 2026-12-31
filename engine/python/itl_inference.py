@@ -2284,7 +2284,7 @@ def _predicate(field, op, value):
             return actual >= target if type(actual) in (int, float) else "expected a number"
         if op == "contains":
             return target in actual if isinstance(actual, str) else "expected text"
-        return type(actual) == type(target) and (actual == target if type(actual) in (str, int, bool)
+        return type(actual) is type(target) and (actual == target if type(actual) in (str, int, bool)
                                                  else encode(actual) == raw)
     return test
 

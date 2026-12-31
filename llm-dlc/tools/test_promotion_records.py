@@ -21,7 +21,6 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 import default_run  # noqa: E402
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 SESSION = "11111111-2222-4333-8444-555555555555"
 LOG_BYTES = b'{"made": "up"}\n'

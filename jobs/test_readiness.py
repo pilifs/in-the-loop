@@ -35,7 +35,6 @@ import sandbox  # noqa: E402
 sys.path.append(str(HERE.parent / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 # The consumer: a build in two stages. The first needs a tool distribution and a BOM; the second, a nested tool,
 # asks for its own module only once the first is satisfied. It refuses to pass if it can reach the repository, or

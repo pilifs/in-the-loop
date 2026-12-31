@@ -14,7 +14,6 @@ import meter
 import packet
 import production as studio
 from production import Contribution
-import workshop
 from itl_inference import encode, require
 
 ARMS = ("real", "repeat", "neutral", "absent")

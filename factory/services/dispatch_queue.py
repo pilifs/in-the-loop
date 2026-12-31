@@ -328,7 +328,7 @@ def assign(d, actor, receipt, *, teams=None, holds=(), matches=None, after=(), i
     gate = authority.enrolled(d)
     need(permission.origin(d)[1] == actor, "only the enrolled actions advisor assigns")
     state, _ = gate.verifier.log.read()
-    facts = state.receipts[identity(receipt)]
+    state.receipts[identity(receipt)]  # An unknown receipt stops here.
     need(state.history[receipt]["action"] == "queue", "intake only, no assignment authority")
     if receipt not in state.results:
         authority.live(gate, state, receipt)

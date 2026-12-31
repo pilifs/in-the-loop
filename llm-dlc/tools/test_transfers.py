@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import sys
 import tempfile
 import threading
 import time
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -163,6 +165,21 @@ class Outcomes(Case):
         self.assertEqual(transfers.backoff(3, rng=lambda: 0.0), 60)  # never less than half: retries do not arrive together
         self.assertEqual(transfers.backoff(1, retry_after=200, rng=lambda: 1.0), 200)
         self.assertEqual(transfers.backoff(1, retry_after=99999, rng=lambda: 1.0), 3600)
+
+
+class Custody(Case):
+    def test_what_waits_has_the_same_age_in_every_time_zone(self):
+        sealed = (datetime.now(timezone.utc) - timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.addCleanup(time.tzset)
+        for zone in ("UTC0", "WEST5", "EAST-5"):
+            with self.subTest(zone), mock.patch.dict(os.environ, TZ=zone):
+                time.tzset()
+                db = sqlite3.connect(":memory:")
+                db.row_factory = sqlite3.Row
+                db.execute("CREATE TABLE objects (sealed_at, verified_at, stored_bytes, state)")
+                db.execute("INSERT INTO objects VALUES (?, NULL, 7, 'sealed')", (sealed,))
+                with mock.patch.object(transfers, "_archive", return_value=mock.Mock(db=db, close=db.close)):
+                    self.assertEqual(transfers.custody()["pending_bytes_by_age"], {"under 1 h": 7, "1 h to 1 d": 0, "over 1 d": 0})
 
 
 class Attention(Case):

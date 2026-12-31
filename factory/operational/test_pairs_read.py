@@ -21,7 +21,6 @@ from factory.test_pairs_provider import GET, SocketFixture, provider
 import held_results
 from cost_tier import cost
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class Access(SocketFixture, unittest.TestCase):

@@ -224,7 +224,6 @@ def snapshot_drift(bundle_files: list[dict], fix_commit_time: int | float | None
         if fix_commit_time is not None:
             entry["driftDays"] = round((epoch - float(fix_commit_time)) / 86400.0, 1)
         modules.append(entry)
-    epochs = [e for e, _ in seen.values()]
     out = {
         "count": len(modules),
         "earliest": min(iso for _, iso in seen.values()),
