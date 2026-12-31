@@ -1,0 +1,161 @@
+"""Checks for source lint selection, process boundaries and the development manifest."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from factory import commands, run  # noqa: E402,F401
+from factory.commands import lint, tools  # noqa: E402
+from cost_tier import cost  # noqa: E402
+import source_lint  # noqa: E402
+import toolchains  # noqa: E402
+
+
+class Lint(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(patch.object(lint, "ROOT", self.root))
+        self.enterContext(patch.object(tools, "ROOT", self.root))
+
+    def put(self, name, data=""):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data)
+        return path
+
+    def cli(self, *args, code=0):
+        out = []
+        self.assertEqual(run.run([*args, "--json"], out=out.append, err=self.fail), code)
+        return json.loads(out[0])
+
+    def test_only_requested_checks_and_no_process_on_preview(self):
+        self.put("file.py")
+        self.put("a.toml", "bad =")
+        self.put("lib/Cargo.toml")
+        with patch.object(source_lint, "invoke", side_effect=AssertionError), patch.object(toolchains, "probe", side_effect=AssertionError):
+            report = self.cli("lint", "file.py", "lib/Cargo.toml", "--dry-run")
+            self.assertEqual(report["state"], "preview")
+            self.assertEqual([c["targets"] for c in report["checks"]], [["file.py"], ["lib/Cargo.toml"], ["lib/Cargo.toml"]])
+            result = self.cli("lint", "file.py", "a.toml", "--only", "toml", code=1)
+            self.assertEqual(result["checks"][0]["findings"][0]["rule"], "TOML")
+            self.assertEqual(len(result["checks"]), 1)
+        for words in (["--changed", "file.py"], ["--from", "base", "file.py"], ["--only", "other"],
+                      ["absent"], ["/etc"], ["../file.py"]):
+            with self.subTest(words):
+                self.assertEqual(run.run(["lint", *words], err=lambda _: None), 2)
+
+    def test_changed_config_moves_and_deleted_files(self):
+        self.put("a.py")
+        self.put("b.py")
+        (self.root / "link.py").symlink_to("a.py")
+        self.put("verification/results/old/a.py")
+        changes = {"a.py", "gone.py", "link.py", "engine/src/b.rs", "lib/src/a.rs", "lib/src/b.rs",
+                   "verification/results/old/a.py", "ruff.toml"}
+        with (patch.object(source_lint, "changes", return_value=changes) as scope,
+              patch.object(source_lint, "tracked", return_value={"b.py", "other.toml"})):
+            report = self.cli("lint", "--from", "base", "--dry-run")
+            scope.assert_called_once_with(self.root, "base")
+        self.assertEqual([c["targets"] for c in report["checks"]], [["a.py", "b.py"], ["engine/Cargo.toml", "lib/Cargo.toml"]])
+        self.assertEqual(report["skipped"], ["gone.py", "link.py", "ruff.toml"])
+        with patch.object(source_lint, "changes", return_value=set()):
+            self.assertEqual(self.cli("lint", "--changed")["state"], "empty")
+
+    def test_reports_keep_partial_findings_when_another_tool_fails(self):
+        self.put("ruff.toml")
+        self.put("file.py")
+        self.put("lib/Cargo.toml", "title = [1,2]")
+        self.put("other.toml", "bad = 1\nbad = 2")
+        seen = []
+
+        def invoke(root, argv):
+            seen.append(argv)
+            return subprocess.CompletedProcess(argv, 0, "truncated", "")
+
+        with patch.object(toolchains, "ruff", side_effect=OSError("missing Ruff")), patch.object(source_lint, "invoke", invoke):
+            result = self.cli("lint", "file.py", "lib/Cargo.toml", "other.toml", code=3)
+        python, toml, rust = result["checks"]
+        self.assertEqual(python["problems"][0]["reason"], "missing Ruff")
+        self.assertEqual(toml["findings"][0]["line"], 2)
+        self.assertEqual(rust["checked"], 0)
+        self.assertTrue(rust["problems"])
+        self.assertIn("--offline", seen[0])
+        self.assertIn("--locked", seen[0])
+        self.assertIn("--all-targets", seen[0])
+
+    @cost("tool")
+    def test_install_is_pinned_and_scoped_then_the_real_cli_reads_a_standin(self):
+        self.enterContext(patch.dict(os.environ, XDG_DATA_HOME=str(self.root / "state")))
+        self.enterContext(patch.object(toolchains.platform, "machine", return_value="x86_64"))
+        self.enterContext(patch.object(sys, "platform", "linux"))
+        self.put("file.py", "import os\n")
+        self.put("ruff.toml")
+        wheel = self.root / "fixture.whl"
+        with zipfile.ZipFile(wheel, "w") as archive:
+            archive.writestr("ruff-1.2.3.data/scripts/ruff", """#!/usr/bin/env python3
+import sys, json
+if sys.argv[1:] == ["--version"]:
+    print("ruff 1.2.3")
+    sys.exit(0)
+assert "--no-fix" in sys.argv and "--no-cache" in sys.argv
+assert sys.argv[-2:] == ["--", "file.py"]
+print(json.dumps([dict(filename="file.py", code="F401", message="unused", location=dict(row=1,column=1))]))
+sys.exit(1)
+""")
+        digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+        self.put("toolchains.toml", f'''schema = "itl-toolchains/v1"
+[groups]
+lint = ["ruff"]
+[dependencies]
+lint = ["ruff.toml"]
+[tools.ruff]
+exact = "1.2.3"
+[tools.ruff.linux-x86_64]
+url = "https://files.pythonhosted.org/test.whl"
+sha256 = "{digest}"
+readiness = "{'1'*64}"
+''')
+        installed = self.cli("tools", "install", "ruff", "--wheel", str(wheel))
+        self.assertTrue(Path(installed["path"]).is_relative_to(self.root / "state"))
+        self.assertEqual(subprocess.check_output([installed["path"], "--version"], text=True), "ruff 1.2.3\n")
+        self.assertEqual(self.cli("tools", "lint")["tools"][0]["version"], "1.2.3")
+        result = self.cli("lint", "file.py", code=1)
+        self.assertEqual(result["checks"][0]["findings"][0]["rule"], "F401")
+        wheel.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            toolchains.install(self.root, wheel)
+        self.assertEqual(self.cli("tools", "lint")["tools"][0]["state"], "ok")
+
+    def test_manifest_rejects_bad_fields_and_matches_readiness(self):
+        doc = toolchains.read(ROOT)
+        pin = doc["tools"]["ruff"][toolchains.PLATFORM]
+        operation = json.loads((ROOT / "verification/readiness" / (pin["readiness"] + ".json")).read_text())
+        self.assertEqual(operation["pinned"], [dict(path="ruff.whl", url=pin["url"], sha256=pin["sha256"])])
+        self.assertEqual(operation["describes"]["version"], doc["tools"]["ruff"]["exact"])
+        for spec, version, ok in [({"major": 25}, "25.0.1", True), ({"minimum": "3.11"}, "3.9.4", False),
+                                  ({"exact": "1.2.0"}, "1.2.1", False), ({"minimum": "1.2.0"}, "1.2", True)]:
+            self.assertEqual(toolchains.matches(spec, version), ok)
+        self.put("toolchains.toml", 'schema = "itl-toolchains/v1"\nunknown = true\n')
+        result = self.cli("lint", "toolchains.toml", code=1)
+        self.assertEqual(result["checks"][0]["findings"][0]["rule"], "toolchains")
+        with patch.object(toolchains.subprocess, "run", side_effect=AssertionError):
+            for tool in ("claude", "codex", "agy"):
+                self.assertIn(toolchains.probe(tool, doc["tools"][tool])["state"], ("missing", "present"))
+
+    @cost("tool")
+    def test_git_checkout_and_nul_delimited_paths(self):
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+        git("init")
+        self.put("example/config file.toml", "x = true")
+        self.put("example/untracked.toml", "x =")
+        git("add", "example/config file.toml")
+        self.assertEqual(self.cli("lint", "example")["checks"][0]["targets"], ["example/config file.toml"])
+        self.assertEqual(run.run(["lint", "--changed"], err=lambda _: None), 3)

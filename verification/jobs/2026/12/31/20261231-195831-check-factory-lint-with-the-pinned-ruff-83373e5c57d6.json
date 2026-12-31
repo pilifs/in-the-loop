@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261231-195831-check-factory-lint-with-the-pinned-ruff-83373e5c57d6",
+  "title": "Check Factory lint with the pinned Ruff wheel",
+  "description": "Verify the Linux x86-64 wheel against the root toolchain manifest, install only in private step scratch, and check the four lint and toolchain modules without network access. Require four clean files in the machine-readable result.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "lint:ruff"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-31T19:58:31+00:00",
+    "session": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
+  },
+  "needs": [
+    {
+      "readiness": "87847acf9b7015acfa2e7db6d90fb1a8453b2e0e3fda5dd8cf3b615fe5eef56d"
+    }
+  ],
+  "requires": [
+    "python3"
+  ],
+  "resources": {
+    "cpus": 1.0,
+    "memory": "512M",
+    "duration": "1m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Validate pinned Ruff and lint the new modules",
+      "run": "set -eu\nexport XDG_DATA_HOME=\"$TMPDIR/ruff-data\"\npython3 factory tools install ruff\nmkdir -p out\npython3 factory lint --only python lib/tools/source_lint.py lib/tools/toolchains.py factory/commands/lint.py factory/commands/tools.py --json > out/ruff.json\npython3 -c 'import json; r=json.load(open(\"out/ruff.json\")); assert r[\"state\"]==\"clean\" and r[\"checks\"][0][\"checked\"]==4'",
+      "cwd": ".",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "out/ruff.json"
+  ]
+}

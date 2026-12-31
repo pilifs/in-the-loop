@@ -1,0 +1,90 @@
+{
+ "id": "made-up/verdicts",
+ "why": "One Ruff warning explains exit one. An empty result cannot. Cargo may repeat a finding across targets. A missing completion or failed process leaves coverage incomplete.",
+ "input": [
+  {
+   "language": "python",
+   "name": "x.py",
+   "status": 1,
+   "output": "[{\"filename\": \"/repo/x.py\", \"code\": \"F401\", \"location\": {\"row\": 4, \"column\": 1}, \"message\": \"unused import\"}]",
+   "error": ""
+  },
+  {
+   "language": "python",
+   "name": "x.py",
+   "status": 1,
+   "output": "[]",
+   "error": ""
+  },
+  {
+   "language": "rust",
+   "name": "engine/Cargo.toml",
+   "status": 0,
+   "output": "{\"reason\": \"compiler-message\", \"message\": {\"level\": \"warning\", \"message\": \"simplify condition\", \"spans\": [{\"is_primary\": true, \"file_name\": \"src/main.rs\", \"line_start\": 2, \"column_start\": 3}], \"code\": {\"code\": \"clippy::needless_bool\"}}}\n{\"reason\": \"compiler-message\", \"message\": {\"level\": \"warning\", \"message\": \"simplify condition\", \"spans\": [{\"is_primary\": true, \"file_name\": \"src/main.rs\", \"line_start\": 2, \"column_start\": 3}], \"code\": {\"code\": \"clippy::needless_bool\"}}}\n{\"reason\": \"build-finished\", \"success\": true}",
+   "error": ""
+  },
+  {
+   "language": "rust",
+   "name": "engine/Cargo.toml",
+   "status": 0,
+   "output": "{\"reason\": \"compiler-message\", \"message\": {\"level\": \"warning\", \"message\": \"simplify condition\", \"spans\": [{\"is_primary\": true, \"file_name\": \"src/main.rs\", \"line_start\": 2, \"column_start\": 3}], \"code\": {\"code\": \"clippy::needless_bool\"}}}",
+   "error": ""
+  },
+  {
+   "language": "rust",
+   "name": "engine/Cargo.toml",
+   "status": 101,
+   "output": "{\"reason\": \"build-finished\", \"success\": true}",
+   "error": ""
+  }
+ ],
+ "answer": [
+  [
+   [
+    {
+     "path": "x.py",
+     "line": 4,
+     "column": 1,
+     "rule": "F401",
+     "message": "unused import",
+     "level": "warning"
+    }
+   ],
+   null
+  ],
+  [
+   [],
+   "Ruff exit and diagnostic count disagree"
+  ],
+  [
+   [
+    {
+     "path": "engine/src/main.rs",
+     "line": 2,
+     "column": 3,
+     "rule": "clippy::needless_bool",
+     "message": "simplify condition",
+     "level": "warning"
+    }
+   ],
+   null
+  ],
+  [
+   [
+    {
+     "path": "engine/src/main.rs",
+     "line": 2,
+     "column": 3,
+     "rule": "clippy::needless_bool",
+     "message": "simplify condition",
+     "level": "warning"
+    }
+   ],
+   "Clippy incomplete (exit 0): "
+  ],
+  [
+   [],
+   "Clippy incomplete (exit 101): "
+  ]
+ ]
+}

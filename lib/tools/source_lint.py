@@ -1,0 +1,237 @@
+"""Select repository sources and normalize Ruff, Clippy and TOML diagnostics."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tomllib
+
+import toolchains
+
+LANGUAGES = ("python", "toml", "rust")
+# Cargo compiles targets. An experiment's Cargo.toml is data for the TOML reader,
+# never an invitation to execute an arbitrary build script.
+WORKSPACES = ("engine", "lib")
+RECORDS = ("llm-dlc/traces/", "llm-dlc/decisions/", "verification/jobs/", "verification/results/", "briefs/inbox/")
+
+
+def listing(root, *argv):
+    proc = subprocess.run(argv, cwd=root, capture_output=True, stdin=subprocess.DEVNULL)
+    if proc.returncode:
+        raise OSError(f"{argv[0]} cannot select files: {proc.stderr.decode(errors='replace').strip()[:300]}")
+    return {os.fsdecode(p) for p in proc.stdout.split(b"\0") if p}
+
+
+def tracked(root):
+    if (root / ".jj").exists():
+        return listing(root, "jj", "--quiet", "file", "list", "-T", r'path ++ "\0"')
+    if (root / ".git").exists():
+        return listing(root, "git", "ls-files", "-z", "--cached")
+    raise OSError("no jj or Git checkout here. In a source export give individual files")
+
+
+def changes(root, base):
+    if (root / ".jj").exists():
+        import test_costs
+
+        try:
+            return set(test_costs.changed_paths(root, base))
+        except SystemExit as error:
+            raise OSError(str(error)) from error
+    if not (root / ".git").exists():
+        raise OSError("changed lint needs a jj or Git checkout")
+    return listing(root, "git", "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z",
+                   "--end-of-options", base or "HEAD", "--")
+
+
+def regular(root, name):
+    path = root / name
+    return path.is_file() and path.resolve() == path
+
+
+def select(root, paths, changed, base, only):
+    """Keep both sides of Rust moves. A deleted Python or TOML file has no current bytes."""
+    if changed or base is not None:
+        names = changes(root, base)
+        if "ruff.toml" in names and only in (None, "python"):
+            names.update(name for name in tracked(root) if name.endswith((".py", ".pyi")))
+    elif paths:
+        names, folders = set(), []
+        for raw in paths:
+            path = Path(raw)
+            if not raw or path.is_absolute() or ".." in path.parts or (root / path).resolve() != root / path:
+                raise ValueError(f"expected a repository path without symlinks: {raw!r}")
+            if (root / path).is_dir():
+                folders.append(path)
+            elif (root / path).is_file():
+                names.add(path.as_posix())
+            else:
+                raise ValueError(f"no such file or folder: {raw!r}")
+        if folders:
+            names.update(p for p in tracked(root) if any(Path(p).is_relative_to(f) for f in folders))
+    else:
+        names = tracked(root)
+
+    targets = {lang: set() for lang in LANGUAGES if only in (None, lang)}
+    skipped = []
+    for name in sorted(names):
+        if name.startswith(RECORDS):
+            continue
+        if name.endswith((".py", ".pyi")):
+            lang = "python"
+        elif name.endswith(".toml"):
+            lang = "toml"
+        else:
+            lang = None
+        if lang in targets:
+            if regular(root, name):
+                targets[lang].add(name)
+            else:
+                skipped.append(name)
+        if "rust" in targets and (name.endswith(".rs") or Path(name).name in
+                                  ("Cargo.toml", "Cargo.lock", "clippy.toml", ".clippy.toml")):
+            folder = name.partition("/")[0]
+            if folder in WORKSPACES and not name.startswith("lib/benchmark/"):
+                targets["rust"].add(folder + "/Cargo.toml")
+            elif name.endswith(".rs"):
+                skipped.append(name)
+    return {k: sorted(v) for k, v in targets.items() if v}, skipped
+
+
+def diagnostic(path, line, column, rule, message, level):
+    return dict(path=path, line=line, column=column, rule=rule, message=message, level=level)
+
+
+def relative(root, filename):
+    path = Path(filename)
+    return path.relative_to(root).as_posix() if path.is_absolute() and path.is_relative_to(root) else filename
+
+
+def ruff_output(root, output):
+    rows = json.loads(output)
+    if not isinstance(rows, list):
+        raise ValueError("expected an array of Ruff diagnostics")
+    return [diagnostic(relative(root, row["filename"]), row["location"]["row"], row["location"]["column"],
+                       row["code"] or "syntax", row["message"], "warning") for row in rows]
+
+
+def cargo_output(root, manifest, output):
+    """Consume Cargo's JSON messages. A truncated stream cannot establish a clean build."""
+    findings = []
+    complete = False
+    for line in output.splitlines():
+        row = json.loads(line)
+        if row["reason"] == "build-finished":
+            complete = row["success"] is True
+        if row["reason"] != "compiler-message":
+            continue
+        message = row["message"]
+        if message["level"] not in ("error", "warning"):
+            continue
+        span = next((s for s in message["spans"] if s["is_primary"]), {})
+        source = span.get("file_name") or row["target"]["src_path"]
+        path = relative(root, str(root / Path(manifest).parent / source))
+        findings.append(diagnostic(path, span.get("line_start"), span.get("column_start"),
+                                   (message.get("code") or {}).get("code") or "rustc",
+                                   message["message"], message["level"]))
+    # Building a library as both a test and an ordinary target can repeat the same warning.
+    return list({tuple(d.values()): d for d in findings}.values()), complete
+
+
+def toml_findings(path, data):
+    try:
+        tomllib.loads(data.decode("utf-8"))
+    except UnicodeDecodeError as error:
+        return [diagnostic(path, None, None, "TOML", f"invalid UTF-8 at byte {error.start}", "error")]
+    except tomllib.TOMLDecodeError as error:
+        # Python 3.11–3.13 carry the position only in the text.
+        location = re.search(r" \(at line (\d+), column (\d+)\)$", str(error))
+        line, col = map(int, location.groups()) if location else (getattr(error, "lineno", None), getattr(error, "colno", None))
+        return [diagnostic(path, line, col, "TOML", getattr(error, "msg", str(error)), "error")]
+    return []
+
+
+def interpret(root, language, name, status, output, error):
+    """The exit code and the diagnostics have to agree before a target counts as checked."""
+    if language == "python":
+        if status not in (0, 1):
+            return [], f"Ruff exited {status}: {error.strip()[:500]}"
+        rows = ruff_output(root, output)
+        if bool(rows) != bool(status):
+            return rows, "Ruff exit and diagnostic count disagree"
+    else:
+        rows, complete = cargo_output(root, name, output)
+        if status or not complete:
+            return rows, f"Clippy incomplete (exit {status}): {error.strip()[-500:]}"
+    return rows, None
+
+
+def invoke(root, command):
+    return subprocess.run(command, cwd=root, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace",
+                          env={**os.environ, **toolchains.OFFLINE})
+
+
+def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
+    if base is not None and not base.strip():
+        raise ValueError("give a revision to --from")
+    if only is not None and only not in LANGUAGES:
+        raise ValueError("--only expects python, toml or rust")
+    if paths and (changed or base is not None):
+        raise ValueError("choose paths or --changed/--from")
+    root = root.resolve()
+    targets, skipped = select(root, paths, changed, base, only)
+    if paths and not targets:
+        raise ValueError("no supported sources in the requested scope")
+    checks = []
+    for language, selected in targets.items():
+        # Bounded argument lists for Ruff, one workspace at a time for Cargo.
+        size = {"python": 128, "toml": 1, "rust": 1}[language]
+        check = dict(language=language, targets=selected, checked=0, findings=[], problems=[])
+        checks.append(check)
+        if dry_run:
+            continue
+        if language == "python":
+            try:
+                if not regular(root, "ruff.toml"):
+                    raise OSError("missing regular ruff.toml at the repository root")
+                ruff = toolchains.ruff(root)
+            except (OSError, ValueError) as exc:
+                check["problems"].append(dict(path="ruff", reason=str(exc)))
+                continue
+        for first in range(0, len(selected), size):
+            batch = selected[first:first + size]
+            name = batch[0]
+            try:
+                if language == "toml":
+                    rows = toml_findings(name, (root / name).read_bytes())
+                    if name == toolchains.MANIFEST and not rows:
+                        try:
+                            toolchains.read(root)
+                        except ValueError as error:
+                            rows.append(diagnostic(name, None, None, "toolchains", str(error), "error"))
+                else:
+                    if language == "python":
+                        command = [ruff, "check", "--config", "ruff.toml", "--no-cache", "--no-fix",
+                                   "--output-format=json", "--", *batch]
+                    else:
+                        if not regular(root, name):
+                            raise OSError(f"missing regular manifest {name}")
+                        command = ["cargo", "clippy", "--manifest-path", name, "--workspace", "--all-targets",
+                                   "--locked", "--offline", "--no-deps", "--message-format=json"]
+                    proc = invoke(root, command)
+                    rows, problem = interpret(root, language, name, proc.returncode, proc.stdout, proc.stderr)
+                    if problem:
+                        check["findings"].extend(rows)
+                        raise ValueError(problem)
+                check["findings"].extend(rows)
+                check["checked"] += len(batch)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+                check["problems"].append(dict(path=name, reason=str(exc)))
+                if language == "python":
+                    break
+    state = ("preview" if dry_run else "incomplete" if any(c["problems"] for c in checks)
+             else "findings" if any(c["findings"] for c in checks) else "clean" if checks else "empty")
+    return dict(schema="factory-lint/v1", state=state, checks=checks, skipped=skipped)

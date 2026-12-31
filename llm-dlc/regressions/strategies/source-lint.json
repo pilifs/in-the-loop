@@ -1,0 +1,43 @@
+{
+  "id": "source-lint",
+  "behavior": "Which development checks ran, and what do their diagnostics establish?",
+  "paths": [
+    "factory/commands/lint.py",
+    "factory/commands/tools.py",
+    "lib/tools/source_lint.py",
+    "lib/tools/toolchains.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Distinguish completed lint findings from incomplete process output.",
+      "tests": ["replay:source-lint:made-up/verdicts"],
+      "rule": "lib/tools/source_lint.py::interpret",
+      "origin": "synthetic",
+      "expected": "Ruff findings explain exit one. Duplicate Cargo diagnostics describe one location. A missing completion or unsuccessful Cargo exit cannot establish coverage."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Select only the requested scope, validate the catalog and retain independent diagnostics.",
+      "tests": [
+        "lib/tools/test_source_lint.py::Lint.test_only_requested_checks_and_no_process_on_preview",
+        "lib/tools/test_source_lint.py::Lint.test_changed_config_moves_and_deleted_files",
+        "lib/tools/test_source_lint.py::Lint.test_reports_keep_partial_findings_when_another_tool_fails",
+        "lib/tools/test_source_lint.py::Lint.test_manifest_rejects_bad_fields_and_matches_readiness"
+      ],
+      "reason": "The saved tool responses assume the intended files and tools were chosen. Fixed directory and metadata examples cover selection, pins and malformed files without exercising installed binaries.",
+      "alternative": "replay:source-lint:made-up/verdicts"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The command uses the verified executable and selects tracked paths accurately.",
+      "tests": [
+        "lib/tools/test_source_lint.py::Lint.test_install_is_pinned_and_scoped_then_the_real_cli_reads_a_standin",
+        "lib/tools/test_source_lint.py::Lint.test_git_checkout_and_nul_delimited_paths"
+      ],
+      "reason": "A replay cannot establish executable permissions, atomic placement or actual Git path separation.",
+      "alternative": "replay:source-lint:made-up/verdicts",
+      "shrink": "Use a single fake wheel, a mismatched archive, one tracked path and a sibling left untracked."
+    }
+  ]
+}

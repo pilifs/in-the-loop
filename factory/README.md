@@ -10,12 +10,16 @@ python3 factory job show ID        # one job
 python3 factory finding show 92    # opens VF-092, including after it closes
 python3 factory change explain PATH  # where new work belongs
 python3 factory change callers PATH  # who still uses an entry point
+python3 factory tools lint           # check the development tools for lint
+python3 factory lint --changed       # Ruff, TOML and affected Cargo workspaces
 python3 factory change check         # what would stop a commit
 python3 factory change commit -m "Summary line" -m "What changed, why, and how it was verified."
 python3 factory job show --help    # one command explained
 ```
 
-Type it from the top of a checkout. Every workspace runs its own version, and there is nothing to install.
+Type it from the top of a checkout. Every workspace runs its own version. The CLI uses the standard library.
+See [development tools and source lint](lint.md) for the optional linters and the root
+[toolchain manifest](../toolchains.toml).
 
 `python3 factory now --json` includes the queue, runs, open jobs, runner, drain, source requests, latest change, results held for a person,
 what could be told to other projects, what is wrong with the daily backup, which decisions could not save what they looked at, and the last pass of the [dark run](#the-dark-run).

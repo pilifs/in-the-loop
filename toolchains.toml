@@ -1,0 +1,68 @@
+# Direct development dependencies. Each task asks for a group, so a reader of
+# the Rust library does not need Java or any agent client.
+schema = "itl-toolchains/v1"
+
+[groups]
+checkout = ["python", "git", "jj", "bash"]
+lint = ["python", "ruff", "cargo", "rustc", "clippy", "cc", "cxx"]
+engine = ["git", "rustc", "cargo", "cc"]
+jvmcontract = ["rustc", "cargo", "cc", "cxx"]
+examples = ["python", "jsonschema", "java", "javac", "jbmc", "tlc"]
+jvm-build = ["java", "javac", "gradle", "maven"]
+solvers = ["z3", "cvc5", "bitwuzla"]
+lean = ["lean", "lake"]
+javascript = ["node", "npm"]
+jobs = ["python", "git", "bash", "bwrap", "systemd-run"]
+clients = ["claude", "codex", "agy"]
+testing = ["python", "cargo", "nextest"]
+
+# A bare entry checks presence only. Versions are compared numerically.
+[tools]
+python = { command = "python3", minimum = "3.11" }
+jsonschema = { distribution = "jsonschema" }
+git = { minimum = "2.43" }
+jj = {}
+bash = {}
+cargo = { minimum = "1.89" }
+rustc = { minimum = "1.89" }
+clippy = { cargo = "clippy" }
+nextest = { cargo = "nextest", exact = "0.9.151" }
+cc = {}
+cxx = { command = "c++" }
+java = { major = 25 }
+javac = { major = 25 }
+gradle = {}
+maven = { command = "mvn" }
+jbmc = { major = 6 }
+tlc = {}
+z3 = {}
+cvc5 = {}
+bitwuzla = { library = "libbitwuzla.so", home = "~/tools/bitwuzla/current", env = "JVMCONTRACT_BITWUZLA" }
+lean = {}
+lake = {}
+node = {}
+npm = {}
+bwrap = {}
+systemd-run = {}
+claude = {}
+codex = {}
+agy = {}
+
+# Published wheel metadata from https://pypi.org/pypi/ruff/0.14.10/json.
+[tools.ruff]
+exact = "0.14.10"
+[tools.ruff.linux-x86_64]
+readiness = "87847acf9b7015acfa2e7db6d90fb1a8453b2e0e3fda5dd8cf3b615fe5eef56d"
+url = "https://files.pythonhosted.org/packages/b3/19/9e050c0dca8aba824d67cc0db69fb459c28d8cd3f6855b1405b3f29cc91d/ruff-0.14.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+sha256 = "59aabd2e2c4fd614d2862e7939c34a532c04f1084476d6833dddef4afab87e9f"
+
+# Keep dependency versions and transitive resolution in the native manifests.
+[dependencies]
+engine = ["engine/Cargo.toml", "engine/Cargo.lock"]
+jvmcontract = ["lib/Cargo.toml", "lib/Cargo.lock"]
+jvm-build = ["examples/apps/boxoffice/gradle/libs.versions.toml", "examples/tools/contracts/build.gradle.kts", "jobs/profiles/README.md"]
+javascript = ["llm-dlc/infra/cdn/package.json", "llm-dlc/infra/cdn/package-lock.json"]
+lean = ["lib/lean/toolchain.json"]
+solvers = ["lib/solvers/bitwuzla/build.json"]
+testing = ["lib/.config/nextest.toml", "lib/tools/install-nextest.sh"]
+lint = ["ruff.toml"]

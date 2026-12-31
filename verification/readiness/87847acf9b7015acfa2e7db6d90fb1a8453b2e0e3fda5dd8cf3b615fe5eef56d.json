@@ -1,0 +1,43 @@
+{
+  "schema": "itl-readiness-operation/v1",
+  "title": "Prepare the Ruff development linter for Linux x86-64",
+  "consumer": "factory lint",
+  "describes": {
+    "project": "astral-sh/ruff",
+    "version": "0.14.10",
+    "platform": "linux-x86_64",
+    "task": "read the pinned wheel inventory"
+  },
+  "level": "readable",
+  "base": {
+    "path": "/usr/share/base-files",
+    "why": "A small system folder with no Python packages or development tools."
+  },
+  "view": {
+    "env": "RUFF_VIEW"
+  },
+  "repositories": [],
+  "pinned": [
+    {
+      "path": "ruff.whl",
+      "url": "https://files.pythonhosted.org/packages/b3/19/9e050c0dca8aba824d67cc0db69fb459c28d8cd3f6855b1405b3f29cc91d/ruff-0.14.10-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "59aabd2e2c4fd614d2862e7939c34a532c04f1084476d6833dddef4afab87e9f"
+    }
+  ],
+  "task": {
+    "steps": [
+      {
+        "name": "wheel inventory",
+        "run": "python3 -I -m zipfile -l \"$RUFF_VIEW/ruff.whl\" > \"$ITL_READINESS_OUT/inventory.txt\""
+      }
+    ]
+  },
+  "outputs": [
+    "inventory.txt"
+  ],
+  "resources": {
+    "cpus": 1,
+    "memory": "512M",
+    "duration": "2m"
+  }
+}
