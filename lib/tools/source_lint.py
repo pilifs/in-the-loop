@@ -15,6 +15,7 @@ LANGUAGES = ("python", "toml", "rust")
 # Cargo compiles targets. An experiment's Cargo.toml is data for the TOML reader,
 # never an invitation to execute an arbitrary build script.
 WORKSPACES = ("engine", "lib")
+CLIPPY = "clippy-lint.toml"
 RECORDS = ("llm-dlc/traces/", "llm-dlc/decisions/", "verification/jobs/", "verification/results/", "briefs/inbox/")
 
 
@@ -47,15 +48,61 @@ def changes(root, base):
                    "--end-of-options", base or "HEAD", "--")
 
 
-def left_out(root):
-    """The folders that ruff.toml excludes, so that a broad scope never counts a file Ruff did not read."""
+def ruff_settings(root):
+    if not os.path.lexists(root / "ruff.toml"):
+        return {}
+    if not regular(root, "ruff.toml"):
+        raise OSError("missing regular ruff.toml at the repository root")
     try:
-        doc = tomllib.loads((root / "ruff.toml").read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return ()
+        return tomllib.loads((root / "ruff.toml").read_text(encoding="utf-8"))
     except ValueError as error:
         raise OSError(f"ruff.toml cannot be read: {error}") from None
-    folders = doc.get("extend-exclude", [])
+
+
+def stale_paths(root):
+    """A moved file or folder silently loses its exclusion, exception or Python version. Ruff doesn't say so."""
+    doc = ruff_settings(root)
+    named = [*doc.get("extend-exclude", []), *doc.get("per-file-target-version", {}),
+             *doc.get("lint", {}).get("per-file-ignores", {})]
+    return [diagnostic("ruff.toml", None, None, "stale-path", f"nothing here matches {name}. Name its new place", "warning")
+            for name in named if next(root.glob(name), None) is None]
+
+
+def clippy_settings(root):
+    """The rules Clippy leaves out everywhere, and those whose findings a pinned file keeps."""
+    if not os.path.lexists(root / CLIPPY):
+        return [], {}
+    if not regular(root, CLIPPY):
+        raise OSError(f"missing regular {CLIPPY} at the repository root")
+    try:
+        doc = tomllib.loads((root / CLIPPY).read_text(encoding="utf-8"))
+        allow, kept = doc.pop("allow", []), doc.pop("kept", {})
+        if doc or not all(isinstance(rules, list) and all(isinstance(r, str) and re.fullmatch("[a-z][a-z0-9_]*", r) for r in rules)
+                          for rules in (allow, *kept.values())):
+            raise ValueError("expected lists of Clippy rule names under allow and kept")
+    except (ValueError, AttributeError) as error:
+        raise OSError(f"{CLIPPY} cannot be read: {error}") from None
+    return allow, kept
+
+
+def without_kept(rows, kept, folder):
+    """Drop what a pinned file keeps. An entry of this workspace that matches nothing is itself a finding."""
+    unused = {(path, rule) for path, rules in kept.items() if path.startswith(folder + "/") for rule in rules}
+    left = []
+    for row in rows:
+        entry = row["path"], row["rule"].removeprefix("clippy::")
+        if entry[1] in kept.get(entry[0], ()):
+            unused.discard(entry)
+        else:
+            left.append(row)
+    left.extend(diagnostic(CLIPPY, None, None, "stale-entry", f"{path} no longer has a finding of {rule}. Remove the entry", "warning")
+                for path, rule in sorted(unused))
+    return left
+
+
+def left_out(root):
+    """The folders that ruff.toml excludes, so that a broad scope never counts a file Ruff did not read."""
+    folders = ruff_settings(root).get("extend-exclude", [])
     if not isinstance(folders, list) or not all(isinstance(f, str) and f and not set(f) & set("*?[]{}") for f in folders):
         raise OSError("extend-exclude in ruff.toml expects folders without patterns")
     return tuple(f.rstrip("/") + "/" for f in folders)
@@ -73,6 +120,8 @@ def select(root, paths, changed, base, only):
         names = changes(root, base)
         if "ruff.toml" in names and only in (None, "python"):
             names.update(name for name in tracked(root) if name.endswith((".py", ".pyi")))
+        if CLIPPY in names and only in (None, "rust"):
+            names.update(folder + "/Cargo.toml" for folder in WORKSPACES)
     elif paths:
         names, folders = set(), []
         for raw in paths:
@@ -255,6 +304,7 @@ def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
                 if not regular(root, "ruff.toml"):
                     raise OSError("missing regular ruff.toml at the repository root")
                 ruff = toolchains.ruff(root)
+                check["findings"].extend(stale_paths(root))
             except (OSError, ValueError) as exc:
                 check["problems"].append(dict(path="ruff", reason=str(exc)))
                 continue
@@ -262,6 +312,8 @@ def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
             batch = selected[first:first + size]
             name = batch[0]
             try:
+                if language == "rust":
+                    allow, kept = clippy_settings(root)
                 if language == "toml":
                     rows = toml_findings(name, (root / name).read_bytes())
                     if name == toolchains.MANIFEST and not rows:
@@ -280,7 +332,7 @@ def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
                         # Factory reports them as findings. Compilation errors still stop the check.
                         command = ["cargo", "clippy", "--manifest-path", name, "--workspace", "--all-targets",
                                    "--locked", "--offline", "--no-deps", "--message-format=json",
-                                   "--", "--cap-lints=warn"]
+                                   "--", "--cap-lints=warn", *(f"-Aclippy::{rule}" for rule in allow)]
                     proc = invoke(root, command)
                     rows, problem = interpret(root, language, name, proc.returncode, proc.stdout, proc.stderr)
                     if language == "python" and not problem:
@@ -289,6 +341,10 @@ def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
                         filtered = list(without_labels(rows, lambda path: (root / path).read_bytes()))
                         check["commandLabels"] = check.get("commandLabels", 0) + len(rows) - len(filtered)
                         rows = filtered
+                    if language == "rust" and not problem:
+                        found = len(rows)
+                        rows = without_kept(rows, kept, name.partition("/")[0])
+                        check["kept"] = check.get("kept", 0) + found - sum(row["path"] != CLIPPY for row in rows)
                     if problem:
                         check["findings"].extend(rows)
                         raise ValueError(problem)
