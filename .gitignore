@@ -1,12 +1,30 @@
 # Build outputs
 build/
+# The planned source folder at the root (restructure.md#folder-map). Only what is named here is source, so a tool that
+# writes its output to build/ at the root stays ignored. A folder named build further down is always an output.
+# The ? matters: with /build/* Git calls the folder itself ignored, and prune_workspaces.py would take it for an output.
+!/build/
+/build/?*
+!/build/*.md
+!/build/*.py
+!/build/*.toml
+!/build/checks/
+!/build/jobs/
+!/build/landing/
+!/build/libs/
+!/build/observability/
+!/build/orchestration/
+!/build/publication/
+!/build/scripts/
 .gradle/
 target/
 # A collected PR inspection keeps the target's receipts and execution records here.
 !verification/projects/**/inspections/*/target/
+!projects/java-proof-workflow/verification/projects/**/inspections/*/target/
 out/
 *.class
 !examples/**/fixtures/*.class
+!projects/java-proof-workflow/examples/**/fixtures/*.class
 
 # Lean / Rocq / Isabelle
 .lake/
@@ -21,6 +39,7 @@ states/
 *.tlc.out
 # build.py's kept TLC results, one per configuration's input fingerprint
 examples/.checkpoints/
+projects/java-proof-workflow/examples/.checkpoints/
 
 # IDE / OS
 .idea/
@@ -40,6 +59,8 @@ llm-dlc/traces/*/logs/
 # that the crate builds without a javac, and checked against the sources by a test.
 !lib/models/classes/
 !lib/models/classes/**/*.class
+!projects/java-proof-workflow/jvmcontract/models/classes/
+!projects/java-proof-workflow/jvmcontract/models/classes/**/*.class
 
 # The long lists of entries a readiness receipt names by digest (jobs/README.md): a resolution job writes them out
 # beside its receipt, a collect applies them here, and the machine's store and the private archive keep them
@@ -59,6 +80,13 @@ llm-dlc/loop-summaries/
 !/briefs/inbox/*/.gitkeep
 !/briefs/artifacts/**
 /briefs/artifacts/.pending-*/
+# The same rules where planning will keep them (restructure.md#planning). They come first, so no private note is tracked by a move.
+/planning/inbox/**
+!/planning/inbox/manual/
+!/planning/inbox/auto/
+!/planning/inbox/*/.gitkeep
+!/planning/artifacts/**
+/planning/artifacts/.pending-*/
 
 # Local agent observations awaiting private custody
 /.itl/runtime/inbox-v1/

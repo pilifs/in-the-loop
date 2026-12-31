@@ -31,7 +31,11 @@ The existing clients and review commands remain authoritative during the pilots.
 | T3 | Prepared | T2 | [Plan and synchronize tool groups](factory/lint.md#synchronize-tool-groups) with pinned readiness inputs and explicit manual steps. | Factory tools · [decision replay](replays/source-lint/made-up-sync.json) · pending [Nextest verification](verification/jobs/2026/12/31/20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315.json) |
 | T4 | Done | T3 | [Preview upgrades and rollback](factory/lint.md#preview-an-upgrade-or-rollback) for managed pins without changing installations or requests. | Factory tools · `9b95286397cf` · [release comparison](replays/source-lint/made-up-upgrades.json) · run `fd15685535284ad3ab6e2687caff60ab` · both pin round trips are offline, independent of T3’s pending release job |
 | T5 | Waiting | T4, P1 | Connect component external requirements to toolchain pins. Report the selected version and evidence without loading providers. | Unassigned |
-| M1 | Ready | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. | Unassigned |
+| M1 | Active | — | [Prepare both layouts](#before-a-move). Check ignores, admission, service handover and discovery in a disposable checkout. Closes with its four parts. | Workspace `dual-layout` |
+| M1.1 | Prepared | — | [Ignore rules](.gitignore) for both layouts and one [table of whole-folder moves](factory/base/layout.py). Every tracked file is as visible at its planned place, and private notes stay ignored there. | Workspace `dual-layout` · [comparison and controls](factory/test_layout.py) · 542 tracked files would have been ignored before · next verify admission, then close |
+| M1.2 | Ready | M1.1 | Service restart lists and the job runner's list of its own code cover both places. A changed file at either place asks for a handover. | Workspace `dual-layout` |
+| M1.3 | Ready | M1.1 | Admission finds the deprecation checker, area map and rules at either place, also in the commit that moves them and the one after. | Workspace `dual-layout` |
+| M1.4 | Waiting | M1.2, M1.3 | Rehearse one whole-folder move in a disposable checkout with a real writer. Check discovery, borders, the next admission and the handover. | Workspace `dual-layout` |
 | C1 | Waiting | M1 | Move the Rust workspace intact. Check the CLI, Python export, release fixture and a minimal downstream crate. | Unassigned |
 | C2 | Waiting | C1, P2 | Extract one reusable cycle decision. Match the [cycle replays](replays/cycles/) and the host with identical observations. Pass the [distribution check](#distribution-check). | Unassigned |
 | B1 | Waiting | M1 | Separate authoring and [intake](#planning). Prove one admission per approved revision, including interruption, amendment and duplicate delivery. | Unassigned |
@@ -421,8 +425,9 @@ upgrade compatibility are tested. Moving the workspace alone leaves those decisi
   jobs separately. At the baseline, [borders](factory/borders.py) found 81 classified modules outside
   `factory/` with a resolved dependency into it and 399 links in the other direction. The map normalizes
   forwarders and omits dynamic calls and most tests.
-- **Protect inputs.** [Git ignores](.gitignore) currently cover `build/` at every depth. Narrow the exclusions
-  before creating that source root. Verify tracked source, ignored generated output, model classes, fixtures,
+- **Protect inputs.** [Git ignores](.gitignore) name the planned folders under `build/` one by one, and anything else there
+  is ignored without a word. Add a folder's line, and its row in the [table of moves](factory/base/layout.py) if it moves whole,
+  before creating it. The [layout test](factory/test_layout.py) compares every tracked file at both places. Verify tracked source, ignored generated output, model classes, fixtures,
   inspection targets, private inbox drops, pending attachments and runner state with `git check-ignore -v --no-index`.
 - **Teach readers first.** Land dual-layout support in the [writer](factory/landing/writer_checks.py),
   [resolver](factory/base/dependencies.py), [area map](factory/base/area_map.py), import checks, tests,

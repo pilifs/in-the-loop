@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from sync_interfaces import Services
 
+from factory.base import layout
 from measure import perf
 from redactor import WORKSPACE_INFLATED, WORKSPACE_VERIFICATIONS
 import redaction_rules
@@ -11,7 +12,7 @@ import json
 import subprocess
 import sys
 
-ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "factory", "itl", "jobs", "lib", "llm-dlc", "loops", "replays", "verification"})
+ALLOWED_ROOT_DIRS = frozenset({"briefs", "docs", "engine", "examples", "factory", "itl", "jobs", "lib", "llm-dlc", "loops", "replays", "verification"}) | layout.ROOTS
 
 
 def stray_root_folders(repo: Path) -> list[str]:
