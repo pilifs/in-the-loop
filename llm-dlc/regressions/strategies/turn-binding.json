@@ -18,7 +18,10 @@
         "llm-dlc/tools/test_agent_client.py::TheBinding.test_while_a_process_of_an_open_turn_may_run_nothing_else_uses_the_conversation",
         "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_missed_end_is_recorded_once_and_without_a_launch",
         "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_turn_is_marked_before_its_client_starts_and_not_after_that_failed",
-        "llm-dlc/tools/test_agent_client.py::TheBinding.test_only_an_ended_process_is_gone"
+        "llm-dlc/tools/test_agent_client.py::TheBinding.test_only_an_ended_process_is_gone",
+        "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_lost_first_turn_holds_its_session_until_it_is_reconciled",
+        "llm-dlc/tools/test_agent_client.py::TheBinding.test_reconcile_finds_the_conversation_of_a_lost_first_turn_or_frees_the_session",
+        "llm-dlc/tools/test_agent_client.py::TheBinding.test_the_first_turn_is_on_record_before_its_client_starts_and_only_one_can_win"
       ],
       "reason": "Files and process identities are made up and the client is replaced by a failure, so only the decision is shown.",
       "alternative": "factory/test_harness_execution.py::Turns.test_after_a_killed_host_the_conversation_waits_for_its_client_and_then_goes_on"
@@ -29,7 +32,9 @@
       "tests": [
         "factory/test_harness_execution.py::Turns.test_after_a_killed_host_the_conversation_waits_for_its_client_and_then_goes_on",
         "llm-dlc/tools/test_feature_loop.py::TheLoop.test_a_damaged_binding_stops_the_loop_before_a_turn",
-        "factory/test_harness_execution.py::Turns.test_a_lost_changed_or_damaged_binding_never_becomes_a_new_conversation"
+        "factory/test_harness_execution.py::Turns.test_a_lost_changed_or_damaged_binding_never_becomes_a_new_conversation",
+        "factory/test_harness_execution.py::Turns.test_a_host_killed_before_the_conversation_is_named_never_leads_to_a_second_client",
+        "factory/test_harness_execution.py::Turns.test_a_first_turn_whose_end_was_seen_leaves_its_session_free"
       ],
       "reason": "The made-up identities assume that the mark is written before the client starts and that the system tells a live process from an ended one.",
       "alternative": "llm-dlc/tools/test_agent_client.py::TheBinding.test_while_a_process_of_an_open_turn_may_run_nothing_else_uses_the_conversation",

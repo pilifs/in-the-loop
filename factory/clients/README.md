@@ -8,8 +8,8 @@ describes a separate decision. No terminal recorder is installed by these worker
 
 ## See what a client declares
 
-All five clients are in the [catalog](../../.itl/plugins.toml). Each lists the [abilities](#rehearse-a-turn-through-the-catalog) it has.
-`itl plugins explain harness.codex --interface harness-plan/v1` shows one of them. To see what it would run for a request, ask for a plan.
+All five clients are in the [catalog](../../.itl/plugins.toml). They declare only [planning](harness-plan.toml).
+`itl plugins explain harness.codex` shows what one declares. To see what it would run for a request, ask for a plan.
 
 ```sh
 python3 -m factory.clients.harness_plan --client codex --model claude-opus-5-6 --effort high --requires queued-role
@@ -23,34 +23,33 @@ and `authorized` are separate answers, and the last two stay `unknown`: no tool 
 [its tests](../test_harness_plan.py) compare the two for every client, model and effort and with the checks of the queue,
 the reviewer and a run's start. If you change a rule in one, change the other.
 
-## Rehearse a turn through the catalog
+## Rehearse a turn
 
 [`harness_execution.py`](harness_execution.py) starts, resumes, stops and recovers turns **with the stand-ins of this
 checkout only**. It runs `agent_client.py` as the loops do, in an environment built from nothing, and has no setting
 for a live client. No loop uses it.
 
-| Interface | Operations | Claude Code | Codex | Antigravity | OpenCode, Pi |
-|---|---|---|---|---|---|
-| `harness-plan/v1` | `plan` | yes | yes | yes | yes |
-| `harness-instructions/v1` | `verify` | sources | rendered | sources | sources |
-| `harness-execution/v1` | `start` `resume` `cancel` | no | yes | yes | yes |
-| `harness-session/v1` | `inspect` | no | yes | yes | yes |
-| `harness-events/v1` | `summarize` | no | yes | yes | yes |
-| `harness-compaction/v1` | `compact` | no | yes | no | yes |
-| `harness-recovery/v1` | `recover` | no | records the miss | records the miss | yes |
+| Operation | Claude Code | Codex | Antigravity | OpenCode, Pi |
+|---|---|---|---|---|
+| `verify` | sources | rendered | sources | sources |
+| `start` `resume` `cancel` | no | yes | yes | yes |
+| `inspect` | no | yes | yes | yes |
+| `compact` | no | yes | no | yes |
+| `recover` | no | records the miss | records the miss | yes |
 
 ```python
-from factory.clients.harness_execution import Rehearsal, attach
+from factory.clients.harness_execution import Rehearsal
 
 home = Rehearsal("codex", folder)  # an empty folder outside the checkout
-turn = attach(home, "harness-execution/v1").operations
-first = turn["start"](session, "Do it.", "claude-opus-5-6", "high").finish()
-second = turn["resume"](session, first["thread"], "Go on.", "claude-opus-5-6", "high").finish()
+first = home.start(session, "Do it.", "claude-opus-5-6", "high").finish()
+second = home.resume(session, first["thread"], "Go on.", "claude-opus-5-6", "high").finish()
 ```
 
-- **An ability that is not listed is refused** before any code of the client is loaded. Nothing stands in for it.
+- **An operation that a client lacks is refused** before anything runs. Nothing stands in for it. These are ordinary
+  functions outside the plugin catalog, because nobody chooses between implementations of them.
 - **`resume` needs the thread that the host recorded.** With a missing, damaged or other binding it starts nothing.
-- **A turn is settled by one result at the end of its stream.** A cut stream is `incomplete`, a second result `ambiguous`.
+- **`summarize` reads the stream of any client.** A turn is settled by one result at the end of its stream.
+  A cut stream is `incomplete`, a second result `ambiguous`.
 - **`recover` starts no client.** An offline worker's records say how a turn ended without its host, and one that was cut
   off stays blocked. For Codex and Antigravity it [records the miss](#after-a-killed-host-or-a-damaged-binding).
 
@@ -68,7 +67,14 @@ loops as well as for the rehearsal.
 - **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and
   its `.given.json` name the attempt in `after_missed_end`.
 
+- **A lost first turn holds its session.** Until the client names the conversation there is no binding, only
+  `first-turn.json` in the session's folder of attempts. If the host is killed that early, the client may or may not have
+  worked on the text, so nothing starts until somebody runs `reconcile`. The feature loop stops and says so. Before
+  this rule the next start launched a second client beside the first.
+
 To settle a turn without starting another one, use `reconcile`. It says that the end was missed, never what the turn did.
+After a lost first turn it binds the conversation if the client had named one. Otherwise it frees the session and keeps the
+record as `*.missed.json`. Look at the attempt it names first, because the next turn starts a new conversation.
 
 ```sh
 python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session"

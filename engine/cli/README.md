@@ -2836,7 +2836,7 @@ any subdirectory. They import, start and download nothing. In this checkout try
 ```sh
 itl plugins list
 itl plugins check
-itl plugins explain harness.pi --interface harness-plan/v1
+itl plugins explain harness.pi
 itl plugins explain --interface loop-review/v1 --project java --set page_size=4
 ```
 

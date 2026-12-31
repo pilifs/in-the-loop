@@ -291,8 +291,8 @@ elif [[ "$CLIENT" == codex || "$CLIENT" == agy ]]; then
   # Codex and agy name their own thread/conversation: the session is bound to it on the first turn (agent_client.py).
   bound=0
   python3 "$AGENT_CLIENT" exists --client "$CLIENT" --session "$SESSION_ID" --cwd "$ROOT" || bound=$?
-  if (( bound > 1 )); then  # its file is there and damaged: a first turn would start a conversation that knows nothing of it
-    echo "feature-loop.sh: session $SESSION_ID cannot go on, because its $CLIENT binding is damaged" >&2
+  if (( bound > 1 )); then  # held or damaged, as said above: a first turn would start a second conversation beside it
+    echo "feature-loop.sh: session $SESSION_ID cannot go on with $CLIENT until that is settled" >&2
     exit 1
   elif (( bound )); then
     log "session $SESSION_ID has no $CLIENT session yet: the first turn starts one"

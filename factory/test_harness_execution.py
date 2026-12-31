@@ -1,4 +1,4 @@
-"""Turns through the plugin catalog, with the stand-ins of this checkout. No live client can be reached from here."""
+"""Turns with the stand-ins of this checkout. No live client can be reached from here."""
 import json
 import os
 from pathlib import Path
@@ -24,7 +24,6 @@ from factory.clients import agent_client, harness_execution as execution, harnes
 session_costs = load("factory.briefs.session_costs")
 REQUEST = {"codex": ("claude-opus-5-6", "high"), "agy": ("claude-opus-5-6", "high"),
            "opencode": ("fixture/local", "low"), "pi": ("fixture/local", "low")}
-TURN, SESSION = "harness-execution/v1", "harness-session/v1"
 
 
 def result(subtype="success", **more):
@@ -32,39 +31,31 @@ def result(subtype="success", **more):
 
 
 class Declared(unittest.TestCase):
-    """What a client lacks is refused by the catalog, before any of its code is loaded."""
+    """What a client lacks is refused before anything runs for it."""
 
     def setUp(self):
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.catalog = itl_plugins.load(ROOT)
 
     def test_a_missing_ability_is_refused_and_nothing_stands_in_for_it(self):
-        lacking = dict(claude=("execution", "session", "events", "compaction", "recovery"), codex=(),
-                       agy=("compaction",), opencode=(), pi=())
+        lacking = dict(claude=("start", "resume", "inspect", "compact", "recover"), codex=(), agy=("compact",), opencode=(), pi=())
+        self.assertEqual(set(lacking), set(agent_client.ADAPTERS))
+        given = dict(verify=(), start=("s", "Do it.", "m", "high"), resume=("s", "t", "Go on.", "m", "high"), inspect=("s",), compact=("s", "t"), recover=("s",))
         for client, missing in lacking.items():
             rehearsal = execution.Rehearsal(client, self.base / client)
-            for name in ("plan", "instructions", "execution", "session", "events", "compaction", "recovery"):
-                with self.subTest(client=client, interface=name):
-                    interface = f"harness-{name}/v1"
-                    if name in missing:
-                        with self.assertRaisesRegex(itl_plugins.PluginError, f"harness.{client} does not provide {interface}"):
-                            execution.attach(rehearsal, interface, self.catalog)
-                    else:
-                        chosen = execution.attach(rehearsal, interface, self.catalog)
-                        self.assertEqual(list(chosen.operations), list(chosen.report["operations"]))
-                        self.assertEqual(chosen.report["answers"]["authorized"], "unknown")
+            self.assertEqual(execution.ABILITIES[client], set(given) - set(missing))
+            with patch.object(execution.subprocess, "run", side_effect=AssertionError), patch.object(execution, "Attempt", side_effect=AssertionError):
+                for name in missing:
+                    with self.subTest(client=client, operation=name), self.assertRaisesRegex(execution.HarnessError, f"{client} has no {name}"):
+                        getattr(rehearsal, name)(*given[name])
             self.assertEqual(rehearsal.launches(), 0)
 
-    def test_a_turn_is_planned_with_the_catalog_it_was_chosen_from(self):
-        chosen = Mock(wraps=self.catalog)
-        rehearsal = execution.Rehearsal("codex", self.base / "one")
+    def test_a_turn_is_planned_with_the_catalog_that_was_given(self):
+        chosen = Mock(wraps=itl_plugins.load(ROOT))
+        rehearsal = execution.Rehearsal("codex", self.base / "one", catalog=chosen)
         with (patch.object(itl_plugins, "load", side_effect=AssertionError("another catalog was read")),
               patch.object(execution, "Attempt") as attempt):
-            turn = execution.attach(rehearsal, TURN, self.catalog).operations
-            turn["start"](str(uuid.uuid4()), "Do it.", *REQUEST["codex"])
-            attempt.assert_called_once()
-            code = execution.implementations(rehearsal, chosen)["harness.codex"].load()
-            code["plan"](*REQUEST["codex"])
+            rehearsal.start(str(uuid.uuid4()), "Do it.", *REQUEST["codex"])
+        attempt.assert_called_once()
         chosen.explain.assert_called_once()
 
     def test_waiting_for_an_event_passes_over_a_line_that_was_cut_off(self):
@@ -131,8 +122,7 @@ class Turns(unittest.TestCase):
         self.rehearsal = execution.Rehearsal(client, self.enterContext(tempfile.TemporaryDirectory()), script, extra)
         (self.rehearsal.work / "CLAUDE.md").write_text("First line.\nLast line.\n")
         self.session, self.request = str(uuid.uuid4()), REQUEST[client]
-        self.run = execution.attach(self.rehearsal, TURN).operations
-        self.inspect = execution.attach(self.rehearsal, SESSION).operations["inspect"]
+        self.inspect = self.rehearsal.inspect
         self.assertIsNone(json.loads(self.command("binding", "--session", self.session)))
         return self.rehearsal
 
@@ -142,10 +132,10 @@ class Turns(unittest.TestCase):
                               cwd=self.rehearsal.work, env=self.rehearsal.env, capture_output=True, text=True, timeout=60).stdout
 
     def start(self, prompt="Do it."):
-        return self.run["start"](self.session, prompt, *self.request)
+        return self.rehearsal.start(self.session, prompt, *self.request)
 
     def resume(self, thread, prompt="Go on."):
-        return self.run["resume"](self.session, thread, prompt, *self.request)
+        return self.rehearsal.resume(self.session, thread, prompt, *self.request)
 
     def refused(self, call, *args, reason=""):
         """Refused, and no turn reached a client for it."""
@@ -172,7 +162,7 @@ class Turns(unittest.TestCase):
         rehearsal.script = "cancel" if client in agent_client.OFFLINE_CLIENTS else "hang"
         waiting = self.resume(thread, "Wait.")
         self.assertTrue(waiting.saw(lambda event: event.get("subtype") == "init"))
-        stopped = self.run["cancel"](waiting)
+        stopped = self.rehearsal.cancel(waiting)
         self.assertEqual((stopped["outcome"], stopped["results"], stopped["usage"] or None), ("cancelled", 1, stopped["usage"] or None))
         self.assertIsNotNone(waiting.process.returncode)
         rehearsal.script = "ok"
@@ -201,7 +191,7 @@ class Turns(unittest.TestCase):
         self.compacts(self.lifecycle("opencode"))
 
     def compacts(self, thread):
-        compact = execution.attach(self.rehearsal, "harness-compaction/v1").operations["compact"]
+        compact = self.rehearsal.compact
         self.refused(compact, self.session, "another", reason="not ready with another")
         done = compact(self.session, thread)
         self.assertEqual((done["outcome"], done["compactions"], done["results"]), ("answered", 1, 1), done["said"])
@@ -279,7 +269,7 @@ class Turns(unittest.TestCase):
                 path.write_bytes(pending)  # as if the host had died just before its last write
                 self.assertEqual(self.inspect(self.session)["status"], "unsettled")
                 self.refused(self.resume, thread, reason="is unsettled")
-                recover = execution.attach(self.rehearsal, "harness-recovery/v1").operations["recover"]
+                recover = self.rehearsal.recover
                 settled = recover(self.session)
                 self.assertEqual((settled["status"], settled["recovered"], settled["thread"]), ("ready", True, thread))
                 self.assertFalse(recover(self.session)["recovered"])
@@ -297,7 +287,7 @@ class Turns(unittest.TestCase):
                 self.assertTrue(lost.saw(lambda event: event.get("type") == "assistant"))
                 os.killpg(lost.process.pid, signal.SIGKILL)  # the sandbox dies with it, before any receipt
                 self.assertEqual(lost.finish()["outcome"], "incomplete")
-                recover = execution.attach(self.rehearsal, "harness-recovery/v1").operations["recover"]
+                recover = self.rehearsal.recover
                 self.refused(recover, self.session, reason="unconfirmed offline completion")
                 self.refused(self.resume, thread, reason="is unsettled")
                 self.refused(self.start, reason="is unsettled")
@@ -310,7 +300,7 @@ class Turns(unittest.TestCase):
                 self.rehearse(client)
                 thread = self.start().finish()["thread"]
                 ask = ("run", "--client", client, "--session", self.session, "--model", self.request[0], "--effort", self.request[1], "Go on.")
-                recover = execution.attach(self.rehearsal, "harness-recovery/v1").operations["recover"]
+                recover = self.rehearsal.recover
                 self.rehearsal.script = "hang"
                 lost = self.resume(thread, "Wait.")
                 self.addCleanup(self.end, lost)
@@ -334,12 +324,48 @@ class Turns(unittest.TestCase):
 
     def end(self, attempt):
         """End what is left of a turn's processes, and wait until the system says so."""
+        found = next((p for p in (self.rehearsal.state / f"{self.session}.json", self.rehearsal.state / "attempts" / self.session / "first-turn.json") if p.exists()), None)
+        client = (json.loads(found.read_text()).get("pending") or {}).get("client") if found else None
         try:
             os.killpg(attempt.process.pid, signal.SIGKILL)
         except ProcessLookupError:
             return
-        client = json.loads((self.rehearsal.state / f"{self.session}.json").read_text()).get("pending", {}).get("client")
         until(lambda: not client or processes.gone(client))
+
+    @cost("tool")
+    def test_a_first_turn_whose_end_was_seen_leaves_its_session_free(self):
+        for client, script in (("codex", "not-logged-in"), ("codex", "silent"), ("agy", "silent")):
+            with self.subTest(client, script=script):
+                self.rehearse(client, f"{script},ok")
+                turn = self.start()
+                until(lambda: self.rehearsal.launches() == 1)
+                ended = self.rehearsal.cancel(turn) if script == "silent" else turn.finish()
+                self.assertEqual((ended["outcome"], ended["bound"]), ("cancelled" if script == "silent" else "signed-out", False))
+                self.assertEqual(self.inspect(self.session)["status"], "absent")
+                self.assertEqual(self.start().finish()["outcome"], "answered")
+
+    # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
+    @cost("tool")
+    def test_a_host_killed_before_the_conversation_is_named_never_leads_to_a_second_client(self):
+        for client in ("codex", "agy"):
+            with self.subTest(client):
+                self.rehearse(client, "silent,ok")
+                ask = ("run", "--client", client, "--session", self.session, "--model", self.request[0], "--effort", self.request[1], "Go on.")
+                recover = self.rehearsal.recover
+                lost = self.start("Do it.")
+                self.addCleanup(self.end, lost)
+                until(lambda: self.rehearsal.launches() == 1, lost.process)
+                lost.process.kill()  # the host alone. Its client has the text and has named nothing
+                self.assertEqual((lost.finish()["outcome"], lost.lines), ("incomplete", []))
+                self.assertEqual(self.inspect(self.session)["status"], "unsettled")
+                self.refused(self.start, reason="is unsettled")
+                self.refused(recover, self.session, reason="may still be running")
+                self.assertEqual((self.command(*ask), self.rehearsal.launches()), ("", 1))
+                self.end(lost)
+                self.assertEqual((self.command(*ask), self.rehearsal.launches()), ("", 1))  # nobody knows what became of the text
+                self.assertEqual(recover(self.session), dict(status="absent", recovered=True, thread=None))
+                self.assertEqual((self.start().finish()["outcome"], self.rehearsal.launches()), ("answered", 2))
+                self.assertEqual(self.inspect(self.session)["status"], "ready")
 
     @cost("tool")
     def test_the_stream_is_the_one_the_loops_read(self):
@@ -368,7 +394,7 @@ class Turns(unittest.TestCase):
         for client in agent_client.ADAPTERS:
             with self.subTest(client):
                 rehearsal = self.rehearsal = execution.Rehearsal(client, base / client)
-                verify = execution.attach(rehearsal, "harness-instructions/v1").operations["verify"]
+                verify = rehearsal.verify
                 missing = verify()
                 self.assertFalse(missing["complete"])
                 self.assertEqual(missing["problems"], json.loads(self.command("instructions", "--client", client))["problems"])

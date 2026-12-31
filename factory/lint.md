@@ -69,7 +69,7 @@ environment. Some older installers follow moving releases. Check their results a
 
 ```sh
 python3 factory tools plugin
-python3 factory tools plugin harness.codex --interface harness-plan/v1 --pins-only
+python3 factory tools plugin harness.codex --operation plan --pins-only
 python3 factory tools plugin --interface loop-review/v1 --project java --operation catalog --json
 ```
 

@@ -32,9 +32,9 @@ selection. Give users a [common view of an agent turn](#agent-turns-across-clien
 | P2.2 | Ready | P2 | [Test the public contract](#distribution-check) with a third `loop-review/v1` reader outside the checkout. Run the same cases against all three readers. | Workspace `plugin-catalog` · the T5 test that names the queue reader as an unpinned tool changes with it |
 | P3 | Done | P1 | Compare [all five harness plans](#p3-plan-a-turn-without-starting-it) with current decisions, including offline refusals and model mappings. | `733d0bda6d39` · run `889379454f514ad1aec01742111654e9` · [plan](factory/clients/harness_plan.py) · [comparison](factory/test_harness_plan.py) over every client, model and effort, no difference · [replays](replays/harness-plans/) · no caller switched |
 | P3.1 | Ready | P3 | [Freeze the planning decision](#p3-plan-a-turn-without-starting-it). Change a model mapping and recover the original effective request and its basis. Identify the one rule to keep after parity. | Workspace `plugin-catalog` |
-| P4.0 | Active | P3 | [Protect the first turn](#p4-rehearse-execution-separately) of a session in today's launcher. Kill the host before the client names its conversation. No second client may start, and an uncertain attempt is held until it is reconciled. | Workspace `plugin-catalog` · later turns are [protected](factory/clients/README.md#after-a-killed-host-or-a-damaged-binding) since `9421239b8f53` |
+| P4.0 | Prepared | P3 | [Protect the first turn](#p4-rehearse-execution-separately) of a session in today's launcher. Kill the host before the client names its conversation. No second client may start, and an uncertain attempt is held until it is reconciled. | Workspace `plugin-catalog` · [every turn is protected](factory/clients/README.md#after-a-killed-host-or-a-damaged-binding) · [tests](llm-dlc/tools/test_agent_client.py) and [killed hosts](factory/test_harness_execution.py) · next verify admission |
 | P4.1 | Ready | P3 | Define [agent turn events](#agent-turns-across-clients) for ITL consumers. Have one independent reader explain two clients' attempts, tool outcomes, usage and gaps from offline fixtures. | Workspace `plugin-catalog` · [launch, binding, tools and results](llm-dlc/tools/client_events.py) exist · usage, compaction and a missed end have no event yet |
-| P4 | Waiting | P4.0, P2.1, P3.1, P4.1 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Interrupt before send, after possible delivery and after settlement. Prove continuity, one result per settled attempt and no duplicate launch. Live dispatch stays unchanged. | Workspace `plugin-catalog` · first pass `88ea9c1645d1` and `9421239b8f53` · run `341aecee15c4409d86f51a86fb17f9e1` · [adapter](factory/clients/harness_execution.py) · [tests](factory/test_harness_execution.py) · [replay](replays/harness-turns/) · [abilities](factory/clients/README.md#rehearse-a-turn-through-the-catalog) · live launchers untouched |
+| P4 | Waiting | P4.0, P2.1, P3.1, P4.1 | [Rehearse execution](#p4-rehearse-execution-separately) with stand-ins. Interrupt before send, after possible delivery and after settlement. Prove continuity, one result per settled attempt and no duplicate launch. Live dispatch stays unchanged. | Workspace `plugin-catalog` · first pass `88ea9c1645d1` and `9421239b8f53` · run `341aecee15c4409d86f51a86fb17f9e1` · [adapter](factory/clients/harness_execution.py) · [tests](factory/test_harness_execution.py) · [replay](replays/harness-turns/) · [abilities](factory/clients/README.md#rehearse-a-turn) · live launchers untouched |
 | T1 | Done | — | [Exact development pins, installer declarations and drift detection](factory/lint.md#how-the-development-baseline-works) for the [root manifest](toolchains.toml). | Factory tools · `471cab4ac02c` · [pin controls](replays/source-lint/made-up-pins.json) · run `72f1f022b9164f59a77c6da070849a20` · 30 matched |
 | T2 | Done | T1 | [Install isolated versions](factory/lint.md#install-a-pinned-tool) of Ruff and Nextest. Preserve the original Ruff directory and Cargo fallback. | Factory tools · `fbd3e3d939bc` · [selection replay](replays/source-lint/made-up-install.json) · run `4f15dd23aa0144b6923270d5e634c385` · real Ruff wheel and synthetic Nextest archives |
 | T3 | Prepared | T2 | [Plan and synchronize tool groups](factory/lint.md#synchronize-tool-groups) with pinned readiness inputs and explicit manual steps. | Factory tools · [decision replay](replays/source-lint/made-up-sync.json) · pending [Nextest verification](verification/jobs/2026/12/31/20261231-211122-check-factory-nextest-readiness-and-isol-4760ff65b315.json) |
@@ -545,15 +545,14 @@ The Rust [foreground harness](engine/adapters/src/harness.rs) runs processes and
 Live cutover requires a separate decision and evidence for the selected client and role.
 
 **P4.0** comes first and waits for nothing else, because it is a fault of today's loops. A session gets its binding only
-when the client names the conversation. A host killed before that leaves no trace, and the next start launches a second
-client beside the first.
+when the client names the conversation. A host killed before that left no trace, and the next start launched a second
+client beside the first. Now the first turn is on record before its client starts, and a lost one is held for `reconcile`.
 
 **What stays in the catalog.** Nobody selects between implementations of starting, resuming, inspecting, compacting or
 recovering a turn, or of reading its stream. Keep these as ordinary functions of the
 [rehearsal adapter](factory/clients/harness_execution.py) with their tests. The clients differ there. Antigravity has no
 command for compaction, only the offline workers can tell how a missed turn ended, and the shell loop starts the turns of
-Claude Code. Until a consumer needs to choose one of them, only `harness-plan/v1` belongs in the catalog. The change for
-P4.0 takes the others out.
+Claude Code. Until a consumer needs to choose one of them, only `harness-plan/v1` is in the catalog.
 
 ### Other extension points
 
