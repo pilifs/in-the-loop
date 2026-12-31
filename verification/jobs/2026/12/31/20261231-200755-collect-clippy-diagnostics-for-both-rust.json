@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261231-200755-collect-clippy-diagnostics-for-both-rust",
+  "title": "Collect Clippy diagnostics for both Rust workspaces",
+  "description": "Exercise the Factory lint command on all targets of engine and lib using the offline Cargo caches. Record all findings as the initial inventory and require both workspaces to finish. An incomplete run fails even if one workspace finished.",
+  "purpose": "maintenance",
+  "labels": {
+    "capability": [
+      "lint:clippy"
+    ]
+  },
+  "submitted": {
+    "at": "2026-12-31T20:07:55+00:00",
+    "session": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
+  },
+  "requires": [
+    "cargo",
+    "rustc",
+    "python3",
+    "c++"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "8G",
+    "duration": "10m",
+    "disk": "6G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check both workspaces offline",
+      "run": "set -eu\nmkdir -p out\nexport CARGO_BUILD_JOBS=2\nstatus=0\npython3 factory lint --only rust engine/Cargo.toml lib/Cargo.toml --json > out/clippy.json || status=$?\npython3 - \"$status\" <<'PY'\nimport collections,json,sys\nr=json.load(open('out/clippy.json'))\nassert r['state'] in ('clean','findings') and int(sys.argv[1]) == int(r['state']=='findings'), [x['problems'] for x in r['checks']]\nc,=r['checks']\nassert c['checked']==2 and c['language']=='rust'\nprint(json.dumps(collections.Counter(f['rule'] for f in c['findings']),sort_keys=True))\nPY",
+      "cwd": ".",
+      "phase": "other"
+    }
+  ],
+  "outputs": [
+    "out/clippy.json"
+  ],
+  "supersedes": "20261231-195833-collect-clippy-diagnostics-for-both-rust-682de6bcdf4a"
+}

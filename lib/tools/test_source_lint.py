@@ -47,6 +47,11 @@ class Lint(unittest.TestCase):
             result = self.cli("lint", "file.py", "a.toml", "--only", "toml", code=1)
             self.assertEqual(result["checks"][0]["findings"][0]["rule"], "TOML")
             self.assertEqual(len(result["checks"]), 1)
+        # A genuine undefined name in the default or the body stays visible.
+        path = "factory/commands/demo.py"
+        self.put(path, '@command("demo")\ndef demo(word: "NAME" = missing):\n    return other\n')
+        rows = [dict(path=path, rule="F821", line=line, column=col) for line, col in [(2, 17), (2, 25), (3, 12)]]
+        self.assertEqual(list(source_lint.without_labels(rows, lambda name: (self.root / name).read_bytes())), rows[1:])
         for words in (["--changed", "file.py"], ["--from", "base", "file.py"], ["--only", "other"],
                       ["absent"], ["/etc"], ["../file.py"]):
             with self.subTest(words):
@@ -89,6 +94,7 @@ class Lint(unittest.TestCase):
         self.assertIn("--offline", seen[0])
         self.assertIn("--locked", seen[0])
         self.assertIn("--all-targets", seen[0])
+        self.assertEqual(seen[0][-2:], ["--", "--cap-lints=warn"])
 
     @cost("tool")
     def test_install_is_pinned_and_scoped_then_the_real_cli_reads_a_standin(self):

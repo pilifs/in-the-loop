@@ -78,6 +78,15 @@ Tracked links, deleted files, standalone Rust experiments and `lib/benchmark/` R
 `skipped` where relevant. Session traces, decision logs, archived jobs and results and the private brief
 inbox stay outside source discovery. These checks do not establish whole-program reachability.
 
+The standalone Clippy invocation passes `--cap-lints=warn` to collect findings across targets even
+when a lint normally stops compilation. Factory still exits 1 for findings. Ordinary Cargo builds and tests
+keep their own lint levels. A compilation error or missing Cargo completion leaves this inventory incomplete.
+
+Ruff targets Python 3.11 by default. The pipeline and case task already use Python 3.12 f-strings.
+Factory uses literal parameter annotations on `@command` functions as CLI labels. For the command
+modules and the command-table test, Factory omits Ruff's F821 and F722 diagnostics inside those labels
+and reports their count under `commandLabels`. Undefined names in defaults and bodies still count.
+
 ## Read the result
 
 A summary gives checked and selected counts per language. `--full` adds all diagnostic lines. `--json`

@@ -1,6 +1,7 @@
 """Select repository sources and normalize Ruff, Clippy and TOML diagnostics."""
 from __future__ import annotations
 
+import ast
 import json
 import os
 from pathlib import Path
@@ -117,6 +118,43 @@ def ruff_output(root, output):
                        row["code"] or "syntax", row["message"], "warning") for row in rows]
 
 
+def command_labels(source):
+    """Factory uses quoted argument annotations as help text. Ruff reads them as Python types."""
+    tree = ast.parse(source)
+    lines = source.splitlines()
+    labels = []
+    for fn in ast.walk(tree):
+        if not isinstance(fn, ast.FunctionDef) or not any(
+            isinstance(d, ast.Call) and ast.unparse(d.func) in ("command", "run.command")
+            for d in fn.decorator_list
+        ):
+            continue
+        for arg in ast.iter_child_nodes(fn.args):
+            label = arg.annotation if isinstance(arg, ast.arg) else None
+            if isinstance(label, ast.Constant) and isinstance(label.value, str) and label.lineno == label.end_lineno:
+                # AST columns are UTF-8 byte offsets. Ruff reports Unicode character positions.
+                line = lines[label.lineno - 1]
+                start = len(line[:label.col_offset].decode()) + 1
+                end = len(line[:label.end_col_offset].decode())
+                labels.append((label.lineno, start, end))
+    return labels
+
+
+def without_labels(rows, read):
+    spans = {}
+    for row in rows:
+        path = row["path"]
+        if row["rule"] in ("F821", "F722") and (path.startswith("factory/commands/") or path == "factory/test_run.py"):
+            if path not in spans:
+                try:
+                    spans[path] = command_labels(read(path))
+                except (SyntaxError, UnicodeError):
+                    spans[path] = []
+            if any(row["line"] == line and start <= row["column"] <= end for line, start, end in spans[path]):
+                continue
+        yield row
+
+
 def cargo_output(root, manifest, output):
     """Consume Cargo's JSON messages. A truncated stream cannot establish a clean build."""
     findings = []
@@ -219,10 +257,19 @@ def run(root, paths=(), *, changed=False, base=None, only=None, dry_run=False):
                     else:
                         if not regular(root, name):
                             raise OSError(f"missing regular manifest {name}")
+                        # Collect even deny-by-default lint diagnostics across every target.
+                        # Factory reports them as findings. Compilation errors still stop the check.
                         command = ["cargo", "clippy", "--manifest-path", name, "--workspace", "--all-targets",
-                                   "--locked", "--offline", "--no-deps", "--message-format=json"]
+                                   "--locked", "--offline", "--no-deps", "--message-format=json",
+                                   "--", "--cap-lints=warn"]
                     proc = invoke(root, command)
                     rows, problem = interpret(root, language, name, proc.returncode, proc.stdout, proc.stderr)
+                    if language == "python" and not problem:
+                        if any(row["path"] not in batch for row in rows):
+                            raise ValueError("Ruff returned diagnostics for a file outside the selection")
+                        filtered = list(without_labels(rows, lambda path: (root / path).read_bytes()))
+                        check["commandLabels"] = check.get("commandLabels", 0) + len(rows) - len(filtered)
+                        rows = filtered
                     if problem:
                         check["findings"].extend(rows)
                         raise ValueError(problem)

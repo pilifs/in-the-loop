@@ -12,52 +12,53 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-28T17:35:23.671Z",
-  "ended": "2026-12-31T20:03:33.661Z",
-  "duration_seconds": 268090,
+  "ended": "2026-12-31T20:09:43.392Z",
+  "duration_seconds": 268460,
   "stats": {
-    "turns": 8,
-    "api_calls": 236,
-    "tool_calls": 374,
-    "tool_errors": 6,
+    "turns": 9,
+    "api_calls": 272,
+    "tool_calls": 435,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 465032,
+    "peak_context_tokens": 499178,
     "usage": {
-      "input_tokens": 678303,
-      "output_tokens": 107427,
-      "cache_read_input_tokens": 56312764,
+      "input_tokens": 712889,
+      "output_tokens": 118872,
+      "cache_read_input_tokens": 73650328,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 196,
-    "Bash": 161,
+    "exec": 230,
+    "Bash": 187,
     "send_message": 12,
     "spawn_agent": 3,
-    "followup_task": 2
+    "followup_task": 2,
+    "request_user_input_async": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-28T17:35:23.671Z",
-      "ended": "2026-12-31T20:03:33.661Z",
-      "turns": 8,
-      "api_calls": 236,
+      "ended": "2026-12-31T20:09:43.392Z",
+      "turns": 9,
+      "api_calls": 272,
       "usage": {
-        "input_tokens": 678303,
-        "output_tokens": 107427,
-        "cache_read_input_tokens": 56312764,
+        "input_tokens": 712889,
+        "output_tokens": 118872,
+        "cache_read_input_tokens": 73650328,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 465032
+      "peak_context_tokens": 499178
     }
   ],
   "log": {
-    "sha256": "083a00469c5ff740a8343ec82abf01f9fee5fc6e29b56d52d218a18a57b230fa",
-    "bytes": 3849981,
-    "lines": 1834,
+    "sha256": "eca7f72449df420ce778010dcdb3f1ebe75582075d6255fc18b83104dc6412ec",
+    "bytes": 4142027,
+    "lines": 2121,
     "gzip_bytes": null,
-    "cutId": "c34d80b90dd7e34794bb8bab16d3c42339424ff205e4e5275806665af467b0fb",
+    "cutId": "e2c03580012edaf01e0c1bb94acbcec2ebd62e7c98d6e64acc0ed7cfc4c2ee25",
     "generation": 1,
     "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d"
   },
@@ -94,6 +95,14 @@
       "summary": "Add Factory lint and a root toolchain manifest (verification pending)",
       "body": "Group shared development dependencies in toolchains.toml and reference native package inputs. Check tool availability and versions separately. Support local installation of a pinned Ruff wheel and offer an explicit Factory command for scoped Ruff, offline Clippy and TOML checks. Report incomplete tool runs separately from source diagnostics.\n\nRun 608012819ae84756a1738bbe9a2297d3 passed 322 changed targets and 247 saved replays. Also checked all tracked TOML, the command inventory, a local two-crate Clippy workspace, a synthetic Ruff installation, guide links, the retirement register and the cost inventory.\n\nQueued jobs 20261231-195831-check-factory-lint-with-the-pinned-ruff-83373e5c57d6 and 20261231-195833-collect-clippy-diagnostics-for-both-rust-682de6bcdf4a cover the prepared Ruff release and the complete Rust workspaces.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888 matched the Factory command inventory and parity guards. No linked gaps.",
       "log_sha256": "083a00469c5ff740a8343ec82abf01f9fee5fc6e29b56d52d218a18a57b230fa"
+    },
+    {
+      "change_id": "tqllqsnxyrpywytmyknywuyxtvwqzwtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep lint inventories complete across targets (verification pending)",
+      "body": "Ruff 0.14.10 read Factory command help strings as type references. Ignore only those annotation positions, keep real unknown names visible, and select the Python 3.12 grammar for two pipeline tools. The first Clippy inventory stopped early at a deny-level lint. Collect lint warnings across all targets in this standalone check, still reporting findings with exit 1 and build failures separately.\n\nVerified the approved, SHA-256-pinned Ruff wheel and checked 2,784 Python files, including a clean pass on the changed Python sources. Exercised Clippy with a deny-by-default warning and a second crate in a disposable workspace. Series run 14a3fdde8afa4efb9fa7b092851b34bc passed 323 targets and 248 replays.\n\nUpdated jobs 20261231-200755-collect-clippy-diagnostics-for-both-rust and 20261231-200755-check-factory-lint-with-the-pinned-ruff check the workspaces and queued installation on this revision.\n\n- Escapes esc-04c76833ce8648e490efab033909cc8b and esc-73221f6cd91d47faa80456236431a888 matched the command inventory and parity guards in the series. No linked gaps.",
+      "log_sha256": "eca7f72449df420ce778010dcdb3f1ebe75582075d6255fc18b83104dc6412ec"
     }
   ],
   "logs": {
@@ -130,6 +139,15 @@
       "lines": 1834,
       "gzip_bytes": null,
       "cutId": "c34d80b90dd7e34794bb8bab16d3c42339424ff205e4e5275806665af467b0fb",
+      "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
+      "generation": 1
+    },
+    "eca7f72449df420ce778010dcdb3f1ebe75582075d6255fc18b83104dc6412ec": {
+      "url": null,
+      "bytes": 4142027,
+      "lines": 2121,
+      "gzip_bytes": null,
+      "cutId": "e2c03580012edaf01e0c1bb94acbcec2ebd62e7c98d6e64acc0ed7cfc4c2ee25",
       "stream": "01a2bdb7-e06a-7340-8adf-2a19789dfc7d",
       "generation": 1
     }

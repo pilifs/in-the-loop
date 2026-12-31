@@ -1,0 +1,53 @@
+{
+ "id": "made-up/labels",
+ "why": "Ruff 0.14.10 read the three help strings in Factory lint as undefined type names. Keep the observed header and diagnostics with a synthetic undefined name in the body. Only the body is a lookup.",
+ "input": {
+  "files": {
+   "factory/commands/lint.py": "@command(\"lint\", START)\ndef lint(*paths: \"PATH\", changed=False, from_: \"REV\" = None, only: \"LANGUAGE\" = None, dry_run=False):\n    return missing\n"
+  },
+  "diagnostics": [
+   {
+    "path": "factory/commands/lint.py",
+    "line": 2,
+    "column": 19,
+    "rule": "F821",
+    "message": "Undefined name `PATH`",
+    "level": "warning"
+   },
+   {
+    "path": "factory/commands/lint.py",
+    "line": 2,
+    "column": 49,
+    "rule": "F821",
+    "message": "Undefined name `REV`",
+    "level": "warning"
+   },
+   {
+    "path": "factory/commands/lint.py",
+    "line": 2,
+    "column": 69,
+    "rule": "F821",
+    "message": "Undefined name `LANGUAGE`",
+    "level": "warning"
+   },
+   {
+    "path": "factory/commands/lint.py",
+    "rule": "F821",
+    "message": "Undefined name `missing`",
+    "line": 3,
+    "column": 12,
+    "level": "warning"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "path": "factory/commands/lint.py",
+   "rule": "F821",
+   "message": "Undefined name `missing`",
+   "line": 3,
+   "column": 12,
+   "level": "warning"
+  }
+ ]
+}

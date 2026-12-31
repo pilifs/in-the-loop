@@ -17,6 +17,14 @@
       "expected": "Ruff findings explain exit one. Duplicate Cargo diagnostics describe one location. A missing completion or unsuccessful Cargo exit cannot establish coverage."
     },
     {
+      "strategy": "replay",
+      "claim": "A quoted command parameter supplies a label while an expression in the function body still resolves names.",
+      "tests": ["replay:source-lint:made-up/labels"],
+      "rule": "lib/tools/source_lint.py::without_labels",
+      "origin": "synthetic",
+      "expected": "Keep an undefined name in the body. The three observed parameter labels are words printed by Factory help."
+    },
+    {
       "strategy": "deterministic test",
       "claim": "Select only the requested scope, validate the catalog and retain independent diagnostics.",
       "tests": [
