@@ -223,6 +223,8 @@ class Rehearsal:
             bound = None
         if not isinstance(bound, dict) or not bound.get("thread"):
             status = "damaged" if os.path.lexists(path) or os.path.lexists(store) else "absent"
+            if status == "absent" and (self.state / "attempts" / session / "first-turn.json").exists():
+                status = "unsettled"  # its first turn has named no conversation yet
             return dict(status=status, client=None, thread=None, attempts=None)
         mine = bound.get("client") == self.client
         usable = mine and not bound.get("pending") and (

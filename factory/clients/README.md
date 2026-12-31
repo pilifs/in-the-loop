@@ -68,7 +68,14 @@ loops as well as for the rehearsal.
 - **Once both have ended, the loops go on by themselves.** The next turn records the end as missed. Its `init` event and
   its `.given.json` name the attempt in `after_missed_end`.
 
+- **A lost first turn holds its session.** Until the client names the conversation there is no binding, only
+  `first-turn.json` in the session's folder of attempts. If the host is killed that early, the client may or may not have
+  worked on the text, so nothing starts until somebody runs `reconcile`. The feature loop stops and says so. Before
+  this rule the next start launched a second client beside the first.
+
 To settle a turn without starting another one, use `reconcile`. It says that the end was missed, never what the turn did.
+After a lost first turn it binds the conversation if the client had named one. Otherwise it frees the session and keeps the
+record as `*.missed.json`. Look at the attempt it names first, because the next turn starts a new conversation.
 
 ```sh
 python3 llm-dlc/tools/agent_client.py reconcile --client codex --session "$session"

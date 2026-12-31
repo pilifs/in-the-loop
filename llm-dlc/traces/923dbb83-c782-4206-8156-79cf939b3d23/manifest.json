@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-31T20:54:08.442Z",
-  "ended": "2026-12-31T22:32:21.369Z",
-  "duration_seconds": 5893,
+  "ended": "2026-12-31T22:37:45.445Z",
+  "duration_seconds": 6217,
   "stats": {
     "turns": 11,
-    "api_calls": 120,
-    "tool_calls": 168,
+    "api_calls": 127,
+    "tool_calls": 176,
     "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 465902,
     "usage": {
-      "input_tokens": 256,
-      "output_tokens": 242175,
-      "cache_read_input_tokens": 33427853,
-      "cache_creation_input_tokens": 805658
+      "input_tokens": 270,
+      "output_tokens": 271057,
+      "cache_read_input_tokens": 36241453,
+      "cache_creation_input_tokens": 847010
     }
   },
   "tools": {
-    "Bash": 167,
+    "Bash": 175,
     "Write": 1
   },
   "files_touched": [
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-31T21:37:25.599Z",
-      "ended": "2026-12-31T22:32:21.369Z",
+      "ended": "2026-12-31T22:37:45.445Z",
       "turns": 3,
-      "api_calls": 50,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 89033,
-        "cache_read_input_tokens": 12507243,
-        "cache_creation_input_tokens": 359176
+        "input_tokens": 124,
+        "output_tokens": 117915,
+        "cache_read_input_tokens": 15320843,
+        "cache_creation_input_tokens": 400528
       },
-      "peak_context_tokens": 380727
+      "peak_context_tokens": 422079
     }
   ],
   "log": {
-    "sha256": "8e7dd4c7d73a4ac7432c15990382f991d2d624cbdd34374ea71fc98a748772a3",
-    "bytes": 2071218,
-    "lines": 1337,
+    "sha256": "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8",
+    "bytes": 2196131,
+    "lines": 1410,
     "gzip_bytes": null,
-    "cutId": "b7afa796e5c31a000d6e45b5ee246e2c733de2376be1986fe86b928d526e5c0e",
+    "cutId": "c895055d2a4d0ccb604acb9cdb3f422a50bf9e8676caab91880f05d7db7aa529",
     "generation": 1,
     "stream": "923dbb83-c782-4206-8156-79cf939b3d23"
   },
@@ -155,6 +155,14 @@
       "summary": "Merge the revised plugin plan with the status on the line",
       "body": "Two versions of restructure.md had come apart. The revision in the shared checkout narrows the plugin work and adds numbered follow-ups. The version on the line had the commits and test runs of P1 to P4. This keeps the revised text whole and takes the states and evidence from the line. The rows of the folder moves are as the revision has them.\n\nNew is P4.0, which protects the first turn of a session in today's launcher and waits for nothing else. The follow-ups P2.1, P2.2, P3.1 and P4.1 are ready, since what they depend on is done. The operations of a turn are planned as ordinary functions again, because nobody selects between implementations of them. Only harness-plan/v1 stays in the catalog.\n\nThe merged revision is the shared checkout's file with the SHA-256 c03c9c9230518786. Links are checked. Changed-test run 9da6a90856e6434fbbc326617c8c435a.\n\n- Escapes none\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8e7dd4c7d73a4ac7432c15990382f991d2d624cbdd34374ea71fc98a748772a3"
+    },
+    {
+      "change_id": "xyqxyqwmpxmulyqxyrlwxmnvxxmolxxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold a session whose first turn lost its host",
+      "body": "A turn was marked as open in the binding of its session, and a session has no binding until its client names the conversation. If the host was killed before that, nothing was on record and the next start launched a second client beside the first. That happened with both stand-ins. It is step P4.0 of restructure.md and a gap that the fix for later turns had left.\n\nThe first turn now gets a record of its own before its client starts. It is made exclusively, so of two simultaneous starts only one goes on. It is gone once the binding exists or the host has seen the end. If it is left over, nothing starts in the session, even after the client has ended, because nobody knows whether the client worked on the text. reconcile then binds the conversation if the client had named one, or frees the session and keeps the record. A feature loop killed in that moment stops at its next start and says so.\n\nVerified by the changed-test run 9d25fb4c12b545f9adebfd801f641810 with 327 of 327 targets and 257 agreeing replays. Of 14 rules broken one at a time 13 were noticed by the test aimed at them. The last one has a second protection in the exclusive record, and a unit test notices it too. The slower suite has not run.\n\n- Escapes esc-f8b1e6b78ea04a8384a470a42ee2d3e3, its four guards ran in the same run. Open: the first held session of a real run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8"
     }
   ],
   "logs": {
@@ -245,6 +253,15 @@
       "lines": 1337,
       "gzip_bytes": null,
       "cutId": "b7afa796e5c31a000d6e45b5ee246e2c733de2376be1986fe86b928d526e5c0e",
+      "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
+      "generation": 1
+    },
+    "a9f4c1b0878c6e53a1f8ac4677bf43000b05afefb0b75b3eb39413f2dd518ee8": {
+      "url": null,
+      "bytes": 2196131,
+      "lines": 1410,
+      "gzip_bytes": null,
+      "cutId": "c895055d2a4d0ccb604acb9cdb3f422a50bf9e8676caab91880f05d7db7aa529",
       "stream": "923dbb83-c782-4206-8156-79cf939b3d23",
       "generation": 1
     }

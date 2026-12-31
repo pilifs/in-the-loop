@@ -17,7 +17,7 @@ stderr, never into that stream.
         compact the session's thread now (the loops do this between cycles). A `/compact` sent as a turn's text
         is only text to Codex, so this asks its app server (`thread/compact/start`) and waits for the end.
     agent_client.py exists --client codex --session ID [--cwd DIR]     exit 0 when the session has a thread
-                                                                      1 when it has none, 2 when its file is damaged
+                                                                      1 when it has none, 2 when it is held or damaged
     agent_client.py binding --session ID [--cwd DIR]                   the session's binding, as JSON
     agent_client.py reconcile --client CLIENT --session ID [--cwd DIR] settle a turn whose end was missed, start nothing
     agent_client.py resolve --client CLIENT MODEL                      the model that client runs for MODEL
@@ -47,6 +47,11 @@ that knows nothing of the old one. A turn is marked in the binding as `pending` 
 processes that carry it, until its end is recorded. If the mark is still there later, this process was killed. The next
 turn is refused while either process may still run, since two clients must not work in one thread. After that the end is
 recorded as missed and the thread goes on. The next turn's `init` event names the attempt (`after_missed_end`).
+
+The first turn of a session has no binding to mark until its client names the thread. It leaves `first-turn.json` in the
+session's folder of attempts instead. If its host is killed before the thread is bound, nobody knows whether the client
+got the text. Such a session is held until `reconcile` has looked at what the client said: it binds the thread if one was
+named, and otherwise frees the session for a new start.
 
 
 **Identity at the boundary.** A Codex started from a Claude Code session would inherit that session's variables
@@ -226,6 +231,13 @@ def resume_binding(session: str, cwd: Path) -> dict | None:
     return bound
 
 
+def _write(path: Path, data: dict) -> None:
+    """Whole and at once: a reader sees the old file or the new one."""
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(data, indent=1) + "\n")
+    os.replace(tmp, path)
+
+
 def bind(session: str, cwd: Path, **fields) -> dict:
     """Write the binding whole, at once: a reader sees the old one or the new one."""
     path = state_dir(cwd) / f"{session}.json"
@@ -237,22 +249,77 @@ def bind(session: str, cwd: Path, **fields) -> dict:
     data = {**kept, **fields, "session": session, "updated": now()}
     if not data.get("pending"):
         data.pop("pending", None)
-    tmp = path.with_suffix(f".{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(data, indent=1) + "\n")
-    os.replace(tmp, path)
+    _write(path, data)
+    if data.get("thread"):  # from here on the binding says that a turn is open
+        first_turn(session, cwd).unlink(missing_ok=True)
     return data
+
+
+def first_turn(session: str, cwd: Path) -> Path:
+    return state_dir(cwd) / "attempts" / session / "first-turn.json"
+
+
+def unnamed(session: str, cwd: Path) -> dict | None:
+    """The first turn of a session whose client has not named its thread yet, or None."""
+    path = first_turn(session, cwd)
+    try:
+        data = json.loads(path.read_text())
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        data = None
+    if isinstance(data, dict) and isinstance(data.get("pending"), dict) and data.get("client"):
+        return data
+    raise Problem(f"the record of the first turn of session {session} is damaged ({path}). A client may be at work in it. "
+                  "Go on in a new session")
+
+
+def named(attempt: str | Path, client: str) -> str | None:
+    """The thread or conversation that the client named in the events it had sent."""
+    try:
+        lines = Path(attempt).read_text(errors="replace").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        if client == "codex":
+            found = event.get("thread_id") if event.get("type") == "thread.started" else None
+        else:
+            inner = event.get(event.get("event")) if event.get("event") in ("init", "result") else None
+            found = event.get("event") == "init" and event.get("conversation_id") or isinstance(inner, dict) and inner.get("conversation_id")
+        if found:
+            return found
+    return None
+
+
+def ended(session: str, turn: dict) -> None:
+    """Refuse as long as the host or the client of an open TURN may still be running."""
+    for role in ("host", "client"):
+        who = turn["pending"].get(role)
+        if who and not processes.gone(who):
+            raise Problem(f"turn {turn.get('attempts')} of session {session} may still be running: its {role}, process "
+                          f"{who.get('pid')}, has not ended or cannot be seen from here. Nothing was started")
 
 
 def settled(session: str, cwd: Path, bound: dict | None) -> dict | None:
     """BOUND as the next operation may use it. Starts nothing. A turn that is still marked as pending lost its host, so
-    nobody saw its end, and that is recorded here. Refused as long as its host or its client may still be running."""
-    if not bound or not (pending := bound.get("pending")):
+    nobody saw its end, and that is recorded here. Refused as long as its host or its client may still be running. A first
+    turn that was lost before its thread was bound is refused after that as well, until `reconcile`."""
+    if not bound:
+        if first := unnamed(session, cwd):
+            ended(session, first)
+            raise Problem(f"the first turn of session {session} lost its host before its thread was known, and its client may "
+                          f"have worked on the text. Look at {first.get('attempt')}, then run `agent_client.py reconcile "
+                          f"--client {first['client']} --session {session}`. Nothing was started")
+        return None
+    if not bound.get("pending"):
         return bound
-    for role in ("host", "client"):
-        who = pending.get(role)
-        if who and not processes.gone(who):
-            raise Problem(f"turn {bound.get('attempts')} of session {session} may still be running: its {role}, process "
-                          f"{who.get('pid')}, has not ended or cannot be seen from here. Nothing was started")
+    ended(session, bound)
     print(f"agent_client.py: the end of turn {bound.get('attempts')} of session {session} was missed, because its host was "
           f"killed. What it left is in {bound.get('attempt')}", file=sys.stderr)
     return bind(session, cwd, pending=None, last={"ended": None, "exit": None, "result": None, "missed": bound.get("attempt")})
@@ -1099,20 +1166,35 @@ def finish(turn: Turn, model: str, code: int, final: str, *, mismatch: str | Non
     return 1 if mismatch else code or 1
 
 
-def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, observe) -> subprocess.Popen:
-    """Start the client of a turn. A bound session is marked first, so that a host killed at any later point leaves the
-    mark. A new session gets it with its binding."""
+def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, observe, about: dict) -> subprocess.Popen:
+    """Start the client of a turn. The turn is marked first, so that a host killed at any later point leaves the mark: in
+    the binding, or for a session without one in the record of its first turn. ABOUT is what that one's binding will say."""
+    first = first_turn(turn.session, turn.cwd)
+
     def mark(**fields):
         if before:
             bind(turn.session, turn.cwd, **fields)
+        elif turn.pending["client"]:
+            _write(first, record)
+        else:  # no other start can have made one since we looked
+            draft = first.with_suffix(f".{os.getpid()}.draft")
+            draft.write_text(json.dumps(record, indent=1) + "\n")
+            try:
+                os.link(draft, first)
+            except FileExistsError:
+                raise Problem(f"another first turn of session {turn.session} has just started. Nothing was started here") from None
+            finally:
+                draft.unlink()
 
     turn.pending = {"host": processes.identity(), "client": None}
+    record = {"client": turn.client, "folder": str(turn.cwd), "workspace": str(root_of(turn.cwd)), **about, "attempts": n,
+              "attempt": str(turn.attempt), "started": now(), "pending": turn.pending}
     mark(attempts=n, attempt=str(turn.attempt), pending=turn.pending)
     try:
         child = subprocess.Popen(argv, cwd=turn.cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                  stderr=open(turn.stderr, "w"), text=True)
     except OSError as e:
-        mark(pending=None)
+        mark(pending=None) if before else first.unlink()
         observe("failed")
         raise Problem(f"could not start {argv[0]}: {e.strerror}")
     turn.pending["client"] = processes.identity(child.pid)
@@ -1120,11 +1202,21 @@ def launch(turn: Turn, n: int, before: dict | None, argv: list[str], env: dict, 
     return child
 
 
+def close(turn: Turn, n: int, before: dict | None, code: int) -> None:
+    """Record the end of a turn, which its host has seen. A client that ended without naming a thread leaves none behind."""
+    if before or turn.thread:
+        bind(turn.session, turn.cwd, attempts=n, attempt=str(turn.attempt), pending=None,
+             last={"ended": now(), "exit": code, "result": turn.ended and not turn.error},
+             **({"tokens": turn.totals} if turn.totals else {}))
+    else:
+        first_turn(turn.session, turn.cwd).unlink(missing_ok=True)
+
+
 def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
     session, cwd, attempt = turn.session, turn.cwd, turn.attempt
     last = attempt.with_suffix(".last.md")
     compactions = Compactions((before or {}).get("thread"))
-    child = launch(turn, n, before, argv, env, observe)
+    child = launch(turn, n, before, argv, env, observe, {"model": model, "effort": effort, **({"parent": parent} if parent else {})})
     cancelled = []
 
     def stop(signum, _frame):
@@ -1173,9 +1265,7 @@ def _dispatch_codex(turn, n, before, argv, model, effort, env, parent, observe):
     code = child.wait()
     for out in compactions.new(session):
         emit(out)
-    if before or turn.thread:
-        bind(session, cwd, attempts=n, attempt=str(attempt), pending=None, last={"ended": now(), "exit": code, "result": turn.ended and not turn.error},
-             **({"tokens": turn.totals} if turn.totals else {}))
+    close(turn, n, before, code)
     if turn.thread and not mismatch and not cancelled:
         after_turn(cwd, turn.thread, model, turn.commits, attempt.with_suffix(".hooks.log"))
     try:
@@ -1307,6 +1397,21 @@ def cmd_compact(session: str, cwd: Path, timeout: float) -> int:
 def cmd_reconcile(client: str, session: str, cwd: Path) -> int:
     """Settle a turn of Codex or agy whose end was missed, without starting the client. What it did stays unknown."""
     bound = binding(session, cwd)
+    if not bound and (first := unnamed(session, cwd)) and first["client"] == client:
+        ended(session, first)
+        path, attempt = first_turn(session, cwd), first.get("attempt")
+        thread = named(attempt, client) if attempt else None
+        if thread:
+            bind(session, cwd, **{**first, "thread": thread, "pending": None},
+                 last={"ended": None, "exit": None, "result": None, "missed": attempt})
+        else:
+            os.replace(path, path.with_name(f"{Path(attempt or 'unknown').stem}.missed.json"))
+        print(f"agent_client.py: the end of the first turn of session {session} was missed, because its host was killed. "
+              + (f"Its thread is {thread}" if thread else "Its client named no thread, so a new turn starts one")
+              + f". What it left is in {attempt}", file=sys.stderr)
+        print(json.dumps({"client": client, "session": session, "thread": thread, "status": "ready" if thread else "absent",
+                          "recovered": True}))
+        return 0
     if not bound or bound.get("client") != client:
         raise Problem(f"session {session} has no {client} conversation here to settle")
     missed = bool(bound.get("pending"))
@@ -1692,6 +1797,8 @@ def main(argv: list[str] | None = None) -> int:
             raise Problem("Claude Code's turns are started by the loops themselves, as they always were: this runs Codex's and agy's")
         if a.command == "exists":
             bound = binding(a.session, cwd)
+            if not bound:
+                settled(a.session, cwd, None)  # a first turn that was lost is no missing session
             return 0 if bound and bound.get("client") == a.client else 1
         if a.command == "reconcile":
             return cmd_reconcile(a.client, a.session, cwd)

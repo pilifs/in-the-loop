@@ -22,6 +22,7 @@ Tests point AGENT_CLIENT_CODEX at this file.
                           cut-short commits, starts another command, and then the client fails with no closing message
                           truncated broken lines, then the stream ends with no result
                           hang      starts a turn and waits to be stopped
+                          silent    takes the text and waits to be stopped before it names a thread
                           mismatch  on a resume, reports another thread than the one asked for
                           compacts  the thread compacts itself in the middle of the turn (with CODEX_HOME: a line in its log)
     CODEX_STANDIN_COMPACT `fail` makes the app server refuse a compaction; `fail-once` the first one it is asked for
@@ -114,6 +115,9 @@ def run_exec(argv):
     mode = next_mode()
     if mode == "not-logged-in":  # no turn starts at all, and the reason is on standard error alone
         print("Not logged in. Run `codex login` to sign in.", file=sys.stderr)
+        return 1
+    if mode == "silent":
+        time.sleep(600)
         return 1
     if resume:
         thread, prompt = rest[0], rest[1]

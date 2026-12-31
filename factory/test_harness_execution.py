@@ -334,12 +334,48 @@ class Turns(unittest.TestCase):
 
     def end(self, attempt):
         """End what is left of a turn's processes, and wait until the system says so."""
+        found = next((p for p in (self.rehearsal.state / f"{self.session}.json", self.rehearsal.state / "attempts" / self.session / "first-turn.json") if p.exists()), None)
+        client = (json.loads(found.read_text()).get("pending") or {}).get("client") if found else None
         try:
             os.killpg(attempt.process.pid, signal.SIGKILL)
         except ProcessLookupError:
             return
-        client = json.loads((self.rehearsal.state / f"{self.session}.json").read_text()).get("pending", {}).get("client")
         until(lambda: not client or processes.gone(client))
+
+    @cost("tool")
+    def test_a_first_turn_whose_end_was_seen_leaves_its_session_free(self):
+        for client, script in (("codex", "not-logged-in"), ("codex", "silent"), ("agy", "silent")):
+            with self.subTest(client, script=script):
+                self.rehearse(client, f"{script},ok")
+                turn = self.start()
+                until(lambda: self.rehearsal.launches() == 1)
+                ended = self.run["cancel"](turn) if script == "silent" else turn.finish()
+                self.assertEqual((ended["outcome"], ended["bound"]), ("cancelled" if script == "silent" else "signed-out", False))
+                self.assertEqual(self.inspect(self.session)["status"], "absent")
+                self.assertEqual(self.start().finish()["outcome"], "answered")
+
+    # guards: esc-f8b1e6b78ea04a8384a470a42ee2d3e3
+    @cost("tool")
+    def test_a_host_killed_before_the_conversation_is_named_never_leads_to_a_second_client(self):
+        for client in ("codex", "agy"):
+            with self.subTest(client):
+                self.rehearse(client, "silent,ok")
+                ask = ("run", "--client", client, "--session", self.session, "--model", self.request[0], "--effort", self.request[1], "Go on.")
+                recover = execution.attach(self.rehearsal, "harness-recovery/v1").operations["recover"]
+                lost = self.start("Do it.")
+                self.addCleanup(self.end, lost)
+                until(lambda: self.rehearsal.launches() == 1, lost.process)
+                lost.process.kill()  # the host alone. Its client has the text and has named nothing
+                self.assertEqual((lost.finish()["outcome"], lost.lines), ("incomplete", []))
+                self.assertEqual(self.inspect(self.session)["status"], "unsettled")
+                self.refused(self.start, reason="is unsettled")
+                self.refused(recover, self.session, reason="may still be running")
+                self.assertEqual((self.command(*ask), self.rehearsal.launches()), ("", 1))
+                self.end(lost)
+                self.assertEqual((self.command(*ask), self.rehearsal.launches()), ("", 1))  # nobody knows what became of the text
+                self.assertEqual(recover(self.session), dict(status="absent", recovered=True, thread=None))
+                self.assertEqual((self.start().finish()["outcome"], self.rehearsal.launches()), ("answered", 2))
+                self.assertEqual(self.inspect(self.session)["status"], "ready")
 
     @cost("tool")
     def test_the_stream_is_the_one_the_loops_read(self):

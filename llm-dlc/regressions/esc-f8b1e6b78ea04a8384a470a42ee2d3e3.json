@@ -1,0 +1,74 @@
+{
+  "id": "esc-f8b1e6b78ea04a8384a470a42ee2d3e3",
+  "date": "2026-12-31",
+  "head": "9421239b8f5365db8c5ab9c79bcc7f2ce4a84a5d",
+  "firstFailure": "9421239b8f5365db8c5ab9c79bcc7f2ce4a84a5d",
+  "paths": [
+    "factory/clients/agent_client.py",
+    "factory/clients/agy_client.py",
+    "llm-dlc/tools/feature-loop.sh"
+  ],
+  "stage": "review",
+  "classification": "escape",
+  "component": "Session bindings of agent clients",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+  "symptom": "After the host was killed on the first turn, before the client named its conversation, the next start answered while the first client still ran.",
+  "next": "Read the first held session of a real run and check that its watcher ran reconcile.",
+  "expected": "A first turn without a known conversation holds its session until somebody has looked at it.",
+  "invariant": "At most one client gets the text of a turn, also while nobody knows the conversation yet.",
+  "cause": "The mark of an open turn was kept in the binding, and a first turn has no binding until the client names its conversation.",
+  "miss": "missing scenario",
+  "whyMissed": "The fix for later turns killed the host only after the client had named the conversation.",
+  "lesson": "When a record protects a step, check the time before the record can exist.",
+  "strategy": "turn-binding",
+  "differential": {
+    "kind": "historical",
+    "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding",
+    "failure": "For Codex and Antigravity a second start answered beside a live first client.",
+    "fixed": "It is refused, also after the client has ended, until reconcile."
+  },
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_a_lost_first_turn_holds_its_session_until_it_is_reconciled",
+      "strategy": "unit",
+      "claim": "Run and exists refuse a lost first turn, and reconcile refuses while a process may run.",
+      "control": "A session that never had a turn is still reported as unbound.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_reconcile_finds_the_conversation_of_a_lost_first_turn_or_frees_the_session",
+      "strategy": "unit",
+      "claim": "A conversation that the client named is bound. Without one the session is freed and the record kept.",
+      "control": "The conversation of a child agent is not taken for the turn's own.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "llm-dlc/tools/test_agent_client.py::TheBinding.test_the_first_turn_is_on_record_before_its_client_starts_and_only_one_can_win",
+      "strategy": "unit",
+      "claim": "The record is there when the client starts, and a simultaneous start loses.",
+      "control": "A client that cannot start leaves no record.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    },
+    {
+      "selector": "factory/test_harness_execution.py::Turns.test_a_host_killed_before_the_conversation_is_named_never_leads_to_a_second_client",
+      "strategy": "tool",
+      "claim": "With a real killed host the silent client stays the only one until it is reconciled.",
+      "control": "After reconcile the next start answers.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "factory/clients/README.md#after-a-killed-host-or-a-damaged-binding"
+      }
+    }
+  ]
+}
